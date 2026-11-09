@@ -121,6 +121,26 @@ cargo xtask clippy --package starry-kernel
   `https://ghfast.top/https://github.com/...`（实测 1–4 MB/s）。`axbuild` 首次拉取镜像注册表
   （`raw.githubusercontent.com`）可能超时并重试，缓存命中后不影响后续流程。
 
+## 4.1 官方评测用 QEMU（10.0.2 + LoongArch 补丁）
+
+比赛评测环境自建 QEMU，版本与发行版 apt 包不同，为消除这一个变量，我在本机重建了同一份源码：
+
+```sh
+python3 -c "import tarfile;tarfile.open('/home/wzy/os-contest-image/qemu-10.0.2-la-patchJuly142025.tar.xz').extractall('$HOME/opt/src',filter='tar')"
+cd ~/opt/src/qemu-10.0.2-la-patchJuly142025
+./configure --prefix=$HOME/opt/qemu-10.0.2 \
+  --target-list=loongarch64-softmmu,riscv64-softmmu,aarch64-softmmu,x86_64-softmmu \
+  --enable-slirp --disable-docs --disable-werror
+make -j96 && make install
+```
+
+一处必要修改：`subprojects/dtc/meson.build` 的 `default_options: 'werror=true'` 改成 `'werror=false'`。
+宿主 GCC 15 会把 libfdt 的 `-Wdiscarded-qualifiers` 当错误（`fdt_overlay.c:461/471`），而 QEMU 的
+`--disable-werror` 管不到这个子项目。只放宽告警，不改变生成代码。
+
+产物：`~/opt/qemu-10.0.2/bin/qemu-system-{loongarch64,riscv64,aarch64,x86_64}`。
+用法见 `venuos/scripts/run-qemu.sh`（默认就指向这个前缀）。
+
 ## 5. 验证记录（2026-11-09）
 
 ### 5.1 工具版本

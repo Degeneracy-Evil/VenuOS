@@ -107,6 +107,14 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 退出条件：能稳定回答"这轮时间花在哪 3 个内核路径上"，并且探针本身在 8 核下不 panic、不丢事件。
 
+### M3.5 官方接线兼容（新增，来自 M1 早期发现）
+
+- 2025 轮次判分把磁盘接成 virtio-blk；本仓库 virtio-blk 只有 FDT/MMIO 通路，
+  RISC-V QEMU 可用，LoongArch（ACPI/PCI）不可用，会因找不到 init 直接 panic。
+- 需要：为 LoongArch 实现 virtio-blk 的 PCI transport（中断绑定 + DMA 一致性），
+  并用 `venuos/configs/build-loongarch64-qemu.toml` 配置构建验证。
+- 未确认前，所有 LoongArch 本地测试都用 `--disk nvme`（`venuos/scripts/run-qemu.sh` 已参数化）。
+
 ### M4 性能优化
 
 按 M3 证据排序，优先做能提升多核并行度而不是只削单次系统调用的改动。候选方向（来自 MossOS

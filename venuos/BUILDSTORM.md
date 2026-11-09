@@ -122,6 +122,48 @@ cargo xtask arceos build -p arceos-helloworld --arch riscv64
 
 这说明：命令形态、产物名、产物大小都与官方脚本对得上；剩下的变量是 guest 侧的镜像与 QEMU。
 
+## 4.1 官方 QEMU（10.0.2）上的复测结果
+
+用 `~/opt/qemu-10.0.2`（官方源码 + LoongArch 补丁）复跑，LoongArch64 全部通过：
+
+| 检查 | 结果 |
+| --- | --- |
+| 1 核启动（`cargo xtask starry qemu --arch loongarch64`） | 到 `root@starry:~#` |
+| 12 核 / 8 GiB（`venuos/scripts/run-qemu.sh --arch la64 --disk nvme`） | `nproc`=12、`cpu/online`=`0-11`、`MemTotal` 8349787 kB、`/proc/uptime` 形如 `90.13 1080.00` |
+| guest gcc（`starry app qemu -t gcc`） | `=== total: 24 passed, 0 failed ===` |
+| guest eBPF（`starry app qemu -t ebpf/sched_trace`） | `SCHED_TRACE_PASS: 73313 records` |
+
+### 4.2 P0 发现：LoongArch 不支持 virtio-blk，磁盘接线可能直接启动失败
+
+已公布的判分页面（`os-contest-image` 里的 2025 轮次）把磁盘接成
+`-device virtio-blk-device/virtio-blk-pci`。用这种接线实测：
+
+| 平台 / 接线 | 结果 |
+| --- | --- |
+| RISC-V64 `virtio-blk-device`（MMIO + FDT） | 正常启动到 shell，`nproc`=8，根文件系统挂载成功 |
+| LoongArch64 `virtio-blk-pci` | 启动后 `panicked at entry.rs:81: No working init found` —— 根盘没被识别 |
+| 两平台 `nvme` | 都正常 |
+
+原因在驱动层，不是配置问题：
+
+- `drivers/ax-driver/src/virtio/mod.rs:169`：静态传输注册时，`DeviceType::Block` 直接返回
+  `"virtio-blk requires a resolved FDT IRQ binding"`；
+- `drivers/ax-driver/src/virtio/block.rs:234`：`register_fdt_transport` 要求 FDT 里带 wired IRQ，
+  且要求 DMA coherent。
+
+即当前 virtio-blk 只有 FDT/MMIO 通路；LoongArch QEMU 是 ACPI/PCI（`platform = acpi`），没有这条通路，
+所以 `virtio-blk-pci` 不会被探测。为了让 RISC-V 侧符合官方接线，并给 LoongArch 补 PCI 通路打基础，
+新增了 `venuos/configs/build-{loongarch64,riscv64}-qemu.toml`，在默认驱动集合之外加上
+`ax-driver/virtio-blk`（两者都保留 `nvme`）：
+
+```sh
+cargo xtask starry build -c venuos/configs/build-riscv64-qemu.toml --arch riscv64
+```
+
+**待确认**：2026 BuildStorm 判分时磁盘到底接成 virtio-blk 还是 nvme。若沿用 2025 的 virtio-blk，
+LoongArch 侧必须先实现 virtio-blk 的 PCI 通路（PCI transport + MSI-X/INTx 中断绑定 + DMA 一致性），
+这属于 M2/M4 范围内的实打实的驱动工作，不是配置能解决的。
+
 ## 5. 差异带来的风险与行动项
 
 | 优先级 | 事项 | 理由 |
