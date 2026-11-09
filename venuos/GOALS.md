@@ -177,9 +177,11 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 ## 8. 下一步（按顺序）
 
-1. 安装 QEMU 与缺失宿主包（[ENVIRONMENT.md](ENVIRONMENT.md#2-待安装包)），跑通
-   `cargo xtask starry qemu --arch riscv64`。
-2. 确认官方评测镜像/脚本的获取路径。
-3. 新增赛题口径 QEMU 配置与计时脚本（M1）。
-4. 打通 RISC-V64 guest 内 rust 工具链与离线依赖（M2 第一条）。
-5. 最小 bcc 链路验证（M2 第三条）。
+宿主环境已完成（[ENVIRONMENT.md](ENVIRONMENT.md#5-验证记录2026-11-09)）：两架构都能启动，
+guest gcc 与 guest eBPF 都已跑通，8 核 / 12 核 8 GiB 也能起来。剩下的按顺序：
+
+1. 新增赛题口径 QEMU 配置与计时脚本（M1）。目前赛题配置只能手工敲命令行。
+2. 确认官方评测镜像/`buildstorm_testcode.sh` 的获取路径，对齐输出与计时口径。
+3. 打通 RISC-V64 / LoongArch64 guest 内 rust 工具链与离线依赖（M2 第一条）。
+4. 最小 bcc 链路验证（M2 第三条），起点是基线已知缺口：`BPF_BTF_LOAD`、
+   `BPF_LINK_CREATE`、`CPUMAP`/`DEVMAP`。
