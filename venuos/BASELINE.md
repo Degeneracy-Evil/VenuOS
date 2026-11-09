@@ -75,9 +75,20 @@ cargo xtask starry rootfs --arch riscv64
 镜像来源为 `tgosimages` v0.0.14，归档文件 `rootfs-riscv64-alpine.img.tar.xz`
 （sha256 `240143bef8c19978a32baa05b5952f752c4cdcf6295e93f00cd7b938a18c086c`）。
 
-## 5. 尚未验证
+## 5. 运行验证
 
-- QEMU 启动与用户态运行：宿主尚未安装 QEMU，见 [ENVIRONMENT.md](ENVIRONMENT.md#2-待安装包)。
+LoongArch64 侧已完成端到端验证（QEMU 10.2.1），详见
+[ENVIRONMENT.md](ENVIRONMENT.md#5-验证记录2026-11-09)：
+
+- 内核启动到 `root@starry:~#`，OpenRC 与网络（slirp DHCP）正常；
+- guest 内 `gcc` 真实编译并运行 C 程序，24 项断言全过；
+- guest 内 eBPF（`ebpf/sched_trace` aya 程序）附着 tracepoint 并抓到 71197 条记录。
+
+## 6. 尚未验证
+
+- **RISC-V64 的 QEMU 运行**：宿主缺少 `qemu-system-riscv64`（Ubuntu 26.04 把它单独放在
+  `qemu-system-riscv` 包里）。目前 RISC-V64 只到"构建通过"。
+- **赛题配置**：现有 QEMU 配置是 1 核、256 MiB，SMP 与 8 GiB 路径未覆盖。
 - `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未在本分支验证，也不在近期目标内。
 - 上游 CI 的容器环境版本（QEMU 11.1.1）与本机 apt 版本（10.2.1）不同；性能数据只能
   在同一 QEMU 版本内横向比较，见 [GOALS.md](GOALS.md#6-度量与记录规范)。

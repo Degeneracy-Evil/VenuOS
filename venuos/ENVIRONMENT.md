@@ -30,18 +30,24 @@ cd ~/Venuos
 ```sh
 sudo apt update
 sudo apt install -y \
-  qemu-system-misc qemu-system-arm qemu-system-x86 \
+  qemu-system-riscv qemu-system-misc qemu-system-arm qemu-system-x86 \
   libudev-dev pkg-config \
   build-essential cmake ninja-build clang lld \
   e2fsprogs dosfstools fakeroot cpio mtools \
   python3 python3-venv git curl wget xz-utils zlib1g-dev ripgrep
 ```
 
+> Ubuntu 26.04 把 RISC-V 系统模拟器单独拆到了 `qemu-system-riscv`，而
+> `qemu-system-riscv64` 这个文件名在两个包里都不存在包级依赖关系；只装
+> `qemu-system-misc` 会得到 `qemu-system-loongarch64` 而没有 `qemu-system-riscv64`。
+> 后补命令：`sudo apt install -y qemu-system-riscv`。
+
 逐项理由：
 
 | 包 | 用途 |
 | --- | --- |
-| `qemu-system-misc` | Ubuntu 26.04 里 RISC-V64 与 LoongArch64 系统模拟器都在这个包（`qemu-system-riscv64`、`qemu-system-loongarch64`）；版本 1:10.2.1 |
+| `qemu-system-riscv` | 提供 `qemu-system-riscv64`（Ubuntu 26.04 已从 misc 包拆出） |
+| `qemu-system-misc` | 提供 `qemu-system-loongarch64` 等非 x86/arm/riscv 目标；版本 1:10.2.1 |
 | `qemu-system-arm` | AArch64 `virt` 目标（`qemu-system-aarch64`），用于对照与 Starry 默认示例 |
 | `qemu-system-x86` | x86_64 目标，仅作交叉验证，可不装 |
 | `libudev-dev` | `cargo xtask` 经 `ostool` 依赖 `libudev-sys`；装上后不再需要本地垫片 |
@@ -114,3 +120,51 @@ cargo xtask clippy --package starry-kernel
 - **GitHub 直连很慢（约 30 KB/s）。** release 资源可用代理前缀，例如
   `https://ghfast.top/https://github.com/...`（实测 1–4 MB/s）。`axbuild` 首次拉取镜像注册表
   （`raw.githubusercontent.com`）可能超时并重试，缓存命中后不影响后续流程。
+
+## 5. 验证记录（2026-11-09）
+
+### 5.1 工具版本
+
+| 工具 | 版本 | 检查命令 |
+| --- | --- | --- |
+| QEMU | 10.2.1（Debian 1:10.2.1+ds-1ubuntu3.3） | `qemu-system-loongarch64 --version` |
+| CMake | 4.2.3 | `cmake --version` |
+| Ninja | 1.13.2 | `ninja --version` |
+| clang / LLD | 21.1.8 | `clang --version`、`ld.lld --version` |
+| libudev（pkg-config） | 259 | `pkg-config --modversion libudev` |
+| 内核构建链 | rustc 1.100.0-nightly (a69a63265 2026-09-03)，nightly-2026-09-04 | `rustc --version` |
+
+关于 `-V`：`ninja -V` 和 `clang -V` 都不是版本开关，报错属正常。
+
+- `ninja` 只有 `--version`（和 `-v/--verbose`、`-C`、`-f` 等），`-V` 会被当作非法短选项；
+- `clang` 的 `-V` 是"接受一个值"的选项，因此报 `argument to '-V' is missing`；版本用 `--version`。
+
+### 5.2 端到端运行（LoongArch64，QEMU 10.2.1）
+
+以下三条都在本机实际执行并通过，日志在 `/tmp/venuos-*.log`（按第 6 节规范应另行归档）：
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 内核启动 | `cargo xtask starry qemu --arch loongarch64` | 走到 `Welcome to Starry OS!` 与 `root@starry:~#`；DHCP 拿到 `10.0.2.15/24`；OpenRC 0.63 正常启动；`Initialized 13 tracepoints`、`kmod subsystem initialized` |
+| guest gcc 工具链 | `cargo xtask starry app qemu -t gcc --arch loongarch64` | guest 内 `apk add gcc musl-dev binutils` 后真实编译并运行 C 程序，`=== total: 24 passed, 0 failed ===`、`GCC TEST PASSED`（覆盖多文件编译、fork/pipe/waitpid、execve、mmap、flock、宏与 `-lm` 链接） |
+| guest eBPF 链路 | `cargo xtask starry app qemu -t ebpf/sched_trace --arch loongarch64` | `SCHED_TRACE_PASS: 71197 records, 14 distinct next tids`，说明 tracepoint 附着、`BPF_PROG_LOAD`、ringbuf 读取整条链路可用 |
+
+eBPF 这一轮同时暴露了内核缺口，对后续 BCC 计划是关键输入：
+
+```text
+bpf: unsupported command BPF_BTF_LOAD
+bpf: unsupported command BPF_LINK_CREATE
+bpf map type BPF_MAP_TYPE_CPUMAP not implemented
+bpf map type BPF_MAP_TYPE_DEVMAP not implemented
+```
+
+即：BTF 与 `BPF_LINK_CREATE` 未实现，`CPUMAP`/`DEVMAP` 未实现。aya 能自动退回
+`perf_event_open` + `PERF_EVENT_IOC_SET_BPF` 路径，所以样例仍然通过；BCC 也走这条旧路径，
+但它可能先探测 BTF/LINK，需要在 M2 里实测。
+
+### 5.3 尚未验证
+
+- **RISC-V64 的 QEMU 运行**：宿主缺少 `qemu-system-riscv64`（见第 2 节），因此只完成了构建，
+  未完成启动与 guest 内运行验证。补装后应重跑上表三条命令的 `--arch riscv64` 版本。
+- 8 核 / 8 GiB 的赛题配置：现有 QEMU 配置为 1 核、256 MiB 可用内存（`smp = 1`），SMP 与
+  大内存路径完全未被覆盖。
