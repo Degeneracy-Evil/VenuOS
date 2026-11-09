@@ -1,0 +1,83 @@
+# 开发基线记录
+
+## 1. fork 来源
+
+| 项目 | 值 |
+| --- | --- |
+| 上游仓库 | `https://github.com/rcore-os/tgoskits` |
+| 上游分支 | `dev` |
+| 基线 commit | `ef5b1fa3d9be768abf530bde76124a98d935d910` |
+| 提交时间 | 2026-11-09 09:29:59 +0800 |
+| 提交标题 | `fix(ax-net): bind the vsock connection request before publishing it (#2774)` |
+| 上游 tree（对象名） | `38be77299df0969d7a9f14573fcd6d219d98247f` |
+| 导入方式 | `git archive <sha>` 全树导入，不带上游历史 |
+| 首个提交 | `fork: from tgoskits commit ef5b1fa3d9be768abf530bde76124a98d935d910` |
+
+## 2. 选择依据
+
+1. **这是 fork 时 `dev` 分支的最新提交，且该精确提交的持续集成结论为成功。**
+   对应 GitHub Actions：workflow `CI`、run `42545878462`、event `push`、conclusion `success`。
+   同一树上还跑过 `Release-plz`（success）与定时任务 `Docs Pages`（failure，仅文档站定时部署，
+   不影响代码路径）。
+2. **此前三个提交的 CI 失败不构成基线风险。** 我逐个核对了失败任务集合：
+   `0a9c47a8e1`（run `42545634856`）共有 40 个任务，唯一失败项是
+   `AxVisor / Board ROC-RK3568-PC · Linux guest`，即 AxVisor 在实体板卡上的 Linux 客户机
+   用例；本分支不使用那条路径。其后的 `38e8984171`、`e194381a61` 是同一批次连续合入，
+   失败项同属板卡路径；最后一个 `ef5b1fa3d` 的完整树 CI 已通过。
+3. **选择 tip 而不是更早的提交，是为了避免基线缺失已合入的 StarryOS 正确性修复。**
+   这几天合入的 epoll 扫描引用、`perf` 文件与 `bpf_perf_event_output` 隔离、kprobe
+   休眠上下文文本补丁、tty 前台进程组等提交都在基线内，直接与后续 eBPF 探针和
+   BuildStorm 负载相关，回退到更早的提交等于重新引入已知问题。
+
+## 3. 导入完整性验证
+
+导入后逐对象比对，结论是内容与上游 tree 一致：
+
+| 检查 | 结果 |
+| --- | --- |
+| 上游 tree 条目总数 | 9791（含 2 个 submodule gitlink） |
+| 实际导入文件与符号链接 | 9789 |
+| `git hash-object` 与上游 blob 逐一比对 | 除 22 个“指向目录的符号链接”（`.claude/skills/* -> ../../.agents/skills/*`）外全部一致；这 22 项按目录语义比对一致 |
+| 未跟踪文件 / 本地改动 | 无 |
+
+两点说明：
+
+- 两个 submodule（`apps/starry/cpu-video-test/assets`、`apps/starry/cpu-audio-test/assets`）没有
+  初始化。它们只服务于 CPU 音视频测试应用，与本次赛题无关；需要时执行
+  `git submodule update --init`。
+- 会话环境里 GNU tar 1.35 在深层目录创建时报 `Function not implemented`，因此导入与
+  工具链解压改用 Python `tarfile` 完成。这是宿主沙箱限制，不是仓库问题。
+
+## 4. 基线构建验证（已完成）
+
+环境见 [ENVIRONMENT.md](ENVIRONMENT.md)。两条命令都在本机实际执行并通过：
+
+```sh
+. venuos/env.sh
+cargo xtask starry build --arch riscv64      # 退出码 0
+cargo xtask starry build --arch loongarch64  # 退出码 0
+```
+
+| 项 | RISC-V64 | LoongArch64 |
+| --- | --- | --- |
+| 冷构建耗时（cargo build 阶段） | 165.65 s | 180.41 s |
+| 产物 | `target/riscv64gc-unknown-none-elf/release/starryos.bin`（9 062 720 B，含 RISC-V Image 头校验） | `target/loongarch64-unknown-none-softfloat/release/starryos`（245 684 200 B，UEFI/PIE） |
+| 附带产物 | `starryos.axbt`（AXBT 符号表）、`starryos.axks` | 同左 |
+
+RISC-V64 根文件系统也已生成并校验：
+
+```sh
+cargo xtask starry rootfs --arch riscv64
+# target/axbuild/rootfs/rootfs-riscv64-alpine.img
+# Alpine 3.23.6，ext4，2.9 GB
+```
+
+镜像来源为 `tgosimages` v0.0.14，归档文件 `rootfs-riscv64-alpine.img.tar.xz`
+（sha256 `240143bef8c19978a32baa05b5952f752c4cdcf6295e93f00cd7b938a18c086c`）。
+
+## 5. 尚未验证
+
+- QEMU 启动与用户态运行：宿主尚未安装 QEMU，见 [ENVIRONMENT.md](ENVIRONMENT.md#2-待安装包)。
+- `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未在本分支验证，也不在近期目标内。
+- 上游 CI 的容器环境版本（QEMU 11.1.1）与本机 apt 版本（10.2.1）不同；性能数据只能
+  在同一 QEMU 版本内横向比较，见 [GOALS.md](GOALS.md#6-度量与记录规范)。

@@ -1,0 +1,185 @@
+# Venuos 开发目标
+
+本文记录竞赛目标、当前起点、里程碑与验收口径。基线提交与验证见
+[BASELINE.md](BASELINE.md)，环境见 [ENVIRONMENT.md](ENVIRONMENT.md)。
+
+## 1. 赛题目标
+
+### 1.1 计分任务
+
+| 任务 | 内容 | 我们的对策 |
+| --- | --- | --- |
+| BuildStorm | 在 QEMU 上的自研内核里，**离线从源码全量编译 `arceos-helloworld`**，按编译耗时计分：成功是门槛，加速分相对同一评测机的 Linux 基线 `B` 计算 | 直接以本项目自带的 `cargo xtask arceos build -p arceos-helloworld` 为被测负载，内核侧优化缺页、页缓存、文件系统 I/O 与多核并行度 |
+| CAgent（glibc / musl） | 在自研内核上跑官方测试套件 | 复用 StarryOS 现有的 LTP / test-suit 兼容性成果，优先修高频失败项 |
+| 工具链与命令 | 竞赛镜像中的 `gcc`、`rustc`、`vim`、`git` 等必须是官方 Linux 二进制，由内核直接执行 | 使用官方 ext4 镜像作为根文件系统底座，只注入我们自己的内核/测试辅助文件，不用自研包装程序替代官方二进制 |
+
+参考依据：上一届第一、第二名（`~/T202610617999569-3165` 即 MossOS、`~/evilos`）的公开材料。
+MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos build -p arceos-helloworld`，
+工具链与 minibuild 校验不计分；其决赛 QEMU 配置为 RISC-V64 8 核 8 GiB、LoongArch64 12 核 8 GiB；
+最终两侧 BuildStorm 均为 180 分，本地口放下编译耗时从 993.08 s 降到 354.27 s（Linux 基线 413.31 s）。
+这说明本题的分数差距几乎全部来自"内核在重文件 I/O + 多进程编译负载下能否并行起来"。
+
+### 1.2 目标平台
+
+| 平台 | 配置 | 说明 |
+| --- | --- | --- |
+| QEMU `virt` RISC-V64 | 8 vCPU / 8 GiB | 必做，主战场 |
+| QEMU `virt` LoongArch64 | 12 vCPU / 8 GiB | 必做，LoongArch 走动态平台 + UEFI 路径（`qemu-loongarch64.toml` 中 `uefi = true`） |
+| QEMU `virt` AArch64 / x86_64 | — | 仅用于对照与快速回归，不作为提交目标 |
+
+现有 QEMU 配置默认是 512 MiB 内存、默认核数（见 `os/StarryOS/configs/qemu/qemu-riscv64.toml`），
+与赛题配置不同。**第一件要新增的东西就是赛题口径的 QEMU 配置**，不能让性能数据建立在默认配置上。
+
+## 2. 起点能力盘点
+
+这一节是"我们直接从 StarryOS 起步"的底气所在，路径都指向本仓库现成实现。
+
+| 能力 | 位置 | 现状 |
+| --- | --- | --- |
+| 统一构建/运行/测试入口 | `xtask/`、`scripts/axbuild/` | `cargo xtask starry build/qemu/rootfs/test/app/perf` 均可用；BuildStorm 的被测命令 `cargo xtask arceos build -p arceos-helloworld` 本身就在这套工具里 |
+| 内核内自编译先例 | `apps/starry/selfhost/selfhost-full-kernel`、`docs/docs/build/starry/self-compilation.md` | 已有在 StarryOS 内用 cargo 编译 StarryOS 自身的完整流程（x86_64 + KVM、两个 cargo job、`SELF_COMPILE_SUCCESS` 标记）。**当前只覆盖 x86_64**，RISC-V 侧入口会拒绝，需要按赛题平台重新适配 |
+| 托管 Alpine 根文件系统 | `scripts/axbuild/src/starry/rootfs.rs`、`starry/apk.rs` | 默认拉取 tgosimages 的 `rootfs-<arch>-alpine.img`（Alpine 3.23.6），会自动改写 `/etc/apk/repositories` 与 `resolv.conf`；`apk` 可用，因此 guest 内装 `gcc`/`llvm`/`python3`/`bcc` 可行 |
+| guest 内 gcc / LLVM | `apps/starry/gcc/`、`apps/starry/llvm22/` | 已有 app 在 guest 里 `apk add gcc musl-dev binutils` 并真实编译运行；LLVM 22 工具链有精确断言用例集。可作为"guest 工具链可用"的现成证据 |
+| eBPF 运行时 | `os/StarryOS/kernel/src/ebpf/`（`sys_bpf` 分发）、`kernel/src/perf/` | 支持 `BPF_MAP_CREATE`、`BPF_PROG_LOAD`、`BPF_RAW_TRACEPOINT_OPEN`、`BPF_MAP_{UPDATE,LOOKUP,DELETE,GET_NEXT_KEY,FREEZE,LOOKUP_AND_DELETE}_ELEM`；有 rbpf 解释器与 x86_64 JIT；helper 表含 `bpf_probe_read`、`bpf_get_current_pid_tgid`、`bpf_get_current_comm` 等 |
+| 探针附着 | `kernel/src/perf/{kprobe,uprobe,tracepoint,raw_tracepoint,bpf}.rs`、`kernel/src/pseudofs/sysfs.rs` | 支持 kprobe / kretprobe / uprobe / tracepoint / raw tracepoint，`PERF_EVENT_IOC_SET_BPF` 已实现；`/sys/bus/event_source/devices/{k,u}probe/type` 已暴露（type 6/7，bcc/libbpf/aya 都按这个 ABI 探测），`format/retprobe` 也可读 |
+| 用户态 eBPF 样例 | `apps/starry/ebpf/`（`syscall_count`、`kret`、`mytrace`、`rawtp`、`upb`、`upb2`、`profile`、`sched_trace`、`net_queue_poll`） | 全部基于 aya/Rust，四架构均为通过状态；是验证内核 eBPF 链路的第一手用例 |
+| cgroup | `components/ax-cgroup/`（`node.rs`、`pids.rs`、`membership.rs`、`namespace.rs`） | 已有 cgroup 节点树、pids 控制器、成员关系与同步原语 |
+| namespace | `kernel/src/namespace/`（`mnt.rs`、`uts.rs`）、`test-suit/starryos/qemu/system/test-{cgroup-ns,unshare-fs,per-ns-mounts,max-ns-entries,pidfd-*}` | 已有 mount/UTS 等命名空间与对应系统用例 |
+| 性能观测 | `cargo xtask starry perf`（`scripts/axbuild/src/starry/perf/`）、`tools/qperf/` | 现成的 guest perf 采样 + 火焰图链路（`--mode tb` 走 QEMU gdbstub，另有 `--host-perf` 宿主侧指标），可直接用于 BuildStorm 的 CPU 侧热点定位 |
+| 测试体系 | `test-suit/starryos/qemu/**`、`cargo xtask starry test qemu` | 大量系统调用/语义用例，可按需挑选与 BuildStorm 相关的子集做回归 |
+
+### 2.1 明确缺口
+
+1. **没有 riscv64 / loongarch64 的内核内自编译流程。** 现有 selfhost 只跑 x86_64；BuildStorm 要在
+   RISC-V/LoongArch guest 里跑 `cargo` + `rustc`，并把 `arceos-helloworld` 的依赖树离线准备好。
+2. **没有赛题口径的评测脚本。** 官方镜像是 `/glibc/buildstorm_testcode.sh`（见 MossOS 的
+   `src/init_final.sh`），本仓库没有这份脚本，也没有等价实现。需要从组委会拿到官方评测镜像/脚本，
+   或按官方输出格式（`BUILDSTORM_TOOLCHAIN` / `BUILDSTORM_MINIBUILD` / `BUILDSTORM_BEGIN` /
+   `BUILDSTORM_COMPILE ... elapsed_s=...`）自己实现对齐版本。
+3. **没有 BCC。** 现有 eBPF 用户态全部是 aya（Rust，预编译 BPF 对象）。BCC 的运行模型不同：它在
+   guest 内用 clang/LLVM 把 BPF C 现场编译成目标码，再用 libbpf 装载、用 `perf_event_open` 附着。
+   我们要补的是 guest 侧 bcc/libbpf/clang/头文件，并验证内核侧 ABI 覆盖是否够用。
+4. **BuildStorm 性能尚未测量。** folio 页缓存、只读文件页直映、PCP、`mprotect` 按 VMA、ext4 锁外
+   I/O 等在 StarryOS 中的实现状态未知，必须先有可信基线再有优化。
+
+## 3. 里程碑
+
+每个里程碑都以"可复现命令 + 真实日志"为完成标志；日志按第 6 节规范落盘。
+
+### M0 基线与环境（本轮完成）
+
+- 固定基线 commit、导入仓库、记录来源与 CI 证据。
+- 宿主环境就绪：Rust 固定 nightly、musl 交叉工具链、`cargo-binutils`、镜像缓存。
+- RISC-V64 / LoongArch64 内核可构建通过。
+- 交付：`venuos/BASELINE.md`、`venuos/ENVIRONMENT.md`。
+
+退出条件：`cargo xtask starry build --arch {riscv64,loongarch64}` 均退出码 0（已达成）。
+
+### M1 赛题口径运行与计时口径
+
+- 新增赛题 QEMU 配置（8 核 8 GiB / 12 核 8 GiB，`-snapshot`），不改现有默认配置。
+- 确认 QEMU 启动、`apk`、网络、`debugfs` 注入都可用。
+- 拿到或对齐官方评测脚本，实现 `BUILDSTORM_*` 输出与计时。
+- 产出第一份 RISC-V64 基线耗时（三次取中位数），记入日志。
+
+退出条件：单轮完整跑通编译（无论快慢），日志里出现 begin/compile/ok 三段标记，退出码为 0。
+
+### M2 guest 内工具链完备（rust / gcc / bcc）
+
+- **rust**：在 guest 内提供固定 nightly（含 `rust-src`、`riscv64gc-unknown-none-elf` / bare target）、
+  预置 cargo registry 与 git 依赖，做到 `--offline` 可编译 `arceos-helloworld`。
+- **gcc**：`apk add gcc musl-dev binutils` 后能编译并运行 C 程序（已有 `apps/starry/gcc` 可作为回归）。
+- **bcc**：guest 内 `apk add bcc bcc-tools python3 clang llvm libbpf`（具体包名以 Alpine 3.23 为准），
+  跑通一个最小工具，例如 `execsnoop`/自写 `bcc` 脚本，证明：
+  `clang -target bpf` 编译 → `BPF_PROG_LOAD` → `perf_event_open(PERF_TYPE_PROBE)` →
+  `PERF_EVENT_IOC_SET_BPF` → `PERF_EVENT_IOC_ENABLE` → ringbuf/mmap 读事件 全链路可用。
+
+退出条件：三条工具链各自的成功标记都能在 guest 串口日志中看到；缺哪个内核 ABI 就记录到待补清单。
+
+### M3 可观测性与调优探针
+
+- 建立两套互补观测：
+  1. CPU/调用栈：`cargo xtask starry perf`（采样，火焰图）；
+  2. 内核路径计数与阻塞：基于 eBPF 的 kprobe/kretprobe 探针（锁等待、缺页、页缓存命中、块设备
+     提交/完成、`mprotect`/`mmap` 频次）。
+- 探针只在独立 profiling 轮次开启，不进入计时轮次。
+- 产出"BuildStorm 热点与瓶颈清单"，每项附证据（火焰图或探针计数）。
+
+退出条件：能稳定回答"这轮时间花在哪 3 个内核路径上"，并且探针本身在 8 核下不 panic、不丢事件。
+
+### M4 性能优化
+
+按 M3 证据排序，优先做能提升多核并行度而不是只削单次系统调用的改动。候选方向（来自 MossOS
+公开报告的同类根因，需在本仓库代码上逐项确认是否仍然存在）：
+
+| 方向 | 关注位置 |
+| --- | --- |
+| 缺页路径不要把慢操作放在地址空间锁内 | `os/StarryOS/kernel/src/mm/`、`ax-mm` |
+| 页缓存粒度与预读（folio/fault-around）、只读文件页直接映射 | `ax-fs-ng` 页缓存、`mm` 的 COW 路径 |
+| 物理页分配/释放的 per-CPU 缓存 | `memory/ax-alloc` |
+| `mprotect` 按 VMA 定位 + 批量 TLB 刷新 | `kernel/src/mm/`、`ax-cpu` TLB |
+| 文件系统与块设备：锁外数据 I/O、多请求在途 | `fs/ax-fs-ng`、NVMe/virtio-blk 驱动（`drivers/`） |
+| 目录项 / inode 元数据并发缓存 | `ax-fs-ng` |
+
+每一项都必须附"优化前后同一配置三次测量"的数据，且不得让 `cargo xtask starry test qemu` 的
+相关子集回退。
+
+退出条件：RISC-V64 与 LoongArch64 都能稳定跑完整轮，且有可复现的耗时下降。
+
+### M5 交付
+
+- 提交物：内核代码、赛题口径配置、评测/计时脚本、探针与调优记录、复现文档。
+- 对外交付文档仍用中文，代码注释用英文，遵守根 `AGENTS.md`。
+
+## 4. eBPF / BCC 计划的边界
+
+- 我们的定位是**用 eBPF 做调优观测**，不是把 eBPF 当卖点功能。因此优先保证：
+  附着链路稳定、探针开销可控（8 核下 <5% 墙钟影响）、事件不丢。
+- 需要验证的内核 ABI 缺口（当前代码未暴露，若 bcc 需要则要补）：
+  `BPF_OBJ_GET_INFO_BY_FD`、`BPF_LINK_CREATE`/`BPF_PROG_ATTACH`、BTF（`BPF_BTF_LOAD`、
+  `/sys/kernel/btf/vmlinux`）、以及 bcc 依赖的 `bpf_get_current_task`、
+  `bpf_probe_read_user{,_str}`、`bpf_ktime_get_ns`、`bpf_perf_event_output` 等 helper 的完整语义。
+- 若 bcc 的某些特性依赖 tracefs（`/sys/kernel/debug/tracing/kprobe_events`）而 StarryOS 未实现，
+  优先使用 PMU 路径（`/sys/bus/event_source/devices/kprobe/type`），必要时再补 tracefs 兼容层。
+- 探针程序统一放 `apps/starry/ebpf/`（aya 风格）或新增 `venuos/probes/`（bcc 脚本），两者不混用。
+
+## 5. 与上文参考实现的关系
+
+可以参考思路，但不能照搬代码：MossOS 与 EvilOS 都是各自独立的内核实现（MossOS 亦源自 StarryOS
+早期演化），我们的内核代码与它们不同源。可借鉴的是：
+
+- 评测口径与日志格式（`BUILDSTORM_*`、每轮 `-snapshot`、三次取中位数）；
+- 优化项的因果链（哪个锁、哪条路径、为什么限制并行度）；
+- 风险清单（walk 页表锁、COW 抖动、ext4 全局锁、`-snapshot` 对宿主 I/O 计数的干扰）。
+
+## 6. 度量与记录规范
+
+1. **每轮必须固定**：内核 commit、QEMU 版本与完整命令行、根文件系统镜像 sha256、vCPU 数与内存、
+   `-snapshot` 开关、宿主机是否空闲。
+2. **计时口径**：被测区间只包含 `cargo xtask arceos build -p arceos-helloworld`；工具链与 minibuild
+   校验不计时。三次串行取中位数，同时记录最小值/最大值。
+3. **同时记录**：宿主侧 QEMU 的 `%CPU`（当作"有效核数"）、RSS、宿主 I/O 读写量，1 秒间隔采样。
+4. **日志落盘**：`venuos/logs/<阶段>-<日期>-<arch>/`，包含 `console.log`、`summary.tsv`、
+   `cmd.txt`。日志不进 Git（见 `venuos/logs/.gitignore`）。
+5. **失败也要留证**：超时、panic、卡住都单独记录并说明，不把"跑到一半没输出"当作通过。
+6. **profiling 与计时分离**：带探针或 gdbstub 的运行一律不计入性能数据。
+
+## 7. 风险与待决问题
+
+| 风险 | 影响 | 处理 |
+| --- | --- | --- |
+| 拿不到官方评测镜像/脚本，自建口径与官方不一致 | 分数无法预估 | 尽早向组委会确认镜像与 `buildstorm_testcode.sh`；同时先按公开日志格式实现等价版本 |
+| guest 内 rustc 在 8 核 QEMU TCG 下更慢（MossOS 本地 354 s，评测机可能更慢） | 单轮时间成本高，迭代慢 | 开发期先在宿主机缩小规模（`-p arceos-helloworld` 单包 + 限定 jobs）跑通链路，再跑全量 |
+| QEMU 版本差异（apt 10.2.1 vs 仓库/CI 11.1.1） | 跨环境数据不可比 | 只在同一 QEMU 版本内做横向对比；需要对齐时用容器镜像 |
+| bcc 依赖的内核 ABI 缺失较多，补全成本高 | 探针方案落空 | M2 先做一个最小 bcc 链路验证；若缺口过大，退回 aya 预编译方案 + qperf 采样，仍能满足"用 eBPF 调优" |
+| LoongArch 走 UEFI 动态平台，启动与 12 核 SMP 稳定性风险更高 | 双平台得分不均衡 | RISC-V 先出成绩，LoongArch 并行推进；每次改动同时验证两架构构建 |
+| 沙箱限制（tar、网络速度）影响协作 | 环境搭建与依赖获取慢 | 见 [ENVIRONMENT.md](ENVIRONMENT.md#4-已知环境坑)；依赖尽量预置到镜像缓存 |
+
+## 8. 下一步（按顺序）
+
+1. 安装 QEMU 与缺失宿主包（[ENVIRONMENT.md](ENVIRONMENT.md#2-待安装包)），跑通
+   `cargo xtask starry qemu --arch riscv64`。
+2. 确认官方评测镜像/脚本的获取路径。
+3. 新增赛题口径 QEMU 配置与计时脚本（M1）。
+4. 打通 RISC-V64 guest 内 rust 工具链与离线依赖（M2 第一条）。
+5. 最小 bcc 链路验证（M2 第三条）。
