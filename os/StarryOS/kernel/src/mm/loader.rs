@@ -15,7 +15,7 @@ use zerocopy::IntoBytes;
 use crate::{
     StarryError, StarryResult,
     mm::{
-        UserVirtualAddressLayout,
+        MappingPermissions, UserVirtualAddressLayout,
         aspace::{AddrSpace, AddressSpaceId, MappingOperation, VmEpoch},
     },
     sync::Mutex,
@@ -333,10 +333,23 @@ fn map_elf<'a>(
             Some(file_end),
             false,
         );
-        uspace.map(
+        // Linux grants every mapping the full `VM_MAYREAD|VM_MAYWRITE|VM_MAYEXEC`
+        // envelope regardless of the initial protection, so a later
+        // `mprotect` may widen it.  The dynamic loader depends on that for
+        // binaries with text relocations: it makes a read-only text segment
+        // writable to apply them.  Deriving the envelope from the backend
+        // keeps the file's own access limits intact (a shared mapping still
+        // cannot gain write on a read-only descriptor).
+        let flags = mapping_flags(ph.flags);
+        let maximum = backend.maximum_mapping_flags(flags);
+        uspace.map_with_permissions(
             seg_start.align_down_4k(),
             seg_align_size,
-            mapping_flags(ph.flags),
+            MappingPermissions {
+                current: flags,
+                reported: flags,
+                maximum,
+            },
             false,
             backend,
         )?;
