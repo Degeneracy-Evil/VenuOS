@@ -23,7 +23,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 | 平台 | 配置 | 说明 |
 | --- | --- | --- |
-| QEMU `virt` RISC-V64 | 8 vCPU / 8 GiB | 必做，主战场 |
+| QEMU `virt` RISC-V64 | 8 vCPU / 8 GiB | 必做，主战场；官方镜像下已实测，见 BUILDSTORM §5.2 |
 | QEMU `virt` LoongArch64 | 12 vCPU / 8 GiB | 必做，LoongArch 走动态平台 + UEFI 路径（`qemu-loongarch64.toml` 中 `uefi = true`） |
 | QEMU `virt` AArch64 / x86_64 | — | 仅用于对照与快速回归，不作为提交目标 |
 

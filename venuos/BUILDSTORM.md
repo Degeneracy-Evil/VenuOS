@@ -247,6 +247,81 @@ python3 venuos/upstream/buildstorm/judge_buildstorm-glibc.py venuos/logs/linux-b
 
 STARRYOS 侧只把 `--kernel starry` 与 `--kernel-bin` 换掉即可，其余参数保持一致。
 
+## 5.2 第一轮实测（RISC-V64，官方镜像 + 官方 QEMU）
+
+镜像：`~/sdcard-rv-pub.img.gz` / `~/sdcard-la-pub.img.gz` 解压后均为 15 032 385 536 字节的
+**裸 ext4 镜像（无分区表，偏移 0 就是 superblock）**，sha256：
+
+```
+d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5  sdcard-la-pub.img
+d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c  sdcard-rv-pub.img
+```
+
+镜像内容与官方脚本的假设一致：`/glibc/{buildstorm,cagent}_testcode.sh`、`/glibc/{busybox,agent_lite,
+simple_llm_server,ss}`、`/work/tgoskits`、`/root/.cargo`、`/root/.rustup`
+（`nightly-2026-05-28-<arch>`）。镜像里**没有任何 init**（无 `/sbin/init`、无 systemd、无
+`/etc/inittab`），所以测试脚本必须由内核侧或串口命令启动；`/work/buildstorm.build.out` 是打包镜像时
+在构建机上留的产物，其中 `cargo build` 阶段 311.95 s。
+
+QEMU 接线按判分页面：RV `-device virtio-blk-device,bus=virtio-mmio-bus.0`，
+LA `-device virtio-blk-pci`，`-snapshot`，8 GiB。
+
+| 内核 | 命令 | 结果 |
+| --- | --- | --- |
+| Linux 6.12.116 | `run-qemu.sh --arch rv64 --kernel linux ... --cmd 'sh /glibc/buildstorm_testcode.sh'` | `TOOLCHAIN ok`、`MINIBUILD ok`、`COMPILE ok=true elapsed_s=594.78 cores=8 bytes=1681000` |
+| **StarryOS（本仓库基线）** | 同上，`--kernel starry` | `TOOLCHAIN ok`、`MINIBUILD ok`、`COMPILE ok=true elapsed_s=2294.82 cores=8 bytes=1681000` |
+
+结论：
+
+- 编译能跑通，但 StarryOS 比同一台机器、同一镜像、同一 QEMU 配置下的 Linux **慢 3.86 倍**
+  （2294.82 s vs 594.78 s），这是后续优化的总量。
+- 按 judge 常量 `B = 1616.09 s` 计算：时间分 `120 × (2B − t)/B = 69.6`，本题脚本分
+  `8 + 12 + 40 + 69.6 = 129.6 / 180`（折合决赛 32.4 / 50）。
+- 只要再快 **1.42 倍**（t ≤ 1616.09 s）就能拿满 120 时间分；追平 Linux 需要 3.86 倍。
+  这两条是完全不同的难度，先把 1.42 倍拿到手更现实。
+
+### 5.3 跑通 BuildStorm 前必须修的内核缺陷（已修）
+
+第一次用官方镜像启动时，`rustc`/`cargo` 全部失败：
+
+```
+rustc: error while loading shared libraries: cannot make segment writable for relocation: Permission denied
+```
+
+定位过程与结论：
+
+1. `LD_DEBUG=reloc` 显示失败发生在重定位可执行文件自身（`rustup`，`readelf -d` 里有
+   `(TEXTREL)` 标签）之后；glibc 对有文本重定位的 ELF 会把只读段 `mprotect` 成可写再打补丁。
+2. 临时在 `sys_mprotect` 打印每次调用后抓到：
+
+   ```
+   MPROTECT FAIL addr=0x1000 len=0xb39000 prot=0x7 error=PermissionDenied
+   ```
+
+   `prot=0x7` 即 `PROT_READ|PROT_WRITE|PROT_EXEC`，正是 glibc 的文本重定位补丁。
+3. 拒绝来自 `AddrSpace::protect_with_reported_flags` 的 `entry.max_rights().contains(flags)` 检查。
+   根因是 ELF 装载器 `mm/loader.rs::map_elf` 建 VMA 时把 **maximum 权限位设成了初始权限**
+   （代码段只有 R|X），而 Linux 在 `mmap_region()` 里对任何映射都无条件设置
+   `VM_MAYREAD|VM_MAYWRITE|VM_MAYEXEC`，所以运行期 `mprotect` 可以扩权。
+
+修复：`map_elf` 用 `backend.maximum_mapping_flags(flags)` 作为权限信封传给
+`map_with_permissions`，与 `sys_mmap` 已有的做法一致。修完后 `rustup`/`rustc`/`cargo` 在
+StarryOS 上正常运行（`rustc 1.98.0-nightly (57d06900f 2026-05-27)`）。
+
+回归用例：`test-suit/starryos/qemu/system/test-mprotect-maywrite`（文本段可临时加写并恢复执行；
+只读 fd 的私有映射可加写且写入不落盘）。实测：
+
+| 内核 | 结果 |
+| --- | --- |
+| 未修复 | `FAIL ... mprotect(PROT_READ|PROT_WRITE|PROT_EXEC) on the read-only text segment | errno=13 (Permission denied)`，13 pass / 1 fail |
+| 修复后 | 14 pass / 0 fail |
+
+### 5.4 LoongArch64 状态：仍被 virtio-blk PCI 阻断
+
+官方 LA 接线是 `virtio-blk-pci`，而本仓库 virtio-blk 只有 FDT/MMIO 通路（见 §4.2），
+StarryOS 在该接线下启动即 `No working init found`。Linux 6.12.116 用同样接线能正常挂载同一镜像，
+说明镜像与 QEMU 没问题。**LA 侧在补上 PCI transport 之前无法参加 BuildStorm。**
+
 ## 6. 下一步 checklist
 
 1. 官方镜像下载完成后：确认格式（ext4/分区镜像/需要 initramfs），用官方 QEMU 参数启动到 shell。

@@ -145,6 +145,20 @@ make -j96 && make install
 产物：`~/opt/qemu-10.0.2/bin/qemu-system-{loongarch64,riscv64,aarch64,x86_64}`。
 用法见 `venuos/scripts/run-qemu.sh`（默认就指向这个前缀）。
 
+## 4.2 官方评测镜像（已就位）
+
+| 文件 | 大小（解压后） | sha256 |
+| --- | --- | --- |
+| `~/sdcard-rv-pub.img`（源 `sdcard-rv-pub.img.gz`） | 15 032 385 536 B | `d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c` |
+| `~/sdcard-la-pub.img`（源 `sdcard-la-pub.img.gz`） | 15 032 385 536 B | `d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5` |
+
+裸 ext4（无分区表），根下有 `/glibc`（测例脚本与 busybox/agent_lite/simple_llm_server）、
+`/work/tgoskits`（被测源码）、`/root/.cargo`、`/root/.rustup`（nightly-2026-05-28）。
+镜像内**没有 init**，启动后需要我们用串口或 `init=` 启动测例脚本。
+
+官方 QEMU 接线（与 evilos / MossOS 的记录一致）：RV64 `virtio-blk-device`（virtio-mmio），
+LA64 `virtio-blk-pci`；`-snapshot`；内存 8 GiB；核数 8 / 12。
+
 ## 5. 验证记录（2026-11-09）
 
 ### 5.1 工具版本
