@@ -178,10 +178,13 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 ## 8. 下一步（按顺序）
 
 宿主环境已完成（[ENVIRONMENT.md](ENVIRONMENT.md#5-验证记录2026-11-09)）：两架构都能启动，
-guest gcc 与 guest eBPF 都已跑通，8 核 / 12 核 8 GiB 也能起来。剩下的按顺序：
+guest gcc 与 guest eBPF 都已跑通，8 核 / 12 核 8 GiB 也能起来。官方测例与计分口径已明确，
+见 [BUILDSTORM.md](BUILDSTORM.md)：`B` 约为 RV 1616 s / LA 1985 s，`t ≤ B` 即拿满时间分。
 
-1. 新增赛题口径 QEMU 配置与计时脚本（M1）。目前赛题配置只能手工敲命令行。
-2. 确认官方评测镜像/`buildstorm_testcode.sh` 的获取路径，对齐输出与计时口径。
-3. 打通 RISC-V64 / LoongArch64 guest 内 rust 工具链与离线依赖（M2 第一条）。
-4. 最小 bcc 链路验证（M2 第三条），起点是基线已知缺口：`BPF_BTF_LOAD`、
+1. 等官方 Debian glibc 镜像下载完成，验证"能启动 + 能跑 rustc/cargo"。
+2. 用镜像内 `/work/tgoskits` 原样跑官方 `buildstorm_testcode.sh`，先用
+   `judge/judge_buildstorm-glibc.py` 确认日志能被解析。
+3. 把赛题 QEMU 配置（8 核 8G / 12 核 8G、`-snapshot`）固化成配置与运行脚本（M1）。
+4. 构建官方 QEMU `10.0.2-la-patchJuly142025`，复跑 LoongArch 启动与 app，排除版本差异。
+5. 最小 bcc 链路验证（M2 第三条），起点是基线已知缺口：`BPF_BTF_LOAD`、
    `BPF_LINK_CREATE`、`CPUMAP`/`DEVMAP`。

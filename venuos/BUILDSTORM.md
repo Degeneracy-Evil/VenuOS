@@ -1,0 +1,151 @@
+# BuildStorm 赛题事实与评测环境对照
+
+来源：`https://github.com/oscomp/testsuits-for-oskernel`，分支 `final-2026`，
+commit `b5ec6ef8497e1818cbdec3b54bb722f036e57972`（2026-07-29，`Merge pull request #60
+from Alayfolk64/fix/buildstorm-timed-baseline`）。
+
+取回的文件放在 `venuos/upstream/buildstorm/`，逐文件用 `git hash-object` 与上游 git 对象比对一致：
+
+| 文件 | sha256 |
+| --- | --- |
+| `buildstorm_testcode.sh`（`scripts/`） | `2f656a668076803fb465409374b6bcbb1fcbbc4f5c17a72b8ea4695668b9b33e` |
+| `cagent_testcode.sh`（`scripts/`） | `4be062a417119d9a2bc630e8eec782998aed37978644d4302a982641db117074` |
+| `judge_buildstorm-glibc.py`（`judge/`） | `f9bc3c5c640217947775759b5b02aa4ceedfa76728d25d4f06d94ef5bc9d64dd` |
+| `judge_cagent-glibc.py`（`judge/`） | `86b7460b2b24aa8b50cbaefb39e8cd1f677b6e9e5fcc7ed798151c191e35a74c` |
+| `testsuits-README.md`（仓库 `README.md`） | `20eb5abc1e23ebed2cef18c5ca0265ee59be2741b44127e6ecc35500e02eb947` |
+
+重新获取：
+
+```sh
+git clone --depth 1 -b final-2026 https://github.com/oscomp/testsuits-for-oskernel /tmp/oscomp-testsuits
+# 或用代理取单文件：
+curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/oscomp/testsuits-for-oskernel/final-2026/scripts/buildstorm_testcode.sh
+```
+
+## 1. 计分结构
+
+决赛两道题各 200 分、各占 50%，合计按 100 分记。BuildStorm 的 200 分拆成 180 分脚本分 + 20 分
+人工文档分，脚本分由 `judge_buildstorm-glibc.py` 解析串口日志得到：
+
+| 项 | 分值 | 判定 |
+| --- | --- | --- |
+| `BUILDSTORM_TOOLCHAIN ok` | 8 | guest 内 `rustc --version && cargo --version` 成功 |
+| `BUILDSTORM_MINIBUILD ok` | 12 | `cargo new` + `cargo build` + 运行输出 `Hello, world!` |
+| `BUILDSTORM_COMPILE mode=multi ok=true` | 40 | 编译成功门槛（返回码 0、产物存在且 ≥ 500000 字节） |
+| 编译加速分 | 120 | `120 × clamp((2B − t) / B, 0, 1)` |
+
+- `t` 是 guest 内 `/proc/uptime` 测出的编译耗时，只覆盖 `cargo xtask arceos build -p arceos-helloworld`；
+  `tg-xtask` 的预构建明确不计时。篡改时钟或 `/proc/uptime` 视为作弊。
+- `B` 是同一磁盘、同一评测机、同一 QEMU 配置下 Linux 的实测基线。judge 内的自检常量：
+  RISC-V64 `B = 1616.09 s`、LoongArch64 `B = 1985.21 s`，可用 `judge/config.json` 的
+  `baseline.rv_s` / `baseline.la_s` 覆盖，平台正式判分可能使用别的值。
+- 换算：`t ≤ B` 拿满 120；`t ≥ 2B` 得 0。以 `B = 1616 s` 为例，`t = 400 s` → 120 分，
+  `t = 800 s` → 60 分，`t = 1200 s` → 30 分。所以**只要编译成功且跑进约 1600 s（RV）/ 2000 s（LA），
+  时间分就是满分**，这与上一届 MossOS 的 354–496 s 是同一量级。
+- judge 只对核数做告警（`EXPECTED_CORES = {riscv64: 8, loongarch64: 12}`），不因此扣分，但核数不足
+  会让时间分失真，正式评测机要求不少于 8 物理核。
+
+## 2. 官方脚本的实际行为（关键细节）
+
+`buildstorm_testcode.sh` 在 **guest 内**执行，逐条读下来有几处硬约束：
+
+1. 先 `mount -t proc proc /proc`、`-t sysfs sysfs /sys`、`-t devtmpfs devtmpfs /dev`（失败可忽略）。
+2. `export PATH=/root/.cargo/bin:...`、`HOME=/root`、`RUSTUP_HOME=/root/.rustup`、
+   `CARGO_HOME=/root/.cargo`、`RUSTUP_TOOLCHAIN=nightly-2026-05-28`、`CARGO_NET_OFFLINE=true`
+   —— **guest 内 Rust 固定 nightly-2026-05-28，全程离线**。
+3. 架构映射：`loongarch64` → `--arch loongarch64`，`riscv64` → `--arch riscv64`。
+4. 计时前执行 `rm -rf target/<axtgt>`（RV 是 `target/riscv64gc-unknown-linux-musl`），所以
+   **预置编译产物没有意义**，每次都是从零编译。
+5. 计时命令：`timeout 14400 cargo xtask arceos build -p arceos-helloworld --arch "$AXARCH"`，
+   工作目录是 `/work/tgoskits`；输出同时 `tee /work/buildstorm.build.out`。
+6. 产物判定：`find target -type f \( -name 'arceos-helloworld' -o -name 'helloworld' \)`，
+   取第一个，要求 ≥ 500000 字节。
+7. 计时用 `/proc/uptime` 第一列（秒，两位小数），两端各读一次相减。
+
+由此得到两条对策略有影响的结论：
+
+- **被测负载由镜像里的 `/work/tgoskits` 决定，不是我们的 fork。** 我们的内核只需把这份源码
+  编译得又快又稳，改不进"编什么"。镜像里的 tgoskits 快照与我们仓库的版本可能不同。
+- **guest 根文件系统是 Debian glibc 镜像**，不是我们开发时用的 Alpine musl。官方镜像含
+  Debian 用户态 + Rust 工具链 + tgoskits 源码 + cargo 离线缓存，通过百度网盘分发。
+
+CAgent 题（另外 200 分）也在同一个 glibc 镜像里跑：`cagent_testcode.sh` 启动
+`./simple_llm_server 8080` 与 10 个 `./agent_lite` 任务，用 `busybox` 做外部工具，覆盖
+`date`/网络连接统计/`/proc` 信息/文件读写与查找，含时间奖励（< 超时的 50% 加 10%）。
+
+## 3. 我们当前环境 vs 官方评测环境
+
+官方评测环境以 `/home/wzy/os-contest-image/Dockerfile`（commit `7e6dc2a`）为准。
+
+### 3.1 宿主侧
+
+| 项 | 官方（os-contest-image） | 本机现状 | 影响 |
+| --- | --- | --- | --- |
+| 基础系统 | ubuntu:24.04 | Ubuntu 26.04.1 | 无实质影响 |
+| QEMU | 源码构建 `qemu-10.0.2-la-patchJuly142025`，装到 `/opt/qemu-bin-10.0.2`；target-list = loongarch64/riscv64/aarch64/x86_64 softmmu，`--enable-slirp` | apt `1:10.2.1+ds-1ubuntu3.3` | **中风险**：LoongArch 有官方补丁，版本也不同；我们只在 10.2.1 上验证过启动与 eBPF |
+| 宿主 Rust | 默认 `nightly-2025-01-18`，另装 2024-02-03/05-01/08-01、2025-02-01/05-20，多套 `cargo-binutils` | `nightly-2026-09-04`（tgoskits 固定）+ `cargo-binutils 0.4.0` | 无影响：只影响我们编内核 |
+| 交叉 C 工具链 | bootlin `riscv64-lp64d-musl-2024.02`、`riscv64-linux-musl-cross`、`loongarch64-linux-musl-cross`、`gcc-13.2.0-loongarch64-linux-gnu`、`loongarch64-linux-gnu-gcc8`、kendryte、`gcc/g++-riscv64-linux-gnu`、`gcc-riscv64-unknown-elf`、`musl-tools` | `~/opt/{riscv64,loongarch64,aarch64,x86_64}-linux-musl-cross`（gcc 11.2.1 / 13.2.0 / 11.2.1 / 11.2.1） | 对 BuildStorm 无影响；做板卡或 C 测试时再补 glibc 交叉 |
+| 调试 | `gdb-multiarch` | 缺 | 低：内核调试建议补 |
+| 镜像操作 | `libguestfs-tools`、`qemu-utils`、`fusefat` | 只有 `qemu-utils`；我们用 `debugfs`/`e2fsprogs` | 低：官方 Debian 镜像若是 ext4，`debugfs` 够用；若是 FAT/组合镜像再补 `fusefat` |
+| 其它 | `libclang-19-dev`、`libsdl2-dev`、`libgtk-3-dev`、`libvirglrenderer-dev`、`texinfo`、`automake`、`tini`、`python3-pip` | clang/lld 21.1.8、`tini`、无 pip/gtk/sdl/virgl | 低：只与 GUI/图形类 app 相关 |
+| 构建 QEMU 的依赖 | `libglib2.0-dev`、`libpixman-1-dev`、`libslirp-dev`、`meson`、`ninja-build` | 全部缺（`ninja` 有） | **仅在要自建官方 QEMU 时需要** |
+
+### 3.2 Guest 侧
+
+| 项 | 官方 BuildStorm 镜像 | 我们的开发 rootfs | 影响 |
+| --- | --- | --- | --- |
+| 用户态 | Debian glibc | Alpine 3.23.6 musl | **最大缺口**：Debian glibc 动态链接、`/work/tgoskits`、离线 cargo 缓存都还没验证过 |
+| Rust | `nightly-2026-05-28` | 无（开发镜像不需要） | 需等镜像；若镜像内工具链与 `tgoskits` 版本不匹配，属于官方约束 |
+| 磁盘 | 平台统一提供（百度网盘分发） | tgosimages v0.0.14 Alpine ext4 | 性能数据不可跨镜像比较 |
+| 计时口径 | `/proc/uptime` | 同 | 我们的内核已实现 `/proc/uptime`（`kernel/src/pseudofs/proc.rs:2155`，基于单调时钟） |
+| 核数 | `-smp 8`（RV）/ `-smp 12`（LA），`-m 8G` | 默认配置 1 核 512M；已手工验证 8/12 核 8G 可启动 | 需要固化赛题配置 |
+
+### 3.3 注意：`os-contest-image` 仓库里那份判分页面是旧轮次
+
+`T202510056995244-2537.html` 是 2025-07 的一次提交结果，QEMU 参数是 `-m 1G -smp 1`、
+`qemu.timeout=1200`，属于上一届格式。当前 BuildStorm 以 `final-2026` 分支脚本与 judge 为准，
+不要用那份页面推当前配置。
+
+## 4. 已完成的宿主侧验证
+
+被测命令在本机（原生 x86_64）能跑通，产物与官方脚本的判定条件一致：
+
+```sh
+. venuos/env.sh
+cargo xtask arceos build -p arceos-helloworld --arch riscv64
+```
+
+- 墙钟 22.2 s（cargo 编译阶段 20.99 s；本机 179 逻辑核）。
+- 产物 `target/riscv64gc-unknown-linux-musl/release/arceos-helloworld`，4 071 792 字节，
+  满足 `≥ 500000` 且能被脚本的 `find -name arceos-helloworld` 命中。
+- 目标三元组是 `riscv64gc-unknown-linux-musl`，与脚本里 `rm -rf target/$AXTGT` 的清理路径一致。
+
+这说明：命令形态、产物名、产物大小都与官方脚本对得上；剩下的变量是 guest 侧的镜像与 QEMU。
+
+## 5. 差异带来的风险与行动项
+
+| 优先级 | 事项 | 理由 |
+| --- | --- | --- |
+| P0 | 拿到官方 Debian glibc 镜像后，先只验证"能启动 + 能跑 `rustc/cargo`" | 这是 20 分环境分与后续 160 分的门槛；我们目前只在 Alpine musl 上验证过 |
+| P0 | 用镜像里的 `/work/tgoskits` 原样跑一次官方脚本，确认我们的内核能编过 | 负载快照可能与我们仓库版本不同 |
+| P0 | 构建官方 QEMU `10.0.2-la-patchJuly142025`，用它复跑 12 核 LoongArch 启动与 app | LoongArch 补丁 + 版本差异是唯一无法靠"逻辑正确"推断的风险 |
+| P1 | 用同一 QEMU、同一镜像测本机 Linux 基线，得到本地 `B` | judge 的 B 是评测机常量，本地只有相对值；有本地 B 才能判断"是否已满分" |
+| P1 | 装 `gdb-multiarch` | 多架构内核调试 |
+| P2 | 需要时补 `libguestfs-tools`/`fusefat`、glibc 交叉工具链 | 镜像操作与 C 测试；不影响 BuildStorm |
+
+自建官方 QEMU 需要的 apt 包（我未执行）：
+
+```sh
+sudo apt install -y libglib2.0-dev libpixman-1-dev libslirp-dev meson
+# 然后按官方 Dockerfile 的 configure 参数：
+# ./configure --prefix=$HOME/opt/qemu-10.0.2 --target-list=loongarch64-softmmu,riscv64-softmmu,aarch64-softmmu,x86_64-softmmu --enable-slirp
+```
+
+## 6. 下一步 checklist
+
+1. 官方镜像下载完成后：确认格式（ext4/分区镜像/需要 initramfs），用官方 QEMU 参数启动到 shell。
+2. 在 guest 里跑 `scripts/buildstorm_testcode.sh` 的环境段，确认 `BUILDSTORM_TOOLCHAIN ok` 与
+   `BUILDSTORM_MINIBUILD ok`。
+3. 跑完整脚本，拿到第一份 `BUILDSTORM_COMPILE ... elapsed_s=...`，用
+   `python3 judge/judge_buildstorm-glibc.py` 判分，确认串口日志能被正确解析。
+4. 固定赛题 QEMU 配置（8 核 8G / 12 核 8G、`-snapshot`）与日志归档，再谈优化。
