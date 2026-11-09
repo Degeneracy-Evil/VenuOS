@@ -77,18 +77,23 @@ cargo xtask starry rootfs --arch riscv64
 
 ## 5. 运行验证
 
-LoongArch64 侧已完成端到端验证（QEMU 10.2.1），详见
+两个目标平台都已完成端到端验证（QEMU 10.2.1），详见
 [ENVIRONMENT.md](ENVIRONMENT.md#5-验证记录2026-11-09)：
 
-- 内核启动到 `root@starry:~#`，OpenRC 与网络（slirp DHCP）正常；
-- guest 内 `gcc` 真实编译并运行 C 程序，24 项断言全过；
-- guest 内 eBPF（`ebpf/sched_trace` aya 程序）附着 tracepoint 并抓到 71197 条记录。
+| 项 | RISC-V64 | LoongArch64 |
+| --- | --- | --- |
+| 启动到 `root@starry:~#` | 通过 | 通过（UEFI 动态平台，`platform = acpi`） |
+| guest 内 gcc 编译运行 C 程序 | 24/24 断言通过 | 24/24 断言通过 |
+| guest 内 eBPF（aya `sched_trace`） | 45449 条记录 | 71197 条记录 |
+| 赛题口径启动（8–12 核 / 8 GiB） | `nproc` = 8，`MemTotal` 8.34 GB | `nproc` = 12，`MemTotal` 8.35 GB |
 
 ## 6. 尚未验证
 
-- **RISC-V64 的 QEMU 运行**：宿主缺少 `qemu-system-riscv64`（Ubuntu 26.04 把它单独放在
-  `qemu-system-riscv` 包里）。目前 RISC-V64 只到"构建通过"。
-- **赛题配置**：现有 QEMU 配置是 1 核、256 MiB，SMP 与 8 GiB 路径未覆盖。
+- **多核下的行为与性能**：只证明赛题配置能启动、核与内存可见，调度正确性、锁竞争与页缓存
+  并行度均未测量。
+- **仓库内的 QEMU 配置仍是 1 核 512 MiB**，赛题配置目前靠手工命令行覆盖，尚未固化成配置与
+  计时脚本（M1 工作项）。
+- eBPF 缺口在基线就存在：`BPF_BTF_LOAD`、`BPF_LINK_CREATE`、`CPUMAP`、`DEVMAP` 未实现。
 - `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未在本分支验证，也不在近期目标内。
 - 上游 CI 的容器环境版本（QEMU 11.1.1）与本机 apt 版本（10.2.1）不同；性能数据只能
   在同一 QEMU 版本内横向比较，见 [GOALS.md](GOALS.md#6-度量与记录规范)。

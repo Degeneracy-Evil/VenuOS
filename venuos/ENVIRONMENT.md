@@ -139,15 +139,19 @@ cargo xtask clippy --package starry-kernel
 - `ninja` 只有 `--version`（和 `-v/--verbose`、`-C`、`-f` 等），`-V` 会被当作非法短选项；
 - `clang` 的 `-V` 是"接受一个值"的选项，因此报 `argument to '-V' is missing`；版本用 `--version`。
 
-### 5.2 端到端运行（LoongArch64，QEMU 10.2.1）
+### 5.2 端到端运行（RISC-V64 / LoongArch64，QEMU 10.2.1）
 
-以下三条都在本机实际执行并通过，日志在 `/tmp/venuos-*.log`（按第 6 节规范应另行归档）：
+以下检查都在本机实际执行并通过，日志在 `/tmp/venuos-{rv,la}-*.log`（按第 6 节规范应另行归档）：
 
-| 检查 | 命令 | 结果 |
-| --- | --- | --- |
-| 内核启动 | `cargo xtask starry qemu --arch loongarch64` | 走到 `Welcome to Starry OS!` 与 `root@starry:~#`；DHCP 拿到 `10.0.2.15/24`；OpenRC 0.63 正常启动；`Initialized 13 tracepoints`、`kmod subsystem initialized` |
-| guest gcc 工具链 | `cargo xtask starry app qemu -t gcc --arch loongarch64` | guest 内 `apk add gcc musl-dev binutils` 后真实编译并运行 C 程序，`=== total: 24 passed, 0 failed ===`、`GCC TEST PASSED`（覆盖多文件编译、fork/pipe/waitpid、execve、mmap、flock、宏与 `-lm` 链接） |
-| guest eBPF 链路 | `cargo xtask starry app qemu -t ebpf/sched_trace --arch loongarch64` | `SCHED_TRACE_PASS: 71197 records, 14 distinct next tids`，说明 tracepoint 附着、`BPF_PROG_LOAD`、ringbuf 读取整条链路可用 |
+| 检查 | 命令 | RISC-V64 | LoongArch64 |
+| --- | --- | --- | --- |
+| 内核启动 | `cargo xtask starry qemu --arch <arch>` | 到 `root@starry:~#`；DHCP `10.0.2.15/24`；`Initialized 13 tracepoints` | 同左，`platform = acpi`（UEFI 动态平台） |
+| guest gcc 工具链 | `cargo xtask starry app qemu -t gcc --arch <arch>` | `=== total: 24 passed, 0 failed ===`、`GCC TEST PASSED` | `=== total: 24 passed, 0 failed ===`、`GCC TEST PASSED` |
+| guest eBPF 链路 | `cargo xtask starry app qemu -t ebpf/sched_trace --arch <arch>` | `SCHED_TRACE_PASS: 45449 records, 14 distinct next tids` | `SCHED_TRACE_PASS: 71197 records, 14 distinct next tids` |
+
+`gcc` 用例在 guest 内执行 `apk add gcc musl-dev binutils` 后真实编译并运行 C 程序，覆盖多文件
+编译、fork/pipe/waitpid、execve、mmap、flock、`-D` 宏与 `-lm` 链接；`ebpf/sched_trace` 是 aya
+程序，验证 tracepoint 附着、`BPF_PROG_LOAD`、ringbuf 读取整条链路。
 
 eBPF 这一轮同时暴露了内核缺口，对后续 BCC 计划是关键输入：
 
@@ -162,9 +166,39 @@ bpf map type BPF_MAP_TYPE_DEVMAP not implemented
 `perf_event_open` + `PERF_EVENT_IOC_SET_BPF` 路径，所以样例仍然通过；BCC 也走这条旧路径，
 但它可能先探测 BTF/LINK，需要在 M2 里实测。
 
-### 5.3 尚未验证
+### 5.3 赛题口径验证（8 核 8 GiB / 12 核 8 GiB）
 
-- **RISC-V64 的 QEMU 运行**：宿主缺少 `qemu-system-riscv64`（见第 2 节），因此只完成了构建，
-  未完成启动与 guest 内运行验证。补装后应重跑上表三条命令的 `--arch riscv64` 版本。
-- 8 核 / 8 GiB 的赛题配置：现有 QEMU 配置为 1 核、256 MiB 可用内存（`smp = 1`），SMP 与
-  大内存路径完全未被覆盖。
+仓库内的 QEMU 配置仍是 1 核、512 MiB（`smp = 1`，可用内存 256 MiB），因此我用相同内核与
+已生成的镜像手工覆盖了赛题配置，并在 guest 内读取 `/proc` 与 sysfs 取证：
+
+| 平台 | 关键参数 | guest 内观察 |
+| --- | --- | --- |
+| RISC-V64 | `-smp 8 -m 8G` | `nproc` = 8、`grep -c ^processor /proc/cpuinfo` = 8、`/sys/devices/system/cpu/online` = `0-7`、`MemTotal: 8342880 kB` |
+| LoongArch64 | `-smp 12 -m 8G` | `nproc` = 12、`/sys/devices/system/cpu/online` = `0-11`、`MemTotal: 8349791 kB` |
+
+结论：基线提交在赛题口径下可以启动、SMP 全部核上线、8 GiB 内存识别正确。QEMU 侧以
+`-snapshot` 挂载 rootfs，不写回镜像。
+
+复现方式（内核与 ESP/initramfs 由 `cargo xtask starry build` 生成；LoongArch 需要
+`cargo xtask ovmf` 缓存的 `code.fd`，我把它拷到临时目录再用）：
+
+```sh
+qemu-system-riscv64 -machine virt -m 8G -smp 8 -nographic -cpu rv64 \
+  -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 \
+  -drive id=disk0,if=none,format=raw,file=target/axbuild/rootfs/rootfs-riscv64-alpine.img,snapshot=on \
+  -device virtio-net-pci,netdev=net0 -netdev user,id=net0 \
+  -kernel target/riscv64gc-unknown-none-elf/release/starryos.bin \
+  -initrd target/riscv64gc-unknown-none-elf/release/starryos.initramfs.cpio
+```
+
+要非交互取证，可以在启动后往 stdin 送命令（QEMU `-nographic` 把 stdin 当串口）：
+
+```sh
+( sleep 45; printf 'nproc\nhead -2 /proc/meminfo\n'; sleep 25 ) | qemu-system-riscv64 ...
+```
+
+### 5.4 尚未验证
+
+- **8 核 / 12 核下的功能与性能**：只验证了"能启动、核与内存可见"，多核调度正确性、
+  锁竞争、页缓存并行度都还没测，需要 M1 的赛题配置 + 计时脚本。
+- `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未验证，也不在近期目标内。
