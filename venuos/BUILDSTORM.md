@@ -183,59 +183,69 @@ sudo apt install -y libglib2.0-dev libpixman-1-dev libslirp-dev meson
 # ./configure --prefix=$HOME/opt/qemu-10.0.2 --target-list=loongarch64-softmmu,riscv64-softmmu,aarch64-softmmu,x86_64-softmmu --enable-slirp
 ```
 
-## 5.1 Linux 基线测试流程（当前受阻，先把步骤固定下来）
+## 5.1 Linux 基线测试流程
 
 目标：在同一台机器、同一份官方磁盘镜像、同一 QEMU（`~/opt/qemu-10.0.2`）与同一
 `-smp/-m` 下，用 **Linux 内核**跑一遍官方脚本，得到本机基线 `B_local`；再让 StarryOS 跑同一份
 镜像，得到自己的 `t`。两者比值才是可以拿来和 judge 常量（RV 1616 s / LA 1985 s）对照的东西。
 
-三步：
+### 第 1 步：Linux 内核（已完成并验证启动）
 
-1. **Linux 内核**。LoongArch64 与 RISC-V64 都需要一个带 virtio-blk/nvme + ext4 + SMP 的内核。
+源码：`linux-6.12.116`，来自清华镜像
+`https://mirrors.tuna.tsinghua.edu.cn/kernel/v6.x/linux-6.12.116.tar.xz`
+（sha256 `cb3ed3dfdd47e6ade49dc933db334fd86e24cadee920da612c262b0e9b6a511b`）。
+交叉编译器用已有的 musl 交叉 gcc，内核是 freestanding，不需要 libc。
 
-   ```sh
-   curl -LO https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.tar.xz   # 或任意 6.x
-   tar xf linux-6.12.tar.xz && cd linux-6.12
-   make ARCH=loongarch CROSS_COMPILE=$HOME/opt/loongarch64-linux-musl-cross/bin/loongarch64-linux-musl- defconfig
-   # 打开 SME/SMP/ext4/virtio 相关项后：
-   make ARCH=loongarch CROSS_COMPILE=... -j96 vmlinux
-   ```
-
-   交叉编译器可直接用已有的 musl 交叉 gcc（内核是 freestanding，不依赖 libc）。
-   若想和官方一致，也可以 `apt install gcc-loongarch64-linux-gnu` 用 GNU 交叉工具链。
-
-2. **官方磁盘镜像**。BuildStorm 用的 Debian glibc 镜像（含 Rust nightly-2026-05-28、`/work/tgoskits`、
-   离线 cargo 缓存）只能从百度网盘下载，尚未到手。tgosimages 只有
-   `rootfs-{riscv64,x86_64,aarch64}-debian.img`，**没有 loongarch64 的 Debian 镜像**，所以
-   LoongArch 基线没有替代品。
-
-3. **测量**。
-
-   ```sh
-   venuos/scripts/run-qemu.sh --arch la64 --kernel linux \
-     --kernel-bin /path/to/vmlinux --image /path/to/official-debian.img \
-     --disk virtio --smp 12 --mem 8G --timeout 3600 \
-     --log venuos/logs/linux-baseline-la64.log
-   ```
-
-   等 guest 内 init 自动执行官方 `buildstorm_testcode.sh`（或手动执行），再从日志里解析
-   `BUILDSTORM_COMPILE ... elapsed_s=`，最后：
-
-   ```sh
-   python3 venuos/upstream/buildstorm/judge_buildstorm-glibc.py venuos/logs/linux-baseline-la64.log
-   ```
-
-### 需要的宿主包（尚未安装，需要 sudo）
+| 目标 | 源码树 | 产物 | 配置 |
+| --- | --- | --- | --- |
+| LoongArch64 | `~/opt/src/linux-6.12.116` | `vmlinux`（40 202 376 B） | `defconfig` + `DEVTMPFS_MOUNT`/`VIRTIO_NET`/`VIRTIO_MMIO` |
+| RISC-V64 | `~/opt/src/linux-6.12.116-rv/linux-6.12.116` | `arch/riscv/boot/Image`（22 124 032 B） | `defconfig` + `DEVTMPFS_MOUNT` |
 
 ```sh
-sudo apt install -y flex bison bc m4 libssl-dev libelf-dev
-# 可选，想要 GNU 交叉工具链时：
-sudo apt install -y gcc-loongarch64-linux-gnu gcc-riscv64-linux-gnu
+# LoongArch64（原树内构建）
+cd ~/opt/src/linux-6.12.116
+make ARCH=loongarch CROSS_COMPILE=$HOME/opt/loongarch64-linux-musl-cross/bin/loongarch64-linux-musl- defconfig
+./scripts/config --enable DEVTMPFS_MOUNT --enable VIRTIO_NET --enable VIRTIO_MMIO
+make ARCH=loongarch CROSS_COMPILE=... olddefconfig && make ARCH=loongarch CROSS_COMPILE=... -j96 vmlinux
+
+# RISC-V64（另解一份源码；原树已有构建产物时 O= 会报 "source tree is not clean"）
+cd ~/opt/src/linux-6.12.116-rv/linux-6.12.116
+make ARCH=riscv CROSS_COMPILE=$HOME/opt/riscv64-linux-musl-cross/bin/riscv64-linux-musl- defconfig
+./scripts/config --enable DEVTMPFS_MOUNT && make ARCH=riscv CROSS_COMPILE=... olddefconfig
+make ARCH=riscv CROSS_COMPILE=... -j96 Image      # 注意是 Image，不是 vmlinux
 ```
 
-`flex`/`bison`/`m4` 是 kconfig 解析器（`scripts/kconfig/{lexer,parser}`）的硬依赖，`bc` 用于
-`kernel/time/timeconst.bc`，`libssl-dev`/`libelf-dev` 供部分签名与工具链路径使用。
-我检查过：这四个包当前都未安装，所以 Linux 内核现在还编不了。
+RISC-V 必须用 `arch/riscv/boot/Image`：`vmlinux` 链接在 0x0，QEMU 直接加载会和 `mrom.reset`
+重叠（`Some ROM regions are overlapping`）；LoongArch 则可以直接 `-kernel vmlinux`。
+
+启动验证（都通过，QEMU 10.0.2，`-snapshot` 挂载我们现有的 Alpine 镜像）：
+
+| 目标 | 关键参数 | guest 观察 |
+| --- | --- | --- |
+| LoongArch64 | `--disk virtio`（virtio-blk-pci）、12 核、8 GiB、`root=/dev/vda rw console=ttyS0,115200 earlycon init=/sbin/init` | `Linux 6.12.116 #1 SMP PREEMPT_DYNAMIC ... loongarch64`、`nproc`=12、`MemTotal` 8206256 kB |
+| RISC-V64 | `--disk virtio`（virtio-blk-device MMIO）、8 核、8 GiB、同上 cmdline | `riscv64`、`nproc`=8、`MemTotal` 8140964 kB |
+
+这也顺带证明：LoongArch 用 `virtio-blk-pci` 挂同一个镜像是**可行的**，之前 StarryOS 启动失败
+纯粹是我们驱动的 PCI 通路缺失（见 §4.2），不是 QEMU 或镜像的问题。
+
+### 第 2 步：官方磁盘镜像（仍受阻）
+
+BuildStorm 用的 Debian glibc 镜像（含 Rust nightly-2026-05-28、`/work/tgoskits`、离线 cargo 缓存）
+只能从百度网盘下载，尚未到手。tgosimages 只有 `rootfs-{riscv64,x86_64,aarch64}-debian.img`，
+**没有 loongarch64 的 Debian 镜像**，所以 LoongArch 基线没有替代品。
+
+### 第 3 步：测量（镜像到手后执行）
+
+```sh
+venuos/scripts/run-qemu.sh --arch la64 --kernel linux \
+  --kernel-bin ~/opt/src/linux-6.12.116/vmlinux \
+  --image /path/to/official-debian.img --disk virtio --smp 12 --mem 8G \
+  --append 'root=/dev/vda rw console=ttyS0,115200 earlycon' \
+  --timeout 3600 --log venuos/logs/linux-baseline-la64.log
+python3 venuos/upstream/buildstorm/judge_buildstorm-glibc.py venuos/logs/linux-baseline-la64.log
+```
+
+STARRYOS 侧只把 `--kernel starry` 与 `--kernel-bin` 换掉即可，其余参数保持一致。
 
 ## 6. 下一步 checklist
 

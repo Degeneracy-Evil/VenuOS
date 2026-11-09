@@ -117,6 +117,10 @@ cargo xtask clippy --package starry-kernel
   完成仓库导入与工具链解压。
 - **`git archive | tar -x` 同样会失败。** 如需重新导入上游树，先 `git archive -o /tmp/x.tar`，
   再用 Python 解压。
+- **`timeout ... cargo xtask starry qemu` 会留下孤儿 QEMU 进程。** `timeout` 只杀 cargo，
+  `qemu-system-*` 是它的子进程，被杀后会被 init 收养并继续跑（本轮清理了 3 个这样的进程，
+  各占约 270 MiB RSS）。脚本化运行请用 `venuos/scripts/run-qemu.sh`（`timeout` 直接管 QEMU），
+  发现残留时 `pkill -f qemu-system-` 清理。
 - **GitHub 直连很慢（约 30 KB/s）。** release 资源可用代理前缀，例如
   `https://ghfast.top/https://github.com/...`（实测 1–4 MB/s）。`axbuild` 首次拉取镜像注册表
   （`raw.githubusercontent.com`）可能超时并重试，缓存命中后不影响后续流程。

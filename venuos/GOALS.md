@@ -190,6 +190,7 @@ guest gcc 与 guest eBPF 都已跑通，8 核 / 12 核 8 GiB 也能起来。官�
 见 [BUILDSTORM.md](BUILDSTORM.md)：`B` 约为 RV 1616 s / LA 1985 s，`t ≤ B` 即拿满时间分。
 
 1. 等官方 Debian glibc 镜像下载完成，验证"能启动 + 能跑 rustc/cargo"。
+   （本机 Linux 6.12.116 内核已编好并在两架构 12/8 核 8 GiB 下启动验证通过，见 BUILDSTORM §5.1。）
 2. 用镜像内 `/work/tgoskits` 原样跑官方 `buildstorm_testcode.sh`，先用
    `judge/judge_buildstorm-glibc.py` 确认日志能被解析。
 3. 把赛题 QEMU 配置（8 核 8G / 12 核 8G、`-snapshot`）固化成配置与运行脚本（M1）。

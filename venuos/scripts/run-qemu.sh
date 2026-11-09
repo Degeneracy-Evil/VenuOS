@@ -12,6 +12,7 @@
 #   --disk virtio|nvme        disk wiring (default: virtio, the published grader style)
 #   --kernel-bin PATH         kernel binary; defaults to the last `cargo xtask starry build`
 #   --initrd PATH             initramfs for rv64 starry / linux
+#   --append "cmdline"        kernel command line (Linux only)
 #   --cmd "cmds"              newline separated commands to send to the guest shell
 #   --wait SECONDS            time to wait before sending --cmd (default: 60)
 #   --timeout SECONDS         hard wall-clock limit (default: 900)
@@ -35,6 +36,7 @@ mem=8G
 disk=virtio
 kernel_bin=""
 initrd=""
+append=""
 guest_cmd=""
 wait_secs=60
 timeout_secs=900
@@ -53,6 +55,7 @@ while [ $# -gt 0 ]; do
     --disk) disk=$2; shift 2 ;;
     --kernel-bin) kernel_bin=$2; shift 2 ;;
     --initrd) initrd=$2; shift 2 ;;
+    --append) append=$2; shift 2 ;;
     --cmd) guest_cmd=$2; shift 2 ;;
     --wait) wait_secs=$2; shift 2 ;;
     --timeout) timeout_secs=$2; shift 2 ;;
@@ -153,6 +156,7 @@ starry)
 linux)
     args+=(-kernel "$kernel_bin")
     [ -n "$initrd" ] && args+=(-initrd "$initrd")
+    [ -n "$append" ] && args+=(-append "$append")
     ;;
 *) die "unsupported --kernel: $kind" ;;
 esac
