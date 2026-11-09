@@ -183,6 +183,60 @@ sudo apt install -y libglib2.0-dev libpixman-1-dev libslirp-dev meson
 # ./configure --prefix=$HOME/opt/qemu-10.0.2 --target-list=loongarch64-softmmu,riscv64-softmmu,aarch64-softmmu,x86_64-softmmu --enable-slirp
 ```
 
+## 5.1 Linux 基线测试流程（当前受阻，先把步骤固定下来）
+
+目标：在同一台机器、同一份官方磁盘镜像、同一 QEMU（`~/opt/qemu-10.0.2`）与同一
+`-smp/-m` 下，用 **Linux 内核**跑一遍官方脚本，得到本机基线 `B_local`；再让 StarryOS 跑同一份
+镜像，得到自己的 `t`。两者比值才是可以拿来和 judge 常量（RV 1616 s / LA 1985 s）对照的东西。
+
+三步：
+
+1. **Linux 内核**。LoongArch64 与 RISC-V64 都需要一个带 virtio-blk/nvme + ext4 + SMP 的内核。
+
+   ```sh
+   curl -LO https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.tar.xz   # 或任意 6.x
+   tar xf linux-6.12.tar.xz && cd linux-6.12
+   make ARCH=loongarch CROSS_COMPILE=$HOME/opt/loongarch64-linux-musl-cross/bin/loongarch64-linux-musl- defconfig
+   # 打开 SME/SMP/ext4/virtio 相关项后：
+   make ARCH=loongarch CROSS_COMPILE=... -j96 vmlinux
+   ```
+
+   交叉编译器可直接用已有的 musl 交叉 gcc（内核是 freestanding，不依赖 libc）。
+   若想和官方一致，也可以 `apt install gcc-loongarch64-linux-gnu` 用 GNU 交叉工具链。
+
+2. **官方磁盘镜像**。BuildStorm 用的 Debian glibc 镜像（含 Rust nightly-2026-05-28、`/work/tgoskits`、
+   离线 cargo 缓存）只能从百度网盘下载，尚未到手。tgosimages 只有
+   `rootfs-{riscv64,x86_64,aarch64}-debian.img`，**没有 loongarch64 的 Debian 镜像**，所以
+   LoongArch 基线没有替代品。
+
+3. **测量**。
+
+   ```sh
+   venuos/scripts/run-qemu.sh --arch la64 --kernel linux \
+     --kernel-bin /path/to/vmlinux --image /path/to/official-debian.img \
+     --disk virtio --smp 12 --mem 8G --timeout 3600 \
+     --log venuos/logs/linux-baseline-la64.log
+   ```
+
+   等 guest 内 init 自动执行官方 `buildstorm_testcode.sh`（或手动执行），再从日志里解析
+   `BUILDSTORM_COMPILE ... elapsed_s=`，最后：
+
+   ```sh
+   python3 venuos/upstream/buildstorm/judge_buildstorm-glibc.py venuos/logs/linux-baseline-la64.log
+   ```
+
+### 需要的宿主包（尚未安装，需要 sudo）
+
+```sh
+sudo apt install -y flex bison bc m4 libssl-dev libelf-dev
+# 可选，想要 GNU 交叉工具链时：
+sudo apt install -y gcc-loongarch64-linux-gnu gcc-riscv64-linux-gnu
+```
+
+`flex`/`bison`/`m4` 是 kconfig 解析器（`scripts/kconfig/{lexer,parser}`）的硬依赖，`bc` 用于
+`kernel/time/timeconst.bc`，`libssl-dev`/`libelf-dev` 供部分签名与工具链路径使用。
+我检查过：这四个包当前都未安装，所以 Linux 内核现在还编不了。
+
 ## 6. 下一步 checklist
 
 1. 官方镜像下载完成后：确认格式（ext4/分区镜像/需要 initramfs），用官方 QEMU 参数启动到 shell。
