@@ -17,13 +17,25 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | `upstream/buildstorm/` | 从 `oscomp/testsuits-for-oskernel` 取回的官方脚本与 judge（含 sha256 与获取方式） |
 | `scripts/` | `run-qemu.sh`（官方 QEMU 启动）、`check-seams.sh`（接缝校验） |
 | `configs/` | 竞赛口径的 StarryOS 构建配置 |
+| `env.sh` | 一个 shell 内的开发环境（交叉工具链、libudev、镜像缓存） |
+| `logs/` | 运行与计时日志（不进 Git） |
 
 提交前先运行：
 
 ```sh
 venuos/scripts/check-seams.sh
 ```
-| `env.sh` | 一个 shell 内的开发环境（交叉工具链、libudev、镜像缓存） |
+
+## 当前状态（2026-11-10）
+
+| 项 | RISC-V64 | LoongArch64 |
+| --- | --- | --- |
+| 赛题口径启动（8/12 核 8 GiB，官方 QEMU 10.0.2） | 通过 | 仅 `nvme`；官方 `virtio-blk-pci` 接线不通 |
+| 官方镜像 + 官方脚本 | `TOOLCHAIN ok`、`MINIBUILD ok`、`elapsed_s=2294.82` | 未跑（等 PCI 驱动） |
+| Linux 6.12.116 同口径基线 | `elapsed_s=594.78` | 内核可启动，测例未跑 |
+
+下一步按 [BUILDSTORM.md](BUILDSTORM.md) §6：先补 LoongArch 的 virtio-blk PCI 通路，再确认判分口径
+（磁盘类型、是否传 `init=`），然后做三轮中位数与热点定位。
 
 ## 快速开始
 

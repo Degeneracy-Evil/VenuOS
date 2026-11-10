@@ -50,17 +50,20 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 ### 2.1 明确缺口
 
-1. **没有 riscv64 / loongarch64 的内核内自编译流程。** 现有 selfhost 只跑 x86_64；BuildStorm 要在
-   RISC-V/LoongArch guest 里跑 `cargo` + `rustc`，并把 `arceos-helloworld` 的依赖树离线准备好。
-2. **没有赛题口径的评测脚本。** 官方镜像是 `/glibc/buildstorm_testcode.sh`（见 MossOS 的
-   `src/init_final.sh`），本仓库没有这份脚本，也没有等价实现。需要从组委会拿到官方评测镜像/脚本，
-   或按官方输出格式（`BUILDSTORM_TOOLCHAIN` / `BUILDSTORM_MINIBUILD` / `BUILDSTORM_BEGIN` /
-   `BUILDSTORM_COMPILE ... elapsed_s=...`）自己实现对齐版本。
+1. ~~**没有 riscv64 / loongarch64 的内核内自编译流程。**~~ 已跑通：官方镜像内 `rustc`/`cargo`
+   在 RISC-V64 上能离线编译 `arceos-helloworld`（依赖修掉 ELF 装载器的权限信封缺陷，见
+   [BUILDSTORM.md](BUILDSTORM.md) §5.3），当前瓶颈是速度而不是可行性。
+2. ~~**没有赛题口径的评测脚本。**~~ 已补齐：官方脚本与 judge 副本在 `venuos/upstream/buildstorm/`
+   （sha256 对过 `final-2026`），赛题口径配置在 `venuos/configs/`，启动与计时入口是
+   `venuos/scripts/run-qemu.sh`。
 3. **没有 BCC。** 现有 eBPF 用户态全部是 aya（Rust，预编译 BPF 对象）。BCC 的运行模型不同：它在
    guest 内用 clang/LLVM 把 BPF C 现场编译成目标码，再用 libbpf 装载、用 `perf_event_open` 附着。
    我们要补的是 guest 侧 bcc/libbpf/clang/头文件，并验证内核侧 ABI 覆盖是否够用。
-4. **BuildStorm 性能尚未测量。** folio 页缓存、只读文件页直映、PCP、`mprotect` 按 VMA、ext4 锁外
-   I/O 等在 StarryOS 中的实现状态未知，必须先有可信基线再有优化。
+4. **BuildStorm 性能已有第一份数据，但还不是优化依据。** RISC-V64 单轮 2294.82 s，同机同镜像
+   Linux 为 594.78 s（3.86×）。folio 页缓存、只读文件页直映、PCP、`mprotect` 按 VMA、ext4 锁外
+   I/O 等在 StarryOS 中的实现状态仍未知，需要 M3 的探针证据排优先级。
+5. **LoongArch 官方接线不通。** 官方用 `virtio-blk-pci`，本仓库 virtio-blk 只有 FDT/MMIO 通路，
+   LA 侧目前拿不到分（M3.5）。
 
 ## 3. 里程碑
 
@@ -75,7 +78,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 退出条件：`cargo xtask starry build --arch {riscv64,loongarch64}` 均退出码 0（已达成）。
 
-### M1 赛题口径运行与计时口径
+### M1 赛题口径运行与计时口径（配置与计时已就绪，差三轮中位数）
 
 - 新增赛题 QEMU 配置（8 核 8 GiB / 12 核 8 GiB，`-snapshot`），不改现有默认配置。
 - 确认 QEMU 启动、`apk`、网络、`debugfs` 注入都可用。
@@ -84,7 +87,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 退出条件：单轮完整跑通编译（无论快慢），日志里出现 begin/compile/ok 三段标记，退出码为 0。
 
-### M2 guest 内工具链完备（rust / gcc / bcc）
+### M2 guest 内工具链完备（rust 完成、gcc 完成、bcc 未开始）
 
 - **rust**：在 guest 内提供固定 nightly（含 `rust-src`、`riscv64gc-unknown-none-elf` / bare target）、
   预置 cargo registry 与 git 依赖，做到 `--offline` 可编译 `arceos-helloworld`。
@@ -107,7 +110,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 退出条件：能稳定回答"这轮时间花在哪 3 个内核路径上"，并且探针本身在 8 核下不 panic、不丢事件。
 
-### M3.5 官方接线兼容（新增，来自 M1 早期发现）
+### M3.5 官方接线兼容（进行中：RISC-V 可用，LoongArch 待 PCI 通路）
 
 - 2025 轮次判分把磁盘接成 virtio-blk；本仓库 virtio-blk 只有 FDT/MMIO 通路，
   RISC-V QEMU 可用，LoongArch（ACPI/PCI）不可用，会因找不到 init 直接 panic。
@@ -176,24 +179,26 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 | 风险 | 影响 | 处理 |
 | --- | --- | --- |
-| 拿不到官方评测镜像/脚本，自建口径与官方不一致 | 分数无法预估 | 尽早向组委会确认镜像与 `buildstorm_testcode.sh`；同时先按公开日志格式实现等价版本 |
+| ~~拿不到官方评测镜像/脚本~~ | 已消除 | 镜像到手并核对 sha256，官方脚本副本已入库（`venuos/upstream/buildstorm/`） |
+| LoongArch 缺 virtio-blk PCI 通路 | LA 侧 0 分，直接损失一半 | 作为 P0 实现 PCI transport；打通前 LA 本地测试用 `--disk nvme` |
+| 判分传 `init=` 而内核只认 `rdinit=` | 测例脚本不自动运行，判定失败 | 尽早确认，必要时补 `init=` 支持（10 余行 + 用例） |
 | guest 内 rustc 在 8 核 QEMU TCG 下更慢（MossOS 本地 354 s，评测机可能更慢） | 单轮时间成本高，迭代慢 | 开发期先在宿主机缩小规模（`-p arceos-helloworld` 单包 + 限定 jobs）跑通链路，再跑全量 |
-| QEMU 版本差异（apt 10.2.1 vs 仓库/CI 11.1.1） | 跨环境数据不可比 | 只在同一 QEMU 版本内做横向对比；需要对齐时用容器镜像 |
+| QEMU 版本差异（评测 10.0.2 / apt 10.2.1 / CI 11.1.1） | 跨环境数据不可比 | 已自建官方同源 10.0.2 作为默认模拟器，只在该版本内做横向对比 |
 | bcc 依赖的内核 ABI 缺失较多，补全成本高 | 探针方案落空 | M2 先做一个最小 bcc 链路验证；若缺口过大，退回 aya 预编译方案 + qperf 采样，仍能满足"用 eBPF 调优" |
-| LoongArch 走 UEFI 动态平台，启动与 12 核 SMP 稳定性风险更高 | 双平台得分不均衡 | RISC-V 先出成绩，LoongArch 并行推进；每次改动同时验证两架构构建 |
+| LoongArch 走 UEFI 动态平台，启动与 12 核 SMP 稳定性风险更高 | 双平台得分不均衡 | RISC-V 先出成绩（已能跑 BuildStorm），LoongArch 先补驱动；每次改动同时验证两架构构建 |
 | 沙箱限制（tar、网络速度）影响协作 | 环境搭建与依赖获取慢 | 见 [ENVIRONMENT.md](ENVIRONMENT.md#4-已知环境坑)；依赖尽量预置到镜像缓存 |
 
 ## 8. 下一步（按顺序）
 
-宿主环境已完成（[ENVIRONMENT.md](ENVIRONMENT.md#5-验证记录2026-11-09)）：两架构都能启动，
-guest gcc 与 guest eBPF 都已跑通，8 核 / 12 核 8 GiB 也能起来。官方测例与计分口径已明确，
-见 [BUILDSTORM.md](BUILDSTORM.md)：`B` 约为 RV 1616 s / LA 1985 s，`t ≤ B` 即拿满时间分。
+宿主环境、官方 QEMU、官方镜像、Linux 基线内核都已就位（[ENVIRONMENT.md](ENVIRONMENT.md)），
+RISC-V64 已经能跑通完整 BuildStorm 并拿到计时（[BUILDSTORM.md](BUILDSTORM.md) §5.2）：
+StarryOS 2294.82 s，同机 Linux 594.78 s，`B ≈ 1616 s` 意味着再快 1.42 倍即可拿满时间分。
 
-1. 等官方 Debian glibc 镜像下载完成，验证"能启动 + 能跑 rustc/cargo"。
-   （本机 Linux 6.12.116 内核已编好并在两架构 12/8 核 8 GiB 下启动验证通过，见 BUILDSTORM §5.1。）
-2. 用镜像内 `/work/tgoskits` 原样跑官方 `buildstorm_testcode.sh`，先用
-   `judge/judge_buildstorm-glibc.py` 确认日志能被解析。
-3. 把赛题 QEMU 配置（8 核 8G / 12 核 8G、`-snapshot`）固化成配置与运行脚本（M1）。
-4. 构建官方 QEMU `10.0.2-la-patchJuly142025`，复跑 LoongArch 启动与 app，排除版本差异。
-5. 最小 bcc 链路验证（M2 第三条），起点是基线已知缺口：`BPF_BTF_LOAD`、
-   `BPF_LINK_CREATE`、`CPUMAP`/`DEVMAP`。
+1. **LoongArch 的 virtio-blk PCI 通路**（M3.5）：官方接线 `virtio-blk-pci`，当前 LA 启动即
+   `No working init found`，这是 LA 侧唯一的 0 分项，优先级最高。
+2. **确认判分口径**：磁盘类型（virtio-blk 还是 nvme）与是否传 `init=`；镜像无 init，
+   内核目前只认 `rdinit=`。
+3. **两架构三轮取中位数**：把单轮数据变成可复现基线，日志按第 6 节规范归档。
+4. **热点定位**：`cargo xtask starry perf` + eBPF 探针定位缺页、页缓存、ext4 锁与分配器热点（M3）。
+5. **最小 bcc 链路验证**（M2 第三条）：起点是 `BPF_BTF_LOAD`、`BPF_LINK_CREATE`、
+   `CPUMAP`/`DEVMAP` 缺口。

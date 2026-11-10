@@ -3,15 +3,20 @@
 宿主：Ubuntu 26.04.1 LTS，内核 `5.4.119-19.0009.28`，179 个逻辑 CPU，内存约 1.9 TiB，
 `/home` 位于 3.5 TiB overlay 上。
 
-## 1. 已完成（本轮实际执行，无需 sudo）
+## 1. 已完成
+
+除 apt 包（§2，需要 sudo）外，其余项目都在用户目录内完成，不需要 root。
 
 | 项目 | 位置 / 版本 | 说明 |
 | --- | --- | --- |
 | Rust 工具链 | `nightly-2026-09-04`，rustc 1.100.0-nightly (a69a63265) | 由 `rust-toolchain.toml` 固定，本机已具备；目标 `riscv64gc-unknown-none-elf`、`loongarch64-unknown-none-softfloat`、`aarch64-unknown-none-softfloat`、`x86_64-unknown-none`、`x86_64-unknown-uefi` 均已安装 |
 | `cargo-binutils` 0.4.0 | `~/.cargo/bin/rust-objcopy` 等 | `cargo xtask starry build` 生成 `.bin` 时调用 `rust-objcopy`；缺失会报 `failed to refresh ... starryos.bin` |
 | musl 交叉工具链 | `~/opt/{riscv64,loongarch64,aarch64,x86_64}-linux-musl-cross` | 与项目容器同源（`arceos-org/setup-musl` 预编译包；LoongArch 用 LoongsonLab gcc 13.2.0）。版本：riscv64/aarch64/x86_64 为 gcc 11.2.1，loongarch64 为 gcc 13.2.0。内核构建脚本（如 `lwprintf-rs`）会直接调用 `${arch}-linux-musl-gcc` |
-| libudev 本地垫片 | `~/.local/libudev-shim/` | 宿主只装了 `libudev.so.1`，没有 `libudev-dev`。垫片提供 `libudev.pc` 和 `libudev.so` 符号链接，让 `cargo xtask` 能链接。装上 `libudev-dev` 后 `venuos/env.sh` 会自动不再使用它 |
-| 镜像缓存 | `/tmp/tgosimages/rootfs-{riscv64,loongarch64}-alpine.img.tar.xz` | tgosimages v0.0.14，sha256 已核对；RISC-V 侧已展开为 `target/axbuild/rootfs/rootfs-riscv64-alpine.img`（Alpine 3.23.6，ext4，2.9 GB） |
+| apt 依赖包 | `qemu-system-{riscv,misc,arm,x86}` 10.2.1、`libudev-dev` 259.9、`pkg-config`、`clang`/`lld` 21.1、`cmake` 4.2.3、`ninja` 1.13.2、`e2fsprogs` 1.47.2、`dosfstools`、`fakeroot`、`cpio`、`mtools`、`build-essential`、`ripgrep` | 已安装（清单与理由见 §2）。`libudev-dev` 到位后 `venuos/env.sh` 不再使用本地垫片 |
+| 官方同源 QEMU | `~/opt/qemu-10.0.2/bin/qemu-system-{loongarch64,riscv64,aarch64,x86_64}` | 由组委会补丁源码 `qemu-10.0.2-la-patchJuly142025` 自建，是后续所有启动与计时的默认模拟器（§4.1） |
+| 官方评测镜像 | `~/sdcard-rv-pub.img`、`~/sdcard-la-pub.img` | 15 032 385 536 B 裸 ext4，sha256 见 §4.2；BuildStorm 与 CAgent 的被测负载（`/work/tgoskits`、`/glibc`）都在里面 |
+| Linux 基线内核 | `~/opt/src/linux-6.12.116/vmlinux`（LA，40 202 376 B）、`~/opt/src/linux-6.12.116-rv/linux-6.12.116/arch/riscv/boot/Image`（RV，22 124 032 B） | 用于在同一 QEMU、同一镜像下测 Linux 基线，流程见 `venuos/BUILDSTORM.md` §5.1 |
+| 镜像缓存 | `/tmp/tgosimages/rootfs-{riscv64,loongarch64}-alpine.img.tar.xz` | tgosimages v0.0.14，sha256 已核对；两架构都已展开为 `target/axbuild/rootfs/rootfs-{riscv64,loongarch64}-alpine.img`（Alpine 3.23.6，ext4，2.9 / 2.7 GB）。官方评测镜像不走这个缓存 |
 
 激活环境：
 
@@ -23,9 +28,9 @@ cd ~/Venuos
 脚本只改动当前 shell 的 `PATH` / `PKG_CONFIG_PATH` / `LIBRARY_PATH` /
 `TGOS_IMAGE_DOWNLOAD_DIR`，不写系统目录，也不改 `~/.bashrc`。
 
-## 2. 待安装包
+## 2. apt 依赖包（已安装）
 
-需要 sudo，我尚未执行（按你的要求只给出清单）：
+以下包都已装好（`dpkg -l` 可核对），保留清单与理由是为了复现宿主环境：
 
 ```sh
 sudo apt update
@@ -39,8 +44,8 @@ sudo apt install -y \
 
 > Ubuntu 26.04 把 RISC-V 系统模拟器单独拆到了 `qemu-system-riscv`，而
 > `qemu-system-riscv64` 这个文件名在两个包里都不存在包级依赖关系；只装
-> `qemu-system-misc` 会得到 `qemu-system-loongarch64` 而没有 `qemu-system-riscv64`。
-> 后补命令：`sudo apt install -y qemu-system-riscv`。
+> `qemu-system-misc` 会得到 `qemu-system-loongarch64` 而没有 `qemu-system-riscv64`，
+> 所以两个包都要装。实际执行时正是以 `sudo apt install -y qemu-system-riscv` 补齐的。
 
 逐项理由：
 
@@ -72,8 +77,9 @@ pkg-config --modversion libudev
 
 ### 2.1 QEMU 版本差异
 
-仓库文档与 CI 容器固定 QEMU **11.1.1**，apt 提供 **10.2.1**。日常开发与功能排查用 apt 版本足够；
-若某次性能数据要和线上评测或 CI 对齐，需要换用容器镜像或自行编译 11.1.1：
+仓库文档与 CI 容器固定 QEMU **11.1.1**，apt 提供 **10.2.1**，评测环境是 **10.0.2 + LoongArch 补丁**。
+本分支默认使用自建的官方同源 10.0.2（§4.1），apt 版本只留作交叉对照。若某次数据要和 CI 对齐，
+再换用容器镜像：
 
 ```sh
 docker pull ghcr.io/rcore-os/tgoskits-container:latest
@@ -165,7 +171,9 @@ LA64 `virtio-blk-pci`；`-snapshot`；内存 8 GiB；核数 8 / 12。
 
 | 工具 | 版本 | 检查命令 |
 | --- | --- | --- |
-| QEMU | 10.2.1（Debian 1:10.2.1+ds-1ubuntu3.3） | `qemu-system-loongarch64 --version` |
+| QEMU（默认） | 10.0.2（自建，官方评测同源） | `~/opt/qemu-10.0.2/bin/qemu-system-riscv64 --version` |
+| QEMU（apt 对照） | 10.2.1（Debian 1:10.2.1+ds-1ubuntu3.3） | `qemu-system-loongarch64 --version` |
+| Linux 基线内核 | 6.12.116（LA `vmlinux`、RV `Image`） | `venuos/BUILDSTORM.md` §5.1 |
 | CMake | 4.2.3 | `cmake --version` |
 | Ninja | 1.13.2 | `ninja --version` |
 | clang / LLD | 21.1.8 | `clang --version`、`ld.lld --version` |
@@ -235,8 +243,23 @@ qemu-system-riscv64 -machine virt -m 8G -smp 8 -nographic -cpu rv64 \
 ( sleep 45; printf 'nproc\nhead -2 /proc/meminfo\n'; sleep 25 ) | qemu-system-riscv64 ...
 ```
 
-### 5.4 尚未验证
+### 5.4 当前状态
 
-- **8 核 / 12 核下的功能与性能**：只验证了"能启动、核与内存可见"，多核调度正确性、
-  锁竞争、页缓存并行度都还没测，需要 M1 的赛题配置 + 计时脚本。
+已从"能启动"推进到"能跑官方负载"（细节见 [BUILDSTORM.md](BUILDSTORM.md) §5.2）：
+
+| 项 | RISC-V64 | LoongArch64 |
+| --- | --- | --- |
+| 官方镜像 + 官方 QEMU 启动 | 通过 | 通过（`nvme`）；官方 `virtio-blk-pci` 接线仍失败 |
+| guest 内 official 脚本（`buildstorm_testcode.sh`） | `TOOLCHAIN ok`、`MINIBUILD ok`、`COMPILE elapsed_s=2294.82` | 未跑：等 virtio-blk PCI 通路 |
+| Linux 6.12.116 同口径基线 | `elapsed_s=594.78` | 内核可启动，测例未跑 |
+
+仍未验证：
+
+- **多核功能与性能**：只证明赛题口径能启动、核与内存可见；调度正确性、锁竞争、页缓存并行度
+  尚无测试，优化的第一步是用 `cargo xtask starry perf` + eBPF 探针取证据。
+- **BCC**：只有 aya（预编译 BPF 对象）跑通，BCC 的 guest 内 `clang -target bpf` + libbpf 链路未验证，
+  基线已知缺 `BPF_BTF_LOAD`、`BPF_LINK_CREATE`、`CPUMAP`、`DEVMAP`。
+- **三轮中位数**：现有 BuildStorm 数据是单轮，不能当稳定基线。
+- **LoongArch 官方接线**：`virtio-blk-pci` 需要补 PCI transport（M3.5）。
+- **`init=` 启动参数**：官方镜像无 init，内核目前只认 `rdinit=`；判分若传 `init=` 需补支持。
 - `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未验证，也不在近期目标内。

@@ -94,11 +94,11 @@ CAgent 题（另外 200 分）也在同一个 glibc 镜像里跑：`cagent_testc
 
 | 项 | 官方 BuildStorm 镜像 | 我们的开发 rootfs | 影响 |
 | --- | --- | --- | --- |
-| 用户态 | Debian glibc | Alpine 3.23.6 musl | **最大缺口**：Debian glibc 动态链接、`/work/tgoskits`、离线 cargo 缓存都还没验证过 |
-| Rust | `nightly-2026-05-28` | 无（开发镜像不需要） | 需等镜像；若镜像内工具链与 `tgoskits` 版本不匹配，属于官方约束 |
-| 磁盘 | 平台统一提供（百度网盘分发） | tgosimages v0.0.14 Alpine ext4 | 性能数据不可跨镜像比较 |
+| 用户态 | Debian glibc | Alpine 3.23.6 musl | 已解决：官方镜像已到手并跑通（§5.1、§5.2），glibc 动态链接与 `/work/tgoskits` 离线编译都验证过 |
+| Rust | `nightly-2026-05-28` | 无（开发镜像不需要） | 已确认：镜像内为 `nightly-2026-05-28-<arch>`，`/root/.rustup` 与 `/root/.cargo` 完整，`CARGO_NET_OFFLINE=true` 可编译 |
+| 磁盘 | 平台统一提供（百度网盘分发） | tgosimages v0.0.14 Alpine ext4 | 官方镜像两架构 sha256 已记录（§5.1）；性能数据仍不可跨镜像比较 |
 | 计时口径 | `/proc/uptime` | 同 | 我们的内核已实现 `/proc/uptime`（`kernel/src/pseudofs/proc.rs:2155`，基于单调时钟） |
-| 核数 | `-smp 8`（RV）/ `-smp 12`（LA），`-m 8G` | 默认配置 1 核 512M；已手工验证 8/12 核 8G 可启动 | 需要固化赛题配置 |
+| 核数 | `-smp 8`（RV）/ `-smp 12`（LA），`-m 8G` | 默认配置 1 核 512M | 已固化为 `venuos/configs/build-*-qemu.toml` + `venuos/scripts/run-qemu.sh`，不再靠手工命令行 |
 
 ### 3.3 注意：`os-contest-image` 仓库里那份判分页面是旧轮次
 
@@ -120,7 +120,8 @@ cargo xtask arceos build -p arceos-helloworld --arch riscv64
   满足 `≥ 500000` 且能被脚本的 `find -name arceos-helloworld` 命中。
 - 目标三元组是 `riscv64gc-unknown-linux-musl`，与脚本里 `rm -rf target/$AXTGT` 的清理路径一致。
 
-这说明：命令形态、产物名、产物大小都与官方脚本对得上；剩下的变量是 guest 侧的镜像与 QEMU。
+这说明：命令形态、产物名、产物大小都与官方脚本对得上。当时剩下的两个变量（guest 镜像、官方 QEMU）
+已在 §5.1 / §5.2 消除：镜像与 QEMU 都换成官方同源版本后，同一脚本给出了可解析的实测数据。
 
 ## 4.1 官方 QEMU（10.0.2）上的复测结果
 
@@ -166,22 +167,21 @@ LoongArch 侧必须先实现 virtio-blk 的 PCI 通路（PCI transport + MSI-X/I
 
 ## 5. 差异带来的风险与行动项
 
-| 优先级 | 事项 | 理由 |
+| 优先级 | 事项 | 状态 / 理由 |
 | --- | --- | --- |
-| P0 | 拿到官方 Debian glibc 镜像后，先只验证"能启动 + 能跑 `rustc/cargo`" | 这是 20 分环境分与后续 160 分的门槛；我们目前只在 Alpine musl 上验证过 |
-| P0 | 用镜像里的 `/work/tgoskits` 原样跑一次官方脚本，确认我们的内核能编过 | 负载快照可能与我们仓库版本不同 |
-| P0 | 构建官方 QEMU `10.0.2-la-patchJuly142025`，用它复跑 12 核 LoongArch 启动与 app | LoongArch 补丁 + 版本差异是唯一无法靠"逻辑正确"推断的风险 |
-| P1 | 用同一 QEMU、同一镜像测本机 Linux 基线，得到本地 `B` | judge 的 B 是评测机常量，本地只有相对值；有本地 B 才能判断"是否已满分" |
+| ~~P0~~ 完成 | 官方 Debian glibc 镜像到手，验证"能启动 + 能跑 `rustc/cargo`" | 已完成：镜像 sha256 记录在 §5.1，`rustc 1.98.0-nightly` 在 guest 内可运行（依赖 §5.3 的 `mprotect` 修复） |
+| ~~P0~~ 完成 | 用镜像里的 `/work/tgoskits` 原样跑官方脚本 | 已完成：RV 得到 `elapsed_s=2294.82`（§5.2） |
+| ~~P0~~ 完成 | 自建官方 QEMU `10.0.2-la-patchJuly142025` | 已完成：`~/opt/qemu-10.0.2`，构建细节见 [ENVIRONMENT.md](ENVIRONMENT.md#41-官方评测用-qemu1002--loongarch-补丁)；LA 重测仍待 PCI 驱动 |
+| **P0** | **LoongArch 实现 virtio-blk PCI 通路** | 官方 LA 接线是 `virtio-blk-pci`，我们的 virtio-blk 只有 FDT/MMIO 通路，LA 当前 0 分（§5.4） |
+| **P0** | **确认判分是否传 `init=`** | 官方镜像没有 init，若判分用 `init=/glibc/buildstorm_testcode.sh` 而我们只认 `rdinit=`，脚本不会自动跑 |
+| P1 | 两架构各跑三轮取中位数 | 当前只有单轮数据，还不能当稳定基线（§5.2 已注明） |
+| P1 | 用同一 QEMU、同一镜像测 Linux 基线，得到本地 `B` | RV 已有 594.78 s；LA 需等 PCI 驱动打通后同法测量 |
 | P1 | 装 `gdb-multiarch` | 多架构内核调试 |
 | P2 | 需要时补 `libguestfs-tools`/`fusefat`、glibc 交叉工具链 | 镜像操作与 C 测试；不影响 BuildStorm |
 
-自建官方 QEMU 需要的 apt 包（我未执行）：
-
-```sh
-sudo apt install -y libglib2.0-dev libpixman-1-dev libslirp-dev meson
-# 然后按官方 Dockerfile 的 configure 参数：
-# ./configure --prefix=$HOME/opt/qemu-10.0.2 --target-list=loongarch64-softmmu,riscv64-softmmu,aarch64-softmmu,x86_64-softmmu --enable-slirp
-```
+自建官方 QEMU 已执行，实际需要的 apt 包是 `libglib2.0-dev libpixman-1-dev libslirp-dev meson`，
+另有一处源码改动（`subprojects/dtc/meson.build` 的 `werror`），完整命令见
+[ENVIRONMENT.md](ENVIRONMENT.md#41-官方评测用-qemu1002--loongarch-补丁)。
 
 ## 5.1 Linux 基线测试流程
 
@@ -228,13 +228,13 @@ RISC-V 必须用 `arch/riscv/boot/Image`：`vmlinux` 链接在 0x0，QEMU 直接
 这也顺带证明：LoongArch 用 `virtio-blk-pci` 挂同一个镜像是**可行的**，之前 StarryOS 启动失败
 纯粹是我们驱动的 PCI 通路缺失（见 §4.2），不是 QEMU 或镜像的问题。
 
-### 第 2 步：官方磁盘镜像（仍受阻）
+### 第 2 步：官方磁盘镜像（已就位）
 
-BuildStorm 用的 Debian glibc 镜像（含 Rust nightly-2026-05-28、`/work/tgoskits`、离线 cargo 缓存）
-只能从百度网盘下载，尚未到手。tgosimages 只有 `rootfs-{riscv64,x86_64,aarch64}-debian.img`，
-**没有 loongarch64 的 Debian 镜像**，所以 LoongArch 基线没有替代品。
+两架构镜像都已解压到宿主并核对 sha256，细节见 [ENVIRONMENT.md](ENVIRONMENT.md#42-官方评测镜像已就位)：
+`~/sdcard-rv-pub.img`（`d74e4365…`）与 `~/sdcard-la-pub.img`（`d1410544…`），均为 15 032 385 536 B
+的裸 ext4。镜像里没有 init，测试脚本必须由内核侧或串口命令启动。
 
-### 第 3 步：测量（镜像到手后执行）
+### 第 3 步：测量（RISC-V 已完成，LoongArch 待驱动）
 
 ```sh
 venuos/scripts/run-qemu.sh --arch la64 --kernel linux \
@@ -324,9 +324,17 @@ StarryOS 在该接线下启动即 `No working init found`。Linux 6.12.116 用�
 
 ## 6. 下一步 checklist
 
-1. 官方镜像下载完成后：确认格式（ext4/分区镜像/需要 initramfs），用官方 QEMU 参数启动到 shell。
-2. 在 guest 里跑 `scripts/buildstorm_testcode.sh` 的环境段，确认 `BUILDSTORM_TOOLCHAIN ok` 与
-   `BUILDSTORM_MINIBUILD ok`。
-3. 跑完整脚本，拿到第一份 `BUILDSTORM_COMPILE ... elapsed_s=...`，用
-   `python3 judge/judge_buildstorm-glibc.py` 判分，确认串口日志能被正确解析。
-4. 固定赛题 QEMU 配置（8 核 8G / 12 核 8G、`-snapshot`）与日志归档，再谈优化。
+已完成：镜像格式确认（裸 ext4、无 init）、`BUILDSTORM_TOOLCHAIN ok` / `BUILDSTORM_MINIBUILD ok`、
+RV 第一份 `BUILDSTORM_COMPILE ... elapsed_s=2294.82`、judge 解析通过、赛题 QEMU 配置固化为
+`venuos/configs/*.toml` 与 `venuos/scripts/run-qemu.sh`。
+
+剩余（按顺序）：
+
+1. **LoongArch 的 virtio-blk PCI 通路**：官方接线是 `virtio-blk-pci`，当前启动即
+   `No working init found`，LA 侧 0 分。这是唯一"不改驱动就没有分"的项。
+2. **确认判分是否传 `init=` 与磁盘类型**：镜像无 init，若判分传
+   `init=/glibc/buildstorm_testcode.sh` 而内核只认 `rdinit=`，脚本不会自动运行；同时确认 2026
+   是否沿用 virtio-blk（而非 nvme）。
+3. **两架构各三轮取中位数**：现在只有单轮数，日志按 `venuos/logs/<阶段>-<日期>-<arch>/` 归档。
+4. **性能优化**：RV 需要 1.42 倍即可拿满时间分（t ≤ 1616.09 s），先用 `cargo xtask starry perf`
+   与 eBPF 探针定位热点（见 [GOALS.md](GOALS.md) M3/M4）。

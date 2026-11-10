@@ -87,13 +87,23 @@ cargo xtask starry rootfs --arch riscv64
 | guest 内 eBPF（aya `sched_trace`） | 45449 条记录 | 71197 条记录 |
 | 赛题口径启动（8–12 核 / 8 GiB） | `nproc` = 8，`MemTotal` 8.34 GB | `nproc` = 12，`MemTotal` 8.35 GB |
 
-## 6. 尚未验证
+## 6. 当前状态与尚未验证
+
+基线之后已完成（详见 [BUILDSTORM.md](BUILDSTORM.md)）：赛题口径 QEMU 配置固化为
+`venuos/configs/build-{riscv64,loongarch64}-qemu.toml` 与 `venuos/scripts/run-qemu.sh`
+（8 核 8 GiB / 12 核 8 GiB、`-snapshot`、官方同源 QEMU 10.0.2）；官方 Debian glibc 镜像到手并
+跑通 guest 内 `rustc`/`cargo`；RISC-V64 第一轮 BuildStorm 实测 `elapsed_s=2294.82`，
+同机 Linux 基线 `594.78 s`。
+
+尚未验证：
 
 - **多核下的行为与性能**：只证明赛题配置能启动、核与内存可见，调度正确性、锁竞争与页缓存
-  并行度均未测量。
-- **仓库内的 QEMU 配置仍是 1 核 512 MiB**，赛题配置目前靠手工命令行覆盖，尚未固化成配置与
-  计时脚本（M1 工作项）。
-- eBPF 缺口在基线就存在：`BPF_BTF_LOAD`、`BPF_LINK_CREATE`、`CPUMAP`、`DEVMAP` 未实现。
+  并行度均未测量；BuildStorm 也只有单轮数据，还不是可复现的中位数基线。
+- **LoongArch 官方接线**：官方判定用 `virtio-blk-pci`，本仓库 virtio-blk 只有 FDT/MMIO 通路，
+  该接线启动即 `No working init found`，需要补 PCI transport（见 BUILDSTORM.md §5.4）。
+- **`init=` 启动参数**：官方镜像没有 init，内核目前只接受 `rdinit=`；判分若传 `init=` 需补支持。
+- **BCC**：只用 aya 验证过 eBPF 链路，BCC 的 guest 内现场编译 + libbpf 装载未验证。
+  基线已知缺口：`BPF_BTF_LOAD`、`BPF_LINK_CREATE`、`CPUMAP`、`DEVMAP` 未实现。
 - `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未在本分支验证，也不在近期目标内。
-- 上游 CI 的容器环境版本（QEMU 11.1.1）与本机 apt 版本（10.2.1）不同；性能数据只能
-  在同一 QEMU 版本内横向比较，见 [GOALS.md](GOALS.md#6-度量与记录规范)。
+- 性能数据只能在同一 QEMU 版本（官方同源 10.0.2）内横向比较，见
+  [GOALS.md](GOALS.md#6-度量与记录规范)。
