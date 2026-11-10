@@ -45,8 +45,12 @@ tgoskits/
 ├── virtualization/            # virtualization support crates
 ├── xtask/                     # unified root command entry
 ├── scripts/                   # repository maintenance, test, and sync scripts
+├── venuos/                     # Venuos competition branch: goals, harness, upstream-seam ledger
 └── docs/                      # Docusaurus documentation site
 ```
+
+This checkout carries the **Venuos** competition fork of TGOSKits; see [venuos/README.md](./venuos/README.md)
+for its goals, competition harness, and development rules.
 
 For subtree synchronization, component layering, and development conventions, see [repository structure and collaboration](https://rcore-os.cn/tgoskits/docs/contributing/repo) and the [architecture overview](https://rcore-os.cn/tgoskits/docs/architecture/overview).
 

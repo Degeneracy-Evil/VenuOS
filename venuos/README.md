@@ -12,7 +12,17 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [ENVIRONMENT.md](ENVIRONMENT.md) | 宿主机依赖、已完成的配置、QEMU 安装清单、常用命令 |
 | [GOALS.md](GOALS.md) | 赛题目标、里程碑、已知起点能力、度量规范与风险 |
 | [BUILDSTORM.md](BUILDSTORM.md) | 官方测例（`final-2026`）的计分细则、脚本实际行为、与官方评测环境的差异对照 |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | 开发规范：目录分层、提交分类、接缝清单、与上游 rebase 的节奏 |
+| [UPSTREAM.md](UPSTREAM.md) | 上游接缝台账：每个被改的上游路径、原因、类别与处理方式 |
 | `upstream/buildstorm/` | 从 `oscomp/testsuits-for-oskernel` 取回的官方脚本与 judge（含 sha256 与获取方式） |
+| `scripts/` | `run-qemu.sh`（官方 QEMU 启动）、`check-seams.sh`（接缝校验） |
+| `configs/` | 竞赛口径的 StarryOS 构建配置 |
+
+提交前先运行：
+
+```sh
+venuos/scripts/check-seams.sh
+```
 | `env.sh` | 一个 shell 内的开发环境（交叉工具链、libudev、镜像缓存） |
 
 ## 快速开始

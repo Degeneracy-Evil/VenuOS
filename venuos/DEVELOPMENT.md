@@ -1,0 +1,107 @@
+# Venuos 开发规范
+
+本文件约束 Venuos（TGOSKits / StarryOS 竞赛分支）的开发方式。目标是让竞赛工作既能快速推进，
+又能在上游 `rcore-os/tgoskits` 演进时低成本跟进，必要时把修复原样送回上游。
+
+## 1. 基本原则
+
+1. **默认新增，尽量不改。** 新能力优先放在新目录、新 crate、新配置里，不改上游文件。
+2. **必须改的地方，只改接缝。** Rust 的模块树、feature 图和系统调用分发表是编译期静态的，
+   少数位置必然要改；这些改动要压到一行到几行，并且单独成提交。
+3. **修复要可回馈。** 改既有函数体的缺陷修复必须是最小 hunk + 回归测试 + 自包含提交，
+   以便将来直接 cherry-pick 回上游。
+4. **一切可machine检查。** 改动范围写入台账，由脚本校验，不靠记忆。
+
+## 2. 目录分层
+
+| 位置 | 内容 | 是否改上游 |
+| --- | --- | --- |
+| `venuos/` | 竞赛侧一切自有资产：文档、构建/运行配置、脚本、官方测例副本、新驱动 crate | 否（纯新增） |
+| `test-suit/starryos/**` | 新增测试用例目录 | 只新增目录，不改现有用例 |
+| `os/StarryOS/kernel/src/**` | 必须改的内核缺陷修复 | 是（`fix` 类） |
+| `drivers/**`、`components/**` | 新驱动/组件 crate | 新增目录 + 注册接缝 |
+| 根 `Cargo.toml`、各 `Cargo.toml` | feature / 依赖 / workspace 成员 | 是（`seam` 类） |
+
+新驱动默认做成独立 crate（例如 `venuos/drivers/virtio-blk-pci`），因为本仓库驱动框架
+`rdrive` 用 `.driver.register` 链接段自注册（`drivers/ax-driver/src/lib.rs` 的
+`model_register!`），不需要中央 dispatch 表。
+
+## 3. 提交分类
+
+| 前缀 | 用途 | 是否涉及上游文件 |
+| --- | --- | --- |
+| `feat(venuos/...):` | 新增自有目录、脚本、配置、文档 | 否 |
+| `seam(<crate>):` | 注册接缝：workspace 成员、feature 开关、`mod` 声明、match 分支 | 是，每处 1~N 行 |
+| `fix(<crate>):` | 必须改既有函数体的修复，必须带回归测试 | 是 |
+| `test(<crate>):` | 只新增/调整测试用例 | 只新增目录 |
+
+提交正文用中文说明"问题 → 改动 → 证据"，验证命令与结果要写实际执行过的。
+
+## 4. 已知接缝清单
+
+以下是本仓库实测到的、改上游时应当只动这几类位置：
+
+1. 根 `Cargo.toml` 的 `workspace.members`（显式列表，新增 crate 必须加一行）。
+2. 目标 crate 的 `Cargo.toml`：optional 依赖 + feature。
+3. `drivers/ax-driver/src/pci/mod.rs` 的 `has_pci_endpoint_drivers()` 等特征列表（新增 PCI 驱动加一项）。
+4. `os/StarryOS/kernel/src/root.rs` 的 `mod` 列表（新增内核模块加一行）。
+5. `os/StarryOS/kernel/src/syscall/mod.rs` 的 `match` 分支（新增 syscall 加分支）。
+6. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+
+构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
+`scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
+
+## 5. 登记与检查
+
+- 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
+- 允许列表支持用 `/` 结尾表示整个目录，新测试用例目录用一条目录项即可。
+- 提交前运行：
+
+  ```sh
+  venuos/scripts/check-seams.sh
+  ```
+
+  它对比上游基线，列出所有 `venuos/` 之外的改动；未登记的路径直接失败。新增接缝必须
+  在**同一个提交**里更新台账。
+- 基线 commit 记录在 `venuos/upstream-base.txt`；仓库添加了 `upstream` remote 时脚本会优先用
+  `git merge-base HEAD upstream/dev`。
+
+## 6. 与上游同步
+
+1. 上游作为 remote：`git remote add upstream git@github.com:rcore-os/tgoskits.git`。
+2. 同步用 `git rebase upstream/dev`，**不要 merge**：两边是无关历史，merge 只会制造噪音。
+3. rebase 冲突预期只出现在第 4 节的接缝位置；冲突解决后重跑：
+   `cargo xtask starry build --arch {riscv64,loongarch64}` + 一次 BuildStorm 冒烟。
+4. 基线推进（换到更新的上游提交）时：更新 `venuos/upstream-base.txt`、跑一次完整验证、
+   在 `venuos/BASELINE.md` 追加新的基线记录，不要改写旧记录。
+
+## 7. 验证要求
+
+遵循根 `AGENTS.md` 第 2 章，另外补充竞赛侧要求：
+
+| 改动类型 | 必须执行 |
+| --- | --- |
+| Rust 代码 | `cargo fmt`、`cargo xtask clippy --package <受影响包>`、受影响定向测试 |
+| 驱动新增/修改 | 两架构构建；对应 QEMU 接线下的启动与设备探测（RV: virtio-mmio，LA: virtio-pci） |
+| 性能相关 | 官方镜像 + 官方 QEMU + 固定 `-smp/-m`，三次取中位数，profiling 与计时分开 |
+| 文档/规范 | 只检查差异、引用与脚本可执行性 |
+
+BuildStorm 计时的固定口径见 `venuos/BUILDSTORM.md` §6。
+
+## 8. 反模式
+
+- **把内核复制到 `venuos/` 再改**：差异会指数增长，上游同步彻底断掉。
+- **用 `build.rs`、`#[path]`、补丁脚本"A 注入"模块**：Rust 模块树是静态的，这类做法只会让
+  构建不可调试。
+- **用 LKM/kmod 承载驱动或性能路径**：`os/StarryOS/lkm/` 只覆盖很小的模块面，运行期加载
+  也增加 BuildStorm 的不确定性。
+- **顺手重构**：接缝提交里不做格式化之外的改动；`fix` 提交里不做无关重命名。
+- **为了"零改上游"而绕开中央分发**：重写 syscall 表、自建驱动注册表，维护成本远高于改一行。
+
+## 9. 提交前检查清单
+
+1. `venuos/scripts/check-seams.sh` 通过，或本提交同时更新了台账。
+2. `git diff` 里没有未登记的既有文件改动。
+3. Rust 改动跑了 `cargo fmt` + 对应 `cargo xtask clippy`；bug 修复有回归测试且证明过"修前失败、修后通过"。
+4. 文档引用的路径/命令真实存在，命令是实际执行过的。
+5. 提交标题符合第 3 节的分类，正文写清问题、改动与证据。

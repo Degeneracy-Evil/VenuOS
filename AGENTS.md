@@ -60,3 +60,19 @@
 - 技能导致询问、暂停或交付不完整时，给出实际读取的 `SKILL.md` 路径、相关原文和适用原因，区分明确要求与自己的解释。业务规则冲突无法判断时保留原条款，说明冲突和影响，只暂停依赖该决定的步骤。
 - 只修改授权范围内的文件，保留用户已有改动；范围外问题列为建议。通用授权与验证规则由本文件维护，技能只补充领域条件，避免重复规定不同的确认流程。
 - 完成意味着请求的交付物已实现、必要检查已通过、最终差异已核对，并说明改动、验证证据和剩余限制。必要检查失败或受阻时明确报告未完成项及原因，不把计划、局部通过或运行中的 CI 当作整体完成；用户只要求检查点时按该边界交付。
+
+## 3. Venuos 竞赛分支
+
+本检出是 TGOSKits 的竞赛分支 Venuos，用来参赛（决赛 BuildStorm + CAgent）。竞赛侧的一切自有资产
+放在 `venuos/`，从 `venuos/README.md` 进入；上游树尽量保持原样，以便用 rebase 跟进
+`rcore-os/tgoskits` 的更新。
+
+- 改动默认新增到 `venuos/`（配置、脚本、文档、新驱动 crate、官方测例副本）；必须改上游文件时，只改
+  `venuos/DEVELOPMENT.md` 第 4 节列出的接缝位置，并在同一提交里登记 `venuos/UPSTREAM.md` 与
+  `venuos/upstream-touched.txt`。
+- 提交前运行 `venuos/scripts/check-seams.sh`；出现未登记的上游改动时先登记或移回 `venuos/`，
+  不要直接提交。
+- 缺陷修复属于 `fix(<crate>):` 提交，必须是最小 hunk + 回归测试，保持可 cherry-pick 回上游；
+  禁止把内核整体复制到 `venuos/`、用 `build.rs`/`#[path]` 注入模块，或用 LKM 承载驱动与性能路径。
+- 竞赛相关的验证口径（官方镜像、官方 QEMU、固定 `-smp/-m`、profiling 与计时分离）见
+  `venuos/DEVELOPMENT.md` 第 7 节与 `venuos/BUILDSTORM.md`。

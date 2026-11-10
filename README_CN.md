@@ -45,8 +45,12 @@ tgoskits/
 ├── virtualization/            # 虚拟化支持 crate
 ├── xtask/                     # 根目录统一命令入口
 ├── scripts/                   # 仓库维护、测试和同步脚本
+├── venuos/                    # Venuos 竞赛分支：目标、评测脚本、上游接缝台账
 └── docs/                      # Docusaurus 文档站点
 ```
+
+本检出是 TGOSKits 的 **Venuos** 竞赛分支，目标、评测环境与开发规范见
+[venuos/README.md](./venuos/README.md)。
 
 更多关于 subtree 同步、组件分层和开发约定的说明，请参考 [仓库结构与协作方式](https://rcore-os.cn/tgoskits/docs/contributing/repo) 和 [架构设计概览](https://rcore-os.cn/tgoskits/docs/architecture/overview)。
 
