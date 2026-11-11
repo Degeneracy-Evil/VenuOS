@@ -40,7 +40,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 | 内核内自编译先例 | `apps/starry/selfhost/selfhost-full-kernel`、`docs/docs/build/starry/self-compilation.md` | 已有在 StarryOS 内用 cargo 编译 StarryOS 自身的完整流程（x86_64 + KVM、两个 cargo job、`SELF_COMPILE_SUCCESS` 标记）。**当前只覆盖 x86_64**，RISC-V 侧入口会拒绝，需要按赛题平台重新适配 |
 | 托管 Alpine 根文件系统 | `scripts/axbuild/src/starry/rootfs.rs`、`starry/apk.rs` | 默认拉取 tgosimages 的 `rootfs-<arch>-alpine.img`（Alpine 3.23.6），会自动改写 `/etc/apk/repositories` 与 `resolv.conf`；`apk` 可用，因此 guest 内装 `gcc`/`llvm`/`python3`/`bcc` 可行 |
 | guest 内 gcc / LLVM | `apps/starry/gcc/`、`apps/starry/llvm22/` | 已有 app 在 guest 里 `apk add gcc musl-dev binutils` 并真实编译运行；LLVM 22 工具链有精确断言用例集。可作为"guest 工具链可用"的现成证据 |
-| eBPF 运行时 | `os/StarryOS/kernel/src/ebpf/`（`sys_bpf` 分发）、`kernel/src/perf/` | 支持 `BPF_MAP_CREATE`、`BPF_PROG_LOAD`、`BPF_RAW_TRACEPOINT_OPEN`、`BPF_MAP_{UPDATE,LOOKUP,DELETE,GET_NEXT_KEY,FREEZE,LOOKUP_AND_DELETE}_ELEM`；有 rbpf 解释器与 x86_64 JIT；helper 表含 `bpf_probe_read`、`bpf_get_current_pid_tgid`、`bpf_get_current_comm` 等 |
+| eBPF 运行时 | `os/StarryOS/kernel/src/ebpf/`（`sys_bpf` 分发）、`kernel/src/perf/` | 支持 `BPF_MAP_CREATE`、`BPF_PROG_LOAD`、`BPF_RAW_TRACEPOINT_OPEN`、`BPF_MAP_{UPDATE,LOOKUP,DELETE,GET_NEXT_KEY,FREEZE,LOOKUP_AND_DELETE}_ELEM`；执行引擎为 `rbpf::EbpfVmRaw`（`kernel/src/perf/bpf.rs`）：仅 x86_64 打开 `jit_compile()`，riscv64 / loongarch64 为纯解释执行；helper 表含 `bpf_probe_read`、`bpf_get_current_pid_tgid`、`bpf_get_current_comm`、`bpf_ktime_get_ns` 等 |
 | 探针附着 | `kernel/src/perf/{kprobe,uprobe,tracepoint,raw_tracepoint,bpf}.rs`、`kernel/src/pseudofs/sysfs.rs` | 支持 kprobe / kretprobe / uprobe / tracepoint / raw tracepoint，`PERF_EVENT_IOC_SET_BPF` 已实现；`/sys/bus/event_source/devices/{k,u}probe/type` 已暴露（type 6/7，bcc/libbpf/aya 都按这个 ABI 探测），`format/retprobe` 也可读 |
 | 用户态 eBPF 样例 | `apps/starry/ebpf/`（`syscall_count`、`kret`、`mytrace`、`rawtp`、`upb`、`upb2`、`profile`、`sched_trace`、`net_queue_poll`） | 全部基于 aya/Rust，四架构均为通过状态；是验证内核 eBPF 链路的第一手用例 |
 | cgroup | `components/ax-cgroup/`（`node.rs`、`pids.rs`、`membership.rs`、`namespace.rs`） | 已有 cgroup 节点树、pids 控制器、成员关系与同步原语 |
@@ -56,9 +56,10 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 2. ~~**没有赛题口径的评测脚本。**~~ 已补齐：官方脚本与 judge 副本在 `venuos/upstream/buildstorm/`
    （sha256 对过 `final-2026`），赛题口径配置在 `venuos/configs/`，启动与计时入口是
    `venuos/scripts/run-qemu.sh`。
-3. **没有 BCC。** 现有 eBPF 用户态全部是 aya（Rust，预编译 BPF 对象）。BCC 的运行模型不同：它在
-   guest 内用 clang/LLVM 把 BPF C 现场编译成目标码，再用 libbpf 装载、用 `perf_event_open` 附着。
-   我们要补的是 guest 侧 bcc/libbpf/clang/头文件，并验证内核侧 ABI 覆盖是否够用。
+3. ~~**没有 BCC。**~~ 已决策：探针统一走 aya（Rust，预编译 BPF 对象），不构建 BCC 高级路径，BCC
+   降为可选调研项（详见 §4）。理由：BCC 需要 guest 侧 clang/LLVM/libbpf + 内核侧 BTF/tracefs/若干
+   helper，成本与"为 BuildStorm 固定瓶颈写探针"的收益不成比例；且 M3 探针必须挂在官方只读镜像的
+   真实负载上，aya 预编译产物可直接运行，BCC 还需额外造一个可写镜像副本。
 4. **BuildStorm 性能已有第一份数据，但还不是优化依据。** RISC-V64 单轮 2294.82 s，同机同镜像
    Linux 为 594.78 s（3.86×）。folio 页缓存、只读文件页直映、PCP、`mprotect` 按 VMA、ext4 锁外
    I/O 等在 StarryOS 中的实现状态仍未知，需要 M3 的探针证据排优先级。
@@ -88,24 +89,23 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 退出条件：单轮完整跑通编译（无论快慢），日志里出现 begin/compile/ok 三段标记，退出码为 0。
 
-### M2 guest 内工具链完备（rust 完成、gcc 完成、bcc 未开始）
+### M2 guest 内工具链完备（rust 完成、gcc 完成；bcc 已降为可选）
 
 - **rust**：在 guest 内提供固定 nightly（含 `rust-src`、`riscv64gc-unknown-none-elf` / bare target）、
   预置 cargo registry 与 git 依赖，做到 `--offline` 可编译 `arceos-helloworld`。
 - **gcc**：`apk add gcc musl-dev binutils` 后能编译并运行 C 程序（已有 `apps/starry/gcc` 可作为回归）。
-- **bcc**：guest 内 `apk add bcc bcc-tools python3 clang llvm libbpf`（具体包名以 Alpine 3.23 为准），
-  跑通一个最小工具，例如 `execsnoop`/自写 `bcc` 脚本，证明：
-  `clang -target bpf` 编译 → `BPF_PROG_LOAD` → `perf_event_open(PERF_TYPE_PROBE)` →
-  `PERF_EVENT_IOC_SET_BPF` → `PERF_EVENT_IOC_ENABLE` → ringbuf/mmap 读事件 全链路可用。
+- **bcc（可选调研，不设退出条件）**：仅在需要复用现成 bcc 观测工具或现场改探针时再评估。若启动，
+  只补最小 ABI（如 `BPF_OBJ_GET_INFO_BY_FD`），不构建 BTF/CO-RE 与 tracefs 路径（见 §4）。
 
-退出条件：三条工具链各自的成功标记都能在 guest 串口日志中看到；缺哪个内核 ABI 就记录到待补清单。
+退出条件：rust 与 gcc 两条工具链的成功标记能在 guest 串口日志中看到；bcc 不在退出条件内。
 
 ### M3 可观测性与调优探针
 
 - 建立两套互补观测：
   1. CPU/调用栈：`cargo xtask starry perf`（采样，火焰图）；
   2. 内核路径计数与阻塞：基于 eBPF 的 kprobe/kretprobe 探针（锁等待、缺页、页缓存命中、块设备
-     提交/完成、`mprotect`/`mmap` 频次）。
+     提交/完成、`mprotect`/`mmap` 频次），全部用 aya 预编译；riscv64 / loongarch64 为纯解释
+     执行，探针程序按"per-CPU 计数优先、热路径按比例采样"控制开销（见 §4）。
 - 探针只在独立 profiling 轮次开启，不进入计时轮次。
 - 产出"BuildStorm 热点与瓶颈清单"，每项附证据（火焰图或探针计数）。
 
@@ -149,17 +149,26 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 - 提交物：内核代码、赛题口径配置、评测/计时脚本、探针与调优记录、复现文档。
 - 对外交付文档仍用中文，代码注释用英文，遵守根 `AGENTS.md`。
 
-## 4. eBPF / BCC 计划的边界
+## 4. eBPF / BCC 计划的边界（2026-11 口径收窄：能实现性能探针即可）
 
-- 我们的定位是**用 eBPF 做调优观测**，不是把 eBPF 当卖点功能。因此优先保证：
+- 定位：**用 eBPF 做调优观测**，目标是"能实现性能探针"，不把 eBPF 当卖点功能。优先保证：
   附着链路稳定、探针开销可控（8 核下 <5% 墙钟影响）、事件不丢。
-- 需要验证的内核 ABI 缺口（当前代码未暴露，若 bcc 需要则要补）：
-  `BPF_OBJ_GET_INFO_BY_FD`、`BPF_LINK_CREATE`/`BPF_PROG_ATTACH`、BTF（`BPF_BTF_LOAD`、
-  `/sys/kernel/btf/vmlinux`）、以及 bcc 依赖的 `bpf_get_current_task`、
-  `bpf_probe_read_user{,_str}`、`bpf_ktime_get_ns`、`bpf_perf_event_output` 等 helper 的完整语义。
-- 若 bcc 的某些特性依赖 tracefs（`/sys/kernel/debug/tracing/kprobe_events`）而 StarryOS 未实现，
-  优先使用 PMU 路径（`/sys/bus/event_source/devices/kprobe/type`），必要时再补 tracefs 兼容层。
-- 探针程序统一放 `apps/starry/ebpf/`（aya 风格）或新增 `venuos/probes/`（bcc 脚本），两者不混用。
+- **主路线 = aya 预编译探针**：沿用 `apps/starry/ebpf/` 现有 9 个样例的构建与运行链路（四架构通过），
+  M3 的计数/时延探针全部用这条链实现，配合 `cargo xtask starry perf`（qperf 采样）。
+- **BCC 仅保留为可选调研项**：不构建 BTF（`BPF_BTF_LOAD`、`/sys/kernel/btf/vmlinux`）、tracefs
+  （`/sys/kernel/debug/tracing/kprobe_events`）等高级路径；`BPF_OBJ_GET_INFO_BY_FD`、
+  `BPF_LINK_CREATE`/`BPF_PROG_ATTACH`、`bpf_get_current_task`、`bpf_probe_read_user{,_str}`、
+  `bpf_perf_event_output` 等 ABI 缺口暂不补，仅在 bcc 调研真正需要时按最小集合评估。
+- **执行引擎与 JIT 结论（已记录，暂无行动）**：riscv64 / loongarch64 在
+  `kernel/src/perf/bpf.rs::OwnedEbpfVm` 中走 rbpf 纯解释器，仅 x86_64 打开 `jit_compile()`。
+  是否给 riscv64 / loongarch64 打开 JIT：经查 rbpf 的 `cranelift` feature（cranelift-jit 0.127）
+  与内核 `#![no_std]` 构建不兼容（cranelift 依赖 std，内核目标上无法编译），且 cranelift 的 riscv64
+  后端成熟度低于 x86_64/aarch64，打开还需维护解释器/JIT 双路径一致性；**结论偏向不打开**，若后续
+  探针开销实测显著超出 5% 预算再重新评估。
+- 探针程序统一放 `apps/starry/ebpf/`（aya 风格），不引入 bcc 脚本目录。
+- 探针写法纪律（解释器形态下）：程序尽量短、用 per-CPU 计数 map 避免竞争与丢事件、只在测量窗口
+  开探针（tracepoint gate）、kretprobe 只用于低速率路径（锁、块设备），缺页/系统调用等热路径先
+  全量计数确认数量级，超预算再按比例采样。
 
 ## 5. 与上文参考实现的关系
 
@@ -191,7 +200,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 | 判分传 `init=` 而内核只认 `rdinit=` | 测例脚本不自动运行，判定失败 | 尽早确认，必要时补 `init=` 支持（10 余行 + 用例） |
 | guest 内 rustc 在 8 核 QEMU TCG 下更慢（MossOS 本地 354 s，评测机可能更慢） | 单轮时间成本高，迭代慢 | 开发期先在宿主机缩小规模（`-p arceos-helloworld` 单包 + 限定 jobs）跑通链路，再跑全量 |
 | QEMU 版本差异（评测 10.0.2 / apt 10.2.1 / CI 11.1.1） | 跨环境数据不可比 | 已自建官方同源 10.0.2 作为默认模拟器，只在该版本内做横向对比 |
-| bcc 依赖的内核 ABI 缺失较多，补全成本高 | 探针方案落空 | M2 先做一个最小 bcc 链路验证；若缺口过大，退回 aya 预编译方案 + qperf 采样，仍能满足"用 eBPF 调优" |
+| ~~bcc 依赖的内核 ABI 缺失较多，补全成本高~~ | 已决策 | 探针主路线定为 aya 预编译 + qperf 采样（已四架构通过），BCC 降为可选调研、不补 BTF/tracefs 等高级 ABI（§4） |
 | LoongArch 走 UEFI 动态平台，启动与 12 核 SMP 稳定性风险更高 | 双平台得分不均衡 | RISC-V 先出成绩（已能跑 BuildStorm），LoongArch 先补驱动；每次改动同时验证两架构构建 |
 | 沙箱限制（tar、网络速度）影响协作 | 环境搭建与依赖获取慢 | 见 [ENVIRONMENT.md](ENVIRONMENT.md#4-已知环境坑)；依赖尽量预置到镜像缓存 |
 
@@ -208,5 +217,5 @@ StarryOS 2294.82 s，同机 Linux 594.78 s，`B ≈ 1616 s` 意味着再快 1.42
    内核目前只认 `rdinit=`。
 3. **两架构三轮取中位数**：把单轮数据变成可复现基线，日志按第 6 节规范归档。
 4. **热点定位**：`cargo xtask starry perf` + eBPF 探针定位缺页、页缓存、ext4 锁与分配器热点（M3）。
-5. **最小 bcc 链路验证**（M2 第三条）：起点是 `BPF_BTF_LOAD`、`BPF_LINK_CREATE`、
-   `CPUMAP`/`DEVMAP` 缺口。
+5. **M3 探针落地**（主路线，取代原 bcc 项）：按 §4 口径用 aya 写缺页 / 页缓存 / 块设备 / 锁等待的
+   计数与时延探针（先 kprobe 符号挂点拿数据，再对热路径补正式 tracepoint）；bcc 仅按需评估。
