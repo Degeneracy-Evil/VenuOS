@@ -375,6 +375,7 @@ pub const fn has_pci_endpoint_drivers() -> bool {
         feature = "intel-hda",
         feature = "xhci-pci",
         feature = "virtio-net",
+        feature = "virtio-blk-pci",
         feature = "virtio-gpu",
         feature = "virtio-input",
         feature = "virtio-socket",
@@ -1201,7 +1202,7 @@ pub fn register_native_legacy_irq_route(
 pub fn take_virtio_transport(
     endpoint: &mut EndpointRc,
     expected: DeviceType,
-) -> Result<impl Transport + 'static, OnProbeError> {
+) -> Result<impl Transport + Send + 'static, OnProbeError> {
     take_virtio_transport_with_intx_policy(endpoint, expected, false)
         .map(|(transport, _)| transport)
 }
@@ -1212,6 +1213,18 @@ pub fn take_virtio_transport_masked(
     expected: DeviceType,
 ) -> Result<impl Transport + 'static, OnProbeError> {
     take_virtio_transport_with_intx_policy(endpoint, expected, true).map(|(transport, _)| transport)
+}
+
+/// Reports whether the endpoint is the requested VirtIO device type.
+///
+/// A probe that must read endpoint configuration before taking the transport
+/// uses this to answer `NotMatch` instead of failing on an unrelated function.
+#[cfg(all(virtio_dev, feature = "virtio-blk-pci"))]
+pub(crate) fn is_virtio_device_type(endpoint: &Endpoint, expected: DeviceType) -> bool {
+    matches!(
+        virtio_device_type(&as_device_function_info(endpoint)),
+        Some(device_type) if device_type == expected
+    )
 }
 
 /// Transfers the masked input function together with its INTx ownership.

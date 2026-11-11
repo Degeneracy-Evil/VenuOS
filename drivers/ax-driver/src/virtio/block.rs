@@ -1,4 +1,8 @@
-//! Interrupt-driven VirtIO MMIO block registration for the shared block runtime.
+//! Interrupt-driven VirtIO block registration for the shared block runtime.
+//!
+//! The MMIO transport registers here directly. The PCI transport lives in the
+//! sibling `block_pci` module and only supplies its own interrupt endpoint,
+//! because the two transports expose different interrupt-status registers.
 
 extern crate alloc;
 
@@ -29,12 +33,16 @@ use virtio_drivers::{
     transport::{DeviceStatus, Transport},
 };
 
-use crate::{binding_info_from_fdt, block::PlatformDeviceBlock, virtio::VirtIoHalImpl};
+use crate::{
+    BindingInfo, binding_info_from_fdt, block::PlatformDeviceBlock, virtio::VirtIoHalImpl,
+};
 
 const INTERRUPT_STATUS: usize = 0x60;
 const INTERRUPT_ACK: usize = 0x64;
-const QUEUE_INTERRUPT: u32 = 1;
-const CONFIGURATION_CHANGE_INTERRUPT: u32 = 2;
+// VirtIO 1.2 section 2.2.1 fixes these two interrupt-status bits for every
+// transport; both the MMIO status register and the PCI ISR byte use them.
+pub(super) const QUEUE_INTERRUPT: u32 = 1;
+pub(super) const CONFIGURATION_CHANGE_INTERRUPT: u32 = 2;
 const SECTOR_SIZE: usize = 512;
 // An unwritten response must not be mistaken for a successful completion.
 const RESPONSE_UNWRITTEN: u8 = 3;
@@ -234,11 +242,7 @@ pub fn register_fdt_transport<T: Transport + Send + 'static>(
         return Err(OnProbeError::other("virtio-blk requires a wired IRQ"));
     }
     let dma_coherency = crate::binding_resolver::dma_coherency_from_fdt(info);
-    if dma_coherency != DmaCoherency::Coherent {
-        return Err(OnProbeError::other(
-            "virtio-blk requires coherent DMA until its HAL provides cache maintenance",
-        ));
-    }
+    ensure_coherent_dma(dma_coherency)?;
     let reg = info
         .node
         .regs()
@@ -251,6 +255,48 @@ pub fn register_fdt_transport<T: Transport + Send + 'static>(
     if irq_regs.size() < INTERRUPT_ACK + size_of::<u32>() {
         return Err(OnProbeError::other("virtio-blk MMIO registers too short"));
     }
+    register_transport_with_irq(
+        platform,
+        transport,
+        binding,
+        dma_coherency,
+        Box::new(VirtioBlockIrq { regs: irq_regs }),
+    )
+}
+
+/// Rejects a transport whose DMA is not coherent with the CPU caches.
+///
+/// `VirtIoHalImpl` shares and unshares buffers without cache maintenance, so
+/// each probe rejects the platform before it maps registers, takes the PCI
+/// endpoint, or initializes the device; otherwise a rejected device would still
+/// leave a leaked mapping or a half-initialized transport behind.
+pub(super) fn ensure_coherent_dma(dma_coherency: DmaCoherency) -> Result<(), OnProbeError> {
+    if dma_coherency == DmaCoherency::Coherent {
+        Ok(())
+    } else {
+        Err(OnProbeError::other(
+            "virtio-blk requires coherent DMA until its HAL provides cache maintenance",
+        ))
+    }
+}
+
+/// Builds the shared controller once a transport has resolved its binding.
+///
+/// The hard IRQ endpoint is supplied by the registration site: VirtIO MMIO
+/// acknowledges interrupts through its own status register pair, while the PCI
+/// transport exposes the read-to-clear ISR status byte. Callers run
+/// [`ensure_coherent_dma`] before touching the device.
+///
+/// The block path never calls `Transport::ack_interrupt`: each registration
+/// site owns the acknowledgement of its transport's interrupt status, so a
+/// second reader cannot clear a pending bit that the endpoint still needs.
+pub(super) fn register_transport_with_irq<T: Transport + Send + 'static>(
+    platform: PlatformDevice,
+    transport: T,
+    binding: BindingInfo,
+    dma_coherency: DmaCoherency,
+    irq: Box<dyn HardIrqHandler>,
+) -> Result<(), OnProbeError> {
     let raw = RawBlock::<T>::new(transport)
         .map_err(|err| OnProbeError::other(format!("virtio-blk initialization: {err:?}")))?;
     let device = raw.device;
@@ -262,7 +308,7 @@ pub fn register_fdt_transport<T: Transport + Send + 'static>(
     let controller = VirtioBlockController {
         control: Arc::clone(&raw.control),
         raw: Some(raw),
-        irq_regs: Some(irq_regs),
+        irq: Some(irq),
         device,
         dma,
         started: false,
@@ -271,10 +317,10 @@ pub fn register_fdt_transport<T: Transport + Send + 'static>(
     Ok(())
 }
 
-// Start transfers the bootstrap queue and IRQ mapping to their sole owners.
+// Start transfers the bootstrap queue and its IRQ endpoint to their sole owners.
 struct VirtioBlockController<T: Transport + Send + 'static> {
     raw: Option<RawBlock<T>>,
-    irq_regs: Option<MmioRaw>,
+    irq: Option<Box<dyn HardIrqHandler>>,
     device: DeviceInfo,
     dma: DmaDeviceInfo,
     started: bool,
@@ -301,7 +347,7 @@ impl<T: Transport + Send + 'static> BlockController for VirtioBlockController<T>
             ControllerEvent::Start { target_queues } if target_queues > 0 && !self.started => {
                 self.control.lock().ensure_running()?;
                 let raw = self.raw.take().ok_or(BlkError::InvalidRequest)?;
-                let regs = self.irq_regs.take().ok_or(BlkError::InvalidRequest)?;
+                let handler = self.irq.take().ok_or(BlkError::InvalidRequest)?;
                 self.started = true;
                 let mut limits = QueueLimits::simple(SECTOR_SIZE, self.dma);
                 limits.supports_flush = raw.flush_supported;
@@ -315,11 +361,7 @@ impl<T: Transport + Send + 'static> BlockController for VirtioBlockController<T>
                         limits,
                     },
                 };
-                let irq = IrqEndpoint::new(
-                    0,
-                    IrqQueueMask::from_queue(0),
-                    Box::new(VirtioBlockIrq { regs }),
-                );
+                let irq = IrqEndpoint::new(0, IrqQueueMask::from_queue(0), handler);
                 Ok(ControllerUpdate::with_resources(
                     ControllerState::Ready,
                     vec![Box::new(queue)],

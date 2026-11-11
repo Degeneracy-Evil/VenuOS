@@ -16,6 +16,12 @@
 | `AGENTS.md` | docs | 增加"Venuos 竞赛分支"一节，指向 `venuos/DEVELOPMENT.md` 与接缝检查脚本。 | `docs(venuos): add development rules and upstream seam ledger` |
 | `README.md` | docs | 仓库树与正文各加一行，指向 `venuos/`。 | 同上 |
 | `README_CN.md` | docs | 同上（中文版）。 | 同上 |
+| `drivers/ax-driver/src/virtio/block_pci.rs` | seam | VirtIO 块设备的 PCI 通路：`ProbeKind::Pci` 探测、INTx 绑定解析，以及读清零 ISR 字节的硬中断端点。块运行时（提交事务、完成排空、复位状态）在 `virtio/block.rs` 里是私有的，PCI 侧只能复用同一文件树，无法按 `DEVELOPMENT.md` §2 做成 `venuos/drivers/` 独立 crate。 | `seam(ax-driver): add virtio-blk PCI transport` |
+| `drivers/ax-driver/src/virtio/mod.rs` | seam | 一行 `mod block_pci` 声明，只在 `virtio-blk-pci` 下挂载。 | 同上 |
+| `drivers/ax-driver/src/virtio/block.rs` | seam | 把 `register_fdt_transport` 的注册尾部抽成共享入口 `register_transport_with_irq`，控制器字段 `irq_regs: Option<MmioRaw>` 改为 `irq: Option<Box<dyn HardIrqHandler>>`。必须改的原因：MMIO 用 0x60/0x64 状态寄存器确认中断，PCI 用读清零的 ISR 字节，两者不能共用一个处理器。DMA 一致性校验抽成 `ensure_coherent_dma`，由两条 probe 在映射寄存器 / 取走 PCI 端点之前各自调用（不往后移到共享入口，否则被拒设备会留下泄漏映射和半初始化 transport）。除入口拆分外行为不变（RISC-V `virtio-mmio` 已实测同路径 I/O 正常）。 | 同上 |
+| `drivers/ax-driver/Cargo.toml` | seam | 新增 `virtio-blk-pci = ["virtio-blk", "pci"]`，与 `ahci`/`ahci-fdt` 的“按传输分 feature”写法一致，避免 `virtio-blk` 单独使用时被强制拉入 PCI 栈。 | 同上 |
+| `drivers/ax-driver/build.rs` | seam | `VIRTIO_DEV_FEATURES` 增加 `virtio-blk-pci`，使 `cfg(virtio_dev)` 成立，从而复用 `pci::take_virtio_transport`。 | 同上 |
+| `drivers/ax-driver/src/pci/mod.rs` | seam | 三处：`has_pci_endpoint_drivers()` 加 `virtio-blk-pci` 一项；`take_virtio_transport` 返回类型补 `+ Send`（`PciTransport` 本身已是 `Send`，对既有调用方是放宽）；新增 `is_virtio_device_type()`（`pub(crate)` + `cfg(all(virtio_dev, feature = "virtio-blk-pci"))`，与 `take_virtio_input_transport` 的可视性/门控风格一致），让需要在取走 PCI 配置空间之前读 ISR 能力的探测能对无关设备返回 `NotMatch`，而不是报错。 | 同上 |
 
 说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
 `docs`（上游文档的一行指针）。

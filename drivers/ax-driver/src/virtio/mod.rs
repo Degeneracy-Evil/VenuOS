@@ -10,6 +10,8 @@ use virtio_drivers::{
 
 #[cfg(feature = "virtio-blk")]
 pub mod block;
+#[cfg(feature = "virtio-blk-pci")]
+pub mod block_pci;
 #[cfg(feature = "virtio-gpu")]
 pub mod display;
 #[cfg(feature = "virtio-input")]
