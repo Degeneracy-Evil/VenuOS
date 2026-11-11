@@ -162,8 +162,9 @@ cargo xtask starry build -c venuos/configs/build-riscv64-qemu.toml --arch riscv6
 ```
 
 **待确认**：2026 BuildStorm 判分时磁盘到底接成 virtio-blk 还是 nvme。若沿用 2025 的 virtio-blk，
-LoongArch 侧必须先实现 virtio-blk 的 PCI 通路（PCI transport + MSI-X/INTx 中断绑定 + DMA 一致性），
-这属于 M2/M4 范围内的实打实的驱动工作，不是配置能解决的。
+LoongArch 侧必须先实现 virtio-blk 的 PCI 通路。
+
+> 已解决：PCI transport 已实现，LA 实测见 §5.4 / §5.5（2026-11-11）。
 
 ## 5. 差异带来的风险与行动项
 
@@ -316,11 +317,45 @@ StarryOS 上正常运行（`rustc 1.98.0-nightly (57d06900f 2026-05-27)`）。
 | 未修复 | `FAIL ... mprotect(PROT_READ|PROT_WRITE|PROT_EXEC) on the read-only text segment | errno=13 (Permission denied)`，13 pass / 1 fail |
 | 修复后 | 14 pass / 0 fail |
 
-### 5.4 LoongArch64 状态：仍被 virtio-blk PCI 阻断
+### 5.4 LoongArch64 状态：已解除阻断（virtio-blk PCI 通路落地）
 
-官方 LA 接线是 `virtio-blk-pci`，而本仓库 virtio-blk 只有 FDT/MMIO 通路（见 §4.2），
-StarryOS 在该接线下启动即 `No working init found`。Linux 6.12.116 用同样接线能正常挂载同一镜像，
-说明镜像与 QEMU 没问题。**LA 侧在补上 PCI transport 之前无法参加 BuildStorm。**
+官方 LA 接线是 `virtio-blk-pci`，而本仓库 virtio-blk 原先只有 FDT/MMIO 通路（见 §4.2），
+StarryOS 在该接线下启动即 `No working init found`。现已补上 PCI transport
+（`drivers/ax-driver/src/virtio/block_pci.rs` + `ax-driver/virtio-blk-pci` feature），
+实测数据见 §5.5。
+
+### 5.5 LoongArch64 BuildStorm 实测（官方镜像 + 官方 QEMU + virtio-blk-pci）
+
+首轮通过后按 §6 规范串行跑了三轮，每轮都是新的 `-snapshot` 会话。固化的条件：
+
+| 项 | 值 |
+| --- | --- |
+| 内核 | 启用 `ax-driver/virtio-blk-pci` 的 StarryOS（`cargo xtask starry build -c venuos/configs/build-loongarch64-qemu.toml`） |
+| 引导 | UEFI + `/tmp/la-esp` 里 `EFI/BOOT/BOOTLOONGARCH64.EFI`（即上面构建出的 `starryos.bin`） |
+| 根文件系统 | `~/sdcard-la-pub.img`，sha256 `d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5`，15 032 385 536 B，裸 ext4、无 init（`/bin/sh` 作为 init 起 shell） |
+| QEMU | `~/opt/qemu-10.0.2/bin/qemu-system-loongarch64`，`-machine virt -cpu la464 -smp 12 -m 8G -no-reboot`，磁盘 `-device virtio-blk-pci,drive=disk0`，`snapshot=on` |
+| guest 命令 | `sh /glibc/buildstorm_testcode.sh; echo BUILDSTORM_SCRIPT_EXIT=$?` |
+| 宿主 | 179 逻辑核，3 轮期间无其它重负载（load average ~2） |
+
+| 轮次 | `elapsed_s` | cores | 产物字节 | judge 脚本分 | QEMU 平均 %CPU | 宿主 RSS 峰值 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1522.42 | 12 | 1 714 568 | 180.0 / 180 | 254% | 2814 MiB |
+| 2 | 1513.31 | 12 | 1 714 568 | 180.0 / 180 | 274% | 2815 MiB |
+| 3 | 1526.24 | 12 | 1 714 568 | 180.0 / 180 | 255% | 2794 MiB |
+| **中位数** | **1522.42** | 12 | 1 714 568 | **180.0 / 180** | 255% | 2806 MiB |
+| 最小值 / 最大值 | 1513.31 / 1526.24 | | | | | |
+
+结论：
+
+- `BUILDSTORM_TOOLCHAIN ok`、`BUILDSTORM_MINIBUILD ok`、`BUILDSTORM_COMPILE mode=multi ok=true`
+  三项全过，judge 解析为 `scripted total = 180.0 / 180.0`（再加人工文档 20 分）。
+- `t = 1522.42 s < B(LA) = 1985.21 s`，时间分拿满 120；三轮极差 12.93 s（0.85%），可当稳定基线。
+- 同机 RV 基线是 2294.82 s（§5.2），LA 反而更快，差距来自 12 核 vs 8 核；两平台都还没做优化。
+- 并行度很低：QEMU 平均只跑到 254% ~ 274% CPU（≈2.5 / 12 核），说明 TCG 下的多核利用率
+  是主要限制，也是 M4 的方向入口。
+
+日志与机器可读汇总：`venuos/logs/buildstorm-la-virtio-pci-20261111/`（`console-{1,2,3}.log`、
+`summary.tsv`、`host-sample-*.tsv`、`cmd.txt`；按 `venuos/logs/.gitignore` 不入库）。
 
 ## 6. 下一步 checklist
 
@@ -330,8 +365,8 @@ RV 第一份 `BUILDSTORM_COMPILE ... elapsed_s=2294.82`、judge 解析通过、�
 
 剩余（按顺序）：
 
-1. **LoongArch 的 virtio-blk PCI 通路**：官方接线是 `virtio-blk-pci`，当前启动即
-   `No working init found`，LA 侧 0 分。这是唯一"不改驱动就没有分"的项。
+1. ~~**LoongArch 的 virtio-blk PCI 通路**~~：已完成（§5.4/§5.5），LA 用 `virtio-blk-pci` 跑出
+   三轮中位数 1522.42 s、脚本分 180/180。
 2. **确认判分是否传 `init=` 与磁盘类型**：镜像无 init，若判分传
    `init=/glibc/buildstorm_testcode.sh` 而内核只认 `rdinit=`，脚本不会自动运行；同时确认 2026
    是否沿用 virtio-blk（而非 nvme）。

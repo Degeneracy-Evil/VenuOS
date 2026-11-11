@@ -62,8 +62,9 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 4. **BuildStorm 性能已有第一份数据，但还不是优化依据。** RISC-V64 单轮 2294.82 s，同机同镜像
    Linux 为 594.78 s（3.86×）。folio 页缓存、只读文件页直映、PCP、`mprotect` 按 VMA、ext4 锁外
    I/O 等在 StarryOS 中的实现状态仍未知，需要 M3 的探针证据排优先级。
-5. **LoongArch 官方接线不通。** 官方用 `virtio-blk-pci`，本仓库 virtio-blk 只有 FDT/MMIO 通路，
-   LA 侧目前拿不到分（M3.5）。
+5. ~~**LoongArch 官方接线不通。**~~ 已打通：`ax-driver/virtio-blk-pci` 提供 VirtIO 块设备的
+   PCI 通路（INTx 绑定 + 读清零 ISR 硬中断端点），LA 侧 `virtio-blk-pci` 可挂载根盘，
+   证据见 M3.5 与 `venuos/logs/m35-la-virtio-blk-pci-20261111/`。
 
 ## 3. 里程碑
 
@@ -110,13 +111,19 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 退出条件：能稳定回答"这轮时间花在哪 3 个内核路径上"，并且探针本身在 8 核下不 panic、不丢事件。
 
-### M3.5 官方接线兼容（进行中：RISC-V 可用，LoongArch 待 PCI 通路）
+### M3.5 官方接线兼容（已完成：RISC-V virtio-mmio + LoongArch virtio-blk-pci）
 
-- 2025 轮次判分把磁盘接成 virtio-blk；本仓库 virtio-blk 只有 FDT/MMIO 通路，
-  RISC-V QEMU 可用，LoongArch（ACPI/PCI）不可用，会因找不到 init 直接 panic。
-- 需要：为 LoongArch 实现 virtio-blk 的 PCI transport（中断绑定 + DMA 一致性），
-  并用 `venuos/configs/build-loongarch64-qemu.toml` 配置构建验证。
-- 未确认前，所有 LoongArch 本地测试都用 `--disk nvme`（`venuos/scripts/run-qemu.sh` 已参数化）。
+- 2025 轮次判分把磁盘接成 virtio-blk；此前本仓库 virtio-blk 只有 FDT/MMIO 通路，
+  RISC-V QEMU 可用，LoongArch（ACPI/PCI）因找不到 init 直接 panic。
+- 已补：`drivers/ax-driver/src/virtio/block_pci.rs` 实现 PCI transport 注册（ACPI INTx 路由绑定、
+  读清零 ISR 字节的硬中断端点、DMA 一致性校验），复用 `block.rs` 里同一套块运行时；
+  构建开关是 `ax-driver/virtio-blk-pci`（`venuos/configs/build-loongarch64-qemu.toml` 已切换）。
+- 已完成证据（`venuos/logs/m35-la-virtio-blk-pci-20261111/`）：LA64 以 `-device virtio-blk-pci`
+  作根盘启动到 `root@starry` 提示符，`block device virtio-blk online with 1 hctxs across 12 CPUs`，
+  4 MiB 文件写入/读回/复制 md5 一致；同轮 RISC-V64 `virtio-mmio` 回归同样通过。
+- BuildStorm（官方镜像 + 官方 QEMU + `-smp 12 -m 8G`）：LA 三轮 1522.42 / 1513.31 / 1526.24 s，
+  中位数 **1522.42 s**，judge 脚本分 180/180（详见 [BUILDSTORM.md](BUILDSTORM.md) §5.5）。
+- 仍建议：判分机若走 MSI-X 而非 INTx，需要另补 MSI-X 向量分配（当前只支持 INTx）。
 
 ### M4 性能优化
 
@@ -180,7 +187,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 | 风险 | 影响 | 处理 |
 | --- | --- | --- |
 | ~~拿不到官方评测镜像/脚本~~ | 已消除 | 镜像到手并核对 sha256，官方脚本副本已入库（`venuos/upstream/buildstorm/`） |
-| LoongArch 缺 virtio-blk PCI 通路 | LA 侧 0 分，直接损失一半 | 作为 P0 实现 PCI transport；打通前 LA 本地测试用 `--disk nvme` |
+| ~~LoongArch 缺 virtio-blk PCI 通路~~ | 已消除（M3.5）：LA 侧 `virtio-blk-pci` 可作根盘 | 已实现 PCI transport；判分机若用 MSI-X 仍需补向量分配 |
 | 判分传 `init=` 而内核只认 `rdinit=` | 测例脚本不自动运行，判定失败 | 尽早确认，必要时补 `init=` 支持（10 余行 + 用例） |
 | guest 内 rustc 在 8 核 QEMU TCG 下更慢（MossOS 本地 354 s，评测机可能更慢） | 单轮时间成本高，迭代慢 | 开发期先在宿主机缩小规模（`-p arceos-helloworld` 单包 + 限定 jobs）跑通链路，再跑全量 |
 | QEMU 版本差异（评测 10.0.2 / apt 10.2.1 / CI 11.1.1） | 跨环境数据不可比 | 已自建官方同源 10.0.2 作为默认模拟器，只在该版本内做横向对比 |
@@ -194,8 +201,9 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 RISC-V64 已经能跑通完整 BuildStorm 并拿到计时（[BUILDSTORM.md](BUILDSTORM.md) §5.2）：
 StarryOS 2294.82 s，同机 Linux 594.78 s，`B ≈ 1616 s` 意味着再快 1.42 倍即可拿满时间分。
 
-1. **LoongArch 的 virtio-blk PCI 通路**（M3.5）：官方接线 `virtio-blk-pci`，当前 LA 启动即
-   `No working init found`，这是 LA 侧唯一的 0 分项，优先级最高。
+1. ~~**LoongArch 的 virtio-blk PCI 通路**（M3.5）~~：已完成，LA 用 `virtio-blk-pci` 能挂载根盘，
+   BuildStorm 三轮中位数 1522.42 s、脚本分 180/180（M3.5）。下一步是两架构基础优化前的定位：
+   QEMU 平均只跑到 2.5 / 12 核，并行度是首位瓶颈。
 2. **确认判分口径**：磁盘类型（virtio-blk 还是 nvme）与是否传 `init=`；镜像无 init，
    内核目前只认 `rdinit=`。
 3. **两架构三轮取中位数**：把单轮数据变成可复现基线，日志按第 6 节规范归档。

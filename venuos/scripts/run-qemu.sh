@@ -113,8 +113,10 @@ la64)
 esac
 args+=(-nographic -m "$mem" -smp "$smp" -no-reboot)
 
-# Disk wiring: the published grader uses virtio-blk; StarryOS currently only
-# supports it on FDT/MMIO platforms (riscv64), so LoongArch needs --disk nvme.
+# Disk wiring: the published grader uses virtio-blk. RISC-V gets
+# `virtio-blk-device` on the MMIO bus, LoongArch gets `virtio-blk-pci`; the
+# PCI transport has been available since the M3.5 driver work
+# (`venuos/GOALS.md`), so `--disk nvme` is only a fallback for comparison runs.
 args+=(-drive "id=disk0,if=none,format=raw,file=$image,snapshot=on")
 case "$disk" in
 virtio)
