@@ -175,7 +175,7 @@ LoongArch 侧必须先实现 virtio-blk 的 PCI 通路。
 | ~~P0~~ 完成 | 自建官方 QEMU `10.0.2-la-patchJuly142025` | 已完成：`~/opt/qemu-10.0.2`，构建细节见 [ENVIRONMENT.md](ENVIRONMENT.md#41-官方评测用-qemu1002--loongarch-补丁)；LA 重测仍待 PCI 驱动 |
 | **P0** | **LoongArch 实现 virtio-blk PCI 通路** | 官方 LA 接线是 `virtio-blk-pci`，我们的 virtio-blk 只有 FDT/MMIO 通路，LA 当前 0 分（§5.4） |
 | **P0** | **确认判分是否传 `init=`** | 官方镜像没有 init，若判分用 `init=/glibc/buildstorm_testcode.sh` 而我们只认 `rdinit=`，脚本不会自动跑 |
-| P1 | 两架构各跑三轮取中位数 | 当前只有单轮数据，还不能当稳定基线（§5.2 已注明） |
+| ~~P1~~ 完成 | 两架构各跑三轮取中位数 | 已完成：RV 中位数 2202.61 s（§5.6）、LA 中位数 1522.42 s（§5.5） |
 | P1 | 用同一 QEMU、同一镜像测 Linux 基线，得到本地 `B` | RV 已有 594.78 s；LA 需等 PCI 驱动打通后同法测量 |
 | P1 | 装 `gdb-multiarch` | 多架构内核调试 |
 | P2 | 需要时补 `libguestfs-tools`/`fusefat`、glibc 交叉工具链 | 镜像操作与 C 测试；不影响 BuildStorm |
@@ -351,11 +351,42 @@ StarryOS 在该接线下启动即 `No working init found`。现已补上 PCI tra
   三项全过，judge 解析为 `scripted total = 180.0 / 180.0`（再加人工文档 20 分）。
 - `t = 1522.42 s < B(LA) = 1985.21 s`，时间分拿满 120；三轮极差 12.93 s（0.85%），可当稳定基线。
 - 同机 RV 基线是 2294.82 s（§5.2），LA 反而更快，差距来自 12 核 vs 8 核；两平台都还没做优化。
+  RV 现已补到三轮中位数 2202.61 s（§5.6），与 LA 并列作为 M4 的对照基线。
 - 并行度很低：QEMU 平均只跑到 254% ~ 274% CPU（≈2.5 / 12 核），说明 TCG 下的多核利用率
   是主要限制，也是 M4 的方向入口。
 
 日志与机器可读汇总：`venuos/logs/buildstorm-la-virtio-pci-20261111/`（`console-{1,2,3}.log`、
 `summary.tsv`、`host-sample-*.tsv`、`cmd.txt`；按 `venuos/logs/.gitignore` 不入库）。
+
+### 5.6 RISC-V64 BuildStorm 三轮（virtio-mmio，基线固化）
+
+§5.2 只有单轮 2294.82 s。现按同一口径串行跑三轮，每轮新的 `-snapshot` 会话；内核是本轮
+提交后的 StarryOS（`cargo xtask starry build -c venuos/configs/build-riscv64-qemu.toml`）。
+
+| 项 | 值 |
+| --- | --- |
+| 根文件系统 | `~/sdcard-rv-pub.img`，sha256 `d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c`，15 032 385 536 B |
+| QEMU | `~/opt/qemu-10.0.2/bin/qemu-system-riscv64`，`-machine virt -cpu rv64 -bios default -smp 8 -m 8G -no-reboot`，磁盘 `-device virtio-blk-device,bus=virtio-mmio-bus.0`，`snapshot=on` |
+| guest 命令 | `sh /glibc/buildstorm_testcode.sh; echo BUILDSTORM_SCRIPT_EXIT=$?` |
+
+| 轮次 | `elapsed_s` | cores | 产物字节 | judge 脚本分 | QEMU 平均 %CPU | 宿主 RSS 峰值 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2202.61 | 8 | 1 681 000 | 136.4 / 180 | 246% | 3260 MiB |
+| 2 | 2283.78 | 8 | 1 681 000 | 130.4 / 180 | 248% | 3255 MiB |
+| 3 | 2198.99 | 8 | 1 681 000 | 136.7 / 180 | 245% | 3213 MiB |
+| **中位数** | **2202.61** | 8 | 1 681 000 | **136.4 / 180** | 246% | 3255 MiB |
+| 最小值 / 最大值 | 2198.99 / 2283.78 | | | | | |
+
+结论：
+
+- 三项门槛全过（`TOOLCHAIN ok`、`MINIBUILD ok`、`COMPILE ok=true`）；三轮极差 84.79 s（3.85%），
+  比 LA（0.85%）离散，但中位数稳定在 2200 s 量级。
+- 按 judge 常量 `B(RV) = 1616.09 s`：时间分 `120 × (2B − t)/B = 76.4`，脚本分合计
+  **136.4 / 180**（折合决赛 34.1 / 50）；需要再快 **1.36 倍**（`t ≤ 1616.09 s`）拿满时间分。
+- 两平台对比（中位数）：RV 2202.61 s / 8 核，LA 1522.42 s / 12 核；两者 QEMU 平均 %CPU
+  都只有 245%~255%，即 RV ≈ 2.5/8 核、LA ≈ 2.5/12 核 —— 并行度是首位瓶颈，且与核数增加
+  不成比例，M4 应先查 TCG 下的 vCPU 同步与块 I/O 串行点。
+- 日志与汇总：`venuos/logs/buildstorm-rv-virtio-mmio-20261111/`（不入库）。
 
 ## 6. 下一步 checklist
 

@@ -123,6 +123,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
   4 MiB 文件写入/读回/复制 md5 一致；同轮 RISC-V64 `virtio-mmio` 回归同样通过。
 - BuildStorm（官方镜像 + 官方 QEMU + `-smp 12 -m 8G`）：LA 三轮 1522.42 / 1513.31 / 1526.24 s，
   中位数 **1522.42 s**，judge 脚本分 180/180（详见 [BUILDSTORM.md](BUILDSTORM.md) §5.5）。
+  RV 三轮 2202.61 / 2283.78 / 2198.99 s，中位数 **2202.61 s**，脚本分 136.4/180（§5.6）。
 - 仍建议：判分机若走 MSI-X 而非 INTx，需要另补 MSI-X 向量分配（当前只支持 INTx）。
 
 ### M4 性能优化
@@ -215,7 +216,8 @@ StarryOS 2294.82 s，同机 Linux 594.78 s，`B ≈ 1616 s` 意味着再快 1.42
    QEMU 平均只跑到 2.5 / 12 核，并行度是首位瓶颈。
 2. **确认判分口径**：磁盘类型（virtio-blk 还是 nvme）与是否传 `init=`；镜像无 init，
    内核目前只认 `rdinit=`。
-3. **两架构三轮取中位数**：把单轮数据变成可复现基线，日志按第 6 节规范归档。
+3. **两架构三轮取中位数**：~~已完成~~（RV 中位数 2202.61 s / LA 1522.42 s，见
+   [BUILDSTORM.md](BUILDSTORM.md) §5.5、§5.6）。剩下的基线项是 LA 的 Linux 本地 `B_local`。
 4. **热点定位**：`cargo xtask starry perf` + eBPF 探针定位缺页、页缓存、ext4 锁与分配器热点（M3）。
 5. **M3 探针落地**（主路线，取代原 bcc 项）：按 §4 口径用 aya 写缺页 / 页缓存 / 块设备 / 锁等待的
    计数与时延探针（先 kprobe 符号挂点拿数据，再对热路径补正式 tracepoint）；bcc 仅按需评估。
