@@ -16,5 +16,19 @@ if [ "$full_suite" = true ]; then
     cargo xtask starry test qemu --arch "$arch"
 else
     cargo xtask starry test qemu --arch "$arch" -c qemu/system/test-mprotect-maywrite
+    cargo xtask starry test qemu --arch "$arch" -c qemu/system/bpf-percpu-read
 fi
+cargo xtask ktest qemu -p starry-kernel --arch "$arch"
+case "$arch" in
+riscv64) probe_target=riscv64gc-unknown-linux-musl ;;
+loongarch64) probe_target=loongarch64-unknown-linux-musl ;;
+esac
+rustup target add "$probe_target"
+export PATH="$PWD/tmp/axbuild/starry-host-tools/bin:$PATH"
+if ! command -v bpf-linker >/dev/null 2>&1; then
+    cargo install bpf-linker --version 0.10.3 --locked --root "$PWD/tmp/axbuild/starry-host-tools"
+fi
+cargo fmt --manifest-path venuos/probes/syscalls/Cargo.toml --all --check
+bash venuos/probes/syscalls/build.sh "$arch" clippy
+bash venuos/probes/syscalls/check.sh "$arch"
 bash scripts/test/ci_disk_usage.sh after-regression

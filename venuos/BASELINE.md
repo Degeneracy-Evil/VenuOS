@@ -87,9 +87,9 @@ cargo xtask starry rootfs --arch riscv64
 | guest 内 eBPF（aya `sched_trace`） | 45449 条记录 | 71197 条记录 |
 | 赛题口径启动（8–12 核 / 8 GiB） | `nproc` = 8，`MemTotal` 8.34 GB | `nproc` = 12，`MemTotal` 8.35 GB |
 
-## 6. 当前状态与尚未验证
+## 6. 首轮记录
 
-基线之后已完成（详见 [BUILDSTORM.md](BUILDSTORM.md)）：赛题口径 QEMU 配置固化为
+本节保留最初单轮运行时的记录；后续进展见第 7 节。基线之后已完成（详见 [BUILDSTORM.md](BUILDSTORM.md)）：赛题口径 QEMU 配置固化为
 `venuos/configs/build-{riscv64,loongarch64}-qemu.toml` 与 `venuos/scripts/run-qemu.sh`
 （8 核 8 GiB / 12 核 8 GiB、`-snapshot`、官方同源 QEMU 10.0.2）；官方 Debian glibc 镜像到手并
 跑通 guest 内 `rustc`/`cargo`；RISC-V64 第一轮 BuildStorm 实测 `elapsed_s=2294.82`，
@@ -107,3 +107,14 @@ cargo xtask starry rootfs --arch riscv64
 - `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未在本分支验证，也不在近期目标内。
 - 性能数据只能在同一 QEMU 版本（官方同源 10.0.2）内横向比较，见
   [GOALS.md](GOALS.md#6-度量与记录规范)。
+
+## 7. 三轮基线批次
+
+2026-11-17 从提交 `4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4` 冻结内核与启动资产，
+使用官方 QEMU 10.0.2 和镜像，按 RV1、LA1、RV2、LA2、RV3、LA3 在后台串行运行。
+两架构三轮均通过官方脚本：RV 为 `2115.30 / 2105.51 / 2090.13 s`，中位数 **2105.51 s**；
+LA 为 `1425.24 / 1405.01 / 1434.58 s`，中位数 **1425.24 s**。
+LoongArch 已通过官方 virtio-blk-pci 接线运行完整编译，第 6 节对应缺口已修复。
+
+运行目录为 `venuos/logs/baseline-20261117-164320/`。CPU affinity、冻结哈希、单轮结果、监督器状态和
+最终中位数文件约定见 [PROFILING.md](PROFILING.md)。本批次与早期未固定宿主 CPU 集合的单轮成绩不直接比较。

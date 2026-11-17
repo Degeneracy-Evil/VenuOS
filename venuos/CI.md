@@ -22,11 +22,16 @@ PR 使用 base SHA，普通 push 使用 before SHA；新分支首次 push 和手
 容器退出后恢复缓存目录所有权。两架构独立执行
 `cargo xtask starry build --config venuos/configs/build-<arch>-qemu.toml`，保留竞赛内核产物后运行
 `cargo xtask starry test qemu --arch <arch> -c qemu/system/test-mprotect-maywrite`。
-该回归保护 BuildStorm 工具链所需的私有映射权限语义，沿用已有成功、失败判定。
+默认还运行 `bpf-percpu-read`，随后执行 `cargo xtask ktest qemu -p starry-kernel --arch <arch>`。
+这些检查分别保护 BuildStorm 工具链的映射权限、per-CPU map 用户态布局和 BPF 执行上下文，沿用已有成功、失败判定。
+随后安装 musl Rust target 与固定版本 bpf-linker，检查独立探针工作区的格式、用户态及 BPF 字节码 Clippy，
+再运行 `venuos/probes/syscalls/check.sh <arch>`，验证 CPU helper、TGID/TID、8000 次计数、全部延迟配对和子命令失败传播。
 手动运行时勾选 `full_suite`，改为执行两架构完整 Starry QEMU 套件。
 
 竞赛内核作为私有仓库 Actions artifact 保留七天，上传发生在测试成功之后。QEMU 回归使用测试套件的
 构建配置和 Alpine 根盘，不等价于官方镜像下的 PCI 接线、12 核 SMP 或性能验证。
+
+便宜检查还执行 `test_qemu_pinning.py` 的宿主回归，保护完整物理核租约、NUMA 容量限制和逐线程 affinity。
 
 ## 2. 环境与维护
 

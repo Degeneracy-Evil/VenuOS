@@ -15,3 +15,4 @@ for path in pathlib.Path('venuos/configs').rglob('*.toml'):
         tomllib.load(source)
     print(f'TOML ok: {path}')
 PY
+python3 -m unittest discover -s venuos/scripts -p 'test_qemu_pinning.py'

@@ -60,9 +60,9 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
    降为可选调研项（详见 §4）。理由：BCC 需要 guest 侧 clang/LLVM/libbpf + 内核侧 BTF/tracefs/若干
    helper，成本与"为 BuildStorm 固定瓶颈写探针"的收益不成比例；且 M3 探针必须挂在官方只读镜像的
    真实负载上，aya 预编译产物可直接运行，BCC 还需额外造一个可写镜像副本。
-4. **BuildStorm 性能已有第一份数据，但还不是优化依据。** RISC-V64 单轮 2294.82 s，同机同镜像
-   Linux 为 594.78 s（3.86×）。folio 页缓存、只读文件页直映、PCP、`mprotect` 按 VMA、ext4 锁外
-   I/O 等在 StarryOS 中的实现状态仍未知，需要 M3 的探针证据排优先级。
+4. **BuildStorm 六轮基线已完成，热点仍需实测。** 2026-11-17 固定宿主核池批次的 RV/LA 中位数为
+   2105.51 / 1425.24 s，详见 [PROFILING.md](PROFILING.md)。不同 affinity 下的旧 Linux 单轮不直接用来
+   精算差距。folio 页缓存、只读文件页直映、PCP、`mprotect` 与 ext4 并行度仍按 M3 证据排优先级。
 5. ~~**LoongArch 官方接线不通。**~~ 已打通：`ax-driver/virtio-blk-pci` 提供 VirtIO 块设备的
    PCI 通路（INTx 绑定 + 读清零 ISR 硬中断端点），LA 侧 `virtio-blk-pci` 可挂载根盘，
    证据见 M3.5 与 `venuos/logs/m35-la-virtio-blk-pci-20261111/`。
@@ -80,7 +80,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
 
 退出条件：`cargo xtask starry build --arch {riscv64,loongarch64}` 均退出码 0（已达成）。
 
-### M1 赛题口径运行与计时口径（配置与计时已就绪，差三轮中位数）
+### M1 赛题口径运行与计时口径（已完成两架构三轮基线）
 
 - 新增赛题 QEMU 配置（8 核 8 GiB / 12 核 8 GiB，`-snapshot`），不改现有默认配置。
 - 确认 QEMU 启动、`apk`、网络、`debugfs` 注入都可用。
@@ -166,7 +166,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
   与内核 `#![no_std]` 构建不兼容（cranelift 依赖 std，内核目标上无法编译），且 cranelift 的 riscv64
   后端成熟度低于 x86_64/aarch64，打开还需维护解释器/JIT 双路径一致性；**结论偏向不打开**，若后续
   探针开销实测显著超出 5% 预算再重新评估。
-- 探针程序统一放 `apps/starry/ebpf/`（aya 风格），不引入 bcc 脚本目录。
+- 上游可复用样例保留在 `apps/starry/ebpf/`；竞赛自有 Aya 探针放 `venuos/probes/`，遵循竞赛资产边界，不引入 bcc 脚本目录。
 - 探针写法纪律（解释器形态下）：程序尽量短、用 per-CPU 计数 map 避免竞争与丢事件、只在测量窗口
   开探针（tracepoint gate）、kretprobe 只用于低速率路径（锁、块设备），缺页/系统调用等热路径先
   全量计数确认数量级，超预算再按比例采样。
@@ -216,8 +216,13 @@ StarryOS 2294.82 s，同机 Linux 594.78 s，`B ≈ 1616 s` 意味着再快 1.42
    QEMU 平均只跑到 2.5 / 12 核，并行度是首位瓶颈。
 2. **确认判分口径**：磁盘类型（virtio-blk 还是 nvme）与是否传 `init=`；镜像无 init，
    内核目前只认 `rdinit=`。
-3. **两架构三轮取中位数**：~~已完成~~（RV 中位数 2202.61 s / LA 1522.42 s，见
-   [BUILDSTORM.md](BUILDSTORM.md) §5.5、§5.6）。剩下的基线项是 LA 的 Linux 本地 `B_local`。
+3. **两架构三轮取中位数**：已完成。历史轮次见 [BUILDSTORM.md](BUILDSTORM.md) §5.5、§5.6；
+   2026-11-17 的固定核池批次中位数为 RV 2105.51 s / LA 1425.24 s。单轮绑核并行筛查为
+   RV 2138.22 s（+1.55%）/ LA 1407.09 s（−1.27%），均在预设 ±2% 内，后续研发采用并行。
+   这是新绑核、NUMA 与并行配置的总体筛查，正式优化前后仍以相同配置各取三轮中位数。
 4. **热点定位**：`cargo xtask starry perf` + eBPF 探针定位缺页、页缓存、ext4 锁与分配器热点（M3）。
+   本轮 RV/LA 控制轮为 2200.75 / 1438.59 s，资源变化模式相近，详见 [PROFILING.md](PROFILING.md) §3.5。
+   后续共享路径候选优化优先在 LA 快速筛选，保留的改动再验证 RV；当前双架构探针批次继续完成。
+   单架构试跑使用匹配的单架构控制数据，最终两架构各自做优化前后三轮验证。
 5. **M3 探针落地**（主路线，取代原 bcc 项）：按 §4 口径用 aya 写缺页 / 页缓存 / 块设备 / 锁等待的
    计数与时延探针（先 kprobe 符号挂点拿数据，再对热路径补正式 tracepoint）；bcc 仅按需评估。

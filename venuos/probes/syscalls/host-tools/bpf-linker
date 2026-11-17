@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Give the LLVM proxy an ELF library directory, excluding rustup's linker scripts.
+set -euo pipefail
+llvm_dir="$(rustc --print sysroot)/lib"
+llvm_library=""
+for candidate in "$llvm_dir"/libLLVM.so.*; do
+    if [ -f "$candidate" ]; then llvm_library=$candidate; break; fi
+done
+[ -n "$llvm_library" ] || { echo "No versioned LLVM shared library in $llvm_dir" >&2; exit 1; }
+shim="${XDG_CACHE_HOME:-$HOME/.cache}/venuos-llvm/$(basename "$(dirname "$llvm_dir")")"
+mkdir -p "$shim"
+ln -sfn "$llvm_library" "$shim/libLLVM.so"
+export LD_LIBRARY_PATH="$shim${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "${VENUOS_BPF_LINKER_REAL:?build.sh must resolve the actual linker}" "$@"
