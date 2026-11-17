@@ -112,7 +112,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: venuos-${{ matrix.arch }}
-          save-if: ${{ !cancelled() }}
+          save-if: true
       - name: Build competition kernel
         env:
           ARCH: ${{ matrix.arch }}
