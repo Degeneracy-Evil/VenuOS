@@ -1,0 +1,10 @@
+[run-qemu] log: /home/wzy/Venuos/venuos/logs/qemu-la64-starry-20261118-012523.log
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/scripts/buildstorm-profile.py", line 231, in <module>
+    main()
+    ~~~~^^
+  File "/home/wzy/Venuos/venuos/scripts/buildstorm-profile.py", line 222, in main
+    result = run(args.output.resolve(), source, args.arch, args.mode, args.freq)
+  File "/home/wzy/Venuos/venuos/scripts/buildstorm-profile.py", line 187, in run
+    raise RuntimeError('official workload/probe validation failed')
+RuntimeError: official workload/probe validation failed

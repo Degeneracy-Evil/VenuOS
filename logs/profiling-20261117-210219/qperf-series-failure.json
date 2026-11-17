@@ -1,0 +1,102 @@
+{
+  "state": "failed",
+  "error": "qperf/la64 exited 1; inspect its log/status",
+  "completed": {
+    "smoke": {
+      "rv64": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": null,
+        "wall_s": 5.371457140892744,
+        "rss_peak": 332943360,
+        "mean_cpu_percent": 177.8911135470111,
+        "measurement": "smoke",
+        "phases": {}
+      },
+      "la64": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": null,
+        "wall_s": 6.886124519631267,
+        "rss_peak": 362168320,
+        "mean_cpu_percent": 85.19302159070526,
+        "measurement": "smoke",
+        "phases": {}
+      }
+    },
+    "control": {
+      "la64": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 1438.59,
+        "wall_s": 1566.7739724647254,
+        "rss_peak": 2954612736,
+        "mean_cpu_percent": 371.14243235233374,
+        "measurement": "control",
+        "phases": {
+          "compile_begin_s": 124.61258135735989,
+          "compile_end_s": 1566.5863581001759
+        }
+      },
+      "rv64": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 2200.75,
+        "wall_s": 2404.143771195784,
+        "rss_peak": 3398139904,
+        "mean_cpu_percent": 332.47621564759606,
+        "measurement": "control",
+        "phases": {
+          "compile_begin_s": 197.72280111536384,
+          "compile_end_s": 2403.8494814150035
+        }
+      }
+    },
+    "count": {
+      "la64": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 1440.32,
+        "wall_s": 1575.4044735506177,
+        "rss_peak": 2978082816,
+        "mean_cpu_percent": 376.7920230995549,
+        "measurement": "count",
+        "phases": {
+          "compile_begin_s": 130.79721393436193,
+          "compile_end_s": 1575.097649505362
+        }
+      },
+      "rv64": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 2157.77,
+        "wall_s": 2369.6734714265913,
+        "rss_peak": 3326038016,
+        "mean_cpu_percent": 343.0472582640439,
+        "measurement": "count",
+        "phases": {
+          "compile_begin_s": 205.02638869732618,
+          "compile_end_s": 2369.194530857727
+        }
+      }
+    }
+  }
+}
