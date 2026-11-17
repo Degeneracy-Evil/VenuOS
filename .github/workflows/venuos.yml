@@ -1,0 +1,150 @@
+name: Venuos CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_suite:
+        description: Run the complete Starry QEMU suite on both competition architectures.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: venuos-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+      base: ${{ steps.scope.outputs.base }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check Venuos seams and configuration
+        run: bash venuos/scripts/check-ci.sh
+      - name: Select validation scope
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          PUSH_BASE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base="${PR_BASE:-${PUSH_BASE:-}}"
+          code=true
+          if [ "$EVENT" != workflow_dispatch ] && [ -n "$base" ] &&
+             [ "$base" != 0000000000000000000000000000000000000000 ]; then
+            git cat-file -e "$base^{commit}"
+            # Documentation-only changes still run preflight and the final gate.
+            if ! git diff --name-only "$base" HEAD | grep -qvE '(\.md$|\.rst$|\.adoc$|^docs/|(^|/)docs?/|^\.agents/)'; then
+              code=false
+            fi
+          else
+            base="$(git rev-list --max-parents=0 HEAD)"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: preflight
+    if: needs.preflight.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    # Public upstream build environment, pinned independently of this private repo.
+    container:
+      image: ghcr.io/rcore-os/tgoskits-container@sha256:33e805c02b4897e7784620f60aab0f87fd181479603474cb3caa2e422a2a9d91
+      credentials:
+        username: anonymous
+        password: ${{ '' }}
+    env:
+      CARGO_TERM_COLOR: always
+      STARRY_APK_REGION: us
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: venuos-check
+      - name: Formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy for affected packages and feature combinations
+        env:
+          SINCE_REF: ${{ needs.preflight.outputs.base }}
+        run: cargo xtask clippy --since "$SINCE_REF"
+
+  starry:
+    needs: preflight
+    if: needs.preflight.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [riscv64, loongarch64]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    container:
+      image: ghcr.io/rcore-os/tgoskits-container@sha256:33e805c02b4897e7784620f60aab0f87fd181479603474cb3caa2e422a2a9d91
+      credentials:
+        username: anonymous
+        password: ${{ '' }}
+    env:
+      CARGO_TERM_COLOR: always
+      STARRY_APK_REGION: us
+    steps:
+      - uses: actions/checkout@v6
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: venuos-${{ matrix.arch }}
+      - name: Build competition kernel
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: cargo xtask starry build --config "venuos/configs/build-${ARCH}-qemu.toml"
+      - name: Preserve competition kernel before suite rebuild
+        run: |
+          mkdir -p /tmp/venuos-kernels
+          find target -maxdepth 4 -path '*/release/starryos*' -type f \
+            -exec cp --parents '{}' /tmp/venuos-kernels/ \;
+      - name: Starry QEMU regression
+        env:
+          ARCH: ${{ matrix.arch }}
+          FULL_SUITE: ${{ inputs.full_suite || false }}
+        run: |
+          set -euo pipefail
+          if [ "$FULL_SUITE" = true ]; then
+            cargo xtask starry test qemu --arch "$ARCH"
+          else
+            cargo xtask starry test qemu --arch "$ARCH" -c qemu/system/test-mprotect-maywrite
+          fi
+      - name: Upload competition kernel
+        uses: actions/upload-artifact@v7
+        with:
+          name: starryos-${{ matrix.arch }}-${{ github.sha }}
+          path: /tmp/venuos-kernels/
+          if-no-files-found: error
+          retention-days: 7
+
+  result:
+    name: Venuos CI result
+    if: always()
+    needs: [preflight, check, starry]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all selected checks
+        env:
+          PREFLIGHT: ${{ needs.preflight.result }}
+          CODE: ${{ needs.preflight.outputs.code }}
+          CHECK: ${{ needs.check.result }}
+          STARRY: ${{ needs.starry.result }}
+        run: |
+          test "$PREFLIGHT" = success
+          if [ "$CODE" = true ]; then
+            test "$CHECK" = success
+            test "$STARRY" = success
+          fi

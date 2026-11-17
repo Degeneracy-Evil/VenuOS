@@ -46,7 +46,8 @@
 3. `drivers/ax-driver/src/pci/mod.rs` 的 `has_pci_endpoint_drivers()` 等特征列表（新增 PCI 驱动加一项）。
 4. `os/StarryOS/kernel/src/root.rs` 的 `mod` 列表（新增内核模块加一行）。
 5. `os/StarryOS/kernel/src/syscall/mod.rs` 的 `match` 分支（新增 syscall 加分支）。
-6. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+6. `.github/workflows/*.yml`：本库 CI 入口及上游专用任务的仓库门禁；竞赛逻辑放在 `venuos/scripts/`。
+7. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

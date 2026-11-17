@@ -58,6 +58,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'rcore-os/tgoskits'
     name: Build docs
     runs-on: ubuntu-latest
     steps:

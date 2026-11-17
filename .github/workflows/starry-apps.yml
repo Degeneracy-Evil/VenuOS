@@ -35,6 +35,7 @@ concurrency:
 
 jobs:
   plan:
+    if: github.repository == 'rcore-os/tgoskits'
     name: Plan Starry Apps
     runs-on: ubuntu-latest
     outputs:

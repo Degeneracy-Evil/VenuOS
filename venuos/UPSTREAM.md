@@ -22,6 +22,11 @@
 | `drivers/ax-driver/Cargo.toml` | seam | 新增 `virtio-blk-pci = ["virtio-blk", "pci"]`，与 `ahci`/`ahci-fdt` 的“按传输分 feature”写法一致，避免 `virtio-blk` 单独使用时被强制拉入 PCI 栈。 | 同上 |
 | `drivers/ax-driver/build.rs` | seam | `VIRTIO_DEV_FEATURES` 增加 `virtio-blk-pci`，使 `cfg(virtio_dev)` 成立，从而复用 `pci::take_virtio_transport`。 | 同上 |
 | `drivers/ax-driver/src/pci/mod.rs` | seam | 三处：`has_pci_endpoint_drivers()` 加 `virtio-blk-pci` 一项；`take_virtio_transport` 返回类型补 `+ Send`（`PciTransport` 本身已是 `Send`，对既有调用方是放宽）；新增 `is_virtio_device_type()`（`pub(crate)` + `cfg(all(virtio_dev, feature = "virtio-blk-pci"))`，与 `take_virtio_input_transport` 的可视性/门控风格一致），让需要在取走 PCI 配置空间之前读 ISR 能力的探测能对无关设备返回 `NotMatch`，而不是报错。 | 同上 |
+| `.github/workflows/venuos.yml` | seam | 私有库 Venuos CI 入口：托管运行器、公开固定镜像、双架构竞赛构建和 QEMU 回归。 | `fix(ci): adapt workflows for private Venuos development` |
+| `.github/workflows/ci.yml` | seam | 本库改由 Venuos CI 接管，保留上游工作流供其他仓库使用。 | `fix(ci): adapt workflows for private Venuos development` |
+| `.github/workflows/starry-apps.yml` | seam | 上游专用工作流限定在 `rcore-os/tgoskits` 执行，避免本库依赖上游镜像、发布权限和 `dev` 分支。 | `fix(ci): adapt workflows for private Venuos development` |
+| `.github/workflows/docs.yml` | seam | 上游专用工作流限定在 `rcore-os/tgoskits` 执行，避免本库依赖上游镜像、发布权限和 `dev` 分支。 | `fix(ci): adapt workflows for private Venuos development` |
+| `.github/workflows/container-publish.yml` | seam | 上游专用工作流限定在 `rcore-os/tgoskits` 执行，避免本库依赖上游镜像、发布权限和 `dev` 分支。 | `fix(ci): adapt workflows for private Venuos development` |
 
 说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
 `docs`（上游文档的一行指针）。

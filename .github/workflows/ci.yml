@@ -71,9 +71,10 @@ jobs:
   plan_ci:
     name: Plan CI
     if: >-
+      github.repository != 'Degeneracy-Evil/VenuOS' && (
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'pull_request'
+      github.event_name == 'pull_request')
     runs-on: ubuntu-latest
     permissions:
       actions: write
