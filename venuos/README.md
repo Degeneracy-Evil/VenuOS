@@ -20,7 +20,7 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | `scripts/` | `run-qemu.sh`（官方 QEMU 启动）、`check-seams.sh`（接缝校验） |
 | `configs/` | 竞赛口径的 StarryOS 构建配置 |
 | `env.sh` | 一个 shell 内的开发环境（交叉工具链、libudev、镜像缓存） |
-| `logs/` | 运行与计时日志（不进 Git） |
+| `logs/` | 本地运行日志；通过独立 `backup/performance-20261117` 分支定期备份，见 [PROFILING.md](PROFILING.md) §6 |
 
 提交前先运行：
 
