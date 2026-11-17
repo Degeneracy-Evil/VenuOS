@@ -1,0 +1,18 @@
+{
+  "captured_at": "2026-11-18T00:18:51+0800",
+  "qemu_pid": 2244811,
+  "arch": "la64",
+  "method": "host perf task-clock:u at 49Hz for 8 seconds on live qperf QEMU",
+  "samples": 1766,
+  "lost_samples": 0,
+  "on_execute_self_percent": 85.79,
+  "vdso_self_percent": 5.61,
+  "clock_gettime_self_percent": 0.62,
+  "interpretation": "qperf instrumentation dominates this short interval; this is observer overhead, not guest kernel hotspot distribution",
+  "limits": [
+    "One short interval, one architecture; not whole-run average.",
+    "Qperf uses QEMU11.1.1; uninstrumented control uses QEMU10.0.2, so elapsed ratios do not isolate plugin overhead.",
+    "Guest compilation and sample files continue progressing; no current evidence of deadlock."
+  ],
+  "run_policy": "Current run left active; existing 10800-second timeout remains. No process stopped in this diagnostic."
+}

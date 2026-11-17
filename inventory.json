@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-18T00:18:45+0800",
+  "captured_at": "2026-11-18T00:24:02+0800",
   "code_commit": "755eb192804144f147d24e37bacb4d36f49bbf91",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -692,6 +692,18 @@
       "encoding": "plain",
       "file": "logs/profiling-20261117-210219/qperf-la64.log"
     },
+    "logs/profiling-20261117-210219/latency-fallback.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "encoding": "plain",
+      "file": "logs/profiling-20261117-210219/latency-fallback.log"
+    },
+    "logs/profiling-20261117-210219/latency-fallback-status.json": {
+      "sha256": "1c54e133361439bf3572d41ae1bafce14ff269573f1e44d74cb16e5854cefeda",
+      "bytes": 107,
+      "encoding": "plain",
+      "file": "logs/profiling-20261117-210219/latency-fallback-status.json"
+    },
     "logs/profiling-20261117-210219/smoke-failed-stat-size/status.json": {
       "sha256": "c7e21a2143f3250f9aa19733caf868b3e3beb30542d787034b46451dcdc8ec90",
       "bytes": 101,
@@ -764,6 +776,26 @@
       "encoding": "plain",
       "file": "logs/profiling-20261117-210219/analysis-count/comparison.json"
     },
+    "logs/profiling-20261117-210219/qperf-overhead-diagnosis/la64-host-perf.bin": {
+      "sha256": "34c19c740d7b8a97c96caba58afe7b6a22d64d53b46f9fa987d23518a1c8e79e",
+      "bytes": 455144,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/34c19c740d7b8a97c96caba58afe7b6a22d64d53b46f9fa987d23518a1c8e79e/0000.gzpart"
+      ]
+    },
+    "logs/profiling-20261117-210219/qperf-overhead-diagnosis/la64-host-perf-report.txt": {
+      "sha256": "609553b97216910f5c1acaf72fede6236b725818a6e56680b59ac985d9c7d6b4",
+      "bytes": 825,
+      "encoding": "plain",
+      "file": "logs/profiling-20261117-210219/qperf-overhead-diagnosis/la64-host-perf-report.txt"
+    },
+    "logs/profiling-20261117-210219/qperf-overhead-diagnosis/diagnosis.json": {
+      "sha256": "fd9763ad3f21e28bab54532c0f32237f6574cfdc5e09c4307d97d23c5d54c2d0",
+      "bytes": 877,
+      "encoding": "plain",
+      "file": "logs/profiling-20261117-210219/qperf-overhead-diagnosis/diagnosis.json"
+    },
     "logs/profiling-20261117-210219/qperf/rv64/manifest.json": {
       "sha256": "d11b1ccb24e86361f35a6848aabcd8817da815444aae3e290590fe685bdf2dd8",
       "bytes": 1727,
@@ -801,23 +833,23 @@
       "file": "logs/profiling-20261117-210219/qperf/la64/la64-1/guest-command.txt"
     },
     "logs/profiling-20261117-210219/qperf/la64/la64-1/console.log": {
-      "sha256": "b678f8ff65e3638ebea60d3857f32b04502ec5d343c9d203f5ae3bf7af3f9a4a",
-      "bytes": 17590,
+      "sha256": "8f54d826366cf504cb4933709355cadef154aa818142b229c471bf1a84f12be1",
+      "bytes": 17710,
       "encoding": "plain",
       "file": "logs/profiling-20261117-210219/qperf/la64/la64-1/console.log"
     },
     "logs/profiling-20261117-210219/qperf/la64/la64-1/host.tsv": {
-      "sha256": "c2f80a02ad9c1cd0127f1478a33261985ec1714fab7d420c4c0af01d311faaed",
-      "bytes": 723589,
+      "sha256": "2a20846309182f2df07c7d4e5206a3148b442d78ebcc4c91f869c0fef91e644f",
+      "bytes": 757707,
       "encoding": "plain",
       "file": "logs/profiling-20261117-210219/qperf/la64/la64-1/host.tsv"
     },
     "logs/profiling-20261117-210219/qperf/la64/la64-1/qperf.bin": {
-      "sha256": "a7a55cb39778541fa7c6ca09631872388e92edca6edbf2732c3d18d3ea70f6e0",
-      "bytes": 17879958,
+      "sha256": "c20e6bf90cc96e38c1fc889613fdd8d01e8d71609976cfe8ed076ed7924d2d05",
+      "bytes": 18700972,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/a7a55cb39778541fa7c6ca09631872388e92edca6edbf2732c3d18d3ea70f6e0/0000.gzpart"
+        "objects/c20e6bf90cc96e38c1fc889613fdd8d01e8d71609976cfe8ed076ed7924d2d05/0000.gzpart"
       ]
     },
     "logs/profiling-20261117-210219/qperf/la64/la64-1/affinity.json": {
@@ -855,23 +887,23 @@
       "file": "logs/profiling-20261117-210219/qperf/rv64/rv64-1/guest-command.txt"
     },
     "logs/profiling-20261117-210219/qperf/rv64/rv64-1/console.log": {
-      "sha256": "ec157100a3948ea41b307df523c88100644da125196f3da289f05f1c137f3120",
-      "bytes": 14137,
+      "sha256": "94ccf5fad474bf0901767848b8b130dc8a7ab163c4c25ef3dcd82158b93e1a83",
+      "bytes": 14289,
       "encoding": "plain",
       "file": "logs/profiling-20261117-210219/qperf/rv64/rv64-1/console.log"
     },
     "logs/profiling-20261117-210219/qperf/rv64/rv64-1/host.tsv": {
-      "sha256": "d45d5b977f370a65185b3f6d2802abc15d82c16ea15164574a21df875f3db344",
-      "bytes": 676129,
+      "sha256": "73f5e24244992eca919ce194242598d0a00884d75fffaab57fab85a2ac6288e9",
+      "bytes": 708127,
       "encoding": "plain",
       "file": "logs/profiling-20261117-210219/qperf/rv64/rv64-1/host.tsv"
     },
     "logs/profiling-20261117-210219/qperf/rv64/rv64-1/qperf.bin": {
-      "sha256": "877b5d5681102c111b5eb7524f913536dff152a75bced2b466ed0fc44a7bedef",
-      "bytes": 18581900,
+      "sha256": "fcf5000706200c7e389cc894e2e9e206273bbdfd09e8802a763a4ec74fade2e8",
+      "bytes": 19414802,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/877b5d5681102c111b5eb7524f913536dff152a75bced2b466ed0fc44a7bedef/0000.gzpart"
+        "objects/fcf5000706200c7e389cc894e2e9e206273bbdfd09e8802a763a4ec74fade2e8/0000.gzpart"
       ]
     },
     "logs/profiling-20261117-210219/qperf/rv64/rv64-1/affinity.json": {
@@ -2977,8 +3009,8 @@
       "file": "validation/venuos-performance-check-ci.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "525c661c3bceb41c1ddc38d1b0e1605a457291f943142afa9390593d5a8007b7",
-      "bytes": 14703,
+      "sha256": "52f101f4332e3f003a67c74c9570f144a3cd6e415dcd8a21edffe822a1f3855c",
+      "bytes": 15240,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -2999,6 +3031,12 @@
       "bytes": 387,
       "encoding": "plain",
       "file": "supervisors/venuos-profile-all.py"
+    },
+    "supervisors/venuos-profile-latency-fallback.py": {
+      "sha256": "e128cd38619185adcbfea16678541a963413e495d0e97ec7a49d42352875ea73",
+      "bytes": 2459,
+      "encoding": "plain",
+      "file": "supervisors/venuos-profile-latency-fallback.py"
     },
     "probes/riscv64gc-unknown-linux-musl/venuos-profile": {
       "sha256": "cf3dc526e38f4f63a9e2adde7d891da3ce53b487561519f8e1a4e27688d35ad3",
