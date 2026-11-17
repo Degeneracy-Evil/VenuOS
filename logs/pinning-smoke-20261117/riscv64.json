@@ -1,0 +1,283 @@
+{
+  "state": "exited",
+  "qemu_pid": 2198244,
+  "launcher_pid": 2198241,
+  "node": 0,
+  "vcpu_cpus": [
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46
+  ],
+  "emulator_cpus": [
+    48,
+    50
+  ],
+  "reserved_cpus": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "cores": [
+    {
+      "socket": 0,
+      "core": 16,
+      "node": 0,
+      "siblings": [
+        32,
+        33
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 17,
+      "node": 0,
+      "siblings": [
+        34,
+        35
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 18,
+      "node": 0,
+      "siblings": [
+        36,
+        37
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 19,
+      "node": 0,
+      "siblings": [
+        38,
+        39
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 20,
+      "node": 0,
+      "siblings": [
+        40,
+        41
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 21,
+      "node": 0,
+      "siblings": [
+        42,
+        43
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 22,
+      "node": 0,
+      "siblings": [
+        44,
+        45
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 23,
+      "node": 0,
+      "siblings": [
+        46,
+        47
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 24,
+      "node": 0,
+      "siblings": [
+        48,
+        49
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 25,
+      "node": 0,
+      "siblings": [
+        50,
+        51
+      ]
+    }
+  ],
+  "command": [
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-smp",
+    "8",
+    "-m",
+    "1G",
+    "-bios",
+    "none",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "none",
+    "-monitor",
+    "none",
+    "-accel",
+    "tcg,thread=multi",
+    "-S",
+    "-qmp",
+    "unix:/tmp/venuos-qmp-j8efct7f/qmp,server=on,wait=off"
+  ],
+  "memory_policy": "host default; NUMA memory binding not enforced",
+  "vcpus": [
+    {
+      "index": 0,
+      "tid": 2198261,
+      "host_cpu": 32
+    },
+    {
+      "index": 1,
+      "tid": 2198262,
+      "host_cpu": 34
+    },
+    {
+      "index": 2,
+      "tid": 2198263,
+      "host_cpu": 36
+    },
+    {
+      "index": 3,
+      "tid": 2198264,
+      "host_cpu": 38
+    },
+    {
+      "index": 4,
+      "tid": 2198265,
+      "host_cpu": 40
+    },
+    {
+      "index": 5,
+      "tid": 2198266,
+      "host_cpu": 42
+    },
+    {
+      "index": 6,
+      "tid": 2198267,
+      "host_cpu": 44
+    },
+    {
+      "index": 7,
+      "tid": 2198268,
+      "host_cpu": 46
+    }
+  ],
+  "threads": [
+    {
+      "tid": 2198244,
+      "role": "emulator",
+      "cpus": [
+        48,
+        50
+      ]
+    },
+    {
+      "tid": 2198246,
+      "role": "emulator",
+      "cpus": [
+        48,
+        50
+      ]
+    },
+    {
+      "tid": 2198259,
+      "role": "emulator",
+      "cpus": [
+        48,
+        50
+      ]
+    },
+    {
+      "tid": 2198261,
+      "role": "vcpu",
+      "cpus": [
+        32
+      ]
+    },
+    {
+      "tid": 2198262,
+      "role": "vcpu",
+      "cpus": [
+        34
+      ]
+    },
+    {
+      "tid": 2198263,
+      "role": "vcpu",
+      "cpus": [
+        36
+      ]
+    },
+    {
+      "tid": 2198264,
+      "role": "vcpu",
+      "cpus": [
+        38
+      ]
+    },
+    {
+      "tid": 2198265,
+      "role": "vcpu",
+      "cpus": [
+        40
+      ]
+    },
+    {
+      "tid": 2198266,
+      "role": "vcpu",
+      "cpus": [
+        42
+      ]
+    },
+    {
+      "tid": 2198267,
+      "role": "vcpu",
+      "cpus": [
+        44
+      ]
+    },
+    {
+      "tid": 2198268,
+      "role": "vcpu",
+      "cpus": [
+        46
+      ]
+    }
+  ],
+  "returncode": 0
+}

@@ -1,0 +1,1048 @@
+{
+  "arch": "riscv64",
+  "artifacts": {
+    "flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.svg",
+    "flamegraph_boot": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.boot.svg",
+    "flamegraph_focus": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.focus.svg",
+    "flamegraph_html": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.html",
+    "flamegraph_post": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.post.svg",
+    "flamegraph_workload": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.workload.svg",
+    "folded": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.folded",
+    "host_perf": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.perf.csv",
+    "host_time": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.time.txt",
+    "hotspot_categories_csv": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/hotspot_categories.csv",
+    "hotspots_csv": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/hotspots.csv",
+    "markdown": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/report.md",
+    "plugin_summary": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.summary.txt",
+    "profile_stderr": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/profile.stderr",
+    "profile_stdout": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/profile.stdout",
+    "qemu_config": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.toml",
+    "qperf_dir": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf",
+    "raw_samples": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin",
+    "report": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/report.json",
+    "resolve_stats": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/resolve.stats.json",
+    "stack_depth_summary": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack-depth-summary.csv",
+    "summary_txt": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/summary.txt",
+    "window": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/window.json",
+    "work_dir": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest"
+  },
+  "callchain": {
+    "avg_depth": 30.533333333,
+    "enabled": true,
+    "max_depth": 21,
+    "method": "fp",
+    "samples_with_fp": 15,
+    "unwind_failed": 1,
+    "unwind_success": 14
+  },
+  "fix_candidates": [
+    {
+      "files": [
+        "components",
+        "os/StarryOS",
+        "os/arceos/modules"
+      ],
+      "id": "lock_contention",
+      "percent": 0.655,
+      "samples": 3,
+      "strategy": "Measure lock ownership scope around the hot function; move allocation/copy/syscall work outside the critical section.",
+      "trigger": "ax_sync::interface::spin_release"
+    }
+  ],
+  "host_perf_metrics": {
+    "enabled": true,
+    "errors": [
+      "started on Tue Nov 17 17:38:49 2026"
+    ],
+    "events": {
+      "task-clock:u": {
+        "raw": "45933.96,msec,task-clock:u,45933963925,100.00,,",
+        "unit": "msec",
+        "value": 45933.96
+      }
+    },
+    "note": "perf stat measures the host QEMU process and wrapper overhead; it is not a guest PMU counter.",
+    "scope": "host_qemu_process"
+  },
+  "host_time_metrics": {
+    "cpu_percent": 101.38,
+    "elapsed_seconds": 45.688238,
+    "exit_status": 0,
+    "involuntary_context_switches": 56,
+    "major_page_faults": 13,
+    "minor_page_faults": 14148,
+    "raw": {
+      "elapsed_time": "45.688238",
+      "exit_status": "0",
+      "involuntary_context_switches": "56",
+      "major_page_faults": "13",
+      "minor_page_faults": "14148",
+      "percent_of_cpu_this_job_got": "101.38%",
+      "system_time": "0.399977",
+      "user_time": "45.918635",
+      "voluntary_context_switches": "60320"
+    },
+    "system_seconds": 0.399977,
+    "user_seconds": 45.918635,
+    "voluntary_context_switches": 60320
+  },
+  "hotspots": {
+    "category_totals": [
+      {
+        "axis": "bottleneck",
+        "category": "scheduler_wait_preempt",
+        "matched_stacks": 14,
+        "mode": "inclusive_stack",
+        "percent": 93.3333,
+        "samples": 14,
+        "top_functions": [
+          {
+            "function": "ax_task::thread::execution::thread_entry",
+            "percent": 93.3333,
+            "samples": 14
+          },
+          {
+            "function": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>",
+            "percent": 93.3333,
+            "samples": 14
+          },
+          {
+            "function": "ax_runtime::sync_provider::context_preempt_exit",
+            "percent": 20.0,
+            "samples": 3
+          },
+          {
+            "function": "ax_task::sync::bridge::context::context_exit",
+            "percent": 20.0,
+            "samples": 3
+          },
+          {
+            "function": "ax_task::sync::bridge::spin::spin_release",
+            "percent": 20.0,
+            "samples": 3
+          },
+          {
+            "function": "<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::acquire::<ax_sync::context::PreemptIrqSaveState>",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()> as core::ops::drop::Drop>::drop",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_task::executor::LocalExecutor>::poll_ready_coroutine",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_task::executor::LocalExecutor>::run_ready_batch",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_task::executor::coroutine::CoroutineHeader>::poll_raw",
+            "percent": 13.3333,
+            "samples": 2
+          }
+        ]
+      },
+      {
+        "axis": "bottleneck",
+        "category": "allocator",
+        "matched_stacks": 5,
+        "mode": "inclusive_stack",
+        "percent": 33.3333,
+        "samples": 5,
+        "top_functions": [
+          {
+            "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc",
+            "percent": 20.0,
+            "samples": 3
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc::{closure#0}",
+            "percent": 20.0,
+            "samples": 3
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::GlobalAllocator>::dealloc",
+            "percent": 20.0,
+            "samples": 3
+          },
+          {
+            "function": "<alloc::raw_vec::RawVecInner>::deallocate",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc::{closure#0}",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::GlobalAllocator>::alloc",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_alloc::buddy_slab::SlabPool as buddy_slab_allocator::slab::SlabPoolTrait>::alloc",
+            "percent": 13.3333,
+            "samples": 2
+          }
+        ]
+      },
+      {
+        "axis": "bottleneck",
+        "category": "lock_mutex_wait",
+        "matched_stacks": 5,
+        "mode": "inclusive_stack",
+        "percent": 33.3333,
+        "samples": 5,
+        "top_functions": [
+          {
+            "function": "<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::acquire::<ax_sync::context::PreemptIrqSaveState>",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave_nested",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()> as core::ops::drop::Drop>::drop",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "ax_task::sync::context::enter_preempt_irqsave::<ax_task::sync::bridge::context::ExternalContext>",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "core::ptr::drop_glue::<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()>>",
+            "percent": 13.3333,
+            "samples": 2
+          },
+          {
+            "function": "<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, buddy_slab_allocator::slab::SlabAllocator> as core::ops::drop::Drop>::drop",
+            "percent": 6.6667,
+            "samples": 1
+          },
+          {
+            "function": "core::ptr::drop_glue::<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, buddy_slab_allocator::slab::SlabAllocator>>",
+            "percent": 6.6667,
+            "samples": 1
+          }
+        ]
+      },
+      {
+        "axis": "bottleneck",
+        "category": "memcpy",
+        "matched_stacks": 1,
+        "mode": "inclusive_stack",
+        "percent": 6.6667,
+        "samples": 1,
+        "top_functions": [
+          {
+            "function": "<[u8]>::copy_from_slice",
+            "percent": 6.6667,
+            "samples": 1
+          },
+          {
+            "function": "compiler_builtins::mem::memcpy",
+            "percent": 6.6667,
+            "samples": 1
+          },
+          {
+            "function": "core::ptr::copy_nonoverlapping::<u8>",
+            "percent": 6.6667,
+            "samples": 1
+          },
+          {
+            "function": "core::slice::copy_from_slice_impl::<u8>",
+            "percent": 6.6667,
+            "samples": 1
+          }
+        ]
+      },
+      {
+        "axis": "subsystem",
+        "category": "block_io_path",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "memmove",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "net_inflight_btree",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "net_rx_tx_path",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "pci_probe_transport",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtio_notify_kick",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtqueue_add",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtqueue_add_notify_wait_pop",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtqueue_pop_complete",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "vsock_tx_rx_path",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      }
+    ],
+    "top_functions": [
+      {
+        "function": "<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once",
+        "percent": 3.0568,
+        "samples": 14
+      },
+      {
+        "function": "ax_task::thread::execution::thread_entry",
+        "percent": 3.0568,
+        "samples": 14
+      },
+      {
+        "function": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>",
+        "percent": 3.0568,
+        "samples": 14
+      },
+      {
+        "function": "<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        "percent": 2.8384,
+        "samples": 13
+      },
+      {
+        "function": "starry_kernel::syscall::handle_syscall",
+        "percent": 2.8384,
+        "samples": 13
+      },
+      {
+        "function": "starry_kernel::task::user::new_user_task::{closure#0}",
+        "percent": 2.8384,
+        "samples": 13
+      },
+      {
+        "function": "starry_kernel::syscall::task::execve::do_execve",
+        "percent": 1.9651,
+        "samples": 9
+      },
+      {
+        "function": "starry_kernel::syscall::task::execve::sys_execve",
+        "percent": 1.9651,
+        "samples": 9
+      },
+      {
+        "function": "<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::populate_area",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::populate_area_for_access",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "<starry_kernel::mm::loader::ElfLoader>::load",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "starry_kernel::mm::loader::load_user_app",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "starry_kernel::mm::loader::load_user_app::{closure#0}",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "starry_kernel::mm::loader::load_user_app_with_depth",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "starry_kernel::mm::loader::map_elf",
+        "percent": 1.7467,
+        "samples": 8
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::populate",
+        "percent": 1.31,
+        "samples": 6
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::MappingOperation>::populate",
+        "percent": 1.31,
+        "samples": 6
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::populate",
+        "percent": 1.31,
+        "samples": 6
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_file_run",
+        "percent": 1.31,
+        "samples": 6
+      },
+      {
+        "function": "memset",
+        "percent": 1.0917,
+        "samples": 5
+      },
+      {
+        "function": "<alloc::vec::Vec<u8>>::extend_with",
+        "percent": 0.8734,
+        "samples": 4
+      },
+      {
+        "function": "<alloc::vec::Vec<u8>>::resize",
+        "percent": 0.8734,
+        "samples": 4
+      },
+      {
+        "function": "<core::option::Option<&starry_kernel::mm::loader::ouroboros_impl_elf_cache_entry::ElfCacheEntry>>::map::<core::result::Result<kernel_elf_parser::info::ELFParser, starry_kernel::error::StarryError>, <starry_kernel::mm::loader::ElfLoader>::load::{closure#6}>",
+        "percent": 0.8734,
+        "samples": 4
+      },
+      {
+        "function": "<starry_kernel::mm::loader::ElfLoader>::load::{closure#6}",
+        "percent": 0.8734,
+        "samples": 4
+      },
+      {
+        "function": "core::ptr::write::<u8>",
+        "percent": 0.8734,
+        "samples": 4
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc::{closure#0}",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::GlobalAllocator>::dealloc",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "<ax_runtime::sync_provider::RuntimeSpinOps as ax_sync::interface::SpinOps>::release",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "__SpinOps_release",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "ax_runtime::sync_provider::context_preempt_exit",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "ax_sync::interface::spin_release",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "ax_task::sync::bridge::context::context_exit",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "ax_task::sync::bridge::spin::spin_release",
+        "percent": 0.655,
+        "samples": 3
+      },
+      {
+        "function": "<alloc::alloc::Global as core::alloc::Allocator>::allocate",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<alloc::alloc::Global as core::alloc::Allocator>::deallocate",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<alloc::alloc::Global>::alloc_impl",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<alloc::alloc::Global>::alloc_impl_runtime",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<alloc::alloc::Global>::deallocate_impl",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<alloc::alloc::Global>::deallocate_impl_runtime",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<alloc::raw_vec::RawVecInner>::deallocate",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc::{closure#0}",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::GlobalAllocator>::alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_alloc::buddy_slab::SlabPool as buddy_slab_allocator::slab::SlabPoolTrait>::alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_runtime::sync_provider::RuntimeSpinOps as ax_sync::interface::SpinOps>::acquire",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::acquire::<ax_sync::context::PreemptIrqSaveState>",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave_nested",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()> as core::ops::drop::Drop>::drop",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_task::executor::LocalExecutor>::poll_ready_coroutine",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_task::executor::LocalExecutor>::run_ready_batch",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_task::executor::coroutine::CoroutineHeader>::poll_raw",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_task::sync::bridge::context::ExternalContext as ax_task::sync::context::ContextBackend>::preempt_enter",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_task::sync::bridge::spin::PendingContext>::enter",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<ax_task::sync::context::PendingPreempt<ax_task::sync::bridge::context::ExternalContext>>::acquire",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<buddy_slab_allocator::global::GlobalAllocator>::alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<buddy_slab_allocator::global::GlobalAllocator>::slab_alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<cpu_local::area::CpuAreaRef>::from_initialized_base",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<cpu_local::thread::ExecutionContextHeader>::cpu_area_base",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<cpu_local::thread::ExecutionContextHeader>::cpu_binding",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::publish_prepared_pte_owners",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<starry_kernel::syscall::task::clone::CloneArgs>::do_clone",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "<starry_kernel::syscall::task::clone::CloneArgs>::do_clone_in_cgroup",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "__SpinOps_acquire",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "__rustc::__rust_alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "__rustc::__rust_dealloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "alloc::alloc::alloc",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "alloc::alloc::dealloc_nonnull",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "alloc::boxed::box_new_uninit",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "ax_alloc::retry_after_page_reclaim::<core::ptr::non_null::NonNull<u8>, <ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}, ax_alloc::try_page_reclaim>",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "ax_alloc::retry_after_registered_reclaim::<core::ptr::non_null::NonNull<u8>, <ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}>",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "ax_runtime::guard::enter_lock_preempt",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "ax_runtime::guard::exit_lock_preempt",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "ax_runtime::guard::exit_preempt",
+        "percent": 0.4367,
+        "samples": 2
+      },
+      {
+        "function": "ax_runtime::sync_provider::context_preempt_enter",
+        "percent": 0.4367,
+        "samples": 2
+      }
+    ],
+    "top_stacks": [
+      {
+        "percent": 13.3333,
+        "samples": 2,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;starry_kernel::mm::loader::load_user_app;<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>;starry_kernel::mm::loader::load_user_app::{closure#0};starry_kernel::mm::loader::load_user_app_with_depth;<starry_kernel::mm::loader::ElfLoader>::load;<core::option::Option<&starry_kernel::mm::loader::ouroboros_impl_elf_cache_entry::ElfCacheEntry>>::map::<core::result::Result<kernel_elf_parser::info::ELFParser, starry_kernel::error::StarryError>, <starry_kernel::mm::loader::ElfLoader>::load::{closure#6}>;<starry_kernel::mm::loader::ElfLoader>::load::{closure#6};starry_kernel::mm::loader::map_elf;<starry_kernel::mm::aspace::AddrSpace>::populate_area;<starry_kernel::mm::aspace::AddrSpace>::populate_area_for_access;<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area;<starry_kernel::mm::aspace::backend::MappingOperation>::populate;<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_file_run;<alloc::vec::Vec<u8>>::resize;<alloc::vec::Vec<u8>>::extend_with;core::ptr::write::<u8>;memset"
+      },
+      {
+        "percent": 13.3333,
+        "samples": 2,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;starry_kernel::mm::loader::load_user_app;<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>;starry_kernel::mm::loader::load_user_app::{closure#0};starry_kernel::mm::loader::load_user_app_with_depth;<starry_kernel::mm::loader::ElfLoader>::load;starry_kernel::mm::loader::map_elf;<starry_kernel::mm::aspace::AddrSpace>::populate_area;<starry_kernel::mm::aspace::AddrSpace>::populate_area_for_access;<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area;<starry_kernel::mm::aspace::backend::MappingOperation>::populate;<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_file_run;<alloc::vec::Vec<u8>>::resize;<alloc::vec::Vec<u8>>::extend_with;core::ptr::write::<u8>;memset"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "$xrv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<<ax_std::thread::multi::Builder>::spawn_unchecked<starry_kernel::mm::aspace::lifecycle::spawn_reclaimer_task::{closure#0}, ()>::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};<ax_std::thread::multi::Builder>::spawn_unchecked::<starry_kernel::mm::aspace::lifecycle::spawn_reclaimer_task::{closure#0}, ()>::{closure#0};starry_kernel::mm::aspace::lifecycle::spawn_reclaimer_task::{closure#0};starry_kernel::mm::aspace::lifecycle::run_reclaimer::<starry_kernel::mm::aspace::lifecycle::spawn_reclaimer_task::{closure#0}::{closure#0}>;starry_kernel::mm::aspace::lifecycle::reap_retired;<starry_kernel::mm::aspace::lifecycle::RetirePermit>::reclaim;<starry_kernel::mm::aspace::lifecycle::RetirePermit>::reclaim_inner;<starry_kernel::mm::aspace::AddrSpace>::try_reclaim_contents;<starry_kernel::mm::aspace::AddrSpace>::clear_retired_contents;<starry_kernel::mm::aspace::AddrSpace>::clear_quiescent_contents;core::ptr::drop_glue::<alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>;<alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot> as core::ops::drop::Drop>::drop;<alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>::drop_slow;core::ptr::drop_in_place::<starry_kernel::mm::aspace::objects::MappingSlot>;core::ptr::drop_glue::<starry_kernel::mm::aspace::objects::MappingSlot>;core::ptr::drop_glue::<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>>;<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject> as core::ops::drop::Drop>::drop;<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>>::drop_slow;core::ptr::drop_in_place::<starry_kernel::mm::aspace::objects::PageObject>;core::ptr::drop_glue::<starry_kernel::mm::aspace::objects::PageObject>;core::ptr::drop_glue::<starry_kernel::mm::aspace::objects::RmapSet>;core::ptr::drop_glue::<ax_task::sync::spin::RawSpinLock<starry_kernel::mm::aspace::objects::RmapEntries>>;core::ptr::drop_glue::<ax_task::sync::spin::base::BaseSpinLock<ax_task::sync::context::RawState, starry_kernel::mm::aspace::objects::RmapEntries>>;core::ptr::drop_glue::<core::cell::UnsafeCell<starry_kernel::mm::aspace::objects::RmapEntries>>;core::ptr::drop_glue::<starry_kernel::mm::aspace::objects::RmapEntries>;core::ptr::drop_glue::<alloc::vec::Vec<starry_kernel::mm::aspace::objects::MappingSlotKey>>;core::ptr::drop_glue::<alloc::raw_vec::RawVec<starry_kernel::mm::aspace::objects::MappingSlotKey>>;<alloc::raw_vec::RawVec<starry_kernel::mm::aspace::objects::MappingSlotKey> as core::ops::drop::Drop>::drop;<alloc::raw_vec::RawVecInner>::deallocate;<alloc::alloc::Global as core::alloc::Allocator>::deallocate;<alloc::alloc::Global>::deallocate_impl;<alloc::alloc::Global>::deallocate_impl_runtime;alloc::alloc::dealloc_nonnull;__rustc::__rust_dealloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc::{closure#0};<ax_alloc::buddy_slab::GlobalAllocator>::dealloc;<buddy_slab_allocator::global::GlobalAllocator>::dealloc;<buddy_slab_allocator::global::GlobalAllocator>::slab_dealloc;<ax_alloc::buddy_slab::SlabPool as buddy_slab_allocator::slab::SlabPoolTrait>::dealloc;<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::dealloc_local;core::ptr::drop_glue::<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, buddy_slab_allocator::slab::SlabAllocator>>;<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, buddy_slab_allocator::slab::SlabAllocator> as core::ops::drop::Drop>::drop;ax_sync::interface::spin_release;__SpinOps_release;<ax_runtime::sync_provider::RuntimeSpinOps as ax_sync::interface::SpinOps>::release;ax_task::sync::bridge::spin::spin_release;ax_task::sync::bridge::context::context_exit;ax_runtime::sync_provider::context_preempt_exit;<cpu_local::preempt::PreemptionToken>::from_raw;<usize>::is_multiple_of"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::fs::io::sys_read;<starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read;starry_kernel::task::future::block_on_user::<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>;starry_kernel::task::future::block_on_user_until::<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>;starry_kernel::task::future::block_on_user_until_deadline::<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>;starry_kernel::task::future::block_on_with_abort::<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}>;<ax_task::executor::LocalExecutor>::run::<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_with_abort<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}>::{closure#0}>;<ax_task::executor::LocalExecutor>::run_ready_batch;<ax_task::executor::LocalExecutor>::poll_ready_coroutine;<ax_task::executor::coroutine::CoroutineHeader>::poll_raw;ax_task::executor::coroutine::poll_future::<<ax_task::executor::LocalExecutor>::run<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_with_abort<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>;<ax_task::executor::LocalExecutor>::run::<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_with_abort<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0};starry_kernel::task::future::user_wait_future::<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0};<core::future::poll_fn::PollFn<starry_kernel::task::future::user_wait_future<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}::{closure#0}> as core::future::future::Future>::poll;starry_kernel::task::future::user_wait_future::<starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}>::{closure#0}::{closure#0};starry_kernel::task::future::poll_io::<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0};starry_kernel::task::future::poll_io_with_wake::<starry_kernel::file::fs::File, starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}::{closure#0}, usize>::{closure#0};<core::future::poll_fn::PollFn<starry_kernel::task::future::poll_io_with_wake<starry_kernel::file::fs::File, starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}::{closure#0}, usize>::{closure#0}::{closure#0}> as core::future::future::Future>::poll;starry_kernel::task::future::poll_io_with_wake::<starry_kernel::file::fs::File, starry_kernel::task::future::poll_io<starry_kernel::file::fs::File, <starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read::{closure#0}, usize>::{closure#0}::{closure#0}, usize>::{closure#0}::{closure#0}"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::clone::sys_clone;<starry_kernel::syscall::task::clone::CloneArgs>::do_clone;<starry_kernel::syscall::task::clone::CloneArgs>::do_clone_in_cgroup;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc::{closure#0};<ax_alloc::buddy_slab::GlobalAllocator>::dealloc;core::ptr::drop_glue::<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()>>;<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()> as core::ops::drop::Drop>::drop;ax_sync::interface::spin_release;__SpinOps_release;<ax_runtime::sync_provider::RuntimeSpinOps as ax_sync::interface::SpinOps>::release;ax_task::sync::bridge::spin::spin_release;ax_task::sync::bridge::context::context_exit;ax_runtime::sync_provider::context_preempt_exit;ax_runtime::guard::exit_preempt;ax_runtime::guard::exit_lock_preempt"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::clone::sys_clone;<starry_kernel::syscall::task::clone::CloneArgs>::do_clone;<starry_kernel::syscall::task::clone::CloneArgs>::do_clone_in_cgroup;core::ptr::drop_glue::<starry_kernel::error::StarryError>"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;<starry_kernel::mm::aspace::lifecycle::MmHandle>::from_arc;<starry_kernel::mm::aspace::lifecycle::MmHandle>::from_arc_with_tag;<alloc::sync::Arc<starry_kernel::mm::aspace::lifecycle::MmInner>>::new;<alloc::boxed::Box<alloc::sync::ArcInner<starry_kernel::mm::aspace::lifecycle::MmInner>>>::new;memset"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;starry_kernel::mm::loader::load_user_app;<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>;starry_kernel::mm::loader::load_user_app::{closure#0};starry_kernel::mm::loader::load_user_app_with_depth;<starry_kernel::mm::loader::ElfLoader>::load;<core::option::Option<&starry_kernel::mm::loader::ouroboros_impl_elf_cache_entry::ElfCacheEntry>>::map::<core::result::Result<kernel_elf_parser::info::ELFParser, starry_kernel::error::StarryError>, <starry_kernel::mm::loader::ElfLoader>::load::{closure#6}>;<starry_kernel::mm::loader::ElfLoader>::load::{closure#6};starry_kernel::mm::loader::map_elf;<starry_kernel::mm::aspace::AddrSpace>::populate_area;<starry_kernel::mm::aspace::AddrSpace>::populate_area_for_access;<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area;<starry_kernel::mm::aspace::AddrSpace>::publish_prepared_pte_owners;<[starry_kernel::mm::aspace::objects::MappingSlotKey]>::contains;<starry_kernel::mm::aspace::objects::MappingSlotKey as core::slice::cmp::SliceContains>::slice_contains;<core::slice::iter::Iter<starry_kernel::mm::aspace::objects::MappingSlotKey> as core::iter::traits::iterator::Iterator>::any::<<starry_kernel::mm::aspace::objects::MappingSlotKey as core::slice::cmp::SliceContains>::slice_contains::{closure#0}>;<core::slice::iter::Iter<starry_kernel::mm::aspace::objects::MappingSlotKey> as core::iter::traits::iterator::Iterator>::next"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;starry_kernel::mm::loader::load_user_app;<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>;starry_kernel::mm::loader::load_user_app::{closure#0};starry_kernel::mm::loader::load_user_app_with_depth;<starry_kernel::mm::loader::ElfLoader>::load;<core::option::Option<&starry_kernel::mm::loader::ouroboros_impl_elf_cache_entry::ElfCacheEntry>>::map::<core::result::Result<kernel_elf_parser::info::ELFParser, starry_kernel::error::StarryError>, <starry_kernel::mm::loader::ElfLoader>::load::{closure#6}>;<starry_kernel::mm::loader::ElfLoader>::load::{closure#6};starry_kernel::mm::loader::map_elf;<starry_kernel::mm::aspace::AddrSpace>::populate_area;<starry_kernel::mm::aspace::AddrSpace>::populate_area_for_access;<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area;<starry_kernel::mm::aspace::backend::MappingOperation>::populate;<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_file_run;<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_new_frame;<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_new_frame_sized;<starry_kernel::mm::aspace::backend::cow::CowBackend>::index_new_frame;<starry_kernel::mm::aspace::objects::PageObject>::new_present_with_resident_kind;<starry_kernel::mm::aspace::objects::PageObject>::new_with_resident_kind;<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>>::new;<alloc::boxed::Box<alloc::sync::ArcInner<starry_kernel::mm::aspace::objects::PageObject>>>::new;alloc::boxed::box_new_uninit;<alloc::alloc::Global as core::alloc::Allocator>::allocate;<alloc::alloc::Global>::alloc_impl;<alloc::alloc::Global>::alloc_impl_runtime;alloc::alloc::alloc;__rustc::__rust_alloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc::{closure#0};<ax_alloc::buddy_slab::GlobalAllocator>::alloc;ax_alloc::retry_after_registered_reclaim::<core::ptr::non_null::NonNull<u8>, <ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}>;ax_alloc::retry_after_page_reclaim::<core::ptr::non_null::NonNull<u8>, <ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}, ax_alloc::try_page_reclaim>;<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0};<buddy_slab_allocator::global::GlobalAllocator>::alloc;<buddy_slab_allocator::global::GlobalAllocator>::slab_alloc;<ax_alloc::buddy_slab::SlabPool as buddy_slab_allocator::slab::SlabPoolTrait>::alloc;<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc;<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave;<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave_nested;<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::acquire::<ax_sync::context::PreemptIrqSaveState>;ax_sync::interface::spin_acquire;__SpinOps_acquire;<ax_runtime::sync_provider::RuntimeSpinOps as ax_sync::interface::SpinOps>::acquire;ax_task::sync::bridge::spin::spin_acquire;<ax_task::sync::bridge::spin::PendingContext>::enter;ax_task::sync::bridge::context::context_enter;ax_task::sync::context::enter_preempt_irqsave::<ax_task::sync::bridge::context::ExternalContext>;<ax_task::sync::context::PendingPreempt<ax_task::sync::bridge::context::ExternalContext>>::acquire;<ax_task::sync::bridge::context::ExternalContext as ax_task::sync::context::ContextBackend>::preempt_enter;ax_runtime::sync_provider::context_preempt_enter;ax_runtime::guard::enter_lock_preempt;ax_runtime::guard::read_state;<ax_percpu::value::PerCpu<ax_runtime::guard::state::RuntimeGuardState, ax_runtime::guard::__PERCPU_RUNTIME_GUARD_STATE_SYMBOL>>::with_current_cpu_area::<ax_runtime::guard::state::RuntimeGuardState, ax_runtime::guard::read_state::{closure#0}>;cpu_local::pin::with_current_cpu_area::<core::result::Result<ax_runtime::guard::state::RuntimeGuardState, cpu_local::error::CpuLocalError>, <ax_percpu::value::PerCpu<ax_runtime::guard::state::RuntimeGuardState, ax_runtime::guard::__PERCPU_RUNTIME_GUARD_STATE_SYMBOL>>::with_current_cpu_area<ax_runtime::guard::state::RuntimeGuardState, ax_runtime::guard::read_state::{closure#0}>::{closure#0}>;cpu_local::register::current_cpu_area_base;cpu_local::register::riscv::read_cpu_base;<cpu_local::thread::ExecutionContextHeader>::cpu_area_base;<cpu_local::thread::ExecutionContextHeader>::cpu_binding;<cpu_local::area::CpuAreaRef>::from_initialized_base;cpu_local::area::validate_area_base"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;starry_kernel::mm::loader::load_user_app;<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>;starry_kernel::mm::loader::load_user_app::{closure#0};starry_kernel::mm::loader::load_user_app_with_depth;<starry_kernel::mm::loader::ElfLoader>::load;starry_kernel::mm::loader::map_elf;<starry_kernel::mm::aspace::AddrSpace>::populate_area;<starry_kernel::mm::aspace::AddrSpace>::populate_area_for_access;<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area;<starry_kernel::mm::aspace::AddrSpace>::publish_prepared_pte_owners;<starry_kernel::mm::aspace::AddrSpace>::prepare_slot_publication;<alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>::new;<alloc::boxed::Box<alloc::sync::ArcInner<starry_kernel::mm::aspace::objects::MappingSlot>>>::new;alloc::boxed::box_new_uninit;<alloc::alloc::Global as core::alloc::Allocator>::allocate;<alloc::alloc::Global>::alloc_impl;<alloc::alloc::Global>::alloc_impl_runtime;alloc::alloc::alloc;__rustc::__rust_alloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc::{closure#0};<ax_alloc::buddy_slab::GlobalAllocator>::alloc;ax_alloc::retry_after_registered_reclaim::<core::ptr::non_null::NonNull<u8>, <ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}>;ax_alloc::retry_after_page_reclaim::<core::ptr::non_null::NonNull<u8>, <ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}, ax_alloc::try_page_reclaim>;<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0};<buddy_slab_allocator::global::GlobalAllocator>::alloc;<buddy_slab_allocator::global::GlobalAllocator>::slab_alloc;<ax_alloc::buddy_slab::SlabPool as buddy_slab_allocator::slab::SlabPoolTrait>::alloc;<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc;<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave;<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave_nested;<ax_sync::spin::RawSpinLock<buddy_slab_allocator::slab::SlabAllocator>>::acquire::<ax_sync::context::PreemptIrqSaveState>;ax_sync::interface::spin_acquire;__SpinOps_acquire;<ax_runtime::sync_provider::RuntimeSpinOps as ax_sync::interface::SpinOps>::acquire;ax_task::sync::bridge::spin::spin_acquire;<ax_task::sync::bridge::spin::PendingContext>::enter;ax_task::sync::bridge::context::context_enter;ax_task::sync::context::enter_preempt_irqsave::<ax_task::sync::bridge::context::ExternalContext>;<ax_task::sync::context::PendingPreempt<ax_task::sync::bridge::context::ExternalContext>>::acquire;<ax_task::sync::bridge::context::ExternalContext as ax_task::sync::context::ContextBackend>::preempt_enter;ax_runtime::sync_provider::context_preempt_enter;ax_runtime::guard::enter_lock_preempt;ax_runtime::guard::with_current_cpu_pin::<bool, ax_runtime::guard::in_hard_irq_on>;cpu_local::pin::with_cpu_pin::<bool, ax_runtime::guard::in_hard_irq_on>;cpu_local::register::current_area;cpu_local::register::riscv::read_cpu_base;<cpu_local::thread::ExecutionContextHeader>::cpu_area_base;<cpu_local::thread::ExecutionContextHeader>::cpu_binding;<cpu_local::area::CpuAreaRef>::from_initialized_base;cpu_local::area::validate_area_base"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;starry_kernel::mm::loader::load_user_app;<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>;starry_kernel::mm::loader::load_user_app::{closure#0};starry_kernel::mm::loader::load_user_app_with_depth;<starry_kernel::mm::loader::ElfLoader>::load;starry_kernel::mm::loader::map_elf;<starry_kernel::mm::aspace::AddrSpace>::populate_area;<starry_kernel::mm::aspace::AddrSpace>::populate_area_for_access;<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area;<starry_kernel::mm::aspace::backend::MappingOperation>::populate;<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::populate;<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_file_run;<[u8]>::copy_from_slice;core::slice::copy_from_slice_impl::<u8>;core::ptr::copy_nonoverlapping::<u8>;compiler_builtins::mem::memcpy;compiler_builtins::mem::impls::copy_forward;compiler_builtins::mem::impls::copy_forward::copy_forward_aligned_words"
+      },
+      {
+        "percent": 6.6667,
+        "samples": 1,
+        "stack": "core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::wait::sys_waitpid;starry_kernel::task::future::block_on_user::<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>;starry_kernel::task::future::block_on_user_until::<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>;starry_kernel::task::future::block_on_user_until_deadline::<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>;starry_kernel::task::future::block_on_with_abort::<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}>;<ax_task::executor::LocalExecutor>::run::<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_with_abort<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}>::{closure#0}>;<ax_task::executor::LocalExecutor>::run_ready_batch;<ax_task::executor::LocalExecutor>::poll_ready_coroutine;<ax_task::executor::coroutine::CoroutineHeader>::poll_raw;ax_task::executor::coroutine::poll_future::<<ax_task::executor::LocalExecutor>::run<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_with_abort<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>;<ax_task::executor::LocalExecutor>::run::<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_with_abort<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}, starry_kernel::task::future::block_on_user_until_deadline<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0};starry_kernel::task::future::user_wait_future::<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0};<core::future::poll_fn::PollFn<starry_kernel::task::future::user_wait_future<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}::{closure#0}> as core::future::future::Future>::poll;starry_kernel::task::future::user_wait_future::<starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}>::{closure#0}::{closure#0};starry_kernel::task::process_wait::wait_on_pollset::<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0};starry_kernel::task::future::poll_shared::<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#0}, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#1}>::{closure#0};starry_kernel::task::future::poll_with_registrar::<axpoll::SharedObserver, core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#0}, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#1}>::{closure#0};<core::future::poll_fn::PollFn<starry_kernel::task::future::poll_with_registrar<axpoll::SharedObserver, core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#0}, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#1}>::{closure#0}::{closure#0}> as core::future::future::Future>::poll;starry_kernel::task::future::poll_with_registrar::<axpoll::SharedObserver, core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#0}, starry_kernel::task::process_wait::wait_on_pollset<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#1}>::{closure#0}::{closure#0};starry_kernel::task::process_wait::wait_on_pollset::<core::result::Result<isize, starry_kernel::error::StarryError>, starry_kernel::syscall::task::wait::sys_waitpid::{closure#5}>::{closure#0}::{closure#0};starry_kernel::syscall::task::wait::sys_waitpid::{closure#5};starry_kernel::syscall::task::wait::sys_waitpid::{closure#4};core::ptr::drop_glue::<alloc::vec::Vec<alloc::sync::Arc<starry_kernel::task::process::topology::Process>>>;core::ptr::drop_glue::<alloc::raw_vec::RawVec<alloc::sync::Arc<starry_kernel::task::process::topology::Process>>>;<alloc::raw_vec::RawVec<alloc::sync::Arc<starry_kernel::task::process::topology::Process>> as core::ops::drop::Drop>::drop;<alloc::raw_vec::RawVecInner>::deallocate;<alloc::alloc::Global as core::alloc::Allocator>::deallocate;<alloc::alloc::Global>::deallocate_impl;<alloc::alloc::Global>::deallocate_impl_runtime;alloc::alloc::dealloc_nonnull;__rustc::__rust_dealloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc;<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::dealloc::{closure#0};<ax_alloc::buddy_slab::GlobalAllocator>::dealloc;core::ptr::drop_glue::<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()>>;<ax_sync::spin::RawSpinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()> as core::ops::drop::Drop>::drop;ax_sync::interface::spin_release;__SpinOps_release;<ax_runtime::sync_provider::RuntimeSpinOps as ax_sync::interface::SpinOps>::release;ax_task::sync::bridge::spin::spin_release;ax_task::sync::bridge::context::context_exit;ax_runtime::sync_provider::context_preempt_exit;ax_runtime::guard::exit_preempt;ax_runtime::guard::exit_lock_preempt"
+      }
+    ],
+    "total_frames": 458,
+    "total_samples": 15
+  },
+  "linux_alignment": {
+    "note": "Provide a Linux workload baseline or a previous optimized folded stack to perf-diff for quantitative alignment.",
+    "status": "baseline_required"
+  },
+  "normalized_metrics": {
+    "category_samples_per_MB": {
+      "allocator": null,
+      "block_io_path": null,
+      "lock_mutex_wait": null,
+      "memcpy": null,
+      "memmove": null,
+      "net_inflight_btree": null,
+      "net_rx_tx_path": null,
+      "pci_probe_transport": null,
+      "scheduler_wait_preempt": null,
+      "virtio_notify_kick": null,
+      "virtqueue_add": null,
+      "virtqueue_add_notify_wait_pop": null,
+      "virtqueue_pop_complete": null,
+      "vsock_tx_rx_path": null
+    },
+    "guest_blocks_per_MB": null,
+    "guest_instructions_per_MB": null,
+    "host_cache_miss_percent": null,
+    "host_cycles_per_sample": null,
+    "host_elapsed_sec_per_MB": null,
+    "host_instructions_per_sample": null,
+    "host_ipc": null,
+    "samples_per_MB": null,
+    "samples_per_second": 42.756047,
+    "workload_bytes": null,
+    "workload_elapsed_seconds": 0.35082756900000334
+  },
+  "parameters": {
+    "callchain": "fp",
+    "debug": false,
+    "focus": null,
+    "format": "all",
+    "freq": 49,
+    "full_stack": true,
+    "host_perf": true,
+    "host_perf_events": "task-clock:u",
+    "host_time": true,
+    "kernel_filter": true,
+    "max_depth": 256,
+    "min_percent": 0.3,
+    "mode": "tb",
+    "no_truncate": false,
+    "perf_debuginfo": true,
+    "perf_force_frame_pointers": true,
+    "qemu_args": [],
+    "qperf_metrics": false,
+    "shell_init_cmd": "printf 'VENUOS_%s\\n' PERF_START; uname -a; printf 'VENUOS_%s\\n' PERF_STOP",
+    "shell_prefix": "root@starry:",
+    "start_marker": "VENUOS_PERF_START",
+    "stop_marker": "VENUOS_PERF_STOP",
+    "symbol_style": "full",
+    "timeout": 180,
+    "top": 80,
+    "workload_timeout": 60
+  },
+  "plugin_summary": {
+    "arch": "riscv64",
+    "callchain_enabled": "true",
+    "callchain_method": "fp",
+    "dropped_samples": "0",
+    "frequency_hz": "49",
+    "max_stack_depth": "256",
+    "output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin",
+    "qperf_format_version": "3",
+    "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+    "record_timestamp": "elapsed_ns",
+    "sample_failures": "0",
+    "samples": "2233"
+  },
+  "resolve_stats": {
+    "avg_depth": 30.533333333,
+    "bad_records": 0,
+    "callchain": {
+      "avg_depth": 30.533333333,
+      "enabled": true,
+      "max_depth": 21,
+      "method": "fp",
+      "samples_with_fp": 15,
+      "unwind_failed": 1,
+      "unwind_success": 14
+    },
+    "first_sample_sec": 0.02040841,
+    "format_version": 3,
+    "last_sample_sec": 45.59191184,
+    "max_depth": 21,
+    "raw_records": 2233,
+    "samples_excluded_after": 0,
+    "samples_excluded_before": 2218,
+    "samples_with_cpu": 15,
+    "samples_with_fp": 15,
+    "samples_with_pc": 15,
+    "samples_with_sp": 15,
+    "selected_frames": 458,
+    "selected_leaf_records": 1,
+    "selected_multi_frame_records": 14,
+    "selected_records": 15,
+    "start_sec": 45.286533483,
+    "stop_sec": 45.637361052,
+    "total_frames": 26668,
+    "warning": null
+  },
+  "result": "ok",
+  "returncode": 0,
+  "summary": {
+    "analyzer": "/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer",
+    "arch": "riscv64",
+    "boot_flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.boot.svg",
+    "boot_folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.boot.folded",
+    "build_profile": "release",
+    "callchain_enabled": "true",
+    "callchain_method": "fp",
+    "callchain_mode": "fp",
+    "case": "venuos-smoke",
+    "dropped_samples": "0",
+    "flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.svg",
+    "flamegraph_generated": "true",
+    "flamegraph_kind": "svg",
+    "flamegraph_min_percent": "0.3",
+    "folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.folded",
+    "folded_stack_lines": "15",
+    "frequency_hz": "49",
+    "full_stack": "true",
+    "host_perf": "true",
+    "host_perf_events": "task-clock:u",
+    "host_perf_note": "host perf stat measures the QEMU process on the host; it is not a guest PMU cache/cycle counter",
+    "host_perf_output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.perf.csv",
+    "host_time": "true",
+    "host_time_output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.time.txt",
+    "kernel_elf": "/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos",
+    "kernel_filter": "true",
+    "max_stack_depth": "256",
+    "output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin",
+    "perf_debuginfo": "true",
+    "perf_force_frame_pointers": "true",
+    "plugin": "/home/wzy/Venuos/tools/qperf/target/release/libqperf.so",
+    "post_flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.post.svg",
+    "post_folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.post.folded",
+    "qperf_format_version": "3",
+    "qperf_metrics": "false",
+    "queue_size": "4096",
+    "raw_samples": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin",
+    "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+    "record_timestamp": "elapsed_ns",
+    "resolve_stats": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/resolve.stats.json",
+    "sample_failures": "0",
+    "samples": "2233",
+    "sampling_mode": "tb",
+    "shell_init_cmd": "printf 'VENUOS_%s\\n' PERF_START; uname -a; printf 'VENUOS_%s\\n' PERF_STOP",
+    "shell_prefix": "root@starry:",
+    "stack_depth_summary": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack-depth-summary.csv",
+    "start_marker": "VENUOS_PERF_START",
+    "stop_marker": "VENUOS_PERF_STOP",
+    "symbol_style": "full",
+    "target": "riscv64gc-unknown-none-elf",
+    "timeout_seconds": "180",
+    "window_duration_sec": "0.350827569",
+    "window_enabled": "true",
+    "window_report": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/window.json",
+    "window_start_time": "45.286533483",
+    "window_stop_time": "45.637361052",
+    "window_truncated_by_timeout": "false",
+    "workload_flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.workload.svg",
+    "workload_folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.workload.folded",
+    "workload_timeout": "60"
+  },
+  "window": {
+    "boot_samples_excluded": 2218,
+    "duration_sec": 0.35082756900000334,
+    "enabled": true,
+    "method": "qperf_raw_elapsed_timestamp_filter",
+    "post_window_samples_excluded": 0,
+    "start_marker": "VENUOS_PERF_START",
+    "start_time": 45.286533483,
+    "stop_marker": "VENUOS_PERF_STOP",
+    "stop_method": "qmp_quit",
+    "stop_requested": true,
+    "stop_time": 45.637361052,
+    "truncated_by_timeout": false,
+    "warnings": [],
+    "workload_timeout": 60
+  },
+  "workload_metrics": {
+    "custom": [],
+    "dd": [],
+    "raw_metric_lines": [],
+    "values": {},
+    "wget": []
+  }
+}

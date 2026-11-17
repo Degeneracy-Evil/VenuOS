@@ -1,0 +1,31 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask starry build -c /tmp/build-rv-debug.toml --arch riscv64`
+[2026-11-09T17:04:35Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-09T17:04:35Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /tmp/build-rv-debug.toml
+[2026-11-09T17:04:36Z INFO  axbuild::build::config_file] Found build config at /tmp/build-rv-debug.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/tmp/build-rv-debug.toml ...
+AX_ARCH=riscv64
+AX_LOG=debug
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-blk,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+    Finished `release` profile [optimized] target(s) in 2m 28s
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/tmp/build-rv-debug.toml ... done (149.07s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build bin=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (167.21s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (223.51ms)
+[axbuild] validated RISC-V Image header: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin

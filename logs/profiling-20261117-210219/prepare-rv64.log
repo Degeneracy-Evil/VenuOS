@@ -1,0 +1,37 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running `target/debug/tg-xtask starry build --config /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml`
+[2026-11-17T13:02:20Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-17T13:02:20Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+[2026-11-17T13:02:20Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-blk,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+    Finished `release` profile [optimized] target(s) in 0.39s
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml ... done (950.71ms)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build bin=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (19.27s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (218.22ms)
+[axbuild] validated RISC-V Image header: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+warning: venuos-profile@0.1.0:    Compiling venuos-profile-common v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile-common)
+warning: venuos-profile@0.1.0:    Compiling venuos-profile-ebpf v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile-ebpf)
+warning: venuos-profile@0.1.0:     Finished `release` profile [optimized] target(s) in 1.03s
+    Finished `release` profile [optimized] target(s) in 0.03s
+debugfs 1.47.2 (1-Jan-2025)
+Allocated inode: 22419
+debugfs 1.47.2 (1-Jan-2025)
+{"commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4", "started": "2026-11-17T21:02:40+0800", "affinity_mode": "qmp-vcpu", "requested_node": 0, "assets": {"rv64": {"kernel_sha256": {"starryos": "4ce63732019e91e2062b47a9323939749b9c6d164556495dc5e0b0ec1aecc641", "starryos.bin": "b74c3d925fd7041d51ee2b4dc207424461397710d5014ae9d3afa9fec7d802bb", "starryos.axbt": "aae8f1603311e82554c6b6ca009b2eb215348833b7915b29034b46bf982faf10", "starryos.axks": "774c6c99962eb111c31e634f6912c00a556b8bd852e75dc666b68fc589e391c2", "starryos.initramfs.cpio": "e5a8a3e5d6e46082a56dfb01885220787af2892bb5d8f48c76112c03ae34a0bc"}, "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64", "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704", "qemu_version": "QEMU emulator version 10.0.2", "image": "/home/wzy/Venuos/venuos/logs/profiling-20261117-210219/prepared/rv64/rootfs.img", "image_sha256": "6c62d79a620ec808f44a30a9fc20d96262e5c7b00de8234238684a70b7163897", "smp": 8, "memory": "8G"}}, "measurement": "prepared-profile-input", "probe_sha256": "cf3dc526e38f4f63a9e2adde7d891da3ce53b487561519f8e1a4e27688d35ad3", "original_image": "/home/wzy/sdcard-rv-pub.img"}

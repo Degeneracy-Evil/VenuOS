@@ -1,0 +1,23 @@
+# M3.5 virtio-blk-pci 通路验证（2026-11-11，内核 = 本次改动最终工作树）
+# 构建与静态检查（项目入口）
+cargo xtask clippy --package ax-driver        # 59/59 通过，含 feature: virtio-blk-pci
+cargo xtask starry build -c venuos/configs/build-loongarch64-qemu.toml
+cargo xtask starry build -c venuos/configs/build-riscv64-qemu.toml
+# LoongArch64 官方口径启动（console.log，Warn 正式配置）
+STARRY_ESP=/tmp/la-esp STARRY_VARS=/tmp/la-vars.fd \
+  venuos/scripts/run-qemu.sh --arch la64 --kernel starry \
+  --image target/axbuild/rootfs/rootfs-loongarch64-alpine.img --disk virtio \
+  --cmd 'dd if=/dev/urandom of=/tmp/big bs=64k count=48 2>/dev/null; md5sum /tmp/big; \
+         cp /tmp/big /tmp/big2; md5sum /tmp/big2; rm -f /tmp/big /tmp/big2; sync; echo LA_SHIP_OK'
+# RISC-V64 回归（virtio-mmio 通路，riscv64-virtio-mmio-io.log）
+venuos/scripts/run-qemu.sh --arch rv64 --kernel starry \
+  --image target/axbuild/rootfs/rootfs-riscv64-alpine.img --disk virtio \
+  --cmd 'head -1 /proc/mounts; dd if=/dev/urandom of=/tmp/big bs=64k count=48 2>/dev/null; ...; echo RV_SHIP_OK'
+# 观察点
+#   LA: root@starry 提示符；3 MiB 写/读/cp md5 一致（8eb56613dbf25fcc027594e8b5d7054b）
+#   RV: /dev/vda / ext4 rw 0 0；3 MiB 写/读/cp md5 一致（535d7c3f0a81b13530e619c7602e2f04）
+#   Info 级别探测日志见 console-probe-info.log（同一次验证的前一轮，探测顺序未变）：
+#     ax_driver::virtio::block_pci: registered virtio-blk PCI device with mandatory IRQ binding
+#     ax_block::...::lifecycle::device: block device virtio-blk online with 1 hctxs across 12 CPUs
+# 环境：QEMU 10.0.2（~/opt/qemu-10.0.2）、LoongArch OVMF /tmp/ostool/ovmf/loongarch64、
+#       根镜像 target/axbuild/rootfs/rootfs-{loongarch64,riscv64}-alpine.img

@@ -1,0 +1,409 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask starry perf --arch loongarch64 --case venuos-smoke --full-stack --kernel-filter --freq 49 --format all --timeout 180 --workload-timeout 60 --shell-init-cmd 'printf '\''VENUOS_%s\n'\'' PERF_START; uname -a; printf '\''VENUOS_%s\n'\'' PERF_STOP' --start-marker VENUOS_PERF_START --stop-marker VENUOS_PERF_STOP --host-perf --host-perf-events 'task-clock:u' --output-dir venuos/logs/qperf-smoke`
+[2026-11-17T09:44:54Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-17T09:44:54Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+cd /home/wzy/Venuos && cargo build --manifest-path /home/wzy/Venuos/tools/qperf/Cargo.toml --release --target-dir /home/wzy/Venuos/tools/qperf/target
+    Finished `release` profile [optimized] target(s) in 0.17s
+cd /home/wzy/Venuos && cargo build --manifest-path /home/wzy/Venuos/tools/qperf/analyzer/Cargo.toml --release --target-dir /home/wzy/Venuos/tools/qperf/target --features flamegraph
+    Finished `release` profile [optimized] target(s) in 0.17s
+Using build config: /home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-17T09:44:55Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml ...
+AX_ARCH=loongarch64
+AX_LOG=warn
+AX_TARGET=loongarch64-unknown-none-softfloat
+BACKTRACE=y
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+DWARF=y
+cargo build -p starryos --target scripts/targets/bare/loongarch64-unknown-none-softfloat.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,axplat-dyn/efi,qperf -Z json-target-spec -Z build-std=core,alloc --config target.loongarch64-unknown-none-softfloat.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+   Compiling ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+   Compiling ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+   Compiling ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+   Compiling ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `release` profile [optimized] target(s) in 2m 27s
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml ... done (148.32s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ... done (165.39s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin ... done (192.59ms)
+syncing image registry from https://raw.githubusercontent.com/rcore-os/tgosimages/refs/heads/main/registry/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-loongarch64-alpine.img.tar.xz
+image archive is unchanged; keeping rootfs at /home/wzy/Venuos/target/axbuild/rootfs/rootfs-loongarch64-alpine.img
+Using build config: /home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-17T09:47:46Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-17T09:47:46Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/os/StarryOS/configs/qemu/qemu-loongarch64.toml
+Stripping ELF file...
+  original elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+  stripped elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --binary-architecture=loongarch64 /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf
+  bin: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+qperf: detected kernel text virtual range: 0xffffffff80000000..0xffffffff809fe370 (10478448 bytes)
+qperf: detected kernel text physical alias: 0x80000000..0x809fe370
+running qperf QEMU: "/home/wzy/opt/perf-tools/bin/perf" "stat" "-x" "," "-o" "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.perf.csv" "-e" "task-clock:u" "--" "qemu-system-loongarch64" "-plugin" "/home/wzy/Venuos/tools/qperf/target/release/libqperf.so,freq=49,max_depth=256,queue_size=4096,mode=tb,callchain=fp,out=/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin,filter_kernel=1,filter_start=0xffffffff80000000,filter_end=0xffffffff809fe370,filter_alias_start=0x80000000,filter_alias_end=0x809fe370,filter_alias_offset=0xffffffff00000000" "-machine" "virt" "-cpu" "la464" "-nographic" "-m" "512M" "-device" "nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65" "-drive" "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/target/axbuild/rootfs/rootfs-loongarch64-alpine.img,snapshot=on" "-device" "virtio-net-pci,netdev=net0" "-netdev" "user,id=net0" "-qmp" "unix:/tmp/tgos-qperf-2157644-1794908694625676605.sock,server=on,wait=off" "-drive" "if=pflash,format=raw,unit=0,readonly=on,file=/tmp/ostool/ovmf/loongarch64/code.fd" "-drive" "if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/starryos.vars.fd" "-drive" "format=raw,file=fat:rw:/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/starryos.esp"
+QPerf arguments: PluginArgs { freq: 49, out: "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin", max_depth: 256, queue_size: 4096, mode: Tb, filter_start: Some(18446744071562067968), filter_end: Some(18446744071572546416), filter_alias_start: Some(2147483648), filter_alias_end: Some(2157962096), filter_alias_offset: Some(18446744069414584320), filter_kernel: true, callchain: Fp }
+QPerf loaded: target=loongarch64 plugin_api=7
+InitializeExceptions,IrqEnabled = 0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03041001 I0
+PROGRESS CODE: V03051005 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02011000 I0
+PROGRESS CODE: V02011001 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+[2J[01;01H[=3h[2J[01;01HPROGRESS CODE: V01040001 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V03051007 I0
+PROGRESS CODE: V03051001 I0
+ERROR: C40000002:V03051002 I0 6D33944A-EC75-4855-A54D-809C75241F6C F2729C0
+BdsDxe: failed to load Boot0001 "UEFI QEMU NVMe Ctrl tgoskits 1" from PciRoot(0x0)/Pci(0x1,0x0)/NVMe(0x1,00-00-00-00-00-00-00-00): Not Found
+PROGRESS CODE: V03051001 I0
+PROGRESS CODE: V03058000 I0
+BdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+PROGRESS CODE: V03058001 I0
+BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+UEFI application started.
+UEFI console ok.
+No FDT found in UEFI config tables.
+Found ACPI 1.0 RSDP at address: 0xdf7f000
+Found ACPI 2.0 RSDP at address: 0xdf7f014
+Using ACPI 2 RSDP at address: 0xdf7f014
+UEFI setup.
+Kernel LMA: 0xb823000
+Found Full16550
+  Base address: 0x1fe001e0
+  Baud rate: Some(115200)
+  Clock frequency: None
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Exiting UEFI boot services...
+PROGRESS CODE: V03101019 I0
+Exited boot services, memory map obtained.
+VM Load @PA:0xb823000
+VM Load Offset: 0x8b823000
+Memory Map:
+  Free   0x00000000000000 - 0x0000000b823000 (184.14 MiB)
+  KImg   0x0000000b823000 - 0x0000000c600000 (13.86 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df76000 (24 KiB)
+  Rsv    0x0000000df76000 - 0x0000000e160000 (1.91 MiB)
+  Free   0x0000000e160000 - 0x0000000e2bd000 (1.36 MiB)
+  Rsv    0x0000000e2bd000 - 0x0000000f060000 (13.64 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f273000 (268 KiB)
+  Rsv    0x0000000f273000 - 0x0000000f2af000 (240 KiB)
+  Free   0x0000000f2af000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  Free   0x00000080000000 - 0x00000090000000 (256 MiB)
+Initialize RAM allocator: 0x0..0xb823000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x41000 bytes (1 CPUs)
+Flushed RAM used range to memory map: 0x0..0x1000, current: 0x1000
+Flushed RAM used range to memory map: 0x1000..0x42000, current: 0x42000
+CPU-local areas allocated at 0x1000 - 0x42000
+CPU boot vectors: 0x900000000b843000, refill: 0xb838000
+Page table entry flags: PteConfig { read: true, writable: true, executable: true, lower: false, dirty: false, global: false, mem_attr: Normal }
+KImage              : [0xffffffff80000000, 0xffffffff80e00000) -> [0x000000000b823000, 0x000000000c623000) (14 MiB)
+Mapping: vaddr=0xffffffff80000000, paddr=0xb823000, size=0xe00000
+Boot page table at physical address: 0x42000
+MMU Entry point at physical address: 0xbe01020
+MMU Entry virtual address: 0xffffffff805de020
+Setting up page table...
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff805de020, sp=0x900000000c411000
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Trap vector at 0x900000000b843000
+Memory Map:
+  Rsv    0x00000000000000 - 0x00000000001000 (4 KiB)
+  PerCPU 0x00000000001000 - 0x00000000042000 (260 KiB)
+  Boot   0x00000000042000 - 0x0000000004c000 (40 KiB)
+  Free   0x0000000004c000 - 0x0000000b823000 (183.84 MiB)
+  KImg   0x0000000b823000 - 0x0000000c600000 (13.86 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df76000 (24 KiB)
+  Rsv    0x0000000df76000 - 0x0000000e160000 (1.91 MiB)
+  Free   0x0000000e160000 - 0x0000000e2bd000 (1.36 MiB)
+  Rsv    0x0000000e2bd000 - 0x0000000f060000 (13.64 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f273000 (268 KiB)
+  Rsv    0x0000000f273000 - 0x0000000f2af000 (240 KiB)
+  Free   0x0000000f2af000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  MMIO   0x0000001fe00000 - 0x0000001fe01000 (4 KiB)
+  Free   0x00000080000000 - 0x00000090000000 (256 MiB)
+Jumping to main entry point at 0xffffffff804495c0 with SP 0x9000000000042000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = loongarch64
+platform = acpi
+target = loongarch64-unknown-none-softfloat
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 1
+
+Boot at 2026-11-17 09:47:52.132154770 UTC
+
+[37m[  5.433358 0:4294967307 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  5.434200 0:4294967307 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  5.438660 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 13 tracepoints
+kmod subsystem initialized
+[37m[  5.539056 0:4294967296 [37mstarry_kernel::pseudofs::proc:136] [33mTarget AXBT/AXKS map is not installed; /proc/kallsyms is empty[m[m
+
+   OpenRC 0.63 is starting up Linux 10.0.0 (loongarch64)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+Welcome to Starry OS!
+root@starry:~# stty -echo 2>/dev/null || true
+qperf: injected shell init command after prompt `root@starry:`
+printf 'VENUOS_%s\n' PERF_START; uname -a; printf 'VENUOS_%s\n' PERF_STOP
+root@starry:~# VENUOS_PERF_START
+qperf: observed start marker `VENUOS_PERF_START` at 25.860592s
+Linux starry 10.0.0 10.0.0 loongarch64 Linux
+VENUOS_PERF_STOPqperf: requested QEMU quit via QMP after stop marker
+/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer resolve -e /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.folded --top 80 --start-sec 25.860591715 --stop-sec 25.963557603 --symbol-style full --min-percent 0.3 --stats /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/resolve.stats.json --depth-summary /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack-depth-summary.csv --flamegraph /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.svg
+
+Top 33 hottest functions (total samples: 46):
+Function                                                        Samples    Percent
+----------------------------------------------------------------------------------
+ax_task::thread::execution::thread_entry                              3      6.52%
+core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}          3      6.52%
+ax_task[ddd76d3951842594]::thread::handle::ThreadCore>>+0x5f          3      6.52%
+marker::Send> as core::ops::function::FnOnce<()>>::call_once          3      6.52%
+starry_kernel::task::user::new_user_task::{closure#0}                 3      6.52%
+nel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result          2      4.35%
+::lifecycle::MmPin>::handle_page_fault_with_available_memory          2      4.35%
+starry_kernel::task::user::handle_user_page_fault                     2      4.35%
+ry_kernel::mm::aspace::AddrSpace>::map_with_permissions_mode          1      2.17%
+<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions          1      2.17%
+rnel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan          1      2.17%
+el::mm::aspace::ResidentPageCounts>::checked_delta_to::delta          1      2.17%
+ry>), starry_kernel::mm::loader::load_user_app::{closure#0}>          1      2.17%
+starry_kernel::mm::loader::load_user_app                              1      2.17%
+ernel::mm::aspace::backend::MappingExecution>::prepare_fault          1      2.17%
+<starry_kernel::mm::aspace::AddrSpace>::prepare_page_fault            1      2.17%
+compiler_builtins::mem::memcpy                                        1      2.17%
+ernel::mm::aspace::AddrSpace>::prepare_fault_materialization          1      2.17%
+arry_kernel::mm::aspace::AddrSpace>::map_with_reported_flags          1      2.17%
+ry_kernel::mm::aspace::ResidentPageCounts>::checked_delta_to          1      2.17%
+<starry_kernel::mm::aspace::AddrSpace>::map                           1      2.17%
+<starry_kernel::mm::aspace::MappingGraphSnapshot>::delta_to           1      2.17%
+::aspace::backend::cow::CowBackend>::prepare_read_cache_page          1      2.17%
+nel::mm::aspace::AddrSpace>::set_mapping_graph_receipt_delta          1      2.17%
+starry_kernel::syscall::handle_syscall                                1      2.17%
+ernel::mm::aspace::backend::MappingOperation>::prepare_fault          1      2.17%
+ernel::mm::aspace::backend::MappingExecution>::prepare_fault          1      2.17%
+starry_kernel::mm::loader::load_user_app::{closure#0}                 1      2.17%
+starry_kernel::syscall::task::execve::do_execve                       1      2.17%
+mm::aspace::AddrSpace>::map_with_permissions_mode_classified          1      2.17%
+starry_kernel::syscall::task::execve::sys_execve                      1      2.17%
+starry_kernel::mm::loader::load_user_app_with_depth                   1      2.17%
+<alloc::raw_vec::RawVecInner>::try_reserve                            1      2.17%
+flamegraph written to /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.svg
+/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer resolve -e /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.boot.folded --stop-sec 25.860591715 --symbol-style full --min-percent 0.3 --stats /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/resolve.boot.stats.json --depth-summary /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack-depth-summary.boot.csv --flamegraph /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.boot.svg
+flamegraph written to /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.boot.svg
+/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer resolve -e /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.post.folded --start-sec 25.963557603 --symbol-style full --min-percent 0.3 --stats /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/resolve.post.stats.json --depth-summary /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack-depth-summary.post.csv --flamegraph /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.post.svg
+arch: loongarch64
+artifacts: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest
+result: ok
+samples: 3
+host elapsed: 26.01435s
+- 6.52% <alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once
+- 6.52% <starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+- 6.52% ax_task::thread::execution::thread_entry
+- 6.52% core[33446163e2ad31e5]::ptr::drop_glue::<alloc[4258a27fccdd77e0]::sync::Arc<ax_task[ddd76d3951842594]::thread::handle::ThreadCore>>+0x5f
+- 6.52% starry_kernel::task::user::new_user_task::{closure#0}
+fix candidates:
+- copy_overhead: compiler_builtins::mem::memcpy (2.17%)
+qperf report generated:
+  report: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/report.md
+  flamegraph: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.svg
+  folded stack: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.folded
+  stack depth summary: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack-depth-summary.csv
+  json: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/report.json
+  callchain mode: fp
+  hotspots: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/hotspots.csv
+  hotspot categories: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/hotspot_categories.csv
+  qperf dir: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf
+  raw samples: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin
+  workload flamegraph: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.workload.svg
+  boot flamegraph: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.boot.svg
+  qemu config: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.toml
+  host time: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.time.txt
+  host perf: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.perf.csv
+  window: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/window.json
+  summary: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/summary.txt
+  report harness: /home/wzy/Venuos/apps/OScope-harness/harness.py
+  compare hint: cargo starry perf-compare is not a cargo subcommand; use python3 /home/wzy/Venuos/apps/OScope-harness/harness.py perf-compare --baseline /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/report.json --candidate <other-report.json>

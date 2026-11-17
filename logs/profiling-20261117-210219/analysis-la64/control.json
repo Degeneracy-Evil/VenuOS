@@ -1,0 +1,58 @@
+{
+  "stage": "control_only",
+  "official_elapsed_s": 1438.59,
+  "wall_s": 1566.7739724647254,
+  "compile_window_host_s": 1441.973776742816,
+  "window": {
+    "start_s": 124.61258135735989,
+    "end_s": 1566.5863581001759
+  },
+  "summary": {
+    "sampled_wall_s": 1441.3401693813503,
+    "host_cpu_s": 5607.489090020487,
+    "mean_host_cpu_percent": 389.04688907874714,
+    "rss_peak_gib": 2.751697540283203,
+    "host_read_mib": 0.0,
+    "host_write_mib": 475.11921570741157,
+    "fraction_of_12_vcpu_capacity_percent": 32.420574089895595,
+    "cpu_time_distribution_percent": {
+      "below_2_cores": 25.86213861369364,
+      "2_to_4_cores": 23.984447401625896,
+      "4_to_6_cores": 34.98687967259485,
+      "6_or_more_cores": 15.166534312085608
+    }
+  },
+  "original_serial_median_s": 1425.24,
+  "change_from_original_serial_percent": 0.9366843478992859,
+  "prior_parallel_s": 1407.09,
+  "change_from_prior_parallel_percent": 2.2386627721041386,
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ]
+  },
+  "source": "/home/wzy/Venuos/venuos/logs/profiling-20261117-210219/control/la64/la64-1",
+  "limits": [
+    "Host process CPU includes vCPU and emulator/helper threads, not guest task running time.",
+    "Host physical I/O excludes page-cache hits and includes QEMU snapshots; it is not guest block traffic.",
+    "Current fixed kernel and prepared disk differ from old baseline; elapsed deltas are descriptive, not attributed to a cause.",
+    "Compile window uses host serial receive times; first/last interval fractions assume uniform activity.",
+    "No full-workload BPF or qperf data has completed."
+  ]
+}

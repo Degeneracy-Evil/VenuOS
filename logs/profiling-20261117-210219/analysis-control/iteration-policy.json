@@ -1,0 +1,10 @@
+{
+  "fast_iteration_arch": "la64",
+  "basis": "similar control CPU phase trend; LA official compile 34.63% shorter",
+  "evidence": "comparison.json",
+  "current_series": "preserve both architectures and paired mode barriers",
+  "candidate_validation": "LA first for shared paths; RV for retained changes; architecture-specific changes validate affected target",
+  "final_timing": "both architectures, three pre/post rounds each, matched inputs/affinity/concurrency",
+  "single_arch_control": "required before comparing later LA-only candidate timing",
+  "pending": "full-workload syscall and kernel-stack evidence"
+}

@@ -1,0 +1,387 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running `target/debug/tg-xtask starry test qemu --arch loongarch64 -c qemu/system/bpf-percpu-read`
+[2026-11-17T10:00:10Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-17T10:00:10Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+running starry qemu tests for package starryos on arch: loongarch64 (target: loongarch64-unknown-none-softfloat)
+Using build config: /home/wzy/Venuos/test-suit/starryos/qemu/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-17T10:00:10Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/test-suit/starryos/qemu/build-loongarch64-unknown-none-softfloat.toml
+AXBUILD_TIMING: scope=starry-qemu phase=prepare-build-groups arch=loongarch64 target=loongarch64-unknown-none-softfloat elapsed_s=0.015
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/test-suit/starryos/qemu/build-loongarch64-unknown-none-softfloat.toml ...
+AX_ARCH=loongarch64
+AX_LOG=warn
+AX_TARGET=loongarch64-unknown-none-softfloat
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+SMP=4
+cargo build -p starryos --target scripts/targets/bare/loongarch64-unknown-none-softfloat.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/tls -Z json-target-spec -Z build-std=core,alloc --config target.loongarch64-unknown-none-softfloat.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+    Finished `release` profile [optimized] target(s) in 2m 19s
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/test-suit/starryos/qemu/build-loongarch64-unknown-none-softfloat.toml ... done (139.88s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ... done (156.95s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin ... done (203.97ms)
+AXBUILD_TIMING: scope=starry-qemu build_group=qemu phase=build elapsed_s=157.159
+[2026-11-17T10:02:47Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/test-suit/starryos/qemu/system/qemu-loongarch64.toml
+AXBUILD_TIMING: scope=starry-qemu case=qemu/system phase=read-qemu-config elapsed_s=0.080
+AXBUILD_TIMING: scope=starry-qemu case=qemu/system phase=prepare-qemu-config elapsed_s=0.000
+syncing image registry from https://raw.githubusercontent.com/rcore-os/tgosimages/refs/heads/main/registry/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-loongarch64-alpine.img.tar.xz
+debugfs -w /home/wzy/Venuos/target/starry-test-rootfs-neoQqV/.rootfs-extract-Lv3jby/rootfs-loongarch64-alpine.img
+debugfs 1.47.2 (1-Jan-2025)
+debugfs -w /home/wzy/Venuos/target/starry-test-rootfs-neoQqV/.rootfs-extract-Lv3jby/rootfs-loongarch64-alpine.img
+debugfs 1.47.2 (1-Jan-2025)
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+image extracted to /home/wzy/Venuos/target/starry-test-rootfs-neoQqV/rootfs-loongarch64-alpine.img
+AXBUILD_TIMING: scope=starry-qemu phase=ensure-rootfs-path rootfs_kind=default rootfs=/home/wzy/Venuos/target/starry-test-rootfs-neoQqV/rootfs-loongarch64-alpine.img elapsed_s=35.906
+AXBUILD_TIMING: scope=starry-qemu phase=ensure-rootfs-paths rootfs_count=1 elapsed_s=35.906
+AXBUILD_TIMING: scope=starry-qemu build_group=qemu phase=prepare-qemu-cases elapsed_s=35.986
+[1/1] starry qemu system
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.initramfs.cpio
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.initramfs.symbols_kernel.axks.cpio
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=resolve-pipeline elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=create-layout pipeline=grouped elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=rootfs-cache-key pipeline=grouped elapsed_s=0.142
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=create-run-dir pipeline=grouped elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=copy-shared-rootfs pipeline=grouped cache=miss elapsed_s=0.001
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=reset-layout elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=extract-rootfs elapsed_s=3.093
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=prepare-staging-root elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=write-musl-loader elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=select-c-subcases elapsed_s=0.000
+STARRY_APK_REGION=us
+STARRY_APK_MIRROR=https://dl-cdn.alpinelinux.org/alpine
+apk repositories:
+https://dl-cdn.alpinelinux.org/alpine/v3.23/main
+https://dl-cdn.alpinelinux.org/alpine/v3.23/community
+cd /home/wzy/Venuos/test-suit/starryos/qemu/system && /home/wzy/.local/bin/qemu-loongarch64 -L /home/wzy/Venuos/target/starry-test-rootfs-neoQqV/loongarch64-unknown-none-softfloat/qemu-cases/qemu/system/runs/2187959-0/staging-root /home/wzy/Venuos/target/starry-test-rootfs-neoQqV/loongarch64-unknown-none-softfloat/qemu-cases/qemu/system/runs/2187959-0/staging-root/bin/busybox sh -eu /home/wzy/Venuos/test-suit/starryos/qemu/system/prebuild.sh
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=prebuild elapsed_s=0.030
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=prepare-cross-env elapsed_s=0.001
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=configure-all elapsed_s=0.563
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=build-all subcase_count=1 elapsed_s=0.352
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=install-all elapsed_s=0.008
+AXBUILD_TIMING: scope=grouped-c case=qemu/system phase=compile-total mode=root-project elapsed_s=0.923
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=prepare-c-subcases subcase_count=1 elapsed_s=0.954
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=write-grouped-runner elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=sync-runtime-deps elapsed_s=0.005
+debugfs -w /home/wzy/Venuos/target/starry-test-rootfs-neoQqV/loongarch64-unknown-none-softfloat/qemu-cases/qemu/system/runs/2187959-0/case-rootfs.img
+debugfs 1.47.2 (1-Jan-2025)
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+AXBUILD_TIMING: scope=qemu-asset-grouped case=qemu/system phase=inject-overlay elapsed_s=0.015
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=pipeline-prepare pipeline=grouped cache=miss elapsed_s=4.068
+AXBUILD_TIMING: scope=qemu-asset case=qemu/system phase=save-rootfs-cache pipeline=grouped cache=miss elapsed_s=0.002
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=prepare-assets pipeline=grouped cache=miss elapsed_s=4.214
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=patch-rootfs elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=apply-dynamic-boot elapsed_s=0.000
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=start-host-http elapsed_s=0.000
+  prepare assets: 4.21s (pipeline=grouped, cache=miss)
+  qemu config: /home/wzy/Venuos/test-suit/starryos/qemu/system/qemu-loongarch64.toml (timeout=1800s)
+  rootfs: /home/wzy/Venuos/target/starry-test-rootfs-neoQqV/loongarch64-unknown-none-softfloat/qemu-cases/qemu/system/runs/2187959-0/case-rootfs.img
+[axbuild] qemu run package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json ...
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+  bin: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+Preparing OVMF firmware for architecture: LoongArch64
+qemu-system-loongarch64 -machine virt -cpu la464 -nographic -m 2G -smp 4 -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/wzy/Venuos/target/starry-test-rootfs-neoQqV/loongarch64-unknown-none-softfloat/qemu-cases/qemu/system/runs/2187959-0/case-rootfs.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -device virtio-gpu-pci -device virtio-keyboard-pci -device virtio-tablet-pci -drive if=pflash,format=raw,unit=0,readonly=on,file=/tmp/ostool/ovmf/loongarch64/code.fd -drive if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.vars.fd -drive format=raw,file=fat:rw:/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.esp
+InitializeExceptions,IrqEnabled = 0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03041001 I0
+PROGRESS CODE: V03051005 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02011000 I0
+PROGRESS CODE: V02011001 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+[2J[01;01H[=3h[2J[01;01HPROGRESS CODE: V01040001 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V03051007 I0
+PROGRESS CODE: V03051001 I0
+ERROR: C40000002:V03051002 I0 6D33944A-EC75-4855-A54D-809C75241F6C F2719C0
+BdsDxe: failed to load Boot0001 "UEFI QEMU NVMe Ctrl tgoskits 1" from PciRoot(0x0)/Pci(0x1,0x0)/NVMe(0x1,00-00-00-00-00-00-00-00): Not Found
+PROGRESS CODE: V03051001 I0
+PROGRESS CODE: V03058000 I0
+BdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x6,0x0)
+PROGRESS CODE: V03058001 I0
+BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x6,0x0)
+UEFI application started.
+UEFI host initramfs loaded: 4730648 bytes
+UEFI console ok.
+No FDT found in UEFI config tables.
+Found ACPI 1.0 RSDP at address: 0xdf7f000
+Found ACPI 2.0 RSDP at address: 0xdf7f014
+Using ACPI 2 RSDP at address: 0xdf7f014
+UEFI setup.
+Kernel LMA: 0xb429000
+Found Full16550
+  Base address: 0x1fe001e0
+  Baud rate: Some(115200)
+  Clock frequency: None
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Exiting UEFI boot services...
+PROGRESS CODE: V03101019 I0
+Exited boot services, memory map obtained.
+VM Load @PA:0xb429000
+VM Load Offset: 0x8b429000
+Memory Map:
+  Free   0x00000000000000 - 0x0000000afa6000 (175.65 MiB)
+  Boot   0x0000000afa6000 - 0x0000000b429000 (4.51 MiB)
+  KImg   0x0000000b429000 - 0x0000000c200000 (13.84 MiB)
+  Free   0x0000000c200000 - 0x0000000d410000 (18.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df75000 (20 KiB)
+  Rsv    0x0000000df75000 - 0x0000000e160000 (1.92 MiB)
+  Free   0x0000000e160000 - 0x0000000e3e1000 (2.5 MiB)
+  Rsv    0x0000000e3e1000 - 0x0000000f060000 (12.5 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f272000 (264 KiB)
+  Rsv    0x0000000f272000 - 0x0000000f2ae000 (240 KiB)
+  Free   0x0000000f2ae000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  Free   0x00000080000000 - 0x000000f0000000 (1.75 GiB)
+Initialize RAM allocator: 0x0..0xafa6000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x104000 bytes (4 CPUs)
+Flushed RAM used range to memory map: 0x0..0x1000, current: 0x1000
+Flushed RAM used range to memory map: 0x1000..0x105000, current: 0x105000
+CPU-local areas allocated at 0x1000 - 0x105000
+CPU boot vectors: 0x900000000b449000, refill: 0xb43e000
+Page table entry flags: PteConfig { read: true, writable: true, executable: true, lower: false, dirty: false, global: false, mem_attr: Normal }
+KImage              : [0xffffffff80000000, 0xffffffff80e00000) -> [0x000000000b429000, 0x000000000c229000) (14 MiB)
+Mapping: vaddr=0xffffffff80000000, paddr=0xb429000, size=0xe00000
+Boot page table at physical address: 0x105000
+MMU Entry point at physical address: 0xba0c120
+MMU Entry virtual address: 0xffffffff805e3120
+Setting up page table...
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff805e3120, sp=0x900000000c020000
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Trap vector at 0x900000000b449000
+Memory Map:
+  Rsv    0x00000000000000 - 0x00000000001000 (4 KiB)
+  PerCPU 0x00000000001000 - 0x00000000105000 (1.02 MiB)
+  Boot   0x00000000105000 - 0x0000000010f000 (40 KiB)
+  Free   0x0000000010f000 - 0x0000000afa6000 (174.59 MiB)
+  Boot   0x0000000afa6000 - 0x0000000b429000 (4.51 MiB)
+  KImg   0x0000000b429000 - 0x0000000c200000 (13.84 MiB)
+  Free   0x0000000c200000 - 0x0000000d410000 (18.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df75000 (20 KiB)
+  Rsv    0x0000000df75000 - 0x0000000e160000 (1.92 MiB)
+  Free   0x0000000e160000 - 0x0000000e3e1000 (2.5 MiB)
+  Rsv    0x0000000e3e1000 - 0x0000000f060000 (12.5 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f272000 (264 KiB)
+  Rsv    0x0000000f272000 - 0x0000000f2ae000 (240 KiB)
+  Free   0x0000000f2ae000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  MMIO   0x0000001fe00000 - 0x0000001fe01000 (4 KiB)
+  Free   0x00000080000000 - 0x000000f0000000 (1.75 GiB)
+Jumping to main entry point at 0xffffffff8044f7e0 with SP 0x9000000000042000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = loongarch64
+platform = acpi
+target = loongarch64-unknown-none-softfloat
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 4
+
+Boot at 2026-11-17 10:03:32.081511410 UTC
+
+[37m[  4.756388 0:4294967308 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  4.756824 0:4294967308 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  4.759167 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 13 tracepoints
+kmod subsystem initialized
+
+   OpenRC 0.63 is starting up Linux 10.0.0 (loongarch64)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+STARRY_GROUPED_AUTORUN_INIT
+STARRY_GROUPED_TEST_BEGIN: step=1/1 epoch=1794909817 command=exec /usr/bin/starry-run-system-tests --capture-failures
+STARRY_SYSTEM_PHASE_BEGIN: native-c
+STARRY_SYSTEM_TEST_BEGIN: /usr/bin/starry-test-suit/bpf-percpu-read
+STARRY_SYSTEM_TEST_PASSED: /usr/bin/starry-test-suit/bpf-percpu-read elapsed_s=0.042
+STARRY_SYSTEM_PHASE_END: native-c
+STARRY_SYSTEM_TEST_SUMMARY: total=1 passed=1 failed=0 elapsed_s=0.054
+STARRY_GROUPED_TESTS_PASSED
+STARRY_GROUPED_TEST_PASSED: step=1/1 epoch=1794909817 status=0 command=exec /usr/bin/starry-run-system-tests --capture-failures
+STARRY_GROUPED_TESTS_PASSED
+Welcome to Starry OS!
+root@starry:~# [6n[axbuild] qemu run package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json ... done (10.84s)
+  qemu run: 10.85s
+AXBUILD_TIMING: scope=qemu-case case=qemu/system phase=qemu-run elapsed_s=10.850
+ok: system
+released test-group rootfs: /home/wzy/Venuos/target/starry-test-rootfs-neoQqV
+
+starry qemu test summary:
+  PASS system (15.43s)
+result: 1/1 case(s) passed
+total: 208.73s
+all starry qemu tests passed

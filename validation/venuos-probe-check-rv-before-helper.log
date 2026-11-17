@@ -1,0 +1,1043 @@
+   Compiling venuos-profile v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile)
+warning: venuos-profile@0.1.0:    Compiling venuos-profile-ebpf v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile-ebpf)
+warning: venuos-profile@0.1.0: warning: linker stderr: unable to open LLVM shared lib /home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/libLLVM-23-rust-1.100.0-nightly.so: dlopen failed
+warning: venuos-profile@0.1.0:   |
+warning: venuos-profile@0.1.0:   = note: `#[warn(linker_messages)]` on by default
+warning: venuos-profile@0.1.0: 
+warning: venuos-profile@0.1.0: 
+warning: venuos-profile@0.1.0:     Finished `release` profile [optimized] target(s) in 1.00s
+    Finished `release` profile [optimized] target(s) in 2.22s
+debugfs 1.47.2 (1-Jan-2025)
+Allocated inode: 6040
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask starry test qemu --build-config /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml --qemu-config /home/wzy/Venuos/venuos/logs/probe-riscv64-yZAHNc/qemu.toml --rootfs /home/wzy/Venuos/venuos/logs/probe-riscv64-yZAHNc/rootfs.img`
+[2026-11-17T09:14:04Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-17T09:14:04Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+[2026-11-17T09:14:04Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-blk,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+    Finished `release` profile [optimized] target(s) in 2m 30s
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml ... done (150.65s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build bin=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (168.95s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (226.05ms)
+[axbuild] validated RISC-V Image header: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[2026-11-17T09:16:53Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/venuos/logs/probe-riscv64-yZAHNc/qemu.toml
+host initramfs: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.initramfs.cpio
+host initramfs: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.initramfs.symbols_kernel.axks.cpio
+Stripping ELF file...
+  original elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  stripped elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --binary-architecture=riscv64 /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+running one external Starry QEMU case
+  build config: /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+  qemu config: /home/wzy/Venuos/venuos/logs/probe-riscv64-yZAHNc/qemu.toml
+  rootfs: /home/wzy/Venuos/venuos/logs/probe-riscv64-yZAHNc/rootfs.img (writes discarded)
+[axbuild] qemu run package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json ...
+qemu-system-riscv64 -smp 8 -nographic -m 2G -cpu rv64 -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/probe-riscv64-yZAHNc/rootfs.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -machine virt -kernel /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin -initrd /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.initramfs.cpio
+
+OpenSBI v1.8
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 8
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 407 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 151 KB
+Firmware Heap Offset        : 0x55000
+Firmware Heap Size          : 67 KB (total), 1 KB (reserved), 13 KB (used), 52 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : ipi,pmu,srst,sse,hsm,rfnc,fwft,time,base,legacy,dbcn,dbtr
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 3
+Domain0 HARTs               : 0*,1*,2*,3*,4*,5*,6*,7*
+Domain0 Region00            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region01            : 0x0000000080040000-0x000000008007ffff M: (F,R,W) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x00000000ffe00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 3
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+RISC-V64 SBI kernel entry.
+Boot entropy source: FDT /chosen/rng-seed
+VM Load @PA:0x80200000
+VM Load Offset: 0x100200000
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080080000 (512 KiB)
+  Free   0x00000080080000 - 0x00000080200000 (1.5 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Free   0x00000080c00000 - 0x000000a0200000 (502 MiB)
+  Rsv    0x000000a0200000 - 0x000000a067a000 (4.48 MiB)
+  Free   0x000000a067a000 - 0x00000100000000 (1.49 GiB)
+Initialize RAM allocator: 0x80c00000..0xa0200000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x208000 bytes (8 CPUs)
+Flushed RAM used range to memory map: 0x80c00000..0x80c05000, current: 0x80c05000
+Flushed RAM used range to memory map: 0x80c05000..0x80e0d000, current: 0x80e0d000
+CPU-local areas allocated at 0x80c05000 - 0x80e0d000
+Mapping early memory regions...
+Ram                 : [0x0000000080000000, 0x0000000100000000) -> [0x0000000080000000, 0x0000000100000000) (2 GiB)
+Ram                 : [0xffffffc080000000, 0xffffffc100000000) -> [0x0000000080000000, 0x0000000100000000) (2 GiB)
+KImage              : [0xffffffff80000000, 0xffffffff80a00000) -> [0x0000000080200000, 0x0000000080c00000) (10 MiB)
+PerCpu              : [0xffffffe080c05000, 0xffffffe080e0d000) -> [0x0000000080c05000, 0x0000000080e0d000) (2.03 MiB)
+Boot page table at physical address: 0x80e0d000
+MMU Entry point at physical address: 0x80204430
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff80004430, sp=0xffffffe080c46000
+Trap vector at 0xffffffff800040b8
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080080000 (512 KiB)
+  Free   0x00000080080000 - 0x00000080200000 (1.5 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Rsv    0x00000080c00000 - 0x00000080c05000 (20 KiB)
+  PerCPU 0x00000080c05000 - 0x00000080e0d000 (2.03 MiB)
+  Boot   0x00000080e0d000 - 0x0000008161b000 (8.05 MiB)
+  Free   0x0000008161b000 - 0x000000a0200000 (491.89 MiB)
+  Rsv    0x000000a0200000 - 0x000000a067a000 (4.48 MiB)
+  Free   0x000000a067a000 - 0x00000100000000 (1.49 GiB)
+Jumping to main entry point at 0xffffffff8030df82 with SP 0xffffffe080c46000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = riscv64
+platform = riscv-virtio,qemu
+target = riscv64gc-unknown-none-elf
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 8
+
+Boot at 2026-11-17 09:16:54.069559600 UTC
+
+[37m[  0.694304 0:4294967296 [37max_gpu:128] [33mNo GPU device found[m[m
+[37m[  0.735836 0:4294967307 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  0.737184 0:4294967307 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  0.740668 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 13 tracepoints
+kmod subsystem initialized
+
+   OpenRC 0.63 is starting up Linux 10.0.0 (riscv64)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+Welcome to Starry OS!
+root@starry:~# [6n/usr/bin/venuos-profile && /usr/bin/venuos-profile --latency --sa
+mple-every 1 && /usr/bin/venuos-profile -- /bin/echo VENUOS_WORKLOAD_OK && print
+f 'VENUOS_PROBE_CHECK_%s
+> ' PASS
+[37m[ 11.541774 0:25769803820 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 11.545536 1:25769803820 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 11.548992 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 11.549486 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 11.549687 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 11.549722 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_BEGIN latency=false sample_every=1024
+[37m[ 11.592695 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.594202 2:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.594711 3:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.594375 2:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.594947 3:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.595122 3:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.601035 2:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.601889 3:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.602877 2:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.603831 3:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.603874 2:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.603972 3:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program fa
+=== FAIL PATTERN MATCHED: (?m)^Error:
+iled: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.606953 0:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.607211 0:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.607323 0:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.610525 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.610698 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.611611 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.611045 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.611292 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.613180 3:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.611357 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.613318 3:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.611412 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.611463 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.615342 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.618254 5:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.616206 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.615704 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.615966 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.615454 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.618364 5:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.616315 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.617441 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.617275 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.615520 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.620155 5:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.616378 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.618848 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.618668 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.619518 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.620270 5:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.625153 6:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.616432 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.621573 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.621291 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.622022 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.626823 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.620342 5:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.625396 6:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.616484 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.624788 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.624935 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.629267 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.629923 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.623062 5:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.625468 6:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.631487 7:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.617248 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.631547 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.631651 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.632452 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.632775 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.624401 5:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.633372 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.632849 7:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.617301 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.634659 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.634671 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.635442 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.636389 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.636298 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.636633 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.632958 7:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.617353 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.638334 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.637960 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.638315 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.638832 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.639318 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.639775 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.636828 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.617403 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.644537 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.644399 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.644989 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.645398 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.645708 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.645900 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.646087 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.632336 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.646879 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.647073 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.647429 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.647627 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.648036 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.648234 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.648507 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.632387 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.649564 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.649508 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.649843 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.650173 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.650539 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.650916 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.650785 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.632529 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.651906 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.651967 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.652418 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.652990 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.653403 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.653683 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.657345 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.647263 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.658516 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.658589 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.659069 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.659320 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.659505 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.659700 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.660002 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.647316 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.660886 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.660772 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.661451 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.661788 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.662177 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.662442 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.662268 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.647372 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.663564 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.663683 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.663956 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.664312 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.664893 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.665099 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.664810 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.647426 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.666589 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.666674 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.667170 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.667414 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.671099 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.671412 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.671873 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.660411 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.672365 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.672596 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673045 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673494 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673583 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673794 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673914 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.660464 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673807 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675267 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676340 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676410 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676373 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676540 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677143 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.660515 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673971 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.678358 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.678843 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.679309 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.679603 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.679634 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.680184 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.660567 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674030 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.681110 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683620 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685019 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685450 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685913 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685797 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673521 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674083 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683275 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683679 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687511 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687982 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.688353 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.688440 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673571 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674146 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683352 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683735 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.690184 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.690657 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.690651 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691480 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673625 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674204 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683416 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683811 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.690825 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693453 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693696 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693978 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.673679 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674259 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683474 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683871 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.690880 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697575 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697738 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701250 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687111 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674315 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683551 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683929 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.690937 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697630 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697792 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.704480 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687236 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674382 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683612 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683982 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691005 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697685 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697847 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708074 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687298 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674435 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683688 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684037 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691065 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697739 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697922 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708338 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700917 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674496 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683760 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684106 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691131 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697794 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697982 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708392 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700969 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674545 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683820 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684179 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691193 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697934 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698037 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708473 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701021 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674597 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683882 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684235 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691248 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.697995 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698099 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708530 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701073 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674654 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683943 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684291 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691321 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698050 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698168 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708630 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.716455 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674704 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.683998 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684370 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691378 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698104 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698226 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708688 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.716509 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674754 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684052 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684431 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691434 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698179 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698296 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708744 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.716594 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674804 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684108 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684505 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691491 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698237 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698354 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708812 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.716649 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674854 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684198 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684564 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691558 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698291 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698410 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708869 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.727925 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674930 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684270 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684619 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691627 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698345 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698468 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708938 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.727998 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.674998 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684330 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684678 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691701 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698412 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698523 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.708996 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.728051 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675053 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684390 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684744 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691759 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698485 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698578 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709059 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.728150 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675105 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684467 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684803 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691814 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698561 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698631 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709129 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.739352 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675193 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684533 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684858 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691870 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698620 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698698 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709189 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.739460 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675747 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684618 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684912 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691924 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698674 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698796 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709260 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.739562 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675866 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684695 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684968 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.691990 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698728 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698855 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709343 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.739652 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675920 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684757 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685061 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692062 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698781 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698909 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709461 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.750034 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.675975 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684816 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685143 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692129 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698836 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698996 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709520 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.750086 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676048 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684890 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685206 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692199 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698888 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699089 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709575 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.750150 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676109 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.684966 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685262 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692257 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.698940 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699171 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709668 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.761474 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676178 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685026 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685319 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692311 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699088 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699231 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709855 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.761561 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676246 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685098 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685372 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692381 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699160 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699288 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.709969 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.761614 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676301 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685177 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685425 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692438 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699218 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699345 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710029 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.761765 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676369 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685248 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685515 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692506 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699287 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699401 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710164 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.772343 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676448 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685322 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685752 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692568 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699365 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699455 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710224 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.772392 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676542 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685764 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685819 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692644 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699423 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699530 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710280 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.772475 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676597 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685831 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685878 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692707 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699477 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699589 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710349 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.772530 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676647 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685892 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685934 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692775 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699531 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699658 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710420 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.784038 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676715 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685948 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.685988 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692834 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699681 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699718 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710478 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.784129 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676824 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686005 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686053 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692892 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699752 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699772 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710532 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.784188 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676880 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686072 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686123 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.692962 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699812 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699827 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710585 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.784290 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.676954 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686145 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686187 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693037 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699884 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699881 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710641 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.795257 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677012 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686210 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686245 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693096 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699943 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699937 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710727 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.795311 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677077 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686269 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686300 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693168 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700048 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.699996 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710784 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.795362 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677156 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686324 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686354 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693225 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700109 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700058 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710838 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.795450 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677214 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686382 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686409 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693279 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700180 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700128 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710890 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.806448 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677264 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686440 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686464 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693334 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700235 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700194 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.710942 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.806530 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677322 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686501 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686519 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693403 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700291 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700254 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711020 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.806584 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677370 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686558 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686572 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693481 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700345 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700312 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711092 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.818517 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677466 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686613 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686626 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693539 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700397 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700372 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711161 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.818602 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677521 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686667 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686682 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693595 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700449 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700429 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711248 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.818658 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677571 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686725 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686734 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693650 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700500 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700485 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711304 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.818731 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677624 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686780 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686787 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693718 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700553 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700542 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711360 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.829801 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677678 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686835 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686839 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693791 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700605 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700595 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711432 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.829873 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677728 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686887 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686893 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693850 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700657 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700647 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711490 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.829927 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677783 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686939 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686946 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693906 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700708 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700701 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711558 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.829979 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677851 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686993 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.686998 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.693962 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700760 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700754 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711615 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.840442 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677925 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687049 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687052 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694016 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700812 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700806 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711671 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.840494 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.677981 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687120 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687118 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694090 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700864 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700858 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711750 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.840579 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.678035 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687187 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687184 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694164 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700916 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700910 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711843 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.840660 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.678101 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687244 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687243 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694222 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700969 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.700963 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711930 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.852001 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.678317 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687303 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687301 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694291 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701022 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701015 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.711987 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.852063 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.678397 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687357 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687367 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694361 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701074 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701072 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712050 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.852132 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.680679 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687424 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687430 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694450 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701190 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701140 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712142 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.852229 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.680971 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.687490 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.688198 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694511 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701249 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701200 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712223 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.863745 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.681255 1:390842023982 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.689076 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.688303 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694580 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701304 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701255 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712339 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.863797 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.689220 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.688369 3:4294967344 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.694643 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701372 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701399 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712399 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.863847 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.689290 2:21474836527 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.695957 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701433 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.701466 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712455 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.863900 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.696348 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.702173 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.702758 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712539 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875324 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.696416 4:4294967345 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.702276 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.702863 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712638 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875410 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.702339 5:4294967346 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.702927 6:4294967347 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.712701 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875464 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.713867 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875549 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.714044 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875603 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.714109 7:4294967348 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875687 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875740 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875791 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875844 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.875937 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.876017 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.876070 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.876156 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.876210 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.876261 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.876310 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.876404 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.886857 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.886909 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.886993 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887047 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887142 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887227 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887324 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887379 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887463 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887518 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887603 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887657 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887742 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887794 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887882 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887935 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.887984 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888033 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888101 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888192 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888246 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888298 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888350 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888441 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888495 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888583 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.888635 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.897055 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.897262 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.897351 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.897973 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898025 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898087 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898151 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898243 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898299 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898350 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898500 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898555 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898607 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898683 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898736 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898821 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.898953 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899048 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899139 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899236 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899311 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899367 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899418 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899492 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899544 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899594 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899644 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.899780 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.908433 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.908576 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.908687 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.908766 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.908820 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.908958 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909062 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909128 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909185 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909237 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909318 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909372 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909458 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909543 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909597 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909686 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909762 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909815 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909865 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.909918 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910001 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910058 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910144 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910199 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910249 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910338 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910391 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910487 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910542 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910617 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910668 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910718 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910768 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910844 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910897 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910946 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.910994 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.911043 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.911092 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919437 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919572 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919650 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919707 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919758 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919815 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919895 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.919949 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.920034 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.920155 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.920225 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.920329 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.921108 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.921308 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+[37m[ 11.930686 0:261993005101 [37mstarry_kernel::perf::tracepoint:103] [31mtracepoint BPF program failed: Error { kind: Other, error: "Error: unknown helper function (id: 0x8)" }[m[m
+syscall	entries	sampled_completions	total_ns	max_ns
+Error: padded CPU slot mismatch on 0
+root@starry:~# [6nError: Fail pattern matched '(?m)^Error:': Error: unknown helper function (id: 0x8)" } [ 11.594202 2:261993005101 starry_kernel::perf::tracepoint:103] tracepoint BPF pro...

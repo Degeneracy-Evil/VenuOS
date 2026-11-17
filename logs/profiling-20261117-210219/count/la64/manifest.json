@@ -1,0 +1,32 @@
+{
+  "commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+  "started": "2026-11-17T21:45:09+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "kernel_sha256": {
+        "starryos": "e9e1a35bbbf2cdcd7c1de6ba216babc4929e8943c35586bfc6aa6db92dda744a",
+        "starryos.bin": "58d6aec454177f367649e7459057c696f380466828eb98281a4c8d43d627d1e9",
+        "starryos.axbt": "28170bc9963e4a7c4124a4eba32d5ffb9e4f088bb187ff4de048f5de56f2f9c0",
+        "starryos.axks": "0723c8bd29ca258cc2146042d9efac93fa17a39d5fa92b26aab2bc31a60f1b8b",
+        "starryos.initramfs.cpio": "b02b131f0dee15ef216144d99ea576fc6bb47f68675b9da03cd6fe84fe84083d",
+        "vars-template.fd": "83cf6327ca2f885c092c8980326fa75b05411434dae52a0e1811fc1d25183793",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "58d6aec454177f367649e7459057c696f380466828eb98281a4c8d43d627d1e9",
+        "esp/EFI/BOOT/initramfs.cpio": "b02b131f0dee15ef216144d99ea576fc6bb47f68675b9da03cd6fe84fe84083d"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/profiling-20261117-210219/prepared/la64/rootfs.img",
+      "image_sha256": "fc6f69f84aee7c349fc7e0d432abfdb1be3ce9993c718feca14b76e345a16392",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/profiling-20261117-210219/prepared/la64",
+  "measurement": "count",
+  "require_probe": true,
+  "guest_command": "/venuos-profile -- /bin/sh /glibc/buildstorm_testcode.sh"
+}

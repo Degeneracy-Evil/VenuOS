@@ -1,0 +1,358 @@
+   Compiling libudev-sys v0.1.4
+   Compiling libz-sys v1.1.29
+   Compiling lzma-sys v0.1.20
+   Compiling aws-lc-sys v0.45.0
+   Compiling libudev v0.3.0
+   Compiling flate2 v1.1.10
+   Compiling serialport v4.10.1
+   Compiling object v0.39.1
+   Compiling fitimage v0.1.7
+   Compiling object v0.38.1
+   Compiling mio-serial v5.0.7
+   Compiling tokio-serial v5.5.0
+   Compiling xz2 v0.1.7
+   Compiling addr2line v0.26.1
+   Compiling aws-lc-rs v1.18.1
+   Compiling rustls v0.23.45
+   Compiling rustls-webpki v0.103.15
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling tungstenite v0.28.0
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling tokio-tungstenite v0.28.0
+   Compiling ostool v0.30.3
+   Compiling axbuild v0.9.1 (/home/wzy/Venuos/scripts/axbuild)
+   Compiling tg-xtask v0.5.11 (/home/wzy/Venuos/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.46s
+     Running `target/debug/tg-xtask starry qemu --arch loongarch64`
+[2026-11-09T07:37:07Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-09T07:37:07Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-09T07:37:07Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-09T07:37:07Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/os/StarryOS/configs/qemu/qemu-loongarch64.toml
+syncing image registry from https://raw.githubusercontent.com/rcore-os/tgosimages/refs/heads/main/registry/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-loongarch64-alpine.img.tar.xz
+debugfs -w /home/wzy/Venuos/target/axbuild/rootfs/.rootfs-extract-sDNyfr/rootfs-loongarch64-alpine.img
+debugfs 1.47.2 (1-Jan-2025)
+debugfs -w /home/wzy/Venuos/target/axbuild/rootfs/.rootfs-extract-sDNyfr/rootfs-loongarch64-alpine.img
+debugfs 1.47.2 (1-Jan-2025)
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+rm: File not found by ext2_lookup while trying to resolve filename
+image extracted to /home/wzy/Venuos/target/axbuild/rootfs/rootfs-loongarch64-alpine.img
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml ...
+AX_ARCH=loongarch64
+AX_LOG=warn
+AX_TARGET=loongarch64-unknown-none-softfloat
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/loongarch64-unknown-none-softfloat.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,axplat-dyn/efi -Z json-target-spec -Z build-std=core,alloc --config target.loongarch64-unknown-none-softfloat.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+    Finished `release` profile [optimized] target(s) in 0.40s
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/tmp/axbuild/config/starryos/build-loongarch64-unknown-none-softfloat.toml ... done (743.58ms)
+[axbuild] AXBT map: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ... done (17.74s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] starry bin refresh skipped: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin does not exist
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.initramfs.cpio
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.initramfs.symbols_kernel.axks.cpio
+[axbuild] qemu run package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json ...
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+  bin: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+Preparing OVMF firmware for architecture: LoongArch64
+[2026-11-09T07:38:01Z INFO  ostool::run::ovmf_prebuilt::fetch] probing OVMF mirror https://gitee.com/zr233/ovmf-prebuilt/releases/download/edk2-stable202508-r1/edk2-stable202508-r1-bin.tar.xz
+[2026-11-09T07:38:03Z INFO  ostool::run::ovmf_prebuilt::fetch] OVMF mirror gitee probe: 262144 bytes in 1.957526665s
+[2026-11-09T07:38:03Z INFO  ostool::run::ovmf_prebuilt::fetch] probing OVMF mirror https://github.com/rust-osdev/ovmf-prebuilt/releases/download/edk2-stable202508-r1/edk2-stable202508-r1-bin.tar.xz
+[2026-11-09T07:38:06Z INFO  ostool::run::ovmf_prebuilt::fetch] OVMF download source: gitee (https://gitee.com/zr233/ovmf-prebuilt/releases/download/edk2-stable202508-r1/edk2-stable202508-r1-bin.tar.xz)
+[2026-11-09T07:38:06Z INFO  ostool::run::ovmf_prebuilt::fetch] downloading https://gitee.com/zr233/ovmf-prebuilt/releases/download/edk2-stable202508-r1/edk2-stable202508-r1-bin.tar.xz
+[2026-11-09T07:38:13Z INFO  ostool::run::ovmf_prebuilt::fetch] received 8508740 bytes
+[2026-11-09T07:38:13Z INFO  ostool::run::ovmf_prebuilt::fetch] decompressing tarball
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/loongarch64/shell.efi
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/loongarch64/vars.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/loongarch64/code.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/x64/shell.efi
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/x64/vars.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/x64/code.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/ia32/shell.efi
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/ia32/vars.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/ia32/code.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/riscv64/vars.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/riscv64/code.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/riscv64/shell.efi
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/aarch64/vars.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/aarch64/code.fd
+[2026-11-09T07:38:17Z INFO  ostool::run::ovmf_prebuilt::fetch] unpacking to /tmp/ostool/ovmf/aarch64/shell.efi
+qemu-system-loongarch64 -machine virt -cpu la464 -nographic -m 512M -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/wzy/Venuos/target/axbuild/rootfs/rootfs-loongarch64-alpine.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -drive if=pflash,format=raw,unit=0,readonly=on,file=/tmp/ostool/ovmf/loongarch64/code.fd -drive if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.vars.fd -drive format=raw,file=fat:rw:/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.esp
+InitializeExceptions,IrqEnabled = 0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03041001 I0
+PROGRESS CODE: V03051005 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02011000 I0
+PROGRESS CODE: V02011001 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+[2J[01;01H[=3h[2J[01;01HPROGRESS CODE: V01040001 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V03051007 I0
+PROGRESS CODE: V03051001 I0
+ERROR: C40000002:V03051002 I0 6D33944A-EC75-4855-A54D-809C75241F6C F2729C0
+BdsDxe: failed to load Boot0001 "UEFI QEMU NVMe Ctrl tgoskits 1" from PciRoot(0x0)/Pci(0x1,0x0)/NVMe(0x1,00-00-00-00-00-00-00-00): Not Found
+PROGRESS CODE: V03051001 I0
+PROGRESS CODE: V03058000 I0
+BdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+PROGRESS CODE: V03058001 I0
+BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+UEFI application started.
+UEFI host initramfs loaded: 4722660 bytes
+UEFI console ok.
+No FDT found in UEFI config tables.
+Found ACPI 1.0 RSDP at address: 0xdf7f000
+Found ACPI 2.0 RSDP at address: 0xdf7f014
+Using ACPI 2 RSDP at address: 0xdf7f014
+UEFI setup.
+Kernel LMA: 0xb827000
+Found Full16550
+  Base address: 0x1fe001e0
+  Baud rate: Some(115200)
+  Clock frequency: None
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Exiting UEFI boot services...
+PROGRESS CODE: V03101019 I0
+Exited boot services, memory map obtained.
+VM Load @PA:0xb827000
+VM Load Offset: 0x8b827000
+Memory Map:
+  Free   0x00000000000000 - 0x0000000b3a6000 (179.65 MiB)
+  Boot   0x0000000b3a6000 - 0x0000000b827000 (4.5 MiB)
+  KImg   0x0000000b827000 - 0x0000000c600000 (13.85 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df76000 (24 KiB)
+  Rsv    0x0000000df76000 - 0x0000000e160000 (1.91 MiB)
+  Free   0x0000000e160000 - 0x0000000e2be000 (1.37 MiB)
+  Rsv    0x0000000e2be000 - 0x0000000f060000 (13.63 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f273000 (268 KiB)
+  Rsv    0x0000000f273000 - 0x0000000f2af000 (240 KiB)
+  Free   0x0000000f2af000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  Free   0x00000080000000 - 0x00000090000000 (256 MiB)
+Initialize RAM allocator: 0x0..0xb3a6000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x41000 bytes (1 CPUs)
+Flushed RAM used range to memory map: 0x0..0x1000, current: 0x1000
+Flushed RAM used range to memory map: 0x1000..0x42000, current: 0x42000
+CPU-local areas allocated at 0x1000 - 0x42000
+CPU boot vectors: 0x900000000b847000, refill: 0xb83c000
+Page table entry flags: PteConfig { read: true, writable: true, executable: true, lower: false, dirty: false, global: false, mem_attr: Normal }
+KImage              : [0xffffffff80000000, 0xffffffff80e00000) -> [0x000000000b827000, 0x000000000c627000) (14 MiB)
+Mapping: vaddr=0xffffffff80000000, paddr=0xb827000, size=0xe00000
+Boot page table at physical address: 0x42000
+MMU Entry point at physical address: 0xbe04ea0
+MMU Entry virtual address: 0xffffffff805ddea0
+Setting up page table...
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff805ddea0, sp=0x900000000c413000
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Trap vector at 0x900000000b847000
+Memory Map:
+  Rsv    0x00000000000000 - 0x00000000001000 (4 KiB)
+  PerCPU 0x00000000001000 - 0x00000000042000 (260 KiB)
+  Boot   0x00000000042000 - 0x0000000004c000 (40 KiB)
+  Free   0x0000000004c000 - 0x0000000b3a6000 (179.35 MiB)
+  Boot   0x0000000b3a6000 - 0x0000000b827000 (4.5 MiB)
+  KImg   0x0000000b827000 - 0x0000000c600000 (13.85 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df76000 (24 KiB)
+  Rsv    0x0000000df76000 - 0x0000000e160000 (1.91 MiB)
+  Free   0x0000000e160000 - 0x0000000e2be000 (1.37 MiB)
+  Rsv    0x0000000e2be000 - 0x0000000f060000 (13.63 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f273000 (268 KiB)
+  Rsv    0x0000000f273000 - 0x0000000f2af000 (240 KiB)
+  Free   0x0000000f2af000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  MMIO   0x0000001fe00000 - 0x0000001fe01000 (4 KiB)
+  Free   0x00000080000000 - 0x00000090000000 (256 MiB)
+Jumping to main entry point at 0xffffffff80449440 with SP 0x9000000000042000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = loongarch64
+platform = acpi
+target = loongarch64-unknown-none-softfloat
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 1
+
+Boot at 2026-11-09 07:38:21.068695090 UTC
+
+[37m[  4.685006 0:4294967307 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  4.685729 0:4294967307 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  4.687953 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 13 tracepoints
+kmod subsystem initialized
+
+   OpenRC 0.63 is starting up Linux 10.0.0 (loongarch64)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+Welcome to Starry OS!
+root@starry:~# [6nexit=124

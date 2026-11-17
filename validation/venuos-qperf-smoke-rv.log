@@ -1,0 +1,406 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running `target/debug/tg-xtask starry perf --arch riscv64 --case venuos-smoke --full-stack --kernel-filter --freq 49 --format all --timeout 180 --workload-timeout 60 --shell-init-cmd 'printf '\''VENUOS_%s\n'\'' PERF_START; uname -a; printf '\''VENUOS_%s\n'\'' PERF_STOP' --start-marker VENUOS_PERF_START --stop-marker VENUOS_PERF_STOP --host-perf --host-perf-events 'task-clock:u' --output-dir venuos/logs/qperf-smoke`
+[2026-11-17T09:14:03Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-17T09:14:03Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+cd /home/wzy/Venuos && cargo build --manifest-path /home/wzy/Venuos/tools/qperf/Cargo.toml --release --target-dir /home/wzy/Venuos/tools/qperf/target
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.26
+   Compiling quote v1.0.47
+   Compiling crossbeam-utils v0.8.23
+   Compiling zerocopy v0.8.62
+   Compiling anyhow v1.0.104
+   Compiling virtue v0.0.18
+   Compiling qperf v0.1.0 (/home/wzy/Venuos/tools/qperf)
+   Compiling unty v0.0.4
+   Compiling bincode_derive v2.0.1
+   Compiling crossbeam-channel v0.5.17
+   Compiling syn v2.0.119
+   Compiling bincode v2.0.1
+   Compiling zerocopy-derive v0.8.62
+    Finished `release` profile [optimized] target(s) in 9.18s
+cd /home/wzy/Venuos && cargo build --manifest-path /home/wzy/Venuos/tools/qperf/analyzer/Cargo.toml --release --target-dir /home/wzy/Venuos/tools/qperf/target --features flamegraph
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling libc v0.2.190
+   Compiling crc32fast v1.5.2
+   Compiling utf8parse v0.2.2
+   Compiling version_check v0.9.5
+   Compiling getrandom v0.3.4
+   Compiling simd-adler32 v0.3.10
+   Compiling adler2 v2.0.1
+   Compiling zerocopy v0.8.62
+   Compiling colorchoice v1.0.5
+   Compiling anstyle-query v1.1.5
+   Compiling twox-hash v2.1.5
+   Compiling anstyle v1.0.14
+   Compiling object v0.37.3
+   Compiling cpp_demangle v0.4.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling heck v0.5.0
+   Compiling regex-syntax v0.8.11
+   Compiling arrayvec v0.7.8
+   Compiling once_cell v1.21.4
+   Compiling strsim v0.11.1
+   Compiling clap_lex v1.1.1
+   Compiling bytemuck v1.25.2
+   Compiling itoa v1.0.18
+   Compiling gimli v0.32.3
+   Compiling smallvec v1.16.3
+   Compiling fallible-iterator v0.3.0
+   Compiling rustc-demangle v0.1.28
+   Compiling str_stack v0.1.1
+   Compiling log v0.4.34
+   Compiling typed-arena v2.0.2
+   Compiling anstyle-parse v1.0.0
+   Compiling ruzstd v0.8.3
+   Compiling miniz_oxide v0.9.1
+   Compiling syn v3.0.7
+   Compiling ahash v0.8.12
+   Compiling anstream v1.0.0
+   Compiling rgb v0.8.53
+   Compiling num-format v0.4.4
+   Compiling clap_builder v4.6.7
+   Compiling aho-corasick v1.1.5
+   Compiling quick-xml v0.41.0
+   Compiling flate2 v1.1.10
+   Compiling memmap2 v0.9.11
+   Compiling regex-automata v0.4.18
+   Compiling clap_derive v4.6.7
+   Compiling clap v4.6.7
+   Compiling regex v1.13.1
+   Compiling addr2line v0.25.1
+   Compiling inferno v0.12.8
+   Compiling qperf-analyzer v0.1.0 (/home/wzy/Venuos/tools/qperf/analyzer)
+    Finished `release` profile [optimized] target(s) in 26.55s
+Using build config: /home/wzy/Venuos/tmp/axbuild/config/starryos/build-riscv64gc-unknown-none-elf.toml
+[2026-11-17T09:35:46Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/tmp/axbuild/config/starryos/build-riscv64gc-unknown-none-elf.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/tmp/axbuild/config/starryos/build-riscv64gc-unknown-none-elf.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+BACKTRACE=y
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+DWARF=y
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc,qperf -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+   Compiling ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+   Compiling ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+   Compiling ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+   Compiling ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `release` profile [optimized] target(s) in 2m 35s
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/tmp/axbuild/config/starryos/build-riscv64gc-unknown-none-elf.toml ... done (155.91s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build bin=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (174.04s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (221.18ms)
+[axbuild] validated RISC-V Image header: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+syncing image registry from https://raw.githubusercontent.com/rcore-os/tgosimages/refs/heads/main/registry/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-riscv64-alpine.img.tar.xz
+image archive is unchanged; keeping rootfs at /home/wzy/Venuos/target/axbuild/rootfs/rootfs-riscv64-alpine.img
+Using build config: /home/wzy/Venuos/tmp/axbuild/config/starryos/build-riscv64gc-unknown-none-elf.toml
+[2026-11-17T09:38:47Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/tmp/axbuild/config/starryos/build-riscv64gc-unknown-none-elf.toml
+[2026-11-17T09:38:47Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/os/StarryOS/configs/qemu/qemu-riscv64.toml
+Stripping ELF file...
+  original elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  stripped elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --binary-architecture=riscv64 /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+qperf: detected kernel text virtual range: 0xffffffff80000000..0xffffffff8072f9ea (7535082 bytes)
+qperf: detected kernel text physical alias: 0x80000000..0x8072f9ea
+running qperf QEMU: "/home/wzy/opt/perf-tools/bin/perf" "stat" "-x" "," "-o" "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.perf.csv" "-e" "task-clock:u" "--" "qemu-system-riscv64" "-plugin" "/home/wzy/Venuos/tools/qperf/target/release/libqperf.so,freq=49,max_depth=256,queue_size=4096,mode=tb,callchain=fp,out=/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin,filter_kernel=1,filter_start=0xffffffff80000000,filter_end=0xffffffff8072f9ea,filter_alias_start=0x80000000,filter_alias_end=0x8072f9ea,filter_alias_offset=0xffffffff00000000" "-machine" "virt" "-m" "512M" "-nographic" "-cpu" "rv64" "-device" "nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65" "-drive" "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/target/axbuild/rootfs/rootfs-riscv64-alpine.img,snapshot=on" "-device" "virtio-net-pci,netdev=net0" "-netdev" "user,id=net0" "-qmp" "unix:/tmp/tgos-qperf-2146440-1794906843223111965.sock,server=on,wait=off" "-kernel" "/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin"
+QPerf arguments: PluginArgs { freq: 49, out: "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin", max_depth: 256, queue_size: 4096, mode: Tb, filter_start: Some(18446744071562067968), filter_end: Some(18446744071569603050), filter_alias_start: Some(2147483648), filter_alias_end: Some(2155018730), filter_alias_offset: Some(18446744069414584320), filter_kernel: true, callchain: Fp }
+QPerf loaded: target=riscv64 plugin_api=7
+
+OpenSBI v1.8.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 0 KB (reserved), 12 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,srst,pmu,dbcn,fwft,legacy,dbtr,sse
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x000000009fe00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+RISC-V64 SBI kernel entry.
+Boot entropy source: FDT /chosen/rng-seed
+VM Load @PA:0x80200000
+VM Load Offset: 0x100200000
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.63 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Free   0x00000080c00000 - 0x000000a0000000 (500 MiB)
+Initialize RAM allocator: 0x80c00000..0xa0000000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x41000 bytes (1 CPUs)
+Flushed RAM used range to memory map: 0x80c00000..0x80c03000, current: 0x80c03000
+Flushed RAM used range to memory map: 0x80c03000..0x80c44000, current: 0x80c44000
+CPU-local areas allocated at 0x80c03000 - 0x80c44000
+Mapping early memory regions...
+Ram                 : [0x0000000080000000, 0x00000000a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+Ram                 : [0xffffffc080000000, 0xffffffc0a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+KImage              : [0xffffffff80000000, 0xffffffff80a00000) -> [0x0000000080200000, 0x0000000080c00000) (10 MiB)
+PerCpu              : [0xffffffe080c03000, 0xffffffe080c44000) -> [0x0000000080c03000, 0x0000000080c44000) (260 KiB)
+Boot page table at physical address: 0x80c44000
+MMU Entry point at physical address: 0x80204430
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff80004430, sp=0xffffffe080c44000
+Trap vector at 0xffffffff800040b8
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.63 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Rsv    0x00000080c00000 - 0x00000080c03000 (12 KiB)
+  PerCPU 0x00000080c03000 - 0x00000080c44000 (260 KiB)
+  Boot   0x00000080c44000 - 0x00000080e4f000 (2.04 MiB)
+  Free   0x00000080e4f000 - 0x000000a0000000 (497.69 MiB)
+Jumping to main entry point at 0xffffffff803045d4 with SP 0xffffffe080c44000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = riscv64
+platform = riscv-virtio,qemu
+target = riscv64gc-unknown-none-elf
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 1
+
+Boot at 2026-11-17 09:38:49.416771800 UTC
+
+[37m[  1.847207 0:4294967296 [37max_gpu:128] [33mNo GPU device found[m[m
+[37m[  1.962728 0:4294967307 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  1.964529 0:4294967307 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  1.968895 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 13 tracepoints
+kmod subsystem initialized
+[37m[  2.123922 0:4294967296 [37mstarry_kernel::pseudofs::proc:136] [33mTarget AXBT/AXKS map is not installed; /proc/kallsyms is empty[m[m
+
+   OpenRC 0.63 is starting up Linux 10.0.0 (riscv64)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+Welcome to Starry OS!
+root@starry:~# stty -echo 2>/dev/null || true
+qperf: injected shell init command after prompt `root@starry:`
+printf 'VENUOS_%s\n' PERF_START; uname -a; printf 'VENUOS_%s\n' PERF_STOP
+root@starry:~# VENUOS_PERF_STARTqperf: observed start marker `VENUOS_PERF_START` at 45.286533s
+
+Linux starry 10.0.0 10.0.0 riscv64 Linux
+VENUOS_PERF_STOP
+qperf: requested QEMU quit via QMP after stop marker
+/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer resolve -e /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.folded --top 80 --start-sec 45.286533483 --stop-sec 45.637361052 --symbol-style full --min-percent 0.3 --stats /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/resolve.stats.json --depth-summary /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack-depth-summary.csv --flamegraph /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.svg
+
+Top 80 hottest functions (total samples: 458):
+Function                                                        Samples    Percent
+----------------------------------------------------------------------------------
+marker::Send> as core::ops::function::FnOnce<()>>::call_once         14      3.06%
+ax_task::thread::execution::thread_entry                             14      3.06%
+lue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>         14      3.06%
+core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}         13      2.84%
+starry_kernel::syscall::handle_syscall                               13      2.84%
+starry_kernel::task::user::new_user_task::{closure#0}                13      2.84%
+starry_kernel::syscall::task::execve::do_execve                       9      1.97%
+starry_kernel::syscall::task::execve::sys_execve                      9      1.97%
+<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area           8      1.75%
+<starry_kernel::mm::aspace::AddrSpace>::populate_area                 8      1.75%
+starry_kernel::mm::loader::load_user_app::{closure#0}                 8      1.75%
+starry_kernel::mm::loader::load_user_app                              8      1.75%
+starry_kernel::mm::loader::load_user_app_with_depth                   8      1.75%
+rry_kernel::mm::aspace::AddrSpace>::populate_area_for_access          8      1.75%
+<starry_kernel::mm::loader::ElfLoader>::load                          8      1.75%
+starry_kernel::mm::loader::map_elf                                    8      1.75%
+ry>), starry_kernel::mm::loader::load_user_app::{closure#0}>          8      1.75%
+rry_kernel::mm::aspace::backend::MappingOperation>::populate          6      1.31%
+rry_kernel::mm::aspace::backend::MappingExecution>::populate          6      1.31%
+rry_kernel::mm::aspace::backend::MappingExecution>::populate          6      1.31%
+ernel::mm::aspace::backend::cow::CowBackend>::alloc_file_run          6      1.31%
+memset                                                                5      1.09%
+core::ptr::write::<u8>                                                4      0.87%
+<alloc::vec::Vec<u8>>::resize                                         4      0.87%
+, <starry_kernel::mm::loader::ElfLoader>::load::{closure#6}>          4      0.87%
+<alloc::vec::Vec<u8>>::extend_with                                    4      0.87%
+<starry_kernel::mm::loader::ElfLoader>::load::{closure#6}             4      0.87%
+<ax_alloc::buddy_slab::GlobalAllocator>::dealloc                      3      0.66%
+ax_task::sync::bridge::context::context_exit                          3      0.66%
+der::RuntimeSpinOps as ax_sync::interface::SpinOps>::release          3      0.66%
+__SpinOps_release                                                     3      0.66%
+ax_task::sync::bridge::spin::spin_release                             3      0.66%
+ax_runtime::sync_provider::context_preempt_exit                       3      0.66%
+ax_sync::interface::spin_release                                      3      0.66%
+lobalAllocator as core::alloc::global::GlobalAlloc>::dealloc          3      0.66%
+r as core::alloc::global::GlobalAlloc>::dealloc::{closure#0}          3      0.66%
+kernel::syscall::task::clone::CloneArgs>::do_clone_in_cgroup          2      0.44%
+y_slab_allocator::slab::SlabAllocator>>::lock_irqsave_nested          2      0.44%
+<ax_task::executor::coroutine::CoroutineHeader>::poll_raw             2      0.44%
+t<ax_task::sync::bridge::context::ExternalContext>>::acquire          2      0.44%
+__SpinOps_acquire                                                     2      0.44%
+ck<buddy_slab_allocator::slab::SlabAllocator>>::lock_irqsave          2      0.44%
+labPool as buddy_slab_allocator::slab::SlabPoolTrait>::alloc          2      0.44%
+:GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc          2      0.44%
+<alloc::alloc::Global>::alloc_impl_runtime                            2      0.44%
+<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}           2      0.44%
+<alloc::alloc::Global>::alloc_impl                                    2      0.44%
+<alloc::alloc::Global>::deallocate_impl_runtime                       2      0.44%
+ax_runtime::guard::enter_lock_preempt                                 2      0.44%
+<alloc::alloc::Global as core::alloc::Allocator>::deallocate          2      0.44%
+<starry_kernel::syscall::task::clone::CloneArgs>::do_clone            2      0.44%
+xt::PreemptIrqSaveState, ()> as core::ops::drop::Drop>::drop          2      0.44%
+lAllocator>::alloc::{closure#0}, ax_alloc::try_page_reclaim>          2      0.44%
+cpu_local::area::validate_area_base                                   2      0.44%
+<cpu_local::thread::ExecutionContextHeader>::cpu_area_base            2      0.44%
+alloc::alloc::dealloc_nonnull                                         2      0.44%
+xt as ax_task::sync::context::ContextBackend>::preempt_enter          2      0.44%
+tor as core::alloc::global::GlobalAlloc>::alloc::{closure#0}          2      0.44%
+ax_sync::interface::spin_acquire                                      2      0.44%
+ax_task::sync::bridge::context::context_enter                         2      0.44%
+<alloc::raw_vec::RawVecInner>::deallocate                             2      0.44%
+<ax_task::executor::LocalExecutor>::run_ready_batch                   2      0.44%
+<cpu_local::thread::ExecutionContextHeader>::cpu_binding              2      0.44%
+ax_runtime::sync_provider::context_preempt_enter                      2      0.44%
+alloc::boxed::box_new_uninit                                          2      0.44%
+alloc::alloc::alloc                                                   2      0.44%
+pinLockGuardBase<ax_sync::context::PreemptIrqSaveState, ()>>          2      0.44%
+<ax_task::executor::LocalExecutor>::poll_ready_coroutine              2      0.44%
+<ax_alloc::buddy_slab::GlobalAllocator>::alloc                        2      0.44%
+<ax_task::sync::bridge::spin::PendingContext>::enter                  2      0.44%
+<buddy_slab_allocator::global::GlobalAllocator>::alloc                2      0.44%
+<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}>          2      0.44%
+llocator>>::acquire::<ax_sync::context::PreemptIrqSaveState>          2      0.44%
+__rustc::__rust_dealloc                                               2      0.44%
+__rustc::__rust_alloc                                                 2      0.44%
+cpu_local::register::riscv::read_cpu_base                             2      0.44%
+ax_task::sync::bridge::spin::spin_acquire                             2      0.44%
+<buddy_slab_allocator::global::GlobalAllocator>::slab_alloc           2      0.44%
+<alloc::alloc::Global as core::alloc::Allocator>::allocate            2      0.44%
+der::RuntimeSpinOps as ax_sync::interface::SpinOps>::acquire          2      0.44%
+flamegraph written to /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.svg
+/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer resolve -e /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.boot.folded --stop-sec 45.286533483 --symbol-style full --min-percent 0.3 --stats /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/resolve.boot.stats.json --depth-summary /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack-depth-summary.boot.csv --flamegraph /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.boot.svg
+flamegraph written to /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.boot.svg
+/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer resolve -e /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.post.folded --start-sec 45.637361052 --symbol-style full --min-percent 0.3 --stats /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/resolve.post.stats.json --depth-summary /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack-depth-summary.post.csv --flamegraph /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.post.svg
+From https://github.com/cg24-THU/tgoskit-harness_kit
+ * branch            762c22725024a065e85b26e0b01121eccea651c0 -> FETCH_HEAD
+HEAD is now at 762c227 fix: align harness with legacy starry perf
+arch: riscv64
+artifacts: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest
+result: ok
+samples: 15
+host elapsed: 45.688238s
+- 3.06% <alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once
+- 3.06% ax_task::thread::execution::thread_entry
+- 3.06% core::ptr::drop_glue::<alloc::sync::Arc<ax_task::thread::handle::ThreadCore>>
+- 2.84% <starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+- 2.84% starry_kernel::syscall::handle_syscall
+fix candidates:
+- lock_contention: ax_sync::interface::spin_release (0.66%)
+qperf report generated:
+  report: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/report.md
+  flamegraph: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.svg
+  folded stack: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack.folded
+  stack depth summary: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/stack-depth-summary.csv
+  json: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/report.json
+  callchain mode: fp
+  hotspots: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/hotspots.csv
+  hotspot categories: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/hotspot_categories.csv
+  qperf dir: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf
+  raw samples: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qperf.bin
+  workload flamegraph: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.workload.svg
+  boot flamegraph: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/flamegraph.boot.svg
+  qemu config: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.toml
+  host time: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.time.txt
+  host perf: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/qemu.perf.csv
+  window: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/window.json
+  summary: /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/qperf/summary.txt
+  report harness: /home/wzy/Venuos/apps/OScope-harness/harness.py
+  compare hint: cargo starry perf-compare is not a cargo subcommand; use python3 /home/wzy/Venuos/apps/OScope-harness/harness.py perf-compare --baseline /home/wzy/Venuos/venuos/logs/qperf-smoke/perf/riscv64/latest/report.json --candidate <other-report.json>

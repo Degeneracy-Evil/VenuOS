@@ -1,0 +1,523 @@
+diff --git a/os/StarryOS/kernel/src/ebpf/map.rs b/os/StarryOS/kernel/src/ebpf/map.rs
+index 73040e7..9def4c4 100644
+--- a/os/StarryOS/kernel/src/ebpf/map.rs
++++ b/os/StarryOS/kernel/src/ebpf/map.rs
+@@ -10,13 +10,17 @@ use ax_memory_addr::{PAGE_SIZE_4K, PhysAddr};
+ use axpoll::{IoEvents, Pollable};
+ use axpoll_set::PollSet;
+ use kbpf_basic::{
+-    PollWaker,
+-    map::{BpfMapMeta, UnifiedMap, bpf_map_create},
++    BpfError, KernelAuxiliaryOps, PollWaker,
++    linux_bpf::BpfMapType,
++    map::{BpfMapMeta, BpfMapUpdateArg, UnifiedMap, bpf_map_create},
+ };
+ 
+ use crate::{
+     StarryError, StarryResult,
+-    ebpf::transform::{EbpfKernelAuxiliary, PerCpuImpl},
++    ebpf::{
++        error::BpfResultExt,
++        transform::{EbpfKernelAuxiliary, PerCpuImpl},
++    },
+     file::{FileLike, Kstat},
+     pseudofs::DeviceMmap,
+     sync::RawSpinLockIrqSaveBackend,
+@@ -177,3 +181,65 @@ pub fn create_map(meta: BpfMapMeta) -> kbpf_basic::BpfResult<BpfMap> {
+     let map = bpf_map_create::<EbpfKernelAuxiliary, PerCpuImpl>(meta, Some(waker_dyn))?;
+     Ok(BpfMap::new(map, waker))
+ }
++
++/// Copies a map value to userspace, including every possible CPU's array slot.
++pub(super) fn lookup_user_value(arg: BpfMapUpdateArg) -> StarryResult<()> {
++    EbpfKernelAuxiliary::get_unified_map_from_fd(arg.map_fd, |unified| {
++        let meta = unified.map_meta();
++        let per_cpu = meta.map_type == BpfMapType::BPF_MAP_TYPE_PERCPU_ARRAY;
++        // Per-CPU arrays have no BPF spin-lock field, so BPF_F_LOCK is invalid.
++        if per_cpu && arg.flags != 0 {
++            return Err(BpfError::EINVAL);
++        }
++        let value_size = meta.value_size as usize;
++        let (stride, cpus) = if per_cpu {
++            let stride = value_size.checked_add(7).ok_or(BpfError::EINVAL)? & !7;
++            if stride == 0 {
++                return Err(BpfError::EINVAL);
++            }
++            (stride, ax_runtime::hal::cpu_num())
++        } else {
++            (value_size, 1)
++        };
++        let size = stride.checked_mul(cpus).ok_or(BpfError::EINVAL)?;
++        let mut key = zeroed_map_buffer(meta.key_size as usize)?;
++        EbpfKernelAuxiliary::copy_from_user(arg.key as *const u8, key.len(), &mut key)?;
++        let mut values = zeroed_map_buffer(size)?;
++        if per_cpu {
++            let index =
++                u32::from_ne_bytes(key.as_slice().try_into().map_err(|_| BpfError::EINVAL)?);
++            // kbpf-basic reports EINVAL for an out-of-range array index;
++            // Linux's userspace lookup ABI reports a missing element instead.
++            if index >= meta.max_entries {
++                return Err(BpfError::ENOENT);
++            }
++        }
++        {
++            let mut map = unified.map_mut();
++            if per_cpu {
++                for (cpu, slot) in values.chunks_exact_mut(stride).enumerate() {
++                    let value = map
++                        .lookup_percpu_elem(&key, cpu as u32)?
++                        .ok_or(BpfError::ENOENT)?;
++                    slot[..value_size].copy_from_slice(value);
++                }
++            } else {
++                let value = map.lookup_elem(&key)?.ok_or(BpfError::ENOENT)?;
++                values.copy_from_slice(value);
++            }
++        }
++        // Never copy user memory while holding the map's raw IRQ-save lock.
++        // Zero-initialized stride padding cannot expose kernel bytes.
++        EbpfKernelAuxiliary::copy_to_user(arg.value as *mut u8, size, &values)
++    })
++    .into_starry_result()
++}
++
++fn zeroed_map_buffer(size: usize) -> kbpf_basic::BpfResult<Vec<u8>> {
++    let mut bytes = Vec::new();
++    bytes
++        .try_reserve_exact(size)
++        .map_err(|_| BpfError::ENOMEM)?;
++    bytes.resize(size, 0);
++    Ok(bytes)
++}
+diff --git a/os/StarryOS/kernel/src/ebpf/mod.rs b/os/StarryOS/kernel/src/ebpf/mod.rs
+index 9c2dbb5..49305e0 100644
+--- a/os/StarryOS/kernel/src/ebpf/mod.rs
++++ b/os/StarryOS/kernel/src/ebpf/mod.rs
+@@ -23,17 +23,14 @@ use kbpf_basic::{
+     helper::RawBPFHelperFn,
+     linux_bpf::{bpf_attr, bpf_cmd},
+     map::{
+-        BpfMapGetNextKeyArg, BpfMapMeta, BpfMapUpdateArg, bpf_lookup_elem, bpf_map_delete_elem,
+-        bpf_map_freeze, bpf_map_get_next_key, bpf_map_lookup_and_delete_elem, bpf_map_update_elem,
++        BpfMapGetNextKeyArg, BpfMapMeta, BpfMapUpdateArg, bpf_map_delete_elem, bpf_map_freeze,
++        bpf_map_get_next_key, bpf_map_lookup_and_delete_elem, bpf_map_update_elem,
+     },
+     prog::BpfProgMeta,
+     raw_tracepoint::BpfRawTracePointArg,
+ };
+ 
+-use crate::{
+-    StarryError, StarryResult,
+-    task::{current_user_task, try_current_user_irq_view},
+-};
++use crate::{StarryError, StarryResult, task::try_current_user_irq_view};
+ 
+ pub(crate) mod error;
+ pub mod map;
+@@ -58,6 +55,8 @@ pub static BPF_HELPER_FUN_SET: LazyInit<BTreeMap<u32, RawBPFHelperFn>> = LazyIni
+ 
+ /// BPF helper ID for `bpf_probe_read` (legacy, address-space-agnostic).
+ const BPF_FUNC_PROBE_READ: u32 = 4;
++/// Linux helper id for the executing logical CPU number.
++const BPF_FUNC_GET_SMP_PROCESSOR_ID: u32 = 8;
+ /// Largest read `bpf_probe_read` performs, in bytes.
+ ///
+ /// Linux lets the verifier bound the size instead. Nothing bounds it here, and
+@@ -135,21 +134,17 @@ fn bpf_probe_read(dst: u64, size: u64, unsafe_ptr: u64, _c: u64, _e: u64) -> u64
+     (-14i64) as u64 // -EFAULT
+ }
+ 
++/// Returns the logical CPU pinned by the BPF VM execution guard.
++fn bpf_get_smp_processor_id(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
++    ax_runtime::hal::percpu::this_cpu_id() as u64
++}
++
+ /// `bpf_get_current_pid_tgid()` — returns `(tgid << 32) | tid` of the
+ /// currently running task, matching the Linux kernel helper ABI.
+ fn bpf_get_current_pid_tgid(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
+-    let task = current_user_task();
+-    let thread = task.as_thread();
+-    let view = crate::task::PidView::new(thread.active_pid_namespace());
+-    let tgid = view
+-        .visible_process_number(&thread.proc_data.identity())
+-        .expect("current process is visible in its active PID namespace")
+-        .get() as u64;
+-    let tid = view
+-        .visible_thread_number(&thread.pid_identity())
+-        .expect("current thread is visible in its active PID namespace")
+-        .get() as u64;
+-    (tgid << 32) | tid
++    try_current_user_irq_view()
++        .map(|task| task.pid_tgid())
++        .unwrap_or(0)
+ }
+ 
+ /// `bpf_get_current_comm(char *buf, u32 size_of_buf)` — copies the current
+@@ -205,6 +200,10 @@ fn bpf_get_current_comm(buf: u64, size_of_buf: u64, _c: u64, _d: u64, _e: u64) -
+ /// `kbpf-basic`. Must be called before `sys_bpf(BPF_PROG_LOAD)` so loaded
+ /// programs can resolve the helper ids referenced in their instructions.
+ pub fn init_ebpf() {
++    BPF_HELPER_FUN_SET.init_once(helper_functions());
++}
++
++fn helper_functions() -> BTreeMap<u32, RawBPFHelperFn> {
+     let mut set = kbpf_basic::helper::init_helper_functions::<EbpfKernelAuxiliary>();
+     // Install the fault-safe reader under both ids. `insert` rather than
+     // `entry(..).or_insert(..)`: keeping a plain `memcpy` out of the probe path
+@@ -215,12 +214,13 @@ pub fn init_ebpf() {
+     // context memory — e.g. `TracePointContext::read_at`, which a cooked
+     // tracepoint program uses to pull fields out of its sample buffer.
+     set.insert(BPF_FUNC_PROBE_READ_KERNEL, bpf_probe_read);
++    set.insert(BPF_FUNC_GET_SMP_PROCESSOR_ID, bpf_get_smp_processor_id);
+     // Register helpers that kbpf-basic does not yet provide (#14, #16).
+     set.entry(BPF_FUNC_GET_CURRENT_PID_TGID)
+         .or_insert(bpf_get_current_pid_tgid);
+     set.entry(BPF_FUNC_GET_CURRENT_COMM)
+         .or_insert(bpf_get_current_comm);
+-    BPF_HELPER_FUN_SET.init_once(set);
++    set
+ }
+ 
+ fn read_bpf_attr(
+@@ -272,7 +272,7 @@ fn handle_map_update(attr: &bpf_attr) -> StarryResult<isize> {
+ 
+ fn handle_map_lookup(attr: &bpf_attr) -> StarryResult<isize> {
+     let arg = BpfMapUpdateArg::from(attr);
+-    bpf_lookup_elem::<EbpfKernelAuxiliary, RawSpinLockIrqSaveBackend>(arg).into_starry_result()?;
++    map::lookup_user_value(arg)?;
+     Ok(0)
+ }
+ 
+@@ -383,3 +383,17 @@ mod tests {
+         assert_eq!(read, (-22i64) as u64);
+     }
+ }
++
++#[cfg(all(test, axtest))]
++mod helper_tests {
++    #[axtest::axtest]
++    fn smp_processor_helper_reports_the_pinned_cpu() {
++        let _guard = crate::sync::PreemptIrqSaveGuard::new();
++        let helpers = super::helper_functions();
++        let helper = helpers.get(&super::BPF_FUNC_GET_SMP_PROCESSOR_ID).unwrap();
++        assert_eq!(
++            helper(0, 0, 0, 0, 0),
++            ax_runtime::hal::percpu::this_cpu_id() as u64
++        );
++    }
++}
+diff --git a/os/StarryOS/kernel/src/perf/bpf.rs b/os/StarryOS/kernel/src/perf/bpf.rs
+index dffb496..87c52a1 100644
+--- a/os/StarryOS/kernel/src/perf/bpf.rs
++++ b/os/StarryOS/kernel/src/perf/bpf.rs
+@@ -577,6 +577,10 @@ impl OwnedEbpfVm {
+     /// exterior mutability — and therefore no lock — is required around an
+     /// `OwnedEbpfVm`.
+     pub fn execute_program(&self, ctx: &mut [u8]) -> Result<u64, rbpf::lib::Error> {
++        // Map helpers may return a pointer into the executing CPU's slot.
++        // Keep that CPU stable, and exclude same-CPU IRQ reentry, until the
++        // program has finished using every borrowed map value.
++        let _guard = crate::sync::PreemptIrqSaveGuard::new();
+         #[cfg(not(target_arch = "x86_64"))]
+         {
+             self.vm.execute_program(ctx)
+@@ -618,3 +622,50 @@ impl Debug for OwnedEbpfVm {
+ // is sound.
+ unsafe impl Send for OwnedEbpfVm {}
+ unsafe impl Sync for OwnedEbpfVm {}
++
++#[cfg(all(
++    test,
++    axtest,
++    any(target_arch = "riscv64", target_arch = "loongarch64")
++))]
++mod tests {
++    use alloc::{sync::Arc, vec};
++
++    use ax_hal::cpu::interrupt::irqs_enabled;
++    use kbpf_basic::{
++        linux_bpf::{bpf_attach_type, bpf_prog_type},
++        prog::BpfProgMeta,
++    };
++
++    use super::OwnedEbpfVm;
++
++    fn probe_irq_state(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
++        u64::from(!irqs_enabled())
++    }
++
++    #[axtest::axtest]
++    fn interpreter_helpers_pin_cpu_and_restore_irq_state() {
++        let mut meta = BpfProgMeta {
++            prog_flags: 0,
++            prog_type: bpf_prog_type::BPF_PROG_TYPE_KPROBE,
++            expected_attach_type: bpf_attach_type::BPF_CGROUP_INET_INGRESS,
++            // Call helper 5, then return its result. No memory is accessed.
++            insns: Some(vec![0x85, 0, 0, 0, 5, 0, 0, 0, 0x95, 0, 0, 0, 0, 0, 0, 0]),
++            license: "GPL".into(),
++            kern_version: 0,
++            name: "irq_state".into(),
++        };
++        let program = crate::ebpf::prog::load_prog(&mut meta).unwrap();
++        let mut vm = OwnedEbpfVm::new(Arc::new(program)).unwrap();
++        vm.vm.register_helper(5, probe_irq_state).unwrap();
++        assert!(irqs_enabled());
++        assert_eq!(vm.execute_program(&mut []).unwrap(), 1);
++        assert!(irqs_enabled());
++        {
++            let _guard = crate::sync::PreemptIrqSaveGuard::new();
++            assert_eq!(vm.execute_program(&mut []).unwrap(), 1);
++            assert!(!irqs_enabled());
++        }
++        assert!(irqs_enabled());
++    }
++}
+diff --git a/os/StarryOS/kernel/src/task/pid.rs b/os/StarryOS/kernel/src/task/pid.rs
+index 813699e..0bbbe56 100644
+--- a/os/StarryOS/kernel/src/task/pid.rs
++++ b/os/StarryOS/kernel/src/task/pid.rs
+@@ -1576,13 +1576,6 @@ impl PidView {
+         snapshot.visible_number(self.observer.id())
+     }
+ 
+-    pub fn visible_thread_number(&self, identity: &PidIdentity) -> Option<TidNumber> {
+-        identity
+-            .has_role::<Tid>()
+-            .then(|| self.visible_number(identity).map(TidNumber::from))
+-            .flatten()
+-    }
+-
+     pub fn visible_process_number(&self, identity: &PidIdentity) -> Option<TgidNumber> {
+         identity
+             .has_role::<Tgid>()
+@@ -2087,7 +2080,6 @@ mod tests {
+             view.resolve_role::<Sid>(number),
+             Err(StarryError::NoSuchProcess)
+         ));
+-        assert_eq!(view.visible_thread_number(&identity), None);
+         assert_eq!(view.visible_process_number(&identity), None);
+         assert_eq!(
+             view.visible_group_number(&identity),
+diff --git a/os/StarryOS/kernel/src/task/scheduler_task.rs b/os/StarryOS/kernel/src/task/scheduler_task.rs
+index b9e1060..026f3f2 100644
+--- a/os/StarryOS/kernel/src/task/scheduler_task.rs
++++ b/os/StarryOS/kernel/src/task/scheduler_task.rs
+@@ -343,6 +343,19 @@ impl UserTaskIrqView {
+             .get()
+     }
+ 
++    /// Returns Linux's root-namespace `(tgid << 32) | tid` from retained snapshots.
++    /// Identity-role retirement during exit does not invalidate these numbers.
++    pub(crate) fn pid_tgid(&self) -> u64 {
++        ((self
++            .extension()
++            .irq_identity
++            .process_identity
++            .root_number()
++            .get() as u64)
++            << 32)
++            | self.tid() as u64
++    }
++
+     /// Projects the current thread ID into `observer` without locks.
+     #[cfg(target_arch = "aarch64")]
+     pub(crate) fn visible_tid(&self, observer: PidNamespaceId) -> Option<TidNumber> {
+diff --git a/venuos/BASELINE.md b/venuos/BASELINE.md
+index c2e2fdf..a476952 100644
+--- a/venuos/BASELINE.md
++++ b/venuos/BASELINE.md
+@@ -87,9 +87,9 @@ cargo xtask starry rootfs --arch riscv64
+ | guest 内 eBPF（aya `sched_trace`） | 45449 条记录 | 71197 条记录 |
+ | 赛题口径启动（8–12 核 / 8 GiB） | `nproc` = 8，`MemTotal` 8.34 GB | `nproc` = 12，`MemTotal` 8.35 GB |
+ 
+-## 6. 当前状态与尚未验证
++## 6. 首轮记录
+ 
+-基线之后已完成（详见 [BUILDSTORM.md](BUILDSTORM.md)）：赛题口径 QEMU 配置固化为
++本节保留最初单轮运行时的记录；后续进展见第 7 节。基线之后已完成（详见 [BUILDSTORM.md](BUILDSTORM.md)）：赛题口径 QEMU 配置固化为
+ `venuos/configs/build-{riscv64,loongarch64}-qemu.toml` 与 `venuos/scripts/run-qemu.sh`
+ （8 核 8 GiB / 12 核 8 GiB、`-snapshot`、官方同源 QEMU 10.0.2）；官方 Debian glibc 镜像到手并
+ 跑通 guest 内 `rustc`/`cargo`；RISC-V64 第一轮 BuildStorm 实测 `elapsed_s=2294.82`，
+@@ -107,3 +107,14 @@ cargo xtask starry rootfs --arch riscv64
+ - `x86_64` / `aarch64` 目标、实体板卡路径、Axvisor 路径未在本分支验证，也不在近期目标内。
+ - 性能数据只能在同一 QEMU 版本（官方同源 10.0.2）内横向比较，见
+   [GOALS.md](GOALS.md#6-度量与记录规范)。
++
++## 7. 三轮基线批次
++
++2026-11-17 从提交 `4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4` 冻结内核与启动资产，
++使用官方 QEMU 10.0.2 和镜像，按 RV1、LA1、RV2、LA2、RV3、LA3 在后台串行运行。
++两架构三轮均通过官方脚本：RV 为 `2115.30 / 2105.51 / 2090.13 s`，中位数 **2105.51 s**；
++LA 为 `1425.24 / 1405.01 / 1434.58 s`，中位数 **1425.24 s**。
++LoongArch 已通过官方 virtio-blk-pci 接线运行完整编译，第 6 节对应缺口已修复。
++
++运行目录为 `venuos/logs/baseline-20261117-164320/`。CPU affinity、冻结哈希、单轮结果、监督器状态和
++最终中位数文件约定见 [PROFILING.md](PROFILING.md)。本批次与早期未固定宿主 CPU 集合的单轮成绩不直接比较。
+diff --git a/venuos/CI.md b/venuos/CI.md
+index fbe01e4..0c7b512 100644
+--- a/venuos/CI.md
++++ b/venuos/CI.md
+@@ -22,12 +22,17 @@ PR 使用 base SHA，普通 push 使用 before SHA；新分支首次 push 和手
+ 容器退出后恢复缓存目录所有权。两架构独立执行
+ `cargo xtask starry build --config venuos/configs/build-<arch>-qemu.toml`，保留竞赛内核产物后运行
+ `cargo xtask starry test qemu --arch <arch> -c qemu/system/test-mprotect-maywrite`。
+-该回归保护 BuildStorm 工具链所需的私有映射权限语义，沿用已有成功、失败判定。
++默认还运行 `bpf-percpu-read`，随后执行 `cargo xtask ktest qemu -p starry-kernel --arch <arch>`。
++这些检查分别保护 BuildStorm 工具链的映射权限、per-CPU map 用户态布局和 BPF 执行上下文，沿用已有成功、失败判定。
++随后安装 musl Rust target 与固定版本 bpf-linker，检查独立探针工作区的格式、用户态及 BPF 字节码 Clippy，
++再运行 `venuos/probes/syscalls/check.sh <arch>`，验证 CPU helper、TGID/TID、8000 次计数、全部延迟配对和子命令失败传播。
+ 手动运行时勾选 `full_suite`，改为执行两架构完整 Starry QEMU 套件。
+ 
+ 竞赛内核作为私有仓库 Actions artifact 保留七天，上传发生在测试成功之后。QEMU 回归使用测试套件的
+ 构建配置和 Alpine 根盘，不等价于官方镜像下的 PCI 接线、12 核 SMP 或性能验证。
+ 
++便宜检查还执行 `test_qemu_pinning.py` 的宿主回归，保护完整物理核租约、NUMA 容量限制和逐线程 affinity。
++
+ ## 2. 环境与维护
+ 
+ 工作流使用公开的 `rcore-os/tgoskits-container`，按 OCI digest 固定，不从私有库名称推导镜像名，
+diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
+index 9898f17..9bce2fa 100644
+--- a/venuos/DEVELOPMENT.md
++++ b/venuos/DEVELOPMENT.md
+@@ -47,7 +47,11 @@
+ 4. `os/StarryOS/kernel/src/root.rs` 的 `mod` 列表（新增内核模块加一行）。
+ 5. `os/StarryOS/kernel/src/syscall/mod.rs` 的 `match` 分支（新增 syscall 加分支）。
+ 6. `.github/workflows/*.yml`：本库 CI 入口及上游专用任务的仓库门禁；竞赛逻辑放在 `venuos/scripts/`。
+-7. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
++7. `os/StarryOS/kernel/src/perf/bpf.rs`：BPF VM 执行上下文契约的最小修复及其内核回归；探针与测量资产仍放在 `venuos/`。
++8. `os/StarryOS/kernel/src/ebpf/{map,mod}.rs`：per-CPU array 的用户态读出布局修复；不复制或修改外部 `kbpf-basic`。
++9. `os/StarryOS/kernel/src/task/scheduler_task.rs`：为 BPF 复用已有 IRQ 身份快照，避免退出回调访问已撤销的 PID 角色。
++10. `os/StarryOS/kernel/src/task/pid.rs`：删除 BPF 改用 IRQ 快照后无调用方的角色投影方法；角色解析回归继续保留。
++11. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+ 
+ 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
+ `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
+diff --git a/venuos/GOALS.md b/venuos/GOALS.md
+index e6f5897..1353eab 100644
+--- a/venuos/GOALS.md
++++ b/venuos/GOALS.md
+@@ -60,9 +60,9 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
+    降为可选调研项（详见 §4）。理由：BCC 需要 guest 侧 clang/LLVM/libbpf + 内核侧 BTF/tracefs/若干
+    helper，成本与"为 BuildStorm 固定瓶颈写探针"的收益不成比例；且 M3 探针必须挂在官方只读镜像的
+    真实负载上，aya 预编译产物可直接运行，BCC 还需额外造一个可写镜像副本。
+-4. **BuildStorm 性能已有第一份数据，但还不是优化依据。** RISC-V64 单轮 2294.82 s，同机同镜像
+-   Linux 为 594.78 s（3.86×）。folio 页缓存、只读文件页直映、PCP、`mprotect` 按 VMA、ext4 锁外
+-   I/O 等在 StarryOS 中的实现状态仍未知，需要 M3 的探针证据排优先级。
++4. **BuildStorm 六轮基线已完成，热点仍需实测。** 2026-11-17 固定宿主核池批次的 RV/LA 中位数为
++   2105.51 / 1425.24 s，详见 [PROFILING.md](PROFILING.md)。不同 affinity 下的旧 Linux 单轮不直接用来
++   精算差距。folio 页缓存、只读文件页直映、PCP、`mprotect` 与 ext4 并行度仍按 M3 证据排优先级。
+ 5. ~~**LoongArch 官方接线不通。**~~ 已打通：`ax-driver/virtio-blk-pci` 提供 VirtIO 块设备的
+    PCI 通路（INTx 绑定 + 读清零 ISR 硬中断端点），LA 侧 `virtio-blk-pci` 可挂载根盘，
+    证据见 M3.5 与 `venuos/logs/m35-la-virtio-blk-pci-20261111/`。
+@@ -80,7 +80,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
+ 
+ 退出条件：`cargo xtask starry build --arch {riscv64,loongarch64}` 均退出码 0（已达成）。
+ 
+-### M1 赛题口径运行与计时口径（配置与计时已就绪，差三轮中位数）
++### M1 赛题口径运行与计时口径（已完成两架构三轮基线）
+ 
+ - 新增赛题 QEMU 配置（8 核 8 GiB / 12 核 8 GiB，`-snapshot`），不改现有默认配置。
+ - 确认 QEMU 启动、`apk`、网络、`debugfs` 注入都可用。
+@@ -166,7 +166,7 @@ MossOS 的 BuildStorm 报告写明计时窗口只包含 `cargo xtask arceos buil
+   与内核 `#![no_std]` 构建不兼容（cranelift 依赖 std，内核目标上无法编译），且 cranelift 的 riscv64
+   后端成熟度低于 x86_64/aarch64，打开还需维护解释器/JIT 双路径一致性；**结论偏向不打开**，若后续
+   探针开销实测显著超出 5% 预算再重新评估。
+-- 探针程序统一放 `apps/starry/ebpf/`（aya 风格），不引入 bcc 脚本目录。
++- 上游可复用样例保留在 `apps/starry/ebpf/`；竞赛自有 Aya 探针放 `venuos/probes/`，遵循竞赛资产边界，不引入 bcc 脚本目录。
+ - 探针写法纪律（解释器形态下）：程序尽量短、用 per-CPU 计数 map 避免竞争与丢事件、只在测量窗口
+   开探针（tracepoint gate）、kretprobe 只用于低速率路径（锁、块设备），缺页/系统调用等热路径先
+   全量计数确认数量级，超预算再按比例采样。
+@@ -216,8 +216,9 @@ StarryOS 2294.82 s，同机 Linux 594.78 s，`B ≈ 1616 s` 意味着再快 1.42
+    QEMU 平均只跑到 2.5 / 12 核，并行度是首位瓶颈。
+ 2. **确认判分口径**：磁盘类型（virtio-blk 还是 nvme）与是否传 `init=`；镜像无 init，
+    内核目前只认 `rdinit=`。
+-3. **两架构三轮取中位数**：~~已完成~~（RV 中位数 2202.61 s / LA 1522.42 s，见
+-   [BUILDSTORM.md](BUILDSTORM.md) §5.5、§5.6）。剩下的基线项是 LA 的 Linux 本地 `B_local`。
++3. **两架构三轮取中位数**：已完成。历史轮次见 [BUILDSTORM.md](BUILDSTORM.md) §5.5、§5.6；
++   2026-11-17 的固定核池批次中位数为 RV 2105.51 s / LA 1425.24 s。当前正做单轮并行计时筛查，
++   仅在未观察到明显影响时将后续研发改为并行。正式优化前后仍各取三轮中位数。
+ 4. **热点定位**：`cargo xtask starry perf` + eBPF 探针定位缺页、页缓存、ext4 锁与分配器热点（M3）。
+ 5. **M3 探针落地**（主路线，取代原 bcc 项）：按 §4 口径用 aya 写缺页 / 页缓存 / 块设备 / 锁等待的
+    计数与时延探针（先 kprobe 符号挂点拿数据，再对热路径补正式 tracepoint）；bcc 仅按需评估。
+diff --git a/venuos/README.md b/venuos/README.md
+index 1f9f141..ba567aa 100644
+--- a/venuos/README.md
++++ b/venuos/README.md
+@@ -12,6 +12,7 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的
+ | [ENVIRONMENT.md](ENVIRONMENT.md) | 宿主机依赖、已完成的配置、QEMU 安装清单、常用命令 |
+ | [GOALS.md](GOALS.md) | 赛题目标、里程碑、已知起点能力、度量规范与风险 |
+ | [BUILDSTORM.md](BUILDSTORM.md) | 官方测例（`final-2026`）的计分细则、脚本实际行为、与官方评测环境的差异对照 |
++| [PROFILING.md](PROFILING.md) | 后台三轮基线、qperf 与 eBPF 工具、观测基础设施修复 |
+ | [CI.md](CI.md) | 私有库 CI、双架构构建与回归、手动完整套件入口 |
+ | [DEVELOPMENT.md](DEVELOPMENT.md) | 开发规范：目录分层、提交分类、接缝清单、与上游 rebase 的节奏 |
+ | [UPSTREAM.md](UPSTREAM.md) | 上游接缝台账：每个被改的上游路径、原因、类别与处理方式 |
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index cd78c1b..3db2bbe 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -28,6 +28,17 @@
+ | `.github/workflows/docs.yml` | seam | 上游专用工作流限定在 `rcore-os/tgoskits` 执行，避免本库依赖上游镜像、发布权限和 `dev` 分支。 | `fix(ci): adapt workflows for private Venuos development` |
+ | `.github/workflows/container-publish.yml` | seam | 上游专用工作流限定在 `rcore-os/tgoskits` 执行，避免本库依赖上游镜像、发布权限和 `dev` 分支。 | `fix(ci): adapt workflows for private Venuos development` |
+ 
++| `os/StarryOS/kernel/src/perf/bpf.rs` | fix | BPF VM 执行全程保持当前 CPU 和 IRQ 状态，满足 per-CPU map 借用前提；真实解释器 helper 回归在修前得到 0、修后得到 1，并核对嵌套和返回时 IRQ 恢复。 | 本轮性能探测修复 |
++
++| `os/StarryOS/kernel/src/ebpf/map.rs` | fix | per-CPU array 查询按 8 字节对齐拼接全部 CPU 槽位，锁内只复制内核缓冲，释放锁后写用户内存；普通 map 保持单个值布局，同一次查询只取得一次 fd 引用，越界键转换为 Linux 的 ENOENT。八线程 8000 次调用在原实现只读出 1000，复用探针系统验证。 | 本轮性能探测修复 |
++| `os/StarryOS/kernel/src/ebpf/mod.rs` | seam | 将 map lookup 分派到上述适配入口，并补齐 Linux helper 8（当前逻辑 CPU id）；helper 注册表回归及八 CPU 槽位探针覆盖注册与返回值。helper 14 复用 IRQ 身份快照，修复退出返回探针中的 PID 角色断言崩溃。 | 同上 |
++
++| `test-suit/starryos/qemu/system/bpf-percpu-read/` | test | 直接 bpf 系统调用验证全部 CPU 槽位、3 字节值的 8 字节对齐和零填充、输出边界、ENOENT 无输出副作用及 EFAULT。 | 本轮性能探测修复 |
++
++| `os/StarryOS/kernel/src/task/scheduler_task.rs` | fix | 从已有 IRQ 身份快照读 root namespace 的 tgid/tid，BPF 返回探针在 exit 撤销 PID 角色后仍可读取，不重入任务注册表。 | 本轮性能探测修复 |
++
++| `os/StarryOS/kernel/src/task/pid.rs` | fix | 移除失去唯一生产调用方的 visible_thread_number；原测试的 resolve_role::<Tid> 拒绝断言继续覆盖同一角色规则。 | 本轮性能探测修复 |
++
+ 说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
+ `docs`（上游文档的一行指针）。
+ 
+diff --git a/venuos/scripts/check-ci.sh b/venuos/scripts/check-ci.sh
+index 019a728..54e2c38 100755
+--- a/venuos/scripts/check-ci.sh
++++ b/venuos/scripts/check-ci.sh
+@@ -15,3 +15,4 @@ for path in pathlib.Path('venuos/configs').rglob('*.toml'):
+         tomllib.load(source)
+     print(f'TOML ok: {path}')
+ PY
++python3 -m unittest discover -s venuos/scripts -p 'test_qemu_pinning.py'
+diff --git a/venuos/scripts/ci-starry.sh b/venuos/scripts/ci-starry.sh
+index bb4a0c9..28bd80b 100755
+--- a/venuos/scripts/ci-starry.sh
++++ b/venuos/scripts/ci-starry.sh
+@@ -16,5 +16,19 @@ if [ "$full_suite" = true ]; then
+     cargo xtask starry test qemu --arch "$arch"
+ else
+     cargo xtask starry test qemu --arch "$arch" -c qemu/system/test-mprotect-maywrite
++    cargo xtask starry test qemu --arch "$arch" -c qemu/system/bpf-percpu-read
+ fi
++cargo xtask ktest qemu -p starry-kernel --arch "$arch"
++case "$arch" in
++riscv64) probe_target=riscv64gc-unknown-linux-musl ;;
++loongarch64) probe_target=loongarch64-unknown-linux-musl ;;
++esac
++rustup target add "$probe_target"
++export PATH="$PWD/tmp/axbuild/starry-host-tools/bin:$PATH"
++if ! command -v bpf-linker >/dev/null 2>&1; then
++    cargo install bpf-linker --version 0.10.3 --locked --root "$PWD/tmp/axbuild/starry-host-tools"
++fi
++cargo fmt --manifest-path venuos/probes/syscalls/Cargo.toml --all --check
++bash venuos/probes/syscalls/build.sh "$arch" clippy
++bash venuos/probes/syscalls/check.sh "$arch"
+ bash scripts/test/ci_disk_usage.sh after-regression
+diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
+index b52b940..9258fe1 100644
+--- a/venuos/upstream-touched.txt
++++ b/venuos/upstream-touched.txt
+@@ -17,3 +17,9 @@ test-suit/starryos/qemu/system/test-mprotect-maywrite/
+ .github/workflows/starry-apps.yml
+ .github/workflows/docs.yml
+ .github/workflows/container-publish.yml
++os/StarryOS/kernel/src/perf/bpf.rs
++os/StarryOS/kernel/src/ebpf/map.rs
++os/StarryOS/kernel/src/ebpf/mod.rs
++test-suit/starryos/qemu/system/bpf-percpu-read/
++os/StarryOS/kernel/src/task/scheduler_task.rs
++os/StarryOS/kernel/src/task/pid.rs

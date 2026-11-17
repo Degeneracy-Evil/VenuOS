@@ -1,0 +1,324 @@
+diff --git a/os/StarryOS/kernel/src/ebpf/map.rs b/os/StarryOS/kernel/src/ebpf/map.rs
+index 73040e7..9def4c4 100644
+--- a/os/StarryOS/kernel/src/ebpf/map.rs
++++ b/os/StarryOS/kernel/src/ebpf/map.rs
+@@ -10,13 +10,17 @@ use ax_memory_addr::{PAGE_SIZE_4K, PhysAddr};
+ use axpoll::{IoEvents, Pollable};
+ use axpoll_set::PollSet;
+ use kbpf_basic::{
+-    PollWaker,
+-    map::{BpfMapMeta, UnifiedMap, bpf_map_create},
++    BpfError, KernelAuxiliaryOps, PollWaker,
++    linux_bpf::BpfMapType,
++    map::{BpfMapMeta, BpfMapUpdateArg, UnifiedMap, bpf_map_create},
+ };
+ 
+ use crate::{
+     StarryError, StarryResult,
+-    ebpf::transform::{EbpfKernelAuxiliary, PerCpuImpl},
++    ebpf::{
++        error::BpfResultExt,
++        transform::{EbpfKernelAuxiliary, PerCpuImpl},
++    },
+     file::{FileLike, Kstat},
+     pseudofs::DeviceMmap,
+     sync::RawSpinLockIrqSaveBackend,
+@@ -177,3 +181,65 @@ pub fn create_map(meta: BpfMapMeta) -> kbpf_basic::BpfResult<BpfMap> {
+     let map = bpf_map_create::<EbpfKernelAuxiliary, PerCpuImpl>(meta, Some(waker_dyn))?;
+     Ok(BpfMap::new(map, waker))
+ }
++
++/// Copies a map value to userspace, including every possible CPU's array slot.
++pub(super) fn lookup_user_value(arg: BpfMapUpdateArg) -> StarryResult<()> {
++    EbpfKernelAuxiliary::get_unified_map_from_fd(arg.map_fd, |unified| {
++        let meta = unified.map_meta();
++        let per_cpu = meta.map_type == BpfMapType::BPF_MAP_TYPE_PERCPU_ARRAY;
++        // Per-CPU arrays have no BPF spin-lock field, so BPF_F_LOCK is invalid.
++        if per_cpu && arg.flags != 0 {
++            return Err(BpfError::EINVAL);
++        }
++        let value_size = meta.value_size as usize;
++        let (stride, cpus) = if per_cpu {
++            let stride = value_size.checked_add(7).ok_or(BpfError::EINVAL)? & !7;
++            if stride == 0 {
++                return Err(BpfError::EINVAL);
++            }
++            (stride, ax_runtime::hal::cpu_num())
++        } else {
++            (value_size, 1)
++        };
++        let size = stride.checked_mul(cpus).ok_or(BpfError::EINVAL)?;
++        let mut key = zeroed_map_buffer(meta.key_size as usize)?;
++        EbpfKernelAuxiliary::copy_from_user(arg.key as *const u8, key.len(), &mut key)?;
++        let mut values = zeroed_map_buffer(size)?;
++        if per_cpu {
++            let index =
++                u32::from_ne_bytes(key.as_slice().try_into().map_err(|_| BpfError::EINVAL)?);
++            // kbpf-basic reports EINVAL for an out-of-range array index;
++            // Linux's userspace lookup ABI reports a missing element instead.
++            if index >= meta.max_entries {
++                return Err(BpfError::ENOENT);
++            }
++        }
++        {
++            let mut map = unified.map_mut();
++            if per_cpu {
++                for (cpu, slot) in values.chunks_exact_mut(stride).enumerate() {
++                    let value = map
++                        .lookup_percpu_elem(&key, cpu as u32)?
++                        .ok_or(BpfError::ENOENT)?;
++                    slot[..value_size].copy_from_slice(value);
++                }
++            } else {
++                let value = map.lookup_elem(&key)?.ok_or(BpfError::ENOENT)?;
++                values.copy_from_slice(value);
++            }
++        }
++        // Never copy user memory while holding the map's raw IRQ-save lock.
++        // Zero-initialized stride padding cannot expose kernel bytes.
++        EbpfKernelAuxiliary::copy_to_user(arg.value as *mut u8, size, &values)
++    })
++    .into_starry_result()
++}
++
++fn zeroed_map_buffer(size: usize) -> kbpf_basic::BpfResult<Vec<u8>> {
++    let mut bytes = Vec::new();
++    bytes
++        .try_reserve_exact(size)
++        .map_err(|_| BpfError::ENOMEM)?;
++    bytes.resize(size, 0);
++    Ok(bytes)
++}
+diff --git a/os/StarryOS/kernel/src/ebpf/mod.rs b/os/StarryOS/kernel/src/ebpf/mod.rs
+index 9c2dbb5..49305e0 100644
+--- a/os/StarryOS/kernel/src/ebpf/mod.rs
++++ b/os/StarryOS/kernel/src/ebpf/mod.rs
+@@ -23,17 +23,14 @@ use kbpf_basic::{
+     helper::RawBPFHelperFn,
+     linux_bpf::{bpf_attr, bpf_cmd},
+     map::{
+-        BpfMapGetNextKeyArg, BpfMapMeta, BpfMapUpdateArg, bpf_lookup_elem, bpf_map_delete_elem,
+-        bpf_map_freeze, bpf_map_get_next_key, bpf_map_lookup_and_delete_elem, bpf_map_update_elem,
++        BpfMapGetNextKeyArg, BpfMapMeta, BpfMapUpdateArg, bpf_map_delete_elem, bpf_map_freeze,
++        bpf_map_get_next_key, bpf_map_lookup_and_delete_elem, bpf_map_update_elem,
+     },
+     prog::BpfProgMeta,
+     raw_tracepoint::BpfRawTracePointArg,
+ };
+ 
+-use crate::{
+-    StarryError, StarryResult,
+-    task::{current_user_task, try_current_user_irq_view},
+-};
++use crate::{StarryError, StarryResult, task::try_current_user_irq_view};
+ 
+ pub(crate) mod error;
+ pub mod map;
+@@ -58,6 +55,8 @@ pub static BPF_HELPER_FUN_SET: LazyInit<BTreeMap<u32, RawBPFHelperFn>> = LazyIni
+ 
+ /// BPF helper ID for `bpf_probe_read` (legacy, address-space-agnostic).
+ const BPF_FUNC_PROBE_READ: u32 = 4;
++/// Linux helper id for the executing logical CPU number.
++const BPF_FUNC_GET_SMP_PROCESSOR_ID: u32 = 8;
+ /// Largest read `bpf_probe_read` performs, in bytes.
+ ///
+ /// Linux lets the verifier bound the size instead. Nothing bounds it here, and
+@@ -135,21 +134,17 @@ fn bpf_probe_read(dst: u64, size: u64, unsafe_ptr: u64, _c: u64, _e: u64) -> u64
+     (-14i64) as u64 // -EFAULT
+ }
+ 
++/// Returns the logical CPU pinned by the BPF VM execution guard.
++fn bpf_get_smp_processor_id(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
++    ax_runtime::hal::percpu::this_cpu_id() as u64
++}
++
+ /// `bpf_get_current_pid_tgid()` — returns `(tgid << 32) | tid` of the
+ /// currently running task, matching the Linux kernel helper ABI.
+ fn bpf_get_current_pid_tgid(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
+-    let task = current_user_task();
+-    let thread = task.as_thread();
+-    let view = crate::task::PidView::new(thread.active_pid_namespace());
+-    let tgid = view
+-        .visible_process_number(&thread.proc_data.identity())
+-        .expect("current process is visible in its active PID namespace")
+-        .get() as u64;
+-    let tid = view
+-        .visible_thread_number(&thread.pid_identity())
+-        .expect("current thread is visible in its active PID namespace")
+-        .get() as u64;
+-    (tgid << 32) | tid
++    try_current_user_irq_view()
++        .map(|task| task.pid_tgid())
++        .unwrap_or(0)
+ }
+ 
+ /// `bpf_get_current_comm(char *buf, u32 size_of_buf)` — copies the current
+@@ -205,6 +200,10 @@ fn bpf_get_current_comm(buf: u64, size_of_buf: u64, _c: u64, _d: u64, _e: u64) -
+ /// `kbpf-basic`. Must be called before `sys_bpf(BPF_PROG_LOAD)` so loaded
+ /// programs can resolve the helper ids referenced in their instructions.
+ pub fn init_ebpf() {
++    BPF_HELPER_FUN_SET.init_once(helper_functions());
++}
++
++fn helper_functions() -> BTreeMap<u32, RawBPFHelperFn> {
+     let mut set = kbpf_basic::helper::init_helper_functions::<EbpfKernelAuxiliary>();
+     // Install the fault-safe reader under both ids. `insert` rather than
+     // `entry(..).or_insert(..)`: keeping a plain `memcpy` out of the probe path
+@@ -215,12 +214,13 @@ pub fn init_ebpf() {
+     // context memory — e.g. `TracePointContext::read_at`, which a cooked
+     // tracepoint program uses to pull fields out of its sample buffer.
+     set.insert(BPF_FUNC_PROBE_READ_KERNEL, bpf_probe_read);
++    set.insert(BPF_FUNC_GET_SMP_PROCESSOR_ID, bpf_get_smp_processor_id);
+     // Register helpers that kbpf-basic does not yet provide (#14, #16).
+     set.entry(BPF_FUNC_GET_CURRENT_PID_TGID)
+         .or_insert(bpf_get_current_pid_tgid);
+     set.entry(BPF_FUNC_GET_CURRENT_COMM)
+         .or_insert(bpf_get_current_comm);
+-    BPF_HELPER_FUN_SET.init_once(set);
++    set
+ }
+ 
+ fn read_bpf_attr(
+@@ -272,7 +272,7 @@ fn handle_map_update(attr: &bpf_attr) -> StarryResult<isize> {
+ 
+ fn handle_map_lookup(attr: &bpf_attr) -> StarryResult<isize> {
+     let arg = BpfMapUpdateArg::from(attr);
+-    bpf_lookup_elem::<EbpfKernelAuxiliary, RawSpinLockIrqSaveBackend>(arg).into_starry_result()?;
++    map::lookup_user_value(arg)?;
+     Ok(0)
+ }
+ 
+@@ -383,3 +383,17 @@ mod tests {
+         assert_eq!(read, (-22i64) as u64);
+     }
+ }
++
++#[cfg(all(test, axtest))]
++mod helper_tests {
++    #[axtest::axtest]
++    fn smp_processor_helper_reports_the_pinned_cpu() {
++        let _guard = crate::sync::PreemptIrqSaveGuard::new();
++        let helpers = super::helper_functions();
++        let helper = helpers.get(&super::BPF_FUNC_GET_SMP_PROCESSOR_ID).unwrap();
++        assert_eq!(
++            helper(0, 0, 0, 0, 0),
++            ax_runtime::hal::percpu::this_cpu_id() as u64
++        );
++    }
++}
+diff --git a/os/StarryOS/kernel/src/perf/bpf.rs b/os/StarryOS/kernel/src/perf/bpf.rs
+index dffb496..87c52a1 100644
+--- a/os/StarryOS/kernel/src/perf/bpf.rs
++++ b/os/StarryOS/kernel/src/perf/bpf.rs
+@@ -577,6 +577,10 @@ impl OwnedEbpfVm {
+     /// exterior mutability — and therefore no lock — is required around an
+     /// `OwnedEbpfVm`.
+     pub fn execute_program(&self, ctx: &mut [u8]) -> Result<u64, rbpf::lib::Error> {
++        // Map helpers may return a pointer into the executing CPU's slot.
++        // Keep that CPU stable, and exclude same-CPU IRQ reentry, until the
++        // program has finished using every borrowed map value.
++        let _guard = crate::sync::PreemptIrqSaveGuard::new();
+         #[cfg(not(target_arch = "x86_64"))]
+         {
+             self.vm.execute_program(ctx)
+@@ -618,3 +622,50 @@ impl Debug for OwnedEbpfVm {
+ // is sound.
+ unsafe impl Send for OwnedEbpfVm {}
+ unsafe impl Sync for OwnedEbpfVm {}
++
++#[cfg(all(
++    test,
++    axtest,
++    any(target_arch = "riscv64", target_arch = "loongarch64")
++))]
++mod tests {
++    use alloc::{sync::Arc, vec};
++
++    use ax_hal::cpu::interrupt::irqs_enabled;
++    use kbpf_basic::{
++        linux_bpf::{bpf_attach_type, bpf_prog_type},
++        prog::BpfProgMeta,
++    };
++
++    use super::OwnedEbpfVm;
++
++    fn probe_irq_state(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
++        u64::from(!irqs_enabled())
++    }
++
++    #[axtest::axtest]
++    fn interpreter_helpers_pin_cpu_and_restore_irq_state() {
++        let mut meta = BpfProgMeta {
++            prog_flags: 0,
++            prog_type: bpf_prog_type::BPF_PROG_TYPE_KPROBE,
++            expected_attach_type: bpf_attach_type::BPF_CGROUP_INET_INGRESS,
++            // Call helper 5, then return its result. No memory is accessed.
++            insns: Some(vec![0x85, 0, 0, 0, 5, 0, 0, 0, 0x95, 0, 0, 0, 0, 0, 0, 0]),
++            license: "GPL".into(),
++            kern_version: 0,
++            name: "irq_state".into(),
++        };
++        let program = crate::ebpf::prog::load_prog(&mut meta).unwrap();
++        let mut vm = OwnedEbpfVm::new(Arc::new(program)).unwrap();
++        vm.vm.register_helper(5, probe_irq_state).unwrap();
++        assert!(irqs_enabled());
++        assert_eq!(vm.execute_program(&mut []).unwrap(), 1);
++        assert!(irqs_enabled());
++        {
++            let _guard = crate::sync::PreemptIrqSaveGuard::new();
++            assert_eq!(vm.execute_program(&mut []).unwrap(), 1);
++            assert!(!irqs_enabled());
++        }
++        assert!(irqs_enabled());
++    }
++}
+diff --git a/os/StarryOS/kernel/src/task/pid.rs b/os/StarryOS/kernel/src/task/pid.rs
+index 813699e..0bbbe56 100644
+--- a/os/StarryOS/kernel/src/task/pid.rs
++++ b/os/StarryOS/kernel/src/task/pid.rs
+@@ -1576,13 +1576,6 @@ impl PidView {
+         snapshot.visible_number(self.observer.id())
+     }
+ 
+-    pub fn visible_thread_number(&self, identity: &PidIdentity) -> Option<TidNumber> {
+-        identity
+-            .has_role::<Tid>()
+-            .then(|| self.visible_number(identity).map(TidNumber::from))
+-            .flatten()
+-    }
+-
+     pub fn visible_process_number(&self, identity: &PidIdentity) -> Option<TgidNumber> {
+         identity
+             .has_role::<Tgid>()
+@@ -2087,7 +2080,6 @@ mod tests {
+             view.resolve_role::<Sid>(number),
+             Err(StarryError::NoSuchProcess)
+         ));
+-        assert_eq!(view.visible_thread_number(&identity), None);
+         assert_eq!(view.visible_process_number(&identity), None);
+         assert_eq!(
+             view.visible_group_number(&identity),
+diff --git a/os/StarryOS/kernel/src/task/scheduler_task.rs b/os/StarryOS/kernel/src/task/scheduler_task.rs
+index b9e1060..026f3f2 100644
+--- a/os/StarryOS/kernel/src/task/scheduler_task.rs
++++ b/os/StarryOS/kernel/src/task/scheduler_task.rs
+@@ -343,6 +343,19 @@ impl UserTaskIrqView {
+             .get()
+     }
+ 
++    /// Returns Linux's root-namespace `(tgid << 32) | tid` from retained snapshots.
++    /// Identity-role retirement during exit does not invalidate these numbers.
++    pub(crate) fn pid_tgid(&self) -> u64 {
++        ((self
++            .extension()
++            .irq_identity
++            .process_identity
++            .root_number()
++            .get() as u64)
++            << 32)
++            | self.tid() as u64
++    }
++
+     /// Projects the current thread ID into `observer` without locks.
+     #[cfg(target_arch = "aarch64")]
+     pub(crate) fn visible_tid(&self, observer: PidNamespaceId) -> Option<TidNumber> {

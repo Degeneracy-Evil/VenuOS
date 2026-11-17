@@ -1,0 +1,16 @@
+# BuildStorm RV64 三轮（virtio-mmio 通路），2026-11-11
+# 内核：commit a74c662 工作树，构建命令
+#   cargo xtask starry build -c venuos/configs/build-riscv64-qemu.toml
+# 内核产物：target/riscv64gc-unknown-none-elf/release/starryos.bin
+# 附带 initrd：target/riscv64gc-unknown-none-elf/release/starryos.initramfs.cpio（符号表用）
+# 根文件系统：~/sdcard-rv-pub.img
+#   sha256 d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c
+#   size   15032385536 B（裸 ext4，无 init，/bin/sh 作为 init 起 shell）
+# QEMU：~/opt/qemu-10.0.2/bin/qemu-system-riscv64（官方源码 10.0.2）
+# 配置：-machine virt -cpu rv64 -bios default -smp 8 -m 8G -snapshot，
+#       磁盘 -device virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0
+# guest 命令（串口注入）：
+#   sh /glibc/buildstorm_testcode.sh; echo BUILDSTORM_SCRIPT_EXIT=$?
+# 宿主：179 逻辑核，三轮期间无其它重负载
+# 实际 QEMU 命令行：
+/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64 -machine virt -cpu rv64 -bios default -nographic -m 8G -smp 8 -no-reboot -drive id=disk0,if=none,format=raw,file=/home/wzy/sdcard-rv-pub.img,snapshot=on -device virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0 -device virtio-net-device,netdev=net -netdev user,id=net -kernel /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin -initrd /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.initramfs.cpio 

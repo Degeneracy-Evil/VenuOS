@@ -1,0 +1,9 @@
+args = ["-nographic", "-m", "8G", "-smp", "12", "-no-reboot", "-cpu", "la464", "-drive", "id=disk0,if=none,format=raw,file=unused.img", "-device", "virtio-blk-pci,drive=disk0", "-device", "virtio-net-pci,netdev=net0", "-netdev", "user,id=net0"]
+uefi = true
+to_bin = true
+timeout = 600
+fail_regex = ["(?i)\\bpanic(?:ked)?\\b", "(?m)^Error:", "BUILDSTORM_COMPILE mode=multi ok=false", "(?m)^VENUOS_OFFICIAL_FAIL\\r?$"]
+[[shell_check_steps]]
+shell_prefix = "# "
+shell_cmd = "{ /venuos-profile && /venuos-profile --latency --sample-every 1 && ! /venuos-profile -- /bin/false >/tmp/venuos-profile-failure.log 2>&1 && grep -q 'workload failed' /tmp/venuos-profile-failure.log && /venuos-profile --latency --sample-every 1024 -- /bin/sh -c 'test -d /work/tgoskits && uname -m' && printf 'VENUOS_OFFICIAL_%s\\n' PASS; } || { printf 'VENUOS_OFFICIAL_%s\\n' FAIL; false; }"
+success_regex = ["(?m)^VENUOS_OFFICIAL_PASS\\r?$"]

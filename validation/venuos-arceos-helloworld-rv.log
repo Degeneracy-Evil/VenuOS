@@ -1,0 +1,195 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running `target/debug/tg-xtask arceos build -p arceos-helloworld --arch riscv64`
+[2026-11-09T11:42:40Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-09T11:42:40Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+generated missing ArceOS build build config /home/wzy/Venuos/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml from board qemu-riscv64
+Using build config: /home/wzy/Venuos/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[2026-11-09T11:42:40Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+Using build config: /home/wzy/Venuos/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[2026-11-09T11:42:40Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/home/wzy/Venuos/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ...
+sh -c /home/wzy/Venuos/target/axbuild/std/prebuild/prebuild-riscv64gc-unknown-linux-musl-e260d8c0995f7944.sh
+AR_riscv64gc_unknown_linux_musl=riscv64-linux-musl-ar
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+BINDGEN_EXTRA_CLANG_ARGS_riscv64gc_unknown_linux_musl=--target=riscv64-linux-musl --sysroot=/home/wzy/opt/riscv64-linux-musl-cross/bin/../riscv64-linux-musl --gcc-toolchain=/home/wzy/opt/riscv64-linux-musl-cross -isystem /home/wzy/opt/riscv64-linux-musl-cross/bin/../riscv64-linux-musl/include -isystem /home/wzy/opt/riscv64-linux-musl-cross/lib/gcc/riscv64-linux-musl/11.2.1/include -march=rv64gc -mabi=lp64d -mcmodel=medany
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+CC_riscv64gc_unknown_linux_musl=riscv64-linux-musl-cc
+CFLAGS_riscv64gc_unknown_linux_musl=-march=rv64gc -mabi=lp64d -mcmodel=medany -fno-stack-protector
+CXXFLAGS_riscv64gc_unknown_linux_musl=-march=rv64gc -mabi=lp64d -mcmodel=medany -fno-stack-protector
+SMP=1
+cargo build --config /home/wzy/Venuos/target/axbuild/std/config/44e23a4dc84c311a/config-riscv64gc-unknown-linux-musl-dynamic.toml -p arceos-helloworld --target scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json -Z unstable-options --target-dir /home/wzy/Venuos/target -Z json-target-spec --release --message-format json-render-diagnostics
+   Compiling compiler_builtins v0.1.160 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.189
+   Compiling std v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.26
+   Compiling quote v1.0.47
+   Compiling thiserror v2.0.21
+   Compiling heapless v0.9.3
+   Compiling unicode-segmentation v1.13.3
+   Compiling paste v1.0.15
+   Compiling semver v1.0.28
+   Compiling once_cell v1.21.4
+   Compiling pastey v0.2.3
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling unicode-xid v0.2.6
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling autocfg v1.5.1
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling prettyplease v0.3.0
+   Compiling rustversion v1.0.23
+   Compiling libc v0.2.190
+   Compiling rust_decimal v1.43.0
+   Compiling heck v0.5.0
+   Compiling anyhow v1.0.104
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling glob v0.3.4
+   Compiling cfg-if v1.0.5
+   Compiling regex-syntax v0.8.11
+   Compiling minimal-lexical v0.2.1
+   Compiling memchr v2.8.3
+   Compiling bindgen v0.72.1
+   Compiling either v1.19.0
+   Compiling shlex v1.3.0
+   Compiling bitflags v2.13.2
+   Compiling rustc-hash v2.1.3
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling syscalls v0.8.1
+   Compiling indoc v2.0.8
+   Compiling libloading v0.8.9
+   Compiling itertools v0.13.0
+   Compiling num-traits v0.2.19
+   Compiling convert_case v0.8.0
+   Compiling convert_case v0.10.0
+   Compiling clang-sys v1.9.1
+   Compiling nom v7.1.3
+   Compiling syn v3.0.7
+   Compiling syn v2.0.119
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling regex-automata v0.4.18
+   Compiling cexpr v0.6.0
+   Compiling regex v1.13.1
+   Compiling darling_core v0.23.0
+   Compiling thiserror-impl v2.0.21
+   Compiling async-trait v0.1.92
+   Compiling trait-ffi-macros v0.4.0 (/home/wzy/Venuos/components/trait-ffi/trait-ffi-macros)
+   Compiling ax-crate-interface v0.5.8 (/home/wzy/Venuos/components/crate_interface)
+   Compiling ax-percpu-macros v0.4.12 (/home/wzy/Venuos/components/percpu/percpu_macros)
+   Compiling rdrive-macros v0.4.3 (/home/wzy/Venuos/drivers/rdrive-macros)
+   Compiling ax-plat-macros v0.3.10 (/home/wzy/Venuos/platforms/ax-plat-macros)
+   Compiling ax-ctor-bare-macros v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare_macros)
+   Compiling derive_more-impl v2.1.1
+   Compiling enum_dispatch v0.3.13
+   Compiling strum_macros v0.27.2
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+   Compiling darling_macro v0.23.0
+   Compiling darling v0.23.0
+   Compiling somehal-macros v0.1.7 (/home/wzy/Venuos/platforms/somehal-macros)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling rustc-std-workspace-core v1.99.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc)
+   Compiling cfg-if v1.0.4
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling unwind v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_abort v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_abort)
+   Compiling panic_unwind v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling hashbrown v0.17.1
+   Compiling std_detect v0.1.5 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+   Compiling proc_macro v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling byteorder v1.5.0
+   Compiling log v0.4.34
+   Compiling stable_deref_trait v1.2.1
+   Compiling as-any v0.3.2
+   Compiling num-align v0.1.0
+   Compiling ax-memory-addr v0.7.1 (/home/wzy/Venuos/memory/memory_addr)
+   Compiling critical-section v1.2.0
+   Compiling embedded-hal v1.0.0
+   Compiling riscv-types v0.1.0
+   Compiling trait-ffi v0.3.1 (/home/wzy/Venuos/components/trait-ffi/trait-ffi)
+   Compiling scopeguard v1.2.0
+   Compiling bit_field v0.10.3
+   Compiling ax-lazyinit v0.5.1 (/home/wzy/Venuos/components/ax-lazyinit)
+   Compiling tock-registers v0.10.1
+   Compiling ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+   Compiling derive_more v2.1.1
+   Compiling const-str v1.1.0
+   Compiling const-default v1.0.0
+   Compiling arrayvec v0.7.8
+   Compiling strum v0.27.2
+   Compiling utf8-width v0.1.9
+   Compiling mbarrier v0.1.3
+   Compiling riscv_goldfish v0.1.1
+   Compiling fdt-parser v0.4.19
+   Compiling ax-linked-list-r4l v0.5.7 (/home/wzy/Venuos/components/linked_list_r4l)
+   Compiling linux-raw-sys v0.12.1
+   Compiling axpanic v0.1.1 (/home/wzy/Venuos/components/axpanic)
+   Compiling bitmaps v3.2.1
+   Compiling ax-ctor-bare v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare)
+   Compiling rdif-def v0.4.1 (/home/wzy/Venuos/drivers/interface/rdif-def)
+   Compiling lock_api v0.4.14
+   Compiling irq-framework v0.5.0 (/home/wzy/Venuos/components/irq-framework)
+   Compiling axbacktrace v0.4.12 (/home/wzy/Venuos/components/axbacktrace)
+   Compiling ax-memory-set v0.8.0 (/home/wzy/Venuos/memory/memory_set)
+   Compiling ax-log v0.6.1 (/home/wzy/Venuos/os/arceos/modules/axlog)
+   Compiling ax-riscv-plic v0.4.9 (/home/wzy/Venuos/drivers/intc/riscv_plic)
+   Compiling riscv v0.16.1
+   Compiling pci_types v0.10.1
+   Compiling mmio-api v0.3.1 (/home/wzy/Venuos/memory/mmio-api)
+   Compiling rdif-serial v0.10.1 (/home/wzy/Venuos/drivers/interface/rdif-serial)
+   Compiling sbi-spec v0.0.9
+   Compiling dma-api v0.10.2 (/home/wzy/Venuos/memory/dma-api)
+   Compiling hash32 v0.3.1
+   Compiling buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+   Compiling rdif-base v0.9.1 (/home/wzy/Venuos/drivers/interface/rdif-base)
+   Compiling ax-sched v0.5.11 (/home/wzy/Venuos/components/axsched)
+   Compiling rdif-iommu v0.1.0 (/home/wzy/Venuos/drivers/interface/rdif-iommu)
+   Compiling rdif-reset v0.2.1 (/home/wzy/Venuos/drivers/interface/rdif-reset)
+   Compiling rdif-clk v0.5.7 (/home/wzy/Venuos/drivers/interface/rdif-clk)
+   Compiling rdif-power v0.9.1 (/home/wzy/Venuos/drivers/interface/rdif-power)
+   Compiling rdif-cpufreq v0.1.0 (/home/wzy/Venuos/drivers/interface/rdif-cpufreq)
+   Compiling spinning_top v0.3.0
+   Compiling axpoll v0.7.0 (/home/wzy/Venuos/components/axpoll)
+   Compiling rdif-pcie v0.3.1 (/home/wzy/Venuos/drivers/interface/rdif-pcie)
+   Compiling rdif-msi v0.3.1 (/home/wzy/Venuos/drivers/interface/rdif-msi)
+   Compiling rdif-intc v0.16.1 (/home/wzy/Venuos/drivers/interface/rdif-intc)
+   Compiling acpi v6.1.1
+   Compiling sbi-rt v0.0.4
+   Compiling axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+   Compiling ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+   Compiling pcie v0.7.1 (/home/wzy/Venuos/drivers/pci/pcie)
+   Compiling ax-cpumask v0.4.1 (/home/wzy/Venuos/components/cpumask)
+   Compiling flatten_objects v0.2.4
+   Compiling chrono v0.4.45
+   Compiling rlsf v0.2.3
+   Compiling byte-unit v5.2.6
+   Compiling page-table-generic v0.9.1 (/home/wzy/Venuos/memory/page-table-generic)
+   Compiling fdt-raw v0.3.0
+   Compiling some-serial v0.7.8 (/home/wzy/Venuos/drivers/serial/some-serial)
+   Compiling ranges-ext v0.6.4 (/home/wzy/Venuos/memory/ranges-ext)
+   Compiling ax-io v0.7.2 (/home/wzy/Venuos/components/axio)
+   Compiling kernutil v0.3.1 (/home/wzy/Venuos/components/kernutil)
+   Compiling fdt-edit v0.2.3
+   Compiling rdif-pinctrl v0.2.1 (/home/wzy/Venuos/drivers/interface/rdif-pinctrl)
+   Compiling rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling arceos-helloworld v0.1.0 (/home/wzy/Venuos/apps/arceos/helloworld)
+    Finished `release` profile [optimized] target(s) in 20.99s
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/home/wzy/Venuos/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ... done (21.33s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release

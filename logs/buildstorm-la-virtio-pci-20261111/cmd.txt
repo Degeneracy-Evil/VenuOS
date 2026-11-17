@@ -1,0 +1,20 @@
+# BuildStorm 第一轮（LoongArch64，virtio-blk-pci 通路），2026-11-11
+# 内核工作树：本次 virtio-blk-pci 改动（未提交状态），构建命令：
+#   cargo xtask starry build -c venuos/configs/build-loongarch64-qemu.toml
+# 内核产物：target/loongarch64-unknown-none-softfloat/release/starryos.bin（12 079 104 B 级别）
+# 引导镜像：/tmp/la-esp（STARRY_ESP）里 EFI/BOOT/BOOTLOONGARCH64.EFI = 上述 starryos.bin
+# 根文件系统：~/sdcard-la-pub.img
+#   sha256 d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5
+#   size   15032385536 B（裸 ext4，无分区表，无 init，靠 /bin/sh 作为 init 起 shell）
+# QEMU：~/opt/qemu-10.0.2/bin/qemu-system-loongarch64（官方源码 10.0.2 + LoongArch 补丁）
+# 配置：-machine virt -cpu la464 -smp 12 -m 8G -snapshot，磁盘 -device virtio-blk-pci
+# guest 命令（串口注入）：
+#   sh /glibc/buildstorm_testcode.sh; echo BUILDSTORM_SCRIPT_EXIT=$?
+# 宿主状态：179 逻辑核，load average ~2，无其它重负载
+# 实际 QEMU 命令行：
+timeout -s KILL 10800 /home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64 -machine virt -cpu la464 -nographic -m 8G -smp 12 -no-reboot -drive id=disk0,if=none,format=raw,file=/home/wzy/sdcard-la-pub.img,snapshot=on -device virtio-blk-pci,drive=disk0 -device virtio-net-pci,netdev=net -netdev user,id=net -drive if=pflash,format=raw,unit=0,readonly=on,file=/tmp/ostool/ovmf/loongarch64/code.fd -drive if=pflash,format=raw,unit=1,file=/tmp/la-vars.fd -drive format=raw,file=fat:rw:/tmp/la-esp 
+# ESP 重建（临时目录已清理，下次复现用）：
+#   mkdir -p /tmp/la-esp/EFI/BOOT
+#   cp target/loongarch64-unknown-none-softfloat/release/starryos.bin \
+#      /tmp/la-esp/EFI/BOOT/BOOTLOONGARCH64.EFI
+#   cp target/loongarch64-unknown-none-softfloat/release/starryos.vars.fd /tmp/la-vars.fd

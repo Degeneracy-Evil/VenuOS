@@ -1,0 +1,20 @@
+test_symbol_archive_and_uefi_copy_match_current_maps (test_qemu_pinning.FrozenAssetsTest.test_symbol_archive_and_uefi_copy_match_current_maps) ... ERROR
+
+======================================================================
+ERROR: test_symbol_archive_and_uefi_copy_match_current_maps (test_qemu_pinning.FrozenAssetsTest.test_symbol_archive_and_uefi_copy_match_current_maps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/scripts/test_qemu_pinning.py", line 40, in test_symbol_archive_and_uefi_copy_match_current_maps
+    subprocess.run(['cpio', '--extract', '--quiet', '--no-absolute-filenames'],
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   stdin=source, cwd=extracted, check=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['cpio', '--extract', '--quiet', '--no-absolute-filenames']' returned non-zero exit status 2.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (errors=1)

@@ -1,0 +1,31 @@
+args = [
+    "-plugin",
+    "/home/wzy/Venuos/tools/qperf/target/release/libqperf.so,freq=49,max_depth=256,queue_size=4096,mode=tb,callchain=fp,out=/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin,filter_kernel=1,filter_start=0xffffffff80000000,filter_end=0xffffffff809fe370,filter_alias_start=0x80000000,filter_alias_end=0x809fe370,filter_alias_offset=0xffffffff00000000",
+    "-machine",
+    "virt",
+    "-cpu",
+    "la464",
+    "-nographic",
+    "-m",
+    "512M",
+    "-device",
+    "nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/target/axbuild/rootfs/rootfs-loongarch64-alpine.img,snapshot=on",
+    "-device",
+    "virtio-net-pci,netdev=net0",
+    "-netdev",
+    "user,id=net0",
+    "-qmp",
+    "unix:/tmp/tgos-qperf-2157644-1794908694625676605.sock,server=on,wait=off",
+]
+uefi = true
+to_bin = true
+success_regex = []
+fail_regex = ['(?i)\bpanic(?:ked)?\b']
+shell_prefix = "root@starry:"
+shell_init_cmd = '''printf 'VENUOS_%s\n' PERF_START; uname -a; printf 'VENUOS_%s\n' PERF_STOP'''
+timeout = 180
+start_marker = "VENUOS_PERF_START"
+stop_marker = "VENUOS_PERF_STOP"
+workload_timeout = 60

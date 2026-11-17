@@ -1,0 +1,622 @@
+{
+  "arch": "loongarch64",
+  "artifacts": {
+    "flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.svg",
+    "flamegraph_boot": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.boot.svg",
+    "flamegraph_focus": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.focus.svg",
+    "flamegraph_html": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.html",
+    "flamegraph_post": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.post.svg",
+    "flamegraph_workload": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.workload.svg",
+    "folded": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.folded",
+    "host_perf": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.perf.csv",
+    "host_time": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.time.txt",
+    "hotspot_categories_csv": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/hotspot_categories.csv",
+    "hotspots_csv": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/hotspots.csv",
+    "markdown": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/report.md",
+    "plugin_summary": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.summary.txt",
+    "profile_stderr": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/profile.stderr",
+    "profile_stdout": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/profile.stdout",
+    "qemu_config": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.toml",
+    "qperf_dir": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf",
+    "raw_samples": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin",
+    "report": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/report.json",
+    "resolve_stats": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/resolve.stats.json",
+    "stack_depth_summary": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack-depth-summary.csv",
+    "summary_txt": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/summary.txt",
+    "window": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/window.json",
+    "work_dir": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest"
+  },
+  "callchain": {
+    "avg_depth": 15.333333333,
+    "enabled": true,
+    "max_depth": 12,
+    "method": "fp",
+    "samples_with_fp": 3,
+    "unwind_failed": 0,
+    "unwind_success": 3
+  },
+  "fix_candidates": [
+    {
+      "files": [
+        "drivers",
+        "platform",
+        "os/StarryOS/kernel/src/syscall"
+      ],
+      "id": "copy_overhead",
+      "percent": 2.1739,
+      "samples": 1,
+      "strategy": "Inspect repeated buffer copies in the hot path; prefer scatter-gather buffers or one-copy handoff where the driver API allows it.",
+      "trigger": "compiler_builtins::mem::memcpy"
+    }
+  ],
+  "host_perf_metrics": {
+    "enabled": true,
+    "errors": [
+      "started on Tue Nov 17 17:47:47 2026"
+    ],
+    "events": {
+      "task-clock:u": {
+        "raw": "23216.48,msec,task-clock:u,23216476106,100.00,,",
+        "unit": "msec",
+        "value": 23216.48
+      }
+    },
+    "note": "perf stat measures the host QEMU process and wrapper overhead; it is not a guest PMU counter.",
+    "scope": "host_qemu_process"
+  },
+  "host_time_metrics": {
+    "cpu_percent": 90.29,
+    "elapsed_seconds": 26.01435,
+    "exit_status": 0,
+    "involuntary_context_switches": 34,
+    "major_page_faults": 61,
+    "minor_page_faults": 36694,
+    "raw": {
+      "elapsed_time": "26.014350",
+      "exit_status": "0",
+      "involuntary_context_switches": "34",
+      "major_page_faults": "61",
+      "minor_page_faults": "36694",
+      "percent_of_cpu_this_job_got": "90.29%",
+      "system_time": "0.348973",
+      "user_time": "23.138589",
+      "voluntary_context_switches": "45578"
+    },
+    "system_seconds": 0.348973,
+    "user_seconds": 23.138589,
+    "voluntary_context_switches": 45578
+  },
+  "hotspots": {
+    "category_totals": [
+      {
+        "axis": "bottleneck",
+        "category": "scheduler_wait_preempt",
+        "matched_stacks": 3,
+        "mode": "inclusive_stack",
+        "percent": 100.0,
+        "samples": 3,
+        "top_functions": [
+          {
+            "function": "ax_task::thread::execution::thread_entry",
+            "percent": 100.0,
+            "samples": 3
+          },
+          {
+            "function": "core[33446163e2ad31e5]::ptr::drop_glue::<alloc[4258a27fccdd77e0]::sync::Arc<ax_task[ddd76d3951842594]::thread::handle::ThreadCore>>+0x5f",
+            "percent": 100.0,
+            "samples": 3
+          }
+        ]
+      },
+      {
+        "axis": "bottleneck",
+        "category": "allocator",
+        "matched_stacks": 1,
+        "mode": "inclusive_stack",
+        "percent": 33.3333,
+        "samples": 1,
+        "top_functions": [
+          {
+            "function": "<alloc::raw_vec::RawVecInner>::try_reserve",
+            "percent": 33.3333,
+            "samples": 1
+          }
+        ]
+      },
+      {
+        "axis": "bottleneck",
+        "category": "memcpy",
+        "matched_stacks": 1,
+        "mode": "inclusive_stack",
+        "percent": 33.3333,
+        "samples": 1,
+        "top_functions": [
+          {
+            "function": "compiler_builtins::mem::memcpy",
+            "percent": 33.3333,
+            "samples": 1
+          }
+        ]
+      },
+      {
+        "axis": "subsystem",
+        "category": "block_io_path",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "lock_mutex_wait",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "memmove",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "net_inflight_btree",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "net_rx_tx_path",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "pci_probe_transport",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtio_notify_kick",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtqueue_add",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtqueue_add_notify_wait_pop",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "bottleneck",
+        "category": "virtqueue_pop_complete",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      },
+      {
+        "axis": "subsystem",
+        "category": "vsock_tx_rx_path",
+        "matched_stacks": 0,
+        "mode": "inclusive_stack",
+        "percent": 0.0,
+        "samples": 0,
+        "top_functions": []
+      }
+    ],
+    "top_functions": [
+      {
+        "function": "<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once",
+        "percent": 6.5217,
+        "samples": 3
+      },
+      {
+        "function": "<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}",
+        "percent": 6.5217,
+        "samples": 3
+      },
+      {
+        "function": "ax_task::thread::execution::thread_entry",
+        "percent": 6.5217,
+        "samples": 3
+      },
+      {
+        "function": "core[33446163e2ad31e5]::ptr::drop_glue::<alloc[4258a27fccdd77e0]::sync::Arc<ax_task[ddd76d3951842594]::thread::handle::ThreadCore>>+0x5f",
+        "percent": 6.5217,
+        "samples": 3
+      },
+      {
+        "function": "starry_kernel::task::user::new_user_task::{closure#0}",
+        "percent": 6.5217,
+        "samples": 3
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+        "percent": 4.3478,
+        "samples": 2
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_with_available_memory",
+        "percent": 4.3478,
+        "samples": 2
+      },
+      {
+        "function": "starry_kernel::task::user::handle_user_page_fault",
+        "percent": 4.3478,
+        "samples": 2
+      },
+      {
+        "function": "<alloc::raw_vec::RawVecInner>::try_reserve",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::map",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions_mode",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions_mode_classified",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::map_with_reported_flags",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::prepare_fault_materialization",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::prepare_page_fault",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::set_mapping_graph_receipt_delta",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::MappingGraphSnapshot>::delta_to",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::ResidentPageCounts>::checked_delta_to",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::ResidentPageCounts>::checked_delta_to::delta",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::prepare_fault",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::MappingOperation>::prepare_fault",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::prepare_fault",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_read_cache_page",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "compiler_builtins::mem::memcpy",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "starry_kernel::mm::loader::load_user_app",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "starry_kernel::mm::loader::load_user_app::{closure#0}",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "starry_kernel::mm::loader::load_user_app_with_depth",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "starry_kernel::syscall::handle_syscall",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "starry_kernel::syscall::task::execve::do_execve",
+        "percent": 2.1739,
+        "samples": 1
+      },
+      {
+        "function": "starry_kernel::syscall::task::execve::sys_execve",
+        "percent": 2.1739,
+        "samples": 1
+      }
+    ],
+    "top_stacks": [
+      {
+        "percent": 33.3333,
+        "samples": 1,
+        "stack": "core[33446163e2ad31e5]::ptr::drop_glue::<alloc[4258a27fccdd77e0]::sync::Arc<ax_task[ddd76d3951842594]::thread::handle::ThreadCore>>+0x5f;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::syscall::handle_syscall;starry_kernel::syscall::task::execve::sys_execve;starry_kernel::syscall::task::execve::do_execve;starry_kernel::mm::loader::load_user_app;<core::result::Result<(), starry_kernel::error::StarryError>>::and_then::<(ax_memory_addr::addr::VirtAddr, ax_memory_addr::addr::VirtAddr, alloc::vec::Vec<kernel_elf_parser::auxv::AuxEntry>), starry_kernel::mm::loader::load_user_app::{closure#0}>;starry_kernel::mm::loader::load_user_app::{closure#0};starry_kernel::mm::loader::load_user_app_with_depth;<starry_kernel::mm::aspace::AddrSpace>::map;<starry_kernel::mm::aspace::AddrSpace>::map_with_reported_flags;<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions;<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions_mode;<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions_mode_classified;<starry_kernel::mm::aspace::AddrSpace>::set_mapping_graph_receipt_delta;<starry_kernel::mm::aspace::MappingGraphSnapshot>::delta_to;<starry_kernel::mm::aspace::ResidentPageCounts>::checked_delta_to;<starry_kernel::mm::aspace::ResidentPageCounts>::checked_delta_to::delta"
+      },
+      {
+        "percent": 33.3333,
+        "samples": 1,
+        "stack": "core[33446163e2ad31e5]::ptr::drop_glue::<alloc[4258a27fccdd77e0]::sync::Arc<ax_task[ddd76d3951842594]::thread::handle::ThreadCore>>+0x5f;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::task::user::handle_user_page_fault;<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result;<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_with_available_memory;<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan;<starry_kernel::mm::aspace::AddrSpace>::prepare_page_fault;<starry_kernel::mm::aspace::AddrSpace>::prepare_fault_materialization;<starry_kernel::mm::aspace::backend::MappingOperation>::prepare_fault;<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::prepare_fault;<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::prepare_fault;<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_read_cache_page;<alloc::raw_vec::RawVecInner>::try_reserve"
+      },
+      {
+        "percent": 33.3333,
+        "samples": 1,
+        "stack": "core[33446163e2ad31e5]::ptr::drop_glue::<alloc[4258a27fccdd77e0]::sync::Arc<ax_task[ddd76d3951842594]::thread::handle::ThreadCore>>+0x5f;ax_task::thread::execution::thread_entry;<alloc::boxed::Box<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send> as core::ops::function::FnOnce<()>>::call_once;<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0};starry_kernel::task::user::new_user_task::{closure#0};starry_kernel::task::user::handle_user_page_fault;<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result;<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_with_available_memory;compiler_builtins::mem::memcpy"
+      }
+    ],
+    "total_frames": 46,
+    "total_samples": 3
+  },
+  "linux_alignment": {
+    "note": "Provide a Linux workload baseline or a previous optimized folded stack to perf-diff for quantitative alignment.",
+    "status": "baseline_required"
+  },
+  "normalized_metrics": {
+    "category_samples_per_MB": {
+      "allocator": null,
+      "block_io_path": null,
+      "lock_mutex_wait": null,
+      "memcpy": null,
+      "memmove": null,
+      "net_inflight_btree": null,
+      "net_rx_tx_path": null,
+      "pci_probe_transport": null,
+      "scheduler_wait_preempt": null,
+      "virtio_notify_kick": null,
+      "virtqueue_add": null,
+      "virtqueue_add_notify_wait_pop": null,
+      "virtqueue_pop_complete": null,
+      "vsock_tx_rx_path": null
+    },
+    "guest_blocks_per_MB": null,
+    "guest_instructions_per_MB": null,
+    "host_cache_miss_percent": null,
+    "host_cycles_per_sample": null,
+    "host_elapsed_sec_per_MB": null,
+    "host_instructions_per_sample": null,
+    "host_ipc": null,
+    "samples_per_MB": null,
+    "samples_per_second": 29.135863,
+    "workload_bytes": null,
+    "workload_elapsed_seconds": 0.1029658880000035
+  },
+  "parameters": {
+    "callchain": "fp",
+    "debug": false,
+    "focus": null,
+    "format": "all",
+    "freq": 49,
+    "full_stack": true,
+    "host_perf": true,
+    "host_perf_events": "task-clock:u",
+    "host_time": true,
+    "kernel_filter": true,
+    "max_depth": 256,
+    "min_percent": 0.3,
+    "mode": "tb",
+    "no_truncate": false,
+    "perf_debuginfo": true,
+    "perf_force_frame_pointers": true,
+    "qemu_args": [],
+    "qperf_metrics": false,
+    "shell_init_cmd": "printf 'VENUOS_%s\\n' PERF_START; uname -a; printf 'VENUOS_%s\\n' PERF_STOP",
+    "shell_prefix": "root@starry:",
+    "start_marker": "VENUOS_PERF_START",
+    "stop_marker": "VENUOS_PERF_STOP",
+    "symbol_style": "full",
+    "timeout": 180,
+    "top": 80,
+    "workload_timeout": 60
+  },
+  "plugin_summary": {
+    "arch": "loongarch64",
+    "callchain_enabled": "true",
+    "callchain_method": "fp",
+    "dropped_samples": "0",
+    "frequency_hz": "49",
+    "max_stack_depth": "256",
+    "output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin",
+    "qperf_format_version": "3",
+    "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+    "record_timestamp": "elapsed_ns",
+    "sample_failures": "0",
+    "samples": "1052"
+  },
+  "resolve_stats": {
+    "avg_depth": 15.333333333,
+    "bad_records": 0,
+    "callchain": {
+      "avg_depth": 15.333333333,
+      "enabled": true,
+      "max_depth": 12,
+      "method": "fp",
+      "samples_with_fp": 3,
+      "unwind_failed": 0,
+      "unwind_success": 3
+    },
+    "first_sample_sec": 4.455254623,
+    "format_version": 3,
+    "last_sample_sec": 25.907473349,
+    "max_depth": 12,
+    "raw_records": 1052,
+    "samples_excluded_after": 0,
+    "samples_excluded_before": 1049,
+    "samples_with_cpu": 3,
+    "samples_with_fp": 3,
+    "samples_with_pc": 3,
+    "samples_with_sp": 3,
+    "selected_frames": 46,
+    "selected_leaf_records": 0,
+    "selected_multi_frame_records": 3,
+    "selected_records": 3,
+    "start_sec": 25.860591715,
+    "stop_sec": 25.963557603,
+    "total_frames": 11485,
+    "warning": null
+  },
+  "result": "ok",
+  "returncode": 0,
+  "summary": {
+    "analyzer": "/home/wzy/Venuos/tools/qperf/target/release/qperf-analyzer",
+    "arch": "loongarch64",
+    "boot_flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.boot.svg",
+    "boot_folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.boot.folded",
+    "build_profile": "release",
+    "callchain_enabled": "true",
+    "callchain_method": "fp",
+    "callchain_mode": "fp",
+    "case": "venuos-smoke",
+    "dropped_samples": "0",
+    "flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.svg",
+    "flamegraph_generated": "true",
+    "flamegraph_kind": "svg",
+    "flamegraph_min_percent": "0.3",
+    "folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.folded",
+    "folded_stack_lines": "3",
+    "frequency_hz": "49",
+    "full_stack": "true",
+    "host_perf": "true",
+    "host_perf_events": "task-clock:u",
+    "host_perf_note": "host perf stat measures the QEMU process on the host; it is not a guest PMU cache/cycle counter",
+    "host_perf_output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.perf.csv",
+    "host_time": "true",
+    "host_time_output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qemu.time.txt",
+    "kernel_elf": "/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos",
+    "kernel_filter": "true",
+    "max_stack_depth": "256",
+    "output": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin",
+    "perf_debuginfo": "true",
+    "perf_force_frame_pointers": "true",
+    "plugin": "/home/wzy/Venuos/tools/qperf/target/release/libqperf.so",
+    "post_flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.post.svg",
+    "post_folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.post.folded",
+    "qperf_format_version": "3",
+    "qperf_metrics": "false",
+    "queue_size": "4096",
+    "raw_samples": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/qperf.bin",
+    "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+    "record_timestamp": "elapsed_ns",
+    "resolve_stats": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/resolve.stats.json",
+    "sample_failures": "0",
+    "samples": "1052",
+    "sampling_mode": "tb",
+    "shell_init_cmd": "printf 'VENUOS_%s\\n' PERF_START; uname -a; printf 'VENUOS_%s\\n' PERF_STOP",
+    "shell_prefix": "root@starry:",
+    "stack_depth_summary": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack-depth-summary.csv",
+    "start_marker": "VENUOS_PERF_START",
+    "stop_marker": "VENUOS_PERF_STOP",
+    "symbol_style": "full",
+    "target": "loongarch64-unknown-none-softfloat",
+    "timeout_seconds": "180",
+    "window_duration_sec": "0.102965888",
+    "window_enabled": "true",
+    "window_report": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/window.json",
+    "window_start_time": "25.860591715",
+    "window_stop_time": "25.963557603",
+    "window_truncated_by_timeout": "false",
+    "workload_flamegraph": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/flamegraph.workload.svg",
+    "workload_folded_stack": "/home/wzy/Venuos/venuos/logs/qperf-smoke/perf/loongarch64/latest/qperf/stack.workload.folded",
+    "workload_timeout": "60"
+  },
+  "window": {
+    "boot_samples_excluded": 1049,
+    "duration_sec": 0.1029658880000035,
+    "enabled": true,
+    "method": "qperf_raw_elapsed_timestamp_filter",
+    "post_window_samples_excluded": 0,
+    "start_marker": "VENUOS_PERF_START",
+    "start_time": 25.860591714999998,
+    "stop_marker": "VENUOS_PERF_STOP",
+    "stop_method": "qmp_quit",
+    "stop_requested": true,
+    "stop_time": 25.963557603,
+    "truncated_by_timeout": false,
+    "warnings": [],
+    "workload_timeout": 60
+  },
+  "workload_metrics": {
+    "custom": [],
+    "dd": [],
+    "raw_metric_lines": [],
+    "values": {},
+    "wget": []
+  }
+}

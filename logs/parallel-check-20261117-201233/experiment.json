@@ -1,0 +1,47 @@
+{
+  "source": "/home/wzy/Venuos/venuos/logs/baseline-20261117-164320",
+  "screen_absolute_change_percent": 2.0,
+  "description": "one concurrent RV/LA run with original frozen kernels; pinning/NUMA differ from legacy serial pool",
+  "jobs": {
+    "rv64": {
+      "supervisor_pid": 2203481,
+      "directory": "/home/wzy/Venuos/venuos/logs/parallel-check-20261117-201233/rv64",
+      "node": 0,
+      "command": [
+        "python3",
+        "venuos/scripts/buildstorm-baseline.py",
+        "--arch",
+        "rv64",
+        "--rounds",
+        "1",
+        "--pin-vcpus",
+        "--node",
+        "0",
+        "--frozen-from",
+        "/home/wzy/Venuos/venuos/logs/baseline-20261117-164320",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/parallel-check-20261117-201233/rv64"
+      ]
+    },
+    "la64": {
+      "supervisor_pid": 2203482,
+      "directory": "/home/wzy/Venuos/venuos/logs/parallel-check-20261117-201233/la64",
+      "node": 1,
+      "command": [
+        "python3",
+        "venuos/scripts/buildstorm-baseline.py",
+        "--arch",
+        "la64",
+        "--rounds",
+        "1",
+        "--pin-vcpus",
+        "--node",
+        "1",
+        "--frozen-from",
+        "/home/wzy/Venuos/venuos/logs/baseline-20261117-164320",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/parallel-check-20261117-201233/la64"
+      ]
+    }
+  }
+}
