@@ -1,0 +1,140 @@
+{
+  "stage": "count_only",
+  "results": {
+    "rv64": {
+      "control_s": 2200.75,
+      "count_s": 2157.77,
+      "change_percent": -1.9529705782119766,
+      "total_syscall_entries": 944760,
+      "completion": "VENUOS_PROFILE_PASS syscalls=89 lost=0 self_test_entries=2",
+      "top_syscall_numbers": [
+        [
+          226,
+          397426,
+          0,
+          0,
+          0
+        ],
+        [
+          98,
+          133608,
+          0,
+          0,
+          0
+        ],
+        [
+          291,
+          80309,
+          0,
+          0,
+          0
+        ],
+        [
+          78,
+          67833,
+          0,
+          0,
+          0
+        ],
+        [
+          56,
+          42443,
+          0,
+          0,
+          0
+        ],
+        [
+          63,
+          33285,
+          0,
+          0,
+          0
+        ],
+        [
+          113,
+          33234,
+          0,
+          0,
+          0
+        ],
+        [
+          57,
+          29285,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "la64": {
+      "control_s": 1438.59,
+      "count_s": 1440.32,
+      "change_percent": 0.12025664018240345,
+      "total_syscall_entries": 610598,
+      "completion": "VENUOS_PROFILE_PASS syscalls=89 lost=0 self_test_entries=2",
+      "top_syscall_numbers": [
+        [
+          98,
+          107847,
+          0,
+          0,
+          0
+        ],
+        [
+          291,
+          92043,
+          0,
+          0,
+          0
+        ],
+        [
+          78,
+          68929,
+          0,
+          0,
+          0
+        ],
+        [
+          113,
+          63861,
+          0,
+          0,
+          0
+        ],
+        [
+          233,
+          38943,
+          0,
+          0,
+          0
+        ],
+        [
+          56,
+          37250,
+          0,
+          0,
+          0
+        ],
+        [
+          63,
+          34132,
+          0,
+          0,
+          0
+        ],
+        [
+          57,
+          28757,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "limits": [
+    "Single run with backup activity overlapping count; negative deltas are not speedup evidence.",
+    "Entry counts cover the wrapped script including untimed preparation, not just the official compile interval.",
+    "Latency and kernel stack results are pending."
+  ]
+}
