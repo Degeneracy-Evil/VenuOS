@@ -17,7 +17,9 @@ PR 使用 base SHA，普通 push 使用 before SHA；新分支首次 push 和手
 
 ### 1.2 双架构验证
 
-`starry` 矩阵独立运行 RISC-V64 和 LoongArch64，执行
+`starry` 矩阵先在一次性托管宿主机释放 Android、.NET 等未使用 SDK 的空间，再以 Docker
+运行 `scripts/ci-starry.sh`。仓库、Cargo registry 和 Git 依赖缓存挂入容器，
+容器退出后恢复缓存目录所有权。两架构独立执行
 `cargo xtask starry build --config venuos/configs/build-<arch>-qemu.toml`，保留竞赛内核产物后运行
 `cargo xtask starry test qemu --arch <arch> -c qemu/system/test-mprotect-maywrite`。
 该回归保护 BuildStorm 工具链所需的私有映射权限语义，沿用已有成功、失败判定。

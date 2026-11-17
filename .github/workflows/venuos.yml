@@ -100,46 +100,46 @@ jobs:
         arch: [riscv64, loongarch64]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    container:
-      image: ghcr.io/rcore-os/tgoskits-container@sha256:33e805c02b4897e7784620f60aab0f87fd181479603474cb3caa2e422a2a9d91
-      credentials:
-        username: anonymous
     env:
       CARGO_TERM_COLOR: always
       STARRY_APK_REGION: us
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Free unused hosted SDKs before pulling the build image
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: venuos-${{ matrix.arch }}
           save-if: true
-      - name: Build competition kernel
-        env:
-          ARCH: ${{ matrix.arch }}
-        run: cargo xtask starry build --config "venuos/configs/build-${ARCH}-qemu.toml"
-      - name: Preserve competition kernel before suite rebuild
-        run: |
-          mkdir -p /tmp/venuos-kernels
-          find target -maxdepth 4 -path '*/release/starryos*' -type f \
-            -exec cp --parents '{}' /tmp/venuos-kernels/ \;
-      - name: Starry QEMU regression
+      - name: Build competition kernel and run Starry QEMU regression
         env:
           ARCH: ${{ matrix.arch }}
           FULL_SUITE: ${{ inputs.full_suite || false }}
         run: |
           set -euo pipefail
-          if [ "$FULL_SUITE" = true ]; then
-            cargo xtask starry test qemu --arch "$ARCH"
-          else
-            cargo xtask starry test qemu --arch "$ARCH" -c qemu/system/test-mprotect-maywrite
-          fi
+          mkdir -p "$HOME/.cargo/registry" "$HOME/.cargo/git"
+          docker run --rm \
+            --volume "$PWD:/workspace" \
+            --volume "$HOME/.cargo/registry:/opt/cargo/registry" \
+            --volume "$HOME/.cargo/git:/opt/cargo/git" \
+            --workdir /workspace \
+            --env STARRY_APK_REGION --env CARGO_TERM_COLOR \
+            ghcr.io/rcore-os/tgoskits-container@sha256:33e805c02b4897e7784620f60aab0f87fd181479603474cb3caa2e422a2a9d91 \
+            bash venuos/scripts/ci-starry.sh "$ARCH" "$FULL_SUITE"
       - name: Upload competition kernel
         uses: actions/upload-artifact@v7
         with:
           name: starryos-${{ matrix.arch }}-${{ github.sha }}
-          path: /tmp/venuos-kernels/
+          path: venuos/logs/ci-kernels/
           if-no-files-found: error
           retention-days: 7
+      - name: Restore cache ownership after container build
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" target "$HOME/.cargo"
 
   result:
     name: Venuos CI result
