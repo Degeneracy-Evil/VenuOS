@@ -114,7 +114,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: venuos-${{ matrix.arch }}
-          save-if: true
+          cache-on-failure: true
       - name: Build competition kernel and run Starry QEMU regression
         env:
           ARCH: ${{ matrix.arch }}
