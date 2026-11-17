@@ -284,3 +284,15 @@ cargo build --config /work/tgoskits/tmp/axbuild/std/config-riscv64gc-unknown-lin
    Compiling ax-log v0.5.18 (/work/tgoskits/os/arceos/modules/axlog)
    Compiling chrono v0.4.45
    Compiling linux-raw-sys v0.12.1
+warning: function `set_fdt_addr_phys_if_valid` is never used
+  --> platforms/someboot/src/fdt/mod.rs:32:15
+   |
+32 | pub(crate) fn set_fdt_addr_phys_if_valid(fdt_addr: usize) -> bool {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling memchr v2.8.2
+   Compiling ax-ctor-bare v0.4.8 (/work/tgoskits/components/ctor_bare/ctor_bare)
+warning: `someboot` (lib) generated 1 warning
+   Compiling bitmaps v3.2.1
