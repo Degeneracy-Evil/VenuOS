@@ -28,6 +28,17 @@
 | `.github/workflows/docs.yml` | seam | 上游专用工作流限定在 `rcore-os/tgoskits` 执行，避免本库依赖上游镜像、发布权限和 `dev` 分支。 | `fix(ci): adapt workflows for private Venuos development` |
 | `.github/workflows/container-publish.yml` | seam | 上游专用工作流限定在 `rcore-os/tgoskits` 执行，避免本库依赖上游镜像、发布权限和 `dev` 分支。 | `fix(ci): adapt workflows for private Venuos development` |
 
+| `os/StarryOS/kernel/src/perf/bpf.rs` | fix | BPF VM 执行全程保持当前 CPU 和 IRQ 状态，满足 per-CPU map 借用前提；真实解释器 helper 回归在修前得到 0、修后得到 1，并核对嵌套和返回时 IRQ 恢复。 | 本轮性能探测修复 |
+
+| `os/StarryOS/kernel/src/ebpf/map.rs` | fix | per-CPU array 查询按 8 字节对齐拼接全部 CPU 槽位，锁内只复制内核缓冲，释放锁后写用户内存；普通 map 保持单个值布局，同一次查询只取得一次 fd 引用，越界键转换为 Linux 的 ENOENT。八线程 8000 次调用在原实现只读出 1000，复用探针系统验证。 | 本轮性能探测修复 |
+| `os/StarryOS/kernel/src/ebpf/mod.rs` | seam | 将 map lookup 分派到上述适配入口，并补齐 Linux helper 8（当前逻辑 CPU id）；helper 注册表回归及八 CPU 槽位探针覆盖注册与返回值。helper 14 复用 IRQ 身份快照，修复退出返回探针中的 PID 角色断言崩溃。 | 同上 |
+
+| `test-suit/starryos/qemu/system/bpf-percpu-read/` | test | 直接 bpf 系统调用验证全部 CPU 槽位、3 字节值的 8 字节对齐和零填充、输出边界、ENOENT 无输出副作用及 EFAULT。 | 本轮性能探测修复 |
+
+| `os/StarryOS/kernel/src/task/scheduler_task.rs` | fix | 从已有 IRQ 身份快照读 root namespace 的 tgid/tid，BPF 返回探针在 exit 撤销 PID 角色后仍可读取，不重入任务注册表。 | 本轮性能探测修复 |
+
+| `os/StarryOS/kernel/src/task/pid.rs` | fix | 移除失去唯一生产调用方的 visible_thread_number；原测试的 resolve_role::<Tid> 拒绝断言继续覆盖同一角色规则。 | 本轮性能探测修复 |
+
 说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
 `docs`（上游文档的一行指针）。
 

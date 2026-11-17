@@ -577,6 +577,10 @@ impl OwnedEbpfVm {
     /// exterior mutability — and therefore no lock — is required around an
     /// `OwnedEbpfVm`.
     pub fn execute_program(&self, ctx: &mut [u8]) -> Result<u64, rbpf::lib::Error> {
+        // Map helpers may return a pointer into the executing CPU's slot.
+        // Keep that CPU stable, and exclude same-CPU IRQ reentry, until the
+        // program has finished using every borrowed map value.
+        let _guard = crate::sync::PreemptIrqSaveGuard::new();
         #[cfg(not(target_arch = "x86_64"))]
         {
             self.vm.execute_program(ctx)
@@ -618,3 +622,50 @@ impl Debug for OwnedEbpfVm {
 // is sound.
 unsafe impl Send for OwnedEbpfVm {}
 unsafe impl Sync for OwnedEbpfVm {}
+
+#[cfg(all(
+    test,
+    axtest,
+    any(target_arch = "riscv64", target_arch = "loongarch64")
+))]
+mod tests {
+    use alloc::{sync::Arc, vec};
+
+    use ax_hal::cpu::interrupt::irqs_enabled;
+    use kbpf_basic::{
+        linux_bpf::{bpf_attach_type, bpf_prog_type},
+        prog::BpfProgMeta,
+    };
+
+    use super::OwnedEbpfVm;
+
+    fn probe_irq_state(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
+        u64::from(!irqs_enabled())
+    }
+
+    #[axtest::axtest]
+    fn interpreter_helpers_pin_cpu_and_restore_irq_state() {
+        let mut meta = BpfProgMeta {
+            prog_flags: 0,
+            prog_type: bpf_prog_type::BPF_PROG_TYPE_KPROBE,
+            expected_attach_type: bpf_attach_type::BPF_CGROUP_INET_INGRESS,
+            // Call helper 5, then return its result. No memory is accessed.
+            insns: Some(vec![0x85, 0, 0, 0, 5, 0, 0, 0, 0x95, 0, 0, 0, 0, 0, 0, 0]),
+            license: "GPL".into(),
+            kern_version: 0,
+            name: "irq_state".into(),
+        };
+        let program = crate::ebpf::prog::load_prog(&mut meta).unwrap();
+        let mut vm = OwnedEbpfVm::new(Arc::new(program)).unwrap();
+        vm.vm.register_helper(5, probe_irq_state).unwrap();
+        assert!(irqs_enabled());
+        assert_eq!(vm.execute_program(&mut []).unwrap(), 1);
+        assert!(irqs_enabled());
+        {
+            let _guard = crate::sync::PreemptIrqSaveGuard::new();
+            assert_eq!(vm.execute_program(&mut []).unwrap(), 1);
+            assert!(!irqs_enabled());
+        }
+        assert!(irqs_enabled());
+    }
+}

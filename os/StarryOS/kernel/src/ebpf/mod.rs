@@ -23,17 +23,14 @@ use kbpf_basic::{
     helper::RawBPFHelperFn,
     linux_bpf::{bpf_attr, bpf_cmd},
     map::{
-        BpfMapGetNextKeyArg, BpfMapMeta, BpfMapUpdateArg, bpf_lookup_elem, bpf_map_delete_elem,
-        bpf_map_freeze, bpf_map_get_next_key, bpf_map_lookup_and_delete_elem, bpf_map_update_elem,
+        BpfMapGetNextKeyArg, BpfMapMeta, BpfMapUpdateArg, bpf_map_delete_elem, bpf_map_freeze,
+        bpf_map_get_next_key, bpf_map_lookup_and_delete_elem, bpf_map_update_elem,
     },
     prog::BpfProgMeta,
     raw_tracepoint::BpfRawTracePointArg,
 };
 
-use crate::{
-    StarryError, StarryResult,
-    task::{current_user_task, try_current_user_irq_view},
-};
+use crate::{StarryError, StarryResult, task::try_current_user_irq_view};
 
 pub(crate) mod error;
 pub mod map;
@@ -58,6 +55,8 @@ pub static BPF_HELPER_FUN_SET: LazyInit<BTreeMap<u32, RawBPFHelperFn>> = LazyIni
 
 /// BPF helper ID for `bpf_probe_read` (legacy, address-space-agnostic).
 const BPF_FUNC_PROBE_READ: u32 = 4;
+/// Linux helper id for the executing logical CPU number.
+const BPF_FUNC_GET_SMP_PROCESSOR_ID: u32 = 8;
 /// Largest read `bpf_probe_read` performs, in bytes.
 ///
 /// Linux lets the verifier bound the size instead. Nothing bounds it here, and
@@ -135,21 +134,17 @@ fn bpf_probe_read(dst: u64, size: u64, unsafe_ptr: u64, _c: u64, _e: u64) -> u64
     (-14i64) as u64 // -EFAULT
 }
 
+/// Returns the logical CPU pinned by the BPF VM execution guard.
+fn bpf_get_smp_processor_id(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
+    ax_runtime::hal::percpu::this_cpu_id() as u64
+}
+
 /// `bpf_get_current_pid_tgid()` — returns `(tgid << 32) | tid` of the
 /// currently running task, matching the Linux kernel helper ABI.
 fn bpf_get_current_pid_tgid(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
-    let task = current_user_task();
-    let thread = task.as_thread();
-    let view = crate::task::PidView::new(thread.active_pid_namespace());
-    let tgid = view
-        .visible_process_number(&thread.proc_data.identity())
-        .expect("current process is visible in its active PID namespace")
-        .get() as u64;
-    let tid = view
-        .visible_thread_number(&thread.pid_identity())
-        .expect("current thread is visible in its active PID namespace")
-        .get() as u64;
-    (tgid << 32) | tid
+    try_current_user_irq_view()
+        .map(|task| task.pid_tgid())
+        .unwrap_or(0)
 }
 
 /// `bpf_get_current_comm(char *buf, u32 size_of_buf)` — copies the current
@@ -205,6 +200,10 @@ fn bpf_get_current_comm(buf: u64, size_of_buf: u64, _c: u64, _d: u64, _e: u64) -
 /// `kbpf-basic`. Must be called before `sys_bpf(BPF_PROG_LOAD)` so loaded
 /// programs can resolve the helper ids referenced in their instructions.
 pub fn init_ebpf() {
+    BPF_HELPER_FUN_SET.init_once(helper_functions());
+}
+
+fn helper_functions() -> BTreeMap<u32, RawBPFHelperFn> {
     let mut set = kbpf_basic::helper::init_helper_functions::<EbpfKernelAuxiliary>();
     // Install the fault-safe reader under both ids. `insert` rather than
     // `entry(..).or_insert(..)`: keeping a plain `memcpy` out of the probe path
@@ -215,12 +214,13 @@ pub fn init_ebpf() {
     // context memory — e.g. `TracePointContext::read_at`, which a cooked
     // tracepoint program uses to pull fields out of its sample buffer.
     set.insert(BPF_FUNC_PROBE_READ_KERNEL, bpf_probe_read);
+    set.insert(BPF_FUNC_GET_SMP_PROCESSOR_ID, bpf_get_smp_processor_id);
     // Register helpers that kbpf-basic does not yet provide (#14, #16).
     set.entry(BPF_FUNC_GET_CURRENT_PID_TGID)
         .or_insert(bpf_get_current_pid_tgid);
     set.entry(BPF_FUNC_GET_CURRENT_COMM)
         .or_insert(bpf_get_current_comm);
-    BPF_HELPER_FUN_SET.init_once(set);
+    set
 }
 
 fn read_bpf_attr(
@@ -272,7 +272,7 @@ fn handle_map_update(attr: &bpf_attr) -> StarryResult<isize> {
 
 fn handle_map_lookup(attr: &bpf_attr) -> StarryResult<isize> {
     let arg = BpfMapUpdateArg::from(attr);
-    bpf_lookup_elem::<EbpfKernelAuxiliary, RawSpinLockIrqSaveBackend>(arg).into_starry_result()?;
+    map::lookup_user_value(arg)?;
     Ok(0)
 }
 
@@ -381,5 +381,19 @@ mod tests {
         // first would follow these null pointers into a fault.
         let read = bpf_probe_read(0, BPF_PROBE_READ_MAX + 1, 0, 0, 0);
         assert_eq!(read, (-22i64) as u64);
+    }
+}
+
+#[cfg(all(test, axtest))]
+mod helper_tests {
+    #[axtest::axtest]
+    fn smp_processor_helper_reports_the_pinned_cpu() {
+        let _guard = crate::sync::PreemptIrqSaveGuard::new();
+        let helpers = super::helper_functions();
+        let helper = helpers.get(&super::BPF_FUNC_GET_SMP_PROCESSOR_ID).unwrap();
+        assert_eq!(
+            helper(0, 0, 0, 0, 0),
+            ax_runtime::hal::percpu::this_cpu_id() as u64
+        );
     }
 }
