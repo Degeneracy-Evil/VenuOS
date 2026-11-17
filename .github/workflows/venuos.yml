@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: venuos-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
@@ -43,7 +47,7 @@ jobs:
              [ "$base" != 0000000000000000000000000000000000000000 ]; then
             git cat-file -e "$base^{commit}"
             # Documentation-only changes still run preflight and the final gate.
-            if ! git diff --name-only "$base" HEAD | grep -qvE '(\.md$|\.rst$|\.adoc$|^docs/|(^|/)docs?/|^\.agents/)'; then
+            if ! git diff --name-only "$base" HEAD | grep -vE '(\.md$|\.rst$|\.adoc$|^docs/|(^|/)docs?/|^\.agents/)' > /dev/null; then
               code=false
             fi
           else
@@ -74,10 +78,18 @@ jobs:
           shared-key: venuos-check
       - name: Formatting
         run: cargo fmt --all -- --check
+      - name: Synchronization rules for affected code
+        env:
+          SINCE_REF: ${{ needs.preflight.outputs.base }}
+        run: cargo xtask sync-lint --since "$SINCE_REF"
       - name: Clippy for affected packages and feature combinations
         env:
           SINCE_REF: ${{ needs.preflight.outputs.base }}
         run: cargo xtask clippy --since "$SINCE_REF"
+      - name: Host tests for affected allowlisted packages
+        env:
+          SINCE_REF: ${{ needs.preflight.outputs.base }}
+        run: cargo xtask test --since "$SINCE_REF"
 
   starry:
     needs: preflight
@@ -100,6 +112,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: venuos-${{ matrix.arch }}
+          save-if: ${{ !cancelled() }}
       - name: Build competition kernel
         env:
           ARCH: ${{ matrix.arch }}

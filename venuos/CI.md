@@ -11,7 +11,8 @@
 `preflight` 在 Ubuntu 托管运行器调用 `scripts/check-ci.sh`，检查相对本库导入提交的完整接缝差异、
 Venuos shell 语法和构建配置 TOML。checkout 拉取完整历史，不把缺失的上游 Git 历史当作基线。
 纯文档修改到此结束；其余修改继续运行 `cargo fmt --all -- --check` 和
-`cargo xtask clippy --since <base>`，由项目工具选择已提交差异影响的软件包和功能组合。
+`cargo xtask sync-lint --since <base>`、`cargo xtask clippy --since <base>` 和
+`cargo xtask test --since <base>`，由项目工具选择已提交差异影响的软件包、功能组合及标准库测试允许列表。
 PR 使用 base SHA，普通 push 使用 before SHA；新分支首次 push 和手动运行使用本库导入提交。
 
 ### 1.2 双架构验证
@@ -44,3 +45,6 @@ BuildStorm 完整编译和三轮中位数按 [DEVELOPMENT.md](DEVELOPMENT.md) §
 [BUILDSTORM.md](BUILDSTORM.md) 的固定环境在本地执行，不从共享托管运行器推导性能分数。
 需要更新环境时，核对公开镜像的 digest 并修改工作流中的两处引用，再运行两架构验证；
 若 Rust 工具链更新，镜像中未预装的版本会由 rustup 按仓库配置安装。
+
+本地检查工作流可使用 `actionlint -shellcheck='' -ignore 'both "username" and "password" must be specified' .github/workflows/venuos.yml`。
+此处仅忽略匿名 registry 用户名未配密码的检查：GitHub runner 支持该写法，空密码表达式会被服务端拒绝。
