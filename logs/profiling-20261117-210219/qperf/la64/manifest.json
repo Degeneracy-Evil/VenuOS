@@ -1,0 +1,36 @@
+{
+  "commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+  "started": "2026-11-17T22:24:51+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "kernel_sha256": {
+        "starryos": "e9e1a35bbbf2cdcd7c1de6ba216babc4929e8943c35586bfc6aa6db92dda744a",
+        "starryos.bin": "58d6aec454177f367649e7459057c696f380466828eb98281a4c8d43d627d1e9",
+        "starryos.axbt": "28170bc9963e4a7c4124a4eba32d5ffb9e4f088bb187ff4de048f5de56f2f9c0",
+        "starryos.axks": "0723c8bd29ca258cc2146042d9efac93fa17a39d5fa92b26aab2bc31a60f1b8b",
+        "starryos.initramfs.cpio": "b02b131f0dee15ef216144d99ea576fc6bb47f68675b9da03cd6fe84fe84083d",
+        "vars-template.fd": "83cf6327ca2f885c092c8980326fa75b05411434dae52a0e1811fc1d25183793",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "58d6aec454177f367649e7459057c696f380466828eb98281a4c8d43d627d1e9",
+        "esp/EFI/BOOT/initramfs.cpio": "b02b131f0dee15ef216144d99ea576fc6bb47f68675b9da03cd6fe84fe84083d"
+      },
+      "qemu": "/home/wzy/opt/qemu-11.1.1/bin/qemu-system-loongarch64",
+      "qemu_sha256": "28ffd6fe6928b437ccc58183d7d0ff1ae50cad9bb84da5975284f7b8a9066260",
+      "qemu_version": "QEMU emulator version 11.1.1",
+      "image": "/home/wzy/Venuos/venuos/logs/profiling-20261117-210219/prepared/la64/rootfs.img",
+      "image_sha256": "fc6f69f84aee7c349fc7e0d432abfdb1be3ce9993c718feca14b76e345a16392",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/profiling-20261117-210219/prepared/la64",
+  "measurement": "qperf",
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+  "qemu_extra_args": [
+    "-plugin",
+    "/home/wzy/Venuos/tools/qperf/target/release/libqperf.so,freq=19,max_depth=256,queue_size=4096,mode=tb,callchain=fp,out=/home/wzy/Venuos/venuos/logs/profiling-20261117-210219/qperf/la64/la64-1/qperf.bin,filter_kernel=1,filter_start=0xffffffff80000000,filter_end=0xffffffff80a07c10"
+  ],
+  "qperf_plugin_sha256": "db40196350cb78a269861656ddde01e5f9b192fd041af491ed14bb592dd9a7ff"
+}
