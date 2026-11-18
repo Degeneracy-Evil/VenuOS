@@ -1,0 +1,627 @@
+{
+  "source": "venuos/logs/windowed-20261118/segments-la64",
+  "limitation": "Inclusive counts overlap; timer opportunity sampling can overrepresent IRQ exit. Not CPU or wall time percentages.",
+  "windows": {
+    "30": {
+      "fault_inclusive_samples": 137,
+      "inclusive_symbols": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_with_available_memory",
+          137
+        ],
+        [
+          "starry_kernel::task::user::handle_user_page_fault",
+          132
+        ],
+        [
+          "starry_kernel::task::user::new_user_task::{closure#0}",
+          111
+        ],
+        [
+          "core::mem::size_of_val_raw::<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send>",
+          78
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::new",
+          69
+        ],
+        [
+          "ax_task::thread::execution::thread_entry",
+          54
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault",
+          50
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan",
+          37
+        ],
+        [
+          "<core::result::Result<starry_kernel::mm::aspace::backend::FaultMaterialization, starry_kernel::mm::aspace::vma::FaultResult> as core::ops::try_trait::Try>::branch",
+          34
+        ],
+        [
+          "<core::result::Result<core::option::Option<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>>, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          23
+        ],
+        [
+          "<core::result::Result<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          18
+        ],
+        [
+          "<core::result::Result<(), starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          17
+        ],
+        [
+          "loongArch64::register::base::crmd::set_ie",
+          16
+        ],
+        [
+          "<core::result::Result<core::option::Option<usize>, page_table_generic::def::PagingError>>::and_then::<usize, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#4}>",
+          14
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_slot_publication",
+          11
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::MappingOperation>::with_current_page_backing::<usize, page_table_generic::def::PagingError, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#3}>",
+          10
+        ],
+        [
+          "ax_task::sync::context::exit_preempt_irqsave::<ax_task::sync::context::TaskRuntimeContext>",
+          10
+        ],
+        [
+          "ax_cpu::arch::loongarch64::asm::flush_tlb",
+          10
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_exit",
+          10
+        ],
+        [
+          "<core::result::Result<alloc::vec::Vec<(starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>, starry_kernel::mm::aspace::OccupiedPteLeaf)>, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          10
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc::{closure#0}",
+          9
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_read_cache_page",
+          8
+        ],
+        [
+          "<core::result::Result<starry_kernel::mm::aspace::PreparedSlotPublication, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          8
+        ],
+        [
+          "<ax_task::sync::context::TaskRuntimeContext as ax_task::sync::context::ContextBackend>::preempt_exit",
+          7
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault",
+          6
+        ],
+        [
+          "<core::result::Result<core::option::Option<ax_fs_ng::file::cache::CachedPagePin>, axfs_ng_vfs::VfsError> as core::ops::try_trait::Try>::branch",
+          6
+        ],
+        [
+          "<core::cell::UnsafeCell<starry_kernel::mm::aspace::AddrSpace>>::get",
+          5
+        ],
+        [
+          "<starry_kernel::mm::aspace::objects::MappingSlot>::publish",
+          5
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::publish_page_object",
+          5
+        ],
+        [
+          "<ax_fs_ng::file::cache::CachedFile>::pin_read_page",
+          4
+        ]
+      ],
+      "leaf_symbols": [
+        [
+          "loongArch64::register::base::crmd::set_ie",
+          15
+        ],
+        [
+          "ax_task::sync::context::exit_preempt_irqsave::<ax_task::sync::context::TaskRuntimeContext>",
+          10
+        ],
+        [
+          "ax_cpu::arch::loongarch64::asm::flush_tlb",
+          10
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_exit",
+          10
+        ],
+        [
+          "<ax_task::sync::context::TaskRuntimeContext as ax_task::sync::context::ContextBackend>::preempt_exit",
+          7
+        ],
+        [
+          "<page_table_generic::frame::Frame<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::find_occupied_leaf",
+          4
+        ],
+        [
+          "<core::option::Option<alloc::sync::Arc<starry_kernel::mm::aspace::vma::VmaNode>> as core::clone::Clone>::clone",
+          3
+        ],
+        [
+          ".L0 ",
+          3
+        ],
+        [
+          "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>, alloc::collections::btree::node::marker::LeafOrInternal>>::find_upper_bound_index::<starry_kernel::mm::aspace::objects::MappingSlotKey>",
+          3
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::capture_mapping_preimage_ranges",
+          2
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault",
+          2
+        ],
+        [
+          "core::sync::atomic::atomic_compare_exchange_weak::<u32>",
+          2
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::file::FilePageIndex>::retain_page",
+          2
+        ],
+        [
+          "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>, alloc::collections::btree::node::marker::LeafOrInternal>>::find_key_index::<starry_kernel::mm::aspace::objects::MappingSlotKey>",
+          2
+        ],
+        [
+          "<page_table_generic::walk::PageTableWalker<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::new_occupied",
+          2
+        ],
+        [
+          "<starry_kernel::mm::aspace::vma::VmaMap>::lookup_entry",
+          2
+        ],
+        [
+          "<ax_fs_ng::file::cache::CachedFile>::pin_read_page",
+          1
+        ],
+        [
+          "<core::ptr::non_null::NonNull<starry_kernel::mm::aspace::objects::MappingSlotKey>>::add",
+          1
+        ],
+        [
+          "<core::result::Result<usize, ax_alloc::AllocError>>::map_err::<starry_kernel::error::StarryError, starry_kernel::mm::aspace::backend::alloc_frame::{closure#0}>",
+          1
+        ],
+        [
+          "memmove",
+          1
+        ]
+      ]
+    },
+    "700": {
+      "fault_inclusive_samples": 693,
+      "inclusive_symbols": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_with_available_memory",
+          693
+        ],
+        [
+          "starry_kernel::task::user::handle_user_page_fault",
+          534
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::new",
+          404
+        ],
+        [
+          "starry_kernel::task::user::new_user_task::{closure#0}",
+          394
+        ],
+        [
+          "core::mem::size_of_val_raw::<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send>",
+          261
+        ],
+        [
+          "<core::result::Result<core::option::Option<usize>, page_table_generic::def::PagingError>>::and_then::<usize, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#4}>",
+          220
+        ],
+        [
+          "core::sync::atomic::atomic_load::<u8, false>",
+          199
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan",
+          197
+        ],
+        [
+          "<core::result::Result<starry_kernel::mm::aspace::backend::FaultMaterialization, starry_kernel::mm::aspace::vma::FaultResult> as core::ops::try_trait::Try>::branch",
+          180
+        ],
+        [
+          "ax_task::thread::execution::thread_entry",
+          177
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault",
+          161
+        ],
+        [
+          "<core::result::Result<core::option::Option<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>>, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          150
+        ],
+        [
+          "<core::result::Result<(), ax_task::thread::error::TaskError>>::unwrap_or_else::<ax_task::sync::mutex::task_result<(), ax_task::thread::error::TaskError>::{closure#0}>",
+          111
+        ],
+        [
+          "ax_task::runtime::sync::pi::pi_park_current_once",
+          106
+        ],
+        [
+          "ax_runtime::guard::exit_scheduler_frame_guard",
+          102
+        ],
+        [
+          "ax_runtime::guard::exit_scheduler_frame_guard_inner",
+          102
+        ],
+        [
+          "loongArch64::register::base::crmd::set_ie",
+          90
+        ],
+        [
+          "<core::result::Result<(), starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          69
+        ],
+        [
+          "<core::result::Result<core::option::Option<ax_fs_ng::file::cache::CachedPagePin>, axfs_ng_vfs::VfsError> as core::ops::try_trait::Try>::branch",
+          67
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_read_cache_page",
+          53
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_slot_publication",
+          45
+        ],
+        [
+          "<core::result::Result<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          43
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::wait_for_handoff",
+          36
+        ],
+        [
+          "<core::result::Result<ax_task::sync::mutex::pi_core::PiMutexLockResult, ax_task::thread::error::TaskError>>::unwrap_or_else::<ax_task::sync::mutex::task_result<ax_task::sync::mutex::pi_core::PiMutexLockResult, ax_task::thread::error::TaskError>::{closure#0}>",
+          35
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_exit",
+          35
+        ],
+        [
+          "<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::irq_guard_exit",
+          30
+        ],
+        [
+          "<core::result::Result<starry_kernel::mm::aspace::PreparedSlotPublication, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          30
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc::{closure#0}",
+          30
+        ],
+        [
+          "<ax_fs_ng::file::cache::CachedFile>::pin_read_page",
+          30
+        ],
+        [
+          "<ax_task::sync::context::TaskRuntimeContext as ax_task::sync::context::ContextBackend>::preempt_exit",
+          28
+        ]
+      ],
+      "leaf_symbols": [
+        [
+          "ax_runtime::guard::exit_scheduler_frame_guard_inner",
+          102
+        ],
+        [
+          "loongArch64::register::base::crmd::set_ie",
+          90
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_exit",
+          35
+        ],
+        [
+          "<ax_task::sync::context::TaskRuntimeContext as ax_task::sync::context::ContextBackend>::preempt_exit",
+          28
+        ],
+        [
+          "ax_cpu::arch::loongarch64::asm::flush_tlb",
+          26
+        ],
+        [
+          "ax_task::sync::context::exit_preempt_irqsave::<ax_task::sync::context::TaskRuntimeContext>",
+          22
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_enter",
+          10
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault",
+          9
+        ],
+        [
+          "compiler_builtins::mem::memcpy",
+          9
+        ],
+        [
+          "loongArch64::register::base::crmd::read",
+          8
+        ],
+        [
+          "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>, alloc::collections::btree::node::marker::LeafOrInternal>>::find_key_index::<starry_kernel::mm::aspace::objects::MappingSlotKey>",
+          7
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan",
+          7
+        ],
+        [
+          "memcpy",
+          7
+        ],
+        [
+          "ax_runtime::guard::exit_lock_preempt",
+          7
+        ],
+        [
+          "core::sync::atomic::atomic_add::<usize, usize>",
+          6
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault",
+          6
+        ],
+        [
+          "<core::option::Option<alloc::sync::Arc<starry_kernel::mm::aspace::vma::VmaNode>> as core::clone::Clone>::clone",
+          6
+        ],
+        [
+          "core::ptr::drop_glue::<starry_kernel::error::StarryError>",
+          6
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_pi",
+          6
+        ],
+        [
+          "<ax_fs_ng::file::cache::CachedFile>::pin_read_page",
+          5
+        ]
+      ]
+    },
+    "1250": {
+      "fault_inclusive_samples": 751,
+      "inclusive_symbols": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_with_available_memory",
+          751
+        ],
+        [
+          "starry_kernel::task::user::handle_user_page_fault",
+          602
+        ],
+        [
+          "starry_kernel::task::user::new_user_task::{closure#0}",
+          464
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::new",
+          431
+        ],
+        [
+          "core::mem::size_of_val_raw::<dyn core::ops::function::FnOnce<(), Output = ()> + core::marker::Send>",
+          304
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan",
+          213
+        ],
+        [
+          "ax_task::thread::execution::thread_entry",
+          210
+        ],
+        [
+          "<core::result::Result<core::option::Option<usize>, page_table_generic::def::PagingError>>::and_then::<usize, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#4}>",
+          204
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault",
+          199
+        ],
+        [
+          "<core::result::Result<starry_kernel::mm::aspace::backend::FaultMaterialization, starry_kernel::mm::aspace::vma::FaultResult> as core::ops::try_trait::Try>::branch",
+          192
+        ],
+        [
+          "core::sync::atomic::atomic_load::<u8, false>",
+          189
+        ],
+        [
+          "<core::result::Result<core::option::Option<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>>, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          118
+        ],
+        [
+          "<core::result::Result<(), ax_task::thread::error::TaskError>>::unwrap_or_else::<ax_task::sync::mutex::task_result<(), ax_task::thread::error::TaskError>::{closure#0}>",
+          114
+        ],
+        [
+          "ax_task::runtime::sync::pi::pi_park_current_once",
+          109
+        ],
+        [
+          "ax_runtime::guard::exit_scheduler_frame_guard",
+          107
+        ],
+        [
+          "ax_runtime::guard::exit_scheduler_frame_guard_inner",
+          107
+        ],
+        [
+          "loongArch64::register::base::crmd::set_ie",
+          88
+        ],
+        [
+          "<core::result::Result<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          78
+        ],
+        [
+          "<core::result::Result<(), starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          76
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_exit",
+          51
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator as core::alloc::global::GlobalAlloc>::alloc::{closure#0}",
+          50
+        ],
+        [
+          "<core::result::Result<core::option::Option<ax_fs_ng::file::cache::CachedPagePin>, axfs_ng_vfs::VfsError> as core::ops::try_trait::Try>::branch",
+          49
+        ],
+        [
+          "<ax_task::sync::context::TaskRuntimeContext as ax_task::sync::context::ContextBackend>::preempt_exit",
+          48
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_read_cache_page",
+          45
+        ],
+        [
+          "<core::result::Result<starry_kernel::mm::aspace::PreparedSlotPublication, starry_kernel::error::StarryError> as core::ops::try_trait::Try>::branch",
+          44
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_slot_publication",
+          42
+        ],
+        [
+          "<core::result::Result<ax_task::sync::mutex::pi_core::PiMutexLockResult, ax_task::thread::error::TaskError>>::unwrap_or_else::<ax_task::sync::mutex::task_result<ax_task::sync::mutex::pi_core::PiMutexLockResult, ax_task::thread::error::TaskError>::{closure#0}>",
+          41
+        ],
+        [
+          "<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::irq_guard_exit",
+          38
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::wait_for_handoff",
+          30
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_new_at_sized",
+          28
+        ]
+      ],
+      "leaf_symbols": [
+        [
+          "ax_runtime::guard::exit_scheduler_frame_guard_inner",
+          107
+        ],
+        [
+          "loongArch64::register::base::crmd::set_ie",
+          88
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_exit",
+          51
+        ],
+        [
+          "<ax_task::sync::context::TaskRuntimeContext as ax_task::sync::context::ContextBackend>::preempt_exit",
+          48
+        ],
+        [
+          "ax_cpu::arch::loongarch64::asm::flush_tlb",
+          23
+        ],
+        [
+          "ax_task::sync::context::exit_preempt_irqsave::<ax_task::sync::context::TaskRuntimeContext>",
+          21
+        ],
+        [
+          "memcpy",
+          12
+        ],
+        [
+          ".L0 ",
+          9
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_enter",
+          9
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::MappingOperationKind as core::clone::Clone>::clone",
+          7
+        ],
+        [
+          "loongArch64::register::base::crmd::read",
+          7
+        ],
+        [
+          "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>, alloc::collections::btree::node::marker::LeafOrInternal>>::find_key_index::<starry_kernel::mm::aspace::objects::MappingSlotKey>",
+          6
+        ],
+        [
+          "core::sync::atomic::atomic_add::<usize, usize>",
+          6
+        ],
+        [
+          "core::sync::atomic::atomic_load::<u8, false>",
+          6
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_read_cache_page",
+          6
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::MappingOperation>::finish_page_publication",
+          6
+        ],
+        [
+          "core::ptr::drop_glue::<starry_kernel::error::StarryError>",
+          6
+        ],
+        [
+          "<alloc::sync::Arc<starry_kernel::mm::aspace::vma::VmaNode> as core::clone::Clone>::clone",
+          6
+        ],
+        [
+          "ax_runtime::guard::exit_lock_preempt",
+          5
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::mapping_id",
+          5
+        ]
+      ]
+    }
+  }
+}

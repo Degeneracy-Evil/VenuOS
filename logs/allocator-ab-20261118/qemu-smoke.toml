@@ -1,0 +1,10 @@
+args = ["-machine", "virt", "-cpu", "la464", "-nographic", "-m", "8G", "-smp", "12", "-device", "virtio-blk-pci,drive=disk0", "-drive", "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/rootfs.img"]
+uefi = true
+to_bin = true
+timeout = 600
+fail_regex = ['(?i)\bpanic(?:ked)?\b', 'VENUOS_ALLOCATOR_SMOKE_EXIT=[1-9]']
+
+[[shell_check_steps]]
+shell_prefix = "# "
+shell_cmd = "/bin/sh -c 'export PATH=/root/.cargo/bin:/usr/bin:/bin; export RUSTUP_TOOLCHAIN=nightly-2026-05-28 RUSTUP_HOME=/root/.rustup CARGO_HOME=/root/.cargo HOME=/root; rustc --version && cargo --version && printf \"%s\\n\" '\"'\"'fn main() { let handles: Vec<_> = (0..4u8).map(|n| std::thread::spawn(move || { for _ in 0..2 { let mut v=vec![n; 16*1024*1024]; for i in (0..v.len()).step_by(4096) { v[i]=n+1; } for i in (0..v.len()).step_by(4096) { assert_eq!(v[i],n+1); } assert_eq!(v[v.len()-1],n); } })).collect(); for h in handles { h.join().unwrap(); } println!(\"VENUOS_ALLOCATOR_SMOKE_PASS\"); }'\"'\"' > /tmp/allocator-smoke.rs && rustc /tmp/allocator-smoke.rs -o /tmp/allocator-smoke && /tmp/allocator-smoke'; rc=$?; echo VENUOS_ALLOCATOR_SMOKE_EXIT=$rc"
+success_regex = ['(?m)^VENUOS_ALLOCATOR_SMOKE_EXIT=0\r?$']
