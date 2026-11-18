@@ -40,8 +40,14 @@ QEMU 把寄存器编号及只读位编码进不透明句柄，零也是有效值
 
 `on_translate()` 只在 QEMU 保证有效的翻译回调期间读取 TB 和指令指针。
 采样点保存 `Arc<Profiler>` 和 PC，不保留 TB 或指令指针。`on_execute()` 只借用
-采样点；FP 模式注册 `R_REGS`，leaf 模式注册 `NO_REGS`。采样时间锁和统计计数
-仍由 `Profiler` 管理，写线程不会读取 vCPU 寄存器或客户机内存。
+采样点；FP 模式注册 `R_REGS`，leaf 模式注册 `NO_REGS`。逐 vCPU 的 scoreboard 先用内联计数筛选，
+达到 `callback_stride` 才执行条件回调；默认 256，设置为 1 可对照逐次回调。`ExecutionGate` 持有唯一
+QEMU 分配的计数存储，不缓存会随扩容失效的槽位地址，采样点通过 Arc 保留其生命周期。
+真正采样仍由 `Profiler` 的原子时间预算限频，写线程不会读取 vCPU 寄存器或客户机内存。
+
+内联筛选可能推迟采样机会，报告给出 `eligible_executions`、`exec_callbacks`、`callback_stride` 和
+采样策略；不把 TB 门限解释为等间隔时间采样。QEMU 停止执行后的 atexit 才求和全部 CPU 的执行次数，
+随后关闭写线程并释放 scoreboard；flush 清理采样点，不撤销 Runtime 仍持有的存储。
 
 ### 2.2 回收与退出
 
@@ -88,6 +94,10 @@ python3 tools/qperf/tests/qemu_sample.py tools/qperf/target/release/libqperf.so 
 `tests/qemu_sample.py` 在真实 QEMU 中执行双线程 C 工作负载，验证四种采样组合、
 有效样本、零丢失和零采样失败，并要求 FP 栈恢复工作负载的调用者。
 小型 TCG 缓存同时增加翻译块回收压力，但不将它当作性能基准。
+
+同一采样回归还分别运行门限 1 与 256，核对逐次回调数等于执行数、条件回调数乘门限不超过执行数，
+且两个门限均能恢复真实调用者。用户态测试需要 PATH 中的 `qemu-x86_64` 同样为启用插件的 11.1.1；
+系统模拟器与用户态模拟器版本不能互相替代。竞赛短负载成本另由 `venuos/scripts/qperf-cost.py` 测量。
 
 ### 3.2 用户流程
 

@@ -4,7 +4,7 @@ use std::{
     io::{BufWriter, Write},
     path::PathBuf,
     sync::{
-        Arc, Mutex,
+        Arc,
         atomic::{AtomicU64, Ordering},
     },
     thread::spawn,
@@ -98,6 +98,7 @@ impl std::str::FromStr for CallchainMode {
 #[derive(Debug)]
 struct PluginArgs {
     freq: u32,
+    callback_stride: u64,
     out: PathBuf,
     max_depth: usize,
     queue_size: usize,
@@ -143,6 +144,10 @@ impl TryFrom<&Args> for PluginArgs {
             .unwrap_or("qperf.bin".into());
         if freq == 0 {
             bail!("frequency must be greater than 0");
+        }
+        let callback_stride = parse_usize_arg(args, "callback_stride")?.unwrap_or(256) as u64;
+        if callback_stride == 0 || callback_stride > 1 << 20 {
+            bail!("callback_stride must be in 1..=1048576");
         }
         let max_depth = parse_usize_arg(args, "max_depth")?.unwrap_or(128);
         let queue_size = parse_usize_arg(args, "queue_size")?.unwrap_or(4096);
@@ -209,6 +214,7 @@ impl TryFrom<&Args> for PluginArgs {
         }
         Ok(PluginArgs {
             freq,
+            callback_stride,
             out,
             max_depth,
             queue_size,
@@ -272,12 +278,15 @@ struct Stats {
     samples: AtomicU64,
     dropped_samples: AtomicU64,
     sample_failures: AtomicU64,
+    exec_callbacks: AtomicU64,
+    eligible_executions: AtomicU64,
 }
 
 pub struct Profiler {
     target: Target,
     tx: Sender<WriterEvent>,
-    intvl: Duration,
+    interval_ns: u64,
+    callback_stride: u64,
     max_depth: usize,
     mode: SamplingMode,
     filter_start: Option<u64>,
@@ -288,7 +297,7 @@ pub struct Profiler {
     filter_kernel: bool,
     callchain: CallchainMode,
     started_at: Arc<Instant>,
-    last: Arc<Mutex<Instant>>,
+    next_sample_ns: AtomicU64,
     stats: Arc<Stats>,
 }
 
@@ -298,13 +307,28 @@ impl Profiler {
     /// R_REGS enabled when using frame-pointer sampling.
     pub unsafe fn sample(&self, cpu: u32, ip: u64) -> anyhow::Result<()> {
         let now = Instant::now();
-        let Ok(mut last) = self.last.try_lock() else {
-            return Ok(());
-        };
-        if now.duration_since(*last) < self.intvl {
+        let elapsed_ns = now
+            .duration_since(*self.started_at)
+            .as_nanos()
+            .min(u128::from(u64::MAX)) as u64;
+        let deadline = self.next_sample_ns.load(Ordering::Relaxed);
+        if elapsed_ns < deadline {
             return Ok(());
         }
-        *last = now;
+        // Only the numeric rate budget is shared; this CAS publishes no sample
+        // memory. One CPU claims the slot and others can continue immediately.
+        if self
+            .next_sample_ns
+            .compare_exchange(
+                deadline,
+                elapsed_ns.saturating_add(self.interval_ns),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            )
+            .is_err()
+        {
+            return Ok(());
+        }
 
         let mut ips = Vec::with_capacity(self.max_depth.min(16));
         ips.push(ip);
@@ -350,10 +374,6 @@ impl Profiler {
             }
         }
 
-        let elapsed_ns = now
-            .duration_since(*self.started_at)
-            .as_nanos()
-            .min(u128::from(u64::MAX)) as u64;
         let record = SampleRecord {
             elapsed_ns,
             pc: ip,
@@ -410,6 +430,28 @@ impl Profiler {
 }
 
 impl Profiler {
+    pub fn callback_stride(&self) -> u64 {
+        self.callback_stride
+    }
+
+    pub fn record_callback(&self) {
+        self.stats.exec_callbacks.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn record_executions(&self, remainder: u64) {
+        // Each callback consumes exactly stride executions. Reading only the
+        // remainder after stop avoids a second increment on every TB.
+        let count = self
+            .stats
+            .exec_callbacks
+            .load(Ordering::Relaxed)
+            .saturating_mul(self.callback_stride)
+            .saturating_add(remainder);
+        self.stats
+            .eligible_executions
+            .store(count, Ordering::Relaxed);
+    }
+
     pub fn needs_registers(&self) -> bool {
         self.callchain.needs_registers()
     }
@@ -436,6 +478,7 @@ impl Profiler {
         let out = args.out.clone();
         let max_depth = args.max_depth;
         let freq = args.freq;
+        let callback_stride = args.callback_stride;
         let callchain = args.callchain;
         let target = target_name.to_string();
         spawn(move || {
@@ -492,6 +535,21 @@ impl Profiler {
                 );
                 let _ = writeln!(summary, "max_stack_depth = {max_depth}");
                 let _ = writeln!(summary, "frequency_hz = {freq}");
+                let _ = writeln!(summary, "callback_stride = {callback_stride}");
+                let _ = writeln!(
+                    summary,
+                    "exec_callbacks = {}",
+                    writer_stats.exec_callbacks.load(Ordering::Relaxed)
+                );
+                let _ = writeln!(
+                    summary,
+                    "eligible_executions = {}",
+                    writer_stats.eligible_executions.load(Ordering::Relaxed)
+                );
+                let _ = writeln!(
+                    summary,
+                    "sampling_policy = global-host-time-with-per-vcpu-execution-gate"
+                );
                 let _ = writeln!(summary, "arch = {target}");
                 let _ = writeln!(summary, "output = {}", out.display());
                 let _ = summary.flush();
@@ -504,7 +562,8 @@ impl Profiler {
         Ok(Self {
             target: target_arch,
             tx,
-            intvl: Duration::from_secs_f64(1.0 / args.freq as f64),
+            interval_ns: Duration::from_secs_f64(1.0 / args.freq as f64).as_nanos() as u64,
+            callback_stride,
             max_depth: args.max_depth,
             mode: args.mode,
             filter_start: args.filter_start,
@@ -515,7 +574,7 @@ impl Profiler {
             filter_kernel: args.filter_kernel,
             callchain: args.callchain,
             started_at: Arc::new(Instant::now()),
-            last: Arc::new(Mutex::new(Instant::now())),
+            next_sample_ns: AtomicU64::new(0),
             stats,
         })
     }

@@ -29,32 +29,41 @@ def main():
             "-fno-optimize-sibling-calls", "-pthread",
             str(Path(__file__).with_name("workload.c")), "-o", str(workload),
         ])
-        for mode in ["tb", "insn"]:
-            for callchain in ["leaf", "fp"]:
-                raw = root / f"{mode}-{callchain}.bin"
-                result = run([
-                    "qemu-x86_64", "-tb-size", "1", "-plugin",
-                    f"{plugin},out={raw},freq=1000,mode={mode},callchain={callchain}",
-                    str(workload),
-                ])
-                if "QPERF_WORKLOAD_DONE" not in result.stdout:
-                    raise RuntimeError("guest workload did not complete")
-                summary = dict(
-                    line.split(" = ", 1)
-                    for line in raw.with_suffix(".summary.txt").read_text().splitlines()
-                )
-                if int(summary["samples"]) == 0 or int(summary["sample_failures"]) != 0:
-                    raise RuntimeError(f"sampling failed: {summary}")
-                if int(summary["dropped_samples"]) != 0:
-                    raise RuntimeError(f"sampling lost records: {summary}")
-                folded = raw.with_suffix(".folded")
-                run([str(analyzer), "--elf", str(workload), str(raw), str(folded)])
-                stacks = [line for line in folded.read_text().splitlines() if "workload_leaf" in line]
-                if not stacks:
-                    raise RuntimeError("no samples resolve to the actual guest workload")
-                if callchain == "fp" and not any("workload_thread" in stack for stack in stacks):
-                    raise RuntimeError("FP unwinding did not recover the workload caller")
-                print(f"PASS: {mode}/{callchain}: {summary['samples']} samples, guest symbols resolved")
+        for mode, callchain, stride in [
+            (mode, callchain, stride)
+            for mode in ["tb", "insn"] for callchain in ["leaf", "fp"] for stride in [1, 256]
+        ]:
+            raw = root / f"{mode}-{callchain}-{stride}.bin"
+            result = run([
+                "qemu-x86_64", "-tb-size", "1", "-plugin",
+                f"{plugin},out={raw},freq=1000,mode={mode},callchain={callchain},callback_stride={stride}",
+                str(workload),
+            ])
+            if "QPERF_WORKLOAD_DONE" not in result.stdout:
+                raise RuntimeError("guest workload did not complete")
+            summary = dict(
+                line.split(" = ", 1)
+                for line in raw.with_suffix(".summary.txt").read_text().splitlines()
+            )
+            if int(summary["samples"]) == 0 or int(summary["sample_failures"]) != 0:
+                raise RuntimeError(f"sampling failed: {summary}")
+            if int(summary["dropped_samples"]) != 0:
+                raise RuntimeError(f"sampling lost records: {summary}")
+            callbacks = int(summary["exec_callbacks"])
+            executions = int(summary["eligible_executions"])
+            if int(summary["callback_stride"]) != stride or callbacks <= 0:
+                raise RuntimeError(f"execution gate was not applied: {summary}")
+            if (stride == 1 and callbacks != executions) or callbacks * stride > executions:
+                raise RuntimeError(f"execution gate counter mismatch: {summary}")
+            folded = raw.with_suffix(".folded")
+            run([str(analyzer), "--elf", str(workload), str(raw), str(folded)])
+            stacks = [line for line in folded.read_text().splitlines() if "workload_leaf" in line]
+            if not stacks:
+                raise RuntimeError("no samples resolve to the actual guest workload")
+            if callchain == "fp" and not any("workload_thread" in stack for stack in stacks):
+                raise RuntimeError("FP unwinding did not recover the workload caller")
+            print(f"PASS: {mode}/{callchain}/stride={stride}: {summary['samples']} samples, "
+                  f"callbacks={callbacks}/{executions}, guest symbols resolved")
 
 
 if __name__ == "__main__":

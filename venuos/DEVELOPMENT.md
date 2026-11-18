@@ -54,7 +54,9 @@
 11. `os/StarryOS/kernel/src/task/user.rs`：在系统调用分发返回后发布既有 tracepoint 子系统的出口事件，不改动系统调用结果或调度状态。
 12. `Cargo.toml` / `Cargo.lock`：固定竞赛侧 kprobe/rbpf 最小源码修复，保留依赖来源与许可证；禁止构建期改写 Cargo 缓存。
 13. `os/StarryOS/kernel/src/kprobe.rs`：返回回调迁移的真实内核回归。
-14. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+14. `tools/qperf/src/{qemu.rs,qemu/ffi.rs,qemu/gate.rs,profiler.rs}`、`tools/qperf/tests/qemu_sample.py` 与
+    `tools/qperf/ABI.md`：扩展既有采样器的 QEMU 条件回调、限频及真实采样回归，不在竞赛目录复制工具。
+15. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

@@ -48,6 +48,18 @@
 说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
 `docs`（上游文档的一行指针）。
 
+本轮观测工具扩展复用既有 qperf，新增接缝集中登记如下；逐 vCPU scoreboard 的所有权与采样偏差见
+[OBSERVABILITY.md](OBSERVABILITY.md)。
+
+| 路径 | 类别 | 原因 | 引入提交 |
+| --- | --- | --- | --- |
+| `tools/qperf/src/qemu.rs` | fix | 在既有翻译回调注册条件执行钩子，退出后统计并释放资源。 | qperf 开销修复阶段 |
+| `tools/qperf/src/qemu/ffi.rs` | seam | 精确绑定 QEMU v11.1.1 scoreboard 与条件回调 API。 | 同上 |
+| `tools/qperf/src/qemu/gate.rs` | fix | 唯一拥有 scoreboard，按逐 CPU 和停止后求和的契约封装 FFI。 | 同上 |
+| `tools/qperf/src/profiler.rs` | fix | 显式配置回调门限，原子时间限频与执行/回调次数报告。 | 同上 |
+| `tools/qperf/tests/qemu_sample.py` | test | 在真实 QEMU 中验证筛选前后的精确计数、有效调用栈与零丢失。 | 同上 |
+| `tools/qperf/ABI.md` | docs | 同步新增 ABI、所有权、限频及回归责任。 | 同上 |
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：

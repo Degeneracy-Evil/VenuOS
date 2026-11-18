@@ -17,9 +17,12 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--arch', choices=base.TARGETS, required=True)
     parser.add_argument('--timeout', type=int, default=300)
+    parser.add_argument('--callback-stride', type=int)
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error('timeout must be positive')
+    if args.callback_stride is not None and not 1 <= args.callback_stride <= 1048576:
+        parser.error('callback stride must be in 1..=1048576')
     source = args.prepared.resolve()
     output = args.output.resolve()
     output.mkdir(parents=True)
@@ -45,6 +48,8 @@ def main():
                 run / 'assets' / args.arch / 'starryos', run / f'{args.arch}-1/qperf.bin', frequency)
             manifest['qemu_extra_args'][1] = manifest['qemu_extra_args'][1].replace(
                 'callchain=fp', f'callchain={callchain}')
+            if args.callback_stride is not None:
+                manifest['qemu_extra_args'][1] += f',callback_stride={args.callback_stride}'
             manifest['qperf_plugin_sha256'] = base.sha256(base.ROOT / 'tools/qperf/target/release/libqperf.so')
         base.write_json(run / 'manifest.json', manifest)
         result = base.run_round(run, manifest, args.arch, 1, args.timeout)
