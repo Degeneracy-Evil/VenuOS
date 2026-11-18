@@ -195,7 +195,7 @@ CPU 停止原因 0 表示达到深度上限，1 表示正常终点或无效下�
 由 `supervisor.py` 串行调用 `buildstorm-profile.run` 的 control 与 observe 模式，完成后执行主机分析。
 两轮复用 `prepared-final-la64` 中源码提交 `365a4e37` 的内核、镜像和官方 QEMU 10.0.2，
 固定 LA 12 vCPU、8 GiB、宿主 NUMA node 1 的独立物理核；实际核号在各轮 `affinity.json` 中核对，
-没有强制 NUMA 内存绑定。以 `status.json` 的 complete 和有效 `comparison.json` 为完成依据，
+没有强制 NUMA 内存绑定。该批次已结束且联合轮失败，回收结论见第 7 节。以 `status.json` 的 complete 和有效 `comparison.json` 为完成依据，
 运行中的日志不作为成本结论。官方 observe 耗时包含装载、导出；原生窗口排除它们但边界不同，
 报告分别列出，单轮也不能代替三轮中位数。
 
@@ -223,3 +223,60 @@ futex 等路径已有本轮实际运行，但没有全参数 Linux 差分回归�
 | openat/RV64=56,LA64=56（诊断节点） | [v6.12.116 open.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/open.c) | 路径、权限与设备 open 成功后分配 fd，打开文件描述由共享引用拥有。 | sys_openat → do_open → DeviceOps::open → NativeStream；初始 user namespace CAP_SYS_ADMIN 门禁，DRAIN_LOCK 保证独占。 | 无法确认 | 双架构第二次打开确认为 EBUSY；节点为项目扩展，未对 Linux 同名协议做兼容声明。 |
 | read/RV64=63,LA64=63（诊断节点） | [v6.12.116 read_write.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/read_write.c) | 按 fd 与访问权限读出字节，可有短读。 | sys_read → File 读出 → NativeStream::read_at；单消费者读取 160 字节整数倍，空队列返回 0。 | 无法确认 | 原始传输、gzip、事件计数、零丢失与主机分析通过；此轮询协议不等同 Linux trace_pipe。 |
 | close/RV64=57,LA64=57（诊断节点） | [v6.12.116 open.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/open.c) | 移除描述符，最后一个打开文件引用释放资源；进程退出也回收描述符。 | sys_close → 描述符表移除 → 最终 File::drop → DeviceOps::close → NativeStream，关闭会话自己的需求 bit。 | 无法确认 | 双架构连续采集及 SIGKILL 后再次打开通过；Linux 无同名设备 release 协议。 |
+
+## 7. 正式编译回收结果
+
+2026-11-18 的 `formal-cost-la64` 已结束，控制轮通过，联合观测轮失败。原始日志和恢复脚本保存在
+`logs/observability-20261118/formal-cost-la64/`，恢复产物位于 `recovery-invalid/` 并显式标记 `valid=false`。
+生产分析器 `read_run` 仍拒绝该输入，没有放宽零丢失与完成标记门禁。
+
+### 7.1 完整性与开销
+
+两轮 manifest 的源码提交、内核、QEMU、镜像一致；重新计算的输入哈希以及两份冻结内核哈希全部匹配。
+两轮实际使用 node 1 的 CPU 90、92 至 112，模拟器使用 114、116，12 vCPU 与 8 GiB 配置相同。
+控制轮官方结果为成功，联合轮虽完成 Cargo 编译并生成 1,714,568 字节产物，探针最终返回错误，
+官方标记为 `ok=false rc=1`。外层脚本的 `BUILDSTORM_SCRIPT_EXIT=0` 不能覆盖这一失败。
+
+| 口径 | 控制轮 | 联合观测轮 | 解释 |
+| --- | --- | --- | --- |
+| 官方外层 elapsed | 1489.31 s | 1993.05 s，失败 | 增加 33.82%；包含装载、导出，不能作为有效计分结果 |
+| axbuild 内部阶段 | 1460.81 s | 1499.36 s | 同名阶段增加 2.64%，仅为本次失败采集下的单轮诊断值 |
+| 原生观测窗口 | 无 | 1538.140 s | 与控制轮官方边界不同；差值 3.28% 不能作为纯插桩开销 |
+| 整轮宿主耗时 | 1617.838 s | 2123.672 s | 含启动、预编译和导出 |
+
+联合轮外层比原生窗口多 454.910 s，包括边界、装载和导出成本，现有时间标记不能进一步精确拆分。
+`recover.py` 流式回收并验证 Base64、压缩长度、gzip CRC、160 字节记录对齐、分类计数和内核链接地址。
+EVENTS 为 123,530,410 字节压缩数据，解压后恰为 8,000,000 条记录；MAPPINGS 为 119,250 字节。
+传输文件完整，但采集不完整：
+
+| 问题 | 证据 | 影响 |
+| --- | --- | --- |
+| 客户机记录上限 | `Sink::record` 在 count 大于 8,000,000 后拒收；309,196 次拒收恰等于 metadata.events 减实际记录数 | `events=8,309,196` 表示尝试记录数；`lost` 包含容量拒收，并非全部是 perf 丢包 |
+| 内核源端队列溢出 | `deferred_dropped_delta=1,269,662` | 丢失时刻、类别未分列，不能证明保留前缀无缺口 |
+| 后段没有保存 | 最后记录距开始约 1018.862 s，全窗口 1538.140 s | 约后 519 s 没有记录，保留时跨度仅约 66.24% |
+| 正式完成门禁失败 | 无 OBSERVATION_PASS/PROFILE_PASS，官方 `ok=false` | 不生成有效 comparison，不报告全程调度或等待占比 |
+
+已保存的分类计数之和与 metadata.kinds 完全一致，窗口外记录为零。
+根据当前计数逻辑，309,196 已全部由容量拒收解释，未显示额外 collector transport loss；
+最终错误文本 `perf transport lost` 混合了来源，下一轮应拆分计数。
+容量达到上限后 fork 也不再更新 targets，之后新子任务可能被归为树外，不能把拒收数当作全部遗漏量。
+
+### 7.2 性能线索与下一轮条件
+
+`recovery-invalid/cpu.folded` 与 `hotspots.json` 仅用于失败样本诊断。
+保留 CPU 样本 47,024 个，其中用户态 20,042、内核态 26,982；22,151 个达到八帧上限，
+符号解析仍有 14,658 个 unresolved 帧出现次数。这些计数不能换算成正式编译 CPU 时间比例。
+
+| 线索 | 保留样本中的证据 | 可采取的下一步 |
+| --- | --- | --- |
+| 缺页路径 | 12,851 个内核栈包含 `MmPin::handle_page_fault_with_available_memory`；12,231 个包含 `handle_user_page_fault`，两者重叠 | 优先增加缺页类型、页分配/清零、映射与 TLB 操作的分阶段计数，验证慢路径来源 |
+| IRQ/抢占边界 | 叶符号 `crmd::set_ie` 5540 次、`exit_scheduler_frame_guard_inner` 5221 次，另有 preempt_exit 路径 | 定时器可能延迟至开中断后触发；不能把边界符号样本占比当作函数耗时，应以有界区间测量交叉验证 |
+| 用户编译器 | 可解析 jemalloc 分配、rustc 类型实参及类型驻留路径，但分散且存在未解析地址 | 待完整、分阶段样本后再排序；当前无单一已证实用户态瓶颈 |
+| futex | 仅 51 个完成样本，最长 WAIT_BITSET 约 1.737 s，另有约 0.501 s 超时 | 无法推断锁争用或关键路径损失，也不据此重复“99.87% 等待即锁瓶颈”的解释 |
+
+保留记录的 99.40% 是切换与唤醒，读取的 native 记录有 73.42% 被记为树外；
+后者受 targets 截断影响，不能直接当作完整作用域统计。数据量问题集中在全量调度事件。
+下一轮应先拆分源端、传输和容量丢失计数，保证树身份跟踪独立于存储容量；
+在生产端尽早过滤目标任务，并对长负载采用在线聚合或明确的短时间窗，CPU 与全量调度可分开采集。
+不能抽掉任意调度边后继续计算完整等待时延，也不能只把内存上限调大就宣称解决源队列溢出。
+修复后须在同一冻结输入上重新取得零丢失采集，再评估完整观测成本与热点；本轮不自动重跑相同失败配置。
