@@ -1,0 +1,77 @@
+{
+  "phase": "selftest",
+  "window_ns": 1663445220,
+  "events_in_window": 95993,
+  "events_outside_window": 353,
+  "scheduler_cpu_events_outside_tree": 62654,
+  "event_kinds": {
+    "5": 32,
+    "2": 52640,
+    "1": 39911,
+    "4": 202,
+    "3": 3208
+  },
+  "cpu_samples": 202,
+  "cpu_user_samples": 29,
+  "cpu_kernel_samples": 173,
+  "cpu_truncated_stacks": 191,
+  "scheduler_unknown_transitions": {},
+  "tracked_runtime_threads": 32,
+  "runnable_latency_sample_ns": {
+    "count": 27284,
+    "total": 16360658720,
+    "max": 9422120,
+    "sample_p50": 436680,
+    "sample_p95": 1436950,
+    "sample_p99": 5785310
+  },
+  "limits": [
+    "Timer opportunity sampling, at most 20 Hz per CPU; IRQ-disabled intervals can delay sampling.",
+    "A stack may stop for absent frame pointers or inaccessible frames; truncation is reported.",
+    "Thread time sums overlap; they are not a decomposition of workload wall time.",
+    "Missing scheduler transitions remain unknown, not counted as lock or runqueue delay.",
+    "User mapping snapshots have capture timestamps; generated/deleted images remain unresolved."
+  ],
+  "symbolization": {
+    "resolved_addresses": 57,
+    "unresolved_frame_occurrences": 0,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "futex_call_sites": {
+    "resolved_addresses": 12,
+    "unresolved_frame_occurrences": 0,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "metadata": {
+    "begin_ns": 12618349390,
+    "capture_backend": "native-percpu-ring+syscall-bpf-perf",
+    "cpu_policy": "timer-opportunity-per-cpu-at-most-20Hz",
+    "deferred_dropped_delta": 0,
+    "end_ns": 14281794610,
+    "events": 159000,
+    "format": 1,
+    "kinds": {
+      "1": 39911,
+      "2": 80295,
+      "3": 38424,
+      "4": 338,
+      "5": 32
+    },
+    "lost": 0,
+    "mapping_policy": "process snapshots with capture timestamps; unresolved mappings remain unknown",
+    "phase": "selftest",
+    "scope_policy": "runtime generation tree; scheduler stream filtered offline",
+    "stack_limit": 8
+  },
+  "source_sha256": "531373c9784b69a1fbe691cccf73a3cd76415d62447268b52801ac42c3b506ef",
+  "symbol_inputs": {
+    "kernel_elf": {
+      "path": "venuos/logs/observability-20261118/prepared-la64/assets/la64/starryos",
+      "sha256": "6b5e7162de28939bf5d7853db2f705384ea2c365a171a7cdde82e48c8b3005ba"
+    },
+    "image": {
+      "path": "venuos/logs/probe-loongarch64-1l1tVF/rootfs.img",
+      "sha256": "96d0916974dd4ab0ad2ce4e415367232fa28a1122546c2dd367c907f7280984a"
+    }
+  }
+}

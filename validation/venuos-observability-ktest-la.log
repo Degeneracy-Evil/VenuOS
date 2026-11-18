@@ -1,0 +1,30 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask ktest qemu -p starry-kernel --arch loongarch64`
+[2026-11-18T08:39:49Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-18T08:39:49Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+[axtest] execution plan (1 unit(s)):
+  starry-kernel --test axtest_kernel --target loongarch64-unknown-none-softfloat runtime=starry
+[axtest] running package=starry-kernel test=axtest_kernel target=loongarch64-unknown-none-softfloat
+Using build config: /home/wzy/Venuos/os/StarryOS/configs/board/qemu-loongarch64.toml
+[2026-11-18T08:39:49Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/os/StarryOS/configs/board/qemu-loongarch64.toml
+[axbuild] cargo build package=starry-kernel target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/os/StarryOS/configs/board/qemu-loongarch64.toml ...
+AX_ARCH=loongarch64
+AX_LOG=warn
+AX_TARGET=loongarch64-unknown-none-softfloat
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starry-kernel --test axtest_kernel --target scripts/targets/bare/loongarch64-unknown-none-softfloat.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,axplat-dyn/efi,axtest -Z json-target-spec -Z build-std=core,alloc --config target.loongarch64-unknown-none-softfloat.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings", "--cfg", "axtest", "--check-cfg", "cfg(axtest)"] --release --message-format json-render-diagnostics
+   Compiling rbpf v0.4.1 (/home/wzy/Venuos/venuos/patches/rbpf)
+   Compiling ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+   Compiling ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+   Compiling ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+   Compiling ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+   Compiling ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+   Compiling ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `release` profile [optimized] target(s) in 1m 59s
+[axbuild] cargo build package=starry-kernel target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/os/StarryOS/configs/board/qemu-loongarch64.toml ... done (119.77s)
