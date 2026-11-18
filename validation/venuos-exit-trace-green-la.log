@@ -1,0 +1,388 @@
+warning: venuos-profile@0.1.0:    Compiling venuos-profile-ebpf v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile-ebpf)
+warning: venuos-profile@0.1.0:     Finished `release` profile [optimized] target(s) in 1.03s
+   Compiling venuos-profile v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile)
+    Finished `release` profile [optimized] target(s) in 1.26s
+debugfs 1.47.2 (1-Jan-2025)
+Allocated inode: 5704
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running `target/debug/tg-xtask starry test qemu --build-config /home/wzy/Venuos/venuos/configs/build-loongarch64-qemu.toml --qemu-config /home/wzy/Venuos/venuos/logs/probe-loongarch64-ZKcVPE/qemu.toml --rootfs /home/wzy/Venuos/venuos/logs/probe-loongarch64-ZKcVPE/rootfs.img`
+[2026-11-18T00:22:40Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-18T00:22:40Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /home/wzy/Venuos/venuos/configs/build-loongarch64-qemu.toml
+[2026-11-18T00:22:40Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/venuos/configs/build-loongarch64-qemu.toml
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu.toml ...
+AX_ARCH=loongarch64
+AX_LOG=warn
+AX_TARGET=loongarch64-unknown-none-softfloat
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/loongarch64-unknown-none-softfloat.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/virtio-blk-pci,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,axplat-dyn/efi -Z json-target-spec -Z build-std=core,alloc --config target.loongarch64-unknown-none-softfloat.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+    Finished `release` profile [optimized] target(s) in 2m 19s
+[axbuild] cargo build package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu.toml ... done (139.94s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release
+[axbuild] starry build package=starryos target=loongarch64-unknown-none-softfloat arch=loongarch64 ... done (156.97s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin ... done (202.57ms)
+[2026-11-18T00:25:17Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/venuos/logs/probe-loongarch64-ZKcVPE/qemu.toml
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.initramfs.cpio
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.initramfs.symbols_kernel.axks.cpio
+Stripping ELF file...
+  original elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos
+  stripped elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --binary-architecture=loongarch64 /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf
+  bin: /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.elf /home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.bin
+running one external Starry QEMU case
+  build config: /home/wzy/Venuos/venuos/configs/build-loongarch64-qemu.toml
+  qemu config: /home/wzy/Venuos/venuos/logs/probe-loongarch64-ZKcVPE/qemu.toml
+  rootfs: /home/wzy/Venuos/venuos/logs/probe-loongarch64-ZKcVPE/rootfs.img (writes discarded)
+[axbuild] qemu run package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json ...
+Preparing OVMF firmware for architecture: LoongArch64
+qemu-system-loongarch64 -smp 12 -machine virt -cpu la464 -nographic -m 2G -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/probe-loongarch64-ZKcVPE/rootfs.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -drive if=pflash,format=raw,unit=0,readonly=on,file=/tmp/ostool/ovmf/loongarch64/code.fd -drive if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.vars.fd -drive format=raw,file=fat:rw:/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/starryos.esp
+InitializeExceptions,IrqEnabled = 0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03041001 I0
+PROGRESS CODE: V03051005 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02011000 I0
+PROGRESS CODE: V02011001 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+[2J[01;01H[=3h[2J[01;01HPROGRESS CODE: V01040001 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V03051007 I0
+PROGRESS CODE: V03051001 I0
+ERROR: C40000002:V03051002 I0 6D33944A-EC75-4855-A54D-809C75241F6C F2719C0
+BdsDxe: failed to load Boot0001 "UEFI QEMU NVMe Ctrl tgoskits 1" from PciRoot(0x0)/Pci(0x1,0x0)/NVMe(0x1,00-00-00-00-00-00-00-00): Not Found
+PROGRESS CODE: V03051001 I0
+PROGRESS CODE: V03058000 I0
+BdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+PROGRESS CODE: V03058001 I0
+BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+UEFI application started.
+UEFI host initramfs loaded: 4739836 bytes
+UEFI console ok.
+No FDT found in UEFI config tables.
+Found ACPI 1.0 RSDP at address: 0xdf7f000
+Found ACPI 2.0 RSDP at address: 0xdf7f014
+Using ACPI 2 RSDP at address: 0xdf7f014
+UEFI setup.
+Kernel LMA: 0xb80b000
+Found Full16550
+  Base address: 0x1fe001e0
+  Baud rate: Some(115200)
+  Clock frequency: None
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Exiting UEFI boot services...
+PROGRESS CODE: V03101019 I0
+Exited boot services, memory map obtained.
+VM Load @PA:0xb80b000
+VM Load Offset: 0x8b80b000
+Memory Map:
+  Free   0x00000000000000 - 0x0000000b385000 (179.52 MiB)
+  Boot   0x0000000b385000 - 0x0000000b80b000 (4.52 MiB)
+  KImg   0x0000000b80b000 - 0x0000000c600000 (13.96 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df76000 (24 KiB)
+  Rsv    0x0000000df76000 - 0x0000000e160000 (1.91 MiB)
+  Free   0x0000000e160000 - 0x0000000e2be000 (1.37 MiB)
+  Rsv    0x0000000e2be000 - 0x0000000f060000 (13.63 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f272000 (264 KiB)
+  Rsv    0x0000000f272000 - 0x0000000f2ae000 (240 KiB)
+  Free   0x0000000f2ae000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  Free   0x00000080000000 - 0x000000f0000000 (1.75 GiB)
+Initialize RAM allocator: 0x0..0xb385000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x30c000 bytes (12 CPUs)
+Flushed RAM used range to memory map: 0x0..0x1000, current: 0x1000
+Flushed RAM used range to memory map: 0x1000..0x30d000, current: 0x30d000
+CPU-local areas allocated at 0x1000 - 0x30d000
+CPU boot vectors: 0x900000000b82b000, refill: 0xb820000
+Page table entry flags: PteConfig { read: true, writable: true, executable: true, lower: false, dirty: false, global: false, mem_attr: Normal }
+KImage              : [0xffffffff80000000, 0xffffffff80e00000) -> [0x000000000b80b000, 0x000000000c60b000) (14 MiB)
+Mapping: vaddr=0xffffffff80000000, paddr=0xb80b000, size=0xe00000
+Boot page table at physical address: 0x30d000
+MMU Entry point at physical address: 0xbdeef20
+MMU Entry virtual address: 0xffffffff805e3f20
+Setting up page table...
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff805e3f20, sp=0x900000000c405000
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Trap vector at 0x900000000b82b000
+Memory Map:
+  Rsv    0x00000000000000 - 0x00000000001000 (4 KiB)
+  PerCPU 0x00000000001000 - 0x0000000030d000 (3.05 MiB)
+  Boot   0x0000000030d000 - 0x00000000317000 (40 KiB)
+  Free   0x00000000317000 - 0x0000000b385000 (176.43 MiB)
+  Boot   0x0000000b385000 - 0x0000000b80b000 (4.52 MiB)
+  KImg   0x0000000b80b000 - 0x0000000c600000 (13.96 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df76000 (24 KiB)
+  Rsv    0x0000000df76000 - 0x0000000e160000 (1.91 MiB)
+  Free   0x0000000e160000 - 0x0000000e2be000 (1.37 MiB)
+  Rsv    0x0000000e2be000 - 0x0000000f060000 (13.63 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f272000 (264 KiB)
+  Rsv    0x0000000f272000 - 0x0000000f2ae000 (240 KiB)
+  Free   0x0000000f2ae000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  MMIO   0x0000001fe00000 - 0x0000001fe01000 (4 KiB)
+  Free   0x00000080000000 - 0x000000f0000000 (1.75 GiB)
+Jumping to main entry point at 0xffffffff8044e380 with SP 0x9000000000042000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = loongarch64
+platform = acpi
+target = loongarch64-unknown-none-softfloat
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 12
+
+Boot at 2026-11-18 00:25:23.111630220 UTC
+
+[37m[  5.107521 0:4294967309 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  5.108320 0:4294967309 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  5.111003 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 14 tracepoints
+kmod subsystem initialized
+
+   OpenRC 0.63 is starting up Linux 10.0.0 (loongarch64)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+Welcome to Starry OS!
+root@starry:~# [6n/usr/bin/venuos-profile && /usr/bin/venuos-profile --latency --sa
+mple-every 1 && /usr/bin/venuos-profile -- /bin/echo VENUOS_WORKLOAD_OK && ! /us
+r/bin/venuos-profile -- /bin/false >/tmp/venuos-profile-failure.log 2>&1 && grep
+ -q 'workload failed' /tmp/venuos-profile-failure.log && printf 'VENUOS_PROBE_CH
+ECK_%s
+> ' PASS
+[37m[  9.117257 1:25769803834 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[  9.124576 1:25769803834 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[  9.135264 2:25769803834 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[  9.137120 1:25769803834 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[  9.137263 1:25769803834 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[  9.137284 1:25769803834 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_BEGIN latency=false sample_every=1024
+syscall	entries	sampled_completions	total_ns	max_ns
+155	8000	0	0	0
+132	24	0	0	0
+135	16	0	0	0
+178	16	0	0	0
+93	8	0	0	0
+98	8	0	0	0
+122	8	0	0	0
+172	8	0	0	0
+215	8	0	0	0
+222	8	0	0	0
+226	8	0	0	0
+VENUOS_PROFILE_PASS syscalls=11 lost=0 self_test_entries=8000
+[37m[  9.872830 1:30064771130 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[  9.873408 1:30064771130 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[  9.874243 1:30064771130 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[  9.874501 1:30064771130 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[  9.874525 1:30064771130 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[  9.874540 1:30064771130 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_RETURN_TRACEPOINT raw_syscalls:sys_exit
+VENUOS_PROFILE_BEGIN latency=true sample_every=1
+syscall	entries	sampled_completions	total_ns	max_ns
+155	8000	8000	348389410	405090
+132	24	24	1209490	87800
+135	16	16	3285110	1841820
+178	16	16	1039110	315990
+93	8	0	0	0
+98	8	8	771890	161890
+122	8	8	3404450	1024380
+172	8	8	427520	97600
+215	8	8	5594460	1383540
+222	8	8	8392260	1626470
+226	8	8	4986750	1207790
+VENUOS_PROFILE_PASS syscalls=11 lost=0 self_test_entries=8000
+[37m[ 10.048810 1:34359738426 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 10.049431 1:34359738426 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 10.050288 1:34359738426 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 10.050436 1:34359738426 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 10.050458 1:34359738426 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 10.050473 1:34359738426 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_BEGIN latency=false sample_every=1024
+VENUOS_WORKLOAD_OK
+syscall	entries	sampled_completions	total_ns	max_ns
+134	5	0	0	0
+214	2	0	0	0
+226	2	0	0	0
+25	1	0	0	0
+57	1	0	0	0
+64	1	0	0	0
+94	1	0	0	0
+96	1	0	0	0
+135	1	0	0	0
+174	1	0	0	0
+221	1	0	0	0
+222	1	0	0	0
+VENUOS_PROFILE_PASS syscalls=12 lost=0 self_test_entries=0
+[37m[ 10.122693 1:38654705722 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 10.123273 1:38654705722 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 10.124085 1:38654705722 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 10.124422 1:38654705722 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 10.124463 1:38654705722 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 10.124479 1:38654705722 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROBE_CHECK_PASS
+root@starry:~# [6n[axbuild] qemu run package=starryos target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json ... done (10.91s)
