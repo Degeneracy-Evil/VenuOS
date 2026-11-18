@@ -1,0 +1,126 @@
+{
+  "phase": "delayed",
+  "lifecycle_context_events": 18,
+  "window_ns": 1017018890,
+  "events_in_window": 108,
+  "events_outside_window": 18,
+  "scheduler_cpu_events_outside_tree": 0,
+  "event_kinds": {
+    "3": 5,
+    "2": 18,
+    "1": 80,
+    "4": 1,
+    "5": 2,
+    "6": 2
+  },
+  "cpu_samples": 1,
+  "cpu_user_samples": 1,
+  "cpu_kernel_samples": 0,
+  "cpu_stacks_at_depth_limit": 0,
+  "cpu_unwind_stop_counts": {
+    "end_or_invalid_fp": 1
+  },
+  "window_boundary_counts": {
+    "wake_without_pre_window_block": 2
+  },
+  "scheduler_unknown_transitions": {},
+  "tracked_runtime_threads": 5,
+  "threads": {
+    "17179869255": {
+      "identity": 236223201335,
+      "observed_on_cpu_ns": 6833320,
+      "blocked_to_wake_ns": 39646830,
+      "runnable_to_run_ns": 171870
+    },
+    "17179869283": {
+      "identity": null,
+      "observed_on_cpu_ns": 0,
+      "blocked_to_wake_ns": 0,
+      "runnable_to_run_ns": 0
+    },
+    "21474836579": {
+      "identity": 244813135929,
+      "observed_on_cpu_ns": 4254570,
+      "blocked_to_wake_ns": 0,
+      "runnable_to_run_ns": 0
+    },
+    "25769803875": {
+      "identity": 249108103226,
+      "observed_on_cpu_ns": 37110710,
+      "blocked_to_wake_ns": 0,
+      "runnable_to_run_ns": 235950
+    },
+    "30064771171": {
+      "identity": 253403070523,
+      "observed_on_cpu_ns": 32982130,
+      "blocked_to_wake_ns": 0,
+      "runnable_to_run_ns": 187150
+    }
+  },
+  "runnable_latency_sample_ns": {
+    "count": 5,
+    "total": 594970,
+    "max": 235950,
+    "sample_p50": 131030,
+    "sample_p95": 187150,
+    "sample_p99": 187150
+  },
+  "limits": [
+    "Timer opportunity sampling, at most 20 Hz per CPU; IRQ-disabled intervals can delay sampling.",
+    "Stacks are bounded to eight frames. Stops distinguish depth limit, unreadable frames, privilege changes and end-or-invalid FP; no full-unwind claim is made.",
+    "Thread time sums overlap; they are not a decomposition of workload wall time.",
+    "Missing scheduler transitions remain unknown, not counted as lock or runqueue delay.",
+    "Window-edge running/blocked/ready intervals are censored; totals cover complete observed intervals only.",
+    "User mapping snapshots have capture timestamps; generated/deleted images remain unresolved."
+  ],
+  "symbolization": {
+    "resolved_addresses": 0,
+    "unresolved_frame_occurrences": 1,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "futex_call_sites": {
+    "resolved_addresses": 0,
+    "unresolved_frame_occurrences": 0,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "metadata": {
+    "begin_ns": 25252596410,
+    "boundary_syscalls": 2,
+    "buffered_event_capacity_bytes": 320000000,
+    "capacity_rejected": 0,
+    "capture_backend": "native-percpu-ring+syscall-bpf-perf",
+    "cpu_policy": "timer-opportunity-per-cpu-at-most-20Hz",
+    "deferred_dropped_delta": 0,
+    "end_ns": 26269615300,
+    "events": 126,
+    "format": 2,
+    "kinds": {
+      "1": 80,
+      "2": 18,
+      "3": 5,
+      "4": 1,
+      "5": 11,
+      "6": 11
+    },
+    "lost": 0,
+    "mapping_policy": "process snapshots with capture timestamps; unresolved mappings remain unknown",
+    "native_records_outside_tree": 7727,
+    "native_records_seen": 7751,
+    "phase": "delayed",
+    "scope_policy": "generation tree; native read precedes complete perf-head snapshots before filtering",
+    "stack_limit": 8,
+    "storage_policy": "bounded RAM during capture; gzip after native descriptor closes",
+    "transport_lost": 0
+  },
+  "source_sha256": "e11ac3031d3f51bbf50b546d91464698d99d0cf63f670044dea13e52215d3843",
+  "symbol_inputs": {
+    "kernel_elf": {
+      "path": "venuos/logs/windowed-20261118/prepared-la64/assets/la64/starryos",
+      "sha256": "57329550d33b0f1fc9ee558a0a76e25144659e3c59f922f62ef085002dd0aebd"
+    },
+    "image": {
+      "path": "venuos/logs/windowed-20261118/prepared-la64/rootfs.img",
+      "sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731"
+    }
+  }
+}

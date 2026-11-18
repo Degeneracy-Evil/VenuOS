@@ -195,3 +195,153 @@ kmod subsystem initialized
  * /run/openrc: creating directory
  * /run/lock: creating directory
  * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+Welcome to Starry OS!
+root@starry:~# [6n/usr/bin/venuos-probe-check
+[37m[ 11.695093 1:261993005101 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 11.700905 1:261993005101 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 11.711979 1:261993005101 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 11.712423 1:261993005101 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 11.712514 1:261993005101 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 11.712541 1:261993005101 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_BEGIN latency=false sample_every=1024
+syscall	entries	sampled_completions	total_ns	max_ns
+155	32000	0	0	0
+132	96	0	0	0
+98	86	0	0	0
+135	64	0	0	0
+178	64	0	0	0
+93	32	0	0	0
+122	32	0	0	0
+172	32	0	0	0
+215	32	0	0	0
+222	32	0	0	0
+226	32	0	0	0
+VENUOS_PROFILE_PASS syscalls=11 lost=0 terminated_samples=0 self_test_entries=32000
+[37m[ 14.751183 0:266287972397 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 14.752773 1:266287972397 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 14.754446 1:266287972397 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 14.754579 1:266287972397 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 14.754608 1:266287972397 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 14.754631 1:266287972397 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 14.775735 1:266287972397 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
+[37m[ 14.775872 1:266287972397 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+VENUOS_PROFILE_RETURN_TRACEPOINT raw_syscalls:sys_exit
+VENUOS_PROFILE_BEGIN latency=true sample_every=1
+syscall	entries	sampled_completions	total_ns	max_ns
+155	32000	32000	81338723600	14711000
+98	104	104	1983551500	105609900
+132	96	96	10599500	1101600
+135	64	64	10628900	1307600
+178	64	64	6392200	354600
+222	33	33	36537200	2316400
+93	32	0	0	0
+122	32	32	28202300	3599200
+172	32	32	3883400	513100
+215	32	32	31427700	1684700
+226	32	32	29077900	1490000
+VENUOS_PROFILE_PASS syscalls=11 lost=0 terminated_samples=32 self_test_entries=32000
+[37m[ 17.919812 1:270582939693 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 17.920727 1:270582939693 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 17.922138 1:270582939693 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 17.922239 1:270582939693 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 17.922285 1:270582939693 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 17.922382 1:270582939693 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 18.026758 2:270582939693 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 118[m[m
+[37m[ 18.030238 3:270582939693 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 135[m[m
+[37m[ 18.032416 3:270582939693 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
+[37m[ 18.032565 3:270582939693 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+VENUOS_OBSERVATION_META {"begin_ns":18035856800,"boundary_syscalls":0,"buffered_event_capacity_bytes":20971520,"capacity_rejected":0,"capture_backend":"native-percpu-ring+syscall-bpf-perf","cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","deferred_dropped_delta":0,"end_ns":24300210800,"events":88244,"format":1,"kinds":{"1":36311,"2":35379,"3":16066,"4":456,"5":32},"lost":0,"mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown","native_records_outside_tree":138146,"native_records_seen":190047,"phase":"selftest","scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering","stack_limit":8,"storage_policy":"bounded RAM during capture; gzip after native descriptor closes","transport_lost":0}
+VENUOS_OBSERVATION_PASS
+VENUOS_PROFILE_PASS syscalls=12 lost=0 terminated_samples=32 self_test_entries=32000
+[37m[ 26.938989 0:287762808877 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 26.940487 1:287762808877 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 26.942030 1:287762808877 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 26.942162 1:287762808877 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 26.942191 1:287762808877 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 26.942214 1:287762808877 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 27.063067 2:287762808877 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 118[m[m
+[37m[ 27.065624 2:287762808877 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 135[m[m
+[37m[ 27.067605 2:287762808877 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
+[37m[ 27.067737 2:287762808877 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+VENUOS_OBSERVATION_META {"begin_ns":27071184100,"boundary_syscalls":0,"buffered_event_capacity_bytes":20480,"capacity_rejected":0,"capture_backend":"native-percpu-ring+syscall-bpf-perf","cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","deferred_dropped_delta":0,"end_ns":28262003600,"events":90,"format":1,"kinds":{"1":67,"2":12,"3":2,"4":4,"5":2,"6":3},"lost":0,"mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown","native_records_outside_tree":6974,"native_records_seen":6992,"phase":"tree","scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering","stack_limit":8,"storage_policy":"bounded RAM during capture; gzip after native descriptor closes","transport_lost":0}
+VENUOS_OBSERVATION_PASS
+VENUOS_PROFILE_PASS syscalls=19 lost=0 terminated_samples=2 self_test_entries=0
+[37m[ 28.752499 1:304942678061 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 28.753545 1:304942678061 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 28.755043 1:304942678061 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 28.755175 1:304942678061 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 28.755204 1:304942678061 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 28.755244 1:304942678061 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 28.891320 1:304942678061 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 118[m[m
+[37m[ 28.895519 1:304942678061 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 135[m[m
+[37m[ 28.897762 1:304942678061 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
+[37m[ 28.897919 1:304942678061 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+Killed
+[37m[ 29.619850 2:25769803829 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 29.624018 1:25769803829 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 29.634280 2:25769803829 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 29.634948 2:25769803829 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 29.635103 2:25769803829 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 29.635133 2:25769803829 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 29.843346 2:25769803829 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 118[m[m
+[37m[ 29.853801 2:25769803829 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 135[m[m
+[37m[ 29.856349 2:25769803829 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
+[37m[ 29.856486 2:25769803829 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+VENUOS_OBSERVATION_META {"begin_ns":29866737000,"boundary_syscalls":0,"buffered_event_capacity_bytes":1280,"capacity_rejected":0,"capture_backend":"native-percpu-ring+syscall-bpf-perf","cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","deferred_dropped_delta":0,"end_ns":29957651200,"events":5,"format":1,"kinds":{"2":2,"4":1,"5":1,"6":1},"lost":0,"mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown","native_records_outside_tree":1093,"native_records_seen":1096,"phase":"compile","scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering","stack_limit":8,"storage_policy":"bounded RAM during capture; gzip after native descriptor closes","transport_lost":0}
+VENUOS_OBSERVATION_PASS
+VENUOS_PROFILE_PASS syscalls=12 lost=0 terminated_samples=0 self_test_entries=0
+[37m[ 30.610942 0:51539607605 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 30.612534 1:51539607605 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 30.614212 1:51539607605 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 30.614370 1:51539607605 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 30.614419 1:51539607605 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 30.614458 1:51539607605 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 30.714794 2:51539607605 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 118[m[m
+[37m[ 30.717960 2:51539607605 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 135[m[m
+[37m[ 30.722732 2:51539607605 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
+[37m[ 30.722857 2:51539607605 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+VENUOS_OBSERVATION_META {"begin_ns":31742365600,"boundary_syscalls":1,"buffered_event_capacity_bytes":320000000,"capacity_rejected":0,"capture_backend":"native-percpu-ring+syscall-bpf-perf","cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","deferred_dropped_delta":0,"end_ns":32760067500,"events":553,"format":2,"kinds":{"1":234,"2":84,"3":16,"4":15,"5":102,"6":102},"lost":0,"mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown","native_records_outside_tree":7561,"native_records_seen":7676,"phase":"delayed","scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering","stack_limit":8,"storage_policy":"bounded RAM during capture; gzip after native descriptor closes","transport_lost":0}
+VENUOS_OBSERVATION_PASS
+VENUOS_PROFILE_PASS syscalls=18 lost=0 terminated_samples=8 self_test_entries=0
+[37m[ 43.159970 2:85899345973 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 43.160889 2:85899345973 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 43.162348 2:85899345973 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 43.162475 2:85899345973 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 43.162505 2:85899345973 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 43.162529 2:85899345973 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 43.265627 2:85899345973 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 118[m[m
+[37m[ 43.268931 2:85899345973 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 135[m[m
+[37m[ 43.270621 2:85899345973 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
+[37m[ 43.270707 2:85899345973 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+[37m[ 43.757721 1:98784247861 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 43.758680 1:98784247861 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 43.760157 1:98784247861 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 43.760302 1:98784247861 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 43.760331 1:98784247861 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 43.760357 1:98784247861 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_BEGIN latency=false sample_every=1024
+VENUOS_WORKLOAD_OK
+syscall	entries	sampled_completions	total_ns	max_ns
+134	5	0	0	0
+214	2	0	0	0
+226	2	0	0	0
+25	1	0	0	0
+57	1	0	0	0
+64	1	0	0	0
+94	1	0	0	0
+96	1	0	0	0
+135	1	0	0	0
+174	1	0	0	0
+221	1	0	0	0
+222	1	0	0	0
+VENUOS_PROFILE_PASS syscalls=12 lost=0 terminated_samples=0 self_test_entries=0
+[37m[ 43.944551 1:103079215157 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 43.945460 1:103079215157 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 43.946886 1:103079215157 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 43.947012 1:103079215157 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 43.947043 1:103079215157 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 43.947072 1:103079215157 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROBE_CHECK_PASS
+root@starry:~# [6n[axbuild] qemu run package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json ... done (44.78s)

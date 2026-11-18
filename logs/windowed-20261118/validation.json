@@ -1,0 +1,65 @@
+{
+  "source_commit": "c3bf612",
+  "standalone_workspace": "Root xtask does not select this standalone workspace; build.sh uses its pinned target configuration.",
+  "checks": {
+    "capacity_red_green": true,
+    "probe_component_tests": 3,
+    "analyzer_tests": 4,
+    "dual_arch_probe_clippy": true,
+    "dual_arch_qemu_integration": true,
+    "window_plan_log_added_after_dual_arch_smoke": "Final raw LA smoke verifies this additional diagnostic marker.",
+    "raw_la_window": {
+      "valid": true,
+      "retained_events": 126,
+      "in_window_events": 108,
+      "lifecycle_context_events": 18,
+      "preexisting_task_native_records": 16,
+      "window_ns": 1017018890,
+      "cpu_samples": 1,
+      "unresolved_frame_occurrences": 1,
+      "unknown_transitions": {}
+    }
+  },
+  "evidence": {
+    "venuos-window-capacity-red.log": {
+      "bytes": 1379,
+      "sha256": "b60e43511440dedf22f7881224edfdb1a6657d74f710dae6b0b8541f84a07f71"
+    },
+    "venuos-window-clippy-rv.log": {
+      "bytes": 442,
+      "sha256": "423b2be71fe33fef27f1f17cd4a3c121e4aabfab1ad821ac32caf03048722f10"
+    },
+    "venuos-window-analysis-tests.log": {
+      "bytes": 102,
+      "sha256": "eb70817cc439ba39a893c76765fa02f746b9b7f9445230e2dd090f210b092df8"
+    },
+    "venuos-window-smoke-rv.log": {
+      "bytes": 28724,
+      "sha256": "a4fede7de1a61f7048650e97e8064aaac3511b7c5647c72187a06f1b3745a456"
+    },
+    "venuos-window-fmt.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "venuos-window-unit.log": {
+      "bytes": 1066,
+      "sha256": "3904902d19b134822e66572a7e448f66635c33f86b523869dc00847549147551"
+    },
+    "venuos-window-clippy-la.log": {
+      "bytes": 442,
+      "sha256": "781c7fada13cb18108fb34b4cefdcc2669bc798b5b57e427e68ed53cda1f2db7"
+    },
+    "venuos-window-smoke-la.log": {
+      "bytes": 32090,
+      "sha256": "db9a024d4bd4e9fba98e1fe017f24354924b3f8c4663b1a2f082294d9f2eff23"
+    },
+    "venuos-window-seams.log": {
+      "bytes": 2255,
+      "sha256": "de262573aeeb4380764a39e742533ddc9e9fe664f0e1c071e2ec3712954ec0d1"
+    },
+    "venuos-window-prepare-la.log": {
+      "bytes": 5453,
+      "sha256": "0033dc3563609fdce5ced424a5e8e3e0d87f3d158fa466967e97ed83c44fb4eb"
+    }
+  }
+}
