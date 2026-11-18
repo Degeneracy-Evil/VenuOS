@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise observation transport rejection and scheduler time attribution."""
 import base64
+import csv
 from collections import Counter
 import gzip
 import importlib.util
@@ -22,8 +23,9 @@ def event(kind, timestamp, subject, values=(), stack=(), identity=1 << 32):
             *stack, *([0] * (8 - len(stack))))
 
 
-def fixture():
-    events = [event(5, 20, 101, (1, 2, 99)), event(2, 30, 0, (101, 1, 0)),
+def fixture(events=None):
+    if events is None:
+        events = [event(5, 20, 101, (1, 2, 99)), event(2, 30, 0, (101, 1, 0)),
               event(2, 70, 101, (0, 3, 0)), event(3, 100, 101, (1, 0)),
               event(2, 120, 0, (101, 1, 0)), event(2, 150, 101, (0, 4, 0)),
               event(4, 130, 101, (0, 1, 1, 1), (0x1000,)),
@@ -61,6 +63,25 @@ class Observations(unittest.TestCase):
             self.assertEqual(report['scheduler_cpu_events_outside_tree'], 1)
             self.assertIn('\t128\tprivate\t-11\t1\t35\t35\t',
                           (output / 'futex-objects.tsv').read_text())
+
+    def test_reused_pid_does_not_merge_distinct_futex_objects(self):
+        _, events, _, _ = observations.read_run(fixture(), 0)
+        events = [event(5, 20, 101, (99, 1, 201)) if row[0] == 5 else
+                  event(1, 140, 101, (98, 35, 0, 0x8000, 128), (0x1100,)) if row[0] == 1 else row
+                  for row in events]
+        events += [event(5, 160, 202, (99, 1, 201)),
+                   event(1, 170, 202, (98, 5, 0, 0x8000, 128), (0x1100,))]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            console = root / 'console.log'; console.write_text(fixture(events))
+            output = root / 'analysis'
+            subprocess.run(['python3', str(SCRIPT), str(console), '--output', str(output)],
+                           check=True, capture_output=True, text=True)
+            with (output / 'futex-objects.tsv').open() as stream:
+                rows = list(csv.DictReader(stream, delimiter='\t'))
+            self.assertEqual(len(rows), 2)
+            self.assertEqual({row['samples'] for row in rows}, {'1'})
+            self.assertEqual(len({row['process_epoch'] for row in rows}), 2)
 
     def test_transport_rejects_loss_corruption_and_later_run_completion(self):
         valid = fixture()

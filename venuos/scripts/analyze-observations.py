@@ -158,7 +158,29 @@ def write_csv(path, header, rows):
         writer.writerows(rows)
 
 
-def distributions(output, syscalls, futex):
+def process_epochs(events):
+    epochs = defaultdict(list)
+    for row in events:
+        if row[0] == 5:
+            epochs[row[5]].append((row[1], 5, row[3]))
+        elif row[0] == 6:
+            epochs[row[2] >> 32].append((row[1], 6, row[3]))
+    for rows in epochs.values():
+        rows.sort()
+    return epochs
+
+
+def process_epoch(identity, timestamp, epochs):
+    tgid = identity >> 32
+    rows = epochs.get(tgid, [])
+    index = bisect.bisect_right(rows, (timestamp, 1 << 64, 1 << 64))
+    if not index:
+        return f'scope-root:{tgid}'
+    when, kind, runtime = rows[index - 1]
+    return f'{"exec" if kind == 6 else "fork"}:{runtime:x}:{when}'
+
+
+def distributions(output, syscalls, futex, events=()):
     grouped = defaultdict(list)
     for _, _, _, number, elapsed, result, _, _, _ in syscalls:
         grouped[(number, result)].append(elapsed)
@@ -166,38 +188,36 @@ def distributions(output, syscalls, futex):
               ((number,result,*[quantiles(values)[key] for key in ('count','total','max','sample_p50','sample_p95','sample_p99')])
                for (number,result),values in sorted(grouped.items())))
     grouped = defaultdict(list)
-    for _, identity, _, _, elapsed, result, address, operation, stack in futex:
-        grouped[(identity>>32,address,operation,result,stack)].append(elapsed)
+    epochs = process_epochs(events)
+    for _, identity, timestamp, _, elapsed, result, address, operation, stack in futex:
+        epoch = process_epoch(identity, timestamp, epochs)
+        grouped[(identity>>32,epoch,address,operation,result,stack)].append(elapsed)
     rows, histogram = [], []
-    for (tgid,address,operation,result,stack), values in sorted(grouped.items()):
+    for (tgid,epoch,address,operation,result,stack), values in sorted(grouped.items()):
         stats = quantiles(values)
         scope = 'private' if operation & 128 else 'shared-unmerged'
         command = operation & ~(128 | 256)
         command_name = {0:'WAIT',1:'WAKE',2:'FD',3:'REQUEUE',4:'CMP_REQUEUE',5:'WAKE_OP',6:'LOCK_PI',7:'UNLOCK_PI',8:'TRYLOCK_PI',9:'WAIT_BITSET',10:'WAKE_BITSET',11:'WAIT_REQUEUE_PI',12:'CMP_REQUEUE_PI',13:'LOCK_PI2'}.get(command,str(command))
         result_name = errno.errorcode.get(-result,'UNKNOWN') if result < 0 else 'success'
-        rows.append((tgid,f'0x{address:x}',operation,scope,result,stats['count'],stats['total'],stats['max'],
+        rows.append((tgid,epoch,f'0x{address:x}',operation,scope,result,stats['count'],stats['total'],stats['max'],
                      stats['sample_p50'],stats['sample_p95'],stats['sample_p99'],','.join(f'{pc:x}' for pc in stack if pc),command_name,result_name))
         for bucket,count in sorted(Counter(value.bit_length() for value in values).items()):
-            histogram.append((tgid,f'0x{address:x}',operation,result,1<<(bucket-1) if bucket else 0,(1<<bucket)-1,count,','.join(f'{pc:x}' for pc in stack if pc)))
-    write_csv(output/'futex-objects.tsv',['tgid','address','op_flags','scope','result','samples','total_ns','max_ns','sample_p50_ns','sample_p95_ns','sample_p99_ns','user_stack','command','result_name'],rows)
-    write_csv(output/'futex-histogram.tsv',['tgid','address','op_flags','result','bucket_low_ns','bucket_high_ns','samples','user_stack'],histogram)
+            histogram.append((tgid,epoch,f'0x{address:x}',operation,result,1<<(bucket-1) if bucket else 0,(1<<bucket)-1,count,','.join(f'{pc:x}' for pc in stack if pc)))
+    write_csv(output/'futex-objects.tsv',['tgid','process_epoch','address','op_flags','scope','result','samples','total_ns','max_ns','sample_p50_ns','sample_p95_ns','sample_p99_ns','user_stack','command','result_name'],rows)
+    write_csv(output/'futex-histogram.tsv',['tgid','process_epoch','address','op_flags','result','bucket_low_ns','bucket_high_ns','samples','user_stack'],histogram)
 
 
 def symbols(output, cpu, mappings, kernel, image, arch, all_events=(), folded_name="cpu"):
     """Resolve frozen system images only; never guess a single ELF for all PIDs."""
-    epochs = defaultdict(list)
-    for event in all_events:
-        if event[0] == 6:
-            epochs[event[2] >> 32].append(event[1])
-    for times in epochs.values():
-        times.sort()
+    generations = process_epochs(all_events)
+    epochs = {tgid: [row[0] for row in rows] for tgid,rows in generations.items()}
     cache, segments, resolved, unresolved = {}, {}, {}, 0
     requests, references = defaultdict(set), {}
     with tempfile.TemporaryDirectory(prefix='venuos-symbols-') as temporary:
         temporary = Path(temporary)
         for event in cpu:
             identity, timestamp, is_user, stack = event[2], event[1], event[5], event[12:20]
-            times = epochs[identity >> 32]
+            times = epochs.get(identity >> 32, [])
             epoch = bisect.bisect_right(times, timestamp)
             low, high = times[epoch-1] if epoch else 0, times[epoch] if epoch < len(times) else 2**64
             snapshots = [row for row in mappings if row.get('identity',0)>>32 == identity>>32
@@ -268,7 +288,8 @@ def symbols(output, cpu, mappings, kernel, image, arch, all_events=(), folded_na
                         unresolved += 1
                         label = f'[unresolved:0x{pc:x}]'
                     labels.append(label.replace(';', '[semicolon]'))
-            folded[';'.join([f'{"user" if is_user else "kernel"}:tgid={identity>>32}',*reversed(labels)])] += 1
+            generation = process_epoch(identity, timestamp, generations)
+            folded[';'.join([f'{"user" if is_user else "kernel"}:tgid={identity>>32}:epoch={generation}',*reversed(labels)])] += 1
         (output/f'{folded_name}.folded').write_text(''.join(f'{stack} {count}\n' for stack,count in folded.most_common()))
     return {'resolved_addresses':len(resolved),'unresolved_frame_occurrences':unresolved,
             'policy':'nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved'}
@@ -298,7 +319,7 @@ def main():
     report,syscalls,futex,cpu=analyze(meta,events)
     for kind,(packed,_) in artifacts.items():
         (output/f'{kind.lower()}.gz').write_bytes(packed)
-    distributions(output,syscalls,futex)
+    distributions(output,syscalls,futex,events)
     report['symbolization']=symbols(output,cpu,mappings,args.kernel_elf,args.image,args.arch,events)
     # Folded call-site weights count samples, never accumulated wait duration.
     call_sites = [(4, row[2], row[1], row[0], 0, 1, sum(bool(pc) for pc in row[8]), 1,

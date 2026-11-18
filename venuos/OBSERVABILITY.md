@@ -59,6 +59,9 @@ scoreboard 不缓存可因扩容失效的 entry 地址；所有访问通过 QEMU
 `Pending` 保存入口原始对象、操作及最多 8 帧无缺页用户栈；`syscall_return` 输出完成时长与原始有符号返回值，分析器分开记录 errno。
 共享 futex 不能仅凭虚拟地址跨进程归并；无法取得共享键时保留进程作用域并明确不能合并。
 
+
+`process_epochs` 按 fork/exec 的原始时间和代际 runtime ID 区分 PID 复用及地址空间变化；futex 对象与直方图键包含该 epoch，避免把不同进程的相同 PID/地址合并。
+
 ### 3.3 CPU 栈归因
 
 `cpu::sample_irq` 使用已有 `InterruptedContext` 在原 timer IRQ 上采集，每 CPU 最多 20 Hz，深度最多 8 帧，固定循环上界。
