@@ -90,6 +90,21 @@
       "path": "/tmp/venuos-observability-ktest-rv.log",
       "sha256": "4b74599dd884c1f4b89a35f40198aa1ed5fde37da982ff38645ee26bed2b2d70",
       "bytes": 109239
+    },
+    "raw_final_analysis_0": {
+      "path": "venuos/logs/observability-20261118/raw-final-la64/analysis-0/report.json",
+      "sha256": "a08adbb3570247259c45bd96521e19d813fdf4fa4fc2b4591ea61425b8f8ea00",
+      "bytes": 8665
+    },
+    "raw_final_analysis_1": {
+      "path": "venuos/logs/observability-20261118/raw-final-la64/analysis-1/report.json",
+      "sha256": "37d05ee2608ffc54e35735476b951c4e3fc931ff4d729c3167b281c3cf99275d",
+      "bytes": 3529
+    },
+    "raw_final_analysis_2": {
+      "path": "venuos/logs/observability-20261118/raw-final-la64/analysis-2/report.json",
+      "sha256": "4b8434749c31416996085bf97244f52deb6f7c19127a3d9f4073d0659c354452",
+      "bytes": 2926
     }
   },
   "std": {
@@ -108,7 +123,72 @@
       "ax-runtime"
     ]
   },
-  "note": "Kernel axtest logs predate the final ring allocation/capacity tuning. Final source has both-architecture probe smoke and 72 kernel Clippy checks. Full compilation overhead remains unmeasured.",
+  "note": "Kernel axtest logs predate final ring allocation/capacity tuning. Final source has both-architecture probe integration, raw LA analysis and 72 kernel Clippy checks. Formal compilation control/observe pair is running; no overhead conclusion yet.",
   "source_inputs": "prepared-final-la64/manifest.json",
-  "source_worktree_clean": true
+  "source_worktree_clean": true,
+  "raw_final_la64": {
+    "selftest": {
+      "window_ns": 3824880760,
+      "events_in_window": 93779,
+      "cpu_samples": 366,
+      "cpu_user_samples": 21,
+      "cpu_kernel_samples": 345,
+      "scheduler_unknown_transitions": {},
+      "symbolization": {
+        "resolved_addresses": 82,
+        "unresolved_frame_occurrences": 0,
+        "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+      },
+      "futex_call_sites": {
+        "resolved_addresses": 16,
+        "unresolved_frame_occurrences": 0,
+        "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+      },
+      "futex_samples": 130
+    },
+    "tree": {
+      "window_ns": 1294241990,
+      "events_in_window": 993,
+      "cpu_samples": 5,
+      "cpu_user_samples": 0,
+      "cpu_kernel_samples": 5,
+      "scheduler_unknown_transitions": {},
+      "symbolization": {
+        "resolved_addresses": 29,
+        "unresolved_frame_occurrences": 0,
+        "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+      },
+      "futex_call_sites": {
+        "resolved_addresses": 0,
+        "unresolved_frame_occurrences": 0,
+        "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+      }
+    },
+    "compile": {
+      "window_ns": 36984960,
+      "events_in_window": 4,
+      "cpu_samples": 0,
+      "cpu_user_samples": 0,
+      "cpu_kernel_samples": 0,
+      "scheduler_unknown_transitions": {},
+      "symbolization": {
+        "resolved_addresses": 0,
+        "unresolved_frame_occurrences": 0,
+        "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+      },
+      "futex_call_sites": {
+        "resolved_addresses": 0,
+        "unresolved_frame_occurrences": 0,
+        "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+      },
+      "fixture_only": true
+    }
+  },
+  "formal_cost": {
+    "directory": "formal-cost-la64",
+    "supervisor_pid": 2579451,
+    "state": "running",
+    "mode": "control",
+    "not_completed_evidence": true
+  }
 }
