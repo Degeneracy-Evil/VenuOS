@@ -1,0 +1,53 @@
+diff --git a/components/ax-task/src/runtime/interface.rs b/components/ax-task/src/runtime/interface.rs
+index deacdd7..37560de 100644
+--- a/components/ax-task/src/runtime/interface.rs
++++ b/components/ax-task/src/runtime/interface.rs
+@@ -526,3 +526,5 @@ pub trait TaskRuntime {
+     /// Reports an unrecoverable scheduler invariant and terminates execution.
+     fn fatal_invariant(code: u32, argument: usize) -> !;
+ }
++
++// Baseline audit selector: no executable changes.
+diff --git a/os/arceos/modules/axruntime/src/thread/runtime_impl.rs b/os/arceos/modules/axruntime/src/thread/runtime_impl.rs
+index 7549dcd..ef8c501 100644
+--- a/os/arceos/modules/axruntime/src/thread/runtime_impl.rs
++++ b/os/arceos/modules/axruntime/src/thread/runtime_impl.rs
+@@ -617,3 +617,5 @@ impl_task_runtime! {
+         }
+     }
+ }
++
++// Baseline audit selector: no executable changes.
+diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
+index 44eff97..5c6b1d0 100644
+--- a/venuos/DEVELOPMENT.md
++++ b/venuos/DEVELOPMENT.md
+@@ -115,3 +115,5 @@ BuildStorm 计时的固定口径见 `venuos/BUILDSTORM.md` §6。
+ 3. Rust 改动跑了 `cargo fmt` + 对应 `cargo xtask clippy`；bug 修复有回归测试且证明过"修前失败、修后通过"。
+ 4. 文档引用的路径/命令真实存在，命令是实际执行过的。
+ 5. 提交标题符合第 3 节的分类，正文写清问题、改动与证据。
++
++基线取证临时接缝：仅为测试选择器给 `components/ax-task/src/runtime/interface.rs` 与 `os/arceos/modules/axruntime/src/thread/runtime_impl.rs` 添加注释；不交付到开发分支。
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index f872041..6d8af71 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -81,3 +81,8 @@
+ 4. **上游合并回来时的顺序**：先 rebase 接缝提交（机械冲突），再 rebase `fix` 提交（人工确认），
+    最后跑两架构构建 + BuildStorm 冒烟。
+ 5. 如果某处改动被上游以等价形式接纳，把该条从台账和允许列表里删掉，并在提交信息里注明上游 PR。
++
++基线取证临时提交：下列文件只附加注释，以选中与开发分支相同的标准库测试；不修改任何可执行代码。
++
++- `components/ax-task/src/runtime/interface.rs`
++- `os/arceos/modules/axruntime/src/thread/runtime_impl.rs`
+diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
+index c1e712f..f308dc4 100644
+--- a/venuos/upstream-touched.txt
++++ b/venuos/upstream-touched.txt
+@@ -34,3 +34,5 @@ tools/qperf/src/qemu/gate.rs
+ tools/qperf/src/profiler.rs
+ tools/qperf/tests/qemu_sample.py
+ tools/qperf/ABI.md
++components/ax-task/src/runtime/interface.rs
++os/arceos/modules/axruntime/src/thread/runtime_impl.rs

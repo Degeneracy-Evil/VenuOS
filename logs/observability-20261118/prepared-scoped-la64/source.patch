@@ -1,0 +1,328 @@
+diff --git a/venuos/probes/syscalls/build.sh b/venuos/probes/syscalls/build.sh
+index 0a6d1b4..1991a39 100755
+--- a/venuos/probes/syscalls/build.sh
++++ b/venuos/probes/syscalls/build.sh
+@@ -4,14 +4,14 @@ set -euo pipefail
+ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
+ . "$repo/venuos/env.sh"
+ export PATH="$repo/tmp/axbuild/starry-host-tools/bin:$PATH"
+-arch=${1:?usage: build.sh riscv64|loongarch64 [build|clippy]}
++arch=${1:?usage: build.sh riscv64|loongarch64 [build|clippy|test]}
+ mode=${2:-build}
+ case "$arch" in
+ riscv64) target=riscv64gc-unknown-linux-musl ;;
+ loongarch64) target=loongarch64-unknown-linux-musl ;;
+ *) echo "Unsupported architecture: $arch" >&2; exit 2 ;;
+ esac
+-case "$mode" in build|clippy) ;; *) echo "Unsupported mode: $mode" >&2; exit 2 ;; esac
++case "$mode" in build|clippy|test) ;; *) echo "Unsupported mode: $mode" >&2; exit 2 ;; esac
+ if ! VENUOS_BPF_LINKER_REAL=$(command -v bpf-linker); then
+     echo 'Missing bpf-linker; install with: cargo install bpf-linker --version 0.10.3 --locked' >&2
+     exit 1
+@@ -19,7 +19,11 @@ fi
+ export VENUOS_BPF_LINKER_REAL
+ export PATH="$repo/venuos/probes/syscalls/host-tools:$PATH"
+ cd "$repo/venuos/probes/syscalls"
+-if [ "$mode" = clippy ]; then
++if [ "$mode" = test ]; then
++    # Root xtask cannot discover this separate workspace. This host component
++    # test does not load BPF; target IRQ/ABI behavior remains a QEMU check.
++    cargo test --locked -p venuos-profile --target x86_64-unknown-linux-gnu
++elif [ "$mode" = clippy ]; then
+     cargo clippy --locked --release --target "$target" \
+         --config "target.$target.linker=\"$arch-linux-musl-gcc\"" \
+         --config "target.$target.rustflags=[\"-Ctarget-feature=+crt-static\",\"-Cforce-frame-pointers=yes\"]" -- -D warnings
+diff --git a/venuos/probes/syscalls/venuos-profile-ebpf/src/observe.rs b/venuos/probes/syscalls/venuos-profile-ebpf/src/observe.rs
+index 970146c..6ca71fa 100644
+--- a/venuos/probes/syscalls/venuos-profile-ebpf/src/observe.rs
++++ b/venuos/probes/syscalls/venuos-profile-ebpf/src/observe.rs
+@@ -26,7 +26,24 @@ fn tracked(runtime_id: u64) -> bool {
+ 
+ pub(super) fn output(ctx: &impl aya_ebpf::EbpfContext, event: Event) {
+     if super::config(OBSERVE) != 0 {
+-        EVENTS.output(ctx, event, 0);
++        // SAFETY: Aya's pinned PerfEventArray is repr(transparent) over its
++        // MapDef, so this is the same map relocation as its output() wrapper.
++        // The fully initialized fixed-size Event has no padding, is readable
++        // for the synchronous helper, and is not retained. Check the helper
++        // result too: Aya's output() discards it, and a final dropped event
++        // need not be followed by a record carrying PERF_RECORD_LOST.
++        let result = unsafe {
++            aya_ebpf::helpers::bpf_perf_event_output(
++                ctx.as_ptr(),
++                core::ptr::from_ref(&EVENTS).cast_mut().cast(),
++                u64::from(u32::MAX),
++                core::ptr::from_ref(&event).cast_mut().cast(),
++                core::mem::size_of::<Event>() as u64,
++            )
++        };
++        if result != 0 {
++            super::lost(0);
++        }
+     }
+ }
+ 
+diff --git a/venuos/probes/syscalls/venuos-profile/src/main.rs b/venuos/probes/syscalls/venuos-profile/src/main.rs
+index 9381c40..6e32bd5 100644
+--- a/venuos/probes/syscalls/venuos-profile/src/main.rs
++++ b/venuos/probes/syscalls/venuos-profile/src/main.rs
+@@ -83,7 +83,7 @@ fn options() -> anyhow::Result<Options> {
+             );
+         }
+     }
+-    result.tree |= result.observe && !result.command.is_empty();
++    result.tree |= result.observe;
+     Ok(result)
+ }
+ 
+diff --git a/venuos/probes/syscalls/venuos-profile/src/observe.rs b/venuos/probes/syscalls/venuos-profile/src/observe.rs
+index ad9e328..66024a3 100644
+--- a/venuos/probes/syscalls/venuos-profile/src/observe.rs
++++ b/venuos/probes/syscalls/venuos-profile/src/observe.rs
+@@ -35,19 +35,22 @@ struct Collected {
+     lost: u64,
+     kinds: BTreeMap<u64, u64>,
+     mappings: Vec<Value>,
++    native_seen: u64,
++    native_excluded: u64,
+ }
+ 
+ struct Sink {
+     collected: Collected,
+-    writer: GzEncoder<BufWriter<File>>,
++    records: Vec<Event>,
++    targets: BTreeSet<u64>,
+     seen: BTreeSet<u32>,
+ }
+ 
+ impl Sink {
+-    fn new(path: PathBuf) -> anyhow::Result<Self> {
+-        let writer = GzEncoder::new(BufWriter::new(File::create(&path)?), Compression::fast());
+-        Ok(Self {
+-            writer,
++    fn new(path: PathBuf) -> Self {
++        Self {
++            records: Vec::new(),
++            targets: BTreeSet::new(),
+             seen: BTreeSet::new(),
+             collected: Collected {
+                 path,
+@@ -55,8 +58,10 @@ impl Sink {
+                 lost: 0,
+                 kinds: BTreeMap::new(),
+                 mappings: Vec::new(),
++                native_seen: 0,
++                native_excluded: 0,
+             },
+-        })
++        }
+     }
+ 
+     fn record(&mut self, event: Event) -> anyhow::Result<()> {
+@@ -66,20 +71,10 @@ impl Sink {
+             return Ok(());
+         }
+         *self.collected.kinds.entry(event.kind).or_insert(0) += 1;
+-        let mut encoded = [0; 160];
+-        let mut words = [0; 20];
+-        words[..4].copy_from_slice(&[
+-            event.kind,
+-            event.timestamp_ns,
+-            event.identity,
+-            event.subject,
+-        ]);
+-        words[4..12].copy_from_slice(&event.values);
+-        words[12..].copy_from_slice(&event.stack);
+-        for (index, word) in words.into_iter().enumerate() {
+-            encoded[index * 8..index * 8 + 8].copy_from_slice(&word.to_le_bytes());
++        if event.kind == 5 {
++            self.targets.insert(event.subject);
+         }
+-        self.writer.write_all(&encoded)?;
++        self.records.push(event);
+         let tgid = (event.identity >> 32) as u32;
+         if tgid != 0
+             && (event.kind == EVENT_CPU || event.kind == 6)
+@@ -100,8 +95,42 @@ impl Sink {
+         Ok(())
+     }
+ 
++    fn native(&mut self, event: Event) -> anyhow::Result<()> {
++        self.collected.native_seen += 1;
++        if self.targets.contains(&event.subject)
++            || (event.kind == 2 && self.targets.contains(&event.values[0]))
++        {
++            self.record(event)?;
++        } else {
++            self.collected.native_excluded += 1;
++        }
++        Ok(())
++    }
++
+     fn finish(self) -> anyhow::Result<Collected> {
+-        self.writer.finish()?.flush()?;
++        // Capture has closed before serialization or compression starts. The
++        // bounded vector owns observations, not another scheduler state model.
++        let mut writer = GzEncoder::new(
++            BufWriter::new(File::create(&self.collected.path)?),
++            Compression::fast(),
++        );
++        for event in self.records {
++            let mut words = [0; 20];
++            words[..4].copy_from_slice(&[
++                event.kind,
++                event.timestamp_ns,
++                event.identity,
++                event.subject,
++            ]);
++            words[4..12].copy_from_slice(&event.values);
++            words[12..].copy_from_slice(&event.stack);
++            let mut encoded = [0; 160];
++            for (index, word) in words.into_iter().enumerate() {
++                encoded[index * 8..index * 8 + 8].copy_from_slice(&word.to_le_bytes());
++            }
++            writer.write_all(&encoded)?;
++        }
++        writer.finish()?.flush()?;
+         Ok(self.collected)
+     }
+ }
+@@ -197,14 +226,23 @@ impl Collector {
+                 // SAFETY: gettid has no pointer arguments.
+                 let tid = unsafe { libc::syscall(libc::SYS_gettid) } as u64;
+                 let mut sink =
+-                    Sink::new(PathBuf::from(format!("/tmp/venuos-observation-{tid}.gz")))?;
++                    Sink::new(PathBuf::from(format!("/tmp/venuos-observation-{tid}.gz")));
+                 ready.send(tid).context("publish collector TID")?;
+                 let mut chunk = [0; 160 * 1024];
+                 loop {
+-                    let mut any = false;
++                    // A fork's perf record is published before child activation.
++                    // Read native records first, then consume each perf head
++                    // snapshot in full: every fork preceding this native batch
++                    // has then been observed, even if the child migrated CPUs.
++                    let count = native.read(&mut chunk)?;
++                    ensure!(
++                        count.is_multiple_of(160),
++                        "partial native observation record"
++                    );
++                    let mut any = count != 0;
+                     let mut error = None;
+                     for buffer in &mut buffers {
+-                        let _ = buffer.try_fold(0usize, |count, record| {
++                        let _: std::ops::ControlFlow<()> = buffer.try_fold((), |(), record| {
+                             match record {
+                                 PerfEvent::Lost { count } => sink.collected.lost += count,
+                                 PerfEvent::Sample { head, tail } => {
+@@ -218,35 +256,17 @@ impl Collector {
+                                     }
+                                 }
+                             }
+-                            if count >= 31 {
+-                                std::ops::ControlFlow::Break(())
+-                            } else {
+-                                std::ops::ControlFlow::Continue(count + 1)
+-                            }
++                            std::ops::ControlFlow::Continue(())
+                         });
+                     }
+                     if let Some(error) = error {
+                         return Err(error);
+                     }
+-                    // Scheduler traffic can exceed sampled syscall traffic.
+-                    // Drain bounded batches fairly instead of starving this ring
+-                    // behind a full per-CPU perf-buffer sweep.
+-                    for _ in 0..16 {
+-                        let count = native.read(&mut chunk)?;
+-                        ensure!(
+-                            count.is_multiple_of(160),
+-                            "partial native observation record"
+-                        );
+-                        any |= count != 0;
+-                        for record in chunk[..count].as_chunks::<160>().0 {
+-                            if let Some(event) = decode(record, &[]) {
+-                                sink.record(event)?;
+-                            } else {
+-                                sink.collected.lost += 1;
+-                            }
+-                        }
+-                        if count == 0 {
+-                            break;
++                    for record in chunk[..count].as_chunks::<160>().0 {
++                        if let Some(event) = decode(record, &[]) {
++                            sink.native(event)?;
++                        } else {
++                            sink.collected.lost += 1;
+                         }
+                     }
+                     if finished.load(Ordering::Acquire) && !any {
+@@ -308,7 +328,9 @@ impl Collector {
+             json!({"format":1,"phase":phase,"begin_ns":begin,"end_ns":end,
+             "events":collected.count,"lost":collected.lost,"deferred_dropped_delta":drops-self.initial_drops,
+             "kinds":collected.kinds,"capture_backend":"native-percpu-ring+syscall-bpf-perf",
+-            "scope_policy":"runtime generation tree; scheduler stream filtered offline",
++            "scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering",
++            "native_records_seen":collected.native_seen,"native_records_outside_tree":collected.native_excluded,
++            "storage_policy":"bounded RAM during capture; gzip after native descriptor closes",
+             "cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","stack_limit":8,
+             "mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown"})
+         );
+@@ -384,3 +406,58 @@ fn decode(head: &[u8], tail: &[u8]) -> Option<Event> {
+     }
+     Some(event)
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn native_scope_preserves_both_switch_endpoints_after_fork_admission() {
++        let mut sink = Sink::new(PathBuf::from("unused-in-memory-test.gz"));
++        let wake = Event {
++            kind: 3,
++            timestamp_ns: 10,
++            subject: 42,
++            ..Event::default()
++        };
++        sink.native(wake).unwrap();
++        sink.record(Event {
++            kind: 5,
++            timestamp_ns: 11,
++            subject: 42,
++            ..Event::default()
++        })
++        .unwrap();
++        let mut incoming = Event {
++            kind: 2,
++            timestamp_ns: 12,
++            subject: 100,
++            ..Event::default()
++        };
++        incoming.values[0] = 42;
++        sink.native(incoming).unwrap();
++        sink.native(Event {
++            timestamp_ns: 13,
++            ..wake
++        })
++        .unwrap();
++        sink.native(Event {
++            kind: 4,
++            timestamp_ns: 14,
++            subject: 999,
++            ..Event::default()
++        })
++        .unwrap();
++        assert_eq!(sink.collected.count, 3);
++        assert_eq!(
++            sink.records
++                .iter()
++                .map(|event| event.kind)
++                .collect::<Vec<_>>(),
++            [5, 2, 3]
++        );
++        assert_eq!(sink.collected.native_seen, 4);
++        assert_eq!(sink.collected.native_excluded, 2);
++        assert_eq!(sink.collected.lost, 0);
++    }
++}
