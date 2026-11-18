@@ -842,3 +842,1035 @@ ok: starry-kernel (feature: qperf-metrics, target: riscv64gc-unknown-none-elf)
 [48/106] starry-kernel (feature: rdif-pinctrl, target: riscv64gc-unknown-none-elf)
           cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features rdif-pinctrl --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
    Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.84s
+ok: starry-kernel (feature: rdif-pinctrl, target: riscv64gc-unknown-none-elf)
+[49/106] starry-kernel (feature: rga, target: riscv64gc-unknown-none-elf)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features rga --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+    Checking rockchip-rga v0.3.0 (/home/wzy/Venuos/drivers/gpu/rockchip-rga)
+    Checking cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+    Checking someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+    Checking somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.81s
+ok: starry-kernel (feature: rga, target: riscv64gc-unknown-none-elf)
+[50/106] starry-kernel (feature: rknpu, target: riscv64gc-unknown-none-elf)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features rknpu --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling rockchip-npu v0.7.0 (/home/wzy/Venuos/drivers/npu/rockchip-npu)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.70s
+ok: starry-kernel (feature: rknpu, target: riscv64gc-unknown-none-elf)
+[51/106] starry-kernel (feature: sg2002, target: riscv64gc-unknown-none-elf)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features sg2002 --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking sg2002-tpu v0.4.1 (/home/wzy/Venuos/drivers/tpu/sg2002-tpu)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+warning: unused dependency `sg200x-bsp`
+   --> os/StarryOS/kernel/Cargo.toml:171:1
+    |
+171 | sg200x-bsp = { workspace = true, optional = true, features = ["c906", "cv182x-host"] }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sg200x-bsp`
+warning: `starry-kernel` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.18s
+ok: starry-kernel (feature: sg2002, target: riscv64gc-unknown-none-elf)
+[52/106] starry-kernel (feature: sg2002-cvi-usb-camera, target: riscv64gc-unknown-none-elf)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features sg2002-cvi-usb-camera --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking sg200x-jpu v0.1.6 (/home/wzy/Venuos/drivers/vpu/sg200x-jpu)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.19s
+ok: starry-kernel (feature: sg2002-cvi-usb-camera, target: riscv64gc-unknown-none-elf)
+[53/106] starry-kernel (feature: uaccess-lock-regression, target: riscv64gc-unknown-none-elf)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features uaccess-lock-regression --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.04s
+ok: starry-kernel (feature: uaccess-lock-regression, target: riscv64gc-unknown-none-elf)
+[54/106] starry-kernel (feature: uvc, target: riscv64gc-unknown-none-elf)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features uvc --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-media v0.1.0 (/home/wzy/Venuos/drivers/media/ax-media)
+    Checking media-uvc v0.1.0 (/home/wzy/Venuos/drivers/media/uvc)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.32s
+ok: starry-kernel (feature: uvc, target: riscv64gc-unknown-none-elf)
+[55/106] starry-kernel (base, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling rockchip-soc v0.4.8 (/home/wzy/Venuos/drivers/soc/rockchip/rockchip-soc)
+   Compiling crab-usb v0.12.1 (/home/wzy/Venuos/drivers/usb/usb-host)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling ax-tracepoint v0.6.1 (/home/wzy/Venuos/components/ax-tracepoint)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking rbpf v0.4.1 (/home/wzy/Venuos/venuos/patches/rbpf)
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking trait-ffi v0.3.1 (/home/wzy/Venuos/components/trait-ffi/trait-ffi)
+    Checking ax-ctor-bare v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare)
+    Checking ax-log v0.6.1 (/home/wzy/Venuos/os/arceos/modules/axlog)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking dma-api v0.10.2 (/home/wzy/Venuos/memory/dma-api)
+    Checking rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+    Checking buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+    Checking axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+    Checking axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Checking ax-cgroup v0.3.0 (/home/wzy/Venuos/components/ax-cgroup)
+    Checking rdif-block v0.13.2 (/home/wzy/Venuos/drivers/interface/rdif-block)
+    Checking rdif-eth v0.6.0 (/home/wzy/Venuos/drivers/interface/rdif-eth)
+    Checking rdif-gpu v0.1.0 (/home/wzy/Venuos/drivers/interface/rdif-gpu)
+    Checking rdif-display v0.5.0 (/home/wzy/Venuos/drivers/interface/rdif-display)
+    Checking rd-net v0.3.3 (/home/wzy/Venuos/drivers/net/rd-net)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.50s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (base, target: x86_64-unknown-none)
+[56/106] starry-kernel (feature: axtest, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features axtest --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking axtest v0.5.16 (/home/wzy/Venuos/components/axtest/axtest)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+warning: unused dependency `axtest`
+  --> os/StarryOS/kernel/Cargo.toml:60:1
+   |
+60 | axtest = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axtest`
+warning: `starry-kernel` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.49s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: axtest, target: x86_64-unknown-none)
+[57/106] starry-kernel (feature: axtest-coverage, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features axtest-coverage --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking axtest v0.5.16 (/home/wzy/Venuos/components/axtest/axtest)
+warning: unused dependency `axtest`
+  --> os/StarryOS/kernel/Cargo.toml:60:1
+   |
+60 | axtest = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axtest`
+warning: `starry-kernel` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.53s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: axtest-coverage, target: x86_64-unknown-none)
+[58/106] starry-kernel (feature: dev-log, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features dev-log --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.32s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: dev-log, target: x86_64-unknown-none)
+[59/106] starry-kernel (feature: dynamic_debug, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features dynamic_debug --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.44s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: dynamic_debug, target: x86_64-unknown-none)
+[60/106] starry-kernel (feature: ext4, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features ext4 --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.30s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: ext4, target: x86_64-unknown-none)
+[61/106] starry-kernel (feature: fat, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features fat --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.61s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: fat, target: x86_64-unknown-none)
+[62/106] starry-kernel (feature: jpeg, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features jpeg --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling rockchip-pm v0.4.10 (/home/wzy/Venuos/drivers/soc/rockchip/rockchip-pm)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking rockchip-jpeg v0.2.0 (/home/wzy/Venuos/drivers/vpu/rockchip-jpeg)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.86s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: jpeg, target: x86_64-unknown-none)
+[63/106] starry-kernel (feature: k230-kpu, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features k230-kpu --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+    Checking cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+    Checking someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+    Checking somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.27s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: k230-kpu, target: x86_64-unknown-none)
+[64/106] starry-kernel (feature: memtrack, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features memtrack --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.81s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: memtrack, target: x86_64-unknown-none)
+[65/106] starry-kernel (feature: qperf-metrics, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features qperf-metrics --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.56s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: qperf-metrics, target: x86_64-unknown-none)
+[66/106] starry-kernel (feature: rdif-pinctrl, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features rdif-pinctrl --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.32s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: rdif-pinctrl, target: x86_64-unknown-none)
+[67/106] starry-kernel (feature: rga, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features rga --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+    Checking rockchip-rga v0.3.0 (/home/wzy/Venuos/drivers/gpu/rockchip-rga)
+    Checking cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+    Checking someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Checking somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.20s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: rga, target: x86_64-unknown-none)
+[68/106] starry-kernel (feature: rknpu, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features rknpu --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling rockchip-npu v0.7.0 (/home/wzy/Venuos/drivers/npu/rockchip-npu)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.16s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: rknpu, target: x86_64-unknown-none)
+[69/106] starry-kernel (feature: sg2002, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features sg2002 --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking sg2002-tpu v0.4.1 (/home/wzy/Venuos/drivers/tpu/sg2002-tpu)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+warning: unused dependency `sg200x-bsp`
+   --> os/StarryOS/kernel/Cargo.toml:171:1
+    |
+171 | sg200x-bsp = { workspace = true, optional = true, features = ["c906", "cv182x-host"] }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `sg200x-bsp`
+warning: `starry-kernel` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.90s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: sg2002, target: x86_64-unknown-none)
+[70/106] starry-kernel (feature: sg2002-cvi-usb-camera, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features sg2002-cvi-usb-camera --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking sg200x-jpu v0.1.6 (/home/wzy/Venuos/drivers/vpu/sg200x-jpu)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.56s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: sg2002-cvi-usb-camera, target: x86_64-unknown-none)
+[71/106] starry-kernel (feature: uaccess-lock-regression, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features uaccess-lock-regression --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.26s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: uaccess-lock-regression, target: x86_64-unknown-none)
+[72/106] starry-kernel (feature: uvc, target: x86_64-unknown-none)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features uvc --target scripts/targets/bare/x86_64-unknown-none.json -Z json-target-spec -Z build-std=core,alloc -- -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking ax-media v0.1.0 (/home/wzy/Venuos/drivers/media/ax-media)
+    Checking media-uvc v0.1.0 (/home/wzy/Venuos/drivers/media/uvc)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.90s
+warning: the following packages contain code that will be rejected by a future version of Rust: bitmaps v3.2.1, chacha20 v0.10.2, core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+ok: starry-kernel (feature: uvc, target: x86_64-unknown-none)
+[73/106] ax-task (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task -- -D warnings
+    Checking ax-linked-list-r4l v0.5.7 (/home/wzy/Venuos/components/linked_list_r4l)
+    Checking lock_api v0.4.14
+    Checking ax-sched v0.5.11 (/home/wzy/Venuos/components/axsched)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.75s
+ok: ax-task (base)
+[74/106] ax-task (feature: fault-injection)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features fault-injection -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.64s
+ok: ax-task (feature: fault-injection)
+[75/106] ax-task (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features lockdep -- -D warnings
+    Checking axpanic v0.1.1 (/home/wzy/Venuos/components/axpanic)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.78s
+ok: ax-task (feature: lockdep)
+[76/106] ax-task (feature: qperf-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features qperf-metrics -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.68s
+ok: ax-task (feature: qperf-metrics)
+[77/106] ax-task (feature: smp)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features smp -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.62s
+ok: ax-task (feature: smp)
+[78/106] ax-task (feature: host-test)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --tests --no-default-features --features host-test -- -D warnings
+    Checking regex-syntax v0.8.11
+    Checking tracing v0.1.44
+   Compiling generator v0.8.10
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking regex-automata v0.4.18
+    Checking matchers v0.2.0
+    Checking tracing-subscriber v0.3.23
+    Checking loom v0.7.2
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.29s
+ok: ax-task (feature: host-test)
+[79/106] ax-runtime (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime -- -D warnings
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling rust_decimal v1.43.0
+    Checking arrayvec v0.7.8
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling num-traits v0.2.19
+    Checking uefi-raw v0.14.0
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking linux-raw-sys v0.12.1
+    Checking axbacktrace v0.4.12 (/home/wzy/Venuos/components/axbacktrace)
+    Checking x86_64 v0.15.5
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-percpu-macros v0.4.12 (/home/wzy/Venuos/components/percpu/percpu_macros)
+   Compiling darling_core v0.23.0
+   Compiling ax-plat-macros v0.3.10 (/home/wzy/Venuos/platforms/ax-plat-macros)
+   Compiling ptr_meta_derive v0.3.2
+   Compiling prettyplease v0.3.0
+   Compiling uefi-macros v0.19.0
+   Compiling ax-ctor-bare-macros v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare_macros)
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking ax-log v0.6.1 (/home/wzy/Venuos/os/arceos/modules/axlog)
+    Checking page-table-generic v0.9.1 (/home/wzy/Venuos/memory/page-table-generic)
+    Checking ranges-ext v0.6.4 (/home/wzy/Venuos/memory/ranges-ext)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking kernutil v0.3.1 (/home/wzy/Venuos/components/kernutil)
+    Checking rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+    Checking buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+    Checking ptr_meta v0.3.2
+    Checking axpoll v0.7.0 (/home/wzy/Venuos/components/axpoll)
+    Checking ax-ctor-bare v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare)
+    Checking axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+    Checking chrono v0.4.45
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking byte-unit v5.2.6
+    Checking x2apic v0.5.0
+    Checking x86-apic-driver v0.2.0 (/home/wzy/Venuos/drivers/intc/x86-apic-driver)
+   Compiling darling_macro v0.23.0
+   Compiling darling v0.23.0
+   Compiling somehal-macros v0.1.7 (/home/wzy/Venuos/platforms/somehal-macros)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking uefi v0.37.0
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.48s
+ok: ax-runtime (base)
+[80/106] ax-runtime (feature: deferred-rootfs)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features deferred-rootfs -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+    Checking memchr v2.8.3
+    Checking axbacktrace v0.4.12 (/home/wzy/Venuos/components/axbacktrace)
+    Checking miniz_oxide v0.9.1
+   Compiling syn v1.0.109
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-memory-set v0.8.0 (/home/wzy/Venuos/memory/memory_set)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-io v0.7.2 (/home/wzy/Venuos/components/axio)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling darling_core v0.13.4
+   Compiling darling_macro v0.13.4
+   Compiling darling v0.13.4
+   Compiling inherit-methods-macro v0.1.0
+    Checking axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.96s
+ok: ax-runtime (feature: deferred-rootfs)
+[81/106] ax-runtime (feature: display)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features display -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.81s
+ok: ax-runtime (feature: display)
+[82/106] ax-runtime (feature: efi)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features efi -- -D warnings
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.22s
+ok: ax-runtime (feature: efi)
+[83/106] ax-runtime (feature: efi-handoff)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features efi-handoff -- -D warnings
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.24s
+ok: ax-runtime (feature: efi-handoff)
+[84/106] ax-runtime (feature: ext-ld)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features ext-ld -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+ok: ax-runtime (feature: ext-ld)
+[85/106] ax-runtime (feature: ext4fs)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features ext4fs -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking rsext4 v0.9.2 (/home/wzy/Venuos/fs/rsext4)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.34s
+ok: ax-runtime (feature: ext4fs)
+[86/106] ax-runtime (feature: fatfs)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features fatfs -- -D warnings
+    Checking starry-fatfs v0.4.1-preview.2
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.42s
+ok: ax-runtime (feature: fatfs)
+[87/106] ax-runtime (feature: fault-injection)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features fault-injection -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.36s
+ok: ax-runtime (feature: fault-injection)
+[88/106] ax-runtime (feature: fp-simd)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features fp-simd -- -D warnings
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+    Checking someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.43s
+ok: ax-runtime (feature: fp-simd)
+[89/106] ax-runtime (feature: fs)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features fs -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.20s
+ok: ax-runtime (feature: fs)
+[90/106] ax-runtime (feature: input)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features input -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.74s
+ok: ax-runtime (feature: input)
+[91/106] ax-runtime (feature: ipi)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features ipi -- -D warnings
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.30s
+ok: ax-runtime (feature: ipi)
+[92/106] ax-runtime (feature: irq-time-accounting)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features irq-time-accounting -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.13s
+ok: ax-runtime (feature: irq-time-accounting)
+[93/106] ax-runtime (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features lockdep -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.42s
+ok: ax-runtime (feature: lockdep)
+[94/106] ax-runtime (feature: net)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features net -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking event-listener v5.4.2
+    Checking zerocopy v0.8.62
+    Checking concurrent-queue v2.5.0
+    Checking smoltcp v0.13.1
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking dma-api v0.10.2 (/home/wzy/Venuos/memory/dma-api)
+    Checking ax-io v0.7.2 (/home/wzy/Venuos/components/axio)
+    Checking event-listener-strategy v0.5.4
+    Checking async-channel v2.5.0
+    Checking rdif-eth v0.6.0 (/home/wzy/Venuos/drivers/interface/rdif-eth)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking rd-net v0.3.3 (/home/wzy/Venuos/drivers/net/rd-net)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ppv-lite86 v0.2.21
+    Checking rand_chacha v0.3.1
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.65s
+ok: ax-runtime (feature: net)
+[95/106] ax-runtime (feature: paging)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features paging -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.32s
+ok: ax-runtime (feature: paging)
+[96/106] ax-runtime (feature: qperf-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features qperf-metrics -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.30s
+ok: ax-runtime (feature: qperf-metrics)
+[97/106] ax-runtime (feature: rtc)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features rtc -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.54s
+ok: ax-runtime (feature: rtc)
+[98/106] ax-runtime (feature: smp)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features smp -- -D warnings
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.30s
+ok: ax-runtime (feature: smp)
+[99/106] ax-runtime (feature: starry-init)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features starry-init -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.26s
+ok: ax-runtime (feature: starry-init)
+[100/106] ax-runtime (feature: std-compat)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features std-compat -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.18s
+ok: ax-runtime (feature: std-compat)
+[101/106] ax-runtime (feature: tls)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features tls -- -D warnings
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.39s
+ok: ax-runtime (feature: tls)
+[102/106] ax-runtime (feature: uspace)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features uspace -- -D warnings
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+    Checking bytemuck v1.25.2
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.66s
+ok: ax-runtime (feature: uspace)
+[103/106] ax-runtime (feature: vmap-task-stack)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features vmap-task-stack -- -D warnings
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.47s
+ok: ax-runtime (feature: vmap-task-stack)
+[104/106] ax-runtime (feature: vsock)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features vsock -- -D warnings
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.89s
+ok: ax-runtime (feature: vsock)
+[105/106] ax-runtime (feature: wake-ipi)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --no-default-features --features wake-ipi -- -D warnings
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+warning: unused dependency `chrono`
+   --> os/arceos/modules/axruntime/Cargo.toml:100:1
+    |
+100 | chrono = {version = "0.4", default-features = false}
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `chrono`
+warning: `ax-runtime` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+ok: ax-runtime (feature: wake-ipi)
+[106/106] ax-runtime (feature: host-test)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-runtime --tests --no-default-features --features host-test -- -D warnings
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+    Checking buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+    Checking axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.68s
+ok: ax-runtime (feature: host-test)
+clippy summary: 3 package(s), 106 check(s), 3 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 106, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-18 16:36:35 +0800
+clippy elapsed: 16m 27s
+all clippy checks passed

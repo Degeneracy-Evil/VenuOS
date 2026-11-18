@@ -908,6 +908,80 @@ index 44eff97..f7c94a3 100644
  
  构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
  `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
+diff --git a/venuos/OBSERVABILITY.md b/venuos/OBSERVABILITY.md
+index 0ef9bec..8457702 100644
+--- a/venuos/OBSERVABILITY.md
++++ b/venuos/OBSERVABILITY.md
+@@ -9,7 +9,7 @@
+ 
+ QEMU `Runtime` 继续拥有翻译采样点和插件生命周期，逐 CPU scoreboard 只承担回调前的内联筛选。
+ 调度状态仍由 ax-task 拥有；观测只复制其已提交状态，不创建第二份调度状态机。
+-客户机进程与地址空间仍由 Starry 管理，探针只关联带身份及时间的事件，退出时释放关联项。
++客户机进程与地址空间仍由 Starry 管理，探针只关联带身份及时间的事件；PENDING 在 syscall 返回或线程退出时删除，TARGETS 保留本次有界会话的代际身份，关闭 BPF map 后统一释放。
+ 
+ ### 1.2 验收条件
+ 
+@@ -39,23 +39,45 @@ scoreboard 不缓存可因扩容失效的 entry 地址；所有访问通过 QEMU
+ ## 3. 调度与同步
+ 
+ 已有 `sched_switch` 使用有界延迟回放，当前导出的字段没有保留原始时间和 CPU，且 reason 不等于 Linux prev_state。
+-先修观测契约，再关联阻塞、唤醒与再次运行；调度原子路径只允许预分配、有界、无分配的记录。
++`SchedWakeRecord` 在队列提交后、释放任务锁后回调，捕获提交前的单调时刻；调度原子路径只允许预分配、有界、无分配的记录。
+ 
+ ### 3.1 时间线
+ 
+ 扩展事件时显式区分原始调度线程 ID 与用户 TID，传递发生时的时间和 CPU，保留原始 reason 名称。
+ 唤醒事件与原有任务状态提交边界一致；不在运行队列锁内执行 BPF 或进行用户内存访问。
+-暂存溢出必须进入消费者完成判定，不允许把丢失的切换当作长阻塞或长运行。
++`NativeStream` 复用每 CPU 的 `DeferredSchedRing`，避免为每条高频事件执行解释器 BPF 和 perf 转发。
++`DRAIN_LOCK` 保证原延迟 worker 与原生读取器仅有一个消费所有者；原生 fd 读出时仍回放已启用的旧 tracepoint 消费者。
++打开 fd 需要初始 user namespace 的 CAP_SYS_ADMIN，第二次打开返回 EBUSY；最终打开文件引用释放后关闭钩子，失败或进程退出不依赖显式清理命令。
++每 CPU 预分配 8,192 条记录，生产者在 IRQ 排除下只写本 CPU，Release/Acquire 发布和回收槽位；每次读取及轮转都有上界。
++关闭原生 fd 后有遗留记录时通知旧 worker。暂存溢出进入消费者完成判定，不能把丢失切换当作长阻塞或长运行。
+ 
+ ### 3.2 futex 归因
+ 
+ 入口采集 op、地址与作用域，出口分开记录成功、EAGAIN、超时及其他错误；每个对象提供次数、累计值、最大值和对数直方图。
+ 等待时长包含阻塞，不等于 CPU 成本；用户调用点及调度时间线用于区分条件变量等待、锁竞争和唤醒后排队。
++`Pending` 保存入口原始对象、操作及最多 8 帧无缺页用户栈；`syscall_return` 输出完成时长与原始有符号返回值，分析器分开记录 errno。
+ 共享 futex 不能仅凭虚拟地址跨进程归并；无法取得共享键时保留进程作用域并明确不能合并。
+ 
++### 3.3 CPU 栈归因
++
++`cpu::sample_irq` 使用已有 `InterruptedContext` 在原 timer IRQ 上采集，每 CPU 最多 20 Hz，深度最多 8 帧，固定循环上界。
++用户帧通过项目 nofault 接口读取，缺页或坏 FP 只截断栈；当前 AArch64 syscall 用户 FP 路径仅有 PC，RV/LA 读取现有 backtrace registers。
++IRQ 关闭区间可推迟采样，频率是机会采样上限，不是定时器编程或 PMU 计数。
++`analyze-observations.py` 校验原始时间窗、gzip、计数和完成状态，按进程及 exec epoch 的映射快照关联 ELF。
++内核符号化先检查启动入口运行地址与 ELF 一致；生成或删除的映像、捕获失败的映射保留 unresolved，不猜测符号。
++
+ ## 4. 范围与验证
+ 
++`Collector` 同时轮转读取 syscall BPF perf 缓冲与原生调度流，把 160 字节小端记录保存为 gzip。
++消费按水位确认窗口内已发布记录，不等待持续产生新事件的全局队列永久清空；丢失、遗留 PENDING 和计数错误均拒绝通过。
++高频 scheduler/CPU 原始流保留全局记录，分析器按 fork 的代际 runtime ID 过滤，原始数据仍可审计。
++
+ 探针默认兼容现有全脚本模式，新增正式编译阶段和目标进程树选择，阶段边界使用客户机时钟。
++`cargo-shim.sh` 只包装官方 `cargo xtask arceos build`，其他命令直接传递参数；官方脚本会重设 PATH，
++因此准备镜像时保留 basename 为 cargo 的 rustup 别名，并在实际 Cargo 路径安装包装器。未知镜像布局拒绝准备，不改官方脚本。
++`VENUOS_COMPILE_PROFILE` 在目标命令启动前取消，避免递归插桩；观察窗口包含目标命令及其派生后代，不包含准备、采集器加载与数据导出。
++官方脚本的 elapsed_s 仍会包含观测器启动和导出，属于诊断轮，不能作为优化计时。
++fork 事件在 staged_task.activate 之前发布，使快速子进程也在运行前纳入 BPF 过滤。
+ fork/exec/exit 身份来自既有所有者；进程映射与符号绑定保存到输出，不把宿主串口接收时刻当作精确内核事件时间。
+ 
+ ### 4.1 回归与成本
+diff --git a/venuos/README.md b/venuos/README.md
+index 5491f18..88082cb 100644
+--- a/venuos/README.md
++++ b/venuos/README.md
+@@ -13,6 +13,8 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的
+ | [GOALS.md](GOALS.md) | 赛题目标、里程碑、已知起点能力、度量规范与风险 |
+ | [BUILDSTORM.md](BUILDSTORM.md) | 官方测例（`final-2026`）的计分细则、脚本实际行为、与官方评测环境的差异对照 |
+ | [BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) | BuildStorm 运行特征、参考项目经验、潜在瓶颈与优化验证清单 |
++| [OBSERVABILITY.md](OBSERVABILITY.md) | 定向 CPU 栈、调度、futex 与编译进程树观测的契约与限制 |
++| [QPERF-TUNING.md](QPERF-TUNING.md) | qperf 内联筛选实现、真实回归与短窗口成本 |
+ | [PROFILING.md](PROFILING.md) | 后台三轮基线、qperf 与 eBPF 工具、观测基础设施修复 |
+ | [CI.md](CI.md) | 私有库 CI、双架构构建与回归、手动完整套件入口 |
+ | [DEVELOPMENT.md](DEVELOPMENT.md) | 开发规范：目录分层、提交分类、接缝清单、与上游 rebase 的节奏 |
 diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
 index f872041..3627bad 100644
 --- a/venuos/UPSTREAM.md
@@ -1051,15 +1125,27 @@ index cd8fe0b..0a6d1b4 100755
 +        --config "target.$target.rustflags=[\"-Ctarget-feature=+crt-static\",\"-Cforce-frame-pointers=yes\"]"
  fi
 diff --git a/venuos/probes/syscalls/check.sh b/venuos/probes/syscalls/check.sh
-index 469a263..ffbd8b1 100755
+index 469a263..c791f31 100755
 --- a/venuos/probes/syscalls/check.sh
 +++ b/venuos/probes/syscalls/check.sh
-@@ -29,7 +29,7 @@ text=text.replace('"(?m)^PROFILE_FAIL"','"(?m)^Error:"')
+@@ -16,6 +16,11 @@ test -f "$image" || cargo xtask starry rootfs --arch "$arch"
+ cp --reflink=auto --sparse=always "$image" "$run/rootfs.img"
+ binary="$repo/venuos/probes/syscalls/target/$target/release/venuos-profile"
+ debugfs -w "$run/rootfs.img" -R "write $binary /usr/bin/venuos-profile"
++debugfs -w "$run/rootfs.img" -R "write $binary /venuos-profile"
++debugfs -w "$run/rootfs.img" -R "write $repo/venuos/probes/syscalls/cargo-shim.sh /usr/bin/venuos-cargo"
++debugfs -w "$run/rootfs.img" -R "set_inode_field /usr/bin/venuos-cargo mode 0100755"
++debugfs -w "$run/rootfs.img" -R "write $repo/venuos/probes/syscalls/check-guest.sh /usr/bin/venuos-probe-check"
++debugfs -w "$run/rootfs.img" -R "set_inode_field /usr/bin/venuos-probe-check mode 0100755"
+ 
+ python3 - "$arch" "$cpus" "$repo" "$run" <<'PY'
+ import pathlib,sys
+@@ -29,7 +34,7 @@ text=text.replace('"(?m)^PROFILE_FAIL"','"(?m)^Error:"')
  text+='''
  [[shell_check_steps]]
  shell_prefix = "root@starry:"
 -shell_cmd = "/usr/bin/venuos-profile && /usr/bin/venuos-profile --latency --sample-every 1 && /usr/bin/venuos-profile -- /bin/echo VENUOS_WORKLOAD_OK && ! /usr/bin/venuos-profile -- /bin/false >/tmp/venuos-profile-failure.log 2>&1 && grep -q 'workload failed' /tmp/venuos-profile-failure.log && printf 'VENUOS_PROBE_CHECK_%s\\n' PASS"
-+shell_cmd = "/usr/bin/venuos-profile && /usr/bin/venuos-profile --latency --sample-every 1 && /usr/bin/venuos-profile --observe --sample-every 1 --phase selftest && /usr/bin/venuos-profile --observe --tree --sample-every 1 --phase tree -- /bin/sh -c '/bin/echo VENUOS_TREE_OK; sleep 1' && /usr/bin/venuos-profile -- /bin/echo VENUOS_WORKLOAD_OK && ! /usr/bin/venuos-profile -- /bin/false >/tmp/venuos-profile-failure.log 2>&1 && grep -q 'workload failed' /tmp/venuos-profile-failure.log && printf 'VENUOS_PROBE_CHECK_%s\\n' PASS"
++shell_cmd = "/usr/bin/venuos-probe-check"
  success_regex = ["(?m)^VENUOS_PROBE_CHECK_PASS\\r?$"]
  '''
  (pathlib.Path(run)/'qemu.toml').write_text(text)
@@ -1234,7 +1320,7 @@ index b39a152..f8bad73 100644
  
  anyhow = { workspace = true, default-features = true }
 diff --git a/venuos/probes/syscalls/venuos-profile/src/main.rs b/venuos/probes/syscalls/venuos-profile/src/main.rs
-index f6540f3..71b719c 100644
+index f6540f3..9381c40 100644
 --- a/venuos/probes/syscalls/venuos-profile/src/main.rs
 +++ b/venuos/probes/syscalls/venuos-profile/src/main.rs
 @@ -1,3 +1,5 @@
@@ -1291,12 +1377,14 @@ index f6540f3..71b719c 100644
              result.latency = true;
          } else if arg == "--sample-every" {
              result.sample_every = args
-@@ -50,13 +78,14 @@ fn options() -> anyhow::Result<Options> {
+@@ -50,13 +78,19 @@ fn options() -> anyhow::Result<Options> {
                  "sample interval must be a nonzero power of two"
              );
          } else {
 -            bail!("usage: venuos-profile [--latency] [--sample-every N] [-- command args...]");
-+            bail!("usage: venuos-profile [--observe] [--tree] [--phase NAME] [--latency] [--sample-every N] [-- command args...]");
++            bail!(
++                "usage: venuos-profile [--observe] [--tree] [--phase NAME] [--latency] [--sample-every N] [-- command args...]"
++            );
          }
      }
 +    result.tree |= result.observe && !result.command.is_empty();
@@ -1305,10 +1393,13 @@ index f6540f3..71b719c 100644
  
 -fn self_test() -> anyhow::Result<u64> {
 +fn self_test(observe: bool) -> anyhow::Result<u64> {
++    if observe {
++        observe::check_stream_exclusive()?;
++    }
      let cpus = aya::util::online_cpus().map_err(|(_, error)| error)?;
      ensure!(!cpus.is_empty(), "no online CPUs");
      ensure!(
-@@ -90,6 +119,15 @@ fn self_test() -> anyhow::Result<u64> {
+@@ -90,6 +124,15 @@ fn self_test() -> anyhow::Result<u64> {
                  ((libc::syscall(libc::SYS_getpid) as u64) << 32)
                      | libc::syscall(libc::SYS_gettid) as u64
              };
@@ -1324,7 +1415,7 @@ index f6540f3..71b719c 100644
              for index in 0..1000 {
                  let pid = if index & 1 == 0 { 0_i64 } else { -1_i64 };
                  // SAFETY: getpgid consumes integer arguments only. The extra
-@@ -130,10 +168,42 @@ fn main() -> anyhow::Result<()> {
+@@ -130,10 +173,42 @@ fn main() -> anyhow::Result<()> {
      config.set(SAMPLE_MASK, options.sample_every - 1, 0)?;
      config.set(LATENCY, u64::from(options.latency), 0)?;
      config.set(SELF_TEST, u64::from(options.command.is_empty()), 0)?;
@@ -1367,7 +1458,7 @@ index f6540f3..71b719c 100644
      if options.latency {
          let program: &mut TracePoint = bpf
              .program_mut("syscall_terminated")
-@@ -155,13 +225,14 @@ fn main() -> anyhow::Result<()> {
+@@ -155,13 +230,14 @@ fn main() -> anyhow::Result<()> {
          .try_into()?;
      program.load()?;
      program.attach("raw_syscalls", "sys_enter")?;
@@ -1383,7 +1474,7 @@ index f6540f3..71b719c 100644
      } else {
          Command::new(&options.command[0])
              .args(&options.command[1..])
-@@ -172,7 +243,26 @@ fn main() -> anyhow::Result<()> {
+@@ -172,7 +248,26 @@ fn main() -> anyhow::Result<()> {
                  Ok(None)
              })
      };
@@ -1410,7 +1501,7 @@ index f6540f3..71b719c 100644
      let program: &mut TracePoint = bpf
          .program_mut("syscall_entry")
          .context("entry program missing")?
-@@ -190,6 +280,10 @@ fn main() -> anyhow::Result<()> {
+@@ -190,6 +285,10 @@ fn main() -> anyhow::Result<()> {
              .try_into()?;
          program.unload()?;
      }
@@ -1422,7 +1513,7 @@ index f6540f3..71b719c 100644
      if options.latency {
          let pending: HashMap<_, u64, Pending> =
 diff --git a/venuos/scripts/buildstorm-profile.py b/venuos/scripts/buildstorm-profile.py
-index 0946910..c5c5b95 100644
+index 0946910..f150337 100644
 --- a/venuos/scripts/buildstorm-profile.py
 +++ b/venuos/scripts/buildstorm-profile.py
 @@ -64,14 +64,30 @@ def prepare(output, arch, node):
@@ -1457,7 +1548,17 @@ index 0946910..c5c5b95 100644
      manifest['assets'][arch].update(image=str(image), image_sha256=base.sha256(image))
      base.write_json(output / 'manifest.json', manifest)
      base.write_json(output / 'status.json', {'state': 'prepared', 'arch': arch})
-@@ -171,6 +187,11 @@ def run(output, source, arch, mode, freq):
+@@ -164,13 +180,20 @@ def run(output, source, arch, mode, freq):
+     manifest = base.freeze(output, [arch], True, source_manifest['requested_node'], source)
+     manifest['measurement'] = mode
+     command = '/bin/sh /glibc/buildstorm_testcode.sh'
+-    if mode == 'smoke':
++    if mode in ('smoke', 'observe-smoke'):
+         command = "/venuos-profile --latency --sample-every 1 -- /bin/sh -c 'grep -q handle_syscall /proc/kallsyms && uname -m'"
++        if mode == 'observe-smoke':
++            command = '/venuos-profile --observe --sample-every 1 --phase selftest'
+         manifest.update(official_workload=False, require_probe=True)
+     if mode in ('count', 'latency'):
          options = ' --latency --sample-every 1024' if mode == 'latency' else ''
          command = f'/venuos-profile{options} -- {command}'
          manifest['require_probe'] = True
@@ -1469,12 +1570,12 @@ index 0946910..c5c5b95 100644
      manifest['guest_command'] = command
      if mode == 'qperf':
          qemu = Path.home() / 'opt/qemu-11.1.1/bin' / f'qemu-system-{base.TARGETS[arch][2]}'
-@@ -202,7 +223,7 @@ def main():
+@@ -202,7 +225,7 @@ def main():
      parser.add_argument('--node', type=int, required=True)
      parser.add_argument('--output', type=Path, required=True)
      parser.add_argument('--prepared', type=Path)
 -    parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf'), default='control')
-+    parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf', 'observe'), default='control')
++    parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf', 'observe', 'observe-smoke'), default='control')
      parser.add_argument('--freq', type=int, default=19)
      args = parser.parse_args()
      if args.output.exists():

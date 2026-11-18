@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-18T16:31:09+0800",
+  "captured_at": "2026-11-18T16:36:44+0800",
   "code_commit": "5badccab0a841004eff5d10ccdfb59d7ddab158d",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -941,17 +941,17 @@
       "file": "logs/observability-20261118/before.json"
     },
     "logs/observability-20261118/working-tree.patch": {
-      "sha256": "7f182a126f84d2c55d20b136c3db088767f8d6cd576a5dcd04f5b2f1055169a3",
-      "bytes": 61532,
+      "sha256": "3c0577469bda023e94b33a1d262d8558dad0bc8e2b30521e8e6b0bb668a24bd1",
+      "bytes": 69106,
       "encoding": "plain",
       "file": "logs/observability-20261118/working-tree.patch"
     },
     "logs/observability-20261118/new-sources.tar.bin": {
-      "sha256": "1fe736a846a778310a819e5ac55373a5be762bf9539218bc410b791366217857",
-      "bytes": 14416,
+      "sha256": "7f52a5cc6ac12c01ff69cfdeb4c0c4620f7afab06f9981a12367c7bd085a2d80",
+      "bytes": 15910,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/1fe736a846a778310a819e5ac55373a5be762bf9539218bc410b791366217857/0000.gzpart"
+        "objects/7f52a5cc6ac12c01ff69cfdeb4c0c4620f7afab06f9981a12367c7bd085a2d80/0000.gzpart"
       ]
     },
     "logs/observability-20261118/native-stream-la3-aborted.json": {
@@ -1013,6 +1013,18 @@
       "bytes": 1133,
       "encoding": "plain",
       "file": "logs/probe-loongarch64-1l1tVF/qemu.toml"
+    },
+    "logs/probe-riscv64-seHsrT/qemu.toml": {
+      "sha256": "3eafbc2fedc4a19f5c6f2d2036008f58a6b271d9c34343f57c820c986017d3f5",
+      "bytes": 2077,
+      "encoding": "plain",
+      "file": "logs/probe-riscv64-seHsrT/qemu.toml"
+    },
+    "logs/probe-riscv64-HU3HKl/qemu.toml": {
+      "sha256": "b8d361ab98e91b39f6100a513590dcd534c448269ac0ab676db2821b4fad2b5a",
+      "bytes": 613,
+      "encoding": "plain",
+      "file": "logs/probe-riscv64-HU3HKl/qemu.toml"
     },
     "logs/observability-20261118/qperf-cost-default/status.json": {
       "sha256": "c1de9a90ef393ecae709d5f9927109afe761c932ddbb0d2fad357e79375c4425",
@@ -1107,10 +1119,88 @@
       "file": "logs/observability-20261118/raw-smoke-la64-2/manifest.json"
     },
     "logs/observability-20261118/raw-smoke-la64-2/status.json": {
-      "sha256": "c4e57c5882965100c834fd88c61602258408cabb6d76673a0979c0c58c81e347",
-      "bytes": 315,
+      "sha256": "6b1fb14425d3ce3a79ec54389fbc85cdb55e4cdea946685cdc11077c5e072e72",
+      "bytes": 321,
       "encoding": "plain",
       "file": "logs/observability-20261118/raw-smoke-la64-2/status.json"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/result.json": {
+      "sha256": "3dc26d3307036caac108b3499c16610b79b1d31cd89903892eac18fe4abd6cd4",
+      "bytes": 258,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/result.json"
+    },
+    "logs/observability-20261118/analysis-la-selftest/syscall-latency.tsv": {
+      "sha256": "726cc08a9d121d769a923cda5a7f17b93e331d60cac25ecba67156f71ea0a6a2",
+      "bytes": 3816,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest/syscall-latency.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest/futex-objects.tsv": {
+      "sha256": "ce707300c7baa04443b804a967614479e6192b747bcda610b4c1d03c0123815e",
+      "bytes": 3749,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest/futex-objects.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest/futex-histogram.tsv": {
+      "sha256": "7a78809a104d126b7c5e9470e4399f83e282b3224f95a2d46ee5b253b556e9f6",
+      "bytes": 2744,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest/futex-histogram.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest/cpu.folded": {
+      "sha256": "1ff33e1e3ae3d70ae99dd2025a099a62e0ea9c9c4592eda928ffe02262a2f1c5",
+      "bytes": 9900,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest/cpu.folded"
+    },
+    "logs/observability-20261118/analysis-la-selftest/scheduler-events.tsv": {
+      "sha256": "000a5ab77d05da94428f4f88fa70fb17597762d5ed55d88209b6939232b29b9d",
+      "bytes": 5897888,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest/scheduler-events.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest/report.json": {
+      "sha256": "3b777e39c71b94d515eabaf22ac3d7b019195e7fa0d795b308dc2088f19640fa",
+      "bytes": 7668,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest/report.json"
+    },
+    "logs/observability-20261118/analysis-la-selftest-symbols/syscall-latency.tsv": {
+      "sha256": "726cc08a9d121d769a923cda5a7f17b93e331d60cac25ecba67156f71ea0a6a2",
+      "bytes": 3816,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest-symbols/syscall-latency.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest-symbols/futex-objects.tsv": {
+      "sha256": "ce707300c7baa04443b804a967614479e6192b747bcda610b4c1d03c0123815e",
+      "bytes": 3749,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest-symbols/futex-objects.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest-symbols/futex-histogram.tsv": {
+      "sha256": "7a78809a104d126b7c5e9470e4399f83e282b3224f95a2d46ee5b253b556e9f6",
+      "bytes": 2744,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest-symbols/futex-histogram.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest-symbols/cpu.folded": {
+      "sha256": "fd174474720cfff0a34391ca947aa68d4b5cdad94bcc05cc591b941f325981c5",
+      "bytes": 10393,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest-symbols/cpu.folded"
+    },
+    "logs/observability-20261118/analysis-la-selftest-symbols/scheduler-events.tsv": {
+      "sha256": "000a5ab77d05da94428f4f88fa70fb17597762d5ed55d88209b6939232b29b9d",
+      "bytes": 5897888,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest-symbols/scheduler-events.tsv"
+    },
+    "logs/observability-20261118/analysis-la-selftest-symbols/report.json": {
+      "sha256": "9258ae9b38ec438b241a1e475a5a5b0779382419f739ff72061b13eb8d028b2d",
+      "bytes": 8059,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/analysis-la-selftest-symbols/report.json"
     },
     "logs/observability-20261118/raw-smoke-la64-2/la64-1/cmd.txt": {
       "sha256": "3ccc61c5741a27d7b2ecbce86d6c07d4435fedac3c0151592b9672083d106e1f",
@@ -1125,22 +1215,64 @@
       "file": "logs/observability-20261118/raw-smoke-la64-2/la64-1/guest-command.txt"
     },
     "logs/observability-20261118/raw-smoke-la64-2/la64-1/console.log": {
-      "sha256": "8bf2cb7269e934bb9ac8ebb8bd7fe35c844c4f6785a72c4baddc5476cb83b579",
-      "bytes": 11444,
+      "sha256": "d936ed0b61bb11e322957c067867d1dd0224e48e014350c9d83662aa3567818f",
+      "bytes": 5220352,
       "encoding": "plain",
       "file": "logs/observability-20261118/raw-smoke-la64-2/la64-1/console.log"
     },
     "logs/observability-20261118/raw-smoke-la64-2/la64-1/host.tsv": {
-      "sha256": "dd363f7cd81201ec1ddc123dd8f98d29469582f66b651d6c49b2dc658fe2dc03",
-      "bytes": 568,
+      "sha256": "e236e8b5947b777f75b0eb12a8029c75aa5154e47f41af926a41fa03b34cee7a",
+      "bytes": 2009,
       "encoding": "plain",
       "file": "logs/observability-20261118/raw-smoke-la64-2/la64-1/host.tsv"
     },
     "logs/observability-20261118/raw-smoke-la64-2/la64-1/affinity.json": {
-      "sha256": "a11bec1b1c84e3285fc9497e8cd2d7979d542042b9273a3a784aea0c69ad6956",
-      "bytes": 5773,
+      "sha256": "938295030c33a375e2bf5aba99917cccc3e8aa3db34adf3b000f2aaa909c31bf",
+      "bytes": 5792,
       "encoding": "plain",
       "file": "logs/observability-20261118/raw-smoke-la64-2/la64-1/affinity.json"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/la64-1/result.json": {
+      "sha256": "3dc26d3307036caac108b3499c16610b79b1d31cd89903892eac18fe4abd6cd4",
+      "bytes": 258,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/la64-1/result.json"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/analysis/syscall-latency.tsv": {
+      "sha256": "7389b7c3786baadb8a3fceea7689e33fe978a00ee6e71cb6bd255b7b7826e2df",
+      "bytes": 3873,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/analysis/syscall-latency.tsv"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/analysis/futex-objects.tsv": {
+      "sha256": "8071db8c2cbe2a877310dea68e85393ce250037637761ea10b1a0d73b1c76059",
+      "bytes": 4086,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/analysis/futex-objects.tsv"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/analysis/futex-histogram.tsv": {
+      "sha256": "713a6eb192d443d2463d2b1d08976364af46cd17ceaa62d9303d4ec49b86477c",
+      "bytes": 2877,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/analysis/futex-histogram.tsv"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/analysis/cpu.folded": {
+      "sha256": "310a84bd924e3d9993ce3960190c7431fd1b6c12c79bc08ce0f789d391bfff2a",
+      "bytes": 22102,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/analysis/cpu.folded"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/analysis/scheduler-events.tsv": {
+      "sha256": "f54db815d839d521452674165169c89ac4a25826ce383e6a60243ef7e92e664b",
+      "bytes": 9678751,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/analysis/scheduler-events.tsv"
+    },
+    "logs/observability-20261118/raw-smoke-la64-2/analysis/report.json": {
+      "sha256": "48acdbee267a16bac4caaa98f449a5816457a8a9825c6c21a9bb49dd4e5283c0",
+      "bytes": 8023,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/raw-smoke-la64-2/analysis/report.json"
     },
     "logs/observability-20261118/raw-smoke-la64-2/assets/la64/starryos.axbt": {
       "sha256": "ce2a381b3a81e24996c5aa6d3dd0e1fe89d6e3be0e9f82b90460b6a0755e139c",
@@ -5537,8 +5669,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "d43ec57289cf433980d9f9dfd30bd1d1d4cebc972d433bffceec9112c3ff6070",
-      "bytes": 140035,
+      "sha256": "c7b5c1d24ba6ed712d58fc2e36d7044ad8071b0e10aeb8e07b41dad16330d6b2",
+      "bytes": 140573,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -5921,8 +6053,8 @@
       "file": "validation/venuos-observability-kernel-clippy.log"
     },
     "validation/venuos-observability-kernel-clippy2.log": {
-      "sha256": "7c69be7c7b4b78f96ca86c64e03bef4d6b9d144b4d2c1ab891490d1cf6c7d03f",
-      "bytes": 74134,
+      "sha256": "e7294d6cd1c1268953275375d46f52ee492dcac8a25e537a7a3be56e3f1c92d1",
+      "bytes": 147430,
       "encoding": "plain",
       "file": "validation/venuos-observability-kernel-clippy2.log"
     },
@@ -5987,10 +6119,46 @@
       "file": "validation/venuos-observability-xtask-affinity.log"
     },
     "validation/venuos-observability-raw-smoke-la2.log": {
-      "sha256": "7beb061ca60d4808da2132de5e6bace97a1615802bf58e6c362c5bf9669f9b04",
-      "bytes": 82,
+      "sha256": "5bf931a35bd7de6cecb8728426e48e96f5c696cd6708a8b88cc8026afcc3ec38",
+      "bytes": 316,
       "encoding": "plain",
       "file": "validation/venuos-observability-raw-smoke-la2.log"
+    },
+    "validation/venuos-observability-smoke-rv-final.log": {
+      "sha256": "273abe1032664dbb935377c8739c2502da7de0aa9a77dad5a900b8d9fb8da5a9",
+      "bytes": 22228,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-smoke-rv-final.log"
+    },
+    "validation/venuos-observability-la-analysis.log": {
+      "sha256": "eaba7724b3aa519c69ed146667982b44f346abd248415614350a11a43b312022",
+      "bytes": 2032,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-la-analysis.log"
+    },
+    "validation/venuos-observability-la-analysis-symbols.log": {
+      "sha256": "fb68d4da6bc5b654212be45150e8d257e3482961970e12becc16bc71f73d4031",
+      "bytes": 2423,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-la-analysis-symbols.log"
+    },
+    "validation/venuos-observability-la-analysis-official-qemu.log": {
+      "sha256": "88599eb7141a7fcf18b1cbf130a8c96282816bba9921c29aa7d63dc39624271e",
+      "bytes": 2436,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-la-analysis-official-qemu.log"
+    },
+    "validation/venuos-observability-smoke-rv2-final.log": {
+      "sha256": "ec8bfcf78fdb56f43877272010f895a7d2838a33d1ecd35f3d63a95e9ee78065",
+      "bytes": 22291,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-smoke-rv2-final.log"
+    },
+    "validation/venuos-observability-probe-clippy-la-final.log": {
+      "sha256": "0baf60e872b4c107e691d40c854b4a25ca3d306874bc33891ede2d300fd645d0",
+      "bytes": 3827,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-probe-clippy-la-final.log"
     },
     "supervisors/venuos-profile-preparation.py": {
       "sha256": "50a0b4bed2b3a774dcbd2b5e3d4bd0d1884ff1855ac3edbe79ba4762f6f35c30",
@@ -6029,11 +6197,11 @@
       "file": "supervisors/venuos-profile-observer-cost.py"
     },
     "probes/riscv64gc-unknown-linux-musl/venuos-profile": {
-      "sha256": "f5683f5a04a73ed80bb3ca271728505d0c822efabb646e0959253ee7648ec5f9",
-      "bytes": 1987632,
+      "sha256": "228d52c85637f55a7c19d8299bc9538c3b4c5b9aacab52d205c21c2f475910cf",
+      "bytes": 2379152,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/f5683f5a04a73ed80bb3ca271728505d0c822efabb646e0959253ee7648ec5f9/0000.gzpart"
+        "objects/228d52c85637f55a7c19d8299bc9538c3b4c5b9aacab52d205c21c2f475910cf/0000.gzpart"
       ]
     },
     "probes/loongarch64-unknown-linux-musl/venuos-profile": {
@@ -6199,6 +6367,16 @@
     {
       "path": "logs/probe-loongarch64-1l1tVF/rootfs.img",
       "bytes": 2743074816,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/probe-riscv64-seHsrT/rootfs.img",
+      "bytes": 2910846976,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/probe-riscv64-HU3HKl/rootfs.img",
+      "bytes": 2910846976,
       "reason": "disk image; see input manifests and reconstruction scripts"
     },
     {
