@@ -299,3 +299,39 @@ TLSF 中位数增加 17.43 s（1.24%），没有测出加速；两组时间范�
 因为两个后端都存在全局锁，而且同时改变了分配策略及内存使用。后续优先回到 BS-02，
 区分匿名首次缺页、COW 与文件缺页，并测准备、提交、分配/清零和 TLB 子步骤。
 在没有这些证据前，不将缺页栈占比直接归为某把锁的耗时，也不扩大到 fault-around 实现。
+
+### 6.6 缺页提交与页缓存锁
+
+继续对中、后段冻结 CPU 栈做离线归类，结果把调查范围收敛到提交阶段。
+下表按栈中出现对应符号计数，同一样本可以落入多列；八帧截断、内联和 IRQ 机会采样使这些
+数字不能作为各子步骤耗时分解，也不能根据未命中符号认定路径没有执行。
+
+| 窗口 | 缺页路径样本 | 提交相关符号 | 内核 PI mutex park | 分配相关符号 | TLB 相关符号 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 30–60 s | 137 | 65 | 0 | 12 | 10 |
+| 700–730 s | 693 | 382 | 106 | 35 | 28 |
+| 1250–1280 s | 751 | 404 | 109 | 56 | 26 |
+
+中、后段合计 215 个缺页样本经过 `pi_park_current_once`，其中 202 个含地址
+`0xffffffff8083d0d8`。对原冻结 ELF 批量运行 `addr2line -a -C -f -i` 后，该地址展开为
+`MappingOperation::with_current_page_backing` → `CowBackend::with_current_page_backing` →
+`CachedFile::with_current_read_backing`，并与 `PiMutexAlgorithm::lock_contended` /
+`wait_for_handoff` 同栈。解析记录及原始地址计数保存在
+`logs/fault-analysis-20261119/inline-batch.txt` 与 `inline.json`；后者单地址解析出现 `.L0`，
+完整内联归因以批量解析记录为依据。原报告只保留最内层函数名，因而将这一层显示为
+`atomic_load`；`PiMutexAlgorithm::new` 也展开为 MM guard 的解锁路径，不能按名称误判为分配锁对象。
+
+[CachedFile::with_current_read_backing](../fs/ax-fs-ng/src/file/cache/mapping.rs) 在第 72 行
+取得每个文件共享的 `page_cache` mutex，持锁核对 backing、epoch、EOF 和失效状态，随后执行
+PTE 发布闭包。[MmPin::resolve_page_fault_plan](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)
+在调用提交阶段时持有进程 MM mutex。因此，文件缓存锁上的等待可能延长 MM 临界区，
+使同进程的其他缺页也等待；同一编译器文件的多个进程可能竞争同一个缓存锁。
+这条等待传播链有源码和实际争用栈支持，但样本没有锁地址、持有者、睡眠区间或文件身份，
+还不能量化其关键路径损失，更不能直接断言等待对象就是 rustc 的某个库文件。
+
+下一项定向测量应优先记录 MM 锁及文件缓存锁的等待/持有时间、文件身份、缺页类型与重试次数，
+在 30 秒窗口内聚合次数和直方图，而不导出每次加锁事件。需要把锁等待与持锁工作分开：
+若 cache 等待高，追踪其持有者及锁内工作；若 MM 提交本身高，再评估批量 PTE/owner 提交。
+现有 backing/EOF 校验与发布必须保持原子性，不能直接把 `publish()` 移出缓存锁。
+LA 的 `update_mmu_cache()` 每次成功缺页会执行本地地址 TLB 失效，因此 `flush_tlb` 样本
+也不能直接解释为远端 IPI 风暴。本轮只做离线分析，没有启动新计时或修改内核。
