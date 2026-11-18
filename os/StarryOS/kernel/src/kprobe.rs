@@ -369,9 +369,7 @@ where
 /// that cannot host a breakpoint is one they chose, not a capability this
 /// kernel lacks.
 #[inline(never)]
-pub fn register_kprobe(
-    builder: ProbeBuilder<KernelKprobeOps>,
-) -> StarryResult<Arc<KernelKprobe>> {
+pub fn register_kprobe(builder: ProbeBuilder<KernelKprobeOps>) -> StarryResult<Arc<KernelKprobe>> {
     with_manager_and_list(|mgr, list| {
         kprobe_crate_register_kprobe(mgr, list, builder).map_err(|error| {
             warn!("kprobe registration rejected: {error:?}");
@@ -668,4 +666,57 @@ pub fn handle_debug(tf: &mut KernelTrapFrame<'_>) -> bool {
         return true;
     }
     false
+}
+
+#[cfg(all(test, axtest, target_arch = "loongarch64"))]
+mod tests {
+    use ax_std::os::arceos::task as scheduler;
+    use kprobe::{CallBackFunc, PtRegs};
+    use scheduler::{
+        sched::{CpuId, CpuSet},
+        thread::current,
+    };
+
+    use super::*;
+
+    #[inline(never)]
+    fn return_target(value: usize) -> usize {
+        core::hint::black_box(value.wrapping_add(1))
+    }
+
+    struct MigrateOnReturn(usize);
+
+    impl CallBackFunc for MigrateOnReturn {
+        fn call(&self, _regs: &mut PtRegs) {
+            let mut mask = CpuSet::empty(ax_hal::cpu_num());
+            assert!(mask.insert(CpuId::new(self.0 as u32)));
+            current::set_current_thread_affinity(mask).unwrap();
+            assert_eq!(ax_hal::percpu::this_cpu_id(), self.0);
+        }
+    }
+
+    #[axtest::axtest]
+    fn return_callback_migration_keeps_destination_cpu_anchor() {
+        let cpus = ax_hal::cpu_num();
+        assert!(cpus > 1, "migration regression requires SMP");
+        let original = current::current_thread_handle()
+            .unwrap()
+            .affinity()
+            .unwrap();
+        let destination = (ax_hal::percpu::this_cpu_id() + 1) % cpus;
+        let probe = register_kretprobe(
+            KretprobeBuilder::<RawSpinLockIrqSaveBackend>::new(1)
+                .with_symbol_addr(return_target as *const () as usize),
+        )
+        .unwrap();
+        probe.register_event_callback(0, Arc::new(MigrateOnReturn(destination)));
+        probe.kprobe().enable();
+        let target = core::hint::black_box(return_target as fn(usize) -> usize);
+        assert_eq!(target(core::hint::black_box(41)), 42);
+        assert_eq!(ax_hal::percpu::this_cpu_id(), destination);
+        probe.kprobe().disable();
+        probe.unregister_event_callback(0);
+        unregister_kretprobe(probe);
+        current::set_current_thread_affinity(original).unwrap();
+    }
 }

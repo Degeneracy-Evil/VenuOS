@@ -39,6 +39,12 @@
 
 | `os/StarryOS/kernel/src/task/pid.rs` | fix | 移除失去唯一生产调用方的 visible_thread_number；原测试的 resolve_role::<Tid> 拒绝断言继续覆盖同一角色规则。 | 本轮性能探测修复 |
 
+| `os/StarryOS/kernel/src/syscall/mod.rs` | seam | 增加 raw_syscalls:sys_exit 定义，复用既有事件布局与注册所有者。 | 返回探针修复阶段 |
+| `os/StarryOS/kernel/src/task/user.rs` | seam | 分发完成且任务未终止时发布 sys_exit，采集发生在 ptrace 出口 stop 与信号/重启处理前。 | 同上 |
+
+| `Cargo.toml`、`Cargo.lock` | seam | 将 kprobe 0.6.0 / rbpf 0.4.1 解析到 venuos/patches 下的最小 CPU-anchor / JMP 立即数扩展修复，保留原包逐文件哈希与许可证。 | 返回探针修复阶段 |
+| `os/StarryOS/kernel/src/kprobe.rs` | test | 返回回调强制迁移后验证目标 CPU 身份与返回值，原依赖真实 QEMU 中 panic。 | 同上 |
+
 说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
 `docs`（上游文档的一行指针）。
 

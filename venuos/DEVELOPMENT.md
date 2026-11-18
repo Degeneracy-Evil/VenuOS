@@ -51,7 +51,10 @@
 8. `os/StarryOS/kernel/src/ebpf/{map,mod}.rs`：per-CPU array 的用户态读出布局修复；不复制或修改外部 `kbpf-basic`。
 9. `os/StarryOS/kernel/src/task/scheduler_task.rs`：为 BPF 复用已有 IRQ 身份快照，避免退出回调访问已撤销的 PID 角色。
 10. `os/StarryOS/kernel/src/task/pid.rs`：删除 BPF 改用 IRQ 快照后无调用方的角色投影方法；角色解析回归继续保留。
-11. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+11. `os/StarryOS/kernel/src/task/user.rs`：在系统调用分发返回后发布既有 tracepoint 子系统的出口事件，不改动系统调用结果或调度状态。
+12. `Cargo.toml` / `Cargo.lock`：固定竞赛侧 kprobe/rbpf 最小源码修复，保留依赖来源与许可证；禁止构建期改写 Cargo 缓存。
+13. `os/StarryOS/kernel/src/kprobe.rs`：返回回调迁移的真实内核回归。
+14. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
