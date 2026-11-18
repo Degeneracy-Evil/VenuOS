@@ -1,0 +1,25 @@
+{
+  "purpose": "runtime validation, not matched observer cost",
+  "result": {
+    "arch": "la64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": 1456.72,
+    "wall_s": 1590.5814647004008,
+    "rss_peak": 2987261952,
+    "mean_cpu_percent": 374.93713309619716,
+    "measurement": "latency",
+    "phases": {
+      "compile_begin_s": 129.39253909140825,
+      "compile_end_s": 1590.3014406654984
+    }
+  },
+  "entries": 601781,
+  "sampled_completions": 465,
+  "pool_misses": 0,
+  "panics": 0,
+  "probe_sha256": "5e43a5858e6aaeef76c1e8be85766b3ec06134acfd9a8db4fdb6f8b3260749a5",
+  "scope": "kernel fixes plus sys_exit pairing; probe predates explicit termination bookkeeping; final probe paired run is separate"
+}
