@@ -391,3 +391,83 @@ VENUOS_FAULT_STARTED 125.89
    Compiling byte-unit v5.2.5
    Compiling ax-page-table-entry v0.8.10 (/work/tgoskits/memory/page_table_entry)
    Compiling numeric-enum-macro v0.2.0
+   Compiling axbacktrace v0.4.5 (/work/tgoskits/components/axbacktrace)
+   Compiling fdt-parser v0.4.19
+   Compiling ax-memory-set v0.6.12 (/work/tgoskits/memory/memory_set)
+   Compiling ax-page-table-multiarch v0.8.13 (/work/tgoskits/memory/page_table_multiarch)
+   Compiling ax-lazyinit v0.4.8 (/work/tgoskits/components/ax-lazyinit)
+   Compiling ax-log v0.5.18 (/work/tgoskits/os/arceos/modules/axlog)
+   Compiling chrono v0.4.45
+   Compiling memchr v2.8.2
+   Compiling axklib v0.7.5 (/work/tgoskits/components/axklib)
+   Compiling linux-raw-sys v0.12.1
+   Compiling ax-ctor-bare v0.4.8 (/work/tgoskits/components/ctor_bare/ctor_bare)
+   Compiling ax-cpu v0.8.3 (/work/tgoskits/components/axcpu)
+   Compiling bitmaps v3.2.1
+   Compiling ax-io v0.6.1 (/work/tgoskits/components/axio)
+   Compiling axpoll v0.5.1 (/work/tgoskits/components/axpoll)
+   Compiling flatten_objects v0.2.4
+   Compiling ax-mm v0.5.28 (/work/tgoskits/os/arceos/modules/axmm)
+   Compiling ax-sync v0.5.28 (/work/tgoskits/os/arceos/modules/axsync)
+   Compiling ax-api v0.7.4 (/work/tgoskits/os/arceos/api/arceos_api)
+   Compiling ax-std v0.5.28 (/work/tgoskits/os/arceos/ulib/axstd)
+   Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
+    Finished `release` profile [optimized] target(s) in 24m 15s
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld.bin
+/root/.rustup/toolchains/nightly-2026-05-28-loongarch64-unknown-linux-gnu/lib/rustlib/loongarch64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/loongarch64-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-loongarch64-unknown-none-softfloat.toml ... done (1476.46s)
+[axbuild] cargo build elf=/work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/loongarch64-unknown-linux-musl/release
+VENUOS_FAULT_REPORT_BEGIN
+window 1 1 825962071270 855962071270
+hist mm_plan_wait 636288420 14292490 0 0 0 0 0 0 0 0 81 169 24424 57197 10113 840 436 194 160 148 227 44 0 17 17 3 0 0 0 0 0 0 0 0
+hist mm_plan_hold 1732782380 711040 0 0 0 0 0 0 0 0 0 0 0 0 7417 27710 56049 2590 263 20 16 5 0 0 0 0 0 0 0 0 0 0 0 0
+hist mm_apply_wait 3889379700 11419520 0 0 0 0 0 0 0 0 16915 47061 28435 125 29 107 16 18 16 7 11 6 37 1213 61 2 0 0 0 0 0 0 0 0
+hist mm_apply_hold 220705014430 23230350 0 0 0 0 0 0 0 0 0 118 1244 56 15 4 9693 20129 11683 1527 38 24 11 16951 32517 41 8 0 0 0 0 0 0 0
+hist cache_publish_wait 102795735380 20563740 0 0 0 0 0 0 0 0 1795 8736 369 4 5 16 16 27 7 2 1 22 26857 22597 40 3 1 0 0 0 0 0 0 0
+hist cache_publish_hold 951072630 531060 0 0 0 0 0 0 0 0 0 0 0 0 8080 24960 26863 493 83 4 14 1 0 0 0 0 0 0 0 0 0 0 0 0
+hist prepare_anon_missing 949221640 731500 0 0 0 0 0 0 0 0 0 0 0 9 453 781 17555 8757 725 185 8 5 0 0 0 0 0 0 0 0 0 0 0 0
+hist prepare_anon_mapped 66648330 214340 0 0 0 0 0 0 0 0 0 0 0 0 605 288 393 1106 12 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+hist prepare_file_missing 114226628170 28375010 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2934 6011 1944 126 11 16 21453 30484 79 12 7 0 0 0 0 0 0 0
+hist prepare_file_mapped 1766550 51520 0 0 0 0 0 0 0 0 0 0 0 4 46 16 15 21 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+hist prepare_swap 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+hist prepare_other_missing 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+hist prepare_other_mapped 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+hist fault_handled 337262157580 32903820 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 505 26467 12588 2348 92 302 868 48970 492 26 0 0 0 0 0 0 0
+hist fault_retry 10352134370 25744070 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 2 1 0 2 1217 168 4 0 0 0 0 0 0 0
+hist fault_failed 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+hist local_tlb 1044120740 521980 0 0 0 0 0 0 0 0 0 0 0 0 20949 63799 7655 201 49 5 12 0 0 0 0 0 0 0 0 0 0 0 0 0
+hist remote_tlb 68273590 434690 0 0 0 0 0 0 0 0 0 0 0 0 208 1217 295 510 211 14 3 0 0 0 0 0 0 0 0 0 0 0 0 0
+file 5121 1 920 8170
+file 4769 655 429910 4933050
+file 5249 5 3170 31890
+file 5347 8 5460 85950
+file 5379 6 4570 57410
+file 4 114 68320 718480
+file 5348 8 18920 73290
+file 5 6 4450 62900
+file 6 301 191170 2187680
+file 5257 14 9310 107190
+file 5165 50 33300 362320
+file 5389 40 20640 240420
+file 5200 11 6840 176260
+file 4369 9221 8542530 72766030
+file 17 25 20820 262290
+file 18 22 16650 193640
+file 3347 5 2590 27790
+file 20 81 55760 613400
+file 5332 40 19810 210850
+file 21 49525 102786009000 865218540
+file 5211 1 1040 8070
+file 5373 6 5240 66480
+file 5374 2 1780 20220
+file 5119 266 202840 2042990
+file 4543 85 60340 597320
+untracked 0 0 0
+VENUOS_FAULT_REPORT_END
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1505.75 cores=12 bytes=1714568 arch=loongarch64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+BUILDSTORM_SCRIPT_EXIT=0
+# 
