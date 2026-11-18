@@ -9,28 +9,39 @@ fi
 
 control=/sys/kernel/debug/tracing/fault_metrics_window
 report=/sys/kernel/debug/tracing/fault_metrics_report
+snapshot=$(mktemp /tmp/venuos-fault-report.XXXXXX)
 read -r origin _ < /proc/uptime
 (
     sleeper=
     trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null || :; exit 1' HUP INT TERM
-    if [ "$VENUOS_FAULT_START" -gt 0 ]; then
-        sleep "$VENUOS_FAULT_START" &
+    delay() {
+        sleep "$1" &
         sleeper=$!
         wait "$sleeper"
         sleeper=
+    }
+    if [ "$VENUOS_FAULT_START" -gt 0 ]; then
+        delay "$VENUOS_FAULT_START"
     fi
     printf '%s\n' "$VENUOS_FAULT_SECONDS" > "$control"
+    delay "$VENUOS_FAULT_SECONDS"
+    cat "$report" > "$snapshot"
     printf 'VENUOS_FAULT_STARTED %s\n' "$origin"
 ) &
 observer=$!
-trap 'kill "$observer" 2>/dev/null || :' EXIT
+cleanup() {
+    kill "$observer" 2>/dev/null || :
+    wait "$observer" 2>/dev/null || :
+    rm -f "$snapshot"
+}
+trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
 if [ "${VENUOS_FAULT_SMOKE-}" = 1 ]; then
     for index in 1 2 3 4; do
         "$real_cargo" --version
     done
-    sleep "$VENUOS_FAULT_SECONDS"
+    sleep "$((VENUOS_FAULT_START + VENUOS_FAULT_SECONDS + 1))"
 else
     "$real_cargo" "$@"
 fi
@@ -40,7 +51,6 @@ if kill -0 "$observer" 2>/dev/null; then
     exit 1
 fi
 wait "$observer"
-trap - EXIT
 printf 'VENUOS_FAULT_REPORT_BEGIN\n'
-cat "$report"
+cat "$snapshot"
 printf 'VENUOS_FAULT_REPORT_END\n'
