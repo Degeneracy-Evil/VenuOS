@@ -11,6 +11,7 @@
 
 | 路径 | 类别 | 原因 | 引入提交 |
 | --- | --- | --- | --- |
+| `os/StarryOS/kernel/Cargo.toml` | seam | 增加默认关闭的 `tlsf` feature，转发至已有 `ax-alloc/tlsf`，用于 BS-01 分配器对照；遵循 DEVELOPMENT §4.2 的 Cargo feature 接缝。 | `seam(starry-kernel): expose existing TLSF allocator selection` |
 | `os/StarryOS/kernel/src/mm/loader.rs` | fix | `map_elf` 把 VMA 的 `maximum` 权限位设成初始权限，导致只读代码段无法被 `mprotect` 扩写；官方 BuildStorm 镜像里的 `rustup` 带文本重定位，glibc 依赖该操作，缺了它所有工具链命令都失败。改为用 `backend.maximum_mapping_flags(flags)` 作为信封（与 `sys_mmap` 一致）。 | `95f38bd` |
 | `test-suit/starryos/qemu/system/test-mprotect-maywrite/` | test | 上述修复的回归用例：文本段可临时加写并恢复执行、只读 fd 的私有映射可加写且写入不落盘。未修复内核 13 pass/1 fail，修复后 14 pass/0 fail。 | `95f38bd` |
 | `AGENTS.md` | docs | 增加"Venuos 竞赛分支"一节，指向 `venuos/DEVELOPMENT.md` 与接缝检查脚本。 | `docs(venuos): add development rules and upstream seam ledger` |
