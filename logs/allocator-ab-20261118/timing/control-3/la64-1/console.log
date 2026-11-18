@@ -394,3 +394,32 @@ cargo build --config /work/tgoskits/tmp/axbuild/std/config-loongarch64-unknown-l
    Compiling fdt-parser v0.4.19
    Compiling ax-memory-set v0.6.12 (/work/tgoskits/memory/memory_set)
    Compiling ax-lazyinit v0.4.8 (/work/tgoskits/components/ax-lazyinit)
+   Compiling ax-page-table-multiarch v0.8.13 (/work/tgoskits/memory/page_table_multiarch)
+   Compiling ax-log v0.5.18 (/work/tgoskits/os/arceos/modules/axlog)
+   Compiling chrono v0.4.45
+   Compiling memchr v2.8.2
+   Compiling ax-ctor-bare v0.4.8 (/work/tgoskits/components/ctor_bare/ctor_bare)
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitmaps v3.2.1
+   Compiling axklib v0.7.5 (/work/tgoskits/components/axklib)
+   Compiling ax-cpu v0.8.3 (/work/tgoskits/components/axcpu)
+   Compiling axpoll v0.5.1 (/work/tgoskits/components/axpoll)
+   Compiling ax-io v0.6.1 (/work/tgoskits/components/axio)
+   Compiling flatten_objects v0.2.4
+   Compiling ax-mm v0.5.28 (/work/tgoskits/os/arceos/modules/axmm)
+   Compiling ax-sync v0.5.28 (/work/tgoskits/os/arceos/modules/axsync)
+   Compiling ax-api v0.7.4 (/work/tgoskits/os/arceos/api/arceos_api)
+   Compiling ax-std v0.5.28 (/work/tgoskits/os/arceos/ulib/axstd)
+   Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
+    Finished `release` profile [optimized] target(s) in 22m 31s
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld.bin
+/root/.rustup/toolchains/nightly-2026-05-28-loongarch64-unknown-linux-gnu/lib/rustlib/loongarch64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/loongarch64-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-loongarch64-unknown-none-softfloat.toml ... done (1372.42s)
+[axbuild] cargo build elf=/work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/loongarch64-unknown-linux-musl/release
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1400.53 cores=12 bytes=1714568 arch=loongarch64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+BUILDSTORM_SCRIPT_EXIT=0
+# 
