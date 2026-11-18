@@ -51,6 +51,12 @@ def snapshot(repo):
         if not binary and source.suffix not in TEXT:
             continue
         stat = source.stat()
+        # Large text logs need the same bounded Git objects as binaries.
+        binary = binary or stat.st_size > 16 * 1024**2
+        if binary:
+            previous_plain = repo / relative
+            if previous_plain.exists():
+                previous_plain.unlink()
         key = str(source)
         stamp = [stat.st_size, stat.st_mtime_ns]
         cached = cache.get(key)
@@ -89,7 +95,7 @@ def snapshot(repo):
     (repo / 'RESTORE.txt').write_text(
         'Measurement backup; clone this branch independently from the source checkout.\n'
         'Plain evidence is under logs/, validation/, supervisors/.\n'
-        'Binary objects are deduplicated by uncompressed SHA-256. For each inventory entry,\n'
+        'Binaries and large text logs are deduplicated by uncompressed SHA-256. For each inventory entry,\n'
         'concatenate parts in listed order, gzip-decompress, and verify bytes and SHA-256.\n'
         'Raw disk images are excluded. Original image hashes and paths are in manifests.\n'
         'Recreate prepared disks using the source commit buildstorm-profile.py prepare command.\n'

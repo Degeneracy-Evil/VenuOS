@@ -1,8 +1,9 @@
 {
-  "state": "running",
-  "pids": {
-    "rv64": 2268314,
-    "la64": 2268315
+  "state": "failed",
+  "exit_codes": {
+    "rv64": 0,
+    "la64": 1
   },
-  "qperf_failure": "qperf/la64 exited 1; inspect its log/status"
+  "qperf_still_failed": true,
+  "note": "Latency collection is independent; overall series remains incomplete."
 }
