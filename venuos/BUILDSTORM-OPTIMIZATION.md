@@ -3,7 +3,8 @@
 本文记录 2026-11-17 的负载分析与候选清单，供后续 profiling 和单项优化实验使用。
 源码检查基于 Venuos `aa50208005533750fdcc1c18e0e8a84edd7fa8b2`；运行数据来自
 `profiling-20261117-210219` 批次的冻结资产，运行内核身份以该批次 manifest 为准。
-本文没有确认新的运行时缺陷，也没有实施或测出任何候选优化的收益。
+第 1–5 节保留当时的候选依据；第 6 节记录 2026-11-18 分段数据后的首轮实验。
+目前没有已确认的优化收益。
 
 ## 1. 负载与测量边界
 
@@ -186,3 +187,72 @@ LA 可以用于共享路径的快速筛选；改成单跑 LA 前需建立相同�
 新增分析、编译或测试进程必须避开正在运行的 QEMU 全部线程及其 SMT 兄弟，按实时 affinity
 重新确定可用核；不要永久复用本文记录时的核号。正式计时与插桩分开，收益以完成时间和行为
 正确性判断，不能以 CPU 占用变高作为保留理由。
+
+## 6. 首轮分配器实验
+
+本轮以 [三段零丢失结果](OBSERVABILITY.md#85-三段正式编译结果)筛选候选，
+实验记录放在 `logs/allocator-ab-20261118/`。先通过已有后端的配置对照缩小范围，
+再决定是否值得修改缺页批处理或分配器内部机制。
+
+### 6.1 瓶颈证据
+
+`windowed-20261118/segments-la64/summary.json` 中三段均通过源端、传输、容量与调度完整性门禁。
+CPU 栈把缺页列为优先方向，但没有给出缺页次数或互斥锁持有时间。
+
+| 方向 | 当前证据 | 本轮判断 |
+| --- | --- | --- |
+| BS-02 缺页事务 | `MmPin::handle_page_fault_with_available_memory` 出现在前/中/后段 25.4%/45.7%/50.0% 的内核样本中 | 最强的路径线索；仍不能视为墙钟时间占比 |
+| BS-01 内核分配 | 缺页栈内可见 `GlobalAllocator::alloc`；`buddy_slab.rs` 的字节分配/释放仍经全局 `heap_gate`，随后更新 `usages` | 先比较已有后端，不将样本直接归因于锁竞争 |
+| BS-07 调度/futex | 三段就绪时延 P95 约 0.164–0.204 ms；futex 完成样本均为零 | 不能确认锁或调度是主要损失，暂不修改唤醒协议 |
+| BS-03 块 I/O | 本批次没有块请求排队和设备延迟证据 | 不以单硬件队列结构直接判定 I/O 瓶颈 |
+
+定时器机会采样可能聚集在开中断边界，部分栈达到八帧上限；以上数据只用于确定实验顺序。
+源码已有锁外准备、私有只读文件页直映和稀疏范围页表遍历，不能把这些能力重新实现一遍当作优化。
+fault-around 会扩大事务范围并影响 VMA/PTE 前像、EOF、失效与回滚边界，本轮尚无子步骤证据支持这项复杂改动。
+
+### 6.2 候选与约束
+
+候选配置 [build-loongarch64-qemu-tlsf.toml](configs/build-loongarch64-qemu-tlsf.toml)
+只增加 `starry-kernel/tlsf`，经内核 Cargo feature 转发到已有 `ax-alloc/tlsf`。
+[ax-alloc/build.rs](../memory/ax-alloc/build.rs) 在两个 allocator feature 同时出现时选择 TLSF，
+不改变默认配置、内存所有权、PTE 发布或调度规则。
+
+假设是分配器内部工作量变化可以缩短编译。它不是“去掉全局锁”：
+[tlsf_impl.rs](../memory/ax-alloc/src/tlsf_impl.rs) 也有全局锁，并分别更新字节数和用途统计，
+可能更慢或增加碎片。它还没有实现 `alloc_dma32_pages` 和 `alloc_pages_at`，因此本轮仅验证
+指定 LA QEMU/VirtIO 配置，不能据此推广到要求低地址 DMA 的板卡。
+不实现保留现有成本；直接删 `heap_gate` 会破坏远程释放与 slab 回收协议；
+本轮选择已有后端，避免在没有竞争证据时引入新的页缓存、锁或回收机制。
+
+本次上游改动仅为 `os/StarryOS/kernel/Cargo.toml` 的默认关闭 feature 接缝，已登记台账。
+选择器和候选构建使用既有实现，不修改系统调用的参数、权限、返回值或状态转换；
+真实编译是否完成仍由官方脚本验证。回退只需继续使用原来的 build 配置；实验不写回基础磁盘。
+
+### 6.3 运行与判定
+
+[buildstorm-ab.py](scripts/buildstorm-ab.py) 的 `prepare_candidate()` 通过 `cargo xtask starry build`
+构建候选，只替换冻结内核及对应符号，保留控制轮的镜像、固件、QEMU 和资源配置。
+它要求源码已提交且工作树干净，记录 config、ELF 与镜像哈希。`validate_inputs()` 在运行前拒绝
+不同镜像、QEMU、NUMA 节点、资源规格或相同内核，且重算输入文件哈希。
+
+```sh
+python3 venuos/scripts/buildstorm-ab.py --arch la64 \
+  --control venuos/logs/windowed-20261118/prepared-la64 \
+  --prepare-config venuos/configs/build-loongarch64-qemu-tlsf.toml \
+  --output venuos/logs/allocator-ab-20261118/prepared-tlsf
+python3 venuos/scripts/buildstorm-ab.py --arch la64 \
+  --control venuos/logs/windowed-20261118/prepared-la64 \
+  --candidate venuos/logs/allocator-ab-20261118/prepared-tlsf \
+  --output venuos/logs/allocator-ab-20261118/timing --rounds 3
+```
+
+`run_batch()` 按 A1、B1、B2、A2、A3、B3 串行运行，减少总把候选放在较晚位置的顺序偏差。
+每轮都从磁盘快照启动完整官方脚本，不启用 eBPF、原生流或 qperf；控制镜像虽有 Cargo shim，
+未设置观测变量时它只 `exec` 原始 Cargo。各轮固定 12 vCPU、8 GiB，并核对实际物理 CPU 放置。
+出现失败、超时或放置变化立即停止；只有六轮全部通过才生成 `comparison.json`，
+报告各组原始值、最小值、最大值、中位数与候选相对变化，不把早先插桩轮作为控制。
+
+候选若无稳定收益或失败则不切换默认配置；若有收益，再取得 RV 的同口径结果。
+完整编译通过只证明此负载和资源条件下的行为，不等于所有 allocator 压力与系统调用均已验证。
+四个主机测试覆盖污染输入的启动前拒绝、完整批次的中位数、失败停止和 CPU 放置变化拒绝，
+不替代真实 QEMU。运行中的日志和冻结内核由既有备份进程持续推送到性能数据分支。
