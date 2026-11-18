@@ -1,0 +1,9 @@
+[perf/observability-20261117 f250ae0] feat(venuos): add scoped CPU scheduling and futex observations
+ 36 files changed, 2232 insertions(+), 57 deletions(-)
+ create mode 100644 os/StarryOS/kernel/src/tracepoint/cpu.rs
+ create mode 100644 venuos/probes/syscalls/cargo-shim.sh
+ create mode 100644 venuos/probes/syscalls/check-guest.sh
+ create mode 100644 venuos/probes/syscalls/venuos-profile-ebpf/src/observe.rs
+ create mode 100644 venuos/probes/syscalls/venuos-profile/src/observe.rs
+ create mode 100644 venuos/scripts/analyze-observations.py
+ create mode 100644 venuos/scripts/test_observations.py

@@ -1,0 +1,20 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running `target/debug/tg-xtask ktest qemu -p starry-kernel --arch riscv64`
+[2026-11-18T08:50:46Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-18T08:50:46Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+[axtest] execution plan (1 unit(s)):
+  starry-kernel --test axtest_kernel --target riscv64gc-unknown-none-elf runtime=starry
+[axtest] running package=starry-kernel test=axtest_kernel target=riscv64gc-unknown-none-elf
+Using build config: /home/wzy/Venuos/os/StarryOS/configs/board/qemu-riscv64.toml
+[2026-11-18T08:50:46Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/os/StarryOS/configs/board/qemu-riscv64.toml
+[axbuild] cargo build package=starry-kernel target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/os/StarryOS/configs/board/qemu-riscv64.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starry-kernel --test axtest_kernel --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc,axtest -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings", "--cfg", "axtest", "--check-cfg", "cfg(axtest)"] --release --message-format json-render-diagnostics
+    Blocking waiting for file lock on build directory
