@@ -339,6 +339,25 @@ loader 的 LOST map 未统计运行时在执行 BPF 之前拒绝的返回探针�
 原始日志与结束判定保存在原批次目录，汇总见 `analysis-final/status.json`。
 控制轮和 count 的完成证据仍保留；本批不能宣称达到 M3 的完整热点与无丢失目标。
 
+### 3.8 修复后开销检查
+
+返回探针与解释器修复见 [KRETPROBE-REPAIR.md](KRETPROBE-REPAIR.md)。两架构的 32 线程自检已分别
+取得 32000 个正常/ESRCH 完成对、32 个终止样本、空 PENDING 与 lost=0。完整官方负载另行验证；
+原批次失败数据保持原判定，不与修复后数据拼接。
+
+`qperf-cost.py` 复用冻结输入和既有运行器，固定 QEMU 11.1.1，依次执行控制、FP 19 Hz、FP 1 Hz、
+leaf 19 Hz、控制。五组都执行相同的逐次 BPF 采样自检，因此仅筛查额外 QEMU 插件的成本；
+`wall_s` 包括启动和 32 线程工作量，不能解释为 BuildStorm 编译开销，也不能用于证明 5% 预算。
+前后控制组用于展示漂移，插件比例按两个控制值形成范围；超时、样本丢失或自检失败直接判失败。
+
+```sh
+python3 venuos/scripts/qperf-cost.py --arch la64 \
+  --prepared venuos/logs/<batch>/prepared --output venuos/logs/<batch>/qperf-cost
+```
+
+eBPF 的完整负载成本仍通过 `buildstorm-profile.py` 的 control/latency 单独测量，固定官方 QEMU 10.0.2、
+最终修复的内核与探针、磁盘及绑核配置。一次配对仅作筛查；若要报告稳定优化收益，仍需三轮取中位数。
+
 ## 4. 内核修复与证据
 
 本轮修复观测基础设施，使后续数据能够被解释；尚未根据热点修改页缓存、调度器或块设备性能路径。
