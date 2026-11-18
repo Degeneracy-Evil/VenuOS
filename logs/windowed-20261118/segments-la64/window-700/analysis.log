@@ -1,0 +1,95 @@
+{
+  "phase": "compile",
+  "lifecycle_context_events": 2039,
+  "window_ns": 30032733640,
+  "events_in_window": 517366,
+  "events_outside_window": 2039,
+  "scheduler_cpu_events_outside_tree": 0,
+  "event_kinds": {
+    "3": 169537,
+    "2": 345811,
+    "4": 1987,
+    "5": 29,
+    "6": 2
+  },
+  "cpu_samples": 1987,
+  "cpu_user_samples": 471,
+  "cpu_kernel_samples": 1516,
+  "cpu_stacks_at_depth_limit": 1307,
+  "cpu_unwind_stop_counts": {
+    "depth_limit": 1307,
+    "end_or_invalid_fp": 661,
+    "privilege_mismatch": 19
+  },
+  "window_boundary_counts": {
+    "wake_without_pre_window_block": 30,
+    "target_running_at_window_end": 2
+  },
+  "scheduler_unknown_transitions": {},
+  "tracked_runtime_threads": 656,
+  "runnable_latency_sample_ns": {
+    "count": 172856,
+    "total": 9136851430,
+    "max": 4372120,
+    "sample_p50": 21530,
+    "sample_p95": 164310,
+    "sample_p99": 277790
+  },
+  "limits": [
+    "Timer opportunity sampling, at most 20 Hz per CPU; IRQ-disabled intervals can delay sampling.",
+    "Stacks are bounded to eight frames. Stops distinguish depth limit, unreadable frames, privilege changes and end-or-invalid FP; no full-unwind claim is made.",
+    "Thread time sums overlap; they are not a decomposition of workload wall time.",
+    "Missing scheduler transitions remain unknown, not counted as lock or runqueue delay.",
+    "Window-edge running/blocked/ready intervals are censored; totals cover complete observed intervals only.",
+    "User mapping snapshots have capture timestamps; generated/deleted images remain unresolved."
+  ],
+  "symbolization": {
+    "resolved_addresses": 717,
+    "unresolved_frame_occurrences": 473,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "futex_call_sites": {
+    "resolved_addresses": 0,
+    "unresolved_frame_occurrences": 0,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "metadata": {
+    "begin_ns": 823718595690,
+    "boundary_syscalls": 0,
+    "buffered_event_capacity_bytes": 320000000,
+    "capacity_rejected": 0,
+    "capture_backend": "native-percpu-ring+syscall-bpf-perf",
+    "cpu_policy": "timer-opportunity-per-cpu-at-most-20Hz",
+    "deferred_dropped_delta": 0,
+    "end_ns": 853751329330,
+    "events": 519405,
+    "format": 2,
+    "kinds": {
+      "2": 345811,
+      "3": 169537,
+      "4": 1987,
+      "5": 1854,
+      "6": 216
+    },
+    "lost": 0,
+    "mapping_policy": "process snapshots with capture timestamps; unresolved mappings remain unknown",
+    "native_records_outside_tree": 285775,
+    "native_records_seen": 803161,
+    "phase": "compile",
+    "scope_policy": "generation tree; native read precedes complete perf-head snapshots before filtering",
+    "stack_limit": 8,
+    "storage_policy": "bounded RAM during capture; gzip after native descriptor closes",
+    "transport_lost": 0
+  },
+  "source_sha256": "cab227b557b9870d94a49cebe8b1b6757d3efb2b4eddf42cb26fe63db45459d8",
+  "symbol_inputs": {
+    "kernel_elf": {
+      "path": "/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/assets/la64/starryos",
+      "sha256": "57329550d33b0f1fc9ee558a0a76e25144659e3c59f922f62ef085002dd0aebd"
+    },
+    "image": {
+      "path": "/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/rootfs.img",
+      "sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731"
+    }
+  }
+}
