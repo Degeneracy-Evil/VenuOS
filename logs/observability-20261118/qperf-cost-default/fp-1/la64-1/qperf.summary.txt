@@ -1,0 +1,16 @@
+qperf_format_version = 3
+record_timestamp = elapsed_ns
+record_fields = elapsed_ns,pc,sp,fp,cpu,callchain,trace
+callchain_method = fp
+callchain_enabled = true
+samples = 10
+dropped_samples = 0
+sample_failures = 0
+max_stack_depth = 256
+frequency_hz = 1
+callback_stride = 256
+exec_callbacks = 3254605
+eligible_executions = 833180372
+sampling_policy = global-host-time-with-per-vcpu-execution-gate
+arch = loongarch64
+output = /home/wzy/Venuos/venuos/logs/observability-20261118/qperf-cost-default/fp-1/la64-1/qperf.bin
