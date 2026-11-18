@@ -1,0 +1,1098 @@
+diff --git a/components/ax-task/src/runtime/interface.rs b/components/ax-task/src/runtime/interface.rs
+index deacdd7..5cc98f2 100644
+--- a/components/ax-task/src/runtime/interface.rs
++++ b/components/ax-task/src/runtime/interface.rs
+@@ -19,7 +19,7 @@ use crate::{
+         switch::{
+             ContextThreadBinding, CurrentThreadPublication, RuntimeScheduleOrigin,
+             RuntimeSchedulerEntry, RuntimeSchedulerFrameEnterResult, RuntimeSchedulerReturn,
+-            RuntimeSwitchPlan, SchedSwitchRecord, ThreadIdentityV1,
++            RuntimeSwitchPlan, SchedSwitchRecord, SchedWakeRecord, ThreadIdentityV1,
+         },
+     },
+     time::MonotonicInstant,
+@@ -519,6 +519,10 @@ pub trait TaskRuntime {
+     /// and CPU-local borrows are released, with local IRQs still disabled.
+     fn trace_sched_switch(record: SchedSwitchRecord) -> Option<fn()>;
+ 
++    /// Reports a committed wake after releasing task and runqueue locks.
++    /// The observer must remain bounded, allocation-free and IRQ-safe.
++    fn trace_sched_wake(record: SchedWakeRecord);
++
+     /// Writes directly to the runtime's emergency console without taking an
+     /// OS lock or re-entering the scheduler.
+     fn emergency_console_write(message: &str);
+diff --git a/components/ax-task/src/runtime/switch.rs b/components/ax-task/src/runtime/switch.rs
+index d377626..a518201 100644
+--- a/components/ax-task/src/runtime/switch.rs
++++ b/components/ax-task/src/runtime/switch.rs
+@@ -520,6 +520,20 @@ pub struct SchedSwitchRecord {
+     pub reason: u32,
+ }
+ 
++/// Value-only diagnostic of a committed blocked-to-runnable publication.
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++#[repr(C)]
++pub struct SchedWakeRecord {
++    /// Generation-bearing target scheduler identity.
++    pub thread: u64,
++    /// Monotonic timestamp immediately before the runnable commit.
++    pub timestamp_ns: u64,
++    /// Logical CPU publishing the wake.
++    pub source_cpu: u32,
++    /// Runqueue receiving the awakened thread.
++    pub target_cpu: u32,
++}
++
+ pub use crate::sched::system::{
+     ScheduleDecision, SchedulerOutcome, SwitchInCompletion, YieldOutcome,
+ };
+diff --git a/components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs b/components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs
+index 69010cc..7250bb5 100644
+--- a/components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs
++++ b/components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs
+@@ -235,6 +235,7 @@ impl TaskSystem {
+             context.producer,
+             &irq_owner,
+         );
++        let trace_timestamp_ns = task_runtime::monotonic_now().as_nanos();
+         run_queue.commit();
+         if let Some(deadline) = local_runtime {
+             // The outer task lock retains local IRQ exclusion after rq commit.
+@@ -242,6 +243,12 @@ impl TaskSystem {
+             task_runtime::publish_scheduler_runtime_deadline(deadline);
+         }
+         drop(sched_guard);
++        task_runtime::trace_sched_wake(crate::runtime::switch::SchedWakeRecord {
++            thread: core.id().as_u64(),
++            timestamp_ns: trace_timestamp_ns,
++            source_cpu: context.producer.as_u32(),
++            target_cpu: target.as_u32(),
++        });
+         let rt_period_started = self.activate_owner_rt_period_for_policy(target, policy);
+         if rt_period_started {
+             remote.request_scheduler_work();
+diff --git a/components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs b/components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs
+index 7c3c69e..ddbe344 100644
+--- a/components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs
++++ b/components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs
+@@ -147,19 +147,26 @@ impl TaskSystem {
+                         context.producer,
+                         &irq_owner,
+                     );
++                    let timestamp_ns = task_runtime::monotonic_now().as_nanos();
+                     run_queue.commit();
+-                    Some(())
++                    Some(timestamp_ns)
+                 }
+             }
+         };
+ 
+-        let Some(()) = on_rq_publication else {
++        let Some(timestamp_ns) = on_rq_publication else {
+             if sched_guard.transition(core, ThreadState::Waking).is_err() {
+                 task_runtime::fatal_invariant(0x574b_0016, core.id().as_u64() as usize);
+             }
+             return self.activate_waking_thread_locked(core, sched_guard, target, intent, context);
+         };
+         drop(sched_guard);
++        task_runtime::trace_sched_wake(crate::runtime::switch::SchedWakeRecord {
++            thread: core.id().as_u64(),
++            timestamp_ns,
++            source_cpu: context.producer.as_u32(),
++            target_cpu: target.as_u32(),
++        });
+         WakeResult::Notified
+     }
+ }
+diff --git a/os/StarryOS/kernel/src/syscall/mod.rs b/os/StarryOS/kernel/src/syscall/mod.rs
+index 15d20b8..973b148 100644
+--- a/os/StarryOS/kernel/src/syscall/mod.rs
++++ b/os/StarryOS/kernel/src/syscall/mod.rs
+@@ -87,8 +87,19 @@ ax_tracepoint::define_event_trace!(
+     TP_STRUCT__entry {
+         id: i64,
+         args: [u64; 6],
++        runtime_id: u64,
++        ip: u64,
++        sp: u64,
++        fp: u64,
++        stack: [u64; 8],
+     },
+     TP_fast_assign {
++        runtime_id: ax_runtime::task::thread::current::current_thread_id()
++            .map_or(0, |id| id.as_u64()),
++        ip: uctx.ip() as u64,
++        sp: uctx.sp() as u64,
++        fp: crate::tracepoint::cpu::user_fp(uctx) as u64,
++        stack: crate::tracepoint::cpu::syscall_stack(uctx, id),
+         id: id,
+         args: [
+             uctx.arg0() as u64,
+diff --git a/os/StarryOS/kernel/src/tracepoint/control.rs b/os/StarryOS/kernel/src/tracepoint/control.rs
+index e25e26d..31aa39b 100644
+--- a/os/StarryOS/kernel/src/tracepoint/control.rs
++++ b/os/StarryOS/kernel/src/tracepoint/control.rs
+@@ -124,3 +124,23 @@ impl DirectRwFsFileOps for TraceCmdLineSizeObj {
+         Ok(buf.len())
+     }
+ }
++
++/// Read-only end-to-end deferred-observation loss and backlog counters.
++pub struct ObservabilityHealth;
++
++impl DirectRwFsFileOps for ObservabilityHealth {
++    fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
++        let text = alloc::format!(
++            "deferred_dropped {}\npending {}\n",
++            super::sched::dropped(),
++            super::sched::pending()
++        );
++        let offset = usize::try_from(offset).unwrap_or(usize::MAX);
++        let Some(remaining) = text.as_bytes().get(offset..) else {
++            return Ok(0);
++        };
++        let len = remaining.len().min(buf.len());
++        buf[..len].copy_from_slice(&remaining[..len]);
++        Ok(len)
++    }
++}
+diff --git a/os/StarryOS/kernel/src/tracepoint/mod.rs b/os/StarryOS/kernel/src/tracepoint/mod.rs
+index a729e24..649cd33 100644
+--- a/os/StarryOS/kernel/src/tracepoint/mod.rs
++++ b/os/StarryOS/kernel/src/tracepoint/mod.rs
+@@ -1,5 +1,6 @@
+ //! See Linux Documentation for details: <https://docs.kernel.org/trace/ftrace.html>
+ mod control;
++pub(crate) mod cpu;
+ pub(crate) mod gate;
+ mod net;
+ mod registry;
+@@ -869,6 +870,14 @@ pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
+             NodePermission::from_bits_truncate(0o640),
+         ),
+     );
++    tracing_root.add(
++        "observability_health",
++        SpecialFsFile::new_regular_with_perm(
++            fs.clone(),
++            control::ObservabilityHealth,
++            NodePermission::from_bits_truncate(0o440),
++        ),
++    );
+     tracing_root.add(
+         "trace_pipe",
+         SpecialFsFile::new_regular_with_perm(
+diff --git a/os/StarryOS/kernel/src/tracepoint/sched.rs b/os/StarryOS/kernel/src/tracepoint/sched.rs
+index 8255aab..3fcbd9e 100644
+--- a/os/StarryOS/kernel/src/tracepoint/sched.rs
++++ b/os/StarryOS/kernel/src/tracepoint/sched.rs
+@@ -16,7 +16,7 @@ use core::{
+ };
+ 
+ use ax_lazyinit::LazyInit;
+-use ax_runtime::task::runtime::switch::SchedSwitchRecord;
++use ax_runtime::task::runtime::switch::{SchedSwitchRecord, SchedWakeRecord};
+ 
+ use super::sched_filter::should_defer_sched_switch;
+ use crate::task::try_current_user_irq_view;
+@@ -25,22 +25,41 @@ const DEFERRED_RING_CAPACITY: usize = 256;
+ const DEFERRED_DRAIN_BATCH: usize = 64;
+ const TASK_COMM_LEN: usize = 16;
+ 
++#[derive(Clone, Copy)]
++enum DiagnosticRecord {
++    Switch(SchedSwitchRecord),
++    Wake(SchedWakeRecord),
++    Cpu(super::cpu::CpuSampleRecord),
++}
++
++impl DiagnosticRecord {
++    fn cpu(self) -> usize {
++        match self {
++            Self::Switch(record) => record.cpu.as_u32() as usize,
++            Self::Wake(record) => record.source_cpu as usize,
++            Self::Cpu(record) => record.cpu as usize,
++        }
++    }
++}
++
+ #[derive(Clone, Copy)]
+ struct DeferredSchedSwitch {
+-    record: SchedSwitchRecord,
++    record: DiagnosticRecord,
+     pid: u32,
+     comm_len: u8,
+     comm: [u8; TASK_COMM_LEN],
++    pid_tgid: u64,
+ }
+ 
+ impl DeferredSchedSwitch {
+-    fn capture(record: SchedSwitchRecord) -> Self {
++    fn capture(record: DiagnosticRecord) -> Self {
+         let mut comm = [0; TASK_COMM_LEN];
+         let (pid, comm_len) = try_current_user_irq_view().map_or((0, 0), |task| {
+             let len = task.copy_comm(&mut comm).unwrap_or(0);
+             (task.tid(), len as u8)
+         });
+         Self {
++            pid_tgid: try_current_user_irq_view().map_or(0, |task| task.pid_tgid()),
+             record,
+             pid,
+             comm_len,
+@@ -188,16 +207,32 @@ ax_tracepoint::define_event_trace!(
+     sched_switch,
+     TP_kops(crate::tracepoint::KernelTraceAux),
+     TP_system(sched),
+-    TP_PROTO(prev_tid: u64, next_tid: u64, prev_state: u32),
++    TP_PROTO(
++        prev_tid: u64,
++        next_tid: u64,
++        prev_state: u32,
++        timestamp_ns: u64,
++        cpu: u64,
++        pid_tgid: u64,
++        dropped: u64,
++    ),
+     TP_STRUCT__entry {
+         prev_tid: u64,
+         next_tid: u64,
+         prev_state: u32,
++        timestamp_ns: u64,
++        cpu: u64,
++        pid_tgid: u64,
++        dropped: u64,
+     },
+     TP_fast_assign {
+         prev_tid: prev_tid,
+         next_tid: next_tid,
+         prev_state: prev_state,
++        timestamp_ns: timestamp_ns,
++        cpu: cpu,
++        pid_tgid: pid_tgid,
++        dropped: dropped,
+     },
+     TP_ident(__entry),
+     TP_printk({
+@@ -231,6 +266,12 @@ pub(super) fn install() {
+         .into_boxed_slice();
+     DEFERRED_RINGS.init_once(rings);
+     ax_runtime::diagnostics::install_sched_switch_trace_hook(on_sched_switch);
++    ax_runtime::diagnostics::install_sched_wake_trace_hook(on_sched_wake);
++    super::gate::register(
++        &__sched_wakeup,
++        ax_runtime::diagnostics::publish_sched_wake_trace_gate,
++    );
++    super::cpu::install();
+     super::gate::register(
+         &__sched_switch,
+         ax_runtime::diagnostics::publish_sched_switch_trace_gate,
+@@ -264,8 +305,10 @@ fn on_sched_switch(record: SchedSwitchRecord) -> Option<fn()> {
+     if !should_defer_sched_switch(true, worker_ids, record.previous_thread, record.next_thread) {
+         return None;
+     }
+-    publish_deferred(DeferredSchedSwitch::capture(record))
+-        .then_some(notify_sched_trace_worker as fn())
++    publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Switch(
++        record,
++    )))
++    .then_some(notify_sched_trace_worker as fn())
+ }
+ 
+ fn notify_sched_trace_worker() {
+@@ -277,7 +320,7 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
+         DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
+         return false;
+     };
+-    let Some(ring) = rings.get(record.record.cpu.as_u32() as usize) else {
++    let Some(ring) = rings.get(record.record.cpu()) else {
+         DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
+         return false;
+     };
+@@ -324,9 +367,97 @@ fn replay_sched_switch(record: DeferredSchedSwitch) {
+         DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
+         return;
+     };
+-    trace_sched_switch(
+-        record.record.previous_thread,
+-        record.record.next_thread,
+-        record.record.reason,
+-    );
++    let dropped = dropped();
++    match record.record {
++        DiagnosticRecord::Switch(event) => trace_sched_switch(
++            event.previous_thread,
++            event.next_thread,
++            event.reason,
++            event.timestamp_ns,
++            event.cpu.as_u32() as u64,
++            record.pid_tgid,
++            dropped,
++        ),
++        DiagnosticRecord::Wake(event) => trace_sched_wakeup(
++            event.thread,
++            event.timestamp_ns,
++            event.source_cpu as u64,
++            event.target_cpu as u64,
++            dropped,
++        ),
++        DiagnosticRecord::Cpu(event) => super::cpu::replay(&event),
++    }
++}
++
++ax_tracepoint::define_event_trace!(
++    sched_wakeup,
++    TP_kops(crate::tracepoint::KernelTraceAux),
++    TP_system(sched),
++    TP_PROTO(thread: u64, timestamp_ns: u64, source_cpu: u64, target_cpu: u64, dropped: u64),
++    TP_STRUCT__entry {
++        thread: u64,
++        timestamp_ns: u64,
++        source_cpu: u64,
++        target_cpu: u64,
++        dropped: u64
++    },
++    TP_fast_assign {
++        thread: thread,
++        timestamp_ns: timestamp_ns,
++        source_cpu: source_cpu,
++        target_cpu: target_cpu,
++        dropped: dropped
++    },
++    TP_ident(__entry),
++    TP_printk({
++        alloc::format!(
++            "thread={} timestamp_ns={} cpu={} target_cpu={}",
++            __entry.thread,
++            __entry.timestamp_ns,
++            __entry.source_cpu,
++            __entry.target_cpu
++        )
++    })
++);
++
++fn on_sched_wake(record: SchedWakeRecord) {
++    if !__sched_wakeup.key_is_enabled() {
++        return;
++    }
++    let workers = [
++        super::SCHED_TRACE_WORKER_ID.load(Ordering::Acquire),
++        super::TRACE_PIPE_NOTIFY_WORKER_ID.load(Ordering::Acquire),
++        super::TRACEPOINT_RECLAIM_WORKER_ID.load(Ordering::Acquire),
++    ];
++    if !should_defer_sched_switch(true, workers, 0, record.thread) {
++        return;
++    }
++    let _guard = crate::sync::PreemptIrqSaveGuard::new();
++    if publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Wake(record))) {
++        notify_sched_trace_worker();
++    }
++}
++
++pub(super) fn publish_cpu(record: super::cpu::CpuSampleRecord) {
++    // The timer producer already owns local IRQ exclusion.
++    if publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Cpu(record))) {
++        notify_sched_trace_worker();
++    }
++}
++
++pub(super) fn dropped() -> u64 {
++    DEFERRED_DROPPED.load(Ordering::Acquire)
++}
++
++pub(super) fn pending() -> usize {
++    DEFERRED_RINGS.get().map_or(0, |rings| {
++        rings
++            .iter()
++            .map(|ring| {
++                ring.head
++                    .load(Ordering::Acquire)
++                    .wrapping_sub(ring.tail.load(Ordering::Acquire))
++            })
++            .sum()
++    })
+ }
+diff --git a/os/arceos/modules/axruntime/src/clock_event_runtime.rs b/os/arceos/modules/axruntime/src/clock_event_runtime.rs
+index 7bab740..50be058 100644
+--- a/os/arceos/modules/axruntime/src/clock_event_runtime.rs
++++ b/os/arceos/modules/axruntime/src/clock_event_runtime.rs
+@@ -362,6 +362,7 @@ pub(crate) fn next_periodic_deadline(
+ }
+ pub(crate) fn timer_irq_handler(ctx: ax_hal::irq::IrqContext) -> ax_hal::irq::IrqReturn {
+     debug_assert!(!ax_cpu::interrupt::irqs_enabled());
++    crate::thread::runtime_impl::sample_timer_irq();
+     let tick_mode = match ctx.origin {
+         ax_hal::irq::IrqOrigin::Kernel => ax_task::runtime::service::SchedulerTickMode::System,
+         ax_hal::irq::IrqOrigin::User => ax_task::runtime::service::SchedulerTickMode::User,
+diff --git a/os/arceos/modules/axruntime/src/diagnostics.rs b/os/arceos/modules/axruntime/src/diagnostics.rs
+index 90ce02c..3540753 100644
+--- a/os/arceos/modules/axruntime/src/diagnostics.rs
++++ b/os/arceos/modules/axruntime/src/diagnostics.rs
+@@ -7,7 +7,9 @@ pub use crate::thread::scheduler_events::{
+ pub use crate::thread::{
+     context::diagnose_current_stack_guard_page_fault,
+     runtime_impl::{
+-        SchedSwitchTraceHook, install_sched_switch_trace_hook, publish_sched_switch_trace_gate,
++        CpuSampleHook, SchedSwitchTraceHook, SchedWakeTraceHook, install_cpu_sample_hook,
++        install_sched_switch_trace_hook, install_sched_wake_trace_hook, publish_cpu_sample_gate,
++        publish_sched_switch_trace_gate, publish_sched_wake_trace_gate,
+     },
+     scheduler_events::timer_irq_count,
+ };
+diff --git a/os/arceos/modules/axruntime/src/thread/mod.rs b/os/arceos/modules/axruntime/src/thread/mod.rs
+index afce15e..842fefe 100644
+--- a/os/arceos/modules/axruntime/src/thread/mod.rs
++++ b/os/arceos/modules/axruntime/src/thread/mod.rs
+@@ -21,7 +21,7 @@ use ax_task::{
+         },
+         switch::{
+             ContextThreadBinding, CurrentThreadPublication, RuntimeSchedulerFrameEnterResult,
+-            RuntimeSwitchPlan, SchedSwitchRecord, ThreadIdentityV1,
++            RuntimeSwitchPlan, SchedSwitchRecord, SchedWakeRecord, ThreadIdentityV1,
+         },
+         task_runtime::impl_trait as impl_task_runtime,
+     },
+diff --git a/os/arceos/modules/axruntime/src/thread/runtime_impl.rs b/os/arceos/modules/axruntime/src/thread/runtime_impl.rs
+index 7549dcd..1172e73 100644
+--- a/os/arceos/modules/axruntime/src/thread/runtime_impl.rs
++++ b/os/arceos/modules/axruntime/src/thread/runtime_impl.rs
+@@ -7,6 +7,66 @@ use super::*;
+ static SCHED_SWITCH_TRACE_HOOK: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
+ static SCHED_SWITCH_TRACE_ENABLED: AtomicBool = AtomicBool::new(false);
+ 
++static SCHED_WAKE_TRACE_HOOK: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
++static SCHED_WAKE_TRACE_ENABLED: AtomicBool = AtomicBool::new(false);
++static CPU_SAMPLE_HOOK: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
++static CPU_SAMPLE_ENABLED: AtomicBool = AtomicBool::new(false);
++
++/// Permanent OS observer, called after task/runqueue locks are released.
++pub type SchedWakeTraceHook = fn(SchedWakeRecord);
++
++/// Permanent, bounded IRQ observer; it must not allocate or block.
++pub type CpuSampleHook = fn();
++
++/// Installs the single OS wake observer before enabling its gate.
++pub fn install_sched_wake_trace_hook(hook: SchedWakeTraceHook) {
++    let pointer = hook as *mut ();
++    if let Err(installed) = SCHED_WAKE_TRACE_HOOK.compare_exchange(
++        core::ptr::null_mut(),
++        pointer,
++        Ordering::AcqRel,
++        Ordering::Acquire,
++    ) {
++        assert_eq!(installed, pointer, "wake trace hook already installed");
++    }
++}
++
++/// Publishes wake observation demand without changing scheduler state.
++pub fn publish_sched_wake_trace_gate(enabled: bool) {
++    SCHED_WAKE_TRACE_ENABLED.store(enabled, Ordering::Release);
++}
++
++/// Installs the single OS timer sampling observer before enabling its gate.
++pub fn install_cpu_sample_hook(hook: CpuSampleHook) {
++    let pointer = hook as *mut ();
++    if let Err(installed) = CPU_SAMPLE_HOOK.compare_exchange(
++        core::ptr::null_mut(),
++        pointer,
++        Ordering::AcqRel,
++        Ordering::Acquire,
++    ) {
++        assert_eq!(installed, pointer, "CPU sampling hook already installed");
++    }
++}
++
++/// Publishes timer observation demand. Disabled sampling does no capture work.
++pub fn publish_cpu_sample_gate(enabled: bool) {
++    CPU_SAMPLE_ENABLED.store(enabled, Ordering::Release);
++}
++
++pub(crate) fn sample_timer_irq() {
++    if !CPU_SAMPLE_ENABLED.load(Ordering::Acquire) {
++        return;
++    }
++    let hook = CPU_SAMPLE_HOOK.load(Ordering::Acquire);
++    if !hook.is_null() {
++        // SAFETY: installation accepts exactly fn(), never replaces it, and
++        // publishes the pointer before enabling the consumer gate.
++        unsafe { core::mem::transmute::<*mut (), CpuSampleHook>(hook) }
++        ();
++    }
++}
++
+ unsafe fn membarrier_ipi_memory_barrier(_arg: *mut ()) {
+     core::sync::atomic::fence(Ordering::SeqCst);
+ }
+@@ -608,6 +668,16 @@ impl_task_runtime! {
+             hook(record)
+         }
+ 
++        fn trace_sched_wake(record: SchedWakeRecord) {
++            if !SCHED_WAKE_TRACE_ENABLED.load(Ordering::Acquire) { return; }
++            let hook = SCHED_WAKE_TRACE_HOOK.load(Ordering::Acquire);
++            if !hook.is_null() {
++                // SAFETY: the installed observer has this exact signature,
++                // is permanent, and is called after scheduler locks release.
++                (unsafe { core::mem::transmute::<*mut (), SchedWakeTraceHook>(hook) })(record);
++            }
++        }
++
+         fn emergency_console_write(message: &str) {
+             ax_hal::console::write_bytes(message.as_bytes());
+         }
+diff --git a/tools/qperf/ABI.md b/tools/qperf/ABI.md
+index a1f2eb2..191845e 100644
+--- a/tools/qperf/ABI.md
++++ b/tools/qperf/ABI.md
+@@ -40,8 +40,14 @@ QEMU 把寄存器编号及只读位编码进不透明句柄，零也是有效值
+ 
+ `on_translate()` 只在 QEMU 保证有效的翻译回调期间读取 TB 和指令指针。
+ 采样点保存 `Arc<Profiler>` 和 PC，不保留 TB 或指令指针。`on_execute()` 只借用
+-采样点；FP 模式注册 `R_REGS`，leaf 模式注册 `NO_REGS`。采样时间锁和统计计数
+-仍由 `Profiler` 管理，写线程不会读取 vCPU 寄存器或客户机内存。
++采样点；FP 模式注册 `R_REGS`，leaf 模式注册 `NO_REGS`。逐 vCPU 的 scoreboard 先用内联计数筛选，
++达到 `callback_stride` 才执行条件回调；默认 256，设置为 1 可对照逐次回调。`ExecutionGate` 持有唯一
++QEMU 分配的计数存储，不缓存会随扩容失效的槽位地址，采样点通过 Arc 保留其生命周期。
++真正采样仍由 `Profiler` 的原子时间预算限频，写线程不会读取 vCPU 寄存器或客户机内存。
++
++内联筛选可能推迟采样机会，报告给出 `eligible_executions`、`exec_callbacks`、`callback_stride` 和
++采样策略；不把 TB 门限解释为等间隔时间采样。QEMU 停止执行后的 atexit 才求和全部 CPU 的执行次数，
++随后关闭写线程并释放 scoreboard；flush 清理采样点，不撤销 Runtime 仍持有的存储。
+ 
+ ### 2.2 回收与退出
+ 
+@@ -89,6 +95,10 @@ python3 tools/qperf/tests/qemu_sample.py tools/qperf/target/release/libqperf.so
+ 有效样本、零丢失和零采样失败，并要求 FP 栈恢复工作负载的调用者。
+ 小型 TCG 缓存同时增加翻译块回收压力，但不将它当作性能基准。
+ 
++同一采样回归还分别运行门限 1 与 256，核对逐次回调数等于执行数、条件回调数乘门限不超过执行数，
++且两个门限均能恢复真实调用者。用户态测试需要 PATH 中的 `qemu-x86_64` 同样为启用插件的 11.1.1；
++系统模拟器与用户态模拟器版本不能互相替代。竞赛短负载成本另由 `venuos/scripts/qperf-cost.py` 测量。
++
+ ### 3.2 用户流程
+ 
+ `cargo xtask starry perf` 还需要在 x86_64、riscv64 和 loongarch64 完成实际内核剖析，
+diff --git a/tools/qperf/src/profiler.rs b/tools/qperf/src/profiler.rs
+index f942faf..d13d96b 100644
+--- a/tools/qperf/src/profiler.rs
++++ b/tools/qperf/src/profiler.rs
+@@ -4,7 +4,7 @@ use std::{
+     io::{BufWriter, Write},
+     path::PathBuf,
+     sync::{
+-        Arc, Mutex,
++        Arc,
+         atomic::{AtomicU64, Ordering},
+     },
+     thread::spawn,
+@@ -98,6 +98,7 @@ impl std::str::FromStr for CallchainMode {
+ #[derive(Debug)]
+ struct PluginArgs {
+     freq: u32,
++    callback_stride: u64,
+     out: PathBuf,
+     max_depth: usize,
+     queue_size: usize,
+@@ -144,6 +145,10 @@ impl TryFrom<&Args> for PluginArgs {
+         if freq == 0 {
+             bail!("frequency must be greater than 0");
+         }
++        let callback_stride = parse_usize_arg(args, "callback_stride")?.unwrap_or(256) as u64;
++        if callback_stride == 0 || callback_stride > 1 << 20 {
++            bail!("callback_stride must be in 1..=1048576");
++        }
+         let max_depth = parse_usize_arg(args, "max_depth")?.unwrap_or(128);
+         let queue_size = parse_usize_arg(args, "queue_size")?.unwrap_or(4096);
+         let mode = args
+@@ -209,6 +214,7 @@ impl TryFrom<&Args> for PluginArgs {
+         }
+         Ok(PluginArgs {
+             freq,
++            callback_stride,
+             out,
+             max_depth,
+             queue_size,
+@@ -272,12 +278,15 @@ struct Stats {
+     samples: AtomicU64,
+     dropped_samples: AtomicU64,
+     sample_failures: AtomicU64,
++    exec_callbacks: AtomicU64,
++    eligible_executions: AtomicU64,
+ }
+ 
+ pub struct Profiler {
+     target: Target,
+     tx: Sender<WriterEvent>,
+-    intvl: Duration,
++    interval_ns: u64,
++    callback_stride: u64,
+     max_depth: usize,
+     mode: SamplingMode,
+     filter_start: Option<u64>,
+@@ -288,7 +297,7 @@ pub struct Profiler {
+     filter_kernel: bool,
+     callchain: CallchainMode,
+     started_at: Arc<Instant>,
+-    last: Arc<Mutex<Instant>>,
++    next_sample_ns: AtomicU64,
+     stats: Arc<Stats>,
+ }
+ 
+@@ -298,13 +307,28 @@ impl Profiler {
+     /// R_REGS enabled when using frame-pointer sampling.
+     pub unsafe fn sample(&self, cpu: u32, ip: u64) -> anyhow::Result<()> {
+         let now = Instant::now();
+-        let Ok(mut last) = self.last.try_lock() else {
++        let elapsed_ns = now
++            .duration_since(*self.started_at)
++            .as_nanos()
++            .min(u128::from(u64::MAX)) as u64;
++        let deadline = self.next_sample_ns.load(Ordering::Relaxed);
++        if elapsed_ns < deadline {
+             return Ok(());
+-        };
+-        if now.duration_since(*last) < self.intvl {
++        }
++        // Only the numeric rate budget is shared; this CAS publishes no sample
++        // memory. One CPU claims the slot and others can continue immediately.
++        if self
++            .next_sample_ns
++            .compare_exchange(
++                deadline,
++                elapsed_ns.saturating_add(self.interval_ns),
++                Ordering::Relaxed,
++                Ordering::Relaxed,
++            )
++            .is_err()
++        {
+             return Ok(());
+         }
+-        *last = now;
+ 
+         let mut ips = Vec::with_capacity(self.max_depth.min(16));
+         ips.push(ip);
+@@ -350,10 +374,6 @@ impl Profiler {
+             }
+         }
+ 
+-        let elapsed_ns = now
+-            .duration_since(*self.started_at)
+-            .as_nanos()
+-            .min(u128::from(u64::MAX)) as u64;
+         let record = SampleRecord {
+             elapsed_ns,
+             pc: ip,
+@@ -410,6 +430,28 @@ impl Profiler {
+ }
+ 
+ impl Profiler {
++    pub fn callback_stride(&self) -> u64 {
++        self.callback_stride
++    }
++
++    pub fn record_callback(&self) {
++        self.stats.exec_callbacks.fetch_add(1, Ordering::Relaxed);
++    }
++
++    pub fn record_executions(&self, remainder: u64) {
++        // Each callback consumes exactly stride executions. Reading only the
++        // remainder after stop avoids a second increment on every TB.
++        let count = self
++            .stats
++            .exec_callbacks
++            .load(Ordering::Relaxed)
++            .saturating_mul(self.callback_stride)
++            .saturating_add(remainder);
++        self.stats
++            .eligible_executions
++            .store(count, Ordering::Relaxed);
++    }
++
+     pub fn needs_registers(&self) -> bool {
+         self.callchain.needs_registers()
+     }
+@@ -436,6 +478,7 @@ impl Profiler {
+         let out = args.out.clone();
+         let max_depth = args.max_depth;
+         let freq = args.freq;
++        let callback_stride = args.callback_stride;
+         let callchain = args.callchain;
+         let target = target_name.to_string();
+         spawn(move || {
+@@ -492,6 +535,21 @@ impl Profiler {
+                 );
+                 let _ = writeln!(summary, "max_stack_depth = {max_depth}");
+                 let _ = writeln!(summary, "frequency_hz = {freq}");
++                let _ = writeln!(summary, "callback_stride = {callback_stride}");
++                let _ = writeln!(
++                    summary,
++                    "exec_callbacks = {}",
++                    writer_stats.exec_callbacks.load(Ordering::Relaxed)
++                );
++                let _ = writeln!(
++                    summary,
++                    "eligible_executions = {}",
++                    writer_stats.eligible_executions.load(Ordering::Relaxed)
++                );
++                let _ = writeln!(
++                    summary,
++                    "sampling_policy = global-host-time-with-per-vcpu-execution-gate"
++                );
+                 let _ = writeln!(summary, "arch = {target}");
+                 let _ = writeln!(summary, "output = {}", out.display());
+                 let _ = summary.flush();
+@@ -504,7 +562,8 @@ impl Profiler {
+         Ok(Self {
+             target: target_arch,
+             tx,
+-            intvl: Duration::from_secs_f64(1.0 / args.freq as f64),
++            interval_ns: Duration::from_secs_f64(1.0 / args.freq as f64).as_nanos() as u64,
++            callback_stride,
+             max_depth: args.max_depth,
+             mode: args.mode,
+             filter_start: args.filter_start,
+@@ -515,7 +574,7 @@ impl Profiler {
+             filter_kernel: args.filter_kernel,
+             callchain: args.callchain,
+             started_at: Arc::new(Instant::now()),
+-            last: Arc::new(Mutex::new(Instant::now())),
++            next_sample_ns: AtomicU64::new(0),
+             stats,
+         })
+     }
+diff --git a/tools/qperf/src/qemu.rs b/tools/qperf/src/qemu.rs
+index 23a3843..9b07209 100644
+--- a/tools/qperf/src/qemu.rs
++++ b/tools/qperf/src/qemu.rs
+@@ -1,6 +1,7 @@
+ //! QEMU API v7 entrypoints and callback ownership for this profiler.
+ 
+ pub(super) mod ffi;
++mod gate;
+ 
+ use std::{
+     collections::HashMap,
+@@ -40,12 +41,14 @@ impl Args {
+ 
+ struct Runtime {
+     profiler: Arc<Profiler>,
++    gate: Arc<gate::ExecutionGate>,
+     // Arc allocations keep userdata stable when this vector reallocates.
+     sites: Mutex<Vec<Arc<SampleSite>>>,
+ }
+ 
+ struct SampleSite {
+     profiler: Arc<Profiler>,
++    gate: Arc<gate::ExecutionGate>,
+     ip: u64,
+ }
+ 
+@@ -90,9 +93,11 @@ pub unsafe extern "C" fn qemu_plugin_install(
+         }
+         let args = Args::parse(&raw)?;
+         let profiler = Arc::new(Profiler::start(&args, target)?);
++        let gate = Arc::new(gate::ExecutionGate::new()?);
+         eprintln!("QPerf loaded: target={target} plugin_api={PLUGIN_VERSION}");
+         let runtime = Box::into_raw(Box::new(Runtime {
+             profiler,
++            gate,
+             sites: Mutex::default(),
+         }))
+         .cast();
+@@ -152,6 +157,7 @@ unsafe extern "C" fn on_translate(tb: *mut ffi::TranslationBlock, userdata: *mut
+         let ip = profiler.sample_ip_for(ip)?;
+         let site = Arc::new(SampleSite {
+             profiler: profiler.clone(),
++            gate: runtime.gate.clone(),
+             ip,
+         });
+         let ptr = Arc::as_ptr(&site).cast_mut().cast();
+@@ -165,11 +171,47 @@ unsafe extern "C" fn on_translate(tb: *mut ffi::TranslationBlock, userdata: *mut
+             for index in 0..ffi::qemu_plugin_tb_n_insns(tb) {
+                 let insn = ffi::qemu_plugin_tb_get_insn(tb, index);
+                 if let Some(site) = add_site(ffi::qemu_plugin_insn_vaddr(insn)) {
+-                    ffi::qemu_plugin_register_vcpu_insn_exec_cb(insn, on_execute, flags, site);
++                    if profiler.callback_stride() == 1 {
++                        ffi::qemu_plugin_register_vcpu_insn_exec_cb(insn, on_execute, flags, site);
++                    } else {
++                        ffi::qemu_plugin_register_vcpu_insn_exec_inline_per_vcpu(
++                            insn,
++                            ffi::INLINE_ADD_U64,
++                            runtime.gate.counter(),
++                            1,
++                        );
++                        ffi::qemu_plugin_register_vcpu_insn_exec_cond_cb(
++                            insn,
++                            on_execute,
++                            flags,
++                            ffi::COND_GE,
++                            runtime.gate.counter(),
++                            profiler.callback_stride(),
++                            site,
++                        );
++                    }
+                 }
+             }
+         } else if let Some(site) = add_site(ffi::qemu_plugin_tb_vaddr(tb)) {
+-            ffi::qemu_plugin_register_vcpu_tb_exec_cb(tb, on_execute, flags, site);
++            if profiler.callback_stride() == 1 {
++                ffi::qemu_plugin_register_vcpu_tb_exec_cb(tb, on_execute, flags, site);
++            } else {
++                ffi::qemu_plugin_register_vcpu_tb_exec_inline_per_vcpu(
++                    tb,
++                    ffi::INLINE_ADD_U64,
++                    runtime.gate.counter(),
++                    1,
++                );
++                ffi::qemu_plugin_register_vcpu_tb_exec_cond_cb(
++                    tb,
++                    on_execute,
++                    flags,
++                    ffi::COND_GE,
++                    runtime.gate.counter(),
++                    profiler.callback_stride(),
++                    site,
++                );
++            }
+         }
+     }
+ }
+@@ -178,6 +220,11 @@ unsafe extern "C" fn on_execute(cpu: c_uint, userdata: *mut c_void) {
+     // SAFETY: This site belongs to an installed TB/insn. QEMU stops all execution
+     // before the flush callback releases the sites; atexit follows execution.
+     let site = unsafe { &*userdata.cast::<SampleSite>() };
++    // SAFETY: QEMU invokes this callback on the CPU whose counter fired.
++    if site.profiler.callback_stride() != 1 {
++        unsafe { site.gate.reset(cpu) };
++    }
++    site.profiler.record_callback();
+     // SAFETY: This runs on the current vCPU with R_REGS whenever FP is enabled.
+     if unsafe { site.profiler.sample(cpu, site.ip) }.is_err() {
+         site.profiler.record_failure();
+@@ -198,6 +245,10 @@ unsafe extern "C" fn on_exit(userdata: *mut c_void) {
+     // SAFETY: QEMU calls atexit exactly once after execution finishes. This takes
+     // back the sole Box transferred at installation; no callback may use it again.
+     let runtime = unsafe { Box::from_raw(userdata.cast::<Runtime>()) };
++    // SAFETY: QEMU's atexit runs after all vCPU execution has stopped.
++    runtime
++        .profiler
++        .record_executions(unsafe { runtime.gate.executions() });
+     drop(runtime);
+     // Dropping the final Profiler Arc drains and waits for its writer via Shutdown.
+ }
+diff --git a/tools/qperf/src/qemu/ffi.rs b/tools/qperf/src/qemu/ffi.rs
+index cb0cc2c..d790830 100644
+--- a/tools/qperf/src/qemu/ffi.rs
++++ b/tools/qperf/src/qemu/ffi.rs
+@@ -8,6 +8,20 @@ use std::ffi::{c_char, c_int, c_uint, c_void};
+ pub const API_VERSION: c_int = 7;
+ pub const NO_REGS: c_uint = 0;
+ pub const R_REGS: c_uint = 1;
++pub const COND_GE: c_uint = 7;
++pub const INLINE_ADD_U64: c_uint = 0;
++
++#[repr(C)]
++pub struct Scoreboard {
++    _opaque: [u8; 0],
++}
++
++#[derive(Clone, Copy)]
++#[repr(C)]
++pub struct U64Entry {
++    pub score: *mut Scoreboard,
++    pub offset: usize,
++}
+ 
+ #[repr(C)]
+ pub struct Info {
+@@ -77,6 +91,40 @@ type TranslateCallback = unsafe extern "C" fn(*mut TranslationBlock, *mut c_void
+ 
+ // QEMU and its GLib dependency resolve these symbols when loading the plugin.
+ unsafe extern "C" {
++    pub fn qemu_plugin_scoreboard_new(element_size: usize) -> *mut Scoreboard;
++    pub fn qemu_plugin_scoreboard_free(score: *mut Scoreboard);
++    pub fn qemu_plugin_u64_set(entry: U64Entry, cpu: c_uint, value: u64);
++    pub fn qemu_plugin_u64_sum(entry: U64Entry) -> u64;
++    pub fn qemu_plugin_register_vcpu_tb_exec_inline_per_vcpu(
++        tb: *mut TranslationBlock,
++        op: c_uint,
++        entry: U64Entry,
++        value: u64,
++    );
++    pub fn qemu_plugin_register_vcpu_insn_exec_inline_per_vcpu(
++        insn: *mut Instruction,
++        op: c_uint,
++        entry: U64Entry,
++        value: u64,
++    );
++    pub fn qemu_plugin_register_vcpu_tb_exec_cond_cb(
++        tb: *mut TranslationBlock,
++        cb: VcpuCallback,
++        flags: c_uint,
++        cond: c_uint,
++        entry: U64Entry,
++        value: u64,
++        userdata: *mut c_void,
++    );
++    pub fn qemu_plugin_register_vcpu_insn_exec_cond_cb(
++        insn: *mut Instruction,
++        cb: VcpuCallback,
++        flags: c_uint,
++        cond: c_uint,
++        entry: U64Entry,
++        value: u64,
++        userdata: *mut c_void,
++    );
+     pub fn qemu_plugin_register_vcpu_init_cb(id: u64, cb: VcpuCallback, userdata: *mut c_void);
+     pub fn qemu_plugin_register_vcpu_exit_cb(id: u64, cb: VcpuCallback, userdata: *mut c_void);
+     pub fn qemu_plugin_register_vcpu_tb_trans_cb(
+diff --git a/tools/qperf/tests/qemu_sample.py b/tools/qperf/tests/qemu_sample.py
+index b4ca4a7..79dbecf 100644
+--- a/tools/qperf/tests/qemu_sample.py
++++ b/tools/qperf/tests/qemu_sample.py
+@@ -29,32 +29,41 @@ def main():
+             "-fno-optimize-sibling-calls", "-pthread",
+             str(Path(__file__).with_name("workload.c")), "-o", str(workload),
+         ])
+-        for mode in ["tb", "insn"]:
+-            for callchain in ["leaf", "fp"]:
+-                raw = root / f"{mode}-{callchain}.bin"
+-                result = run([
+-                    "qemu-x86_64", "-tb-size", "1", "-plugin",
+-                    f"{plugin},out={raw},freq=1000,mode={mode},callchain={callchain}",
+-                    str(workload),
+-                ])
+-                if "QPERF_WORKLOAD_DONE" not in result.stdout:
+-                    raise RuntimeError("guest workload did not complete")
+-                summary = dict(
+-                    line.split(" = ", 1)
+-                    for line in raw.with_suffix(".summary.txt").read_text().splitlines()
+-                )
+-                if int(summary["samples"]) == 0 or int(summary["sample_failures"]) != 0:
+-                    raise RuntimeError(f"sampling failed: {summary}")
+-                if int(summary["dropped_samples"]) != 0:
+-                    raise RuntimeError(f"sampling lost records: {summary}")
+-                folded = raw.with_suffix(".folded")
+-                run([str(analyzer), "--elf", str(workload), str(raw), str(folded)])
+-                stacks = [line for line in folded.read_text().splitlines() if "workload_leaf" in line]
+-                if not stacks:
+-                    raise RuntimeError("no samples resolve to the actual guest workload")
+-                if callchain == "fp" and not any("workload_thread" in stack for stack in stacks):
+-                    raise RuntimeError("FP unwinding did not recover the workload caller")
+-                print(f"PASS: {mode}/{callchain}: {summary['samples']} samples, guest symbols resolved")
++        for mode, callchain, stride in [
++            (mode, callchain, stride)
++            for mode in ["tb", "insn"] for callchain in ["leaf", "fp"] for stride in [1, 256]
++        ]:
++            raw = root / f"{mode}-{callchain}-{stride}.bin"
++            result = run([
++                "qemu-x86_64", "-tb-size", "1", "-plugin",
++                f"{plugin},out={raw},freq=1000,mode={mode},callchain={callchain},callback_stride={stride}",
++                str(workload),
++            ])
++            if "QPERF_WORKLOAD_DONE" not in result.stdout:
++                raise RuntimeError("guest workload did not complete")
++            summary = dict(
++                line.split(" = ", 1)
++                for line in raw.with_suffix(".summary.txt").read_text().splitlines()
++            )
++            if int(summary["samples"]) == 0 or int(summary["sample_failures"]) != 0:
++                raise RuntimeError(f"sampling failed: {summary}")
++            if int(summary["dropped_samples"]) != 0:
++                raise RuntimeError(f"sampling lost records: {summary}")
++            callbacks = int(summary["exec_callbacks"])
++            executions = int(summary["eligible_executions"])
++            if int(summary["callback_stride"]) != stride or callbacks <= 0:
++                raise RuntimeError(f"execution gate was not applied: {summary}")
++            if (stride == 1 and callbacks != executions) or callbacks * stride > executions:
++                raise RuntimeError(f"execution gate counter mismatch: {summary}")
++            folded = raw.with_suffix(".folded")
++            run([str(analyzer), "--elf", str(workload), str(raw), str(folded)])
++            stacks = [line for line in folded.read_text().splitlines() if "workload_leaf" in line]
++            if not stacks:
++                raise RuntimeError("no samples resolve to the actual guest workload")
++            if callchain == "fp" and not any("workload_thread" in stack for stack in stacks):
++                raise RuntimeError("FP unwinding did not recover the workload caller")
++            print(f"PASS: {mode}/{callchain}/stride={stride}: {summary['samples']} samples, "
++                  f"callbacks={callbacks}/{executions}, guest symbols resolved")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
+index 11dc66e..44eff97 100644
+--- a/venuos/DEVELOPMENT.md
++++ b/venuos/DEVELOPMENT.md
+@@ -54,7 +54,9 @@
+ 11. `os/StarryOS/kernel/src/task/user.rs`：在系统调用分发返回后发布既有 tracepoint 子系统的出口事件，不改动系统调用结果或调度状态。
+ 12. `Cargo.toml` / `Cargo.lock`：固定竞赛侧 kprobe/rbpf 最小源码修复，保留依赖来源与许可证；禁止构建期改写 Cargo 缓存。
+ 13. `os/StarryOS/kernel/src/kprobe.rs`：返回回调迁移的真实内核回归。
+-14. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
++14. `tools/qperf/src/{qemu.rs,qemu/ffi.rs,qemu/gate.rs,profiler.rs}`、`tools/qperf/tests/qemu_sample.py` 与
++    `tools/qperf/ABI.md`：扩展既有采样器的 QEMU 条件回调、限频及真实采样回归，不在竞赛目录复制工具。
++15. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+ 
+ 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
+ `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index 55ab31b..f872041 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -48,6 +48,18 @@
+ 说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
+ `docs`（上游文档的一行指针）。
+ 
++本轮观测工具扩展复用既有 qperf，新增接缝集中登记如下；逐 vCPU scoreboard 的所有权与采样偏差见
++[OBSERVABILITY.md](OBSERVABILITY.md)。
++
++| 路径 | 类别 | 原因 | 引入提交 |
++| --- | --- | --- | --- |
++| `tools/qperf/src/qemu.rs` | fix | 在既有翻译回调注册条件执行钩子，退出后统计并释放资源。 | qperf 开销修复阶段 |
++| `tools/qperf/src/qemu/ffi.rs` | seam | 精确绑定 QEMU v11.1.1 scoreboard 与条件回调 API。 | 同上 |
++| `tools/qperf/src/qemu/gate.rs` | fix | 唯一拥有 scoreboard，按逐 CPU 和停止后求和的契约封装 FFI。 | 同上 |
++| `tools/qperf/src/profiler.rs` | fix | 显式配置回调门限，原子时间限频与执行/回调次数报告。 | 同上 |
++| `tools/qperf/tests/qemu_sample.py` | test | 在真实 QEMU 中验证筛选前后的精确计数、有效调用栈与零丢失。 | 同上 |
++| `tools/qperf/ABI.md` | docs | 同步新增 ABI、所有权、限频及回归责任。 | 同上 |
++
+ ## 2. 允许列表的使用
+ 
+ `upstream-touched.txt` 每行一个路径：
+diff --git a/venuos/scripts/qperf-cost.py b/venuos/scripts/qperf-cost.py
+index a340950..7aba3c0 100644
+--- a/venuos/scripts/qperf-cost.py
++++ b/venuos/scripts/qperf-cost.py
+@@ -17,9 +17,12 @@ def main():
+     parser.add_argument('--output', type=Path, required=True)
+     parser.add_argument('--arch', choices=base.TARGETS, required=True)
+     parser.add_argument('--timeout', type=int, default=300)
++    parser.add_argument('--callback-stride', type=int)
+     args = parser.parse_args()
+     if args.timeout <= 0:
+         parser.error('timeout must be positive')
++    if args.callback_stride is not None and not 1 <= args.callback_stride <= 1048576:
++        parser.error('callback stride must be in 1..=1048576')
+     source = args.prepared.resolve()
+     output = args.output.resolve()
+     output.mkdir(parents=True)
+@@ -45,6 +48,8 @@ def main():
+                 run / 'assets' / args.arch / 'starryos', run / f'{args.arch}-1/qperf.bin', frequency)
+             manifest['qemu_extra_args'][1] = manifest['qemu_extra_args'][1].replace(
+                 'callchain=fp', f'callchain={callchain}')
++            if args.callback_stride is not None:
++                manifest['qemu_extra_args'][1] += f',callback_stride={args.callback_stride}'
+             manifest['qperf_plugin_sha256'] = base.sha256(base.ROOT / 'tools/qperf/target/release/libqperf.so')
+         base.write_json(run / 'manifest.json', manifest)
+         result = base.run_round(run, manifest, args.arch, 1, args.timeout)
+diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
+index de0ad2f..c1e712f 100644
+--- a/venuos/upstream-touched.txt
++++ b/venuos/upstream-touched.txt
+@@ -28,3 +28,9 @@ os/StarryOS/kernel/src/syscall/mod.rs
+ Cargo.toml
+ Cargo.lock
+ os/StarryOS/kernel/src/kprobe.rs
++tools/qperf/src/qemu.rs
++tools/qperf/src/qemu/ffi.rs
++tools/qperf/src/qemu/gate.rs
++tools/qperf/src/profiler.rs
++tools/qperf/tests/qemu_sample.py
++tools/qperf/ABI.md
