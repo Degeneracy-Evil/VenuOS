@@ -125,26 +125,16 @@ impl DirectRwFsFileOps for TraceCmdLineSizeObj {
     }
 }
 
-/// Read-only end-to-end deferred-observation loss and backlog counters.
-pub struct ObservabilityHealth;
-
-impl DirectRwFsFileOps for ObservabilityHealth {
-    fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
-        let mut text = alloc::format!(
-            "schema 2\ndeferred_dropped {}\npending {}\n",
-            super::sched::dropped(),
-            super::sched::pending()
-        );
-        use core::fmt::Write;
-        for (cpu, (head, replayed)) in super::sched::positions().into_iter().enumerate() {
-            let _ = writeln!(text, "cpu {cpu} {head} {replayed}");
-        }
-        let offset = usize::try_from(offset).unwrap_or(usize::MAX);
-        let Some(remaining) = text.as_bytes().get(offset..) else {
-            return Ok(0);
-        };
-        let len = remaining.len().min(buf.len());
-        buf[..len].copy_from_slice(&remaining[..len]);
-        Ok(len)
+/// Captures counters once for an immutable health-file directory entry.
+pub(super) fn observability_health_snapshot() -> alloc::string::String {
+    let mut text = alloc::format!(
+        "schema 2\ndeferred_dropped {}\npending {}\n",
+        super::sched::dropped(),
+        super::sched::pending()
+    );
+    use core::fmt::Write;
+    for (cpu, (head, replayed)) in super::sched::positions().into_iter().enumerate() {
+        let _ = writeln!(text, "cpu {cpu} {head} {replayed}");
     }
+    text
 }

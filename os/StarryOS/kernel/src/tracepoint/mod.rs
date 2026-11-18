@@ -879,14 +879,19 @@ pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
             NodePermission::from_bits_truncate(0o640),
         ),
     );
-    tracing_root.add(
-        "observability_health",
+    // The uncached dynamic entry gives each lookup its own immutable text.
+    // VFS may call read_at repeatedly inside one read(2); live regeneration
+    // would splice snapshots when decimal counter widths change.
+    let health_fs = fs.clone();
+    tracing_root.add_dynamic("observability_health", move || {
+        let snapshot = control::observability_health_snapshot();
         SpecialFsFile::new_regular_with_perm(
-            fs.clone(),
-            control::ObservabilityHealth,
+            health_fs.clone(),
+            SeqObject::new(move || Ok(snapshot.clone())),
             NodePermission::from_bits_truncate(0o440),
-        ),
-    );
+        )
+        .into()
+    });
     tracing_root.add(
         "trace_pipe",
         SpecialFsFile::new_regular_with_perm(

@@ -74,8 +74,8 @@
 | `os/arceos/modules/axruntime/src/diagnostics.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/thread/mod.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/thread/runtime_impl.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
-| `os/StarryOS/kernel/src/tracepoint/mod.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
-| `os/StarryOS/kernel/src/tracepoint/control.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/tracepoint/mod.rs` | seam | 注册诊断流与动态健康节点，每次查找拥有独立的不可变 SeqObject。 | 定向观测阶段及快照修复 |
+| `os/StarryOS/kernel/src/tracepoint/control.rs` | fix | 生成一次性的只读健康快照，避免 VFS 分段读取时重生成不同宽度的计数。 | 定向观测阶段及快照修复 |
 | `os/StarryOS/kernel/src/tracepoint/sched.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
 | `os/StarryOS/kernel/src/tracepoint/cpu.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
 | `os/StarryOS/kernel/src/syscall/mod.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |

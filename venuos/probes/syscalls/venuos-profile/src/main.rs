@@ -88,9 +88,12 @@ fn options() -> anyhow::Result<Options> {
 }
 
 fn self_test(observe: bool) -> anyhow::Result<u64> {
-    if observe {
+    let health_snapshot = if observe {
         observe::check_stream_exclusive()?;
-    }
+        Some(observe::HealthSnapshot::capture()?)
+    } else {
+        None
+    };
     let cpus = aya::util::online_cpus().map_err(|(_, error)| error)?;
     ensure!(!cpus.is_empty(), "no online CPUs");
     ensure!(
@@ -155,6 +158,9 @@ fn self_test(observe: bool) -> anyhow::Result<u64> {
         worker
             .join()
             .map_err(|_| anyhow::anyhow!("worker panicked"))??;
+    }
+    if let Some(snapshot) = health_snapshot {
+        snapshot.verify()?;
     }
     Ok((WORKERS * 1000) as u64)
 }

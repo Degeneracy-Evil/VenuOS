@@ -1,7 +1,7 @@
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs::{self, File},
-    io::{BufWriter, Read, Write},
+    io::{BufWriter, Read, Seek, SeekFrom, Write},
     path::PathBuf,
     sync::{
         Arc,
@@ -130,9 +130,8 @@ fn trace_path(name: &str) -> PathBuf {
 }
 
 fn health() -> anyhow::Result<(u64, Vec<(u64, u64)>)> {
-    // This diagnostic file is generated from live counters on every read.
-    // Read offset zero once so changing decimal widths cannot splice two
-    // different snapshots across std's growing read_to_string buffer.
+    // Every lookup owns an immutable health snapshot. One bounded read also
+    // rejects unexpectedly large CPU topologies instead of accepting a prefix.
     let mut buffer = [0; 65536];
     let count = File::open(trace_path("observability_health"))?.read(&mut buffer)?;
     ensure!(
@@ -172,6 +171,31 @@ pub fn check_stream_exclusive() -> anyhow::Result<()> {
         "native observation stream admitted a second reader or returned the wrong error"
     );
     Ok(())
+}
+
+pub struct HealthSnapshot {
+    file: File,
+    initial: Vec<u8>,
+}
+
+impl HealthSnapshot {
+    pub fn capture() -> anyhow::Result<Self> {
+        let mut file = File::open(trace_path("observability_health"))?;
+        let mut initial = Vec::new();
+        file.read_to_end(&mut initial)?;
+        Ok(Self { file, initial })
+    }
+
+    pub fn verify(mut self) -> anyhow::Result<()> {
+        self.file.seek(SeekFrom::Start(0))?;
+        let mut repeated = Vec::new();
+        self.file.read_to_end(&mut repeated)?;
+        ensure!(
+            self.initial == repeated,
+            "health snapshot changed while its file was open"
+        );
+        Ok(())
+    }
 }
 
 pub fn require_schema() -> anyhow::Result<()> {
