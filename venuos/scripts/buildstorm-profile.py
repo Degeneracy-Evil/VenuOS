@@ -186,7 +186,9 @@ def analyze_qperf(output, arch, result):
     return stats
 
 
-def run(output, source, arch, mode, freq):
+def run(output, source, arch, mode, freq, window=None):
+    if window is not None and (mode != 'observe' or not 0 <= window[0] <= 14400 or not 1 <= window[1] <= 14400):
+        raise ValueError('window requires observe mode and bounded positive duration')
     output.mkdir(parents=True)
     source_manifest = json.loads((source / 'manifest.json').read_text())
     manifest = base.freeze(output, [arch], True, source_manifest['requested_node'], source)
@@ -204,7 +206,10 @@ def run(output, source, arch, mode, freq):
                 "/venuos-profile --observe --tree --sample-every 1 --phase tree -- "
                 "/bin/sh -c '/bin/echo VENUOS_TREE_OK; sleep 1' && "
                 'VENUOS_REAL_CARGO=/bin/echo VENUOS_COMPILE_PROFILE=1 '
-                '/root/.cargo/bin/cargo xtask arceos build --package tree-check'
+                '/root/.cargo/bin/cargo xtask arceos build --package tree-check && '
+                '/venuos-profile --observe --tree --sample-every 1 --phase delayed '
+                '--window-start 1 --window-seconds 1 -- /bin/sh -c '
+                '"for i in 1 2 3 4 5; do /bin/echo window; sleep 1; done"'
             )
         manifest.update(official_workload=False, require_probe=True)
     if mode in ('count', 'latency'):
@@ -215,6 +220,9 @@ def run(output, source, arch, mode, freq):
         if 'compile_shim_sha256' not in source_manifest:
             raise RuntimeError('observe needs freshly prepared input with the compile shim')
         command = 'VENUOS_COMPILE_PROFILE=1 /bin/sh /glibc/buildstorm_testcode.sh'
+        if window is not None:
+            command = f'VENUOS_WINDOW_START={window[0]} VENUOS_WINDOW_SECONDS={window[1]} ' + command
+            manifest['observation_window'] = {'start_seconds':window[0], 'duration_seconds':window[1]}
         manifest.update(require_probe=True, observation_scope='timed Cargo command and its process tree')
     manifest['guest_command'] = command
     if mode == 'qperf':
@@ -249,7 +257,14 @@ def main():
     parser.add_argument('--prepared', type=Path)
     parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf', 'observe', 'observe-smoke'), default='control')
     parser.add_argument('--freq', type=int, default=19)
+    parser.add_argument('--window-start', type=int, default=0)
+    parser.add_argument('--window-seconds', type=int)
     args = parser.parse_args()
+    if args.window_seconds is None and args.window_start != 0:
+        parser.error('--window-start requires --window-seconds')
+    if args.window_seconds is not None and (args.operation != 'run' or args.mode != 'observe'
+            or not 0 <= args.window_start <= 14400 or not 1 <= args.window_seconds <= 14400):
+        parser.error('window requires run --mode observe and bounded positive duration')
     if args.output.exists():
         parser.error('output already exists; use a new directory')
     if args.freq < 1:
@@ -264,7 +279,8 @@ def main():
             saved = json.loads((source / 'manifest.json').read_text())
             if saved['requested_node'] != args.node:
                 parser.error('run node must match the prepared input')
-            result = run(args.output.resolve(), source, args.arch, args.mode, args.freq)
+            result = run(args.output.resolve(), source, args.arch, args.mode, args.freq,
+                             None if args.window_seconds is None else (args.window_start,args.window_seconds))
     except BaseException as error:
         if args.output.exists():
             base.write_json(args.output / 'status.json', {'state': 'failed', 'error': str(error)})

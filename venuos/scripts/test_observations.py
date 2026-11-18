@@ -64,6 +64,21 @@ class Observations(unittest.TestCase):
             self.assertIn('\t128\tprivate\t-11\t1\t35\t35\t',
                           (output / 'futex-objects.tsv').read_text())
 
+    def test_delayed_window_keeps_preexisting_process_identity(self):
+        events = [event(5, 20, 101, (1, 2, 99)),
+                  event(3, 110, 101),
+                  event(2, 120, 0, (101, 1, 0)),
+                  event(4, 130, 101, (0, 1, 1, 1), (0x1000,)),
+                  event(2, 180, 101, (0, 4, 0))]
+        text = fixture(events).replace('"format": 1', '"format": 2').replace('"begin_ns": 10', '"begin_ns": 100')
+        meta, raw, _, _ = observations.read_run(text, 0)
+        report, _, _, _ = observations.analyze(meta, raw)
+        self.assertEqual(report['cpu_samples'], 1)
+        self.assertEqual(report['threads']['101']['observed_on_cpu_ns'], 60)
+        self.assertEqual(report['lifecycle_context_events'], 1)
+        self.assertEqual(report['window_boundary_counts'], {'wake_without_pre_window_block': 1})
+        self.assertEqual(report['scheduler_unknown_transitions'], {})
+
     def test_reused_pid_does_not_merge_distinct_futex_objects(self):
         _, events, _, _ = observations.read_run(fixture(), 0)
         events = [event(5, 20, 101, (99, 1, 201)) if row[0] == 5 else

@@ -24,7 +24,7 @@ def read_run(console, index):
         raise ValueError('observation run index is absent')
     header, body = sections[index].split('\n', 1)
     meta = json.loads(header)
-    if (meta.get('format') != 1 or meta['lost'] or meta['deferred_dropped_delta']
+    if (meta.get('format') not in (1, 2) or meta['lost'] or meta['deferred_dropped_delta']
             or meta['end_ns'] <= meta['begin_ns']):
         raise ValueError('invalid observation metadata or recorded loss')
     body = body.split('VENUOS_PROFILE_BEGIN',1)[0]
@@ -62,10 +62,11 @@ def analyze(meta, raw_events):
     begin, end = meta['begin_ns'], meta['end_ns']
     events = sorted((event for event in raw_events if begin <= event[1] <= end), key=lambda row: (row[1], row[0]))
     in_window = len(events)
-    targets = {event[3] for event in events if event[0] == 5}
+    targets = {event[3] for event in raw_events if event[0] == 5 and event[1] <= end}
     events = [event for event in events if event[0] not in (2,3,4)
               or (event[3] in targets or (event[0]==2 and event[4] in targets))]
     identities, running, blocked, ready = {}, {}, {}, {}
+    boundary, switched = Counter(), set()
     runtime, sleep, queue = Counter(), Counter(), Counter()
     wake_latencies, unknown, syscall_rows, futex_rows, cpu_rows = [], Counter(), [], [], []
     for event in events:
@@ -94,6 +95,7 @@ def analyze(meta, raw_events):
                 elif previous_id in targets or subject in targets:
                     unknown['missing_target_switch_edge'] += 1
             if subject in targets:
+                switched.add(subject)
                 if reason == 3:
                     blocked[subject] = timestamp
                 elif reason in (1, 2, 5):
@@ -117,19 +119,22 @@ def analyze(meta, raw_events):
                 sleep[subject] += timestamp - blocked.pop(subject)
                 ready[subject] = timestamp
             elif subject in targets:
-                unknown['wake_without_known_block'] += 1
+                if meta.get('format') == 2 and subject not in switched:
+                    boundary['wake_without_pre_window_block'] += 1
+                else:
+                    unknown['wake_without_known_block'] += 1
     for cpu, (thread, since) in running.items():
         if thread in targets:
-            unknown['target_running_at_window_end'] += 1
+            (boundary if meta.get('format') == 2 else unknown)['target_running_at_window_end'] += 1
     report = {
-        'phase': meta['phase'], 'window_ns': end - begin, 'events_in_window': len(events),
+        'phase': meta['phase'], 'lifecycle_context_events': sum(e[0] in (5,6) and not begin <= e[1] <= end for e in raw_events), 'window_ns': end - begin, 'events_in_window': len(events),
         'events_outside_window': len(raw_events) - in_window,
         'scheduler_cpu_events_outside_tree': in_window - len(events), 'event_kinds': dict(Counter(row[0] for row in events)),
         'cpu_samples': len(cpu_rows), 'cpu_user_samples': sum(row[5] == 1 for row in cpu_rows),
         'cpu_kernel_samples': sum(row[5] == 0 for row in cpu_rows),
         'cpu_stacks_at_depth_limit': sum(row[7] == 0 for row in cpu_rows),
         'cpu_unwind_stop_counts': dict(Counter({0:'depth_limit',1:'end_or_invalid_fp',2:'unreadable_frame',3:'privilege_mismatch'}.get(row[7],'unknown') for row in cpu_rows)),
-        'scheduler_unknown_transitions': dict(unknown), 'tracked_runtime_threads': len(targets),
+        'window_boundary_counts': dict(boundary), 'scheduler_unknown_transitions': dict(unknown), 'tracked_runtime_threads': len(targets),
         'threads': {str(thread): {'identity':identities.get(thread), 'observed_on_cpu_ns':runtime[thread],
             'blocked_to_wake_ns':sleep[thread], 'runnable_to_run_ns':queue[thread]} for thread in sorted(targets)},
         'runnable_latency_sample_ns': quantiles(wake_latencies),
@@ -137,6 +142,7 @@ def analyze(meta, raw_events):
                    'Stacks are bounded to eight frames. Stops distinguish depth limit, unreadable frames, privilege changes and end-or-invalid FP; no full-unwind claim is made.',
                    'Thread time sums overlap; they are not a decomposition of workload wall time.',
                    'Missing scheduler transitions remain unknown, not counted as lock or runqueue delay.',
+                   'Window-edge running/blocked/ready intervals are censored; totals cover complete observed intervals only.',
                    'User mapping snapshots have capture timestamps; generated/deleted images remain unresolved.'],
     }
     return report, syscall_rows, futex_rows, cpu_rows

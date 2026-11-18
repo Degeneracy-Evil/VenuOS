@@ -41,6 +41,17 @@ observation compile env VENUOS_REAL_CARGO=/bin/echo VENUOS_COMPILE_PROFILE=1 \
     /usr/bin/venuos-cargo xtask arceos build --package tree-check
 grep -q '^VENUOS_OBSERVATION_META .*"phase":"compile"' /tmp/observe-compile.log
 grep -qx 'xtask arceos build --package tree-check' /tmp/observe-compile.log
+observation window "$probe" --observe --tree --sample-every 1 --phase delayed \
+    --window-start 1 --window-seconds 1 -- /bin/sh -c \
+    'for i in $(seq 1 100); do echo work >/dev/null; sleep 0.03; done; echo VENUOS_AFTER_WINDOW'
+grep -q '^VENUOS_WINDOW_BEGIN ' /tmp/observe-window.log
+grep -q '^VENUOS_WINDOW_END ' /tmp/observe-window.log
+grep -q '^VENUOS_AFTER_WINDOW' /tmp/observe-window.log
+awk '/^VENUOS_WINDOW_END / { ended=1 } /^VENUOS_AFTER_WINDOW/ { if (!ended) exit 1; seen=1 } END { if (!seen) exit 1 }' /tmp/observe-window.log
+if "$probe" --observe --window-start 10 --window-seconds 1 -- /bin/true >/tmp/window-early.log 2>&1; then
+    echo 'Error: missing window was accepted'; exit 1
+fi
+grep -q 'workload ended before observation window' /tmp/window-early.log
 forwarded=$(VENUOS_REAL_CARGO=/bin/echo VENUOS_COMPILE_PROFILE=1 \
     /usr/bin/venuos-cargo build VENUOS_CARGO_FORWARD_OK)
 [ "$forwarded" = 'build VENUOS_CARGO_FORWARD_OK' ]

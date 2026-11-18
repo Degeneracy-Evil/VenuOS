@@ -27,12 +27,28 @@ pub struct Collector {
     worker: JoinHandle<anyhow::Result<Collected>>,
     pub tid: u64,
     initial_drops: u64,
+    control: mpsc::Sender<CaptureCommand>,
+}
+
+enum CaptureCommand {
+    Begin(mpsc::SyncSender<u64>),
+    End(u64, mpsc::SyncSender<()>),
+}
+
+struct ClosingWindow {
+    target: Vec<(u64, u64)>,
+    started: Instant,
+    reply: mpsc::SyncSender<()>,
 }
 
 struct Collected {
     path: PathBuf,
     count: u64,
     lost: u64,
+    capacity_rejected: u64,
+    boundary_syscalls: u64,
+    window: Option<(u64, u64)>,
+    source_drops: u64,
     kinds: BTreeMap<u64, u64>,
     mappings: Vec<Value>,
     native_seen: u64,
@@ -45,18 +61,24 @@ struct Sink {
     records: Vec<Event>,
     targets: BTreeMap<u64, u64>,
     seen: BTreeSet<u32>,
+    limit: u64,
 }
 
 impl Sink {
     fn new(path: PathBuf) -> Self {
         Self {
             records: Vec::new(),
+            limit: 8_000_000,
             targets: BTreeMap::new(),
             seen: BTreeSet::new(),
             collected: Collected {
                 path,
                 count: 0,
                 lost: 0,
+                capacity_rejected: 0,
+                boundary_syscalls: 0,
+                window: None,
+                source_drops: 0,
                 kinds: BTreeMap::new(),
                 mappings: Vec::new(),
                 native_seen: 0,
@@ -67,15 +89,28 @@ impl Sink {
     }
 
     fn record(&mut self, event: Event) -> anyhow::Result<()> {
-        self.collected.count += 1;
-        if self.collected.count > 8_000_000 {
-            self.collected.lost += 1;
-            return Ok(());
-        }
-        *self.collected.kinds.entry(event.kind).or_insert(0) += 1;
+        // Identity admission must survive a full storage buffer.
         if event.kind == 5 {
             self.targets.insert(event.subject, event.timestamp_ns);
         }
+        if let Some((begin, end)) = self.collected.window {
+            if event.kind == 1
+                && (event.timestamp_ns < begin
+                    || event.timestamp_ns.saturating_add(event.values[1]) > end)
+            {
+                self.collected.boundary_syscalls += 1;
+                return Ok(());
+            }
+            if matches!(event.kind, 2..=4) && !(begin..=end).contains(&event.timestamp_ns) {
+                return Ok(());
+            }
+        }
+        if self.collected.count >= self.limit {
+            self.collected.capacity_rejected += 1;
+            return Ok(());
+        }
+        self.collected.count += 1;
+        *self.collected.kinds.entry(event.kind).or_insert(0) += 1;
         self.records.push(event);
         if self.collected.count.is_multiple_of(65536) {
             println!(
@@ -116,6 +151,26 @@ impl Sink {
             self.collected.native_excluded += 1;
         }
         Ok(())
+    }
+
+    fn trim_window(&mut self) {
+        if let Some((begin, end)) = self.collected.window {
+            self.records.retain(|event| {
+                if matches!(event.kind, 5 | 6) {
+                    return true;
+                }
+                if event.kind == 1 && event.timestamp_ns.saturating_add(event.values[1]) > end {
+                    self.collected.boundary_syscalls += 1;
+                    return false;
+                }
+                (begin..=end).contains(&event.timestamp_ns)
+            });
+            self.collected.count = self.records.len() as u64;
+            self.collected.kinds.clear();
+            for event in &self.records {
+                *self.collected.kinds.entry(event.kind).or_insert(0) += 1;
+            }
+        }
     }
 
     fn finish(mut self) -> anyhow::Result<Collected> {
@@ -245,7 +300,7 @@ pub fn require_schema() -> anyhow::Result<()> {
 }
 
 impl Collector {
-    pub fn start(bpf: &mut Ebpf) -> anyhow::Result<Self> {
+    pub fn start(bpf: &mut Ebpf, deferred: bool) -> anyhow::Result<Self> {
         let initial_drops = health()?.0;
         let mut events: PerfEventArray<_> =
             PerfEventArray::try_from(bpf.take_map("EVENTS").context("EVENTS missing")?)?;
@@ -255,9 +310,14 @@ impl Collector {
         }
         // Enable capture only after perf buffers and their kernel mappings
         // are ready; startup allocation must not starve an active source ring.
-        let mut native = File::open(trace_path("observability_events"))?;
+        let mut native = if deferred {
+            None
+        } else {
+            Some(File::open(trace_path("observability_events"))?)
+        };
         let stop = Arc::new(AtomicBool::new(false));
         let finished = stop.clone();
+        let (control, commands) = mpsc::channel();
         let (ready, identity) = mpsc::sync_channel(1);
         let worker = thread::Builder::new()
             .name("profile-drain".into())
@@ -266,15 +326,52 @@ impl Collector {
                 let tid = unsafe { libc::syscall(libc::SYS_gettid) } as u64;
                 let mut sink =
                     Sink::new(PathBuf::from(format!("/tmp/venuos-observation-{tid}.gz")));
+                if deferred {
+                    sink.limit = 2_000_000;
+                    sink.records.try_reserve_exact(sink.limit as usize)?;
+                }
+                let mut window_drops = initial_drops;
+                let mut closing: Option<ClosingWindow> = None;
                 ready.send(tid).context("publish collector TID")?;
                 let mut chunk = [0; 160 * 1024];
                 loop {
                     let stopping = finished.load(Ordering::Acquire);
+                    match commands.try_recv() {
+                        Ok(CaptureCommand::Begin(reply)) => {
+                            ensure!(
+                                native.is_none() && sink.collected.window.is_none(),
+                                "capture already started"
+                            );
+                            window_drops = health()?.0;
+                            native = Some(File::open(trace_path("observability_events"))?);
+                            let begin = now_ns()?;
+                            sink.collected.window = Some((begin, u64::MAX));
+                            reply.send(begin).context("publish capture start")?;
+                        }
+                        Ok(CaptureCommand::End(end, reply)) => {
+                            let (begin, _) =
+                                sink.collected.window.context("capture not started")?;
+                            sink.collected.window = Some((begin, end));
+                            closing = Some(ClosingWindow {
+                                target: health()?.1,
+                                started: Instant::now(),
+                                reply,
+                            });
+                        }
+                        Err(mpsc::TryRecvError::Empty) => {}
+                        Err(mpsc::TryRecvError::Disconnected) if !stopping => {
+                            anyhow::bail!("capture controller disconnected")
+                        }
+                        Err(mpsc::TryRecvError::Disconnected) => {}
+                    }
                     // A fork's perf record is published before child activation.
                     // Read native records first, then consume each perf head
                     // snapshot in full: every fork preceding this native batch
                     // has then been observed, even if the child migrated CPUs.
-                    let count = native.read(&mut chunk)?;
+                    let count = match native.as_mut() {
+                        Some(file) => file.read(&mut chunk)?,
+                        None => 0,
+                    };
                     ensure!(
                         count.is_multiple_of(160),
                         "partial native observation record"
@@ -309,6 +406,26 @@ impl Collector {
                             sink.collected.lost += 1;
                         }
                     }
+                    if let Some(window) = &closing {
+                        let (drops, positions) = health()?;
+                        ensure!(
+                            window.started.elapsed() < Duration::from_secs(10),
+                            "window watermark did not drain"
+                        );
+                        if positions
+                            .iter()
+                            .zip(&window.target)
+                            .all(|((_, done), (head, _))| done >= head)
+                        {
+                            drop(native.take());
+                            sink.collected.source_drops = drops - window_drops;
+                            // Remove any tail records already read before End arrived.
+                            sink.trim_window();
+                            if let Some(window) = closing.take() {
+                                window.reply.send(()).context("publish capture end")?;
+                            }
+                        }
+                    }
                     // Main has acknowledged the end-of-window native heads
                     // and detached BPF before setting stop. Finish one complete
                     // batch whose perf snapshots follow that publication; do
@@ -331,7 +448,20 @@ impl Collector {
             worker,
             tid,
             initial_drops,
+            control,
         })
+    }
+
+    pub fn begin_window(&self) -> anyhow::Result<u64> {
+        let (reply, response) = mpsc::sync_channel(1);
+        self.control.send(CaptureCommand::Begin(reply))?;
+        response.recv().context("collector failed opening window")
+    }
+
+    pub fn end_window(&self, end: u64) -> anyhow::Result<()> {
+        let (reply, response) = mpsc::sync_channel(1);
+        self.control.send(CaptureCommand::End(end, reply))?;
+        response.recv().context("collector failed closing window")
     }
 
     pub fn drain_deferred(&self) -> anyhow::Result<()> {
@@ -366,11 +496,18 @@ impl Collector {
             .worker
             .join()
             .map_err(|_| anyhow::anyhow!("collector panicked"))??;
-        let drops = health()?.0;
+        let drops = if collected.window.is_some() {
+            collected.source_drops
+        } else {
+            health()?.0 - self.initial_drops
+        };
+        let (begin, end) = collected.window.unwrap_or((begin, end));
         println!(
             "VENUOS_OBSERVATION_META {}",
-            json!({"format":1,"phase":phase,"begin_ns":begin,"end_ns":end,
-            "events":collected.count,"lost":collected.lost,"deferred_dropped_delta":drops-self.initial_drops,
+            json!({"format":if collected.window.is_some() {2} else {1},"phase":phase,"begin_ns":begin,"end_ns":end,
+            "events":collected.count,"lost":collected.lost + collected.capacity_rejected,"transport_lost":collected.lost,
+            "capacity_rejected":collected.capacity_rejected,"boundary_syscalls":collected.boundary_syscalls,
+            "deferred_dropped_delta":drops,
             "kinds":collected.kinds,"capture_backend":"native-percpu-ring+syscall-bpf-perf",
             "scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering",
             "native_records_seen":collected.native_seen,"native_records_outside_tree":collected.native_excluded,
@@ -390,12 +527,13 @@ impl Collector {
             "perf transport lost {} records",
             collected.lost
         );
-        ensure!(collected.count > 0, "no observation events collected");
         ensure!(
-            drops == self.initial_drops,
-            "deferred capture lost {} records",
-            drops - self.initial_drops
+            collected.capacity_rejected == 0,
+            "capture capacity rejected {} records",
+            collected.capacity_rejected
         );
+        ensure!(collected.count > 0, "no observation events collected");
+        ensure!(drops == 0, "deferred capture lost {} records", drops);
         println!("VENUOS_OBSERVATION_PASS");
         Ok(())
     }
@@ -455,6 +593,72 @@ fn decode(head: &[u8], tail: &[u8]) -> Option<Event> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn capacity_rejection_preserves_identity_and_saved_count() {
+        let mut sink = Sink::new(PathBuf::from("unused.gz"));
+        sink.collected.count = 8_000_000;
+        sink.record(Event {
+            kind: 5,
+            timestamp_ns: 10,
+            subject: 42,
+            ..Event::default()
+        })
+        .unwrap();
+        assert_eq!(sink.collected.count, 8_000_000);
+        assert_eq!(sink.targets.get(&42), Some(&10));
+        assert!(sink.records.is_empty());
+    }
+
+    #[test]
+    fn window_retains_context_and_censors_crossing_syscalls() {
+        let mut sink = Sink::new(PathBuf::from("unused.gz"));
+        sink.record(Event {
+            kind: 5,
+            timestamp_ns: 10,
+            subject: 42,
+            ..Event::default()
+        })
+        .unwrap();
+        sink.collected.window = Some((20, u64::MAX));
+        let sample = Event {
+            kind: 4,
+            timestamp_ns: 30,
+            subject: 42,
+            ..Event::default()
+        };
+        sink.native(sample).unwrap();
+        sink.record(Event {
+            kind: 1,
+            timestamp_ns: 25,
+            subject: 42,
+            values: [98, 100, 0, 0, 0, 0, 0, 0],
+            ..Event::default()
+        })
+        .unwrap();
+        sink.collected.window = Some((20, 40));
+        sink.trim_window();
+        sink.native(Event {
+            timestamp_ns: 50,
+            ..sample
+        })
+        .unwrap();
+        sink.record(Event {
+            kind: 1,
+            timestamp_ns: 35,
+            subject: 42,
+            values: [98, 100, 0, 0, 0, 0, 0, 0],
+            ..Event::default()
+        })
+        .unwrap();
+        assert_eq!(sink.collected.count, 2);
+        assert_eq!(sink.collected.boundary_syscalls, 2);
+        assert_eq!(
+            sink.records.iter().map(|e| e.kind).collect::<Vec<_>>(),
+            [5, 4]
+        );
+        assert_eq!(sink.collected.capacity_rejected, 0);
+    }
 
     #[test]
     fn native_scope_preserves_both_switch_endpoints_after_fork_admission() {

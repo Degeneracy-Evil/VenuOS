@@ -1,4 +1,5 @@
 mod observe;
+mod window;
 
 use std::{
     ffi::OsString,
@@ -27,10 +28,13 @@ struct Options {
     observe: bool,
     tree: bool,
     phase: String,
+    window: Option<window::Window>,
 }
 
 fn options() -> anyhow::Result<Options> {
     let mut args = std::env::args_os().skip(1);
+    let mut delay = None;
+    let mut duration = None;
     let mut result = Options {
         latency: false,
         sample_every: 1024,
@@ -38,13 +42,27 @@ fn options() -> anyhow::Result<Options> {
         observe: false,
         tree: false,
         phase: "command".into(),
+        window: None,
     };
     while let Some(arg) = args.next() {
         if arg == "--" {
             result.command.extend(args);
             break;
         }
-        if arg == "--observe" {
+        if arg == "--window-start" || arg == "--window-seconds" {
+            let value: u64 = args
+                .next()
+                .context("missing window seconds")?
+                .to_str()
+                .context("invalid window seconds")?
+                .parse()?;
+            ensure!(value <= 14400, "window seconds exceed workload limit");
+            if arg == "--window-start" {
+                delay = Some(value);
+            } else {
+                duration = Some(value);
+            }
+        } else if arg == "--observe" {
             result.observe = true;
             result.latency = true;
         } else if arg == "--tree" {
@@ -79,9 +97,20 @@ fn options() -> anyhow::Result<Options> {
             );
         } else {
             bail!(
-                "usage: venuos-profile [--observe] [--tree] [--phase NAME] [--latency] [--sample-every N] [-- command args...]"
+                "usage: venuos-profile [--observe] [--tree] [--phase NAME] [--window-start SECONDS --window-seconds SECONDS] [--latency] [--sample-every N] [-- command args...]"
             );
         }
+    }
+    if delay.is_some() || duration.is_some() {
+        let seconds = duration.context("window requires --window-seconds")?;
+        ensure!(
+            seconds > 0 && result.observe && !result.command.is_empty(),
+            "window requires --observe, a command and positive duration"
+        );
+        result.window = Some(window::Window {
+            delay: std::time::Duration::from_secs(delay.unwrap_or(0)),
+            duration: std::time::Duration::from_secs(seconds),
+        });
     }
     result.tree |= result.observe;
     Ok(result)
@@ -190,7 +219,7 @@ fn main() -> anyhow::Result<()> {
     ensure!(group >= 0, "getpgid failed in loader");
     config.set(EXPECTED_GETPGID, group as u64, 0)?;
     let collector = if options.observe {
-        let collector = observe::Collector::start(&mut bpf)?;
+        let collector = observe::Collector::start(&mut bpf, options.window.is_some())?;
         config.set(venuos_profile_common::COLLECTOR_TID, collector.tid, 0)?;
         Some(collector)
     } else {
@@ -235,14 +264,24 @@ fn main() -> anyhow::Result<()> {
         .context("entry program missing")?
         .try_into()?;
     program.load()?;
-    program.attach("raw_syscalls", "sys_enter")?;
+    if options.window.is_none() {
+        program.attach("raw_syscalls", "sys_enter")?;
+    }
     let window_start = observe::now_ns()?;
     config.set(GATE, 1, 0)?;
     println!(
         "VENUOS_PROFILE_BEGIN latency={} sample_every={}",
         options.latency, options.sample_every
     );
-    let workload = if options.command.is_empty() {
+    let workload = if let Some(window) = options.window {
+        window::run(
+            &mut bpf,
+            collector.as_ref().context("window collector missing")?,
+            &options.command,
+            window,
+        )
+        .map(|()| None)
+    } else if options.command.is_empty() {
         self_test(options.observe).map(Some)
     } else {
         Command::new(&options.command[0])
@@ -255,9 +294,13 @@ fn main() -> anyhow::Result<()> {
             })
     };
     let window_end = observe::now_ns()?;
-    let drained = collector
-        .as_ref()
-        .map_or(Ok(()), |collector| collector.drain_deferred());
+    let drained = if options.window.is_none() {
+        collector
+            .as_ref()
+            .map_or(Ok(()), |collector| collector.drain_deferred())
+    } else {
+        Ok(())
+    };
     config.set(GATE, 0, 0)?;
     if options.tree || options.observe {
         let program: &mut TracePoint = bpf
@@ -274,11 +317,13 @@ fn main() -> anyhow::Result<()> {
         program.unload()?;
     }
 
-    let program: &mut TracePoint = bpf
-        .program_mut("syscall_entry")
-        .context("entry program missing")?
-        .try_into()?;
-    program.unload()?;
+    if options.window.is_none() {
+        let program: &mut TracePoint = bpf
+            .program_mut("syscall_entry")
+            .context("entry program missing")?
+            .try_into()?;
+        program.unload()?;
+    }
     if options.latency {
         let program: &mut TracePoint = bpf
             .program_mut("syscall_return")
