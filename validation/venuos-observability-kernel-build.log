@@ -14,3 +14,43 @@ cargo build -p starryos --target scripts/targets/bare/loongarch64-unknown-none-s
    Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
    Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
    Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+error[E0603]: module `user_access` is private
+   --> os/StarryOS/kernel/src/tracepoint/cpu.rs:110:36
+    |
+110 |         let low = unsafe { ax_cpu::user_access::user_read_u32(address as *const u32) }.ok()?;
+    |                                    ^^^^^^^^^^^ private module
+    |
+note: the module `user_access` is defined here
+   --> components/axcpu/src/lib.rs:33:1
+    |
+ 33 | mod user_access;
+    | ^^^^^^^^^^^^^^^
+help: consider importing this function instead
+    |
+110 -         let low = unsafe { ax_cpu::user_access::user_read_u32(address as *const u32) }.ok()?;
+110 +         let low = unsafe { ax_cpu::user::user_read_u32(address as *const u32) }.ok()?;
+    |
+
+error[E0603]: module `user_access` is private
+   --> os/StarryOS/kernel/src/tracepoint/cpu.rs:112:30
+    |
+112 |             unsafe { ax_cpu::user_access::user_read_u32((address + 4) as *const u32) }.ok()?;
+    |                              ^^^^^^^^^^^ private module
+    |
+note: the module `user_access` is defined here
+   --> components/axcpu/src/lib.rs:33:1
+    |
+ 33 | mod user_access;
+    | ^^^^^^^^^^^^^^^
+help: consider importing this function instead
+    |
+112 -             unsafe { ax_cpu::user_access::user_read_u32((address + 4) as *const u32) }.ok()?;
+112 +             unsafe { ax_cpu::user::user_read_u32((address + 4) as *const u32) }.ok()?;
+    |
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `starry-kernel` (lib) due to 2 previous errors
+Error: failed with status: exit status: 101
