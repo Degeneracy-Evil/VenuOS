@@ -360,3 +360,20 @@ LA 的 `update_mmu_cache()` 每次成功缺页会执行本地地址 TLB 失效�
 使用已冻结镜像的 Cargo shim 进入正式编译命令。包装器在 Cargo 启动时记录时钟，
 后台等待指定秒数，再启用窗口。到期后将报告暂存到客户机，停止采集门控，编译结束后输出。主机端检查请求时间边界、等待与持有
 次数配对、文件计数和总时延的守恒，并要求实际命中两层锁。
+
+2026-11-19 的 4 秒 LA64 冒烟轮使用冻结内核 `132ef86` 和包装器 `d3e837e`。实际窗口起点距
+包装器原点 0.026558 秒。报告记录 2,662 次 MM 规划锁、2,661 次 MM 提交锁及 1,394 次缓存
+发布锁获取，识别 8 个缓存对象，文件归因表没有溢出。解析器拒绝了人工改坏文件计数和缺少报告
+结束标记的两份输入。冒烟负载仅用于验证数据链路。
+
+正式轮复用同一内核和磁盘快照，在官方计时 Cargo 启动约 700 秒后开启 30 秒窗口。
+
+```sh
+python3 venuos/scripts/buildstorm-fault-metrics.py \
+  --prepared venuos/logs/fault-metrics-20261119/prepared \
+  --output venuos/logs/fault-metrics-20261119/compile-700 \
+  --start 700 --seconds 30
+```
+
+运行结果由批次目录内的 `status.json` 和 `fault-metrics.json` 记录。冒烟轮也可用相同入口，
+将输出目录换成新目录并使用 `--smoke --start 0 --seconds 4`。
