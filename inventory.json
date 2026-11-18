@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-18T18:38:56+0800",
+  "captured_at": "2026-11-18T18:44:08+0800",
   "code_commit": "7e8b84f3a055329278bbe51014e71d6e2b5b3b4a",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -1461,8 +1461,8 @@
       "file": "logs/observability-20261118/formal-cost-la64/supervisor.py"
     },
     "logs/observability-20261118/formal-cost-la64/supervisor.log": {
-      "sha256": "6aabb688270b5269e7e3bf64e4e5523f7f5d8f406de97039d39ff820eca17448",
-      "bytes": 166,
+      "sha256": "ec55bb12e6a070d784e958072e7b8ff7dbfccf64caa310c9f05f2f4ba9e3b0d0",
+      "bytes": 248,
       "encoding": "plain",
       "file": "logs/observability-20261118/formal-cost-la64/supervisor.log"
     },
@@ -1483,6 +1483,18 @@
       "bytes": 388,
       "encoding": "plain",
       "file": "logs/observability-20261118/formal-cost-la64/completed-rounds.json"
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/manifest.json": {
+      "sha256": "40d4e90845909cd597724718a3f8177e5d0726c31e67dd5e2da30a6aeaecba0d",
+      "bytes": 2000,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/formal-cost-la64/observe/manifest.json"
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/status.json": {
+      "sha256": "952ad7d57b19902713b9ec70526775ba9121c0780bf6203409af0e82e9739f41",
+      "bytes": 331,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/formal-cost-la64/observe/status.json"
     },
     "logs/observability-20261118/formal-cost-la64/control/manifest.json": {
       "sha256": "66a1719d8afd17ac6fcb590cfc32b5b8fe10985573c8dcc7019505778e70ab81",
@@ -1553,6 +1565,52 @@
       ]
     },
     "logs/observability-20261118/formal-cost-la64/control/assets/la64/starryos.axks": {
+      "sha256": "b983095d9845d6fa74dfaf1c91c0fb24653ebbd69dfb7a17357584c6ea49e7d8",
+      "bytes": 2650370,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/b983095d9845d6fa74dfaf1c91c0fb24653ebbd69dfb7a17357584c6ea49e7d8/0000.gzpart"
+      ]
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/la64-1/cmd.txt": {
+      "sha256": "0dda30db2ecf76b27ee05dd1a92ed93b921d55a0c9be6c94c707d7bc0f2771b8",
+      "bytes": 924,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/formal-cost-la64/observe/la64-1/cmd.txt"
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/la64-1/guest-command.txt": {
+      "sha256": "9fb957458f9f2a4c7b608b49dea0851ea3aa4a8744084cec43d1e964915b4a1d",
+      "bytes": 95,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/formal-cost-la64/observe/la64-1/guest-command.txt"
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/la64-1/console.log": {
+      "sha256": "79cf16d628e48bac3ba1f619806f9318a24cc9bea18a1524842834358fa3fe63",
+      "bytes": 16220,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/formal-cost-la64/observe/la64-1/console.log"
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/la64-1/host.tsv": {
+      "sha256": "29292bf026e06bfe6f74eb1cb5624e7926a1f0708f26c2f144ef6dbf5e2d3f4c",
+      "bytes": 29766,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/formal-cost-la64/observe/la64-1/host.tsv"
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/la64-1/affinity.json": {
+      "sha256": "01a9c0b20d0980bff8244e4a4e4d4d6aa2d7e88d4502de60eb0f87548b828188",
+      "bytes": 5803,
+      "encoding": "plain",
+      "file": "logs/observability-20261118/formal-cost-la64/observe/la64-1/affinity.json"
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/assets/la64/starryos.axbt": {
+      "sha256": "eb0be3ca9231f0beaff3cfae50ee308e2e2ad3b995e26af7d860f36d656a9c0a",
+      "bytes": 2095738,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/eb0be3ca9231f0beaff3cfae50ee308e2e2ad3b995e26af7d860f36d656a9c0a/0000.gzpart"
+      ]
+    },
+    "logs/observability-20261118/formal-cost-la64/observe/assets/la64/starryos.axks": {
       "sha256": "b983095d9845d6fa74dfaf1c91c0fb24653ebbd69dfb7a17357584c6ea49e7d8",
       "bytes": 2650370,
       "encoding": "concatenated-gzip-parts",
@@ -6301,8 +6359,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "ad63931283468576ce1d07ed2969a1c8b458dac8df5f1fc3b2546d3e08d87c7a",
-      "bytes": 153485,
+      "sha256": "690854766e196f26ebf6cd8127af42fd8b71a88425eb77a2064667143ff86c50",
+      "bytes": 154023,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -7494,6 +7552,66 @@
     },
     {
       "path": "logs/observability-20261118/formal-cost-la64/control/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4746752,
+      "sha256": "948f7d5630376b35d8e9a56a3c50cbf306346283ec7f0615bfb96ddd7b13cdc3",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/la64-1/vars.fd",
+      "bytes": 786432,
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12148736,
+      "sha256": "fe64198e711cdb0fdbbb2d7c0707bb312520a37823e304edbb60c8fa31d44609",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4746752,
+      "sha256": "948f7d5630376b35d8e9a56a3c50cbf306346283ec7f0615bfb96ddd7b13cdc3",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/starryos",
+      "bytes": 247228960,
+      "sha256": "57329550d33b0f1fc9ee558a0a76e25144659e3c59f922f62ef085002dd0aebd",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/starryos.bin",
+      "bytes": 12148736,
+      "sha256": "fe64198e711cdb0fdbbb2d7c0707bb312520a37823e304edbb60c8fa31d44609",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4746752,
+      "sha256": "948f7d5630376b35d8e9a56a3c50cbf306346283ec7f0615bfb96ddd7b13cdc3",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12148736,
+      "sha256": "fe64198e711cdb0fdbbb2d7c0707bb312520a37823e304edbb60c8fa31d44609",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/esp/EFI/BOOT/initramfs.cpio",
       "bytes": 4746752,
       "sha256": "948f7d5630376b35d8e9a56a3c50cbf306346283ec7f0615bfb96ddd7b13cdc3",
       "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
