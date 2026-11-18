@@ -114,6 +114,17 @@ ax_tracepoint::define_event_trace!(
     })
 );
 
+ax_tracepoint::define_event_trace!(
+    sys_exit,
+    TP_kops(crate::tracepoint::KernelTraceAux),
+    TP_system(raw_syscalls),
+    TP_PROTO(id: i64, ret: i64),
+    TP_STRUCT__entry { id: i64, ret: i64 },
+    TP_fast_assign { id: id, ret: ret },
+    TP_ident(__entry),
+    TP_printk({ alloc::format!("NR {} = {}", __entry.id, __entry.ret) })
+);
+
 /// Dispatches one syscall with the scheduler-owned current task capability.
 ///
 /// The user-thread entry keeps this strong reference alive for its entire

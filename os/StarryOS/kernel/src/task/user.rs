@@ -12,8 +12,8 @@ use syscalls::Sysno;
 #[cfg(target_arch = "loongarch64")]
 use super::unaligned::{UnalignedEmulationResult, emulate_user_unaligned};
 use super::{
-    FutexContext, SignalCheckOutcome, SyscallRestartInfo, SyscallTraceState, Thread, TidNumber, check_signals,
-    check_signals_with_outcome, current_user_task, ptrace_stop_current,
+    FutexContext, SignalCheckOutcome, SyscallRestartInfo, SyscallTraceState, Thread, TidNumber,
+    check_signals, check_signals_with_outcome, current_user_task, ptrace_stop_current,
     ptrace_syscall_stop_current, raise_signal_fatal, wait_existing_ptrace_stop_current,
 };
 use crate::{
@@ -169,6 +169,11 @@ pub fn new_user_task(
                     }
 
                     syscall_restart = handle_syscall(&curr, &mut uctx, &futex_context);
+                    // Trace the completed dispatch before ptrace exit stops and
+                    // signal/restart processing. Terminated tasks never return.
+                    if !thr.pending_exit() {
+                        crate::syscall::trace_sys_exit(syscall_no as i64, uctx.retval() as i64);
+                    }
                     if address_space_replaced {
                         uctx.refresh_address_space()
                             .expect("execve must leave a valid current address space");

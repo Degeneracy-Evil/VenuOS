@@ -3,17 +3,17 @@
 
 use aya_ebpf::{
     helpers::{bpf_get_current_pid_tgid, bpf_get_smp_processor_id, bpf_ktime_get_ns},
-    macros::{kretprobe, map, tracepoint},
+    macros::{map, tracepoint},
     maps::{Array, HashMap, PerCpuArray},
-    programs::{RetProbeContext, TracePointContext},
+    programs::TracePointContext,
 };
 use venuos_profile_common::{
-    Counters, EXCLUDED_TID, GATE, GETPGID, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
-    SYSCALL_ID_OFFSET, SYSCALLS,
+    Counters, EXCLUDED_TID, EXPECTED_GETPGID, GATE, GETPGID, LATENCY, Pending, SAMPLE_MASK,
+    SELF_TEST, SYSCALL_ID_OFFSET, SYSCALLS,
 };
 
 #[map]
-static CONFIG: Array<u64> = Array::with_max_entries(5, 0);
+static CONFIG: Array<u64> = Array::with_max_entries(6, 0);
 #[map]
 static COUNTERS: PerCpuArray<Counters> = PerCpuArray::with_max_entries(SYSCALLS, 0);
 #[map]
@@ -22,6 +22,10 @@ static PENDING: HashMap<u64, Pending> = HashMap::with_max_entries(32768, 0);
 static PADDED: PerCpuArray<[u8; 3]> = PerCpuArray::with_max_entries(1, 0);
 #[map]
 static LOST: PerCpuArray<u64> = PerCpuArray::with_max_entries(2, 0);
+#[map]
+static FAILURE: PerCpuArray<[u64; 3]> = PerCpuArray::with_max_entries(1, 0);
+#[map]
+static TERMINATED: PerCpuArray<u64> = PerCpuArray::with_max_entries(1, 0);
 
 #[inline(always)]
 fn config(index: u32) -> u64 {
@@ -87,9 +91,35 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
         let _ = PADDED.set(0, [0xa5, 0x5a, cpu], 0);
     }
     let _ = COUNTERS.set(sysno as u32, row, 0);
+    if config(LATENCY) != 0 {
+        // A previous sample must finish before this thread enters again.
+        // SAFETY: only the current thread owns this identity-keyed sample.
+        if unsafe { PENDING.get(identity).is_some() } {
+            lost(0);
+            let _ = PENDING.remove(identity);
+        }
+    }
     if config(LATENCY) != 0 && row[0] & config(SAMPLE_MASK) == 0 {
         // SAFETY: the monotonic-time helper has no pointer arguments.
-        let pending = [sysno as u64, unsafe { bpf_ktime_get_ns() }];
+        let expected_return = if self_test && sysno == i64::from(GETPGID) {
+            // SAFETY: argument 0 follows the syscall id at byte 16.
+            match unsafe { ctx.read_at::<i64>(16) } {
+                Ok(-1) => (-3_i64) as u64, // ESRCH for the controlled invalid PID.
+                Ok(0) => config(EXPECTED_GETPGID),
+                Ok(actual) => {
+                    let _ = FAILURE.set(0, [1, u64::MAX, actual as u64], 0);
+                    lost(1);
+                    return 0;
+                }
+                Err(_) => {
+                    lost(1);
+                    return 0;
+                }
+            }
+        } else {
+            0
+        };
+        let pending = [sysno as u64, unsafe { bpf_ktime_get_ns() }, expected_return];
         if PENDING.insert(identity, pending, 0).is_err() {
             lost(0);
         }
@@ -97,17 +127,31 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
     0
 }
 
-#[kretprobe]
-pub fn syscall_return(_ctx: RetProbeContext) -> u32 {
+#[tracepoint]
+pub fn syscall_return(ctx: TracePointContext) -> u32 {
     let Some(identity) = current() else { return 0 };
     // SAFETY: only this task writes its identity-keyed pending entry. Copy it
     // while executing on the pinned CPU, before removing the map element.
-    let Some([sysno, start]) = (unsafe { PENDING.get(identity).copied() }) else {
+    let Some([sysno, start, expected_return]) = (unsafe { PENDING.get(identity).copied() }) else {
         return 0;
     };
     if PENDING.remove(identity).is_err() {
         lost(1);
         return 0;
+    }
+    // SAFETY: cooked raw_syscalls:sys_exit places its signed id at byte 8.
+    if unsafe { ctx.read_at::<i64>(SYSCALL_ID_OFFSET) } != Ok(sysno as i64) {
+        lost(1);
+        return 0;
+    }
+    if config(SELF_TEST) != 0 && sysno == u64::from(GETPGID) {
+        // SAFETY: the signed return value follows id at byte 16.
+        let actual = unsafe { ctx.read_at::<i64>(16) };
+        if actual != Ok(expected_return as i64) {
+            let _ = FAILURE.set(0, [2, expected_return, actual.unwrap_or(0) as u64], 0);
+            lost(1);
+            return 0;
+        }
     }
     // SAFETY: the monotonic-time helper has no pointer arguments.
     let elapsed = unsafe { bpf_ktime_get_ns() }.wrapping_sub(start);
@@ -118,6 +162,25 @@ pub fn syscall_return(_ctx: RetProbeContext) -> u32 {
     row[2] = row[2].wrapping_add(elapsed);
     row[3] = row[3].max(elapsed);
     let _ = COUNTERS.set(sysno as u32, row, 0);
+    0
+}
+
+#[tracepoint]
+pub fn syscall_terminated(_ctx: TracePointContext) -> u32 {
+    let Some(identity) = current() else { return 0 };
+    // SAFETY: the exiting thread owns its identity-keyed sample. The process
+    // exit event precedes task identity retirement and cannot race that task.
+    if unsafe { PENDING.get(identity).is_none() } {
+        return 0;
+    }
+    if PENDING.remove(identity).is_err() {
+        lost(1);
+        return 0;
+    }
+    let count = TERMINATED.get(0).copied().unwrap_or(0);
+    if TERMINATED.set(0, count.wrapping_add(1), 0).is_err() {
+        lost(1);
+    }
     0
 }
 

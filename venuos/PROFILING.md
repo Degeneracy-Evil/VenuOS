@@ -167,21 +167,24 @@ RV 窗口选中 15 个样本、LA 为 3 个，两者均有多层栈，窗口没�
 抽样累计纳秒和抽样最大纳秒。更新通过 map helper 的锁完成，不依赖解释器尚不支持的 XADD 指令。
 只有时延样本使用按任务标识关联的 `PENDING` HashMap，失败次数通过 `LOST` 明确报告。
 
-时延从 `raw_syscalls:sys_enter` 到 `handle_syscall` 的 kretprobe，不读取架构相关返回寄存器，
-也不把 Rust `Result` 布局当作 ABI。返回符号只从 `/proc/kallsyms` 的文本符号选择，避免误选同名函数内的
-tracing 静态数据。终点是该 Rust 函数返回，不等同于用户态恢复；没有完成样本的调用不能解释为零时延。
+修复后的时延从 `raw_syscalls:sys_enter` 到 `raw_syscalls:sys_exit`。出口在系统调用分发完成后、ptrace 出口
+stop 与信号/重启处理前发布，直接提供有符号 id/ret；不读取架构返回寄存器或 Rust Result 的内存布局。
+终止线程不发布正常出口；`syscall_terminated()` 订阅既有 `sched:sched_process_exit`，清理当前线程
+遗留样本并单独累计 `TERMINATED`，不计入有效时延完成。旧 kretprobe 方案的失败见第 3.7 节。
 时延包括阻塞等待；多线程累计值可能超过墙钟，抽样最大值也不是全部请求的最大值或分位数。
 
 默认按每个 CPU、每种系统调用的入口次数每 1024 次采一个时延；入口次数始终全量计数。
 工具观察隔离客户机中的所有用户任务，排除 loader 主线程，未实现任意 PID namespace 内的进程树过滤。
-没有直接稳定退出 tracepoint 时复用已有 kretprobe；本轮不扩大到 BTF、CO-RE、BCC 或跨架构 JIT。
+32 线程验证证明固定返回实例池不适合这一阻塞路径，因此系统调用时延已迁移到正式出口事件；不扩大到 BTF、CO-RE、BCC 或跨架构 JIT。
 完整 BuildStorm 下的探针开销是否小于 5% **尚待独立测量**，不能用小负载自检代替该预算证明。
 
 ### 3.2 实际命令
 
-无参数运行会启动八个固定 affinity 的线程，每个执行 1000 次 `getpgid`，严格检查总数 8000，
-并从 syscall 的未使用参数核对线程真实 TGID/TID 与 helper 14 的返回值；
-开启全部时延采样后还必须收到 8000 个有效完成对。三字节 per-CPU map 检查非八字节宽度的用户态布局。
+无参数运行会启动 32 个固定 affinity 的线程，通过屏障制造阻塞并发，每个执行 1000 次 getpgid，
+交替验证正常与 ESRCH 返回，严格检查总数 32000，并从未使用参数核对真实 TGID/TID 与 helper 14。
+全部时延采样还必须得到 32000 个有效完成对，并核对事件里的有符号返回字段。三字节 per-CPU map 继续检查
+非八字节宽度的用户态布局。逐次采样自检还要求 32 个终止样本；结束后要求 PENDING 为空。
+覆盖前一个未完成样本、id 不符或返回值不符都拒绝通过。
 
 ```sh
 venuos/probes/syscalls/build.sh riscv64
@@ -206,7 +209,7 @@ venuos/probes/syscalls/check.sh loongarch64
 `prepare` 的同一输出供各个 `run` 模式复用，避免用旧内核计时与新内核探针直接计算开销。
 `prepare_symbols()` 只用本次 ELF 生成的 AXBT/AXKS 打包符号 initramfs，不沿用之前测试残留的归档。
 RV 使用 `-initrd`；LA 通过既有 UEFI fallback 从 `EFI/BOOT/initramfs.cpio` 加载，必须与 EFI 文件一起冻结。
-先用 `smoke` 模式验证实际 `/proc/kallsyms` 非空、返回探针附着和真实子命令，再开始长负载。
+先用 `smoke` 模式验证实际 `/proc/kallsyms` 非空、出口事件附着和真实子命令，再开始长负载。
 
 `control` 不附着探针；`count` 全量计数；`latency` 额外按 1024 次入口抽样时延；`qperf` 使用 QEMU 11.1.1
 和现有插件、分析器，采样频率默认 19 Hz。前三种使用官方 QEMU 10.0.2；qperf 的绝对耗时不与它们比较。
@@ -394,8 +397,8 @@ Linux helper 对正常任务使用 root namespace 的 `tgid/pid`，参见固定�
 ## 5. 设计边界
 
 观测需求是定位官方编译负载的系统调用次数、抽样阻塞时间和内核调用栈。只修复演示负载不能包裹真实 Cargo 子进程，
-只使用宿主 perf 不能区分客户机函数；复用现有 tracepoint、kretprobe 和 Aya map 接口满足当前需求，
-无需新增 syscall、退出 tracepoint、独立身份注册表或跨架构返回寄存器解释器。
+只使用宿主 perf 不能区分客户机函数；复用 tracepoint 与 Aya map，并补上正式 syscall 出口事件满足当前需求，
+无需新增 syscall、独立身份注册表或跨架构返回寄存器解释器。旧设计复用 kretprobe 的限制已由完整负载揭示，见第 3.7 节。
 
 ### 5.1 所有权与风险
 
@@ -404,7 +407,7 @@ Linux helper 对正常任务使用 root namespace 的 `tgid/pid`，参见固定�
 其寿命覆盖当前任务的探针执行。`OwnedEbpfVm` 的 RAII guard 保证执行结束或解释器报错后恢复 IRQ 状态，
 不改变注册表的回调发布协议。程序必须保持有界执行，关中断执行的持续时间和全量入口计数开销需要在真实负载中测量。
 
-loader 先加载返回探针、再加载入口探针，最后打开 gate；结束时关 gate、卸载程序、汇总 map。
+loader 先加载出口事件、再加载入口事件，最后打开 gate；结束时关 gate、卸载程序、检查未配对样本并汇总 map。
 子命令失败仍会关闭 gate 并卸载；其他错误依靠 Aya 对象析构释放链接和 fd。
 计时与 profiling 使用独立镜像副本，失败可以保留日志重跑，不修改官方原始镜像。
 

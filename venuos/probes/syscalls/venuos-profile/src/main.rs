@@ -1,14 +1,22 @@
-use std::{collections::BTreeSet, ffi::OsString, fs, process::Command, thread};
+use std::{
+    ffi::OsString,
+    process::Command,
+    sync::{Arc, Barrier},
+    thread,
+};
 
 use anyhow::{Context, bail, ensure};
 use aya::{
     Ebpf,
-    maps::{Array, MapData, PerCpuArray},
-    programs::{KProbe, TracePoint},
+    maps::{Array, HashMap, MapData, PerCpuArray},
+    programs::TracePoint,
 };
 use venuos_profile_common::{
-    Counters, EXCLUDED_TID, GATE, LATENCY, SAMPLE_MASK, SELF_TEST, SYSCALLS,
+    Counters, EXCLUDED_TID, EXPECTED_GETPGID, GATE, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
+    SYSCALLS,
 };
+
+const WORKERS: usize = 32;
 
 struct Options {
     latency: bool,
@@ -48,49 +56,52 @@ fn options() -> anyhow::Result<Options> {
     Ok(result)
 }
 
-fn return_symbol() -> anyhow::Result<String> {
-    let symbols: BTreeSet<_> = fs::read_to_string("/proc/kallsyms")?
-        .lines()
-        .filter_map(|line| {
-            let mut fields = line.split_whitespace();
-            let _address = fields.next()?;
-            let kind = fields.next()?;
-            let name = fields.next()?;
-            matches!(kind, "t" | "T").then_some(name)
-        })
-        .filter(|name| name.contains("handle_syscall"))
-        .map(str::to_owned)
-        .collect();
-    ensure!(
-        symbols.len() == 1,
-        "expected one handle_syscall symbol, found {symbols:?}"
-    );
-    symbols.into_iter().next().context("missing handle_syscall")
-}
-
 fn self_test() -> anyhow::Result<u64> {
     let cpus = aya::util::online_cpus().map_err(|(_, error)| error)?;
     ensure!(!cpus.is_empty(), "no online CPUs");
+    ensure!(
+        cpus.iter()
+            .all(|cpu| (*cpu as usize) < libc::CPU_SETSIZE as usize),
+        "CPU exceeds cpu_set_t"
+    );
+    let gate = Arc::new(Barrier::new(WORKERS));
     let mut workers = Vec::new();
-    for worker in 0..8 {
+    for worker in 0..WORKERS {
+        let gate = gate.clone();
         let cpu = cpus[worker % cpus.len()] as usize;
         workers.push(thread::spawn(move || -> anyhow::Result<()> {
-            // SAFETY: the zeroed cpu_set_t is initialized before passing its
-            // exact size to Linux. Each worker changes only its own affinity.
-            unsafe {
-                let mut set: libc::cpu_set_t = std::mem::zeroed();
+            // SAFETY: cpu_set_t contains only integer bit masks.
+            let mut set: libc::cpu_set_t = unsafe { std::mem::zeroed() };
+            // SAFETY: the CPU index is in bounds and set is initialized. The
+            // syscall borrows its exact size and changes only this worker.
+            let affinity = unsafe {
                 libc::CPU_ZERO(&mut set);
-                ensure!(cpu < libc::CPU_SETSIZE as usize, "CPU exceeds cpu_set_t");
                 libc::CPU_SET(cpu, &mut set);
-                if libc::sched_setaffinity(0, std::mem::size_of_val(&set), &set) != 0 {
-                    return Err(std::io::Error::last_os_error().into());
-                }
-                let identity = ((libc::syscall(libc::SYS_getpid) as u64) << 32)
-                    | libc::syscall(libc::SYS_gettid) as u64;
-                for _ in 0..1000 {
+                libc::sched_setaffinity(0, std::mem::size_of_val(&set), &set)
+            };
+            let affinity_error = (affinity != 0).then(std::io::Error::last_os_error);
+            // All workers reach the barrier even when affinity setup fails.
+            gate.wait();
+            if let Some(error) = affinity_error {
+                return Err(error.into());
+            }
+            // SAFETY: the identity syscalls have no pointer arguments.
+            let identity = unsafe {
+                ((libc::syscall(libc::SYS_getpid) as u64) << 32)
+                    | libc::syscall(libc::SYS_gettid) as u64
+            };
+            for index in 0..1000 {
+                let pid = if index & 1 == 0 { 0_i64 } else { -1_i64 };
+                // SAFETY: getpgid consumes integer arguments only. The extra
+                // identity argument is ignored by the syscall implementation.
+                let result = unsafe { libc::syscall(libc::SYS_getpgid, pid, identity) };
+                if pid == 0 {
+                    ensure!(result >= 0, "getpgid failed");
+                } else {
                     ensure!(
-                        libc::syscall(libc::SYS_getpgid, 0, identity) >= 0,
-                        "getpgid failed"
+                        result == -1
+                            && std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH),
+                        "invalid getpgid did not return ESRCH"
                     );
                 }
             }
@@ -102,7 +113,7 @@ fn self_test() -> anyhow::Result<u64> {
             .join()
             .map_err(|_| anyhow::anyhow!("worker panicked"))??;
     }
-    Ok(8000)
+    Ok((WORKERS * 1000) as u64)
 }
 
 fn main() -> anyhow::Result<()> {
@@ -119,15 +130,24 @@ fn main() -> anyhow::Result<()> {
     config.set(SAMPLE_MASK, options.sample_every - 1, 0)?;
     config.set(LATENCY, u64::from(options.latency), 0)?;
     config.set(SELF_TEST, u64::from(options.command.is_empty()), 0)?;
+    // SAFETY: getpgid has no pointer arguments; the loader is excluded.
+    let group = unsafe { libc::syscall(libc::SYS_getpgid, 0) };
+    ensure!(group >= 0, "getpgid failed in loader");
+    config.set(EXPECTED_GETPGID, group as u64, 0)?;
     if options.latency {
-        let symbol = return_symbol()?;
-        let program: &mut KProbe = bpf
+        let program: &mut TracePoint = bpf
+            .program_mut("syscall_terminated")
+            .context("termination program missing")?
+            .try_into()?;
+        program.load()?;
+        program.attach("sched", "sched_process_exit")?;
+        let program: &mut TracePoint = bpf
             .program_mut("syscall_return")
             .context("return program missing")?
             .try_into()?;
         program.load()?;
-        program.attach(&symbol, 0)?;
-        println!("VENUOS_PROFILE_RETURN_SYMBOL {symbol}");
+        program.attach("raw_syscalls", "sys_exit")?;
+        println!("VENUOS_PROFILE_RETURN_TRACEPOINT raw_syscalls:sys_exit");
     }
     let program: &mut TracePoint = bpf
         .program_mut("syscall_entry")
@@ -159,13 +179,27 @@ fn main() -> anyhow::Result<()> {
         .try_into()?;
     program.unload()?;
     if options.latency {
-        let program: &mut KProbe = bpf
+        let program: &mut TracePoint = bpf
             .program_mut("syscall_return")
             .context("return program missing")?
             .try_into()?;
         program.unload()?;
+        let program: &mut TracePoint = bpf
+            .program_mut("syscall_terminated")
+            .context("termination program missing")?
+            .try_into()?;
+        program.unload()?;
     }
     let expected = workload?;
+    if options.latency {
+        let pending: HashMap<_, u64, Pending> =
+            HashMap::try_from(bpf.map("PENDING").context("PENDING missing")?)?;
+        let unmatched = pending.iter().collect::<Result<Vec<_>, _>>()?.len();
+        ensure!(
+            unmatched == 0,
+            "{unmatched} sampled syscalls have no exit event"
+        );
+    }
     let counters: PerCpuArray<_, Counters> =
         PerCpuArray::try_from(bpf.map("COUNTERS").context("COUNTERS missing")?)?;
     let mut rows = Vec::new();
@@ -197,10 +231,18 @@ fn main() -> anyhow::Result<()> {
     for key in 0..2 {
         lost_count += lost.get(&key, 0)?.iter().sum::<u64>();
     }
+    if lost_count != 0 {
+        let failure: PerCpuArray<_, [u64; 3]> =
+            PerCpuArray::try_from(bpf.map("FAILURE").context("FAILURE missing")?)?;
+        eprintln!("VENUOS_PROFILE_FAILURE per_cpu={:x?}", failure.get(&0, 0)?);
+    }
     ensure!(
         lost_count == 0,
         "probe recorded {lost_count} map or task-identity errors"
     );
+    let terminated: PerCpuArray<_, u64> =
+        PerCpuArray::try_from(bpf.map("TERMINATED").context("TERMINATED missing")?)?;
+    let terminated_count: u64 = terminated.get(&0, 0)?.iter().sum();
     if let Some(expected) = expected {
         let padded: PerCpuArray<_, [u8; 3]> =
             PerCpuArray::try_from(bpf.map("PADDED").context("PADDED missing")?)?;
@@ -219,13 +261,17 @@ fn main() -> anyhow::Result<()> {
         );
         if options.latency && options.sample_every == 1 {
             ensure!(
+                terminated_count == WORKERS as u64,
+                "termination sample mismatch: {terminated_count}"
+            );
+            ensure!(
                 controlled[1] == expected && controlled[2] > 0,
                 "incomplete latency pairs: {controlled:?}"
             );
         }
     }
     println!(
-        "VENUOS_PROFILE_PASS syscalls={} lost={lost_count} self_test_entries={}",
+        "VENUOS_PROFILE_PASS syscalls={} lost={lost_count} terminated_samples={terminated_count} self_test_entries={}",
         rows.len(),
         controlled[0]
     );
