@@ -14,3 +14,1162 @@ AX_TARGET=riscv64gc-unknown-none-elf
 CARGO_UNSTABLE_JSON_TARGET_SPEC=true
 cargo build -p starry-kernel --test axtest_kernel --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc,axtest -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings", "--cfg", "axtest", "--check-cfg", "cfg(axtest)"] --release --message-format json-render-diagnostics
     Blocking waiting for file lock on build directory
+   Compiling rbpf v0.4.1 (/home/wzy/Venuos/venuos/patches/rbpf)
+   Compiling kprobe v0.6.0 (/home/wzy/Venuos/venuos/patches/kprobe)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `release` profile [optimized] target(s) in 3m 39s
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828 /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin
+[axbuild] cargo build package=starry-kernel target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/os/StarryOS/configs/board/qemu-riscv64.toml ... done (219.78s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828
+[axbuild] cargo build bin=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828 /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin ... done (181.51ms)
+[axbuild] validated RISC-V Image header: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin
+[2026-11-18T00:54:48Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/os/StarryOS/kernel/qemu-riscv64.toml
+syncing image registry from https://raw.githubusercontent.com/rcore-os/tgosimages/refs/heads/main/registry/default.toml...
+file already exists and passed checksum verification
+image archive verified at /tmp/tgosimages/rootfs-riscv64-alpine.img.tar.xz
+image archive is unchanged; keeping rootfs at /home/wzy/Venuos/target/axbuild/rootfs/rootfs-riscv64-alpine.img
+[axbuild] qemu run package=starry-kernel target=scripts/targets/bare/riscv64gc-unknown-none-elf.json ...
+qemu-system-riscv64 -machine virt -m 512M -nographic -cpu rv64 -smp 4 -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/wzy/Venuos/target/axbuild/rootfs/rootfs-riscv64-alpine.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -kernel /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/93d91b2c4d49b828/out/axtest_kernel-93d91b2c4d49b828.bin
+
+OpenSBI v1.8
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 4
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 357 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 101 KB
+Firmware Heap Offset        : 0x4d000
+Firmware Heap Size          : 49 KB (total), 0 KB (reserved), 12 KB (used), 35 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : ipi,pmu,srst,sse,hsm,rfnc,fwft,time,base,legacy,dbcn,dbtr
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*,1*,2*,3*
+Domain0 Region00            : 0x0000000080040000-0x000000008005ffff M: (F,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x000000009fe00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+RISC-V64 SBI kernel entry.
+Boot entropy source: FDT /chosen/rng-seed
+VM Load @PA:0x80200000
+VM Load Offset: 0x100200000
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.63 MiB)
+  KImg   0x00000080200000 - 0x00000080a00000 (8 MiB)
+  Free   0x00000080a00000 - 0x000000a0000000 (502 MiB)
+Initialize RAM allocator: 0x80a00000..0xa0000000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x104000 bytes (4 CPUs)
+Flushed RAM used range to memory map: 0x80a00000..0x80a04000, current: 0x80a04000
+Flushed RAM used range to memory map: 0x80a04000..0x80b08000, current: 0x80b08000
+CPU-local areas allocated at 0x80a04000 - 0x80b08000
+Mapping early memory regions...
+Ram                 : [0x0000000080000000, 0x00000000a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+Ram                 : [0xffffffc080000000, 0xffffffc0a0000000) -> [0x0000000080000000, 0x00000000a0000000) (512 MiB)
+KImage              : [0xffffffff80000000, 0xffffffff80800000) -> [0x0000000080200000, 0x0000000080a00000) (8 MiB)
+PerCpu              : [0xffffffe080a04000, 0xffffffe080b08000) -> [0x0000000080a04000, 0x0000000080b08000) (1.02 MiB)
+Boot page table at physical address: 0x80b08000
+MMU Entry point at physical address: 0x8020444c
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff8000444c, sp=0xffffffe080a45000
+Trap vector at 0xffffffff800040d4
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080060000 (384 KiB)
+  Free   0x00000080060000 - 0x00000080200000 (1.63 MiB)
+  KImg   0x00000080200000 - 0x00000080a00000 (8 MiB)
+  Rsv    0x00000080a00000 - 0x00000080a04000 (16 KiB)
+  PerCPU 0x00000080a04000 - 0x00000080b08000 (1.02 MiB)
+  Boot   0x00000080b08000 - 0x00000080d12000 (2.04 MiB)
+  Free   0x00000080d12000 - 0x000000a0000000 (498.93 MiB)
+Jumping to main entry point at 0xffffffff802e3a10 with SP 0xffffffe080a45000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = riscv64
+platform = riscv-virtio,qemu
+target = riscv64gc-unknown-none-elf
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 4
+
+Boot at 2026-11-18 00:54:57.081595200 UTC
+
+[37m[  0.491443 0:4294967296 [37max_gpu:128] [33mNo GPU device found[m[m
+[37m[  0.528263 0:4294967307 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  0.529592 0:4294967307 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  0.531982 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+AXTEST_BEGIN total=247
+KTAP version 1
+1..247
+# Running 247 axtests
+# START axtest_kernel::task::posix_timer::axtests::posix_timer_active_gate_rules_hold
+# module: axtest_kernel::task::posix_timer::axtests
+ok 1 axtest_kernel::task::posix_timer::axtests::posix_timer_active_gate_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::task::posix_timer::axtests name=posix_timer_active_gate_rules_hold
+# START axtest_kernel::task::posix_timer::axtests::posix_timer_expiry_batch_rules_hold
+# module: axtest_kernel::task::posix_timer::axtests
+ok 2 axtest_kernel::task::posix_timer::axtests::posix_timer_expiry_batch_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::task::posix_timer::axtests name=posix_timer_expiry_batch_rules_hold
+# START axtest_kernel::task::posix_timer::axtests::posix_timer_clock_sampling_rules_hold
+# module: axtest_kernel::task::posix_timer::axtests
+ok 3 axtest_kernel::task::posix_timer::axtests::posix_timer_clock_sampling_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::task::posix_timer::axtests name=posix_timer_clock_sampling_rules_hold
+# START axtest_kernel::task::posix_timer::axtests::posix_timer_saturating_timespec_rules_hold
+# module: axtest_kernel::task::posix_timer::axtests
+ok 4 axtest_kernel::task::posix_timer::axtests::posix_timer_saturating_timespec_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::task::posix_timer::axtests name=posix_timer_saturating_timespec_rules_hold
+# START axtest_kernel::task::posix_timer::axtests::posix_timer_stale_expiry_signal_is_suppressed
+# module: axtest_kernel::task::posix_timer::axtests
+ok 5 axtest_kernel::task::posix_timer::axtests::posix_timer_stale_expiry_signal_is_suppressed
+AXTEST_CASE status=pass module=axtest_kernel::task::posix_timer::axtests name=posix_timer_stale_expiry_signal_is_suppressed
+# START axtest_kernel::task::process_ptrace::axtests::inactive_ptrace_syscall_gate_is_lock_free
+# module: axtest_kernel::task::process_ptrace::axtests
+ok 6 axtest_kernel::task::process_ptrace::axtests::inactive_ptrace_syscall_gate_is_lock_free
+AXTEST_CASE status=pass module=axtest_kernel::task::process_ptrace::axtests name=inactive_ptrace_syscall_gate_is_lock_free
+# START axtest_kernel::task::process_ptrace::axtests::syscall_stop_is_fully_classified_when_published
+# module: axtest_kernel::task::process_ptrace::axtests
+ok 7 axtest_kernel::task::process_ptrace::axtests::syscall_stop_is_fully_classified_when_published
+AXTEST_CASE status=pass module=axtest_kernel::task::process_ptrace::axtests name=syscall_stop_is_fully_classified_when_published
+# START axtest_kernel::task::process_ptrace::axtests::inactive_ptrace_pending_event_gate_is_nonblocking
+# module: axtest_kernel::task::process_ptrace::axtests
+ok 8 axtest_kernel::task::process_ptrace::axtests::inactive_ptrace_pending_event_gate_is_nonblocking
+AXTEST_CASE status=pass module=axtest_kernel::task::process_ptrace::axtests name=inactive_ptrace_pending_event_gate_is_nonblocking
+# START axtest_kernel::mm::aspace::vma::tests::process_thp_disable_overrides_vma_preference
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 9 axtest_kernel::mm::aspace::vma::tests::process_thp_disable_overrides_vma_preference
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=process_thp_disable_overrides_vma_preference
+# START axtest_kernel::mm::aspace::vma::tests::every_mutation_leaves_no_mergeable_neighbours
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 10 axtest_kernel::mm::aspace::vma::tests::every_mutation_leaves_no_mergeable_neighbours
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=every_mutation_leaves_no_mergeable_neighbours
+# START axtest_kernel::mm::aspace::vma::tests::huge_page_advice_is_vma_local_and_path_copied
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 11 axtest_kernel::mm::aspace::vma::tests::huge_page_advice_is_vma_local_and_path_copied
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=huge_page_advice_is_vma_local_and_path_copied
+# START axtest_kernel::mm::aspace::vma::tests::a_grown_vma_merges_with_the_fragment_it_reaches
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 12 axtest_kernel::mm::aspace::vma::tests::a_grown_vma_merges_with_the_fragment_it_reaches
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=a_grown_vma_merges_with_the_fragment_it_reaches
+# START axtest_kernel::mm::aspace::vma::tests::a_windowed_merge_restores_every_fragment_it_split
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 13 axtest_kernel::mm::aspace::vma::tests::a_windowed_merge_restores_every_fragment_it_split
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=a_windowed_merge_restores_every_fragment_it_split
+# START axtest_kernel::mm::aspace::vma::tests::the_vma_count_matches_a_walk_after_every_mutation
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 14 axtest_kernel::mm::aspace::vma::tests::the_vma_count_matches_a_walk_after_every_mutation
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=the_vma_count_matches_a_walk_after_every_mutation
+# START axtest_kernel::mm::aspace::vma::tests::mapping_group_reuse_survives_path_copy_and_removal
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 15 axtest_kernel::mm::aspace::vma::tests::mapping_group_reuse_survives_path_copy_and_removal
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=mapping_group_reuse_survives_path_copy_and_removal
+# START axtest_kernel::mm::aspace::vma::tests::protection_successor_changes_only_the_intersection
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 16 axtest_kernel::mm::aspace::vma::tests::protection_successor_changes_only_the_intersection
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=protection_successor_changes_only_the_intersection
+# START axtest_kernel::mm::aspace::vma::tests::free_area_search_skips_subtrees_with_only_small_gaps
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 17 axtest_kernel::mm::aspace::vma::tests::free_area_search_skips_subtrees_with_only_small_gaps
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=free_area_search_skips_subtrees_with_only_small_gaps
+# START axtest_kernel::mm::aspace::vma::tests::ordered_iteration_does_not_retain_unvisited_snapshots
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 18 axtest_kernel::mm::aspace::vma::tests::ordered_iteration_does_not_retain_unvisited_snapshots
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=ordered_iteration_does_not_retain_unvisited_snapshots
+# START axtest_kernel::mm::aspace::vma::tests::a_range_lookup_walks_the_search_path_not_the_whole_tree
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 19 axtest_kernel::mm::aspace::vma::tests::a_range_lookup_walks_the_search_path_not_the_whole_tree
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=a_range_lookup_walks_the_search_path_not_the_whole_tree
+# START axtest_kernel::mm::aspace::vma::tests::a_spanning_lookup_returns_every_intersecting_vma_in_order
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 20 axtest_kernel::mm::aspace::vma::tests::a_spanning_lookup_returns_every_intersecting_vma_in_order
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=a_spanning_lookup_returns_every_intersecting_vma_in_order
+# START axtest_kernel::mm::aspace::vma::tests::partial_lock_is_path_copied_and_unlock_coalesces_fragments
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 21 axtest_kernel::mm::aspace::vma::tests::partial_lock_is_path_copied_and_unlock_coalesces_fragments
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=partial_lock_is_path_copied_and_unlock_coalesces_fragments
+# START axtest_kernel::mm::aspace::vma::tests::a_lookup_starting_inside_a_vma_still_reaches_its_predecessor
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 22 axtest_kernel::mm::aspace::vma::tests::a_lookup_starting_inside_a_vma_still_reaches_its_predecessor
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=a_lookup_starting_inside_a_vma_still_reaches_its_predecessor
+# START axtest_kernel::mm::aspace::vma::tests::free_area_search_preserves_first_fit_across_path_copy_mutations
+# module: axtest_kernel::mm::aspace::vma::tests
+ok 23 axtest_kernel::mm::aspace::vma::tests::free_area_search_preserves_first_fit_across_path_copy_mutations
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::vma::tests name=free_area_search_preserves_first_fit_across_path_copy_mutations
+# START axtest_kernel::mm::aspace::domain::axtests::dropping_multiple_pte_stripes_restores_irq_state
+# module: axtest_kernel::mm::aspace::domain::axtests
+ok 24 axtest_kernel::mm::aspace::domain::axtests::dropping_multiple_pte_stripes_restores_irq_state
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::domain::axtests name=dropping_multiple_pte_stripes_restores_irq_state
+# START axtest_kernel::task::timer::axtest::alarm_generation_rules_hold
+# module: axtest_kernel::task::timer::axtest
+ok 25 axtest_kernel::task::timer::axtest::alarm_generation_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::task::timer::axtest name=alarm_generation_rules_hold
+# START axtest_kernel::task::timer::axtest::cpu_interval_timers_avoid_wall_alarms
+# module: axtest_kernel::task::timer::axtest
+ok 26 axtest_kernel::task::timer::axtest::cpu_interval_timers_avoid_wall_alarms
+AXTEST_CASE status=pass module=axtest_kernel::task::timer::axtest name=cpu_interval_timers_avoid_wall_alarms
+# START axtest_kernel::task::timer::axtest::interval_timer_active_gate_rules_hold
+# module: axtest_kernel::task::timer::axtest
+ok 27 axtest_kernel::task::timer::axtest::interval_timer_active_gate_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::task::timer::axtest name=interval_timer_active_gate_rules_hold
+# START axtest_kernel::task::timer::axtest::interval_timer_arm_uses_current_snapshot
+# module: axtest_kernel::task::timer::axtest
+ok 28 axtest_kernel::task::timer::axtest::interval_timer_arm_uses_current_snapshot
+AXTEST_CASE status=pass module=axtest_kernel::task::timer::axtest name=interval_timer_arm_uses_current_snapshot
+# START axtest_kernel::task::timer::axtest::process_cpu_high_water_preserves_runtime_total
+# module: axtest_kernel::task::timer::axtest
+ok 29 axtest_kernel::task::timer::axtest::process_cpu_high_water_preserves_runtime_total
+AXTEST_CASE status=pass module=axtest_kernel::task::timer::axtest name=process_cpu_high_water_preserves_runtime_total
+# START axtest_kernel::task::timer::axtest::zero_process_cpu_time_delta_avoids_publication
+# module: axtest_kernel::task::timer::axtest
+ok 30 axtest_kernel::task::timer::axtest::zero_process_cpu_time_delta_avoids_publication
+AXTEST_CASE status=pass module=axtest_kernel::task::timer::axtest name=zero_process_cpu_time_delta_avoids_publication
+# START axtest_kernel::mm::aspace::backend::linear::tests::linear_page_object_owns_provider_until_slot_retire
+# module: axtest_kernel::mm::aspace::backend::linear::tests
+ok 31 axtest_kernel::mm::aspace::backend::linear::tests::linear_page_object_owns_provider_until_slot_retire
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::linear::tests name=linear_page_object_owns_provider_until_slot_retire
+# START axtest_kernel::ebpf::helper_tests::smp_processor_helper_reports_the_pinned_cpu
+# module: axtest_kernel::ebpf::helper_tests
+ok 32 axtest_kernel::ebpf::helper_tests::smp_processor_helper_reports_the_pinned_cpu
+AXTEST_CASE status=pass module=axtest_kernel::ebpf::helper_tests name=smp_processor_helper_reports_the_pinned_cpu
+# START axtest_kernel::pseudofs::proc::tests::proc_mountinfo_lines_match_linux_layout
+# module: axtest_kernel::pseudofs::proc::tests
+ok 33 axtest_kernel::pseudofs::proc::tests::proc_mountinfo_lines_match_linux_layout
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::proc::tests name=proc_mountinfo_lines_match_linux_layout
+# START axtest_kernel::pseudofs::proc::tests::diskstats_row_preserves_linux_columns_and_truncates_milliseconds
+# module: axtest_kernel::pseudofs::proc::tests
+ok 34 axtest_kernel::pseudofs::proc::tests::diskstats_row_preserves_linux_columns_and_truncates_milliseconds
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::proc::tests name=diskstats_row_preserves_linux_columns_and_truncates_milliseconds
+# START axtest_kernel::vsock_event_axtest::connection_request_publishes_without_reentering_the_manager_lock
+# module: axtest_kernel::vsock_event_axtest
+ok 35 axtest_kernel::vsock_event_axtest::connection_request_publishes_without_reentering_the_manager_lock
+AXTEST_CASE status=pass module=axtest_kernel::vsock_event_axtest name=connection_request_publishes_without_reentering_the_manager_lock
+# START axtest_kernel::thread_lifecycle_axtest::user_kernel_mm_switch_matrix
+# module: axtest_kernel::thread_lifecycle_axtest
+ok 36 axtest_kernel::thread_lifecycle_axtest::user_kernel_mm_switch_matrix
+AXTEST_CASE status=pass module=axtest_kernel::thread_lifecycle_axtest name=user_kernel_mm_switch_matrix
+# START axtest_kernel::thread_lifecycle_axtest::user_context_heap_failure_rollback
+# module: axtest_kernel::thread_lifecycle_axtest
+ok 37 axtest_kernel::thread_lifecycle_axtest::user_context_heap_failure_rollback
+AXTEST_CASE status=pass module=axtest_kernel::thread_lifecycle_axtest name=user_context_heap_failure_rollback
+# START axtest_kernel::thread_lifecycle_axtest::user_context_resource_failure_rollback
+# module: axtest_kernel::thread_lifecycle_axtest
+ok 38 axtest_kernel::thread_lifecycle_axtest::user_context_resource_failure_rollback
+AXTEST_CASE status=pass module=axtest_kernel::thread_lifecycle_axtest name=user_context_resource_failure_rollback
+# START axtest_kernel::thread_lifecycle_axtest::idle_cpu_cycle_rejection_retains_active_mm
+# module: axtest_kernel::thread_lifecycle_axtest
+[37m[  0.873271 1:4294967311 [37max_runtime::thread::creation_probe:218] [33midle CPU 1 offline rejection: ThreadTarget[m[m
+ok 39 axtest_kernel::thread_lifecycle_axtest::idle_cpu_cycle_rejection_retains_active_mm
+AXTEST_CASE status=pass module=axtest_kernel::thread_lifecycle_axtest name=idle_cpu_cycle_rejection_retains_active_mm
+# START axtest_kernel::file::pipe::tests::pipe_linux_io_semantics_hold
+# module: axtest_kernel::file::pipe::tests
+ok 40 axtest_kernel::file::pipe::tests::pipe_linux_io_semantics_hold
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=pipe_linux_io_semantics_hold
+# START axtest_kernel::file::pipe::tests::resize_rejects_oversized_pipe
+# module: axtest_kernel::file::pipe::tests
+ok 41 axtest_kernel::file::pipe::tests::resize_rejects_oversized_pipe
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=resize_rejects_oversized_pipe
+# START axtest_kernel::file::pipe::tests::pipe_resize_rounding_and_state_rules_hold
+# module: axtest_kernel::file::pipe::tests
+ok 42 axtest_kernel::file::pipe::tests::pipe_resize_rounding_and_state_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=pipe_resize_rounding_and_state_rules_hold
+# START axtest_kernel::file::pipe::tests::peer_close_with_multiple_readers_is_visible
+# module: axtest_kernel::file::pipe::tests
+ok 43 axtest_kernel::file::pipe::tests::peer_close_with_multiple_readers_is_visible
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=peer_close_with_multiple_readers_is_visible
+# START axtest_kernel::file::pipe::tests::condition_race_preserves_linux_exclusive_handoff
+# module: axtest_kernel::file::pipe::tests
+ok 44 axtest_kernel::file::pipe::tests::condition_race_preserves_linux_exclusive_handoff
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=condition_race_preserves_linux_exclusive_handoff
+# START axtest_kernel::file::pipe::tests::pipe_wait_set_lock_remains_schedulable_like_linux_rt
+# module: axtest_kernel::file::pipe::tests
+ok 45 axtest_kernel::file::pipe::tests::pipe_wait_set_lock_remains_schedulable_like_linux_rt
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=pipe_wait_set_lock_remains_schedulable_like_linux_rt
+# START axtest_kernel::file::pipe::tests::nonempty_pipe_batches_poll_wake_until_write_completion
+# module: axtest_kernel::file::pipe::tests
+ok 46 axtest_kernel::file::pipe::tests::nonempty_pipe_batches_poll_wake_until_write_completion
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=nonempty_pipe_batches_poll_wake_until_write_completion
+# START axtest_kernel::file::pipe::tests::pipe_wait_registration_locks_before_publishing_parking
+# module: axtest_kernel::file::pipe::tests
+ok 47 axtest_kernel::file::pipe::tests::pipe_wait_registration_locks_before_publishing_parking
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=pipe_wait_registration_locks_before_publishing_parking
+# START axtest_kernel::file::pipe::tests::direct_and_epollexclusive_waiters_share_one_wake_budget
+# module: axtest_kernel::file::pipe::tests
+ok 48 axtest_kernel::file::pipe::tests::direct_and_epollexclusive_waiters_share_one_wake_budget
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=direct_and_epollexclusive_waiters_share_one_wake_budget
+# START axtest_kernel::file::pipe::tests::exclusive_pipe_poll_registration_marks_linux_poll_usage
+# module: axtest_kernel::file::pipe::tests
+ok 49 axtest_kernel::file::pipe::tests::exclusive_pipe_poll_registration_marks_linux_poll_usage
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=exclusive_pipe_poll_registration_marks_linux_poll_usage
+# START axtest_kernel::file::pipe::tests::earlier_epollexclusive_waiter_precedes_a_later_direct_waiter
+# module: axtest_kernel::file::pipe::tests
+ok 50 axtest_kernel::file::pipe::tests::earlier_epollexclusive_waiter_precedes_a_later_direct_waiter
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=earlier_epollexclusive_waiter_precedes_a_later_direct_waiter
+# START axtest_kernel::file::pipe::tests::shared_poll_callbacks_precede_exclusive_in_linux_queue_order
+# module: axtest_kernel::file::pipe::tests
+ok 51 axtest_kernel::file::pipe::tests::shared_poll_callbacks_precede_exclusive_in_linux_queue_order
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=shared_poll_callbacks_precede_exclusive_in_linux_queue_order
+# START axtest_kernel::file::pipe::tests::partial_pipe_buffer_cannot_merge_past_its_linux_page_boundary
+# module: axtest_kernel::file::pipe::tests
+ok 52 axtest_kernel::file::pipe::tests::partial_pipe_buffer_cannot_merge_past_its_linux_page_boundary
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=partial_pipe_buffer_cannot_merge_past_its_linux_page_boundary
+# START axtest_kernel::file::pipe::tests::selected_epollexclusive_notification_precedes_registration_drop
+# module: axtest_kernel::file::pipe::tests
+ok 53 axtest_kernel::file::pipe::tests::selected_epollexclusive_notification_precedes_registration_drop
+AXTEST_CASE status=pass module=axtest_kernel::file::pipe::tests name=selected_epollexclusive_notification_precedes_registration_drop
+# START axtest_kernel::mm::aspace::lifecycle::retry::tests::notification_backoff_bounds_traffic_without_abandoning_retries
+# module: axtest_kernel::mm::aspace::lifecycle::retry::tests
+ok 54 axtest_kernel::mm::aspace::lifecycle::retry::tests::notification_backoff_bounds_traffic_without_abandoning_retries
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::retry::tests name=notification_backoff_bounds_traffic_without_abandoning_retries
+# START axtest_kernel::mm::aspace::swap::tests::swap_capacity_obeys_both_quotas
+# module: axtest_kernel::mm::aspace::swap::tests
+ok 55 axtest_kernel::mm::aspace::swap::tests::swap_capacity_obeys_both_quotas
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::swap::tests name=swap_capacity_obeys_both_quotas
+# START axtest_kernel::mm::aspace::swap::tests::swap_protection_waits_for_an_earlier_shootdown
+# module: axtest_kernel::mm::aspace::swap::tests
+ok 56 axtest_kernel::mm::aspace::swap::tests::swap_protection_waits_for_an_earlier_shootdown
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::swap::tests name=swap_protection_waits_for_an_earlier_shootdown
+# START axtest_kernel::mm::aspace::swap::tests::anonymous_swap_preserves_fork_move_discard_and_replacement
+# module: axtest_kernel::mm::aspace::swap::tests
+[37m[  0.962516 0:4294967296 [37maxtest_kernel::mm::aspace:6846] [33mpage-fault publication for VA:0x72000000 failed before publish: kernel allocation failed[m[m
+ok 57 axtest_kernel::mm::aspace::swap::tests::anonymous_swap_preserves_fork_move_discard_and_replacement
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::swap::tests name=anonymous_swap_preserves_fork_move_discard_and_replacement
+# START axtest_kernel::syscall::fs::pidfd::tests::pidfd_thread_exit_window_matches_linux
+# module: axtest_kernel::syscall::fs::pidfd::tests
+ok 58 axtest_kernel::syscall::fs::pidfd::tests::pidfd_thread_exit_window_matches_linux
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::pidfd::tests name=pidfd_thread_exit_window_matches_linux
+# START axtest_kernel::syscall::mm::placement::tests::unavailable_hint_restarts_at_the_base
+# module: axtest_kernel::syscall::mm::placement::tests
+ok 59 axtest_kernel::syscall::mm::placement::tests::unavailable_hint_restarts_at_the_base
+AXTEST_CASE status=pass module=axtest_kernel::syscall::mm::placement::tests name=unavailable_hint_restarts_at_the_base
+# START axtest_kernel::syscall::mm::placement::tests::exhausted_address_range_preserves_no_memory
+# module: axtest_kernel::syscall::mm::placement::tests
+ok 60 axtest_kernel::syscall::mm::placement::tests::exhausted_address_range_preserves_no_memory
+AXTEST_CASE status=pass module=axtest_kernel::syscall::mm::placement::tests name=exhausted_address_range_preserves_no_memory
+# START axtest_kernel::syscall::mm::placement::tests::successful_hint_does_not_restart_the_area_search
+# module: axtest_kernel::syscall::mm::placement::tests
+ok 61 axtest_kernel::syscall::mm::placement::tests::successful_hint_does_not_restart_the_area_search
+AXTEST_CASE status=pass module=axtest_kernel::syscall::mm::placement::tests name=successful_hint_does_not_restart_the_area_search
+# START axtest_kernel::mm::aspace::lifecycle::populate::tests::explicit_write_population_breaks_cow_before_userspace_writes
+# module: axtest_kernel::mm::aspace::lifecycle::populate::tests
+ok 62 axtest_kernel::mm::aspace::lifecycle::populate::tests::explicit_write_population_breaks_cow_before_userspace_writes
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::populate::tests name=explicit_write_population_breaks_cow_before_userspace_writes
+# START axtest_kernel::mm::aspace::backend::cow::page_index::tests::cow_page_index_rejects_overlapping_frame_owners
+# module: axtest_kernel::mm::aspace::backend::cow::page_index::tests
+ok 63 axtest_kernel::mm::aspace::backend::cow::page_index::tests::cow_page_index_rejects_overlapping_frame_owners
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::page_index::tests name=cow_page_index_rejects_overlapping_frame_owners
+# START axtest_kernel::mm::aspace::backend::cow::page_index::tests::cow_page_index_revalidates_storage_before_publication
+# module: axtest_kernel::mm::aspace::backend::cow::page_index::tests
+ok 64 axtest_kernel::mm::aspace::backend::cow::page_index::tests::cow_page_index_revalidates_storage_before_publication
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::page_index::tests name=cow_page_index_revalidates_storage_before_publication
+# START axtest_kernel::mm::aspace::backend::cow::page_index::tests::cow_page_index_retires_expired_weak_storage_outside_the_lock
+# module: axtest_kernel::mm::aspace::backend::cow::page_index::tests
+ok 65 axtest_kernel::mm::aspace::backend::cow::page_index::tests::cow_page_index_retires_expired_weak_storage_outside_the_lock
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::page_index::tests name=cow_page_index_retires_expired_weak_storage_outside_the_lock
+# START axtest_kernel::tracepoint::axtests::callbacks_run_without_raw_guard
+# module: axtest_kernel::tracepoint::axtests
+ok 66 axtest_kernel::tracepoint::axtests::callbacks_run_without_raw_guard
+AXTEST_CASE status=pass module=axtest_kernel::tracepoint::axtests name=callbacks_run_without_raw_guard
+# START axtest_kernel::task::process_identity::tests::reaping_identity_is_not_publicly_resolvable
+# module: axtest_kernel::task::process_identity::tests
+ok 67 axtest_kernel::task::process_identity::tests::reaping_identity_is_not_publicly_resolvable
+AXTEST_CASE status=pass module=axtest_kernel::task::process_identity::tests name=reaping_identity_is_not_publicly_resolvable
+# START axtest_kernel::task::process_identity::tests::zombie_retains_the_leader_tid_role_until_reap
+# module: axtest_kernel::task::process_identity::tests
+ok 68 axtest_kernel::task::process_identity::tests::zombie_retains_the_leader_tid_role_until_reap
+AXTEST_CASE status=pass module=axtest_kernel::task::process_identity::tests name=zombie_retains_the_leader_tid_role_until_reap
+# START axtest_kernel::task::process_identity::tests::shutdown_wait_covers_exit_after_runtime_detach
+# module: axtest_kernel::task::process_identity::tests
+ok 69 axtest_kernel::task::process_identity::tests::shutdown_wait_covers_exit_after_runtime_detach
+AXTEST_CASE status=pass module=axtest_kernel::task::process_identity::tests name=shutdown_wait_covers_exit_after_runtime_detach
+# START axtest_kernel::task::process_identity::tests::reaped_child_process_handle_retains_its_exact_identity
+# module: axtest_kernel::task::process_identity::tests
+ok 70 axtest_kernel::task::process_identity::tests::reaped_child_process_handle_retains_its_exact_identity
+AXTEST_CASE status=pass module=axtest_kernel::task::process_identity::tests name=reaped_child_process_handle_retains_its_exact_identity
+# START axtest_kernel::task::process_identity::tests::reaping_releases_process_owned_group_and_session_roles
+# module: axtest_kernel::task::process_identity::tests
+ok 71 axtest_kernel::task::process_identity::tests::reaping_releases_process_owned_group_and_session_roles
+AXTEST_CASE status=pass module=axtest_kernel::task::process_identity::tests name=reaping_releases_process_owned_group_and_session_roles
+# START axtest_kernel::task::process_identity::tests::shutdown_wait_covers_the_exit_path_after_runtime_detach
+# module: axtest_kernel::task::process_identity::tests
+ok 72 axtest_kernel::task::process_identity::tests::shutdown_wait_covers_the_exit_path_after_runtime_detach
+AXTEST_CASE status=pass module=axtest_kernel::task::process_identity::tests name=shutdown_wait_covers_the_exit_path_after_runtime_detach
+# START axtest_kernel::task::pid::axtests::root_namespace_init_owns_shutdown
+# module: axtest_kernel::task::pid::axtests
+ok 73 axtest_kernel::task::pid::axtests::root_namespace_init_owns_shutdown
+AXTEST_CASE status=pass module=axtest_kernel::task::pid::axtests name=root_namespace_init_owns_shutdown
+# START axtest_kernel::task::pid::axtests::pid_identity_state_machine_rules_hold
+# module: axtest_kernel::task::pid::axtests
+ok 74 axtest_kernel::task::pid::axtests::pid_identity_state_machine_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::task::pid::axtests name=pid_identity_state_machine_rules_hold
+# START axtest_kernel::task::pid::axtests::exit_path_completion_precedes_task_transfer
+# module: axtest_kernel::task::pid::axtests
+ok 75 axtest_kernel::task::pid::axtests::exit_path_completion_precedes_task_transfer
+AXTEST_CASE status=pass module=axtest_kernel::task::pid::axtests name=exit_path_completion_precedes_task_transfer
+[37m[  1.153155 0:4294967296 [37maxtest_kernel::task::pid:1416] [33mPID identity PidIdentityId(23) exit path lease dropped before complete(); exit work remains pending[m[m
+# START axtest_kernel::task::pid::axtests::dropped_exit_path_lease_keeps_unfinished_work_pending
+# module: axtest_kernel::task::pid::axtests
+ok 76 axtest_kernel::task::pid::axtests::dropped_exit_path_lease_keeps_unfinished_work_pending
+AXTEST_CASE status=pass module=axtest_kernel::task::pid::axtests name=dropped_exit_path_lease_keeps_unfinished_work_pending
+# START axtest_kernel::task::thread::axtests::inactive_one_shot_flag_consumption_is_read_only
+# module: axtest_kernel::task::thread::axtests
+ok 77 axtest_kernel::task::thread::axtests::inactive_one_shot_flag_consumption_is_read_only
+AXTEST_CASE status=pass module=axtest_kernel::task::thread::axtests name=inactive_one_shot_flag_consumption_is_read_only
+# START axtest_kernel::task::thread::axtests::cancelled_thread_releases_tid_before_last_identity
+# module: axtest_kernel::task::thread::axtests
+ok 78 axtest_kernel::task::thread::axtests::cancelled_thread_releases_tid_before_last_identity
+AXTEST_CASE status=pass module=axtest_kernel::task::thread::axtests name=cancelled_thread_releases_tid_before_last_identity
+# START axtest_kernel::task::timer::rttime::tests::tick_watchdog_rounding_and_shared_threshold_progression
+# module: axtest_kernel::task::timer::rttime::tests
+ok 79 axtest_kernel::task::timer::rttime::tests::tick_watchdog_rounding_and_shared_threshold_progression
+AXTEST_CASE status=pass module=axtest_kernel::task::timer::rttime::tests name=tick_watchdog_rounding_and_shared_threshold_progression
+# START axtest_kernel::task::process::group::tests::duplicate_live_group_identity_reuses_the_session_group
+# module: axtest_kernel::task::process::group::tests
+ok 80 axtest_kernel::task::process::group::tests::duplicate_live_group_identity_reuses_the_session_group
+AXTEST_CASE status=pass module=axtest_kernel::task::process::group::tests name=duplicate_live_group_identity_reuses_the_session_group
+# START axtest_kernel::task::process::session::tests::duplicate_live_session_identity_is_rejected
+# module: axtest_kernel::task::process::session::tests
+ok 81 axtest_kernel::task::process::session::tests::duplicate_live_session_identity_is_rejected
+AXTEST_CASE status=pass module=axtest_kernel::task::process::session::tests name=duplicate_live_session_identity_is_rejected
+# START axtest_kernel::task::process::topology::tests::thread_group_uses_a_sleepable_pi_lock
+# module: axtest_kernel::task::process::topology::tests
+ok 82 axtest_kernel::task::process::topology::tests::thread_group_uses_a_sleepable_pi_lock
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=thread_group_uses_a_sleepable_pi_lock
+# START axtest_kernel::task::process::topology::tests::closed_reaper_cannot_accept_new_orphans
+# module: axtest_kernel::task::process::topology::tests
+ok 83 axtest_kernel::task::process::topology::tests::closed_reaper_cannot_accept_new_orphans
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=closed_reaper_cannot_accept_new_orphans
+# START axtest_kernel::task::process::topology::tests::prepared_fork_is_invisible_until_publication
+# module: axtest_kernel::task::process::topology::tests
+ok 84 axtest_kernel::task::process::topology::tests::prepared_fork_is_invisible_until_publication
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=prepared_fork_is_invisible_until_publication
+# START axtest_kernel::task::process::topology::tests::orphan_never_becomes_invisible_while_reparenting
+# module: axtest_kernel::task::process::topology::tests
+ok 85 axtest_kernel::task::process::topology::tests::orphan_never_becomes_invisible_while_reparenting
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=orphan_never_becomes_invisible_while_reparenting
+# START axtest_kernel::task::process::topology::tests::group_move_never_makes_process_temporarily_invisible
+# module: axtest_kernel::task::process::topology::tests
+ok 86 axtest_kernel::task::process::topology::tests::group_move_never_makes_process_temporarily_invisible
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=group_move_never_makes_process_temporarily_invisible
+# START axtest_kernel::task::process::topology::tests::dropping_prepared_fork_leaves_parent_and_group_unchanged
+# module: axtest_kernel::task::process::topology::tests
+ok 87 axtest_kernel::task::process::topology::tests::dropping_prepared_fork_leaves_parent_and_group_unchanged
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=dropping_prepared_fork_leaves_parent_and_group_unchanged
+# START axtest_kernel::task::process::topology::tests::namespace_reaper_shutdown_closes_prepared_child_publication
+# module: axtest_kernel::task::process::topology::tests
+ok 88 axtest_kernel::task::process::topology::tests::namespace_reaper_shutdown_closes_prepared_child_publication
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=namespace_reaper_shutdown_closes_prepared_child_publication
+# START axtest_kernel::task::process::topology::tests::published_fork_rollback_repairs_a_partially_removed_identity
+# module: axtest_kernel::task::process::topology::tests
+ok 89 axtest_kernel::task::process::topology::tests::published_fork_rollback_repairs_a_partially_removed_identity
+AXTEST_CASE status=pass module=axtest_kernel::task::process::topology::tests name=published_fork_rollback_repairs_a_partially_removed_identity
+# START axtest_kernel::syscall::task::wait::axtests::untraced_wait_avoids_root_pid_snapshot
+# module: axtest_kernel::syscall::task::wait::axtests
+ok 90 axtest_kernel::syscall::task::wait::axtests::untraced_wait_avoids_root_pid_snapshot
+AXTEST_CASE status=pass module=axtest_kernel::syscall::task::wait::axtests name=untraced_wait_avoids_root_pid_snapshot
+# START axtest_kernel::syscall::task::wait::axtests::ptrace_wait_status_remains_bound_to_the_selected_stop
+# module: axtest_kernel::syscall::task::wait::axtests
+ok 91 axtest_kernel::syscall::task::wait::axtests::ptrace_wait_status_remains_bound_to_the_selected_stop
+AXTEST_CASE status=pass module=axtest_kernel::syscall::task::wait::axtests name=ptrace_wait_status_remains_bound_to_the_selected_stop
+# START axtest_kernel::mm::aspace::backend::file::tests::independent_file_backends_share_page_object
+# module: axtest_kernel::mm::aspace::backend::file::tests
+ok 92 axtest_kernel::mm::aspace::backend::file::tests::independent_file_backends_share_page_object
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::file::tests name=independent_file_backends_share_page_object
+# START axtest_kernel::mm::aspace::backend::file::tests::evicting_file_page_rejects_publication_as_retry
+# module: axtest_kernel::mm::aspace::backend::file::tests
+ok 93 axtest_kernel::mm::aspace::backend::file::tests::evicting_file_page_rejects_publication_as_retry
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::file::tests name=evicting_file_page_rejects_publication_as_retry
+# START axtest_kernel::ipc::shm::tests::rmid_preserves_an_admitted_attach_until_cancelled
+# module: axtest_kernel::ipc::shm::tests
+ok 94 axtest_kernel::ipc::shm::tests::rmid_preserves_an_admitted_attach_until_cancelled
+AXTEST_CASE status=pass module=axtest_kernel::ipc::shm::tests name=rmid_preserves_an_admitted_attach_until_cancelled
+# START axtest_kernel::task::process_memory::axtests::memory_owner_snapshot_avoids_irq_lock
+# module: axtest_kernel::task::process_memory::axtests
+ok 95 axtest_kernel::task::process_memory::axtests::memory_owner_snapshot_avoids_irq_lock
+AXTEST_CASE status=pass module=axtest_kernel::task::process_memory::axtests name=memory_owner_snapshot_avoids_irq_lock
+# START axtest_kernel::task::process_memory::axtests::thread_page_table_lease_follows_task_lifetime
+# module: axtest_kernel::task::process_memory::axtests
+ok 96 axtest_kernel::task::process_memory::axtests::thread_page_table_lease_follows_task_lifetime
+AXTEST_CASE status=pass module=axtest_kernel::task::process_memory::axtests name=thread_page_table_lease_follows_task_lifetime
+# START axtest_kernel::task::process_memory::axtests::memory_owner_replacement_preserves_pinned_snapshot
+# module: axtest_kernel::task::process_memory::axtests
+ok 97 axtest_kernel::task::process_memory::axtests::memory_owner_replacement_preserves_pinned_snapshot
+AXTEST_CASE status=pass module=axtest_kernel::task::process_memory::axtests name=memory_owner_replacement_preserves_pinned_snapshot
+# START axtest_kernel::task::scheduler_identity::axtests::published_scheduler_identity_check_is_read_only
+# module: axtest_kernel::task::scheduler_identity::axtests
+ok 98 axtest_kernel::task::scheduler_identity::axtests::published_scheduler_identity_check_is_read_only
+AXTEST_CASE status=pass module=axtest_kernel::task::scheduler_identity::axtests name=published_scheduler_identity_check_is_read_only
+# START axtest_kernel::mm::aspace::lifecycle::tests::activation_and_mutation_share_active_cpu_mask
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 99 axtest_kernel::mm::aspace::lifecycle::tests::activation_and_mutation_share_active_cpu_mask
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=activation_and_mutation_share_active_cpu_mask
+# START axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_uses_explicit_full_flush_fallback
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 100 axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_uses_explicit_full_flush_fallback
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=tag_allocator_uses_explicit_full_flush_fallback
+# START axtest_kernel::mm::aspace::lifecycle::tests::failed_direct_reclaim_preserves_repair_ownership
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 101 axtest_kernel::mm::aspace::lifecycle::tests::failed_direct_reclaim_preserves_repair_ownership
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=failed_direct_reclaim_preserves_repair_ownership
+# START axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_never_wraps_an_exhausted_generation
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 102 axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_never_wraps_an_exhausted_generation
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=tag_allocator_never_wraps_an_exhausted_generation
+# START axtest_kernel::mm::aspace::lifecycle::tests::lazy_free_reclaim_only_scans_after_a_publication_edge
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 103 axtest_kernel::mm::aspace::lifecycle::tests::lazy_free_reclaim_only_scans_after_a_publication_edge
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=lazy_free_reclaim_only_scans_after_a_publication_edge
+# START axtest_kernel::mm::aspace::lifecycle::tests::last_user_owner_cannot_reclaim_an_active_address_space
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 104 axtest_kernel::mm::aspace::lifecycle::tests::last_user_owner_cannot_reclaim_an_active_address_space
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=last_user_owner_cannot_reclaim_an_active_address_space
+# START axtest_kernel::mm::aspace::lifecycle::tests::abandoned_activation_retains_the_unproved_hardware_root
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+[37m[  1.236998 0:4294967296 [37maxtest_kernel::mm::aspace::lifecycle:1250] [33maddress-space activation for mm 14 cpu 0 dropped before root-switch proof[m[m
+ok 105 axtest_kernel::mm::aspace::lifecycle::tests::abandoned_activation_retains_the_unproved_hardware_root
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=abandoned_activation_retains_the_unproved_hardware_root
+# START axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_represents_the_complete_sixteen_bit_space
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 106 axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_represents_the_complete_sixteen_bit_space
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=tag_allocator_represents_the_complete_sixteen_bit_space
+# START axtest_kernel::mm::aspace::lifecycle::tests::lazy_free_batches_advance_the_production_registry_cursor
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 107 axtest_kernel::mm::aspace::lifecycle::tests::lazy_free_batches_advance_the_production_registry_cursor
+AXTEST_CASE status=pass module=[37m[  1.244149 0:4294967296 [37maxtest_kernel::mm::aspace:6416] [33mfailed to prepare page fault for VA:0x75000000 (MappingFlags(READ | WRITE | USER)): kernel object is in an invalid state; access=MappingFlags(WRITE | USER), request=PopulateRequest { range: VA:0x75000000..VA:0x75001000, preferred_leaf_size: 4096, fault_address: Some(VA:0x75000000), fallback: BasePage }, preimage=Mapped { paddr: PA:0x807a0000, flags: MappingFlags(READ | USER), page_size: 4096 }, descriptor=VmaDescriptor { mapping: MappingId(1160), source: Anonymous(AnonymousSource), page_policy: Transparent { order: PageOrder(9) }, source_offset: PageOffset(0) }, epoch=VmEpoch(4), allocator_available_bytes=492810240[m[m
+axtest_kernel::mm::aspace::lifecycle::tests name=lazy_free_batches_advance_the_production_registry_cursor
+# START axtest_kernel::mm::aspace::lifecycle::tests::mm_pin_retries_stale_faults_and_services_blocking_discard
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 108 axtest_kernel::mm::aspace::lifecycle::tests::mm_pin_retries_stale_faults_and_services_blocking_discard
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=mm_pin_retries_stale_faults_and_services_blocking_discard
+# START axtest_kernel::mm::aspace::lifecycle::tests::pinned_exit_continuation_can_run_while_the_mm_is_retiring
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 109 axtest_kernel::mm::aspace::lifecycle::tests::pinned_exit_continuation_can_run_while_the_mm_is_retiring
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=pinned_exit_continuation_can_run_while_the_mm_is_retiring
+# START axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_rollover_restarts_at_one_in_a_new_generation
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 110 axtest_kernel::mm::aspace::lifecycle::tests::tag_allocator_rollover_restarts_at_one_in_a_new_generation
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=tag_allocator_rollover_restarts_at_one_in_a_new_generation
+# START axtest_kernel::mm::aspace::lifecycle::tests::completed_root_switch_is_not_frozen_into_a_new_tlb_obligation
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 111 axtest_kernel::mm::aspace::lifecycle::tests::completed_root_switch_is_not_frozen_into_a_new_tlb_obligation
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=completed_root_switch_is_not_frozen_into_a_new_tlb_obligation
+# START axtest_kernel::mm::aspace::lifecycle::tests::retire_permit_revalidates_quiescence_under_the_lifecycle_gate
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 112 axtest_kernel::mm::aspace::lifecycle::tests::retire_permit_revalidates_quiescence_under_the_lifecycle_gate
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=retire_permit_revalidates_quiescence_under_the_lifecycle_gate
+# START axtest_kernel::mm::aspace::lifecycle::tests::mm_pin_fault_prepares_outside_and_publishes_through_the_live_mm
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 113 axtest_kernel::mm::aspace::lifecycle::tests::mm_pin_fault_prepares_outside_and_publishes_through_the_live_mm
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=mm_pin_fault_prepares_outside_and_publishes_through_the_live_mm
+# START axtest_kernel::mm::aspace::lifecycle::tests::faultable_user_copy_retries_pending_tlb_before_reporting_success
+# module: axtest_kernel::mm::aspace::lifecycle::tests
+ok 114 axtest_kernel::mm::aspace::lifecycle::tests::faultable_user_copy_retries_pending_tlb_before_reporting_success
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::tests name=faultable_user_copy_retries_pending_tlb_before_reporting_success
+# START axtest_kernel::pseudofs::dev::tty::terminal::job_axtest::foreground_check_takes_the_group_lock_in_a_sleepable_context
+# module: axtest_kernel::pseudofs::dev::tty::terminal::job_axtest
+ok 115 axtest_kernel::pseudofs::dev::tty::terminal::job_axtest::foreground_check_takes_the_group_lock_in_a_sleepable_context
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::dev::tty::terminal::job_axtest name=foreground_check_takes_the_group_lock_in_a_sleepable_context
+# START axtest_kernel::file::timerfd::tests::dropping_timerfd_unregisters_clock_change_observer
+# module: axtest_kernel::file::timerfd::tests
+ok 116 axtest_kernel::file::timerfd::tests::dropping_timerfd_unregisters_clock_change_observer
+AXTEST_CASE status=pass module=axtest_kernel::file::timerfd::tests name=dropping_timerfd_unregisters_clock_change_observer
+# START axtest_kernel::task::process_policy::axtests::resource_limit_read_is_nonblocking
+# module: axtest_kernel::task::process_policy::axtests
+ok 117 axtest_kernel::task::process_policy::axtests::resource_limit_read_is_nonblocking
+AXTEST_CASE status=pass module=axtest_kernel::task::process_policy::axtests name=resource_limit_read_is_nonblocking
+# START axtest_kernel::file::tests::descriptor_lookup_invalidates_after_fd_reuse
+# module: axtest_kernel::file::tests
+ok 118 axtest_kernel::file::tests::descriptor_lookup_invalidates_after_fd_reuse
+AXTEST_CASE status=pass module=axtest_kernel::file::tests name=descriptor_lookup_invalidates_after_fd_reuse
+# START axtest_kernel::file::tests::cloned_table_scope_invalidates_after_fd_reuse
+# module: axtest_kernel::file::tests
+ok 119 axtest_kernel::file::tests::cloned_table_scope_invalidates_after_fd_reuse
+AXTEST_CASE status=pass module=axtest_kernel::file::tests name=cloned_table_scope_invalidates_after_fd_reuse
+# START axtest_kernel::file::tests::prepared_descriptor_stays_hidden_until_install
+# module: axtest_kernel::file::tests
+ok 120 axtest_kernel::file::tests::prepared_descriptor_stays_hidden_until_install
+AXTEST_CASE status=pass module=axtest_kernel::file::tests name=prepared_descriptor_stays_hidden_until_install
+# START axtest_kernel::file::tests::alternating_descriptor_lookup_avoids_cache_thrashing
+# module: axtest_kernel::file::tests
+ok 121 axtest_kernel::file::tests::alternating_descriptor_lookup_avoids_cache_thrashing
+AXTEST_CASE status=pass module=axtest_kernel::file::tests name=alternating_descriptor_lookup_avoids_cache_thrashing
+# START axtest_kernel::file::tests::descriptor_reservation_precedes_fallible_file_creation
+# module: axtest_kernel::file::tests
+ok 122 axtest_kernel::file::tests::descriptor_reservation_precedes_fallible_file_creation
+AXTEST_CASE status=pass module=axtest_kernel::file::tests name=descriptor_reservation_precedes_fallible_file_creation
+# START axtest_kernel::file::tests::stable_descriptor_lookup_avoids_repeated_shared_read_lock
+# module: axtest_kernel::file::tests
+ok 123 axtest_kernel::file::tests::stable_descriptor_lookup_avoids_repeated_shared_read_lock
+AXTEST_CASE status=pass module=axtest_kernel::file::tests name=stable_descriptor_lookup_avoids_repeated_shared_read_lock
+# START axtest_kernel::task::ops::robust_owner_death_preserves_concurrent_waiters
+# module: axtest_kernel::task::ops
+ok 124 axtest_kernel::task::ops::robust_owner_death_preserves_concurrent_waiters
+AXTEST_CASE status=pass module=axtest_kernel::task::ops name=robust_owner_death_preserves_concurrent_waiters
+# START axtest_kernel::file::epoll_axtest::tests::concurrent_reverse_add_is_serialized
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 125 axtest_kernel::file::epoll_axtest::tests::concurrent_reverse_add_is_serialized
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=concurrent_reverse_add_is_serialized
+# START axtest_kernel::file::epoll_axtest::tests::epoll_notify_worker_flushes_deferred_wake
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 126 axtest_kernel::file::epoll_axtest::tests::epoll_notify_worker_flushes_deferred_wake
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=epoll_notify_worker_flushes_deferred_wake
+# START axtest_kernel::file::epoll_axtest::tests::add_classified_file_last_ref_drops_outside_locks
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 127 axtest_kernel::file::epoll_axtest::tests::add_classified_file_last_ref_drops_outside_locks
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=add_classified_file_last_ref_drops_outside_locks
+# START axtest_kernel::file::epoll_axtest::tests::callback_releases_last_reference_in_notify_worker
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 128 axtest_kernel::file::epoll_axtest::tests::callback_releases_last_reference_in_notify_worker
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=callback_releases_last_reference_in_notify_worker
+# START axtest_kernel::file::epoll_axtest::tests::nested_child_last_ref_drops_outside_topology_lock
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 129 axtest_kernel::file::epoll_axtest::tests::nested_child_last_ref_drops_outside_topology_lock
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=nested_child_last_ref_drops_outside_topology_lock
+# START axtest_kernel::file::epoll_axtest::tests::scanned_child_last_ref_drops_outside_topology_lock
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 130 axtest_kernel::file::epoll_axtest::tests::scanned_child_last_ref_drops_outside_topology_lock
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=scanned_child_last_ref_drops_outside_topology_lock
+# START axtest_kernel::file::epoll_axtest::tests::modify_classified_file_last_ref_drops_outside_locks
+# module: axtest_kernel::file::epoll_axtest::tests
+ok 131 axtest_kernel::file::epoll_axtest::tests::modify_classified_file_last_ref_drops_outside_locks
+AXTEST_CASE status=pass module=axtest_kernel::file::epoll_axtest::tests name=modify_classified_file_last_ref_drops_outside_locks
+# START axtest_kernel::perf::sw::tests::group_disable_cannot_split_group_enable
+# module: axtest_kernel::perf::sw::tests
+ok 132 axtest_kernel::perf::sw::tests::group_disable_cannot_split_group_enable
+AXTEST_CASE status=pass module=axtest_kernel::perf::sw::tests name=group_disable_cannot_split_group_enable
+# START axtest_kernel::perf::sw::tests::closed_software_context_rejects_late_installation
+# module: axtest_kernel::perf::sw::tests
+ok 133 axtest_kernel::perf::sw::tests::closed_software_context_rejects_late_installation
+AXTEST_CASE status=pass module=axtest_kernel::perf::sw::tests name=closed_software_context_rejects_late_installation
+# START axtest_kernel::perf::sw::tests::cpu_group_disable_waits_for_member_enable_publication
+# module: axtest_kernel::perf::sw::tests
+ok 134 axtest_kernel::perf::sw::tests::cpu_group_disable_waits_for_member_enable_publication
+AXTEST_CASE status=pass module=axtest_kernel::perf::sw::tests name=cpu_group_disable_waits_for_member_enable_publication
+# START axtest_kernel::perf::sw::tests::reset_clips_event_value_without_discarding_running_time
+# module: axtest_kernel::perf::sw::tests
+ok 135 axtest_kernel::perf::sw::tests::reset_clips_event_value_without_discarding_running_time
+AXTEST_CASE status=pass module=axtest_kernel::perf::sw::tests name=reset_clips_event_value_without_discarding_running_time
+# START axtest_kernel::perf::sw::tests::first_software_context_observation_serializes_switch_publication
+# module: axtest_kernel::perf::sw::tests
+ok 136 axtest_kernel::perf::sw::tests::first_software_context_observation_serializes_switch_publication
+AXTEST_CASE status=pass module=axtest_kernel::perf::sw::tests name=first_software_context_observation_serializes_switch_publication
+# START axtest_kernel::pseudofs::dev::tests::random_write_mixes_entropy
+# module: axtest_kernel::pseudofs::dev::tests
+ok 137 axtest_kernel::pseudofs::dev::tests::random_write_mixes_entropy
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::dev::tests name=random_write_mixes_entropy
+# START axtest_kernel::syscall::fs::fd_ops::tests::fcntl_setpipe_size_returns_capacity
+# module: axtest_kernel::syscall::fs::fd_ops::tests
+ok 138 axtest_kernel::syscall::fs::fd_ops::tests::fcntl_setpipe_size_returns_capacity
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::fd_ops::tests name=fcntl_setpipe_size_returns_capacity
+# START axtest_kernel::syscall::fs::fd_ops::tests::pipe_size_rounding_and_rejection_rules_hold
+# module: axtest_kernel::syscall::fs::fd_ops::tests
+ok 139 axtest_kernel::syscall::fs::fd_ops::tests::pipe_size_rounding_and_rejection_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::fd_ops::tests name=pipe_size_rounding_and_rejection_rules_hold
+# START axtest_kernel::pseudofs::dev::drm_kapi::tests::pending_input_fence_is_interrupted_by_a_real_starry_signal
+# module: axtest_kernel::pseudofs::dev::drm_kapi::tests
+ok 140 axtest_kernel::pseudofs::dev::drm_kapi::tests::pending_input_fence_is_interrupted_by_a_real_starry_signal
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::dev::drm_kapi::tests name=pending_input_fence_is_interrupted_by_a_real_starry_signal
+# START axtest_kernel::pseudofs::dev::drm_kapi::tests::unplug_wakes_an_already_sleeping_epoll_error_only_observer
+# module: axtest_kernel::pseudofs::dev::drm_kapi::tests
+ok 141 axtest_kernel::pseudofs::dev::drm_kapi::tests::unplug_wakes_an_already_sleeping_epoll_error_only_observer
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::dev::drm_kapi::tests name=unplug_wakes_an_already_sleeping_epoll_error_only_observer
+# START axtest_kernel::mm::aspace::backend::frame_zero::tests::clearing_an_owned_page_preserves_its_neighbor_frames
+# module: axtest_kernel::mm::aspace::backend::frame_zero::tests
+ok 142 axtest_kernel::mm::aspace::backend::frame_zero::tests::clearing_an_owned_page_preserves_its_neighbor_frames
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::frame_zero::tests name=clearing_an_owned_page_preserves_its_neighbor_frames
+# START axtest_kernel::mm::access::tests::nofault_user_read_recovers_unmapped_address
+# module: axtest_kernel::mm::access::tests
+ok 143 axtest_kernel::mm::access::tests::nofault_user_read_recovers_unmapped_address
+AXTEST_CASE status=pass module=axtest_kernel::mm::access::tests name=nofault_user_read_recovers_unmapped_address
+# START axtest_kernel::task::process_accounting::tests::tick_gate_source_snapshot_and_publication_are_one_transaction
+# module: axtest_kernel::task::process_accounting::tests
+ok 144 axtest_kernel::task::process_accounting::tests::tick_gate_source_snapshot_and_publication_are_one_transaction
+AXTEST_CASE status=pass module=axtest_kernel::task::process_accounting::tests name=tick_gate_source_snapshot_and_publication_are_one_transaction
+# START axtest_kernel::mm::aspace::objects::tests::lazy_free_page_requeues_after_a_batch_graph_replacement
+# module: axtest_kernel::mm::aspace::objects::tests
+ok 145 axtest_kernel::mm::aspace::objects::tests::lazy_free_page_requeues_after_a_batch_graph_replacement
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::objects::tests name=lazy_free_page_requeues_after_a_batch_graph_replacement
+# START axtest_kernel::mm::aspace::objects::tests::concurrent_mapping_publication_preserves_reserved_capacity
+# module: axtest_kernel::mm::aspace::objects::tests
+ok 146 axtest_kernel::mm::aspace::objects::tests::concurrent_mapping_publication_preserves_reserved_capacity
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::objects::tests name=concurrent_mapping_publication_preserves_reserved_capacity
+# START axtest_kernel::mm::aspace::objects::tests::relocation_replaces_rmap_key_without_changing_mapping_refs
+# module: axtest_kernel::mm::aspace::objects::tests
+ok 147 axtest_kernel::mm::aspace::objects::tests::relocation_replaces_rmap_key_without_changing_mapping_refs
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::objects::tests name=relocation_replaces_rmap_key_without_changing_mapping_refs
+# START axtest_kernel::mm::aspace::objects::tests::lazy_free_page_requeues_when_a_shared_mapping_becomes_exclusive
+# module: axtest_kernel::mm::aspace::objects::tests
+ok 148 axtest_kernel::mm::aspace::objects::tests::lazy_free_page_requeues_when_a_shared_mapping_becomes_exclusive
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::objects::tests name=lazy_free_page_requeues_when_a_shared_mapping_becomes_exclusive
+# START axtest_kernel::mm::aspace::objects::tests::split_frame_leases_release_the_allocation_once_after_the_last_subpage
+# module: axtest_kernel::mm::aspace::objects::tests
+ok 149 axtest_kernel::mm::aspace::objects::tests::split_frame_leases_release_the_allocation_once_after_the_last_subpage
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::objects::tests name=split_frame_leases_release_the_allocation_once_after_the_last_subpage
+# START axtest_kernel::syscall::sync::futex::tests::futex_wake_completion_is_scheduler_driven
+# module: axtest_kernel::syscall::sync::futex::tests
+ok 150 axtest_kernel::syscall::sync::futex::tests::futex_wake_completion_is_scheduler_driven
+AXTEST_CASE status=pass module=axtest_kernel::syscall::sync::futex::tests name=futex_wake_completion_is_scheduler_driven
+# START axtest_kernel::stop_machine::tests::runs_action_and_sync_on_each_cpu
+# module: axtest_kernel::stop_machine::tests
+ok 151 axtest_kernel::stop_machine::tests::runs_action_and_sync_on_each_cpu
+AXTEST_CASE status=pass module=axtest_kernel::stop_machine::tests name=runs_action_and_sync_on_each_cpu
+# START axtest_kernel::perf::tests::control_callback_runs_preemptible
+# module: axtest_kernel::perf::tests
+ok 152 axtest_kernel::perf::tests::control_callback_runs_preemptible
+AXTEST_CASE status=pass module=axtest_kernel::perf::tests name=control_callback_runs_preemptible
+# START axtest_kernel::perf::tests::helper_does_not_acquire_perf_event_reference
+# module: axtest_kernel::perf::tests
+ok 153 axtest_kernel::perf::tests::helper_does_not_acquire_perf_event_reference
+AXTEST_CASE status=pass module=axtest_kernel::perf::tests name=helper_does_not_acquire_perf_event_reference
+# START axtest_kernel::perf::bpf::tests::unsigned_jump_immediates_follow_operand_width
+# module: axtest_kernel::perf::bpf::tests
+ok 154 axtest_kernel::perf::bpf::tests::unsigned_jump_immediates_follow_operand_width
+AXTEST_CASE status=pass module=axtest_kernel::perf::bpf::tests name=unsigned_jump_immediates_follow_operand_width
+# START axtest_kernel::perf::bpf::tests::interpreter_helpers_pin_cpu_and_restore_irq_state
+# module: axtest_kernel::perf::bpf::tests
+ok 155 axtest_kernel::perf::bpf::tests::interpreter_helpers_pin_cpu_and_restore_irq_state
+AXTEST_CASE status=pass module=axtest_kernel::perf::bpf::tests name=interpreter_helpers_pin_cpu_and_restore_irq_state
+# START axtest_kernel::task::ops::axtests::kernel_thread_retains_active_mm_membarrier_state
+# module: axtest_kernel::task::ops::axtests
+ok 156 axtest_kernel::task::ops::axtests::kernel_thread_retains_active_mm_membarrier_state
+AXTEST_CASE status=pass module=axtest_kernel::task::ops::axtests name=kernel_thread_retains_active_mm_membarrier_state
+# START axtest_kernel::task::ops::axtests::unchanged_pi_schedule_returns_before_the_owner_rq_transaction
+# module: axtest_kernel::task::ops::axtests
+ok 157 axtest_kernel::task::ops::axtests::unchanged_pi_schedule_returns_before_the_owner_rq_transaction
+AXTEST_CASE status=pass module=axtest_kernel::task::ops::axtests name=unchanged_pi_schedule_returns_before_the_owner_rq_transaction
+# START axtest_kernel::block_runtime_axtest::block_runtime_async_double_read
+# module: axtest_kernel::block_runtime_axtest
+BLOCK_READ_TESTS_SKIPPED reason=no unowned raw region
+ok 158 axtest_kernel::block_runtime_axtest::block_runtime_async_double_read
+AXTEST_CASE status=pass module=axtest_kernel::block_runtime_axtest name=block_runtime_async_double_read
+# START axtest_kernel::block_runtime_axtest::block_runtime_async_mixed_read_write
+# module: axtest_kernel::block_runtime_axtest
+BLOCK_WRITE_TESTS_SKIPPED reason=no eligible scratch device or region on this machine
+ok 159 axtest_kernel::block_runtime_axtest::block_runtime_async_mixed_read_write
+AXTEST_CASE status=pass module=axtest_kernel::block_runtime_axtest name=block_runtime_async_mixed_read_write
+# START axtest_kernel::block_runtime_axtest::block_runtime_multi_block_contiguous_read_write
+# module: axtest_kernel::block_runtime_axtest
+BLOCK_WRITE_TESTS_SKIPPED reason=no eligible scratch device or region on this machine
+ok 160 axtest_kernel::block_runtime_axtest::block_runtime_multi_block_contiguous_read_write
+AXTEST_CASE status=pass module=axtest_kernel::block_runtime_axtest name=block_runtime_multi_block_contiguous_read_write
+# START axtest_kernel::block_runtime_axtest::block_runtime_registration_and_read_consistency
+# module: axtest_kernel::block_runtime_axtest
+BLOCK_DEVICE name=nvme blocks=5685248 logical_block_size=512
+BLOCK_READ_TESTS_SKIPPED reason=no unowned raw region
+ok 161 axtest_kernel::block_runtime_axtest::block_runtime_registration_and_read_consistency
+AXTEST_CASE status=pass module=axtest_kernel::block_runtime_axtest name=block_runtime_registration_and_read_consistency
+# START axtest_kernel::block_runtime_axtest::block_runtime_single_block_contiguous_read_write
+# module: axtest_kernel::block_runtime_axtest
+BLOCK_WRITE_TESTS_SKIPPED reason=no eligible scratch device or region on this machine
+ok 162 axtest_kernel::block_runtime_axtest::block_runtime_single_block_contiguous_read_write
+AXTEST_CASE status=pass module=axtest_kernel::block_runtime_axtest name=block_runtime_single_block_contiguous_read_write
+# START axtest_kernel::block_runtime_axtest::block_runtime_multi_descriptor_contiguous_read_write
+# module: axtest_kernel::block_runtime_axtest
+BLOCK_WRITE_TESTS_SKIPPED reason=no eligible scratch device or region on this machine
+ok 163 axtest_kernel::block_runtime_axtest::block_runtime_multi_descriptor_contiguous_read_write
+AXTEST_CASE status=pass module=axtest_kernel::block_runtime_axtest name=block_runtime_multi_descriptor_contiguous_read_write
+# START axtest_kernel::mm::aspace::tests::refault_waits_for_pending_discard_range
+# module: axtest_kernel::mm::aspace::tests
+ok 164 axtest_kernel::mm::aspace::tests::refault_waits_for_pending_discard_range
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::tests name=refault_waits_for_pending_discard_range
+# START axtest_kernel::mm::aspace::tests::fresh_mapping_publication_has_no_tlb_targets
+# module: axtest_kernel::mm::aspace::tests
+ok 165 axtest_kernel::mm::aspace::tests::fresh_mapping_publication_has_no_tlb_targets
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::tests name=fresh_mapping_publication_has_no_tlb_targets
+# START axtest_kernel::mm::aspace::tests::refault_waits_for_pending_discard_full_flush
+# module: axtest_kernel::mm::aspace::tests
+ok 166 axtest_kernel::mm::aspace::tests::refault_waits_for_pending_discard_full_flush
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::tests name=refault_waits_for_pending_discard_full_flush
+# START axtest_kernel::mm::aspace::tests::pending_full_flush_blocks_every_fresh_mapping_range
+# module: axtest_kernel::mm::aspace::tests
+ok 167 axtest_kernel::mm::aspace::tests::pending_full_flush_blocks_every_fresh_mapping_range
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::tests name=pending_full_flush_blocks_every_fresh_mapping_range
+# START axtest_kernel::mm::aspace::tests::page_table_reclaim_waits_for_last_tlb_acknowledgement
+# module: axtest_kernel::mm::aspace::tests
+ok 168 axtest_kernel::mm::aspace::tests::page_table_reclaim_waits_for_last_tlb_acknowledgement
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::tests name=page_table_reclaim_waits_for_last_tlb_acknowledgement
+# START axtest_kernel::mm::aspace::tests::fresh_mapping_cannot_reuse_range_with_pending_shootdown
+# module: axtest_kernel::mm::aspace::tests
+ok 169 axtest_kernel::mm::aspace::tests::fresh_mapping_cannot_reuse_range_with_pending_shootdown
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::tests name=fresh_mapping_cannot_reuse_range_with_pending_shootdown
+# START axtest_kernel::pseudofs::usbfs::reap_tests::iso_reap_writes_packet_results_to_user_memory_once
+# module: axtest_kernel::pseudofs::usbfs::reap_tests
+ok 170 axtest_kernel::pseudofs::usbfs::reap_tests::iso_reap_writes_packet_results_to_user_memory_once
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::usbfs::reap_tests name=iso_reap_writes_packet_results_to_user_memory_once
+# START axtest_kernel::pseudofs::usbfs::wait_tests::usb_activity_publication_and_worker_close_do_not_strand_waiters
+# module: axtest_kernel::pseudofs::usbfs::wait_tests
+ok 171 axtest_kernel::pseudofs::usbfs::wait_tests::usb_activity_publication_and_worker_close_do_not_strand_waiters
+AXTEST_CASE status=pass module=axtest_kernel::pseudofs::usbfs::wait_tests name=usb_activity_publication_and_worker_close_do_not_strand_waiters
+# START axtest_kernel::mm::aspace::advice::tests::wiped_fork_splits_huge_leaf_and_rolls_back_unpublished_policy
+# module: axtest_kernel::mm::aspace::advice::tests
+ok 172 axtest_kernel::mm::aspace::advice::tests::wiped_fork_splits_huge_leaf_and_rolls_back_unpublished_policy
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::advice::tests name=wiped_fork_splits_huge_leaf_and_rolls_back_unpublished_policy
+# START axtest_kernel::mm::aspace::mutation::tests::stale_epoch_aborts_without_publication
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 173 axtest_kernel::mm::aspace::mutation::tests::stale_epoch_aborts_without_publication
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=stale_epoch_aborts_without_publication
+# START axtest_kernel::mm::aspace::mutation::tests::quarantine_does_not_retain_local_flushes
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 174 axtest_kernel::mm::aspace::mutation::tests::quarantine_does_not_retain_local_flushes
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=quarantine_does_not_retain_local_flushes
+# START axtest_kernel::mm::aspace::mutation::tests::publish_cannot_retire_before_all_tlb_acks
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 175 axtest_kernel::mm::aspace::mutation::tests::publish_cannot_retire_before_all_tlb_acks
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=publish_cannot_retire_before_all_tlb_acks
+# START axtest_kernel::mm::aspace::mutation::tests::commit_freezes_cpus_activated_after_prepare
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 176 axtest_kernel::mm::aspace::mutation::tests::commit_freezes_cpus_activated_after_prepare
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=commit_freezes_cpus_activated_after_prepare
+# START axtest_kernel::mm::aspace::mutation::tests::gate_retains_pending_receipt_until_last_ack
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 177 axtest_kernel::mm::aspace::mutation::tests::gate_retains_pending_receipt_until_last_ack
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=gate_retains_pending_receipt_until_last_ack
+# START axtest_kernel::mm::aspace::mutation::tests::oversized_tlb_range_batch_falls_back_to_full_flush
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 178 axtest_kernel::mm::aspace::mutation::tests::oversized_tlb_range_batch_falls_back_to_full_flush
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=oversized_tlb_range_batch_falls_back_to_full_flush
+# START axtest_kernel::mm::aspace::mutation::tests::prepared_failure_does_not_publish_or_advance_epoch
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 179 axtest_kernel::mm::aspace::mutation::tests::prepared_failure_does_not_publish_or_advance_epoch
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=prepared_failure_does_not_publish_or_advance_epoch
+# START axtest_kernel::mm::aspace::mutation::tests::quarantine_retry_ignores_unrelated_acknowledgements
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 180 axtest_kernel::mm::aspace::mutation::tests::quarantine_retry_ignores_unrelated_acknowledgements
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=quarantine_retry_ignores_unrelated_acknowledgements
+# START axtest_kernel::mm::aspace::mutation::tests::quarantine_releases_frame_only_after_acknowledgement
+# module: axtest_kernel::mm::aspace::mutation::tests
+ok 181 axtest_kernel::mm::aspace::mutation::tests::quarantine_releases_frame_only_after_acknowledgement
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::mutation::tests name=quarantine_releases_frame_only_after_acknowledgement
+# START axtest_kernel::syscall::fs::mount::tests::admitted_unmount_rejects_moved_target
+# module: axtest_kernel::syscall::fs::mount::tests
+ok 182 axtest_kernel::syscall::fs::mount::tests::admitted_unmount_rejects_moved_target
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::mount::tests name=admitted_unmount_rejects_moved_target
+# START axtest_kernel::syscall::fs::mount::tests::admitted_unmount_rejects_new_child_mount
+# module: axtest_kernel::syscall::fs::mount::tests
+ok 183 axtest_kernel::syscall::fs::mount::tests::admitted_unmount_rejects_new_child_mount
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::mount::tests name=admitted_unmount_rejects_new_child_mount
+# START axtest_kernel::syscall::fs::mount::tests::admitted_unmount_rejects_new_propagation_target
+# module: axtest_kernel::syscall::fs::mount::tests
+ok 184 axtest_kernel::syscall::fs::mount::tests::admitted_unmount_rejects_new_propagation_target
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::mount::tests name=admitted_unmount_rejects_new_propagation_target
+# START axtest_kernel::syscall::fs::mount::tests::active_use_survives_lazy_detach_and_reattachment
+# module: axtest_kernel::syscall::fs::mount::tests
+ok 185 axtest_kernel::syscall::fs::mount::tests::active_use_survives_lazy_detach_and_reattachment
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::mount::tests name=active_use_survives_lazy_detach_and_reattachment
+# START axtest_kernel::syscall::fs::mount::tests::admitted_unmount_survives_unrelated_namespace_clone
+# module: axtest_kernel::syscall::fs::mount::tests
+ok 186 axtest_kernel::syscall::fs::mount::tests::admitted_unmount_survives_unrelated_namespace_clone
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::mount::tests name=admitted_unmount_survives_unrelated_namespace_clone
+# START axtest_kernel::syscall::fs::mount::tests::writable_remount_preserves_concurrent_file_admission
+# module: axtest_kernel::syscall::fs::mount::tests
+WRITABLE_REMOUNT_CONCURRENCY_PASSED
+ok 187 axtest_kernel::syscall::fs::mount::tests::writable_remount_preserves_concurrent_file_admission
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::mount::tests name=writable_remount_preserves_concurrent_file_admission
+# START axtest_kernel::syscall::fs::mount::tests::active_use_revalidates_normal_unmount_and_rejects_late_admission
+# module: axtest_kernel::syscall::fs::mount::tests
+ok 188 axtest_kernel::syscall::fs::mount::tests::active_use_revalidates_normal_unmount_and_rejects_late_admission
+AXTEST_CASE status=pass module=axtest_kernel::syscall::fs::mount::tests name=active_use_revalidates_normal_unmount_and_rejects_late_admission
+# START axtest_kernel::mm::aspace::backend::cow::tests::populate_present_range_is_noop
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 189 axtest_kernel::mm::aspace::backend::cow::tests::populate_present_range_is_noop
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=populate_present_range_is_noop
+# START axtest_kernel::mm::aspace::backend::cow::tests::fault_receipt_records_resident_delta
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 190 axtest_kernel::mm::aspace::backend::cow::tests::fault_receipt_records_resident_delta
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=fault_receipt_records_resident_delta
+# START axtest_kernel::mm::aspace::backend::cow::tests::cow_clone_failure_rollback_rules_hold
+# module: [37m[  2.589878 0:4294967296 [37maxtest_kernel::mm::aspace:7309] [33maddress space 53 dropped before retire/reclaim; mappings intentionally retained[m[m
+axtest_kernel::mm::aspace::backend::cow::tests
+ok 191 axtest_kernel::mm::aspace::backend::cow::tests::cow_clone_failure_rollback_rules_hold
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=cow_clone_failure_rollback_rules_hold
+# START axtest_kernel::mm::aspace::backend::cow::tests::transparent_huge_advice_faults_one_pmd
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 192 axtest_kernel::mm::aspace::backend::cow::tests::transparent_huge_advice_faults_one_pmd
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=transparent_huge_advice_faults_one_pmd
+# START axtest_kernel::mm::aspace::backend::cow::tests::cow_try_clone_publishes_parent_and_child
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 193 axtest_kernel::mm::aspace::backend::cow::tests::cow_try_clone_publishes_parent_and_child
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=cow_try_clone_publishes_parent_and_child
+# START axtest_kernel::mm::aspace::backend::cow::tests::extend_unpublished_commit_restores_vma_end
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 194 axtest_kernel::mm::aspace::backend::cow::tests::extend_unpublished_commit_restores_vma_end
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=extend_unpublished_commit_restores_vma_end
+# START axtest_kernel::mm::aspace::backend::cow::tests::huge_mapping_publishes_a_bound_split_deposit
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 195 axtest_kernel::mm::aspace::backend::cow::tests::huge_mapping_publishes_a_bound_split_deposit
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=huge_mapping_publishes_a_bound_split_deposit
+# START axtest_kernel::mm::aspace::backend::cow::tests::fork_parent_unpublished_commit_restores_write
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 196 axtest_kernel::mm::aspace::backend::cow::tests::fork_parent_unpublished_commit_restores_write
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=fork_parent_unpublished_commit_restores_write
+# START axtest_kernel::mm::aspace::backend::cow::tests::mremap_unpublished_commit_restores_both_ranges
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 197 axtest_kernel::mm::aspace::backend::cow::tests::mremap_unpublished_commit_restores_both_ranges
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=mremap_unpublished_commit_restores_both_ranges
+# START axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_munmap_retires_only_selected_slot
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 198 axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_munmap_retires_only_selected_slot
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=partial_huge_munmap_retires_only_selected_slot
+# START axtest_kernel::mm::aspace::backend::cow::tests::cow_fault_unpublished_commit_failure_rolls_back[37m[  2.625831 0:4294967296 [37maxtest_kernel::mm::aspace:6846] [33mpage-fault publication for VA:0x60000000 failed before publish: kernel allocation failed[m[m
+
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 199 axtest_kernel::mm::aspace::backend::cow::tests::cow_fault_unpublished_commit_failure_rolls_back
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=cow_fault_unpublished_commit_failure_rolls_back
+# START axtest_kernel::mm::aspace::backend::cow::tests::discarded_split_thp_refaults_only_one_base_page
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 200 axtest_kernel::mm::aspace::backend::cow::tests::discarded_split_thp_refaults_only_one_base_page
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=discarded_split_thp_refaults_only_one_base_page
+# START axtest_kernel::mm::aspace::backend::cow::tests::mmap_unpublished_commit_restores_empty_preimage
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 201 axtest_kernel::mm::aspace::backend::cow::tests::mmap_unpublished_commit_restores_empty_preimage
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=mmap_unpublished_commit_restores_empty_preimage
+# START axtest_kernel::mm::aspace::backend::cow::tests::mprotect_unpublished_commit_restores_pte_and_vma
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 202 axtest_kernel::mm::aspace::backend::cow::tests::mprotect_unpublished_commit_restores_pte_and_vma
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=mprotect_unpublished_commit_restores_pte_and_vma
+# START axtest_kernel::mm::aspace::backend::cow::tests::discard_unpublished_commit_restores_resident_page
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 203 axtest_kernel::mm::aspace::backend::cow::tests::discard_unpublished_commit_restores_resident_page
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=discard_unpublished_commit_restores_resident_page
+# START axtest_kernel::mm::aspace::backend::cow::tests::madv_free_uses_page_state_and_write_fault_cancels
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 204 axtest_kernel::mm::aspace::backend::cow::tests::madv_free_uses_page_state_and_write_fault_cancels
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=madv_free_uses_page_state_and_write_fault_cancels
+# START axtest_kernel::mm::aspace::backend::cow::tests::partial_thp_mremap_moves_one_subpage_without_copy
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 205 axtest_kernel::mm::aspace::backend::cow::tests::partial_thp_mremap_moves_one_subpage_without_copy
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=partial_thp_mremap_moves_one_subpage_without_copy
+# START axtest_kernel::mm::aspace::backend::cow::tests::unpublished_huge_unmap_restores_its_split_deposit
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 206 axtest_kernel::mm::aspace::backend::cow::tests::unpublished_huge_unmap_restores_its_split_deposit
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=unpublished_huge_unmap_restores_its_split_deposit
+# START axtest_kernel::mm::aspace::backend::cow::tests::sparse_mapping_mutations_walk_only_occupied_leaves
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 207 axtest_kernel::mm::aspace::backend::cow::tests::sparse_mapping_mutations_walk_only_occupied_leaves
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=sparse_mapping_mutations_walk_only_occupied_leaves
+# START axtest_kernel::mm::aspace::backend::cow::tests::forked_split_thp_write_copies_only_faulting_subpage
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 208 axtest_kernel::mm::aspace::backend::cow::tests::forked_split_thp_write_copies_only_faulting_subpage
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=forked_split_thp_write_copies_only_faulting_subpage
+# START axtest_kernel::mm::aspace::backend::cow::tests::munmap_unpublished_commit_restores_mapping_preimage
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 209 axtest_kernel::mm::aspace::backend::cow::tests::munmap_unpublished_commit_restores_mapping_preimage
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=munmap_unpublished_commit_restores_mapping_preimage
+# START axtest_kernel::mm::aspace::backend::cow::tests::stale_prepared_fault_cannot_reinstall_unmapped_page
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 210 axtest_kernel::mm::aspace::backend::cow::tests::stale_prepared_fault_cannot_reinstall_unmapped_page
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=stale_prepared_fault_cannot_reinstall_unmapped_page
+# START axtest_kernel::mm::aspace::backend::cow::tests::unpublished_loader_abort_is_not_a_published_mutation
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 211 axtest_kernel::mm::aspace::backend::cow::tests::unpublished_loader_abort_is_not_a_published_mutation
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=unpublished_loader_abort_is_not_a_published_mutation
+# START axtest_kernel::mm::aspace::backend::cow::tests::mremap_move_uses_one_receipt_and_preserves_max_rights
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 212 axtest_kernel::mm::aspace::backend::cow::tests::mremap_move_uses_one_receipt_and_preserves_max_rights
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=mremap_move_uses_one_receipt_and_preserves_max_rights
+# START axtest_kernel::mm::aspace::backend::cow::tests::split_exclusive_thp_write_reuses_subpage_without_copy
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 213 axtest_kernel::mm::aspace::backend::cow::tests::split_exclusive_thp_write_reuses_subpage_without_copy
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=split_exclusive_thp_write_reuses_subpage_without_copy
+# START axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_munmap_unpublished_commit_restores_huge_leaf
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 214 axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_munmap_unpublished_commit_restores_huge_leaf
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=partial_huge_munmap_unpublished_commit_restores_huge_leaf
+# START axtest_kernel::mm::aspace::backend::cow::tests::populate_unpublished_commit_restores_nonresident_preimage
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 215 axtest_kernel::mm::aspace::backend::cow::tests::populate_unpublished_commit_restores_nonresident_preimage
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=populate_unpublished_commit_restores_nonresident_preimage
+# START axtest_kernel::mm::aspace::backend::cow::tests::private_file_fault_initializes_prefix_and_short_read_tail
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 216 axtest_kernel::mm::aspace::backend::cow::tests::private_file_fault_initializes_prefix_and_short_read_tail
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=private_file_fault_initializes_prefix_and_short_read_tail
+# START axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_mprotect_splits_slots_without_copying_the_page
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 217 axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_mprotect_splits_slots_without_copying_the_page
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=partial_huge_mprotect_splits_slots_without_copying_the_page
+# START axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_mprotect_unpublished_commit_restores_huge_leaf
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 218 axtest_kernel::mm::aspace::backend::cow::tests::partial_huge_mprotect_unpublished_commit_restores_huge_leaf
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=partial_huge_mprotect_unpublished_commit_restores_huge_leaf
+# START axtest_kernel::mm::aspace::backend::cow::tests::transparent_huge_allocation_falls_back_to_faulting_base_page
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 219 axtest_kernel::mm::aspace::backend::cow::tests::transparent_huge_allocation_falls_back_to_faulting_base_page
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=transparent_huge_allocation_falls_back_to_faulting_base_page
+# START axtest_kernel::mm::aspace::backend::cow::tests::private_cache_reads_fork_cow_and_truncate_retire_cache_owners
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 220 axtest_kernel::mm::aspace::backend::cow::tests::private_cache_reads_fork_cow_and_truncate_retire_cache_owners
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=private_cache_reads_fork_cow_and_truncate_retire_cache_owners
+# START axtest_kernel::mm::aspace::backend::cow::tests::anonymous_zero_reads_share_backing_and_forced_writes_remain_private
+# module: axtest_kernel::mm::aspace::backend::cow::tests
+ok 221 axtest_kernel::mm::aspace::backend::cow::tests::anonymous_zero_reads_share_backing_and_forced_writes_remain_private
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=anonymous_zero_reads_share_backing_and_forced_writes_remain_private
+# START axtest_kernel::mm::aspace::backend::shared::page_index::tests::prepared_shared_path_preserves_a_racing_winner
+# module: axtest_kernel::mm::aspace::backend::shared::page_index::tests
+ok 222 axtest_kernel::mm::aspace::backend::shared::page_index::tests::prepared_shared_path_preserves_a_racing_winner
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::page_index::tests name=prepared_shared_path_preserves_a_racing_winner
+# START axtest_kernel::mm::aspace::backend::shared::page_index::tests::prepared_shared_path_retries_after_sibling_publication
+# module: axtest_kernel::mm::aspace::backend::shared::page_index::tests
+ok 223 axtest_kernel::mm::aspace::backend::shared::page_index::tests::prepared_shared_path_retries_after_sibling_publication
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::page_index::tests name=prepared_shared_path_retries_after_sibling_publication
+# START axtest_kernel::task::scheduler_task::task_name_allocation_failure_preserves_snapshot
+# module: axtest_kernel::task::scheduler_task
+ok 224 axtest_kernel::task::scheduler_task::task_name_allocation_failure_preserves_snapshot
+AXTEST_CASE status=pass module=axtest_kernel::task::scheduler_task name=task_name_allocation_failure_preserves_snapshot
+# START axtest_kernel::task::scheduler_task::unpublished_extension_allocation_releases_process
+# module: axtest_kernel::task::scheduler_task
+ok 225 axtest_kernel::task::scheduler_task::unpublished_extension_allocation_releases_process
+AXTEST_CASE status=pass module=axtest_kernel::task::scheduler_task name=unpublished_extension_allocation_releases_process
+# START axtest_kernel::task::thread::thread_state_creation_returns_allocation_failure
+# module: axtest_kernel::task::thread
+ok 226 axtest_kernel::task::thread::thread_state_creation_returns_allocation_failure
+AXTEST_CASE status=pass module=axtest_kernel::task::thread name=thread_state_creation_returns_allocation_failure
+# START axtest_kernel::task::process_cgroup::axtests::task_exit_transaction_holds_membership_lock
+# module: axtest_kernel::task::process_cgroup::axtests
+ok 227 axtest_kernel::task::process_cgroup::axtests::task_exit_transaction_holds_membership_lock
+AXTEST_CASE status=pass module=axtest_kernel::task::process_cgroup::axtests name=task_exit_transaction_holds_membership_lock
+# START axtest_kernel::task::futex::axtests::nofault_failure_is_transactional
+# module: axtest_kernel::task::futex::axtests
+ok 228 axtest_kernel::task::futex::axtests::nofault_failure_is_transactional
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=nofault_failure_is_transactional
+# START axtest_kernel::task::futex::axtests::park_prepare_error_cleans_waiter
+# module: axtest_kernel::task::futex::axtests
+ok 229 axtest_kernel::task::futex::axtests::park_prepare_error_cleans_waiter
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=park_prepare_error_cleans_waiter
+# START axtest_kernel::task::futex::axtests::false_wait_condition_short_circuits
+# module: axtest_kernel::task::futex::axtests
+ok 230 axtest_kernel::task::futex::axtests::false_wait_condition_short_circuits
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=false_wait_condition_short_circuits
+# START axtest_kernel::task::futex::axtests::keys_follow_mm_and_backing_identity
+# module: axtest_kernel::task::futex::axtests
+ok 231 axtest_kernel::task::futex::axtests::keys_follow_mm_and_backing_identity
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=keys_follow_mm_and_backing_identity
+# START axtest_kernel::task::futex::axtests::shared_futex_key_survives_vma_split
+# module: axtest_kernel::task::futex::axtests
+ok 232 axtest_kernel::task::futex::axtests::shared_futex_key_survives_vma_split
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=shared_futex_key_survives_vma_split
+# START axtest_kernel::task::futex::axtests::park_notification_rechecks_condition
+# module: axtest_kernel::task::futex::axtests
+ok 233 axtest_kernel::task::futex::axtests::park_notification_rechecks_condition
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=park_notification_rechecks_condition
+# START axtest_kernel::task::futex::axtests::empty_wake_op_leaves_fixed_buckets_empty
+# module: axtest_kernel::task::futex::axtests
+ok 234 axtest_kernel::task::futex::axtests::empty_wake_op_leaves_fixed_buckets_empty
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=empty_wake_op_leaves_fixed_buckets_empty
+# START axtest_kernel::task::futex::axtests::futex_publication_guard_is_transactional
+# module: axtest_kernel::task::futex::axtests
+ok 235 axtest_kernel::task::futex::axtests::futex_publication_guard_is_transactional
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=futex_publication_guard_is_transactional
+# START axtest_kernel::task::futex::axtests::waiter_reservation_failure_is_transactional
+# module: axtest_kernel::task::futex::axtests
+ok 236 axtest_kernel::task::futex::axtests::waiter_reservation_failure_is_transactional
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=waiter_reservation_failure_is_transactional
+# START axtest_kernel::task::futex::axtests::coalesced_scheduler_wake_still_counts_each_selected_wait
+# module: axtest_kernel::task::futex::axtests
+ok 237 axtest_kernel::task::futex::axtests::coalesced_scheduler_wake_still_counts_each_selected_wait
+AXTEST_CASE status=pass module=axtest_kernel::task::futex::axtests name=coalesced_scheduler_wake_still_counts_each_selected_wait
+# START axtest_kernel::syscall::task::clone::axtests::creation_errors_preserve_resource_domain
+# module: axtest_kernel::syscall::task::clone::axtests
+ok 238 axtest_kernel::syscall::task::clone::axtests::creation_errors_preserve_resource_domain
+AXTEST_CASE status=pass module=axtest_kernel::syscall::task::clone::axtests name=creation_errors_preserve_resource_domain
+# START axtest_kernel::syscall::task::clone::axtests::cancelled_process_releases_tgid_before_last_identity
+# module: axtest_kernel::syscall::task::clone::axtests
+ok 239 axtest_kernel::syscall::task::clone::axtests::cancelled_process_releases_tgid_before_last_identity
+AXTEST_CASE status=pass module=axtest_kernel::syscall::task::clone::axtests name=cancelled_process_releases_tgid_before_last_identity
+# START axtest_kernel::syscall::task::clone::axtests::clone_publication_refreshes_security_after_preparation
+# module: axtest_kernel::syscall::task::clone::axtests
+ok 240 axtest_kernel::syscall::task::clone::axtests::clone_publication_refreshes_security_after_preparation
+AXTEST_CASE status=pass module=axtest_kernel::syscall::task::clone::axtests name=clone_publication_refreshes_security_after_preparation
+# START axtest_kernel::syscall::task::clone::axtests::unpublished_process_rollback_releases_identity_and_topology
+# module: axtest_kernel::syscall::task::clone::axtests
+ok 241 axtest_kernel::syscall::task::clone::axtests::unpublished_process_rollback_releases_identity_and_topology
+AXTEST_CASE status=pass module=axtest_kernel::syscall::task::clone::axtests name=unpublished_process_rollback_releases_identity_and_topology
+# START axtest_kernel::mm::aspace::backend::shared::tests::shared_fork_materializes_child_pte
+# module: axtest_kernel::mm::aspace::backend::shared::tests
+ok 242 axtest_kernel::mm::aspace::backend::shared::tests::shared_fork_materializes_child_pte
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::tests name=shared_fork_materializes_child_pte
+# START axtest_kernel::mm::aspace::backend::shared::tests::shared_partial_unmap_keeps_one_page_object
+# module: axtest_kernel::mm::aspace::backend::shared::tests
+ok 243 axtest_kernel::mm::aspace::backend::shared::tests::shared_partial_unmap_keeps_one_page_object
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::tests name=shared_partial_unmap_keeps_one_page_object
+# START axtest_kernel::mm::aspace::backend::shared::tests::shared_object_metadata_tracks_materialized_pages
+# module: axtest_kernel::mm::aspace::backend::shared::tests
+ok 244 axtest_kernel::mm::aspace::backend::shared::tests::shared_object_metadata_tracks_materialized_pages
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::tests name=shared_object_metadata_tracks_materialized_pages
+# START axtest_kernel::mm::aspace::backend::shared::tests::shared_huge_partial_unmap_keeps_the_other_mapping
+# module: axtest_kernel::mm::aspace::backend::shared::tests
+ok 245 axtest_kernel::mm::aspace::backend::shared::tests::shared_huge_partial_unmap_keeps_the_other_mapping
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::tests name=shared_huge_partial_unmap_keeps_the_other_mapping
+# START axtest_kernel::mm::aspace::backend::shared::tests::shared_prot_none_mapping_materializes_only_after_access
+# module: axtest_kernel::mm::aspace::backend::shared::tests
+ok 246 axtest_kernel::mm::aspace::backend::shared::tests::shared_prot_none_mapping_materializes_only_after_access
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::tests name=shared_prot_none_mapping_materializes_only_after_access
+# START axtest_kernel::mm::aspace::backend::shared::tests::shared_fault_releases_the_racing_candidate_after_publication
+# module: axtest_kernel::mm::aspace::backend::shared::tests
+ok 247 axtest_kernel::mm::aspace::backend::shared::tests::shared_fault_releases_the_racing_candidate_after_publication
+AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::shared::tests name=shared_fault_releases_the_racing_candidate_after_publication
+AXTEST_SUMMARY pass=247 fail=0 skip=0 total=247
+AXTEST_SUITE_OK
+[axbuild] qemu run package=starry-kernel target=scripts/targets/bare/riscv64gc-unknown-none-elf.json ... done (10.16s)
+[axtest] all QEMU execution units passed

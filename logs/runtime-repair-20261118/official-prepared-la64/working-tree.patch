@@ -1,0 +1,338 @@
+diff --git a/os/StarryOS/kernel/src/syscall/mod.rs b/os/StarryOS/kernel/src/syscall/mod.rs
+index 58ec548..15d20b8 100644
+--- a/os/StarryOS/kernel/src/syscall/mod.rs
++++ b/os/StarryOS/kernel/src/syscall/mod.rs
+@@ -114,6 +114,17 @@ ax_tracepoint::define_event_trace!(
+     })
+ );
+ 
++ax_tracepoint::define_event_trace!(
++    sys_exit,
++    TP_kops(crate::tracepoint::KernelTraceAux),
++    TP_system(raw_syscalls),
++    TP_PROTO(id: i64, ret: i64),
++    TP_STRUCT__entry { id: i64, ret: i64 },
++    TP_fast_assign { id: id, ret: ret },
++    TP_ident(__entry),
++    TP_printk({ alloc::format!("NR {} = {}", __entry.id, __entry.ret) })
++);
++
+ /// Dispatches one syscall with the scheduler-owned current task capability.
+ ///
+ /// The user-thread entry keeps this strong reference alive for its entire
+diff --git a/os/StarryOS/kernel/src/task/user.rs b/os/StarryOS/kernel/src/task/user.rs
+index 0278d45..980a276 100644
+--- a/os/StarryOS/kernel/src/task/user.rs
++++ b/os/StarryOS/kernel/src/task/user.rs
+@@ -12,8 +12,8 @@ use syscalls::Sysno;
+ #[cfg(target_arch = "loongarch64")]
+ use super::unaligned::{UnalignedEmulationResult, emulate_user_unaligned};
+ use super::{
+-    FutexContext, SignalCheckOutcome, SyscallRestartInfo, SyscallTraceState, Thread, TidNumber, check_signals,
+-    check_signals_with_outcome, current_user_task, ptrace_stop_current,
++    FutexContext, SignalCheckOutcome, SyscallRestartInfo, SyscallTraceState, Thread, TidNumber,
++    check_signals, check_signals_with_outcome, current_user_task, ptrace_stop_current,
+     ptrace_syscall_stop_current, raise_signal_fatal, wait_existing_ptrace_stop_current,
+ };
+ use crate::{
+@@ -169,6 +169,11 @@ pub fn new_user_task(
+                     }
+ 
+                     syscall_restart = handle_syscall(&curr, &mut uctx, &futex_context);
++                    // Trace the completed dispatch before ptrace exit stops and
++                    // signal/restart processing. Terminated tasks never return.
++                    if !thr.pending_exit() {
++                        crate::syscall::trace_sys_exit(syscall_no as i64, uctx.retval() as i64);
++                    }
+                     if address_space_replaced {
+                         uctx.refresh_address_space()
+                             .expect("execve must leave a valid current address space");
+diff --git a/venuos/probes/syscalls/venuos-profile-common/src/lib.rs b/venuos/probes/syscalls/venuos-profile-common/src/lib.rs
+index 5950b39..2919cb7 100644
+--- a/venuos/probes/syscalls/venuos-profile-common/src/lib.rs
++++ b/venuos/probes/syscalls/venuos-profile-common/src/lib.rs
+@@ -7,10 +7,13 @@ pub const GETPGID: u32 = 155;
+ pub const SYSCALLS: u32 = 1024;
+ /// Per-syscall fields: entries, sampled completions, total nanoseconds, maximum nanoseconds.
+ pub type Counters = [u64; 4];
+-/// Per-thread pending sample: syscall id and monotonic entry timestamp.
+-pub type Pending = [u64; 2];
++/// Per-thread sample: syscall id, entry timestamp, and controlled expected return.
++pub type Pending = [u64; 3];
+ pub const GATE: u32 = 0;
+ pub const EXCLUDED_TID: u32 = 1;
+ pub const SAMPLE_MASK: u32 = 2;
+ pub const LATENCY: u32 = 3;
+ pub const SELF_TEST: u32 = 4;
++
++/// Expected controlled getpgid return value.
++pub const EXPECTED_GETPGID: u32 = 5;
+diff --git a/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs b/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs
+index f6af37b..ec6cc32 100644
+--- a/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs
++++ b/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs
+@@ -3,17 +3,17 @@
+ 
+ use aya_ebpf::{
+     helpers::{bpf_get_current_pid_tgid, bpf_get_smp_processor_id, bpf_ktime_get_ns},
+-    macros::{kretprobe, map, tracepoint},
++    macros::{map, tracepoint},
+     maps::{Array, HashMap, PerCpuArray},
+-    programs::{RetProbeContext, TracePointContext},
++    programs::TracePointContext,
+ };
+ use venuos_profile_common::{
+-    Counters, EXCLUDED_TID, GATE, GETPGID, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
+-    SYSCALL_ID_OFFSET, SYSCALLS,
++    Counters, EXCLUDED_TID, EXPECTED_GETPGID, GATE, GETPGID, LATENCY, Pending, SAMPLE_MASK,
++    SELF_TEST, SYSCALL_ID_OFFSET, SYSCALLS,
+ };
+ 
+ #[map]
+-static CONFIG: Array<u64> = Array::with_max_entries(5, 0);
++static CONFIG: Array<u64> = Array::with_max_entries(6, 0);
+ #[map]
+ static COUNTERS: PerCpuArray<Counters> = PerCpuArray::with_max_entries(SYSCALLS, 0);
+ #[map]
+@@ -22,6 +22,8 @@ static PENDING: HashMap<u64, Pending> = HashMap::with_max_entries(32768, 0);
+ static PADDED: PerCpuArray<[u8; 3]> = PerCpuArray::with_max_entries(1, 0);
+ #[map]
+ static LOST: PerCpuArray<u64> = PerCpuArray::with_max_entries(2, 0);
++#[map]
++static FAILURE: PerCpuArray<[u64; 3]> = PerCpuArray::with_max_entries(1, 0);
+ 
+ #[inline(always)]
+ fn config(index: u32) -> u64 {
+@@ -87,9 +89,36 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
+         let _ = PADDED.set(0, [0xa5, 0x5a, cpu], 0);
+     }
+     let _ = COUNTERS.set(sysno as u32, row, 0);
+-    if config(LATENCY) != 0 && row[0] & config(SAMPLE_MASK) == 0 {
++    if config(LATENCY) != 0 {
++        // A previous sample must finish before this thread enters again.
++        // SAFETY: only the current thread owns this identity-keyed sample.
++        if unsafe { PENDING.get(identity).is_some() } {
++            lost(0);
++            let _ = PENDING.remove(identity);
++        }
++    }
++    // Linux exit/exit_group never return to userspace.
++    if config(LATENCY) != 0 && !matches!(sysno, 93 | 94) && row[0] & config(SAMPLE_MASK) == 0 {
+         // SAFETY: the monotonic-time helper has no pointer arguments.
+-        let pending = [sysno as u64, unsafe { bpf_ktime_get_ns() }];
++        let expected_return = if self_test && sysno == i64::from(GETPGID) {
++            // SAFETY: argument 0 follows the syscall id at byte 16.
++            match unsafe { ctx.read_at::<i64>(16) } {
++                Ok(-1) => (-3_i64) as u64, // ESRCH for the controlled invalid PID.
++                Ok(0) => config(EXPECTED_GETPGID),
++                Ok(actual) => {
++                    let _ = FAILURE.set(0, [1, u64::MAX, actual as u64], 0);
++                    lost(1);
++                    return 0;
++                }
++                Err(_) => {
++                    lost(1);
++                    return 0;
++                }
++            }
++        } else {
++            0
++        };
++        let pending = [sysno as u64, unsafe { bpf_ktime_get_ns() }, expected_return];
+         if PENDING.insert(identity, pending, 0).is_err() {
+             lost(0);
+         }
+@@ -97,18 +126,32 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
+     0
+ }
+ 
+-#[kretprobe]
+-pub fn syscall_return(_ctx: RetProbeContext) -> u32 {
++#[tracepoint]
++pub fn syscall_return(ctx: TracePointContext) -> u32 {
+     let Some(identity) = current() else { return 0 };
+     // SAFETY: only this task writes its identity-keyed pending entry. Copy it
+     // while executing on the pinned CPU, before removing the map element.
+-    let Some([sysno, start]) = (unsafe { PENDING.get(identity).copied() }) else {
++    let Some([sysno, start, expected_return]) = (unsafe { PENDING.get(identity).copied() }) else {
+         return 0;
+     };
+     if PENDING.remove(identity).is_err() {
+         lost(1);
+         return 0;
+     }
++    // SAFETY: cooked raw_syscalls:sys_exit places its signed id at byte 8.
++    if unsafe { ctx.read_at::<i64>(SYSCALL_ID_OFFSET) } != Ok(sysno as i64) {
++        lost(1);
++        return 0;
++    }
++    if config(SELF_TEST) != 0 && sysno == u64::from(GETPGID) {
++        // SAFETY: the signed return value follows id at byte 16.
++        let actual = unsafe { ctx.read_at::<i64>(16) };
++        if actual != Ok(expected_return as i64) {
++            let _ = FAILURE.set(0, [2, expected_return, actual.unwrap_or(0) as u64], 0);
++            lost(1);
++            return 0;
++        }
++    }
+     // SAFETY: the monotonic-time helper has no pointer arguments.
+     let elapsed = unsafe { bpf_ktime_get_ns() }.wrapping_sub(start);
+     let Some(mut row) = counters(sysno as u32) else {
+diff --git a/venuos/probes/syscalls/venuos-profile/src/main.rs b/venuos/probes/syscalls/venuos-profile/src/main.rs
+index 26482a0..a7dc6b6 100644
+--- a/venuos/probes/syscalls/venuos-profile/src/main.rs
++++ b/venuos/probes/syscalls/venuos-profile/src/main.rs
+@@ -1,13 +1,19 @@
+-use std::{collections::BTreeSet, ffi::OsString, fs, process::Command, thread};
++use std::{
++    ffi::OsString,
++    process::Command,
++    sync::{Arc, Barrier},
++    thread,
++};
+ 
+ use anyhow::{Context, bail, ensure};
+ use aya::{
+     Ebpf,
+-    maps::{Array, MapData, PerCpuArray},
+-    programs::{KProbe, TracePoint},
++    maps::{Array, HashMap, MapData, PerCpuArray},
++    programs::TracePoint,
+ };
+ use venuos_profile_common::{
+-    Counters, EXCLUDED_TID, GATE, LATENCY, SAMPLE_MASK, SELF_TEST, SYSCALLS,
++    Counters, EXCLUDED_TID, EXPECTED_GETPGID, GATE, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
++    SYSCALLS,
+ };
+ 
+ struct Options {
+@@ -48,31 +54,14 @@ fn options() -> anyhow::Result<Options> {
+     Ok(result)
+ }
+ 
+-fn return_symbol() -> anyhow::Result<String> {
+-    let symbols: BTreeSet<_> = fs::read_to_string("/proc/kallsyms")?
+-        .lines()
+-        .filter_map(|line| {
+-            let mut fields = line.split_whitespace();
+-            let _address = fields.next()?;
+-            let kind = fields.next()?;
+-            let name = fields.next()?;
+-            matches!(kind, "t" | "T").then_some(name)
+-        })
+-        .filter(|name| name.contains("handle_syscall"))
+-        .map(str::to_owned)
+-        .collect();
+-    ensure!(
+-        symbols.len() == 1,
+-        "expected one handle_syscall symbol, found {symbols:?}"
+-    );
+-    symbols.into_iter().next().context("missing handle_syscall")
+-}
+-
+ fn self_test() -> anyhow::Result<u64> {
+     let cpus = aya::util::online_cpus().map_err(|(_, error)| error)?;
+     ensure!(!cpus.is_empty(), "no online CPUs");
++    const WORKERS: usize = 32;
++    let gate = Arc::new(Barrier::new(WORKERS));
+     let mut workers = Vec::new();
+-    for worker in 0..8 {
++    for worker in 0..WORKERS {
++        let gate = gate.clone();
+         let cpu = cpus[worker % cpus.len()] as usize;
+         workers.push(thread::spawn(move || -> anyhow::Result<()> {
+             // SAFETY: the zeroed cpu_set_t is initialized before passing its
+@@ -87,11 +76,20 @@ fn self_test() -> anyhow::Result<u64> {
+                 }
+                 let identity = ((libc::syscall(libc::SYS_getpid) as u64) << 32)
+                     | libc::syscall(libc::SYS_gettid) as u64;
+-                for _ in 0..1000 {
+-                    ensure!(
+-                        libc::syscall(libc::SYS_getpgid, 0, identity) >= 0,
+-                        "getpgid failed"
+-                    );
++                gate.wait();
++                for index in 0..1000 {
++                    let pid = if index & 1 == 0 { 0_i64 } else { -1_i64 };
++                    let result = libc::syscall(libc::SYS_getpgid, pid, identity);
++                    if pid == 0 {
++                        ensure!(result >= 0, "getpgid failed");
++                    } else {
++                        ensure!(
++                            result == -1
++                                && std::io::Error::last_os_error().raw_os_error()
++                                    == Some(libc::ESRCH),
++                            "invalid getpgid did not return ESRCH"
++                        );
++                    }
+                 }
+             }
+             Ok(())
+@@ -102,7 +100,7 @@ fn self_test() -> anyhow::Result<u64> {
+             .join()
+             .map_err(|_| anyhow::anyhow!("worker panicked"))??;
+     }
+-    Ok(8000)
++    Ok((WORKERS * 1000) as u64)
+ }
+ 
+ fn main() -> anyhow::Result<()> {
+@@ -119,15 +117,18 @@ fn main() -> anyhow::Result<()> {
+     config.set(SAMPLE_MASK, options.sample_every - 1, 0)?;
+     config.set(LATENCY, u64::from(options.latency), 0)?;
+     config.set(SELF_TEST, u64::from(options.command.is_empty()), 0)?;
++    // SAFETY: getpgid has no pointer arguments; the loader is excluded.
++    let group = unsafe { libc::syscall(libc::SYS_getpgid, 0) };
++    ensure!(group >= 0, "getpgid failed in loader");
++    config.set(EXPECTED_GETPGID, group as u64, 0)?;
+     if options.latency {
+-        let symbol = return_symbol()?;
+-        let program: &mut KProbe = bpf
++        let program: &mut TracePoint = bpf
+             .program_mut("syscall_return")
+             .context("return program missing")?
+             .try_into()?;
+         program.load()?;
+-        program.attach(&symbol, 0)?;
+-        println!("VENUOS_PROFILE_RETURN_SYMBOL {symbol}");
++        program.attach("raw_syscalls", "sys_exit")?;
++        println!("VENUOS_PROFILE_RETURN_TRACEPOINT raw_syscalls:sys_exit");
+     }
+     let program: &mut TracePoint = bpf
+         .program_mut("syscall_entry")
+@@ -159,13 +160,22 @@ fn main() -> anyhow::Result<()> {
+         .try_into()?;
+     program.unload()?;
+     if options.latency {
+-        let program: &mut KProbe = bpf
++        let program: &mut TracePoint = bpf
+             .program_mut("syscall_return")
+             .context("return program missing")?
+             .try_into()?;
+         program.unload()?;
+     }
+     let expected = workload?;
++    if options.latency {
++        let pending: HashMap<_, u64, Pending> =
++            HashMap::try_from(bpf.map("PENDING").context("PENDING missing")?)?;
++        let unmatched = pending.iter().collect::<Result<Vec<_>, _>>()?.len();
++        ensure!(
++            unmatched == 0,
++            "{unmatched} sampled syscalls have no exit event"
++        );
++    }
+     let counters: PerCpuArray<_, Counters> =
+         PerCpuArray::try_from(bpf.map("COUNTERS").context("COUNTERS missing")?)?;
+     let mut rows = Vec::new();
+@@ -197,6 +207,11 @@ fn main() -> anyhow::Result<()> {
+     for key in 0..2 {
+         lost_count += lost.get(&key, 0)?.iter().sum::<u64>();
+     }
++    if lost_count != 0 {
++        let failure: PerCpuArray<_, [u64; 3]> =
++            PerCpuArray::try_from(bpf.map("FAILURE").context("FAILURE missing")?)?;
++        eprintln!("VENUOS_PROFILE_FAILURE per_cpu={:x?}", failure.get(&0, 0)?);
++    }
+     ensure!(
+         lost_count == 0,
+         "probe recorded {lost_count} map or task-identity errors"
