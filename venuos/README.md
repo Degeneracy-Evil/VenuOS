@@ -13,6 +13,8 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [GOALS.md](GOALS.md) | 赛题目标、里程碑、已知起点能力、度量规范与风险 |
 | [BUILDSTORM.md](BUILDSTORM.md) | 官方测例（`final-2026`）的计分细则、脚本实际行为、与官方评测环境的差异对照 |
 | [BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) | BuildStorm 运行特征、参考项目经验、潜在瓶颈与优化验证清单 |
+| [OBSERVABILITY.md](OBSERVABILITY.md) | 定向 CPU 栈、调度、futex 与编译进程树观测的契约与限制 |
+| [QPERF-TUNING.md](QPERF-TUNING.md) | qperf 内联筛选实现、真实回归与短窗口成本 |
 | [PROFILING.md](PROFILING.md) | 后台三轮基线、qperf 与 eBPF 工具、观测基础设施修复 |
 | [CI.md](CI.md) | 私有库 CI、双架构构建与回归、手动完整套件入口 |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 开发规范：目录分层、提交分类、接缝清单、与上游 rebase 的节奏 |

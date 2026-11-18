@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 
 import qemu_pinning
@@ -51,6 +52,17 @@ def prepare(output, arch, node):
     subprocess.run(['bash', str(ROOT / 'venuos/probes/syscalls/build.sh'), full_arch], check=True)
     manifest = base.freeze(output, [arch], True, node)
     prepare_symbols(output, arch, manifest)
+    patch = subprocess.check_output(['git', 'diff', '--binary'], cwd=ROOT)
+    (output / 'source.patch').write_bytes(patch)
+    untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard'], cwd=ROOT, text=True).splitlines()
+    sources = [name for name in untracked if Path(name).suffix in ('.rs', '.toml', '.sh', '.py')]
+    if sources:
+        with tarfile.open(output / 'source-untracked.tar.bin', 'w:gz') as archive:
+            for name in sources:
+                archive.add(ROOT / name, arcname=name, recursive=False)
+    manifest['source_worktree'] = {'dirty': bool(patch or sources),
+        'patch_sha256': base.sha256(output / 'source.patch'),
+        'untracked_sha256': {name: base.sha256(ROOT / name) for name in sources}}
     original = Path(manifest['assets'][arch]['image'])
     image = output / 'rootfs.img'
     subprocess.run(['cp', '--reflink=auto', '--sparse=always', str(original), str(image)], check=True)
@@ -64,14 +76,30 @@ def prepare(output, arch, node):
     if 'INTERP' in headers:
         raise RuntimeError('probe is not statically linked')
     subprocess.run(['debugfs', '-w', str(image), '-R', f'write {binary} /venuos-profile'], check=True)
+    shim = ROOT / 'venuos/probes/syscalls/cargo-shim.sh'
+    cargo_stat = subprocess.check_output(['debugfs', str(image), '-R', 'stat /root/.cargo/bin/cargo'], text=True)
+    if 'Fast link dest: "rustup"' not in cargo_stat:
+        raise RuntimeError('expected official Cargo rustup proxy symlink; refusing to replace unknown layout')
+    # The official script resets PATH. Install the proxy at the actual Cargo
+    # location, keeping an absolute rustup alias whose basename remains cargo.
+    for command in ('mkdir /venuos-tools', 'mkdir /venuos-tools/real',
+                    'symlink /venuos-tools/real/cargo /root/.cargo/bin/rustup',
+                    'rm /root/.cargo/bin/cargo',
+                    f'write {shim} /root/.cargo/bin/cargo',
+                    'set_inode_field /root/.cargo/bin/cargo mode 0100755'):
+        subprocess.run(['debugfs', '-w', str(image), '-R', command], check=True)
     # debugfs may return success despite a failed write. Verify actual bytes.
     copied = output / 'probe.check'
     subprocess.run(['debugfs', str(image), '-R', f'dump /venuos-profile {copied}'], check=True)
     if base.sha256(copied) != base.sha256(binary):
         raise RuntimeError('injected probe checksum differs')
     copied.unlink()
+    subprocess.run(['debugfs', str(image), '-R', f'dump /root/.cargo/bin/cargo {copied}'], check=True)
+    if not copied.is_file() or base.sha256(copied) != base.sha256(shim):
+        raise RuntimeError('injected Cargo shim checksum differs')
+    copied.unlink()
     manifest.update(measurement='prepared-profile-input', probe_sha256=base.sha256(binary),
-                    original_image=str(original))
+                    original_image=str(original), compile_shim_sha256=base.sha256(shim))
     manifest['assets'][arch].update(image=str(image), image_sha256=base.sha256(image))
     base.write_json(output / 'manifest.json', manifest)
     base.write_json(output / 'status.json', {'state': 'prepared', 'arch': arch})
@@ -163,14 +191,23 @@ def run(output, source, arch, mode, freq):
     source_manifest = json.loads((source / 'manifest.json').read_text())
     manifest = base.freeze(output, [arch], True, source_manifest['requested_node'], source)
     manifest['measurement'] = mode
+    if 'source_worktree' in source_manifest:
+        manifest['source_worktree'] = source_manifest['source_worktree']
     command = '/bin/sh /glibc/buildstorm_testcode.sh'
-    if mode == 'smoke':
+    if mode in ('smoke', 'observe-smoke'):
         command = "/venuos-profile --latency --sample-every 1 -- /bin/sh -c 'grep -q handle_syscall /proc/kallsyms && uname -m'"
+        if mode == 'observe-smoke':
+            command = '/venuos-profile --observe --sample-every 1 --phase selftest'
         manifest.update(official_workload=False, require_probe=True)
     if mode in ('count', 'latency'):
         options = ' --latency --sample-every 1024' if mode == 'latency' else ''
         command = f'/venuos-profile{options} -- {command}'
         manifest['require_probe'] = True
+    if mode == 'observe':
+        if 'compile_shim_sha256' not in source_manifest:
+            raise RuntimeError('observe needs freshly prepared input with the compile shim')
+        command = 'VENUOS_COMPILE_PROFILE=1 /bin/sh /glibc/buildstorm_testcode.sh'
+        manifest.update(require_probe=True, observation_scope='timed Cargo command and its process tree')
     manifest['guest_command'] = command
     if mode == 'qperf':
         qemu = Path.home() / 'opt/qemu-11.1.1/bin' / f'qemu-system-{base.TARGETS[arch][2]}'
@@ -182,7 +219,7 @@ def run(output, source, arch, mode, freq):
         manifest['qperf_plugin_sha256'] = base.sha256(ROOT / 'tools/qperf/target/release/libqperf.so')
     base.write_json(output / 'manifest.json', manifest)
     try:
-        result = base.run_round(output, manifest, arch, 1, 600 if mode == 'smoke' else 10800)
+        result = base.run_round(output, manifest, arch, 1, 600 if mode in ('smoke', 'observe-smoke') else 10800)
         if not result['ok']:
             raise RuntimeError('official workload/probe validation failed')
         if mode == 'qperf':
@@ -202,7 +239,7 @@ def main():
     parser.add_argument('--node', type=int, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--prepared', type=Path)
-    parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf'), default='control')
+    parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf', 'observe', 'observe-smoke'), default='control')
     parser.add_argument('--freq', type=int, default=19)
     args = parser.parse_args()
     if args.output.exists():

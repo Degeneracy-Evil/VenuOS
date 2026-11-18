@@ -22,7 +22,7 @@ cd "$repo/venuos/probes/syscalls"
 if [ "$mode" = clippy ]; then
     cargo clippy --locked --release --target "$target" \
         --config "target.$target.linker=\"$arch-linux-musl-gcc\"" \
-        --config "target.$target.rustflags=[\"-Ctarget-feature=+crt-static\"]" -- -D warnings
+        --config "target.$target.rustflags=[\"-Ctarget-feature=+crt-static\",\"-Cforce-frame-pointers=yes\"]" -- -D warnings
     # Match aya-build's BPF target and architecture cfg; lint the bytecode too.
     RUSTFLAGS="--cfg=bpf_target_arch=\"$arch\" -Cdebuginfo=2 -Clink-arg=--btf" \
         cargo clippy --locked --release -p venuos-profile-ebpf \
@@ -30,5 +30,5 @@ if [ "$mode" = clippy ]; then
 else
     cargo build --locked --release --target "$target" \
         --config "target.$target.linker=\"$arch-linux-musl-gcc\"" \
-        --config "target.$target.rustflags=[\"-Ctarget-feature=+crt-static\"]"
+        --config "target.$target.rustflags=[\"-Ctarget-feature=+crt-static\",\"-Cforce-frame-pointers=yes\"]"
 fi

@@ -13,7 +13,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 BRANCH = 'backup/performance-20261117'
-BINARY = {'.bin', '.EFI', '.fd', '.cpio', '.axbt', '.axks'}
+BINARY = {'.gz', '.bin', '.EFI', '.fd', '.cpio', '.axbt', '.axks'}
 TEXT = {'.log', '.txt', '.tsv', '.csv', '.json', '.toml', '.patch', '.svg', '.folded',
         '.out', '.stdout', '.md', '.py', '.sh', '.sha256'}
 

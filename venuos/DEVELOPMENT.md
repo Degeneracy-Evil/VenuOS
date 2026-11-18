@@ -56,7 +56,10 @@
 13. `os/StarryOS/kernel/src/kprobe.rs`：返回回调迁移的真实内核回归。
 14. `tools/qperf/src/{qemu.rs,qemu/ffi.rs,qemu/gate.rs,profiler.rs}`、`tools/qperf/tests/qemu_sample.py` 与
     `tools/qperf/ABI.md`：扩展既有采样器的 QEMU 条件回调、限频及真实采样回归，不在竞赛目录复制工具。
-15. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+15. `components/ax-task/src/runtime/{interface,switch}.rs` 及 `sched/system/task_system/dispatch/wake/{activation,on_run_queue}.rs`：在已提交的唤醒边界复制原始时刻与身份，不改变队列规则。
+16. `os/arceos/modules/axruntime/src/{clock_event_runtime,diagnostics}.rs` 与 `thread/{mod,runtime_impl}.rs`：注册默认关闭的定时采样与唤醒钩子，沿用现有 IRQ 上下文。
+17. `os/StarryOS/kernel/src/tracepoint/{mod,control,sched,cpu}.rs`、`syscall/mod.rs`、`syscall/task/{clone,execve}.rs`：扩展观测事件、单消费者诊断流及 fork/exec 身份；新增工具留在竞赛目录。
+18. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

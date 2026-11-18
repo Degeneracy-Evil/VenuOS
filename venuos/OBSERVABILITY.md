@@ -9,7 +9,7 @@
 
 QEMU `Runtime` 继续拥有翻译采样点和插件生命周期，逐 CPU scoreboard 只承担回调前的内联筛选。
 调度状态仍由 ax-task 拥有；观测只复制其已提交状态，不创建第二份调度状态机。
-客户机进程与地址空间仍由 Starry 管理，探针只关联带身份及时间的事件，退出时释放关联项。
+客户机进程与地址空间仍由 Starry 管理，探针只关联带身份及时间的事件；PENDING 在 syscall 返回或线程退出时删除，TARGETS 保留本次有界会话的代际身份，关闭 BPF map 后统一释放。
 
 ### 1.2 验收条件
 
@@ -39,23 +39,46 @@ scoreboard 不缓存可因扩容失效的 entry 地址；所有访问通过 QEMU
 ## 3. 调度与同步
 
 已有 `sched_switch` 使用有界延迟回放，当前导出的字段没有保留原始时间和 CPU，且 reason 不等于 Linux prev_state。
-先修观测契约，再关联阻塞、唤醒与再次运行；调度原子路径只允许预分配、有界、无分配的记录。
+`SchedWakeRecord` 在队列提交后、释放任务锁后回调，捕获提交前的单调时刻；调度原子路径只允许预分配、有界、无分配的记录。
 
 ### 3.1 时间线
 
 扩展事件时显式区分原始调度线程 ID 与用户 TID，传递发生时的时间和 CPU，保留原始 reason 名称。
 唤醒事件与原有任务状态提交边界一致；不在运行队列锁内执行 BPF 或进行用户内存访问。
-暂存溢出必须进入消费者完成判定，不允许把丢失的切换当作长阻塞或长运行。
+`NativeStream` 复用每 CPU 的 `DeferredSchedRing`，避免为每条高频事件执行解释器 BPF 和 perf 转发。
+`OBSERVATION_DEMAND` 用单个原子位图区分三个旧事件与原生会话的需求，RMW 只修改对应 bit，避免关闭会话与旧消费者 attach 相互覆盖。
+`DRAIN_LOCK` 保证原延迟 worker 与原生读取器仅有一个消费所有者；原生 fd 读出时仍回放已启用的旧 tracepoint 消费者。
+打开 fd 需要初始 user namespace 的 CAP_SYS_ADMIN，第二次打开返回 EBUSY；最终打开文件引用释放后关闭钩子，失败或进程退出不依赖显式清理命令。
+每 CPU 预分配 8,192 条记录，生产者在 IRQ 排除下只写本 CPU，Release/Acquire 发布和回收槽位；每次读取及轮转都有上界。
+关闭原生 fd 后有遗留记录时通知旧 worker。暂存溢出进入消费者完成判定，不能把丢失切换当作长阻塞或长运行。
 
 ### 3.2 futex 归因
 
 入口采集 op、地址与作用域，出口分开记录成功、EAGAIN、超时及其他错误；每个对象提供次数、累计值、最大值和对数直方图。
 等待时长包含阻塞，不等于 CPU 成本；用户调用点及调度时间线用于区分条件变量等待、锁竞争和唤醒后排队。
+`Pending` 保存入口原始对象、操作及最多 8 帧无缺页用户栈；`syscall_return` 输出完成时长与原始有符号返回值，分析器分开记录 errno。
 共享 futex 不能仅凭虚拟地址跨进程归并；无法取得共享键时保留进程作用域并明确不能合并。
+
+### 3.3 CPU 栈归因
+
+`cpu::sample_irq` 使用已有 `InterruptedContext` 在原 timer IRQ 上采集，每 CPU 最多 20 Hz，深度最多 8 帧，固定循环上界。
+用户帧通过项目 nofault 接口读取，缺页或坏 FP 只截断栈；当前 AArch64 syscall 用户 FP 路径仅有 PC，RV/LA 读取现有 backtrace registers。
+IRQ 关闭区间可推迟采样，频率是机会采样上限，不是定时器编程或 PMU 计数。
+`analyze-observations.py` 校验原始时间窗、gzip、计数和完成状态，按进程及 exec epoch 的映射快照关联 ELF。
+内核符号化先检查启动入口运行地址与 ELF 一致；生成或删除的映像、捕获失败的映射保留 unresolved，不猜测符号。
 
 ## 4. 范围与验证
 
+`Collector` 同时轮转读取 syscall BPF perf 缓冲与原生调度流，把 160 字节小端记录保存为 gzip。
+消费按水位确认窗口内已发布记录，不等待持续产生新事件的全局队列永久清空；丢失、遗留 PENDING 和计数错误均拒绝通过。
+高频 scheduler/CPU 原始流保留全局记录，分析器按 fork 的代际 runtime ID 过滤，原始数据仍可审计。
+
 探针默认兼容现有全脚本模式，新增正式编译阶段和目标进程树选择，阶段边界使用客户机时钟。
+`cargo-shim.sh` 只包装官方 `cargo xtask arceos build`，其他命令直接传递参数；官方脚本会重设 PATH，
+因此准备镜像时保留 basename 为 cargo 的 rustup 别名，并在实际 Cargo 路径安装包装器。未知镜像布局拒绝准备，不改官方脚本。
+`VENUOS_COMPILE_PROFILE` 在目标命令启动前取消，避免递归插桩；观察窗口包含目标命令及其派生后代，不包含准备、采集器加载与数据导出。
+官方脚本的 elapsed_s 仍会包含观测器启动和导出，属于诊断轮，不能作为优化计时。
+fork 事件在 staged_task.activate 之前发布，使快速子进程也在运行前纳入 BPF 过滤。
 fork/exec/exit 身份来自既有所有者；进程映射与符号绑定保存到输出，不把宿主串口接收时刻当作精确内核事件时间。
 
 ### 4.1 回归与成本
@@ -68,3 +91,99 @@ Rust 格式化、定向 xtask Clippy 和必要的真实 QEMU 运行通过后提�
 
 本轮包含 FFI、并发及调度观测边界，按高风险管理，合入主分支前需领域审查。测试与性能数据不替代安全证明。
 任何阶段失败保留数据与失败状态，其他阶段不能把局部通过写作四项全部完成；必要的上游接缝同提交登记。
+
+## 5. 运行与产物
+
+`buildstorm-profile.py` 的 `prepare` 通过 xtask 构建并冻结同一份内核、符号及镜像；`observe` 模式在正式
+Cargo 命令处启动探针。此模式用于归因，采集完成前不要用它的官方 elapsed_s 判断优化收益。
+
+### 5.1 双架构回归
+
+`check.sh` 使用外部 Starry QEMU 测试入口，在 8/12 vCPU 上验证 32,000 次受控调用、错误返回配对、
+有界原始事件、快速 fork/exec、Cargo 参数转发、连续采集及 SIGKILL 后再次打开。客户机脚本把大块数据
+暂存文件，只串口输出元数据和通过标记，避免测试终端逐字节匹配大量 base64；采集逻辑及丢失门禁照常执行。
+
+```sh
+bash venuos/probes/syscalls/check.sh riscv64
+bash venuos/probes/syscalls/check.sh loongarch64
+python3 venuos/scripts/test_observations.py
+```
+
+完整原始记录通过冻结性能运行器收集，保持性能运行与功能验证两条证据的目的清楚。
+`observe-smoke` 是同一观察器的 32 线程自检；正式编译使用 `--mode observe`，其余参数不变。
+
+```sh
+python3 venuos/scripts/buildstorm-profile.py prepare --arch la64 --node 1 --output /tmp/observe-input
+python3 venuos/scripts/buildstorm-profile.py run --arch la64 --node 1 \
+  --prepared /tmp/observe-input --output /tmp/observe-smoke --mode observe-smoke
+python3 venuos/scripts/analyze-observations.py /tmp/observe-smoke/la64-1/console.log \
+  --output /tmp/observe-analysis --arch loongarch64 \
+  --kernel-elf /tmp/observe-input/assets/la64/starryos --image /tmp/observe-input/rootfs.img
+```
+
+### 5.2 协议与分析
+
+`Event` 是 20 个小端 u64，共 160 字节。头部为 kind、原始 timestamp_ns、root namespace pid_tgid、
+代际 runtime ID，随后为八个事件字段与八个栈地址。kind 1 是 syscall，2 是切换，3 是唤醒，4 是 CPU，
+5 是 fork，6 是 exec；fork 的 subject 是子任务，identity 是父任务，exec 最后八字存放路径前缀。
+格式 1 的元数据显式携带时窗、事件数量、分类、源端及传输丢失计数；内核健康接口 schema 为 2。
+
+分析产物的用途由 `analyze`、`distributions` 与 `symbols` 控制：
+
+| 文件 | 含义 |
+| --- | --- |
+| `events.gz`、`mappings.gz` | 解码前的完整原始事件及带 capture_ns 的映射快照 |
+| `report.json` | 时窗、过滤数量、线程运行/阻塞/就绪时间、样本与终止原因、输入哈希 |
+| `scheduler-events.tsv` | 原始时序，含窗口外或作用域外记录供复核；汇总仅使用过滤后的目标记录 |
+| `cpu.folded` | 按进程及用户/内核区分的 CPU 样本栈，权重为样本数 |
+| `futex-objects.tsv`、`futex-histogram.tsv` | 对象、原始 op、作用域、errno、调用点及抽样时延分布 |
+| `futex-call-sites.folded` | futex 用户调用点，权重为采样完成次数，不能作为 CPU 占比 |
+
+CPU 停止原因 0 表示达到深度上限，1 表示正常终点或无效下一 FP，2 表示无法读取帧，3 表示跨权限地址。
+深度上限与无法读取都可能截断；无法区分的正常终点/坏 FP 单独计数，不宣称恢复了完整调用链。
+分析器拒绝非零丢失、未配对调用、不完整导出、计数不符及缺少本次完成标记，不能借用后续运行的 PASS。
+初始 PID namespace 下以 root 运行；共享 futex 缺少物理共享键，保留进程作用域并标记 `shared-unmerged`。
+
+## 6. 验证边界
+
+四项能力已经有短窗口端到端数据，成本结论仍需由独立对照证明。qperf 的调优与限制见
+[QPERF-TUNING.md](QPERF-TUNING.md)，不能把 syscall-only 的约 4.6% 开销沿用到新观察器。
+
+### 6.1 已有结果
+
+两架构 `check.sh` 均通过，覆盖 32,000 次调用的完整返回配对及零丢失、树过滤与编译阶段包装；
+`cargo xtask clippy --package starry-kernel --package ax-task --package ax-runtime` 的 106 项检查全部通过。
+独立探针双架构 Clippy、Python 分析的区间/过滤/错误归因及损坏传输拒绝测试也通过。
+LoongArch 同一有效窗口 159,000 条原始记录中识别 32 个目标线程，202 个目标 CPU 样本（29 用户态、173 内核态），
+78 条 futex 完成记录；调度未知转换为 0，CPU 及 futex 保存的帧均能在匹配的 ELF 中解析。
+官方 QEMU 10.0.2 另一短测保存 255,109 条零丢失原始记录，同样识别 32 个目标线程，344 个目标 CPU 样本。
+这些是功能数据，不代表正式编译热点，也不证明该采样策略无偏。
+
+原始运行、失败样本及恢复所需二进制保存在 `logs/observability-20261118/`，通过独立
+`backup/performance-20261117` 分支持续备份。系统探测中的 `BPF_BTF_LOAD`、`BPF_LINK_CREATE` 和未支持 map 的
+提示来自 Aya 功能发现；普通 LD_IMM64 的 src=0 被依赖误记为 relocation 错误仍是现存日志问题，本轮未扩大补丁范围。
+最终有效性由丢失、配对、原始协议和进程返回值共同判定。
+
+### 6.2 尚未证明的内容
+
+正式编译窗口的 CPU/调度/futex 联合观测成本、多个门限的三轮中位数、足够低的 CPU 采样扰动仍未证明。
+8 帧 FP 栈有明确截断边界；没有 FP 的代码、JIT/运行中生成或删除的映像及缺失映射仍可能 unresolved。
+新采样从现有 timer IRQ 取得机会，长 IRQ-off 区间会推迟采样；它不是硬件 PMU 或理想等间隔 CPU 时钟采样。
+合入主分支前仍需要并发、IRQ 与 unsafe 领域审查。
+
+### 6.3 系统调用复核范围
+
+本轮在既有入口旁新增观测，不重做完整 Linux ABI 验收。以下编号在 RV64/LA64 相同；普通创建、exec、
+futex 等路径已有本轮实际运行，但没有全参数 Linux 差分回归，不能把观测功能通过扩大成整项兼容结论。
+新增 debugfs 节点是项目诊断协议，Linux 没有同名节点，表中的“无法确认”不表示该诊断协议未通过功能验证。
+
+| 系统调用/编号 | Linux 基准与稳定链接 | Linux 可观察语义 | StarryOS 入口与调用链 | 实现结论 | 测试与证据 |
+| --- | --- | --- | --- | --- | --- |
+| clone/RV64=220,LA64=220 | [v6.12.116 fork.c](https://github.com/gregkh/linux/blob/v6.12.116/kernel/fork.c) | 按 flags 共享或复制状态，成功发布子任务后可调度；创建错误不能留下已运行子任务。 | sys_clone → CloneArgs::do_clone → do_clone_in_cgroup → 事务提交、fork 观测 → staged_task.activate；任务/进程所有者保持不变。 | 无法确认 | 双架构 32 线程创建与快速子进程树通过；全 flags/错误顺序未做 Linux 差分。 |
+| clone3/RV64=435,LA64=435 | [v6.12.116 fork.c](https://github.com/gregkh/linux/blob/v6.12.116/kernel/fork.c) | 结构长度、尾部字节及 flags 校验后创建，错误无创建副作用。 | sys_clone3 → Clone3Args 转换及 cgroup 查找 → do_clone_in_cgroup → 同一已提交 fork 观测；参数校验入口单独保留。 | 无法确认 | 公共创建路径已运行，未新增 clone3 的直接系统调用差分。 |
+| execve/RV64=221,LA64=221 | [v6.12.116 exec.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/exec.c) | 成功替换当前映像并进入新入口；失败返回原调用映像。 | sys_execve → 路径/FD 解析 → do_execve → set_exe_path → cpu::exec；观测读取已提交的进程路径。 | 无法确认 | 双架构 shell/echo/静态探针 exec 与树过滤通过；权限、信号、重启等全语义未重新验收。 |
+| execveat/RV64=281,LA64=281 | [v6.12.116 exec.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/exec.c) | flags、dirfd 与 AT_EMPTY_PATH 决定对象，成功后替换映像。 | sys_execveat → flags 检查及 resolve_at → do_execve → 同一进程级 exec 观测。 | 无法确认 | 公共 exec 提交路径有运行证据；未新增 execveat flags/FD 的直接差分。 |
+| futex/RV64=98,LA64=98 | [v6.12.116 futex/syscalls.c](https://github.com/gregkh/linux/blob/v6.12.116/kernel/futex/syscalls.c) | op 区分等待/唤醒，私有与共享键不同，返回值和 errno 由操作及竞争状态决定。 | trace_sys_enter 快照参数及有界 nofault 用户栈 → sys_futex 原实现 → trace_sys_exit；PENDING 由当前任务配对。 | 无法确认 | 实际 WAIT_BITSET、WAKE、EAGAIN 等已记录并形成对象分布；未重新证明所有 futex 操作的 Linux 兼容性。 |
+| openat/RV64=56,LA64=56（诊断节点） | [v6.12.116 open.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/open.c) | 路径、权限与设备 open 成功后分配 fd，打开文件描述由共享引用拥有。 | sys_openat → do_open → DeviceOps::open → NativeStream；初始 user namespace CAP_SYS_ADMIN 门禁，DRAIN_LOCK 保证独占。 | 无法确认 | 双架构第二次打开确认为 EBUSY；节点为项目扩展，未对 Linux 同名协议做兼容声明。 |
+| read/RV64=63,LA64=63（诊断节点） | [v6.12.116 read_write.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/read_write.c) | 按 fd 与访问权限读出字节，可有短读。 | sys_read → File 读出 → NativeStream::read_at；单消费者读取 160 字节整数倍，空队列返回 0。 | 无法确认 | 原始传输、gzip、事件计数、零丢失与主机分析通过；此轮询协议不等同 Linux trace_pipe。 |
+| close/RV64=57,LA64=57（诊断节点） | [v6.12.116 open.c](https://github.com/gregkh/linux/blob/v6.12.116/fs/open.c) | 移除描述符，最后一个打开文件引用释放资源；进程退出也回收描述符。 | sys_close → 描述符表移除 → 最终 File::drop → DeviceOps::close → NativeStream，关闭会话自己的需求 bit。 | 无法确认 | 双架构连续采集及 SIGKILL 后再次打开通过；Linux 无同名设备 release 协议。 |

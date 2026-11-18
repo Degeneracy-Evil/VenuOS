@@ -147,19 +147,26 @@ impl TaskSystem {
                         context.producer,
                         &irq_owner,
                     );
+                    let timestamp_ns = task_runtime::monotonic_now().as_nanos();
                     run_queue.commit();
-                    Some(())
+                    Some(timestamp_ns)
                 }
             }
         };
 
-        let Some(()) = on_rq_publication else {
+        let Some(timestamp_ns) = on_rq_publication else {
             if sched_guard.transition(core, ThreadState::Waking).is_err() {
                 task_runtime::fatal_invariant(0x574b_0016, core.id().as_u64() as usize);
             }
             return self.activate_waking_thread_locked(core, sched_guard, target, intent, context);
         };
         drop(sched_guard);
+        task_runtime::trace_sched_wake(crate::runtime::switch::SchedWakeRecord {
+            thread: core.id().as_u64(),
+            timestamp_ns,
+            source_cpu: context.producer.as_u32(),
+            target_cpu: target.as_u32(),
+        });
         WakeResult::Notified
     }
 }

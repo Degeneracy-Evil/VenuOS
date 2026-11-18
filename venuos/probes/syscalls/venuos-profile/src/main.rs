@@ -1,3 +1,5 @@
+mod observe;
+
 use std::{
     ffi::OsString,
     process::Command,
@@ -22,6 +24,9 @@ struct Options {
     latency: bool,
     sample_every: u64,
     command: Vec<OsString>,
+    observe: bool,
+    tree: bool,
+    phase: String,
 }
 
 fn options() -> anyhow::Result<Options> {
@@ -30,13 +35,36 @@ fn options() -> anyhow::Result<Options> {
         latency: false,
         sample_every: 1024,
         command: Vec::new(),
+        observe: false,
+        tree: false,
+        phase: "command".into(),
     };
     while let Some(arg) = args.next() {
         if arg == "--" {
             result.command.extend(args);
             break;
         }
-        if arg == "--latency" {
+        if arg == "--observe" {
+            result.observe = true;
+            result.latency = true;
+        } else if arg == "--tree" {
+            result.tree = true;
+        } else if arg == "--phase" {
+            result.phase = args
+                .next()
+                .context("missing phase")?
+                .into_string()
+                .map_err(|_| anyhow::anyhow!("invalid phase"))?;
+            ensure!(
+                !result.phase.is_empty()
+                    && result.phase.len() <= 64
+                    && result
+                        .phase
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || b"_-".contains(&c)),
+                "invalid phase label"
+            );
+        } else if arg == "--latency" {
             result.latency = true;
         } else if arg == "--sample-every" {
             result.sample_every = args
@@ -50,13 +78,19 @@ fn options() -> anyhow::Result<Options> {
                 "sample interval must be a nonzero power of two"
             );
         } else {
-            bail!("usage: venuos-profile [--latency] [--sample-every N] [-- command args...]");
+            bail!(
+                "usage: venuos-profile [--observe] [--tree] [--phase NAME] [--latency] [--sample-every N] [-- command args...]"
+            );
         }
     }
+    result.tree |= result.observe && !result.command.is_empty();
     Ok(result)
 }
 
-fn self_test() -> anyhow::Result<u64> {
+fn self_test(observe: bool) -> anyhow::Result<u64> {
+    if observe {
+        observe::check_stream_exclusive()?;
+    }
     let cpus = aya::util::online_cpus().map_err(|(_, error)| error)?;
     ensure!(!cpus.is_empty(), "no online CPUs");
     ensure!(
@@ -90,6 +124,15 @@ fn self_test() -> anyhow::Result<u64> {
                 ((libc::syscall(libc::SYS_getpid) as u64) << 32)
                     | libc::syscall(libc::SYS_gettid) as u64
             };
+            if observe {
+                let until = std::time::Instant::now() + std::time::Duration::from_millis(250);
+                let mut value = 1u64;
+                while std::time::Instant::now() < until {
+                    for _ in 0..65536 {
+                        value = std::hint::black_box(value.wrapping_mul(33).wrapping_add(1));
+                    }
+                }
+            }
             for index in 0..1000 {
                 let pid = if index & 1 == 0 { 0_i64 } else { -1_i64 };
                 // SAFETY: getpgid consumes integer arguments only. The extra
@@ -130,10 +173,42 @@ fn main() -> anyhow::Result<()> {
     config.set(SAMPLE_MASK, options.sample_every - 1, 0)?;
     config.set(LATENCY, u64::from(options.latency), 0)?;
     config.set(SELF_TEST, u64::from(options.command.is_empty()), 0)?;
+    config.set(
+        venuos_profile_common::OBSERVE,
+        u64::from(options.observe),
+        0,
+    )?;
+    config.set(venuos_profile_common::TREE, u64::from(options.tree), 0)?;
     // SAFETY: getpgid has no pointer arguments; the loader is excluded.
     let group = unsafe { libc::syscall(libc::SYS_getpgid, 0) };
     ensure!(group >= 0, "getpgid failed in loader");
     config.set(EXPECTED_GETPGID, group as u64, 0)?;
+    let collector = if options.observe {
+        let collector = observe::Collector::start(&mut bpf)?;
+        config.set(venuos_profile_common::COLLECTOR_TID, collector.tid, 0)?;
+        Some(collector)
+    } else {
+        None
+    };
+    if options.tree || options.observe {
+        observe::require_schema()?;
+    }
+    if options.tree || options.observe {
+        let program: &mut TracePoint = bpf
+            .program_mut("profile_fork")
+            .context("fork program missing")?
+            .try_into()?;
+        program.load()?;
+        program.attach("sched", "sched_process_fork")?;
+    }
+    if options.observe {
+        let program: &mut TracePoint = bpf
+            .program_mut("profile_exec")
+            .context("exec program missing")?
+            .try_into()?;
+        program.load()?;
+        program.attach("venuos", "process_exec")?;
+    }
     if options.latency {
         let program: &mut TracePoint = bpf
             .program_mut("syscall_terminated")
@@ -155,13 +230,14 @@ fn main() -> anyhow::Result<()> {
         .try_into()?;
     program.load()?;
     program.attach("raw_syscalls", "sys_enter")?;
+    let window_start = observe::now_ns()?;
     config.set(GATE, 1, 0)?;
     println!(
         "VENUOS_PROFILE_BEGIN latency={} sample_every={}",
         options.latency, options.sample_every
     );
     let workload = if options.command.is_empty() {
-        self_test().map(Some)
+        self_test(options.observe).map(Some)
     } else {
         Command::new(&options.command[0])
             .args(&options.command[1..])
@@ -172,7 +248,26 @@ fn main() -> anyhow::Result<()> {
                 Ok(None)
             })
     };
+    let window_end = observe::now_ns()?;
+    let drained = collector
+        .as_ref()
+        .map_or(Ok(()), |collector| collector.drain_deferred());
     config.set(GATE, 0, 0)?;
+    if options.tree || options.observe {
+        let program: &mut TracePoint = bpf
+            .program_mut("profile_fork")
+            .context("fork program missing")?
+            .try_into()?;
+        program.unload()?;
+    }
+    if options.observe {
+        let program: &mut TracePoint = bpf
+            .program_mut("profile_exec")
+            .context("exec program missing")?
+            .try_into()?;
+        program.unload()?;
+    }
+
     let program: &mut TracePoint = bpf
         .program_mut("syscall_entry")
         .context("entry program missing")?
@@ -190,6 +285,10 @@ fn main() -> anyhow::Result<()> {
             .try_into()?;
         program.unload()?;
     }
+    if let Some(collector) = collector {
+        collector.finish(&options.phase, window_start, window_end)?;
+    }
+    drained?;
     let expected = workload?;
     if options.latency {
         let pending: HashMap<_, u64, Pending> =

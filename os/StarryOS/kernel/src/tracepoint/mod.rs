@@ -1,5 +1,6 @@
 //! See Linux Documentation for details: <https://docs.kernel.org/trace/ftrace.html>
 mod control;
+pub(crate) mod cpu;
 pub(crate) mod gate;
 mod net;
 mod registry;
@@ -860,6 +861,15 @@ fn init_events(fs: Arc<SimpleFs>) -> DirMaker {
 pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
     let mut tracing_root = DirMapping::new();
     tracing_root.set_cacheable(false);
+    tracing_root.add(
+        "observability_events",
+        crate::pseudofs::Device::new(
+            fs.clone(),
+            axfs_ng_vfs::NodeType::CharacterDevice,
+            axfs_ng_vfs::DeviceId::new(0, 0),
+            Arc::new(sched::NativeStream),
+        ),
+    );
 
     tracing_root.add(
         "saved_cmdlines_size",
@@ -867,6 +877,14 @@ pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
             fs.clone(),
             control::TraceCmdLineSizeObj,
             NodePermission::from_bits_truncate(0o640),
+        ),
+    );
+    tracing_root.add(
+        "observability_health",
+        SpecialFsFile::new_regular_with_perm(
+            fs.clone(),
+            control::ObservabilityHealth,
+            NodePermission::from_bits_truncate(0o440),
         ),
     );
     tracing_root.add(

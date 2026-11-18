@@ -60,6 +60,28 @@
 | `tools/qperf/tests/qemu_sample.py` | test | 在真实 QEMU 中验证筛选前后的精确计数、有效调用栈与零丢失。 | 同上 |
 | `tools/qperf/ABI.md` | docs | 同步新增 ABI、所有权、限频及回归责任。 | 同上 |
 
+### 1.1 定向 CPU、调度与等待观测
+
+所有生产者仅复制事件，调度对象所有权保持在 ax-task；单消费者与 IRQ 生命周期见 [OBSERVABILITY.md](OBSERVABILITY.md)。
+
+| 路径 | 类别 | 原因 | 引入提交 |
+| --- | --- | --- | --- |
+| `components/ax-task/src/runtime/interface.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
+| `components/ax-task/src/runtime/switch.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
+| `components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
+| `components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
+| `os/arceos/modules/axruntime/src/clock_event_runtime.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
+| `os/arceos/modules/axruntime/src/diagnostics.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
+| `os/arceos/modules/axruntime/src/thread/mod.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
+| `os/arceos/modules/axruntime/src/thread/runtime_impl.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/tracepoint/mod.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/tracepoint/control.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/tracepoint/sched.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/tracepoint/cpu.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/syscall/mod.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/syscall/task/clone.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+| `os/StarryOS/kernel/src/syscall/task/execve.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：

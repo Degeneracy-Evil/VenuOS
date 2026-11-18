@@ -515,3 +515,24 @@ loader 先加载出口事件、再加载入口事件，最后打开 gate；结�
 核对原始长度及 SHA-256 后写回对应路径。`RESTORE.txt` 在数据分支记录同一规则。
 新机器先恢复 SSH 授权和依赖，再启动 `backup-performance.py --repository <独立目录> --interval 300`；
 脚本发现远端分支已存在时会克隆并续写，不创建替代历史。CPU 绑定由外层 `taskset` 指定，应按新机器拓扑选择。
+
+
+## 7. 定向联合观测
+
+本轮新增的 CPU 栈、原始调度时序、futex 对象/errno/调用点与正式编译进程树过滤，入口及数据契约见
+[OBSERVABILITY.md](OBSERVABILITY.md)。qperf 默认改为 QEMU 内联筛选，短测总耗时从约 59 s 降到 15.5 s，
+仍约为无插件的两倍，见 [QPERF-TUNING.md](QPERF-TUNING.md)。新观察器使用原生调度缓冲与 syscall eBPF 组合，
+成本需独立对照；旧 syscall-only 的 4.6% 不能代表新联合模式。
+
+### 7.1 初始数据
+
+`logs/observability-20261118/analysis-la-selftest-final/` 保存一份可还原的联合分析：32 个目标线程、
+202 个目标 CPU 样本、78 条 futex 完成记录，调度未知转换及源端/传输丢失均为 0。CPU 和 futex 保存的帧
+均在匹配 ELF 中解析；这是受控自检，不是正式 BuildStorm 热点。
+官方 QEMU 10.0.2 的独立短测位于 `raw-smoke-la64-2/`，同样零丢失并保存 255,109 条原始事件。
+
+### 7.2 成本边界
+
+联合模式的正式编译成本与热点还需新的运行；采样最多 8 帧，无法区分的栈终点/坏 FP 和深度限制分别报告。
+编译包装器只修改准备镜像中的 Cargo 代理，不改官方脚本；官方 elapsed_s 会包含诊断器的启动和导出，
+因此不能把该字段直接与计分轮混算。原始事件使用客户机时钟窗口，在分析中排除准备和导出阶段。

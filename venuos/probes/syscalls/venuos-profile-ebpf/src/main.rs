@@ -1,6 +1,8 @@
 #![no_std]
 #![no_main]
 
+mod observe;
+
 use aya_ebpf::{
     helpers::{bpf_get_current_pid_tgid, bpf_get_smp_processor_id, bpf_ktime_get_ns},
     macros::{map, tracepoint},
@@ -13,7 +15,7 @@ use venuos_profile_common::{
 };
 
 #[map]
-static CONFIG: Array<u64> = Array::with_max_entries(6, 0);
+static CONFIG: Array<u64> = Array::with_max_entries(9, 0);
 #[map]
 static COUNTERS: PerCpuArray<Counters> = PerCpuArray::with_max_entries(SYSCALLS, 0);
 #[map]
@@ -39,6 +41,9 @@ fn current() -> Option<u64> {
     }
     let identity = bpf_get_current_pid_tgid();
     if identity as u32 == config(EXCLUDED_TID) as u32 {
+        return None;
+    }
+    if identity as u32 == config(venuos_profile_common::COLLECTOR_TID) as u32 {
         return None;
     }
     Some(identity)
@@ -68,6 +73,17 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
         return 0;
     };
     if !(0..i64::from(SYSCALLS)).contains(&sysno) {
+        return 0;
+    }
+    // SAFETY: runtime_id is an appended u64 in the extended sys_enter payload.
+    let runtime_id = if config(venuos_profile_common::TREE) != 0
+        || config(venuos_profile_common::OBSERVE) != 0
+    {
+        unsafe { ctx.read_at::<u64>(64) }.unwrap_or(0)
+    } else {
+        0
+    };
+    if !observe::selected(runtime_id) {
         return 0;
     }
     let self_test = config(SELF_TEST) != 0;
@@ -119,7 +135,30 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
         } else {
             0
         };
-        let pending = [sysno as u64, unsafe { bpf_ktime_get_ns() }, expected_return];
+        let mut pending = [0; 14];
+        pending[0] = sysno as u64;
+        // SAFETY: the monotonic clock helper has no pointer arguments.
+        pending[1] = unsafe { bpf_ktime_get_ns() };
+        pending[2] = expected_return;
+        pending[5] = runtime_id;
+        if config(venuos_profile_common::OBSERVE) != 0 && sysno == 98 {
+            // SAFETY: fixed syscall arguments and the bounded captured stack.
+            let fields = unsafe {
+                (
+                    ctx.read_at::<u64>(16),
+                    ctx.read_at::<u64>(24),
+                    ctx.read_at::<[u64; 8]>(96),
+                )
+            };
+            if let (Ok(address), Ok(operation), Ok(stack)) = fields {
+                pending[3] = address;
+                pending[4] = operation;
+                pending[6..14].copy_from_slice(&stack);
+            } else {
+                lost(1);
+                return 0;
+            }
+        }
         if PENDING.insert(identity, pending, 0).is_err() {
             lost(0);
         }
@@ -132,9 +171,10 @@ pub fn syscall_return(ctx: TracePointContext) -> u32 {
     let Some(identity) = current() else { return 0 };
     // SAFETY: only this task writes its identity-keyed pending entry. Copy it
     // while executing on the pinned CPU, before removing the map element.
-    let Some([sysno, start, expected_return]) = (unsafe { PENDING.get(identity).copied() }) else {
+    let Some(pending) = (unsafe { PENDING.get(identity).copied() }) else {
         return 0;
     };
+    let [sysno, start, expected_return] = [pending[0], pending[1], pending[2]];
     if PENDING.remove(identity).is_err() {
         lost(1);
         return 0;
@@ -155,6 +195,23 @@ pub fn syscall_return(ctx: TracePointContext) -> u32 {
     }
     // SAFETY: the monotonic-time helper has no pointer arguments.
     let elapsed = unsafe { bpf_ktime_get_ns() }.wrapping_sub(start);
+    if config(venuos_profile_common::OBSERVE) != 0 {
+        // SAFETY: the signed return value is at cooked exit offset 16.
+        let ret = unsafe { ctx.read_at::<i64>(16) }.unwrap_or(i64::MIN);
+        let mut stack = [0; 8];
+        stack.copy_from_slice(&pending[6..14]);
+        observe::output(
+            &ctx,
+            venuos_profile_common::Event {
+                kind: venuos_profile_common::EVENT_SYSCALL,
+                timestamp_ns: start,
+                identity,
+                subject: pending[5],
+                values: [sysno, elapsed, ret as u64, pending[3], pending[4], 0, 0, 0],
+                stack,
+            },
+        );
+    }
     let Some(mut row) = counters(sysno as u32) else {
         return 0;
     };

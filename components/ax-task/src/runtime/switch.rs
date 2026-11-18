@@ -520,6 +520,20 @@ pub struct SchedSwitchRecord {
     pub reason: u32,
 }
 
+/// Value-only diagnostic of a committed blocked-to-runnable publication.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(C)]
+pub struct SchedWakeRecord {
+    /// Generation-bearing target scheduler identity.
+    pub thread: u64,
+    /// Monotonic timestamp immediately before the runnable commit.
+    pub timestamp_ns: u64,
+    /// Logical CPU publishing the wake.
+    pub source_cpu: u32,
+    /// Runqueue receiving the awakened thread.
+    pub target_cpu: u32,
+}
+
 pub use crate::sched::system::{
     ScheduleDecision, SchedulerOutcome, SwitchInCompletion, YieldOutcome,
 };

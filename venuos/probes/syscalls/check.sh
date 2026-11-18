@@ -16,6 +16,11 @@ test -f "$image" || cargo xtask starry rootfs --arch "$arch"
 cp --reflink=auto --sparse=always "$image" "$run/rootfs.img"
 binary="$repo/venuos/probes/syscalls/target/$target/release/venuos-profile"
 debugfs -w "$run/rootfs.img" -R "write $binary /usr/bin/venuos-profile"
+debugfs -w "$run/rootfs.img" -R "write $binary /venuos-profile"
+debugfs -w "$run/rootfs.img" -R "write $repo/venuos/probes/syscalls/cargo-shim.sh /usr/bin/venuos-cargo"
+debugfs -w "$run/rootfs.img" -R "set_inode_field /usr/bin/venuos-cargo mode 0100755"
+debugfs -w "$run/rootfs.img" -R "write $repo/venuos/probes/syscalls/check-guest.sh /usr/bin/venuos-probe-check"
+debugfs -w "$run/rootfs.img" -R "set_inode_field /usr/bin/venuos-probe-check mode 0100755"
 
 python3 - "$arch" "$cpus" "$repo" "$run" <<'PY'
 import pathlib,sys
@@ -29,7 +34,7 @@ text=text.replace('"(?m)^PROFILE_FAIL"','"(?m)^Error:"')
 text+='''
 [[shell_check_steps]]
 shell_prefix = "root@starry:"
-shell_cmd = "/usr/bin/venuos-profile && /usr/bin/venuos-profile --latency --sample-every 1 && /usr/bin/venuos-profile -- /bin/echo VENUOS_WORKLOAD_OK && ! /usr/bin/venuos-profile -- /bin/false >/tmp/venuos-profile-failure.log 2>&1 && grep -q 'workload failed' /tmp/venuos-profile-failure.log && printf 'VENUOS_PROBE_CHECK_%s\\n' PASS"
+shell_cmd = "/usr/bin/venuos-probe-check"
 success_regex = ["(?m)^VENUOS_PROBE_CHECK_PASS\\r?$"]
 '''
 (pathlib.Path(run)/'qemu.toml').write_text(text)

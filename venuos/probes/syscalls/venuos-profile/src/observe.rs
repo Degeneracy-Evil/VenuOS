@@ -1,0 +1,386 @@
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs::{self, File},
+    io::{BufWriter, Read, Write},
+    path::PathBuf,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
+    thread::{self, JoinHandle},
+    time::{Duration, Instant},
+};
+
+use anyhow::{Context, ensure};
+use aya::{
+    Ebpf,
+    maps::{PerfEventArray, perf::PerfEvent},
+};
+use base64::{Engine, engine::general_purpose::STANDARD};
+use flate2::{Compression, write::GzEncoder};
+use serde_json::{Value, json};
+use venuos_profile_common::{EVENT_CPU, Event};
+
+pub struct Collector {
+    stop: Arc<AtomicBool>,
+    worker: JoinHandle<anyhow::Result<Collected>>,
+    pub tid: u64,
+    initial_drops: u64,
+}
+
+struct Collected {
+    path: PathBuf,
+    count: u64,
+    lost: u64,
+    kinds: BTreeMap<u64, u64>,
+    mappings: Vec<Value>,
+}
+
+struct Sink {
+    collected: Collected,
+    writer: GzEncoder<BufWriter<File>>,
+    seen: BTreeSet<u32>,
+}
+
+impl Sink {
+    fn new(path: PathBuf) -> anyhow::Result<Self> {
+        let writer = GzEncoder::new(BufWriter::new(File::create(&path)?), Compression::fast());
+        Ok(Self {
+            writer,
+            seen: BTreeSet::new(),
+            collected: Collected {
+                path,
+                count: 0,
+                lost: 0,
+                kinds: BTreeMap::new(),
+                mappings: Vec::new(),
+            },
+        })
+    }
+
+    fn record(&mut self, event: Event) -> anyhow::Result<()> {
+        self.collected.count += 1;
+        if self.collected.count > 8_000_000 {
+            self.collected.lost += 1;
+            return Ok(());
+        }
+        *self.collected.kinds.entry(event.kind).or_insert(0) += 1;
+        let mut encoded = [0; 160];
+        let mut words = [0; 20];
+        words[..4].copy_from_slice(&[
+            event.kind,
+            event.timestamp_ns,
+            event.identity,
+            event.subject,
+        ]);
+        words[4..12].copy_from_slice(&event.values);
+        words[12..].copy_from_slice(&event.stack);
+        for (index, word) in words.into_iter().enumerate() {
+            encoded[index * 8..index * 8 + 8].copy_from_slice(&word.to_le_bytes());
+        }
+        self.writer.write_all(&encoded)?;
+        let tgid = (event.identity >> 32) as u32;
+        if tgid != 0
+            && (event.kind == EVENT_CPU || event.kind == 6)
+            && (!self.seen.contains(&tgid) || event.kind == 6)
+        {
+            let maps = fs::read_to_string(format!("/proc/{tgid}/maps"));
+            let exe = fs::read_link(format!("/proc/{tgid}/exe"));
+            self.collected.mappings.push(
+                json!({"identity":event.identity,"runtime_id":event.subject,
+                "sample_ns":event.timestamp_ns,"event_kind":event.kind,"capture_ns":now_ns()?,
+                "maps":maps.as_ref().ok(),"exe":exe.as_ref().ok(),
+                "error":maps.as_ref().err().map(|error|error.to_string())}),
+            );
+            if maps.is_ok() {
+                self.seen.insert(tgid);
+            }
+        }
+        Ok(())
+    }
+
+    fn finish(self) -> anyhow::Result<Collected> {
+        self.writer.finish()?.flush()?;
+        Ok(self.collected)
+    }
+}
+
+pub fn now_ns() -> anyhow::Result<u64> {
+    let mut time = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: the syscall initializes this exact writable timespec.
+    ensure!(
+        unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut time) } == 0,
+        "clock_gettime failed: {}",
+        std::io::Error::last_os_error()
+    );
+    Ok(time.tv_sec as u64 * 1_000_000_000 + time.tv_nsec as u64)
+}
+
+fn trace_path(name: &str) -> PathBuf {
+    let primary = PathBuf::from(format!("/sys/kernel/tracing/{name}"));
+    if primary.exists() {
+        primary
+    } else {
+        PathBuf::from(format!("/sys/kernel/debug/tracing/{name}"))
+    }
+}
+
+fn health() -> anyhow::Result<(u64, Vec<(u64, u64)>)> {
+    // This diagnostic file is generated from live counters on every read.
+    // Read offset zero once so changing decimal widths cannot splice two
+    // different snapshots across std's growing read_to_string buffer.
+    let mut buffer = [0; 65536];
+    let count = File::open(trace_path("observability_health"))?.read(&mut buffer)?;
+    ensure!(
+        count < buffer.len(),
+        "observation health snapshot exceeds read bound"
+    );
+    let text = std::str::from_utf8(&buffer[..count])?;
+    let mut lines = text.lines();
+    ensure!(
+        lines.next() == Some("schema 2"),
+        "unsupported observation schema"
+    );
+    let (_, drops) = lines
+        .next()
+        .context("missing drop field")?
+        .split_once(' ')
+        .context("invalid drop field")?;
+    let _pending = lines.next().context("missing backlog field")?;
+    let positions = lines
+        .map(|line| {
+            let words = line.split_whitespace().collect::<Vec<_>>();
+            ensure!(
+                words.len() == 4 && words[0] == "cpu",
+                "invalid CPU watermark"
+            );
+            Ok((words[2].parse()?, words[3].parse()?))
+        })
+        .collect::<anyhow::Result<Vec<_>>>()?;
+    ensure!(!positions.is_empty(), "no replay watermarks");
+    Ok((drops.parse()?, positions))
+}
+
+pub fn check_stream_exclusive() -> anyhow::Result<()> {
+    let result = File::open(trace_path("observability_events"));
+    ensure!(
+        matches!(result, Err(ref error) if error.raw_os_error() == Some(libc::EBUSY)),
+        "native observation stream admitted a second reader or returned the wrong error"
+    );
+    Ok(())
+}
+
+pub fn require_schema() -> anyhow::Result<()> {
+    health().map(|_| ())
+}
+
+impl Collector {
+    pub fn start(bpf: &mut Ebpf) -> anyhow::Result<Self> {
+        let initial_drops = health()?.0;
+        let mut native = File::open(trace_path("observability_events"))?;
+        let mut events: PerfEventArray<_> =
+            PerfEventArray::try_from(bpf.take_map("EVENTS").context("EVENTS missing")?)?;
+        let mut buffers = Vec::new();
+        for cpu in aya::util::online_cpus().map_err(|(_, error)| error)? {
+            buffers.push(events.open(cpu, Some(256))?);
+        }
+        let stop = Arc::new(AtomicBool::new(false));
+        let finished = stop.clone();
+        let (ready, identity) = mpsc::sync_channel(1);
+        let worker = thread::Builder::new()
+            .name("profile-drain".into())
+            .spawn(move || {
+                // SAFETY: gettid has no pointer arguments.
+                let tid = unsafe { libc::syscall(libc::SYS_gettid) } as u64;
+                let mut sink =
+                    Sink::new(PathBuf::from(format!("/tmp/venuos-observation-{tid}.gz")))?;
+                ready.send(tid).context("publish collector TID")?;
+                let mut chunk = [0; 160 * 1024];
+                loop {
+                    let mut any = false;
+                    let mut error = None;
+                    for buffer in &mut buffers {
+                        let _ = buffer.try_fold(0usize, |count, record| {
+                            match record {
+                                PerfEvent::Lost { count } => sink.collected.lost += count,
+                                PerfEvent::Sample { head, tail } => {
+                                    any = true;
+                                    if let Some(event) = decode(head, tail) {
+                                        if let Err(failure) = sink.record(event) {
+                                            error = Some(failure);
+                                        }
+                                    } else {
+                                        sink.collected.lost += 1;
+                                    }
+                                }
+                            }
+                            if count >= 31 {
+                                std::ops::ControlFlow::Break(())
+                            } else {
+                                std::ops::ControlFlow::Continue(count + 1)
+                            }
+                        });
+                    }
+                    if let Some(error) = error {
+                        return Err(error);
+                    }
+                    // Scheduler traffic can exceed sampled syscall traffic.
+                    // Drain bounded batches fairly instead of starving this ring
+                    // behind a full per-CPU perf-buffer sweep.
+                    for _ in 0..16 {
+                        let count = native.read(&mut chunk)?;
+                        ensure!(
+                            count.is_multiple_of(160),
+                            "partial native observation record"
+                        );
+                        any |= count != 0;
+                        for record in chunk[..count].as_chunks::<160>().0 {
+                            if let Some(event) = decode(record, &[]) {
+                                sink.record(event)?;
+                            } else {
+                                sink.collected.lost += 1;
+                            }
+                        }
+                        if count == 0 {
+                            break;
+                        }
+                    }
+                    if finished.load(Ordering::Acquire) && !any {
+                        break;
+                    }
+                    if !any {
+                        thread::sleep(Duration::from_millis(2));
+                    }
+                }
+                // Closing the final descriptor disables native capture even on
+                // errors/panics. Only post-window observer work can remain queued.
+                drop(native);
+                sink.finish()
+            })?;
+        let tid = identity.recv().context("collector failed before startup")?;
+        Ok(Self {
+            stop,
+            worker,
+            tid,
+            initial_drops,
+        })
+    }
+
+    pub fn drain_deferred(&self) -> anyhow::Result<()> {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        let target = health()?.1;
+        loop {
+            let (drops, positions) = health()?;
+            ensure!(
+                drops == self.initial_drops,
+                "deferred observation lost {} records",
+                drops - self.initial_drops
+            );
+            if positions.len() == target.len()
+                && positions
+                    .iter()
+                    .zip(&target)
+                    .all(|((_, done), (head, _))| done >= head)
+            {
+                return Ok(());
+            }
+            ensure!(
+                Instant::now() < deadline,
+                "observation watermark did not drain"
+            );
+            thread::sleep(Duration::from_millis(2));
+        }
+    }
+
+    pub fn finish(self, phase: &str, begin: u64, end: u64) -> anyhow::Result<()> {
+        self.stop.store(true, Ordering::Release);
+        let collected = self
+            .worker
+            .join()
+            .map_err(|_| anyhow::anyhow!("collector panicked"))??;
+        let drops = health()?.0;
+        println!(
+            "VENUOS_OBSERVATION_META {}",
+            json!({"format":1,"phase":phase,"begin_ns":begin,"end_ns":end,
+            "events":collected.count,"lost":collected.lost,"deferred_dropped_delta":drops-self.initial_drops,
+            "kinds":collected.kinds,"capture_backend":"native-percpu-ring+syscall-bpf-perf",
+            "scope_policy":"runtime generation tree; scheduler stream filtered offline",
+            "cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","stack_limit":8,
+            "mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown"})
+        );
+        export("EVENTS", &collected.path)?;
+        let maps_path = collected.path.with_extension("maps.gz");
+        let mut encoder = GzEncoder::new(File::create(&maps_path)?, Compression::fast());
+        serde_json::to_writer(&mut encoder, &collected.mappings)?;
+        encoder.finish()?;
+        export("MAPPINGS", &maps_path)?;
+        ensure!(
+            collected.lost == 0,
+            "perf transport lost {} records",
+            collected.lost
+        );
+        ensure!(collected.count > 0, "no observation events collected");
+        ensure!(
+            drops == self.initial_drops,
+            "deferred capture lost {} records",
+            drops - self.initial_drops
+        );
+        println!("VENUOS_OBSERVATION_PASS");
+        Ok(())
+    }
+}
+
+fn export(kind: &str, path: &PathBuf) -> anyhow::Result<()> {
+    let mut file = File::open(path)?;
+    let bytes = file.metadata()?.len();
+    ensure!(
+        bytes <= 512 * 1024 * 1024,
+        "observation artifact exceeds export bound"
+    );
+    println!("VENUOS_ARTIFACT_BEGIN kind={kind} bytes={bytes} encoding=base64-gzip");
+    let mut chunk = [0; 768];
+    loop {
+        let count = file.read(&mut chunk)?;
+        if count == 0 {
+            break;
+        }
+        println!("VENUOS_ARTIFACT_DATA {}", STANDARD.encode(&chunk[..count]));
+    }
+    println!("VENUOS_ARTIFACT_END kind={kind}");
+    Ok(())
+}
+
+fn decode(head: &[u8], tail: &[u8]) -> Option<Event> {
+    let mut bytes = [0; 160];
+    if head.len() >= 160 {
+        bytes.copy_from_slice(&head[..160]);
+    } else if head.len() + tail.len() >= 160 {
+        let (first, last) = bytes.split_at_mut(head.len());
+        first.copy_from_slice(head);
+        last.copy_from_slice(&tail[..160 - head.len()]);
+    } else {
+        return None;
+    }
+    let words: [u64; 20] = std::array::from_fn(|index| {
+        let mut value = [0; 8];
+        value.copy_from_slice(&bytes[index * 8..index * 8 + 8]);
+        u64::from_le_bytes(value)
+    });
+    let mut event = Event {
+        kind: words[0],
+        timestamp_ns: words[1],
+        identity: words[2],
+        subject: words[3],
+        ..Event::default()
+    };
+    event.values.copy_from_slice(&words[4..12]);
+    event.stack.copy_from_slice(&words[12..]);
+    if !(1..=6).contains(&event.kind) || event.timestamp_ns == 0 {
+        return None;
+    }
+    Some(event)
+}

@@ -377,6 +377,7 @@ fn do_execve(
 
     curr.set_name(&new_name);
     proc_data.set_exe_path(new_exe_path);
+    crate::tracepoint::cpu::exec(current, entry_point.as_usize() as u64);
     proc_data.set_cmdline(new_cmdline);
     proc_data.set_envp(new_envp);
     let auxv_len = auxv.len();

@@ -19,7 +19,7 @@ use crate::{
         switch::{
             ContextThreadBinding, CurrentThreadPublication, RuntimeScheduleOrigin,
             RuntimeSchedulerEntry, RuntimeSchedulerFrameEnterResult, RuntimeSchedulerReturn,
-            RuntimeSwitchPlan, SchedSwitchRecord, ThreadIdentityV1,
+            RuntimeSwitchPlan, SchedSwitchRecord, SchedWakeRecord, ThreadIdentityV1,
         },
     },
     time::MonotonicInstant,
@@ -518,6 +518,10 @@ pub trait TaskRuntime {
     /// runs exactly once in incoming switch completion, after scheduler locks
     /// and CPU-local borrows are released, with local IRQs still disabled.
     fn trace_sched_switch(record: SchedSwitchRecord) -> Option<fn()>;
+
+    /// Reports a committed wake after releasing task and runqueue locks.
+    /// The observer must remain bounded, allocation-free and IRQ-safe.
+    fn trace_sched_wake(record: SchedWakeRecord);
 
     /// Writes directly to the runtime's emergency console without taking an
     /// OS lock or re-entering the scheduler.
