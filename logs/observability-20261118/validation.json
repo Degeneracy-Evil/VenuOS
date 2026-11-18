@@ -1,0 +1,112 @@
+{
+  "source_commit": "365a4e37c10327dc4717764aa4b404ac0676d570",
+  "evidence": {
+    "qperf_gate": {
+      "path": "/tmp/venuos-qperf-gate-final-green.log",
+      "sha256": "882e391dcc2e30aa384d93dfc025b580869fb97ef272bb79c325809536f47037",
+      "bytes": 704
+    },
+    "qperf_clippy": {
+      "path": "/tmp/venuos-qperf-gate-final-clippy.log",
+      "sha256": "ae8b06fa761156c84fe4c11d45f3525483152bf860340227e791f664d2c1a207",
+      "bytes": 744
+    },
+    "kernel_clippy_final": {
+      "path": "/tmp/venuos-observability-final-kernel-clippy.log",
+      "sha256": "53b541887d991e5405ae082fa5b412e6e830bf7b47f67d439b5cccf2c1257941",
+      "bytes": 117802
+    },
+    "kernel_clippy_ax_task_runtime": {
+      "path": "/tmp/venuos-observability-kernel-clippy2.log",
+      "sha256": "e7294d6cd1c1268953275375d46f52ee492dcac8a25e537a7a3be56e3f1c92d1",
+      "bytes": 147430
+    },
+    "kernel_clippy_gates": {
+      "path": "/tmp/venuos-observability-gates-clippy-final.log",
+      "sha256": "bf1632f21df7430d1ebdb1278006f67082c863d727890bdfe2a8b8f23c6e52e4",
+      "bytes": 139289
+    },
+    "probe_clippy_la": {
+      "path": "/tmp/venuos-observability-final-probe-clippy-la2.log",
+      "sha256": "b7760e7fd6623779c067c91275a507dec355df1eb3ce47b08ca2538b89583d97",
+      "bytes": 442
+    },
+    "probe_clippy_rv": {
+      "path": "/tmp/venuos-observability-final-probe-clippy-rv2.log",
+      "sha256": "def1bba23b7d9f1bd500afcf39fce06fd1801d01f6bcfb1a184690212aabadde",
+      "bytes": 442
+    },
+    "smoke_la": {
+      "path": "/tmp/venuos-observability-final-smoke-la.log",
+      "sha256": "68512b38b1d66788a23824b06383d160821f2593822ae9b6fcd294c94f787975",
+      "bytes": 28891
+    },
+    "smoke_rv": {
+      "path": "/tmp/venuos-observability-final-smoke-rv.log",
+      "sha256": "27f26827feb002aa08498497a4154e91efcd5e7418cb6e86f376df55837b1d56",
+      "bytes": 25286
+    },
+    "health_snapshot_red": {
+      "path": "/tmp/venuos-observability-health-snapshot-red.log",
+      "sha256": "4d7af64339a18dfa85f146dd8ce8cb55b89c1ce277ed1b46764a7ad99fb5936c",
+      "bytes": 21500
+    },
+    "health_snapshot_green_la": {
+      "path": "/tmp/venuos-observability-health-snapshot-green-la.log",
+      "sha256": "ebf9fc948d5a531c47c46ad482fb4f672286bcdb2d145f570fce817f6457fa33",
+      "bytes": 28742
+    },
+    "pid_reuse_red": {
+      "path": "/tmp/venuos-observability-pid-epoch-red.log",
+      "sha256": "64e98bf1395e60ecab395ccc7e263d9a50db9cb4f6729fcd5d36b42813d9a585",
+      "bytes": 656
+    },
+    "pid_reuse_green": {
+      "path": "/tmp/venuos-observability-pid-epoch-green.log",
+      "sha256": "2e12f76d3925c3715f057c57db91855deaabf935e82482b4a4346f7096feb33d",
+      "bytes": 101
+    },
+    "collector_component": {
+      "path": "/tmp/venuos-observability-scope-unit-final.log",
+      "sha256": "64f3ea178857e577438a3182107af66f961d7dc046be297cdaeab044ba1ecbca",
+      "bytes": 746
+    },
+    "std_current": {
+      "path": "/tmp/venuos-observability-std-tests.log",
+      "sha256": "8920576c4c3155a19f2f7de04c3d842ae92def9d8f0934ae5c54e1be12bf7238",
+      "bytes": 308877
+    },
+    "std_baseline": {
+      "path": "/tmp/venuos-observability-std-baseline3.log",
+      "sha256": "bd349101c83c4f916d62192bf8863b5832f8460b8f2420bd7861dac9ec06d79c",
+      "bytes": 318192
+    },
+    "ktest_la_before_buffer_tuning": {
+      "path": "/tmp/venuos-observability-ktest-la.log",
+      "sha256": "727abc25ee63bf913dbde9f412a93e39e220b83813bc27dcacdca7540835837c",
+      "bytes": 113560
+    },
+    "ktest_rv_before_buffer_tuning": {
+      "path": "/tmp/venuos-observability-ktest-rv.log",
+      "sha256": "4b74599dd884c1f4b89a35f40198aa1ed5fde37da982ff38645ee26bed2b2d70",
+      "bytes": 109239
+    }
+  },
+  "std": {
+    "selected": 17,
+    "passed": 15,
+    "failed": [
+      "ax-fs-ng",
+      "ax-block"
+    ],
+    "baseline_same_failures": true,
+    "baseline_commit": "d2c1accd489cb3da7d78313b16cffbccc8bff737",
+    "ax_block_reason": "sfdisk missing",
+    "ax_fs_ng_reason": "root growth 48 MiB != expected 96 MiB",
+    "directly_changed_std_packages_passed": [
+      "ax-task",
+      "ax-runtime"
+    ]
+  },
+  "note": "Kernel axtest logs predate the final ring allocation/capacity tuning. Final source has both-architecture probe smoke and 72 kernel Clippy checks. Full compilation overhead remains unmeasured."
+}
