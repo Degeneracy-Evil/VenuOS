@@ -1,3 +1,166 @@
+diff --git a/os/StarryOS/kernel/src/tracepoint/sched.rs b/os/StarryOS/kernel/src/tracepoint/sched.rs
+index e076ee5..ddf1ea0 100644
+--- a/os/StarryOS/kernel/src/tracepoint/sched.rs
++++ b/os/StarryOS/kernel/src/tracepoint/sched.rs
+@@ -21,7 +21,7 @@ use ax_runtime::task::runtime::switch::{SchedSwitchRecord, SchedWakeRecord};
+ use super::sched_filter::should_defer_sched_switch;
+ use crate::task::try_current_user_irq_view;
+ 
+-const DEFERRED_RING_CAPACITY: usize = 8192;
++const DEFERRED_RING_CAPACITY: usize = 16384;
+ const DEFERRED_DRAIN_BATCH: usize = 64;
+ const TASK_COMM_LEN: usize = 16;
+ static NATIVE_CAPTURE: AtomicBool = AtomicBool::new(false);
+@@ -34,16 +34,6 @@ enum DiagnosticRecord {
+     Cpu(super::cpu::CpuSampleRecord),
+ }
+ 
+-impl DiagnosticRecord {
+-    fn cpu(self) -> usize {
+-        match self {
+-            Self::Switch(record) => record.cpu.as_u32() as usize,
+-            Self::Wake(record) => record.source_cpu as usize,
+-            Self::Cpu(record) => record.cpu as usize,
+-        }
+-    }
+-}
+-
+ #[derive(Clone, Copy)]
+ struct DeferredSchedSwitch {
+     record: DiagnosticRecord,
+@@ -74,16 +64,21 @@ struct DeferredSchedRing {
+     head: AtomicUsize,
+     tail: AtomicUsize,
+     replayed: AtomicUsize,
+-    slots: UnsafeCell<[MaybeUninit<DeferredSchedSwitch>; DEFERRED_RING_CAPACITY]>,
++    slots: Box<[UnsafeCell<MaybeUninit<DeferredSchedSwitch>>]>,
+ }
+ 
+ impl DeferredSchedRing {
+-    const fn new() -> Self {
++    fn new() -> Self {
+         Self {
+             head: AtomicUsize::new(0),
+             tail: AtomicUsize::new(0),
+             replayed: AtomicUsize::new(0),
+-            slots: UnsafeCell::new([MaybeUninit::uninit(); DEFERRED_RING_CAPACITY]),
++            // Allocate slots directly on the heap: an embedded array would
++            // require a multi-megabyte intermediate on unoptimized stacks.
++            slots: (0..DEFERRED_RING_CAPACITY)
++                .map(|_| UnsafeCell::new(MaybeUninit::uninit()))
++                .collect::<Vec<_>>()
++                .into_boxed_slice(),
+         }
+     }
+ 
+@@ -96,7 +91,7 @@ impl DeferredSchedRing {
+         unsafe {
+             // Each logical CPU is the sole producer for its ring. The consumer
+             // cannot read this slot until the Release head publication below.
+-            (*self.slots.get())[head % DEFERRED_RING_CAPACITY].write(record);
++            (*self.slots[head % DEFERRED_RING_CAPACITY].get()).write(record);
+         }
+         self.head.store(head.wrapping_add(1), Ordering::Release);
+         true
+@@ -110,7 +105,7 @@ impl DeferredSchedRing {
+         let record = unsafe {
+             // Acquire observation of head makes the producer's initialized
+             // slot visible. DRAIN_LOCK serializes the worker and descriptor consumers.
+-            (*self.slots.get())[tail % DEFERRED_RING_CAPACITY].assume_init_read()
++            (*self.slots[tail % DEFERRED_RING_CAPACITY].get()).assume_init_read()
+         };
+         self.tail.store(tail.wrapping_add(1), Ordering::Release);
+         Some(record)
+@@ -320,7 +315,11 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
+         DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
+         return false;
+     };
+-    let Some(ring) = rings.get(record.record.cpu()) else {
++    // Every caller pins the executing CPU and excludes local IRQ reentry.
++    // A wake may migrate after its timestamp was captured: its source_cpu is
++    // event data, not ownership of another CPU's single-producer ring.
++    let cpu = ax_runtime::hal::percpu::this_cpu_id();
++    let Some(ring) = rings.get(cpu) else {
+         DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
+         return false;
+     };
+diff --git a/venuos/OBSERVABILITY.md b/venuos/OBSERVABILITY.md
+index 3aa78e4..8004499 100644
+--- a/venuos/OBSERVABILITY.md
++++ b/venuos/OBSERVABILITY.md
+@@ -49,7 +49,8 @@ scoreboard 不缓存可因扩容失效的 entry 地址；所有访问通过 QEMU
+ `OBSERVATION_DEMAND` 用单个原子位图区分三个旧事件与原生会话的需求，RMW 只修改对应 bit，避免关闭会话与旧消费者 attach 相互覆盖。
+ `DRAIN_LOCK` 保证原延迟 worker 与原生读取器仅有一个消费所有者；原生 fd 读出时仍回放已启用的旧 tracepoint 消费者。
+ 打开 fd 需要初始 user namespace 的 CAP_SYS_ADMIN，第二次打开返回 EBUSY；最终打开文件引用释放后关闭钩子，失败或进程退出不依赖显式清理命令。
+-每 CPU 预分配 8,192 条记录，生产者在 IRQ 排除下只写本 CPU，Release/Acquire 发布和回收槽位；每次读取及轮转都有上界。
++每 CPU 预分配 16,384 条记录，生产者在 IRQ 排除下只写当前 CPU 的环，原始 source_cpu 仅作为事件数据；Release/Acquire 发布和回收槽位。
++槽位直接分配到堆上，避免大数组经过内核栈；每次读取及轮转都有上界。
+ 关闭原生 fd 后有遗留记录时通知旧 worker。暂存溢出进入消费者完成判定，不能把丢失切换当作长阻塞或长运行。
+ 
+ ### 3.2 futex 归因
+@@ -69,9 +70,14 @@ IRQ 关闭区间可推迟采样，频率是机会采样上限，不是定时器
+ 
+ ## 4. 范围与验证
+ 
+-`Collector` 同时轮转读取 syscall BPF perf 缓冲与原生调度流，把 160 字节小端记录保存为 gzip。
++`Collector` 先读取一批原生事件，再完整消费各 perf 缓冲当次 head 快照。fork 的 perf 记录在子任务激活前
++已发布，因此这时可以按代际身份与 fork 时间过滤原生批次，而不会漏掉迁移到另一 CPU 的快速子进程。
++每次 perf 快照有环容量上界，不追逐无限增长的生产端。与目标无关的原生事件仅计数，不编码入结果。
+ 消费按水位确认窗口内已发布记录，不等待持续产生新事件的全局队列永久清空；丢失、遗留 PENDING 和计数错误均拒绝通过。
+-高频 scheduler/CPU 原始流保留全局记录，分析器按 fork 的代际 runtime ID 过滤，原始数据仍可审计。
++保留的事件先存入有界 RAM，关闭原生 fd 后才编码 160 字节小端记录并压缩，避免观察期的压缩和文件 I/O。
++上限 8,000,000 条，事件正文最多约 1.28 GB；Vec capacity 与重分配峰值可能更高，元数据单列已保留容量。
++每 65,536 条输出一条进度；超限记 lost 并拒绝通过。窗口内数据驻留客户机 RAM，主机故障需重跑本轮；
++完成后的原始数据与日志持续上传备份。BPF 输出同时检查 helper 返回值，避免最后一个失败输出没有后继 LOST 记录而漏报。
+ 
+ 探针默认兼容现有全脚本模式，新增正式编译阶段和目标进程树选择，阶段边界使用客户机时钟。
+ `cargo-shim.sh` 只包装官方 `cargo xtask arceos build`，其他命令直接传递参数；官方脚本会重设 PATH，
+@@ -115,7 +121,8 @@ python3 venuos/scripts/test_observations.py
+ ```
+ 
+ 完整原始记录通过冻结性能运行器收集，保持性能运行与功能验证两条证据的目的清楚。
+-`observe-smoke` 是同一观察器的 32 线程自检；正式编译使用 `--mode observe`，其余参数不变。
++`observe-smoke` 在同次启动运行 32 线程自检、进程树及 Cargo 代理验证，保留三份完整数据；
++正式编译使用 `--mode observe`，其余参数不变。
+ 
+ ```sh
+ python3 venuos/scripts/buildstorm-profile.py prepare --arch la64 --node 1 --output /tmp/observe-input
+@@ -137,9 +144,9 @@ python3 venuos/scripts/analyze-observations.py /tmp/observe-smoke/la64-1/console
+ 
+ | 文件 | 含义 |
+ | --- | --- |
+-| `events.gz`、`mappings.gz` | 解码前的完整原始事件及带 capture_ns 的映射快照 |
++| `events.gz`、`mappings.gz` | 保留的原始事件及带 capture_ns 的映射快照，作用域外的过滤数量单列 |
+ | `report.json` | 时窗、过滤数量、线程运行/阻塞/就绪时间、样本与终止原因、输入哈希 |
+-| `scheduler-events.tsv` | 原始时序，含窗口外或作用域外记录供复核；汇总仅使用过滤后的目标记录 |
++| `scheduler-events.tsv` | 已保留事件的原始时序；旧全局流也可分析，汇总再按时窗及目标过滤 |
+ | `cpu.folded` | 按进程及用户/内核区分的 CPU 样本栈，权重为样本数 |
+ | `futex-objects.tsv`、`futex-histogram.tsv` | 对象、原始 op、作用域、errno、调用点及抽样时延分布 |
+ | `futex-call-sites.folded` | futex 用户调用点，权重为采样完成次数，不能作为 CPU 占比 |
+@@ -174,6 +181,10 @@ LoongArch 同一有效窗口 159,000 条原始记录中识别 32 个目标线程
+ 正式编译窗口的 CPU/调度/futex 联合观测成本、多个门限的三轮中位数、足够低的 CPU 采样扰动仍未证明。
+ 8 帧 FP 栈有明确截断边界；没有 FP 的代码、JIT/运行中生成或删除的映像及缺失映射仍可能 unresolved。
+ 新采样从现有 timer IRQ 取得机会，长 IRQ-off 区间会推迟采样；它不是硬件 PMU 或理想等间隔 CPU 时钟采样。
++标准库增量入口选中 17 个依赖包，15 个通过。`ax-block` 的三项分区增长测试因缺少 `sfdisk` 失败；
++`ax-fs-ng` 的 root 增长测试得到 48 MiB 而预期 96 MiB。修改前的独立检出（仅注释触发相同选择器）
++复现相同两个失败包；本次直接改动的 ax-task、ax-runtime 和新增开关测试均通过。
++基线选择器补丁及提交见 `logs/observability-20261118/std-baseline-*`，根日志为 `venuos-observability-std-baseline3.log`。
+ 合入主分支前仍需要并发、IRQ 与 unsafe 领域审查。
+ 
+ ### 6.3 系统调用复核范围
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index 35fbf4d..dddea32 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -76,7 +76,7 @@
+ | `os/arceos/modules/axruntime/src/thread/runtime_impl.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
+ | `os/StarryOS/kernel/src/tracepoint/mod.rs` | seam | 注册诊断流与动态健康节点，每次查找拥有独立的不可变 SeqObject。 | 定向观测阶段及快照修复 |
+ | `os/StarryOS/kernel/src/tracepoint/control.rs` | fix | 生成一次性的只读健康快照，避免 VFS 分段读取时重生成不同宽度的计数。 | 定向观测阶段及快照修复 |
+-| `os/StarryOS/kernel/src/tracepoint/sched.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/tracepoint/sched.rs` | seam | 复用逐 CPU 延迟环，当前写入 CPU 拥有槽位，原始事件 CPU 单独保留；堆上预分配容量覆盖全量回归峰值。 | 定向观测阶段 |
+ | `os/StarryOS/kernel/src/tracepoint/cpu.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+ | `os/StarryOS/kernel/src/syscall/mod.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
+ | `os/StarryOS/kernel/src/syscall/task/clone.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
 diff --git a/venuos/probes/syscalls/build.sh b/venuos/probes/syscalls/build.sh
 index 0a6d1b4..1991a39 100755
 --- a/venuos/probes/syscalls/build.sh
@@ -63,7 +226,7 @@ index 970146c..6ca71fa 100644
  }
  
 diff --git a/venuos/probes/syscalls/venuos-profile/src/main.rs b/venuos/probes/syscalls/venuos-profile/src/main.rs
-index 9381c40..6e32bd5 100644
+index 7d3274c..8b1b60d 100644
 --- a/venuos/probes/syscalls/venuos-profile/src/main.rs
 +++ b/venuos/probes/syscalls/venuos-profile/src/main.rs
 @@ -83,7 +83,7 @@ fn options() -> anyhow::Result<Options> {
@@ -76,22 +239,23 @@ index 9381c40..6e32bd5 100644
  }
  
 diff --git a/venuos/probes/syscalls/venuos-profile/src/observe.rs b/venuos/probes/syscalls/venuos-profile/src/observe.rs
-index ad9e328..66024a3 100644
+index 21f5662..e687918 100644
 --- a/venuos/probes/syscalls/venuos-profile/src/observe.rs
 +++ b/venuos/probes/syscalls/venuos-profile/src/observe.rs
-@@ -35,19 +35,22 @@ struct Collected {
+@@ -35,19 +35,23 @@ struct Collected {
      lost: u64,
      kinds: BTreeMap<u64, u64>,
      mappings: Vec<Value>,
 +    native_seen: u64,
 +    native_excluded: u64,
++    event_capacity_bytes: usize,
  }
  
  struct Sink {
      collected: Collected,
 -    writer: GzEncoder<BufWriter<File>>,
 +    records: Vec<Event>,
-+    targets: BTreeSet<u64>,
++    targets: BTreeMap<u64, u64>,
      seen: BTreeSet<u32>,
  }
  
@@ -103,23 +267,24 @@ index ad9e328..66024a3 100644
 +    fn new(path: PathBuf) -> Self {
 +        Self {
 +            records: Vec::new(),
-+            targets: BTreeSet::new(),
++            targets: BTreeMap::new(),
              seen: BTreeSet::new(),
              collected: Collected {
                  path,
-@@ -55,8 +58,10 @@ impl Sink {
+@@ -55,8 +59,11 @@ impl Sink {
                  lost: 0,
                  kinds: BTreeMap::new(),
                  mappings: Vec::new(),
 +                native_seen: 0,
 +                native_excluded: 0,
++                event_capacity_bytes: 0,
              },
 -        })
 +        }
      }
  
      fn record(&mut self, event: Event) -> anyhow::Result<()> {
-@@ -66,20 +71,10 @@ impl Sink {
+@@ -66,20 +73,16 @@ impl Sink {
              return Ok(());
          }
          *self.collected.kinds.entry(event.kind).or_insert(0) += 1;
@@ -136,22 +301,33 @@ index ad9e328..66024a3 100644
 -        for (index, word) in words.into_iter().enumerate() {
 -            encoded[index * 8..index * 8 + 8].copy_from_slice(&word.to_le_bytes());
 +        if event.kind == 5 {
-+            self.targets.insert(event.subject);
++            self.targets.insert(event.subject, event.timestamp_ns);
++        }
++        self.records.push(event);
++        if self.collected.count.is_multiple_of(65536) {
++            println!(
++                "VENUOS_OBSERVATION_PROGRESS events={} native_seen={} outside_tree={}",
++                self.collected.count, self.collected.native_seen, self.collected.native_excluded
++            );
          }
 -        self.writer.write_all(&encoded)?;
-+        self.records.push(event);
          let tgid = (event.identity >> 32) as u32;
          if tgid != 0
              && (event.kind == EVENT_CPU || event.kind == 6)
-@@ -100,8 +95,42 @@ impl Sink {
+@@ -100,8 +103,47 @@ impl Sink {
          Ok(())
      }
  
+-    fn finish(self) -> anyhow::Result<Collected> {
+-        self.writer.finish()?.flush()?;
 +    fn native(&mut self, event: Event) -> anyhow::Result<()> {
 +        self.collected.native_seen += 1;
-+        if self.targets.contains(&event.subject)
-+            || (event.kind == 2 && self.targets.contains(&event.values[0]))
-+        {
++        let admitted = |thread| {
++            self.targets
++                .get(&thread)
++                .is_some_and(|birth| event.timestamp_ns >= *birth)
++        };
++        if admitted(event.subject) || (event.kind == 2 && admitted(event.values[0])) {
 +            self.record(event)?;
 +        } else {
 +            self.collected.native_excluded += 1;
@@ -159,10 +335,11 @@ index ad9e328..66024a3 100644
 +        Ok(())
 +    }
 +
-     fn finish(self) -> anyhow::Result<Collected> {
--        self.writer.finish()?.flush()?;
++    fn finish(mut self) -> anyhow::Result<Collected> {
 +        // Capture has closed before serialization or compression starts. The
 +        // bounded vector owns observations, not another scheduler state model.
++        self.collected.event_capacity_bytes =
++            self.records.capacity() * core::mem::size_of::<Event>();
 +        let mut writer = GzEncoder::new(
 +            BufWriter::new(File::create(&self.collected.path)?),
 +            Compression::fast(),
@@ -187,7 +364,24 @@ index ad9e328..66024a3 100644
          Ok(self.collected)
      }
  }
-@@ -197,14 +226,23 @@ impl Collector {
+@@ -205,13 +247,15 @@ pub fn require_schema() -> anyhow::Result<()> {
+ impl Collector {
+     pub fn start(bpf: &mut Ebpf) -> anyhow::Result<Self> {
+         let initial_drops = health()?.0;
+-        let mut native = File::open(trace_path("observability_events"))?;
+         let mut events: PerfEventArray<_> =
+             PerfEventArray::try_from(bpf.take_map("EVENTS").context("EVENTS missing")?)?;
+         let mut buffers = Vec::new();
+         for cpu in aya::util::online_cpus().map_err(|(_, error)| error)? {
+             buffers.push(events.open(cpu, Some(256))?);
+         }
++        // Enable capture only after perf buffers and their kernel mappings
++        // are ready; startup allocation must not starve an active source ring.
++        let mut native = File::open(trace_path("observability_events"))?;
+         let stop = Arc::new(AtomicBool::new(false));
+         let finished = stop.clone();
+         let (ready, identity) = mpsc::sync_channel(1);
+@@ -221,14 +265,23 @@ impl Collector {
                  // SAFETY: gettid has no pointer arguments.
                  let tid = unsafe { libc::syscall(libc::SYS_gettid) } as u64;
                  let mut sink =
@@ -214,7 +408,7 @@ index ad9e328..66024a3 100644
                              match record {
                                  PerfEvent::Lost { count } => sink.collected.lost += count,
                                  PerfEvent::Sample { head, tail } => {
-@@ -218,35 +256,17 @@ impl Collector {
+@@ -242,35 +295,17 @@ impl Collector {
                                      }
                                  }
                              }
@@ -256,18 +450,19 @@ index ad9e328..66024a3 100644
                          }
                      }
                      if finished.load(Ordering::Acquire) && !any {
-@@ -308,7 +328,9 @@ impl Collector {
+@@ -332,7 +367,10 @@ impl Collector {
              json!({"format":1,"phase":phase,"begin_ns":begin,"end_ns":end,
              "events":collected.count,"lost":collected.lost,"deferred_dropped_delta":drops-self.initial_drops,
              "kinds":collected.kinds,"capture_backend":"native-percpu-ring+syscall-bpf-perf",
 -            "scope_policy":"runtime generation tree; scheduler stream filtered offline",
 +            "scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering",
 +            "native_records_seen":collected.native_seen,"native_records_outside_tree":collected.native_excluded,
++            "buffered_event_capacity_bytes":collected.event_capacity_bytes,
 +            "storage_policy":"bounded RAM during capture; gzip after native descriptor closes",
              "cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","stack_limit":8,
              "mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown"})
          );
-@@ -384,3 +406,58 @@ fn decode(head: &[u8], tail: &[u8]) -> Option<Event> {
+@@ -408,3 +446,60 @@ fn decode(head: &[u8], tail: &[u8]) -> Option<Event> {
      }
      Some(event)
  }
@@ -293,6 +488,8 @@ index ad9e328..66024a3 100644
 +            ..Event::default()
 +        })
 +        .unwrap();
++        // A late-arriving native record from before admission stays excluded.
++        sink.native(wake).unwrap();
 +        let mut incoming = Event {
 +            kind: 2,
 +            timestamp_ns: 12,
@@ -321,8 +518,29 @@ index ad9e328..66024a3 100644
 +                .collect::<Vec<_>>(),
 +            [5, 2, 3]
 +        );
-+        assert_eq!(sink.collected.native_seen, 4);
-+        assert_eq!(sink.collected.native_excluded, 2);
++        assert_eq!(sink.collected.native_seen, 5);
++        assert_eq!(sink.collected.native_excluded, 3);
 +        assert_eq!(sink.collected.lost, 0);
 +    }
 +}
+diff --git a/venuos/scripts/buildstorm-profile.py b/venuos/scripts/buildstorm-profile.py
+index 0631c13..1e5baa6 100644
+--- a/venuos/scripts/buildstorm-profile.py
++++ b/venuos/scripts/buildstorm-profile.py
+@@ -197,7 +197,15 @@ def run(output, source, arch, mode, freq):
+     if mode in ('smoke', 'observe-smoke'):
+         command = "/venuos-profile --latency --sample-every 1 -- /bin/sh -c 'grep -q handle_syscall /proc/kallsyms && uname -m'"
+         if mode == 'observe-smoke':
+-            command = '/venuos-profile --observe --sample-every 1 --phase selftest'
++            command = (
++                'RUSTUP_TOOLCHAIN=nightly-2026-05-28 RUSTUP_HOME=/root/.rustup '
++                'CARGO_HOME=/root/.cargo /root/.cargo/bin/cargo --version && '
++                '/venuos-profile --observe --sample-every 1 --phase selftest && '
++                "/venuos-profile --observe --tree --sample-every 1 --phase tree -- "
++                "/bin/sh -c '/bin/echo VENUOS_TREE_OK; sleep 1' && "
++                'VENUOS_REAL_CARGO=/bin/echo VENUOS_COMPILE_PROFILE=1 '
++                '/root/.cargo/bin/cargo xtask arceos build --package tree-check'
++            )
+         manifest.update(official_workload=False, require_probe=True)
+     if mode in ('count', 'latency'):
+         options = ' --latency --sample-every 1024' if mode == 'latency' else ''
