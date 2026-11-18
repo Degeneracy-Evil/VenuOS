@@ -1,0 +1,89 @@
+0x0000000000000000
+??
+??:0
+0xffffffff806dfdd4
+.L0 
+starryos.d56c99b81b9e405a-cgu.0:?
+0xffffffff8042789c
+<core::result::Result<(), ax_task::thread::error::TaskError>>::unwrap_or_else::<ax_task::sync::mutex::task_result<(), ax_task::thread::error::TaskError>::{closure#0}>
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:1617
+ax_task::sync::mutex::task_result::<(), ax_task::thread::error::TaskError>
+/home/wzy/Venuos/components/ax-task/src/sync/mutex/mod.rs:596
+<ax_task::sync::mutex::PiMutexAlgorithm>::wait_for_handoff
+/home/wzy/Venuos/components/ax-task/src/sync/mutex/mod.rs:323
+<ax_task::sync::mutex::PiMutexAlgorithm>::lock_contended
+/home/wzy/Venuos/components/ax-task/src/sync/mutex/mod.rs:265
+0xffffffff8040dab8
+ax_task::runtime::sync::pi::pi_park_current_once
+/home/wzy/Venuos/components/ax-task/src/runtime/sync/pi.rs:?
+0xffffffff803975bc
+ax_runtime::guard::exit_scheduler_frame_guard_inner
+/home/wzy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/loongArch64-0.2.6/src/register/macros.rs:?
+0xffffffff8041075c
+ax_runtime::guard::exit_scheduler_frame_guard
+/home/wzy/Venuos/os/arceos/modules/axruntime/src/guard/mod.rs:?
+<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::scheduler_frame_guard_exit
+/home/wzy/Venuos/os/arceos/modules/axruntime/src/thread/runtime_impl.rs:364
+__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_scheduler_frame_guard_exit
+/home/wzy/Venuos/components/ax-task/src/runtime/interface.rs:32
+ax_task::runtime::interface::task_runtime::scheduler_frame_guard_exit
+/home/wzy/Venuos/components/ax-task/src/runtime/interface.rs:32
+<ax_task::runtime::context::RuntimeSchedulerFrameGuard as core::ops::drop::Drop>::drop
+/home/wzy/Venuos/components/ax-task/src/runtime/context.rs:352
+core::ptr::drop_glue::<ax_task::runtime::context::RuntimeSchedulerFrameGuard>
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:848
+ax_task::thread::current::park::commit_current_park_with_system
+/home/wzy/Venuos/components/ax-task/src/thread/current/park.rs:478
+0xffffffff8083d0d8
+core::sync::atomic::atomic_load::<u8, false>
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/sync/atomic.rs:4321
+<core::sync::atomic::Atomic<bool>>::load
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/sync/atomic.rs:774
+<ax_fs_ng::file::cache::CachedFile>::with_current_read_backing::<usize, page_table_generic::def::PagingError, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#3}>
+/home/wzy/Venuos/fs/ax-fs-ng/src/file/cache/mapping.rs:73
+<starry_kernel::mm::aspace::backend::cow::CowBackend>::with_current_page_backing::<usize, page_table_generic::def::PagingError, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#3}>
+/home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs:311
+<starry_kernel::mm::aspace::backend::MappingOperation>::with_current_page_backing::<usize, page_table_generic::def::PagingError, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#3}>
+/home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs:1248
+0xffffffff808c49b8
+<core::result::Result<core::option::Option<usize>, page_table_generic::def::PagingError>>::and_then::<usize, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#4}>
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:1489
+<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault
+/home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/mod.rs:6758
+0xffffffff806c775c
+<ax_task::sync::mutex::PiMutexAlgorithm>::new
+/home/wzy/Venuos/components/ax-task/src/sync/mutex/mod.rs:137
+<ax_task::sync::mutex::MutexBackend>::algorithm
+/home/wzy/Venuos/components/ax-task/src/sync/mutex/mod.rs:121
+<ax_task::sync::mutex::MutexBackend>::unlock_pi
+/home/wzy/Venuos/components/ax-task/src/sync/mutex/mod.rs:495
+<ax_task::sync::mutex::MutexBackend as lock_api::mutex::RawMutex>::unlock
+/home/wzy/Venuos/components/ax-task/src/sync/mutex/mod.rs:577
+<lock_api::mutex::MutexGuard<ax_task::sync::mutex::MutexBackend, starry_kernel::mm::aspace::AddrSpace> as core::ops::drop::Drop>::drop
+/home/wzy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/lock_api-0.4.14/src/mutex.rs:706
+core::ptr::drop_glue::<lock_api::mutex::MutexGuard<ax_task::sync::mutex::MutexBackend, starry_kernel::mm::aspace::AddrSpace>>
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:848
+<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan
+/home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/lifecycle.rs:1083
+0xffffffff807765c8
+starry_kernel::task::user::handle_user_page_fault
+/home/wzy/Venuos/os/StarryOS/kernel/src/task/user.rs:43
+0xffffffff80676f4c
+starry_kernel::task::user::new_user_task::{closure#0}
+/home/wzy/Venuos/os/StarryOS/kernel/src/task/user.rs:211
+<starry_kernel::task::user::new_user_task::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ops/function.rs:250
+0xffffffff806c7748
+<core::cell::UnsafeCell<starry_kernel::mm::aspace::AddrSpace>>::get
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cell.rs:2437
+<lock_api::mutex::MutexGuard<ax_task::sync::mutex::MutexBackend, starry_kernel::mm::aspace::AddrSpace> as core::ops::deref::DerefMut>::deref_mut
+/home/wzy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/lock_api-0.4.14/src/mutex.rs:697
+<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_page_fault_plan
+/home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/lifecycle.rs:1082
+0xffffffff801ad928
+core::sync::atomic::atomic_load::<u8, false>
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/sync/atomic.rs:4321
+<core::sync::atomic::Atomic<bool>>::load
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/sync/atomic.rs:774
+<ax_fs_ng::file::cache::CachedFile>::pin_read_page
+/home/wzy/Venuos/fs/ax-fs-ng/src/file/cache/mapping.rs:23
