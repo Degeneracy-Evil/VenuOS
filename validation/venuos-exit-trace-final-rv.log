@@ -1,0 +1,275 @@
+   Compiling venuos-profile-common v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile-common)
+   Compiling venuos-profile v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile)
+warning: venuos-profile@0.1.0:    Compiling venuos-profile-common v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile-common)
+warning: venuos-profile@0.1.0:    Compiling venuos-profile-ebpf v0.1.0 (/home/wzy/Venuos/venuos/probes/syscalls/venuos-profile-ebpf)
+warning: venuos-profile@0.1.0:     Finished `release` profile [optimized] target(s) in 1.08s
+    Finished `release` profile [optimized] target(s) in 2.25s
+debugfs 1.47.2 (1-Jan-2025)
+Allocated inode: 6040
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask starry test qemu --build-config /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml --qemu-config /home/wzy/Venuos/venuos/logs/probe-riscv64-gNtvpt/qemu.toml --rootfs /home/wzy/Venuos/venuos/logs/probe-riscv64-gNtvpt/rootfs.img`
+[2026-11-18T00:47:43Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-18T00:47:43Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+[2026-11-18T00:47:43Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-blk,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+   Compiling kprobe v0.6.0 (/home/wzy/Venuos/venuos/patches/kprobe)
+   Compiling rbpf v0.4.1 (/home/wzy/Venuos/venuos/patches/rbpf)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+    Finished `release` profile [optimized] target(s) in 2m 30s
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml ... done (151.13s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build bin=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (169.27s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (220.13ms)
+[axbuild] validated RISC-V Image header: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[2026-11-18T00:50:33Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/venuos/logs/probe-riscv64-gNtvpt/qemu.toml
+host initramfs: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.initramfs.cpio
+host initramfs: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.initramfs.symbols_kernel.axks.cpio
+Stripping ELF file...
+  original elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  stripped elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --binary-architecture=riscv64 /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.elf /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+running one external Starry QEMU case
+  build config: /home/wzy/Venuos/venuos/configs/build-riscv64-qemu.toml
+  qemu config: /home/wzy/Venuos/venuos/logs/probe-riscv64-gNtvpt/qemu.toml
+  rootfs: /home/wzy/Venuos/venuos/logs/probe-riscv64-gNtvpt/rootfs.img (writes discarded)
+[axbuild] qemu run package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json ...
+qemu-system-riscv64 -smp 8 -nographic -m 2G -cpu rv64 -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/probe-riscv64-gNtvpt/rootfs.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -machine virt -kernel /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin -initrd /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.initramfs.cpio
+
+OpenSBI v1.8
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : riscv-virtio,qemu
+Platform Features           : medeleg
+Platform HART Count         : 8
+Platform HART Protection    : pmp
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 10000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 407 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 151 KB
+Firmware Heap Offset        : 0x55000
+Firmware Heap Size          : 67 KB (total), 1 KB (reserved), 13 KB (used), 52 KB (free)
+Firmware Scratch Size       : 4096 B (total), 1464 B (used), 2632 B (free)
+Runtime SBI Version         : 3.0
+Standard SBI Extensions     : ipi,pmu,srst,sse,hsm,rfnc,fwft,time,base,legacy,dbcn,dbtr
+Experimental SBI Extensions : none
+
+Domain0 Name                : root
+Domain0 Boot HART           : 5
+Domain0 HARTs               : 0*,1*,2*,3*,4*,5*,6*,7*
+Domain0 Region00            : 0x0000000080000000-0x000000008003ffff M: (F,R,X) S/U: ()
+Domain0 Region01            : 0x0000000080040000-0x000000008007ffff M: (F,R,W) S/U: ()
+Domain0 Region02            : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region03            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region05            : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x00000000ffe00000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 5
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdch
+Boot HART ISA Extensions    : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 16 (0x0007fff8)
+Boot HART Debug Triggers    : 2 triggers
+Boot HART MIDELEG           : 0x0000000000001666
+Boot HART MEDELEG           : 0x0000000000f4b509
+RISC-V64 SBI kernel entry.
+Boot entropy source: FDT /chosen/rng-seed
+VM Load @PA:0x80200000
+VM Load Offset: 0x100200000
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080080000 (512 KiB)
+  Free   0x00000080080000 - 0x00000080200000 (1.5 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Free   0x00000080c00000 - 0x000000a0200000 (502 MiB)
+  Rsv    0x000000a0200000 - 0x000000a0679000 (4.47 MiB)
+  Free   0x000000a0679000 - 0x00000100000000 (1.49 GiB)
+Initialize RAM allocator: 0x80c00000..0xa0200000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x208000 bytes (8 CPUs)
+Flushed RAM used range to memory map: 0x80c00000..0x80c05000, current: 0x80c05000
+Flushed RAM used range to memory map: 0x80c05000..0x80e0d000, current: 0x80e0d000
+CPU-local areas allocated at 0x80c05000 - 0x80e0d000
+Mapping early memory regions...
+Ram                 : [0x0000000080000000, 0x0000000100000000) -> [0x0000000080000000, 0x0000000100000000) (2 GiB)
+Ram                 : [0xffffffc080000000, 0xffffffc100000000) -> [0x0000000080000000, 0x0000000100000000) (2 GiB)
+KImage              : [0xffffffff80000000, 0xffffffff80a00000) -> [0x0000000080200000, 0x0000000080c00000) (10 MiB)
+PerCpu              : [0xffffffe080c05000, 0xffffffe080e0d000) -> [0x0000000080c05000, 0x0000000080e0d000) (2.03 MiB)
+Boot page table at physical address: 0x80e0d000
+MMU Entry point at physical address: 0x80204430
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff80004430, sp=0xffffffe080c46000
+Trap vector at 0xffffffff800040b8
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080080000 (512 KiB)
+  Free   0x00000080080000 - 0x00000080200000 (1.5 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Rsv    0x00000080c00000 - 0x00000080c05000 (20 KiB)
+  PerCPU 0x00000080c05000 - 0x00000080e0d000 (2.03 MiB)
+  Boot   0x00000080e0d000 - 0x0000008161b000 (8.05 MiB)
+  Free   0x0000008161b000 - 0x000000a0200000 (491.89 MiB)
+  Rsv    0x000000a0200000 - 0x000000a0679000 (4.47 MiB)
+  Free   0x000000a0679000 - 0x00000100000000 (1.49 GiB)
+Jumping to main entry point at 0xffffffff8030df96 with SP 0xffffffe080c46000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = riscv64
+platform = riscv-virtio,qemu
+target = riscv64gc-unknown-none-elf
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 8
+
+Boot at 2026-11-18 00:50:34.069508700 UTC
+
+[37m[  0.689365 0:4294967296 [37max_gpu:128] [33mNo GPU device found[m[m
+[37m[  0.730177 0:4294967307 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  0.731543 0:4294967307 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  0.734900 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 14 tracepoints
+kmod subsystem initialized
+
+   OpenRC 0.63 is starting up Linux 10.0.0 (riscv64)
+
+ * /proc is already mounted
+ * Mounting /run ... [ ok ]
+ * /run/openrc: creating directory
+ * /run/lock: creating directory
+ * /run/lock: correcting owner
+ * Caching service dependencies ... [ ok ]
+ * Preparing Starry runtime ... [ ok ]
+Welcome to Starry OS!
+root@starry:~# [6n/usr/bin/venuos-profile && /usr/bin/venuos-profile --latency --sa
+mple-every 1 && /usr/bin/venuos-profile -- /bin/echo VENUOS_WORKLOAD_OK && ! /us
+r/bin/venuos-profile -- /bin/false >/tmp/venuos-profile-failure.log 2>&1 && grep
+ -q 'workload failed' /tmp/venuos-profile-failure.log && printf 'VENUOS_PROBE_CH
+ECK_%s
+> ' PASS
+[37m[ 11.815721 1:25769803820 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 11.819947 2:25769803820 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 11.828002 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 11.828437 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 11.828543 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 11.828591 1:25769803820 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_BEGIN latency=false sample_every=1024
+syscall	entries	sampled_completions	total_ns	max_ns
+155	32000	0	0	0
+132	96	0	0	0
+98	87	0	0	0
+135	64	0	0	0
+178	64	0	0	0
+215	33	0	0	0
+222	33	0	0	0
+93	32	0	0	0
+122	32	0	0	0
+172	32	0	0	0
+226	32	0	0	0
+VENUOS_PROFILE_PASS syscalls=11 lost=0 self_test_entries=32000
+[37m[ 14.828018 0:30064771116 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 14.829456 1:30064771116 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 14.831035 1:30064771116 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 14.831168 1:30064771116 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 14.831200 1:30064771116 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 14.831281 1:30064771116 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_RETURN_TRACEPOINT raw_syscalls:sys_exit
+VENUOS_PROFILE_BEGIN latency=true sample_every=1
+syscall	entries	sampled_completions	total_ns	max_ns
+155	32000	32000	70664078300	14987800
+132	96	96	7771400	337400
+98	71	71	1928045800	101844700
+135	64	64	8402800	1279200
+178	64	64	5031400	413500
+215	33	33	39185100	3797300
+222	33	33	31478500	1769400
+93	32	0	0	0
+122	32	32	29756100	3458100
+172	32	32	2617900	170600
+226	32	32	24244000	1794800
+VENUOS_PROFILE_PASS syscalls=11 lost=0 self_test_entries=32000
+[37m[ 18.071916 0:34359738412 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 18.073242 1:34359738412 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 18.074805 1:34359738412 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 18.074938 1:34359738412 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 18.074969 1:34359738412 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 18.075024 1:34359738412 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROFILE_BEGIN latency=false sample_every=1024
+VENUOS_WORKLOAD_OK
+syscall	entries	sampled_completions	total_ns	max_ns
+134	5	0	0	0
+214	2	0	0	0
+226	2	0	0	0
+25	1	0	0	0
+57	1	0	0	0
+64	1	0	0	0
+94	1	0	0	0
+96	1	0	0	0
+135	1	0	0	0
+174	1	0	0	0
+221	1	0	0	0
+222	1	0	0	0
+VENUOS_PROFILE_PASS syscalls=12 lost=0 self_test_entries=0
+[37m[ 18.361507 1:38654705708 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_BTF_LOAD[m[m
+[37m[ 18.362318 1:38654705708 [37mstarry_kernel::ebpf:341] [33mbpf: unsupported command BPF_LINK_CREATE[m[m
+[37m[ 18.363724 1:38654705708 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 18.363846 1:38654705708 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_CPUMAP not implemented[m[m
+[37m[ 18.363875 1:38654705708 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+[37m[ 18.363923 1:38654705708 [37mkbpf_basic::map:272] [31mbpf map type BPF_MAP_TYPE_DEVMAP not implemented[m[m
+VENUOS_PROBE_CHECK_PASS
+root@starry:~# [6n[axbuild] qemu run package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json ... done (19.22s)
