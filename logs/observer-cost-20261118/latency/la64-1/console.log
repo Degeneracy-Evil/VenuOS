@@ -411,3 +411,114 @@ cargo build --config /work/tgoskits/tmp/axbuild/std/config-loongarch64-unknown-l
    Compiling ax-cpu v0.8.3 (/work/tgoskits/components/axcpu)
    Compiling linux-raw-sys v0.12.1
    Compiling bitmaps v3.2.1
+   Compiling ax-io v0.6.1 (/work/tgoskits/components/axio)
+   Compiling axpoll v0.5.1 (/work/tgoskits/components/axpoll)
+   Compiling flatten_objects v0.2.4
+   Compiling ax-mm v0.5.28 (/work/tgoskits/os/arceos/modules/axmm)
+   Compiling ax-sync v0.5.28 (/work/tgoskits/os/arceos/modules/axsync)
+   Compiling ax-api v0.7.4 (/work/tgoskits/os/arceos/api/arceos_api)
+   Compiling ax-std v0.5.28 (/work/tgoskits/os/arceos/ulib/axstd)
+   Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
+    Finished `release` profile [optimized] target(s) in 23m 17s
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld.bin
+/root/.rustup/toolchains/nightly-2026-05-28-loongarch64-unknown-linux-gnu/lib/rustlib/loongarch64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/loongarch64-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-loongarch64-unknown-none-softfloat.toml ... done (1420.42s)
+[axbuild] cargo build elf=/work/tgoskits/target/loongarch64-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/loongarch64-unknown-linux-musl/release
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1452.93 cores=12 bytes=1714568 arch=loongarch64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+syscall	entries	sampled_completions	total_ns	max_ns
+98	107730	100	94513393110	65491369910
+291	92043	83	26928000	6009490
+78	68929	63	4737250	280850
+113	64047	58	4790500	179380
+233	38891	32	23042660	1860440
+56	37250	32	19598070	4105900
+63	34169	27	16973760	4152600
+57	28757	22	7747220	891180
+62	18650	14	1454260	945140
+222	17906	13	4878780	796370
+215	11866	5	3027500	1189190
+64	9635	3	598540	449900
+135	8955	4	232790	73540
+25	7778	4	139240	41100
+61	7735	4	4656790	4247190
+226	7060	3	2883850	2171980
+132	5516	0	0	0
+214	3148	1	184360	184360
+17	2675	0	0	0
+134	2613	0	0	0
+35	2539	0	0	0
+29	2288	0	0	0
+123	2260	0	0	0
+99	2165	0	0	0
+178	1930	0	0	0
+435	1776	0	0	0
+93	1277	0	0	0
+34	1199	0	0	0
+167	1139	0	0	0
+73	1012	0	0	0
+278	758	0	0	0
+261	734	0	0	0
+24	648	0	0	0
+124	589	0	0	0
+172	562	0	0	0
+439	550	0	0	0
+48	463	0	0	0
+59	424	0	0	0
+139	308	0	0	0
+221	288	0	0	0
+260	279	0	0	0
+276	274	0	0	0
+131	271	0	0	0
+96	259	0	0	0
+293	259	0	0	0
+94	247	0	0	0
+220	195	0	0	0
+67	178	0	0	0
+49	169	0	0	0
+199	159	0	0	0
+207	158	0	0	0
+88	157	0	0	0
+68	156	0	0	0
+32	95	0	0	0
+165	93	0	0	0
+43	72	0	0	0
+175	63	0	0	0
+174	56	0	0	0
+160	49	0	0	0
+176	23	0	0	0
+177	23	0	0	0
+23	20	0	0	0
+21	17	0	0	0
+19	16	0	0	0
+20	16	0	0	0
+22	16	0	0	0
+82	16	0	0	0
+173	9	0	0	0
+37	8	0	0	0
+169	7	0	0	0
+166	6	0	0	0
+55	4	0	0	0
+198	4	0	0	0
+203	4	0	0	0
+223	4	0	0	0
+46	3	0	0	0
+53	3	0	0	0
+430	3	0	0	0
+44	2	0	0	0
+95	2	0	0	0
+155	2	0	0	0
+216	2	0	0	0
+50	1	0	0	0
+52	1	0	0	0
+81	1	0	0	0
+107	1	0	0	0
+110	1	0	0	0
+133	1	0	0	0
+154	1	0	0	0
+VENUOS_PROFILE_PASS syscalls=89 lost=0 terminated_samples=0 self_test_entries=2
+BUILDSTORM_SCRIPT_EXIT=0
+# 
