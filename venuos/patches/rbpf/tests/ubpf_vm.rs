@@ -983,12 +983,12 @@ fn test_vm_jmp_unsigned_extend() {
     // we build it manually to bypass the verifier in `assemble(...)`
     #[rustfmt::skip]
     let insns = [
-        Insn { opc: LD_W_REG,  dst: 2, src: 1, off: 0, imm: 0 }, 
-        Insn { opc: BE,        dst: 2, src: 0, off: 0, imm: 32 }, 
-        Insn { opc: JEQ_IMM,   dst: 2, src: 0, off: 2, imm: 0x80000000u32 as i32 }, 
-        Insn { opc: MOV32_IMM, dst: 0, src: 0, off: 0, imm: 2 }, 
-        Insn { opc: EXIT,      dst: 0, src: 0, off: 0, imm: 0 }, 
-        Insn { opc: MOV32_IMM, dst: 0, src: 0, off: 0, imm: 1 }, 
+        Insn { opc: LD_W_REG,  dst: 2, src: 1, off: 0, imm: 0 },
+        Insn { opc: BE,        dst: 2, src: 0, off: 0, imm: 32 },
+        Insn { opc: JEQ_IMM,   dst: 2, src: 0, off: 2, imm: 0x80000000u32 as i32 },
+        Insn { opc: MOV32_IMM, dst: 0, src: 0, off: 0, imm: 2 },
+        Insn { opc: EXIT,      dst: 0, src: 0, off: 0, imm: 0 },
+        Insn { opc: MOV32_IMM, dst: 0, src: 0, off: 0, imm: 1 },
         Insn { opc: EXIT,      dst: 0, src: 0, off: 0, imm: 0 }
     ];
     let prog = insns.iter().flat_map(|x| x.to_array()).collect::<Vec<u8>>();

@@ -318,7 +318,7 @@ impl PtRegs {
             self.regs[5] as usize, // x5 (a5)
             self.regs[6] as usize, // x6 (a6)
             self.regs[7] as usize,
-        ] // x7 (a7)  
+        ] // x7 (a7)
     }
 }
 

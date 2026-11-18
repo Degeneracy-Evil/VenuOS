@@ -42,5 +42,11 @@
     "tests/ubpf_jit_x86_64.rs": "abba1dd5615c5c80e76f1de55a5814874cf1abbda90d7bf06470ec41e9898530",
     "tests/ubpf_verifier.rs": "1a38af62924ce54d76e5f1e82e851ca3440b1e9a4a1383fb0123b79eec6eec39",
     "tests/ubpf_vm.rs": "13171831fe4514eca16416b2b21d2a53a50623f672b299bf2ece05bf2feefbe8"
-  }
+  },
+  "formatting_changes": [
+    "src/asm_parser.rs",
+    "tests/ubpf_vm.rs",
+    "examples/date.rs"
+  ],
+  "formatting_note": "Whitespace normalization only; the parser test retains its leading space using an explicit escape."
 }

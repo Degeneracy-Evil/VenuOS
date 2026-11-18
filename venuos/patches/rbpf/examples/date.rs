@@ -139,4 +139,3 @@ fn print_date(timestamp: u64) {
     println!("Current date and time (UTC): {year:04}-{month:02}-{day:02} {hours:02}:{minutes:02}:{seconds:02}");
     println!("Unix timestamp: {timestamp}");
 }
-

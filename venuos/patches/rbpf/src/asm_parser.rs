@@ -629,7 +629,7 @@ mod tests {
     fn test_initial_whitespace() {
         assert_eq!(
             parse(
-                " 
+                "\x20
                           exit"
             ),
             Ok(vec![Instruction {
