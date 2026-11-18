@@ -1,0 +1,29 @@
+{
+  "valid_pair": false,
+  "control_valid": true,
+  "observe_valid": false,
+  "input_hashes_verified": true,
+  "same_manifest_assets": true,
+  "same_cpu_placement": true,
+  "source_commit": "365a4e37c10327dc4717764aa4b404ac0676d570",
+  "control_official_seconds": 1489.31,
+  "observe_failed_official_seconds": 1993.05,
+  "failed_outer_increase_percent": 33.823717023319524,
+  "observe_native_window_seconds": 1538.14023995,
+  "native_vs_control_different_boundaries_percent": 3.278715643485919,
+  "axbuild_seconds": {
+    "control": 1460.81,
+    "observe": 1499.36,
+    "increase_percent": 2.638946885631932
+  },
+  "outside_native_window_seconds": 454.90976004999993,
+  "retained_fraction_of_window_percent": 66.23823909730878,
+  "retained_scheduler_percent": 99.3951625,
+  "native_outside_tree_percent": 73.41893717066257,
+  "loss": {
+    "buffer_capacity_rejections": 309196,
+    "source_ring_drops": 1269662,
+    "additional_collector_loss": 0
+  },
+  "warning": "Rejected pair. Surviving CPU samples cover only a prefix and have source loss and timer bias. No full-workload hotspot shares, scheduler totals or futex bottleneck conclusion."
+}

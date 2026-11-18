@@ -1,0 +1,64 @@
+{
+  "valid": false,
+  "diagnostic_only": true,
+  "metadata": {
+    "begin_ns": 127230723360,
+    "buffered_event_capacity_bytes": 1342177280,
+    "capture_backend": "native-percpu-ring+syscall-bpf-perf",
+    "cpu_policy": "timer-opportunity-per-cpu-at-most-20Hz",
+    "deferred_dropped_delta": 1269662,
+    "end_ns": 1665370963310,
+    "events": 8309196,
+    "format": 1,
+    "kinds": {
+      "1": 197,
+      "2": 5330554,
+      "3": 2621059,
+      "4": 47024,
+      "5": 1016,
+      "6": 150
+    },
+    "lost": 309196,
+    "mapping_policy": "process snapshots with capture timestamps; unresolved mappings remain unknown",
+    "native_records_outside_tree": 22943876,
+    "native_records_seen": 31250624,
+    "phase": "compile",
+    "scope_policy": "generation tree; native read precedes complete perf-head snapshots before filtering",
+    "stack_limit": 8,
+    "storage_policy": "bounded RAM during capture; gzip after native descriptor closes"
+  },
+  "artifacts": {
+    "EVENTS": {
+      "compressed_bytes": 123530410,
+      "sha256": "de8eec121cc0052ff7264aa2bf93a38b2357644ea08b6690286bfc70d3c76b43"
+    },
+    "MAPPINGS": {
+      "compressed_bytes": 119250,
+      "sha256": "e8976a54d1b60274bf6f74b590f86ace11635d20d3912cb136e27f3e43a9b85d"
+    }
+  },
+  "retained_events": 8000000,
+  "kinds": {
+    "5": 1016,
+    "2": 5330554,
+    "6": 150,
+    "4": 47024,
+    "3": 2621059,
+    "1": 197
+  },
+  "first_event_ns": 127255269600,
+  "last_event_ns": 1146092279390,
+  "window_seconds": 1538.14023995,
+  "retained_span_seconds": 1018.83700979,
+  "outside_window": 0,
+  "cpu_user": 20042,
+  "cpu_kernel": 26982,
+  "cpu_depth_limit": 22151,
+  "futex_samples": 51,
+  "source_sha256": "53df6346ef0385f12cb5b946223ed5fe2fcfc438a157cfcefae08c02411d11a7",
+  "symbols": {
+    "resolved_addresses": 8876,
+    "unresolved_frame_occurrences": 14658,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  }
+}
