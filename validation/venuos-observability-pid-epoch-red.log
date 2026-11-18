@@ -1,0 +1,14 @@
+.F.
+======================================================================
+FAIL: test_reused_pid_does_not_merge_distinct_futex_objects (__main__.Observations.test_reused_pid_does_not_merge_distinct_futex_objects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/scripts/test_observations.py", line 82, in test_reused_pid_does_not_merge_distinct_futex_objects
+    self.assertEqual(len(rows), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.117s
+
+FAILED (failures=1)
