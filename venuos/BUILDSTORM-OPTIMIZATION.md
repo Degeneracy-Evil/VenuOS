@@ -256,3 +256,23 @@ python3 venuos/scripts/buildstorm-ab.py --arch la64 \
 完整编译通过只证明此负载和资源条件下的行为，不等于所有 allocator 压力与系统调用均已验证。
 四个主机测试覆盖污染输入的启动前拒绝、完整批次的中位数、失败停止和 CPU 放置变化拒绝，
 不替代真实 QEMU。运行中的日志和冻结内核由既有备份进程持续推送到性能数据分支。
+
+### 6.4 本轮验证与运行状态
+
+源码 `88e2894` 已完成候选冻结；内核 ELF SHA-256 为
+`fa8ad67b137a0c47bbc37623b8f8dfc5aaed79f078c40a043a592b80c3fea35b`。
+`starryos.axks` 包含 TLSF 后端符号，未包含 buddy-slab 后端符号，确认 feature 实际生效。
+控制输入使用 `c3bf612` 的冻结内核；两提交之间的 Rust 源码没有改动，构建相关差异仅为
+Cargo feature 转发与候选配置。
+
+`cargo xtask clippy --package starry-kernel` 完成四架构共 76 项检查，包含新增 `tlsf` 组合，
+全部通过。LA 的 `cargo xtask starry test qemu --build-config ... --qemu-config ... --rootfs ... --fixed-elf ...`
+使用冻结候选 ELF，在 12 vCPU、8 GiB、VirtIO PCI 和官方磁盘快照上运行真实验证：
+官方 rustc/cargo 启动、编译验证程序、4 个线程各两轮分配 16 MiB、逐页写入并核对内容，
+输出 `VENUOS_ALLOCATOR_SMOKE_PASS` 和 `VENUOS_ALLOCATOR_SMOKE_EXIT=0`；项目入口退出 0。
+精确参数、验证程序和输出保存于本批次的 `qemu-smoke.toml` 与 `smoke.log`。
+
+后台比较于 2026-11-18 21:58 +0800 启动，计划六次完整编译，
+状态入口为 `logs/allocator-ab-20261118/timing/status.json`，进程与精确命令见 `launch.json`。
+完成时由 `summarize()` 生成 `timing/comparison.json`；在该文件出现且状态为 complete 之前，
+没有可报告的优化比例。当前验证不包含 RV 的 TLSF 运行，也不支持切换生产默认配置。
