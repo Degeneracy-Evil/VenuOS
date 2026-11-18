@@ -1,0 +1,20 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask clippy --package qperf`
+clippy started at: 2026-11-18 14:56:49 +0800
+running clippy for 1 package(s) with 1 check(s) from /home/wzy/Venuos
+[1/1] qperf (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p qperf -- -D warnings
+   Compiling zerocopy v0.8.62
+   Compiling qperf v0.1.0 (/home/wzy/Venuos/tools/qperf)
+   Compiling anyhow v1.0.104
+    Checking crossbeam-utils v0.8.23
+   Compiling syn v2.0.119
+    Checking crossbeam-channel v0.5.17
+   Compiling zerocopy-derive v0.8.62
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.74s
+ok: qperf (base)
+clippy summary: 1 package(s), 1 check(s), 1 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 1, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-18 14:56:54 +0800
+clippy elapsed: 4s
+all clippy checks passed
