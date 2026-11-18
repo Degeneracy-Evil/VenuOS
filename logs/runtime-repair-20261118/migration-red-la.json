@@ -1,0 +1,9 @@
+{
+  "original_path": "/home/wzy/Venuos/target/loongarch64-unknown-none-softfloat/release/build/starry-kernel/d9c7ef9d5c44a5eb/out/axtest_kernel-d9c7ef9d5c44a5eb",
+  "preserved_elf": "venuos/logs/runtime-repair-20261118/migration-red-la.elf.bin",
+  "sha256": "9c71d972cc2303f01e46ed8cb2722186353bf83ae5e5a48638a4f858b361de98",
+  "dependency": "crates.io kprobe 0.6.0",
+  "test": "return_callback_migration_keeps_destination_cpu_anchor",
+  "failure": "IRQ action nesting overflow after callback migration",
+  "log": "/tmp/venuos-kret-migration-red-la.log"
+}
