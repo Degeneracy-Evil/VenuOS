@@ -1,0 +1,151 @@
+{
+  "scope": "same QEMU11 boot plus 32000-syscall BPF self-test, not compile overhead",
+  "matching_input_counts": {
+    "qemu": 1,
+    "kernel": 1,
+    "image": 1,
+    "smp_memory": 1,
+    "cpus": 1
+  },
+  "prepared_probe_sha256": "ac3470d05fc84429ca66489a12a9dc88dc7fa2b08c772eff2dcbbde8b941aafe",
+  "results": [
+    {
+      "arch": "la64",
+      "round": 1,
+      "ok": true,
+      "timeout": false,
+      "script_exit": 0,
+      "elapsed_s": null,
+      "wall_s": 7.975525373592973,
+      "rss_peak": 353406976,
+      "mean_cpu_percent": 112.46151923911582,
+      "measurement": "qperf-observer-cost-screen",
+      "phases": {},
+      "mode": "control-before",
+      "wall_ratio_range": [
+        1.0,
+        1.018199550064279
+      ]
+    },
+    {
+      "arch": "la64",
+      "round": 1,
+      "ok": true,
+      "timeout": false,
+      "script_exit": 0,
+      "elapsed_s": null,
+      "wall_s": 58.94434076733887,
+      "rss_peak": 366030848,
+      "mean_cpu_percent": 540.9737507411016,
+      "measurement": "qperf-observer-cost-screen",
+      "phases": {
+        "plugin_install_s": 0.07113585062325001
+      },
+      "mode": "fp-19",
+      "qperf": {
+        "qperf_format_version": "3",
+        "record_timestamp": "elapsed_ns",
+        "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+        "callchain_method": "fp",
+        "callchain_enabled": "true",
+        "samples": "1033",
+        "dropped_samples": "0",
+        "sample_failures": "0",
+        "max_stack_depth": "256",
+        "frequency_hz": "19",
+        "arch": "loongarch64",
+        "output": "/home/wzy/Venuos/venuos/logs/observer-cost-20261118/qperf-cost/fp-19/la64-1/qperf.bin"
+      },
+      "wall_ratio_range": [
+        7.390653029893685,
+        7.525159589718951
+      ]
+    },
+    {
+      "arch": "la64",
+      "round": 1,
+      "ok": true,
+      "timeout": false,
+      "script_exit": 0,
+      "elapsed_s": null,
+      "wall_s": 59.10942014306784,
+      "rss_peak": 364707840,
+      "mean_cpu_percent": 554.2349868169892,
+      "measurement": "qperf-observer-cost-screen",
+      "phases": {
+        "plugin_install_s": 0.08152510784566402
+      },
+      "mode": "fp-1",
+      "qperf": {
+        "qperf_format_version": "3",
+        "record_timestamp": "elapsed_ns",
+        "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+        "callchain_method": "fp",
+        "callchain_enabled": "true",
+        "samples": "55",
+        "dropped_samples": "0",
+        "sample_failures": "0",
+        "max_stack_depth": "256",
+        "frequency_hz": "1",
+        "arch": "loongarch64",
+        "output": "/home/wzy/Venuos/venuos/logs/observer-cost-20261118/qperf-cost/fp-1/la64-1/qperf.bin"
+      },
+      "wall_ratio_range": [
+        7.41135127458557,
+        7.546234533151349
+      ]
+    },
+    {
+      "arch": "la64",
+      "round": 1,
+      "ok": true,
+      "timeout": false,
+      "script_exit": 0,
+      "elapsed_s": null,
+      "wall_s": 60.09396344050765,
+      "rss_peak": 359714816,
+      "mean_cpu_percent": 545.4128094752001,
+      "measurement": "qperf-observer-cost-screen",
+      "phases": {
+        "plugin_install_s": 0.07012960873544216
+      },
+      "mode": "leaf-19",
+      "qperf": {
+        "qperf_format_version": "3",
+        "record_timestamp": "elapsed_ns",
+        "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+        "callchain_method": "leaf",
+        "callchain_enabled": "false",
+        "samples": "1054",
+        "dropped_samples": "0",
+        "sample_failures": "0",
+        "max_stack_depth": "256",
+        "frequency_hz": "19",
+        "arch": "loongarch64",
+        "output": "/home/wzy/Venuos/venuos/logs/observer-cost-20261118/qperf-cost/leaf-19/la64-1/qperf.bin"
+      },
+      "wall_ratio_range": [
+        7.53479684729977,
+        7.671926759746373
+      ]
+    },
+    {
+      "arch": "la64",
+      "round": 1,
+      "ok": true,
+      "timeout": false,
+      "script_exit": 0,
+      "elapsed_s": null,
+      "wall_s": 7.83296886458993,
+      "rss_peak": 350969856,
+      "mean_cpu_percent": 113.93536278937697,
+      "measurement": "qperf-observer-cost-screen",
+      "phases": {},
+      "mode": "control-after",
+      "wall_ratio_range": [
+        0.9821257531854831,
+        1.0
+      ]
+    }
+  ]
+}
