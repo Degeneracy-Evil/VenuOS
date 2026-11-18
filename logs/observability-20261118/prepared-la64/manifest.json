@@ -1,0 +1,44 @@
+{
+  "commit": "5badccab0a841004eff5d10ccdfb59d7ddab158d",
+  "started": "2026-11-18T16:28:13+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "kernel_sha256": {
+        "starryos": "6b5e7162de28939bf5d7853db2f705384ea2c365a171a7cdde82e48c8b3005ba",
+        "starryos.bin": "7d73a703308a7d47fff134d2fc06f5fb2e756f5cce8d2425236c620a6dadfb6e",
+        "starryos.axbt": "ce2a381b3a81e24996c5aa6d3dd0e1fe89d6e3be0e9f82b90460b6a0755e139c",
+        "starryos.axks": "cbd0f7113dd2204485925f2815f6d6590d3b2a8b4df157f7449773732d67d3d6",
+        "starryos.initramfs.cpio": "42b34c26e89f311e795abed8b531a087462fd11c5d218880beeaf5777e5644eb",
+        "vars-template.fd": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "7d73a703308a7d47fff134d2fc06f5fb2e756f5cce8d2425236c620a6dadfb6e",
+        "esp/EFI/BOOT/initramfs.cpio": "42b34c26e89f311e795abed8b531a087462fd11c5d218880beeaf5777e5644eb"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/observability-20261118/prepared-la64/rootfs.img",
+      "image_sha256": "ed1d801203e099cdd465c01fd7fea27568bc0738ae0011f8f798fb4978b22970",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "measurement": "prepared-profile-input",
+  "probe_sha256": "760b1e20cab51cb1b28d3d1bc2a0793f62ee54374b8524969f7942aa76709a9c",
+  "original_image": "/home/wzy/sdcard-la-pub.img",
+  "compile_shim_sha256": "edfac634b48d39a84a0306c89caca5a10dd88924edecf268d7e8b70d63a31bab",
+  "source_worktree": {
+    "dirty": true,
+    "patch_sha256": "7140786a561e382623a263dd6241b268ec653f22d659f396638ea4a6a6ba5b96",
+    "untracked_sha256": {
+      "os/StarryOS/kernel/src/tracepoint/cpu.rs": "6666b9f499665fd558c8c40c3f01d92e1e7d736c4f90dbf2a791cf55b3650801",
+      "venuos/probes/syscalls/cargo-shim.sh": "edfac634b48d39a84a0306c89caca5a10dd88924edecf268d7e8b70d63a31bab",
+      "venuos/probes/syscalls/venuos-profile-ebpf/src/observe.rs": "32acc0d6af24adb411f6974f35fb18eb945236a3e40b76541f3cec8a2d0250a4",
+      "venuos/probes/syscalls/venuos-profile/src/observe.rs": "b2a30950bf227246b9004b9fec3b19831bccbff62f8f92902a52c9bbe7e12d60",
+      "venuos/scripts/analyze-observations.py": "be914ee0adf421ddb089f0323af610835f96abc290a5046f3982367bdeae2744",
+      "venuos/scripts/test_observations.py": "491f619c422e71bc908e2b7b1e5bb576e17788c7ebf33705ccd4c45b0182d5d0"
+    }
+  }
+}
