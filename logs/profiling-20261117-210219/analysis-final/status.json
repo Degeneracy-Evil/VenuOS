@@ -1,0 +1,28 @@
+{
+  "state": "incomplete",
+  "qperf": {
+    "rv64": "timeout_10800s",
+    "la64": "timeout_10800s"
+  },
+  "latency": {
+    "rv64": {
+      "official_workload_passed": true,
+      "elapsed_s": 2326.74,
+      "change_percent": 5.724866522776306,
+      "probe_data_valid": false,
+      "kretprobe_pool_exhaustion_warnings": 798021,
+      "syscall_entries": 942180,
+      "sampled_completions": 195
+    },
+    "la64": {
+      "official_workload_passed": false,
+      "failure": "MemoryAccessAddressError",
+      "first_fault_ip": "0xffffffff80426fe4",
+      "first_symbol": "PiMutexAlgorithm::spin_on_owner",
+      "kretprobe_pool_exhaustion_warnings": 154,
+      "root_cause": "not established"
+    }
+  },
+  "no_active_measurements": true,
+  "next": "Investigate qperf callback overhead and kretprobe instance lifecycle before rerunning latency. Preserve completed controls/counts."
+}
