@@ -138,3 +138,93 @@ pub(super) fn observability_health_snapshot() -> alloc::string::String {
     }
     text
 }
+
+#[cfg(feature = "venuos-fault-metrics")]
+mod fault_metrics {
+    use alloc::{string::String, sync::Arc};
+
+    use ax_runtime::hal::time::monotonic_time_nanos;
+    use axfs_ng_vfs::{NodePermission, VfsError, VfsResult};
+    use venuos_fault_metrics::Window;
+
+    use crate::{
+        pseudofs::{DirMapping, DirectRwFsFileOps, SeqObject, SimpleFs, SpecialFsFile},
+        sync::Mutex,
+    };
+
+    static WINDOW: Mutex<Window> = Mutex::new(Window::new());
+
+    fn authorize() -> VfsResult<()> {
+        let current = crate::task::try_current_user_task()
+            .ok()
+            .flatten()
+            .ok_or(VfsError::PermissionDenied)?;
+        let thread = current.as_thread();
+        if !thread.cred().has_cap_sys_admin()
+            || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+        {
+            return Err(VfsError::PermissionDenied);
+        }
+        Ok(())
+    }
+
+    struct StartWindow;
+
+    impl DirectRwFsFileOps for StartWindow {
+        fn read_at(&self, _buf: &mut [u8], _offset: u64) -> VfsResult<usize> {
+            Err(VfsError::InvalidInput)
+        }
+
+        fn write_at(&self, buf: &[u8], offset: u64) -> VfsResult<usize> {
+            authorize()?;
+            let seconds: u64 = core::str::from_utf8(buf)
+                .map_err(|_| VfsError::InvalidInput)?
+                .trim_ascii()
+                .parse()
+                .map_err(|_| VfsError::InvalidInput)?;
+            if offset != 0 || !(1..=60).contains(&seconds) {
+                return Err(VfsError::InvalidInput);
+            }
+            if !WINDOW.lock().start(seconds, monotonic_time_nanos) {
+                return Err(VfsError::ResourceBusy);
+            }
+            Ok(buf.len())
+        }
+    }
+
+    fn snapshot() -> VfsResult<String> {
+        authorize()?;
+        WINDOW
+            .lock()
+            .report(monotonic_time_nanos)
+            .ok_or(VfsError::ResourceBusy)
+    }
+
+    pub(super) fn register(root: &mut DirMapping, fs: Arc<SimpleFs>) {
+        root.add(
+            "fault_metrics_window",
+            SpecialFsFile::new_regular_with_perm(
+                fs.clone(),
+                StartWindow,
+                NodePermission::from_bits_truncate(0o200),
+            ),
+        );
+        root.add_dynamic("fault_metrics_report", move || {
+            let report = snapshot();
+            SpecialFsFile::new_regular_with_perm(
+                fs.clone(),
+                SeqObject::new(move || report.clone()),
+                NodePermission::from_bits_truncate(0o400),
+            )
+            .into()
+        });
+    }
+}
+
+#[cfg(feature = "venuos-fault-metrics")]
+pub(super) fn register_fault_metrics(
+    root: &mut crate::pseudofs::DirMapping,
+    fs: alloc::sync::Arc<crate::pseudofs::SimpleFs>,
+) {
+    fault_metrics::register(root, fs);
+}

@@ -335,3 +335,28 @@ PTE 发布闭包。[MmPin::resolve_page_fault_plan](../os/StarryOS/kernel/src/mm
 现有 backing/EOF 校验与发布必须保持原子性，不能直接把 `publish()` 移出缓存锁。
 LA 的 `update_mmu_cache()` 每次成功缺页会执行本地地址 TLB 失效，因此 `flush_tlb` 样本
 也不能直接解释为远端 IPI 风暴。本轮只做离线分析，没有启动新计时或修改内核。
+
+### 6.7 缺页定向测量
+
+[缺页诊断 crate](probes/fault-metrics/src/lib.rs) 的 `measure_lock()` 在获取前、取得 guard 后与
+释放前读取客户机单调时钟，在 guard 释放后聚合。文件缓存统计在原有 MM 锁内汇总，
+其等待区间已经包含在 MM 提交持有时间内。各阶段的累计时间含调度延迟，且可跨并发任务重叠。
+原生调度采样能发现锁等待栈，但缺少每次获取和释放的边界。这里使用调用点计时来获得这两个边界，
+并保留原有 backing、epoch、EOF 验证和发布顺序。
+
+[LA64 诊断配置](configs/build-loongarch64-qemu-fault-metrics.toml) 启用
+`starry-kernel/venuos-fault-metrics`。初始用户命名空间的 `CAP_SYS_ADMIN` 可以写入
+`/sys/kernel/debug/tracing/fault_metrics_window` 启动 1–60 秒窗口。窗口到期后
+`fault_metrics_report` 提供本代的稳定文本。开始命令由控制锁串行化，热路径只访问固定容量分片，
+分片内不执行 I/O 或分配。报告只接收在本代窗口内开始和结束且已聚合的记录。过期窗口可重启。
+
+统计范围是整个客户机。缺页准备按私有匿名、文件、换入及其他类型计数，并标记原 PTE 是否存在。
+已有 PTE 的分组包括但不限于 COW。报告另外计量重试和本地/远端 TLB 调用。
+缓存发布按 `CachedFileIdentity` 聚合，身份在单轮有效。文件表满时合并到 `untracked`，
+该部分仍参与全量直方图。当前没有路径名、互斥锁持有者或其他缓存调用点的持有分布。
+百分位报告的是以 2 为底的纳秒桶范围。运行时开销需要单独对照，诊断轮用来判断机制。
+
+[运行器](scripts/buildstorm-fault-metrics.py) 在客户机快照的 `/tmp` 安装 Cargo 包装器，
+使用已冻结镜像的 Cargo shim 进入正式编译命令。包装器在 Cargo 启动时记录时钟，
+后台等待指定秒数，再启用窗口。编译结束后才输出记录。主机端检查请求时间边界、等待与持有
+次数配对、文件计数和总时延的守恒，并要求实际命中两层锁。

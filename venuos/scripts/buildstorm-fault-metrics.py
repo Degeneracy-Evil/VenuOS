@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Run bounded fault-stage diagnostics on a frozen BuildStorm kernel."""
+import argparse
+from decimal import Decimal
+import importlib
+import json
+from pathlib import Path
+import re
+import shlex
+import signal
+
+base = importlib.import_module("buildstorm-baseline")
+GUEST = base.ROOT / "venuos/probes/fault-metrics/guest.sh"
+WRAPPER = "/tmp/venuos-fault-cargo"
+STAGES = set("""
+mm_plan_wait mm_plan_hold mm_apply_wait mm_apply_hold
+cache_publish_wait cache_publish_hold prepare_anon_missing prepare_anon_mapped
+prepare_file_missing prepare_file_mapped prepare_swap prepare_other_missing
+prepare_other_mapped fault_handled fault_retry fault_failed local_tlb remote_tlb
+""".split())
+
+
+def percentile(buckets, percent, max_ns):
+    count = sum(buckets)
+    if not count:
+        return None
+    rank = (count * percent + 99) // 100
+    for index, size in enumerate(buckets):
+        rank -= size
+        if rank <= 0:
+            lower = (1 << index) if index else 0
+            return [lower, min(max_ns, (2 << index) - 1) if index < 31 else max_ns]
+    raise AssertionError("percentile rank exceeds histogram")
+
+
+def recover(console, start, seconds):
+    origins = re.findall(r"(?m)^VENUOS_FAULT_STARTED (\d+\.\d+)$", console)
+    reports = re.findall(
+        r"(?ms)^VENUOS_FAULT_REPORT_BEGIN\n(.*?)^VENUOS_FAULT_REPORT_END$", console,
+    )
+    if len(origins) != 1 or len(reports) != 1:
+        raise ValueError("expected one completed fault metrics report")
+    rows = reports[0].splitlines()
+    label, version, generation, begin, end = rows[0].split()
+    begin, end = int(begin), int(end)
+    offset = begin / 1e9 - float(Decimal(origins[0]))
+    if (label, version) != ("window", "1") or int(generation) <= 0:
+        raise ValueError("unsupported fault metrics report")
+    if end - begin != seconds * 10**9 or not start <= offset <= start + 3:
+        raise ValueError(f"window outside requested duration/offset: {offset:.3f} s")
+    stages = {}
+    files = {}
+    untracked = None
+    for row in rows[1:]:
+        kind, *fields = row.split()
+        if kind == "hist":
+            stage, *values = fields
+            total, maximum, *buckets = map(int, values)
+            count = sum(buckets)
+            if (stage not in STAGES or stage in stages or len(buckets) != 32
+                    or min(total, maximum, *buckets) < 0 or not maximum <= total <= maximum * count
+                    or (count and not buckets[min(31, max(1, maximum).bit_length() - 1)])):
+                raise ValueError(f"invalid histogram for {stage}")
+            stages[stage] = dict(count=count, total_ns=total, max_ns=maximum, buckets=buckets,
+                                 p50_ns=percentile(buckets, 50, maximum),
+                                 p95_ns=percentile(buckets, 95, maximum),
+                                 p99_ns=percentile(buckets, 99, maximum))
+        elif kind == "file":
+            identity, *values = map(int, fields)
+            if identity <= 0 or identity in files or len(values) != 3 or values[0] <= 0 or min(values) < 0:
+                raise ValueError("invalid file totals")
+            files[identity] = values
+        elif kind == "untracked" and untracked is None:
+            untracked = list(map(int, fields))
+            if len(untracked) != 3 or min(untracked) < 0:
+                raise ValueError("invalid untracked totals")
+        else:
+            raise ValueError(f"unexpected report row: {kind}")
+    if set(stages) != STAGES or untracked is None:
+        raise ValueError("incomplete fault metrics report")
+    for lock in ("mm_plan", "mm_apply", "cache_publish"):
+        if stages[f"{lock}_wait"]["count"] != stages[f"{lock}_hold"]["count"]:
+            raise ValueError(f"mismatched wait/hold counts for {lock}")
+    cache_wait = stages["cache_publish_wait"]
+    cache_hold = stages["cache_publish_hold"]
+    if cache_wait["count"] == 0 or stages["mm_apply_wait"]["count"] == 0:
+        raise ValueError("window did not exercise MM and file-cache publication")
+    totals = [sum(args) for args in zip(*files.values(), untracked, strict=True)]
+    if totals != [cache_wait["count"], cache_wait["total_ns"], cache_hold["total_ns"]]:
+        raise ValueError("file totals do not reconcile with cache publication histograms")
+    return dict(generation=int(generation), begin_ns=begin, end_ns=end,
+                offset_s=round(offset, 6), stages=stages,
+                files_by_wait=[dict(cache_id=key, count=values[0], wait_ns=values[1], hold_ns=values[2])
+                               for key, values in sorted(files.items(), key=lambda row: -row[1][1])],
+                untracked_files=dict(calls=untracked[0], wait_ns=untracked[1], hold_ns=untracked[2]))
+
+
+def run(args):
+    output, source = args.output.resolve(), args.prepared.resolve()
+    output.mkdir(parents=True)
+    try:
+        original = json.loads((source / "manifest.json").read_text())
+        manifest = base.freeze(output, [args.arch], True, original["requested_node"], source)
+        source_text = GUEST.read_text()
+        # Install only in the guest snapshot. The frozen image stays byte-identical.
+        encoded = source_text.replace("\\", "\\\\").replace("\n", r"\n")
+        install = f"printf %b {shlex.quote(encoded)} > {WRAPPER} && chmod 700 {WRAPPER}"
+        env = (f"VENUOS_REAL_CARGO={WRAPPER} VENUOS_FAULT_START={args.start} "
+               f"VENUOS_FAULT_SECONDS={args.seconds}")
+        if args.smoke:
+            workload = (f"{env} VENUOS_FAULT_SMOKE=1 RUSTUP_TOOLCHAIN=nightly-2026-05-28 "
+                        f"RUSTUP_HOME=/root/.rustup CARGO_HOME=/root/.cargo {WRAPPER} xtask arceos build")
+        else:
+            workload = f"{env} /bin/sh /glibc/buildstorm_testcode.sh"
+        # A one-line shell command avoids dispatching the runner's exit marker
+        # before the whole multiline guest script is received.
+        payload = install + " && " + workload
+        manifest.update(measurement="fault-metrics", official_workload=not args.smoke,
+                        guest_command=f"/bin/sh -c {shlex.quote(payload)}",
+                        fault_window=dict(start_seconds=args.start, duration_seconds=args.seconds),
+                        guest_shim_sha256=base.sha256(GUEST))
+        base.write_json(output / "manifest.json", manifest)
+        result = base.run_round(output, manifest, args.arch, 1, 300 if args.smoke else 10800)
+        if not result["ok"]:
+            raise RuntimeError("guest workload did not complete successfully")
+        console = (output / f"{args.arch}-1/console.log").read_text(errors="replace")
+        report = recover(console, args.start, args.seconds)
+        base.write_json(output / "fault-metrics.json", report)
+        base.write_json(output / "status.json", dict(state="complete", result=result))
+    except BaseException as error:
+        base.write_json(output / "status.json", dict(state="failed", error=str(error)))
+        raise
+
+
+def interrupted(signum, _frame):
+    raise KeyboardInterrupt(f"signal {signum}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prepared", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--arch", choices=base.TARGETS, default="la64")
+    parser.add_argument("--start", type=int, default=700)
+    parser.add_argument("--seconds", type=int, default=30)
+    parser.add_argument("--smoke", action="store_true")
+    args = parser.parse_args()
+    if args.output.exists() or not 0 <= args.start <= 14400 or not 1 <= args.seconds <= 60:
+        parser.error("use a new output, start 0..14400 and duration 1..60")
+    signal.signal(signal.SIGINT, interrupted)
+    signal.signal(signal.SIGTERM, interrupted)
+    run(args)
+
+
+if __name__ == "__main__":
+    main()

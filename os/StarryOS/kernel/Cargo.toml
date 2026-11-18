@@ -30,6 +30,7 @@ memtrack = ["ax-alloc/tracking"]
 # Select the existing TLSF backend for controlled allocator comparisons.
 tlsf = ["ax-alloc/tlsf"]
 qperf-metrics = ["ax-runtime/qperf-metrics"]
+venuos-fault-metrics = ["dep:venuos-fault-metrics", "ax-fs-ng/venuos-fault-metrics"]
 # Exposes a debugfs-only synchronization hook used by the real userspace QEMU
 # regression for faultable user copies. Production builds must not enable it.
 uaccess-lock-regression = []
@@ -58,6 +59,7 @@ axtest-coverage = ["dep:axtest", "axtest/coverage"]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(axtest)', 'cfg(axtest_coverage)', 'cfg(feature, values("ax-std"))'] }
 
 [dependencies]
+venuos-fault-metrics = { path = "../../../venuos/probes/fault-metrics", optional = true }
 ax-block = { workspace = true, features = ["cache"] }
 axtest = { workspace = true, optional = true }
 ax-alloc = { workspace = true }

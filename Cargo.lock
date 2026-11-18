@@ -1087,6 +1087,7 @@ dependencies = [
  "scope-local",
  "slab",
  "starry-fatfs",
+ "venuos-fault-metrics",
 ]
 
 [[package]]
@@ -8188,6 +8189,7 @@ dependencies = [
  "tock-registers 0.10.1",
  "uluru",
  "usb-serial",
+ "venuos-fault-metrics",
  "x86",
  "xmas-elf",
  "zerocopy",
@@ -9454,6 +9456,14 @@ name = "vcpkg"
 version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
+
+[[package]]
+name = "venuos-fault-metrics"
+version = "0.1.0"
+dependencies = [
+ "ax-lazyinit",
+ "ax-sync",
+]
 
 [[package]]
 name = "version_check"

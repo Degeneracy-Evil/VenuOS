@@ -68,21 +68,31 @@ impl CachedFile {
         backing: &CachedPageBacking,
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
-        let mut cache = self.shared.page_cache.lock();
-        let end = (u64::from(number) + 1) * PAGE_SIZE as u64;
-        if self.shared.updating.load(Ordering::Acquire)
-            || self
-                .shared
-                .mapping_update_in_progress
-                .load(Ordering::Acquire)
-            || self.mapping_epoch() != epoch
-            || end > self.shared.len()
-            || !cache
-                .get_mut(&number)
-                .is_some_and(|page| page.matches_backing(backing))
-        {
-            return Ok(None);
-        }
-        publish().map(Some)
+        let publish_current = |cache: &mut super::CachedPages| {
+            let end = (u64::from(number) + 1) * PAGE_SIZE as u64;
+            if self.shared.updating.load(Ordering::Acquire)
+                || self
+                    .shared
+                    .mapping_update_in_progress
+                    .load(Ordering::Acquire)
+                || self.mapping_epoch() != epoch
+                || end > self.shared.len()
+                || !cache
+                    .get_mut(&number)
+                    .is_some_and(|page| page.matches_backing(backing))
+            {
+                return Ok(None);
+            }
+            publish().map(Some)
+        };
+        #[cfg(feature = "venuos-fault-metrics")]
+        return venuos_fault_metrics::measure_lock(
+            venuos_fault_metrics::LockSite::CachePublish,
+            self.identity().get(),
+            || self.shared.page_cache.lock(),
+            publish_current,
+        );
+        #[cfg(not(feature = "venuos-fault-metrics"))]
+        publish_current(&mut self.shared.page_cache.lock())
     }
 }

@@ -861,6 +861,8 @@ fn init_events(fs: Arc<SimpleFs>) -> DirMaker {
 pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
     let mut tracing_root = DirMapping::new();
     tracing_root.set_cacheable(false);
+    #[cfg(feature = "venuos-fault-metrics")]
+    control::register_fault_metrics(&mut tracing_root, fs.clone());
     tracing_root.add(
         "observability_events",
         crate::pseudofs::Device::new(

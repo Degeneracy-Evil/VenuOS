@@ -1,0 +1,331 @@
+//! Bounded diagnostic histograms for page-fault stages and lock call sites.
+#![no_std]
+
+extern crate alloc;
+
+use alloc::string::String;
+use core::{
+    fmt::Write,
+    ops::DerefMut,
+    sync::atomic::{AtomicU64, Ordering},
+};
+
+use ax_lazyinit::LazyInit;
+use ax_sync::RawSpinLock;
+
+const SHARDS: usize = 32;
+const FILES_PER_SHARD: usize = 8;
+const BUCKETS: usize = 32;
+
+static CLOCK: LazyInit<fn() -> u64> = LazyInit::new();
+static ACTIVE: AtomicU64 = AtomicU64::new(0);
+static DEADLINE: AtomicU64 = AtomicU64::new(0);
+static DATA: [RawSpinLock<Shard>; SHARDS] = [const { RawSpinLock::new(Shard::new()) }; SHARDS];
+
+#[derive(Clone, Copy)]
+#[repr(usize)]
+pub enum Stage {
+    MmPlanWait,
+    MmPlanHold,
+    MmApplyWait,
+    MmApplyHold,
+    CachePublishWait,
+    CachePublishHold,
+    PrepareAnonymousMissing,
+    PrepareAnonymousMapped,
+    PrepareFileMissing,
+    PrepareFileMapped,
+    PrepareSwap,
+    PrepareOtherMissing,
+    PrepareOtherMapped,
+    FaultHandled,
+    FaultRetry,
+    FaultFailed,
+    LocalTlb,
+    RemoteTlb,
+}
+
+const STAGES: &[(Stage, &str)] = &[
+    (Stage::MmPlanWait, "mm_plan_wait"),
+    (Stage::MmPlanHold, "mm_plan_hold"),
+    (Stage::MmApplyWait, "mm_apply_wait"),
+    (Stage::MmApplyHold, "mm_apply_hold"),
+    (Stage::CachePublishWait, "cache_publish_wait"),
+    (Stage::CachePublishHold, "cache_publish_hold"),
+    (Stage::PrepareAnonymousMissing, "prepare_anon_missing"),
+    (Stage::PrepareAnonymousMapped, "prepare_anon_mapped"),
+    (Stage::PrepareFileMissing, "prepare_file_missing"),
+    (Stage::PrepareFileMapped, "prepare_file_mapped"),
+    (Stage::PrepareSwap, "prepare_swap"),
+    (Stage::PrepareOtherMissing, "prepare_other_missing"),
+    (Stage::PrepareOtherMapped, "prepare_other_mapped"),
+    (Stage::FaultHandled, "fault_handled"),
+    (Stage::FaultRetry, "fault_retry"),
+    (Stage::FaultFailed, "fault_failed"),
+    (Stage::LocalTlb, "local_tlb"),
+    (Stage::RemoteTlb, "remote_tlb"),
+];
+
+#[derive(Clone, Copy)]
+pub enum LockSite {
+    MmPlan,
+    MmApply,
+    CachePublish,
+}
+
+impl LockSite {
+    fn stages(self) -> (Stage, Stage) {
+        match self {
+            Self::MmPlan => (Stage::MmPlanWait, Stage::MmPlanHold),
+            Self::MmApply => (Stage::MmApplyWait, Stage::MmApplyHold),
+            Self::CachePublish => (Stage::CachePublishWait, Stage::CachePublishHold),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Histogram {
+    buckets: [u64; BUCKETS],
+    total_ns: u64,
+    max_ns: u64,
+}
+
+impl Histogram {
+    const EMPTY: Self = Self {
+        buckets: [0; BUCKETS],
+        total_ns: 0,
+        max_ns: 0,
+    };
+
+    fn record(&mut self, ns: u64) {
+        let bucket = (ns.max(1).ilog2() as usize).min(BUCKETS - 1);
+        self.buckets[bucket] += 1;
+        self.total_ns += ns;
+        self.max_ns = self.max_ns.max(ns);
+    }
+
+    fn merge(&mut self, other: Self) {
+        for (dst, src) in self.buckets.iter_mut().zip(other.buckets) {
+            *dst += src;
+        }
+        self.total_ns += other.total_ns;
+        self.max_ns = self.max_ns.max(other.max_ns);
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct FileTotals {
+    id: u64,
+    calls: u64,
+    wait_ns: u64,
+    hold_ns: u64,
+}
+
+impl FileTotals {
+    const EMPTY: Self = Self {
+        id: 0,
+        calls: 0,
+        wait_ns: 0,
+        hold_ns: 0,
+    };
+
+    fn record(&mut self, wait_ns: u64, hold_ns: u64) {
+        self.calls += 1;
+        self.wait_ns += wait_ns;
+        self.hold_ns += hold_ns;
+    }
+}
+
+struct Shard {
+    stages: [Histogram; STAGES.len()],
+    files: [FileTotals; FILES_PER_SHARD],
+    untracked_files: FileTotals,
+}
+
+impl Shard {
+    const fn new() -> Self {
+        Self {
+            stages: [Histogram::EMPTY; STAGES.len()],
+            files: [FileTotals::EMPTY; FILES_PER_SHARD],
+            untracked_files: FileTotals::EMPTY,
+        }
+    }
+
+    fn record_file(&mut self, id: u64, wait_ns: u64, hold_ns: u64) {
+        let index = self
+            .files
+            .iter()
+            .position(|file| file.id == id)
+            .or_else(|| self.files.iter().position(|file| file.id == 0));
+        if let Some(index) = index {
+            self.files[index].id = id;
+            self.files[index].record(wait_ns, hold_ns);
+        } else {
+            self.untracked_files.record(wait_ns, hold_ns);
+        }
+    }
+}
+
+/// A diagnostic interval starts and ends in one active window.
+pub struct Timer {
+    generation: u64,
+    start_ns: u64,
+    clock: fn() -> u64,
+}
+
+impl Timer {
+    pub fn start() -> Option<Self> {
+        let generation = ACTIVE.load(Ordering::Acquire);
+        if generation == 0 {
+            return None;
+        }
+        let clock = *CLOCK.get()?;
+        let start_ns = clock();
+        (start_ns < DEADLINE.load(Ordering::Relaxed)).then_some(Self {
+            generation,
+            start_ns,
+            clock,
+        })
+    }
+
+    pub fn finish(self, stage: Stage, key: u64) {
+        let end_ns = (self.clock)();
+        self.record(key, end_ns, |shard| {
+            shard.stages[stage as usize].record(end_ns.saturating_sub(self.start_ns));
+        });
+    }
+
+    fn record(&self, key: u64, end_ns: u64, write: impl FnOnce(&mut Shard)) {
+        let mut shard = DATA[key as usize % SHARDS].lock_irqsave();
+        if ACTIVE.load(Ordering::Acquire) == self.generation
+            && end_ns <= DEADLINE.load(Ordering::Relaxed)
+        {
+            write(&mut shard);
+        }
+    }
+}
+
+/// Measures acquisition and the interval up to releasing the guard.
+/// The callback runs under the original guard. Aggregation follows its release.
+/// Use a nonzero cache identity for file publication and an MM identity otherwise.
+#[inline]
+pub fn measure_lock<G: DerefMut, R>(
+    site: LockSite,
+    key: u64,
+    acquire: impl FnOnce() -> G,
+    work: impl FnOnce(&mut G::Target) -> R,
+) -> R {
+    let Some(timer) = Timer::start() else {
+        return work(&mut acquire());
+    };
+    let mut guard = acquire();
+    let acquired_ns = (timer.clock)();
+    let result = work(&mut guard);
+    let end_ns = (timer.clock)();
+    drop(guard);
+    let wait_ns = acquired_ns.saturating_sub(timer.start_ns);
+    let hold_ns = end_ns.saturating_sub(acquired_ns);
+    let (wait, hold) = site.stages();
+    timer.record(key, end_ns, |shard| {
+        shard.stages[wait as usize].record(wait_ns);
+        shard.stages[hold as usize].record(hold_ns);
+        if matches!(site, LockSite::CachePublish) {
+            shard.record_file(key, wait_ns, hold_ns);
+        }
+    });
+    result
+}
+
+/// Owned by the kernel control endpoint under its sleepable mutex.
+pub struct Window {
+    generation: u64,
+    begin_ns: u64,
+    deadline_ns: u64,
+}
+
+impl Window {
+    pub const fn new() -> Self {
+        Self {
+            generation: 0,
+            begin_ns: 0,
+            deadline_ns: 0,
+        }
+    }
+
+    /// Opens one window up to 60 seconds long. An expired unread window may be replaced.
+    pub fn start(&mut self, seconds: u64, clock: fn() -> u64) -> bool {
+        if !(1..=60).contains(&seconds) || clock() < self.deadline_ns {
+            return false;
+        }
+        let Some(generation) = self.generation.checked_add(1) else {
+            return false;
+        };
+        CLOCK.call_once(|| clock);
+        ACTIVE.store(0, Ordering::Release);
+        for shard in &DATA {
+            *shard.lock_irqsave() = Shard::new();
+        }
+        self.generation = generation;
+        self.begin_ns = clock();
+        self.deadline_ns = self.begin_ns.saturating_add(seconds * 1_000_000_000);
+        DEADLINE.store(self.deadline_ns, Ordering::Relaxed);
+        ACTIVE.store(generation, Ordering::Release);
+        true
+    }
+
+    /// Returns an immutable report after expiry. A live window is not disturbed.
+    pub fn report(&self, clock: fn() -> u64) -> Option<String> {
+        if self.generation == 0 || clock() < self.deadline_ns {
+            return None;
+        }
+        ACTIVE.store(0, Ordering::Release);
+        let mut text = alloc::format!(
+            "window 1 {} {} {}\n",
+            self.generation,
+            self.begin_ns,
+            self.deadline_ns
+        );
+        for (stage, name) in STAGES {
+            let mut total = Histogram::EMPTY;
+            for shard in &DATA {
+                total.merge(shard.lock_irqsave().stages[*stage as usize]);
+            }
+            write!(text, "hist {name} {} {}", total.total_ns, total.max_ns).unwrap();
+            for count in total.buckets {
+                write!(text, " {count}").unwrap();
+            }
+            text.push('\n');
+        }
+        let mut other = FileTotals::EMPTY;
+        for shard in &DATA {
+            let (files, untracked) = {
+                let shard = shard.lock_irqsave();
+                (shard.files, shard.untracked_files)
+            };
+            for file in files.into_iter().filter(|file| file.calls != 0) {
+                writeln!(
+                    text,
+                    "file {} {} {} {}",
+                    file.id, file.calls, file.wait_ns, file.hold_ns
+                )
+                .unwrap();
+            }
+            other.calls += untracked.calls;
+            other.wait_ns += untracked.wait_ns;
+            other.hold_ns += untracked.hold_ns;
+        }
+        writeln!(
+            text,
+            "untracked {} {} {}",
+            other.calls, other.wait_ns, other.hold_ns
+        )
+        .unwrap();
+        Some(text)
+    }
+}
+
+impl Default for Window {
+    fn default() -> Self {
+        Self::new()
+    }
+}

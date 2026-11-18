@@ -83,6 +83,15 @@
 | `os/StarryOS/kernel/src/syscall/task/clone.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
 | `os/StarryOS/kernel/src/syscall/task/execve.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
 
+缺页定向测量通过 feature 接入，聚合及运行工具位于 `venuos/`。
+
+| 路径 | 类别 | 原因 |
+| --- | --- | --- |
+| `Cargo.toml`、`Cargo.lock`、`fs/ax-fs-ng/Cargo.toml`、`os/StarryOS/kernel/Cargo.toml` | seam | 注册独立诊断 crate 和可选依赖。 |
+| `fs/ax-fs-ng/src/file/cache/mapping.rs` | seam | 在现有文件页缓存发布锁的获取与释放边界测量。 |
+| `os/StarryOS/kernel/src/mm/aspace/lifecycle.rs` | seam | 在规划、提交、准备和 TLB 边界加入可选计时。 |
+| `os/StarryOS/kernel/src/tracepoint/{mod,control}.rs` | seam | 注册有界测量窗口与只读报告。 |
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：
