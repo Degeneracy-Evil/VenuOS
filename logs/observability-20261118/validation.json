@@ -123,7 +123,7 @@
       "ax-runtime"
     ]
   },
-  "note": "Kernel axtest logs predate final ring allocation/capacity tuning. Final source has both-architecture probe integration, raw LA analysis and 72 kernel Clippy checks. Formal compilation control/observe pair is running; no overhead conclusion yet.",
+  "note": "Final source integration evidence remains valid; formal workload exposed capture capacity and source ring drops. No full-workload zero-loss or overhead claim.",
   "source_inputs": "prepared-final-la64/manifest.json",
   "source_worktree_clean": true,
   "raw_final_la64": {
@@ -186,9 +186,11 @@
   },
   "formal_cost": {
     "directory": "formal-cost-la64",
-    "supervisor_pid": 2579451,
-    "state": "running",
-    "mode": "control",
-    "not_completed_evidence": true
+    "state": "failed",
+    "control_passed": true,
+    "observe_passed": false,
+    "recovered_diagnostics": "formal-cost-la64/recovery-invalid/report.json",
+    "comparison": "formal-cost-la64/recovery-invalid/comparison-invalid.json",
+    "note": "Export byte integrity verified; acquisition has source ring and capacity loss. Diagnostic-only CPU prefix, no valid overhead pair."
   }
 }
