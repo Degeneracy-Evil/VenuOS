@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-18T20:39:54+0800",
+  "captured_at": "2026-11-18T20:45:07+0800",
   "code_commit": "82754c170df900d4bec05557e7c9dfef653445aa",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -1135,8 +1135,8 @@
       "file": "logs/windowed-20261118/command.json"
     },
     "logs/windowed-20261118/supervisor.log": {
-      "sha256": "fed01135ae9aaacfcf61cc70de42dba69bfc287bc05eaa8a9d213da8b12fef0a",
-      "bytes": 126,
+      "sha256": "e5887b6dc62affeecf69c6eacb1587d085a7eb39ef7d49b3d2f159f5fe332ed7",
+      "bytes": 253,
       "encoding": "plain",
       "file": "logs/windowed-20261118/supervisor.log"
     },
@@ -1201,10 +1201,16 @@
       "file": "logs/windowed-20261118/segments-la64/plan.json"
     },
     "logs/windowed-20261118/segments-la64/status.json": {
-      "sha256": "4219c1377e6ca056bf2d1bdc63a717396b4a05744fe7d455ee3ec4cb6c4e59e4",
-      "bytes": 128,
+      "sha256": "3cec59f9513da0ed878880dea325ecfc3541bd3b7a8dcca9e13c516d61a33c91",
+      "bytes": 847,
       "encoding": "plain",
       "file": "logs/windowed-20261118/segments-la64/status.json"
+    },
+    "logs/windowed-20261118/segments-la64/completed.json": {
+      "sha256": "230e50ca2843a024813938caee758f8d90049797b73eb8148bafbf8b703c347a",
+      "bytes": 665,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/completed.json"
     },
     "logs/windowed-20261118/segments-la64/window-30/manifest.json": {
       "sha256": "9e10632e389d08708170de13ab6cab2697138b569c6ef94f8ea74cabc0e5bd05",
@@ -1213,10 +1219,80 @@
       "file": "logs/windowed-20261118/segments-la64/window-30/manifest.json"
     },
     "logs/windowed-20261118/segments-la64/window-30/status.json": {
-      "sha256": "a07d12cd27bcdb5904af850229b8a30b3a2382caae3d8e7fc3f720f8dc886a10",
-      "bytes": 319,
+      "sha256": "30f845a4cafbab8fbeda642a47950090fea155aad9b35238679b2d093750af46",
+      "bytes": 408,
       "encoding": "plain",
       "file": "logs/windowed-20261118/segments-la64/window-30/status.json"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/result.json": {
+      "sha256": "6976b6f50c8cc5e24d4a7e5de2ed1854c69a6e6cd8b4b908e6b8563c521e6966",
+      "bytes": 339,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/result.json"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis.log": {
+      "sha256": "9229d42eda306bb8806572366d7bd92742c618808dcf5f3234f816bf30b1053b",
+      "bytes": 3458,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis.log"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/manifest.json": {
+      "sha256": "feb61401b92e3ca3443f2d135113da4bb881bde33076d2c898e906fdd1ea086c",
+      "bytes": 2111,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-700/manifest.json"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/status.json": {
+      "sha256": "934f419fe0808f1d808a5a56ff1ef9f3916322c7bdad997c407e369269067fc8",
+      "bytes": 321,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-700/status.json"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/la64-1/cmd.txt": {
+      "sha256": "d1516735481ebbe37d7d8f88242629b9fb13ba1647e22341f17cd32c5f1dabfe",
+      "bytes": 893,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-700/la64-1/cmd.txt"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/la64-1/guest-command.txt": {
+      "sha256": "65c70a23fb20796f9999a3686278a61d240b5905d167d3ea924aff77584db5ff",
+      "bytes": 144,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-700/la64-1/guest-command.txt"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/la64-1/console.log": {
+      "sha256": "955de620a53d27554f03b1c4023d65de80116b8f3ca5c9c12919966a8c6b499b",
+      "bytes": 10386,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-700/la64-1/console.log"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/la64-1/host.tsv": {
+      "sha256": "b48444cc0a4a6d4aedc488bbf3f4580b54067aab78cc96ccafc16cb23a7aee35",
+      "bytes": 11227,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-700/la64-1/host.tsv"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/la64-1/affinity.json": {
+      "sha256": "d988c880cbc6d188b923a7da6dd7f46422889fc2b2103933dbb079a202a040d9",
+      "bytes": 5777,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-700/la64-1/affinity.json"
+    },
+    "logs/windowed-20261118/segments-la64/window-700/assets/la64/starryos.axbt": {
+      "sha256": "eb0be3ca9231f0beaff3cfae50ee308e2e2ad3b995e26af7d860f36d656a9c0a",
+      "bytes": 2095738,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/eb0be3ca9231f0beaff3cfae50ee308e2e2ad3b995e26af7d860f36d656a9c0a/0000.gzpart"
+      ]
+    },
+    "logs/windowed-20261118/segments-la64/window-700/assets/la64/starryos.axks": {
+      "sha256": "b983095d9845d6fa74dfaf1c91c0fb24653ebbd69dfb7a17357584c6ea49e7d8",
+      "bytes": 2650370,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/b983095d9845d6fa74dfaf1c91c0fb24653ebbd69dfb7a17357584c6ea49e7d8/0000.gzpart"
+      ]
     },
     "logs/windowed-20261118/segments-la64/window-30/la64-1/cmd.txt": {
       "sha256": "7a4528094bfa5af401d44f2505fce405e301621696ff735023733ee7332305f1",
@@ -1231,22 +1307,92 @@
       "file": "logs/windowed-20261118/segments-la64/window-30/la64-1/guest-command.txt"
     },
     "logs/windowed-20261118/segments-la64/window-30/la64-1/console.log": {
-      "sha256": "421f8c9cfad2af68114ebad08d23b123c593050f59b6cc5f90d2c84436cfa92b",
-      "bytes": 21305,
+      "sha256": "65b013da91e7939c71ed5ecfa0d1842701b85841e5314a8f1fd87fd3f1392056",
+      "bytes": 1502256,
       "encoding": "plain",
       "file": "logs/windowed-20261118/segments-la64/window-30/la64-1/console.log"
     },
     "logs/windowed-20261118/segments-la64/window-30/la64-1/host.tsv": {
-      "sha256": "cc33b8a4b484398ab89410f70139e052ce4ff6fb21bce0fca2aef54b52ab31eb",
-      "bytes": 160013,
+      "sha256": "45373ab45551cd652314e035caf26b9fa5eeb54ac1e1422c1b698d1660137ae1",
+      "bytes": 177409,
       "encoding": "plain",
       "file": "logs/windowed-20261118/segments-la64/window-30/la64-1/host.tsv"
     },
     "logs/windowed-20261118/segments-la64/window-30/la64-1/affinity.json": {
-      "sha256": "e9d01c3b42846e35da334b71ce413bf5f1db7eefe6f85c77da4cfbcd6c3eac01",
-      "bytes": 5774,
+      "sha256": "23e60a1901dcca38369e4662081f24fdb81dadbfd96c375ad098d90b2ffc3a02",
+      "bytes": 5793,
       "encoding": "plain",
       "file": "logs/windowed-20261118/segments-la64/window-30/la64-1/affinity.json"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/la64-1/result.json": {
+      "sha256": "6976b6f50c8cc5e24d4a7e5de2ed1854c69a6e6cd8b4b908e6b8563c521e6966",
+      "bytes": 339,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/la64-1/result.json"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/la64-1/judge.txt": {
+      "sha256": "1d2bae4d55e42c834210454c101ace02d2b686673aafd2a3838b8b4d39629db8",
+      "bytes": 442,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/la64-1/judge.txt"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/events.gz": {
+      "sha256": "6ae9a0b29559ec3d0d811849909ad89ed267b6bfd79296b31df4cead6eb8cffa",
+      "bytes": 1065154,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/6ae9a0b29559ec3d0d811849909ad89ed267b6bfd79296b31df4cead6eb8cffa/0000.gzpart"
+      ]
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/mappings.gz": {
+      "sha256": "2bb6625486f4c7b2ae333989bdb41732a6765983c3a2dc7a39c5bc5aff07dbab",
+      "bytes": 18390,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/2bb6625486f4c7b2ae333989bdb41732a6765983c3a2dc7a39c5bc5aff07dbab/0000.gzpart"
+      ]
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/syscall-latency.tsv": {
+      "sha256": "52e8b97896d4a0f6b29d0e58b9509adca1a2176743c428a924eb06ab04dcd81d",
+      "bytes": 215,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis/syscall-latency.tsv"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/futex-objects.tsv": {
+      "sha256": "e763650905ac63d54ea1e600282f2fe655525fe5683d8ef7bcc26f435bf32dce",
+      "bytes": 147,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis/futex-objects.tsv"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/futex-histogram.tsv": {
+      "sha256": "c8db1fa2ad1a53839f98e930f90f06eff4190fd134ba75f07dfbcd2650101928",
+      "bytes": 92,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis/futex-histogram.tsv"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/cpu.folded": {
+      "sha256": "707923c740e669911ff79057fae55abca0ef37f9e7b34b24efbe1ef4550a77a1",
+      "bytes": 349124,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis/cpu.folded"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/futex-call-sites.folded": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis/futex-call-sites.folded"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/scheduler-events.tsv": {
+      "sha256": "9d8d0710585e7a6f25b5c9db7efb1573a245bbcec10f68b753903dece4c1050b",
+      "bytes": 3868488,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis/scheduler-events.tsv"
+    },
+    "logs/windowed-20261118/segments-la64/window-30/analysis/report.json": {
+      "sha256": "9fc0c0cbf484957832af47f837e34b10e35289b928e24b5e5f70e42bdcb65f89",
+      "bytes": 18682,
+      "encoding": "plain",
+      "file": "logs/windowed-20261118/segments-la64/window-30/analysis/report.json"
     },
     "logs/windowed-20261118/segments-la64/window-30/assets/la64/starryos.axbt": {
       "sha256": "eb0be3ca9231f0beaff3cfae50ee308e2e2ad3b995e26af7d860f36d656a9c0a",
@@ -6721,8 +6867,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "f579af6d955d7b29e93aee39e519ed2221142781ceb97032ef35b1fcf880d8bf",
-      "bytes": 165859,
+      "sha256": "938972ccbb7fb9f3200154aff1c4cbfae39b5093a02c9553281fbfa47b6f97c4",
+      "bytes": 166397,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -7969,6 +8115,66 @@
   ],
   "live_snapshot": "Files are captured sequentially. Running rounds are partial; consult status/results.",
   "excluded_rebuildable_assets": [
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/la64-1/vars.fd",
+      "bytes": 786432,
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12148736,
+      "sha256": "fe64198e711cdb0fdbbb2d7c0707bb312520a37823e304edbb60c8fa31d44609",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4746752,
+      "sha256": "5e960d6f887672255ec439d169b75496be2d997b269274d11f9d078317d2c57a",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/assets/la64/starryos",
+      "bytes": 247228960,
+      "sha256": "57329550d33b0f1fc9ee558a0a76e25144659e3c59f922f62ef085002dd0aebd",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/assets/la64/starryos.bin",
+      "bytes": 12148736,
+      "sha256": "fe64198e711cdb0fdbbb2d7c0707bb312520a37823e304edbb60c8fa31d44609",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4746752,
+      "sha256": "5e960d6f887672255ec439d169b75496be2d997b269274d11f9d078317d2c57a",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12148736,
+      "sha256": "fe64198e711cdb0fdbbb2d7c0707bb312520a37823e304edbb60c8fa31d44609",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/windowed-20261118/segments-la64/window-700/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4746752,
+      "sha256": "5e960d6f887672255ec439d169b75496be2d997b269274d11f9d078317d2c57a",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
     {
       "path": "logs/windowed-20261118/segments-la64/window-30/la64-1/vars.fd",
       "bytes": 786432,
