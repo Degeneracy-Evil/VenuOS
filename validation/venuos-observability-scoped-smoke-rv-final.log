@@ -253,3 +253,9 @@ VENUOS_PROFILE_PASS syscalls=11 lost=0 terminated_samples=32 self_test_entries=3
 [37m[ 17.718673 7:270582939693 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 135[m[m
 [37m[ 17.720559 7:270582939693 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 156[m[m
 [37m[ 17.720663 7:270582939693 [37mkbpf_basic::preprocessor:93] [31mrelocation for ty: 0 not implemented, instruction index: 193[m[m
+VENUOS_OBSERVATION_META {"begin_ns":17723748800,"capture_backend":"native-percpu-ring+syscall-bpf-perf","cpu_policy":"timer-opportunity-per-cpu-at-most-20Hz","deferred_dropped_delta":0,"end_ns":23640495700,"events":88985,"format":1,"kinds":{"1":36538,"2":36801,"3":15207,"4":407,"5":32},"lost":0,"mapping_policy":"process snapshots with capture timestamps; unresolved mappings remain unknown","native_records_outside_tree":133862,"native_records_seen":186277,"phase":"selftest","scope_policy":"generation tree; native read precedes complete perf-head snapshots before filtering","stack_limit":8,"storage_policy":"bounded RAM during capture; gzip after native descriptor closes"}
+Error: invalid CPU watermark
+
+=== FAIL PATTERN MATCHED: (?m)^Error:
+Error: probe-check-failed
+root@starry:~# [6nError: Fail pattern matched '(?m)^Error:': 5545900 1332600 VENUOS_PROFILE_PASS syscalls=11 lost=0 terminated_samples=32 self_test_entries=32000 [ 17.608722 1:270582939693 starry_kernel::ebpf:341] bpf: unsupported command BPF_BTF_LOAD [ 17.609683 1:270582939693 starry_kernel::ebpf:34...
