@@ -1,0 +1,81 @@
+{
+  "phase": "compile",
+  "window_ns": 36984960,
+  "events_in_window": 4,
+  "events_outside_window": 0,
+  "scheduler_cpu_events_outside_tree": 0,
+  "event_kinds": {
+    "5": 1,
+    "2": 2,
+    "6": 1
+  },
+  "cpu_samples": 0,
+  "cpu_user_samples": 0,
+  "cpu_kernel_samples": 0,
+  "cpu_stacks_at_depth_limit": 0,
+  "cpu_unwind_stop_counts": {},
+  "scheduler_unknown_transitions": {},
+  "tracked_runtime_threads": 1,
+  "threads": {
+    "12884901984": {
+      "identity": 223338299444,
+      "observed_on_cpu_ns": 33503810,
+      "blocked_to_wake_ns": 0,
+      "runnable_to_run_ns": 0
+    }
+  },
+  "runnable_latency_sample_ns": {
+    "count": 0
+  },
+  "limits": [
+    "Timer opportunity sampling, at most 20 Hz per CPU; IRQ-disabled intervals can delay sampling.",
+    "Stacks are bounded to eight frames. Stops distinguish depth limit, unreadable frames, privilege changes and end-or-invalid FP; no full-unwind claim is made.",
+    "Thread time sums overlap; they are not a decomposition of workload wall time.",
+    "Missing scheduler transitions remain unknown, not counted as lock or runqueue delay.",
+    "User mapping snapshots have capture timestamps; generated/deleted images remain unresolved."
+  ],
+  "symbolization": {
+    "resolved_addresses": 0,
+    "unresolved_frame_occurrences": 0,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "futex_call_sites": {
+    "resolved_addresses": 0,
+    "unresolved_frame_occurrences": 0,
+    "policy": "nearest same-exec-epoch process snapshot and frozen system ELF; generated images are unresolved"
+  },
+  "metadata": {
+    "begin_ns": 23577819660,
+    "buffered_event_capacity_bytes": 640,
+    "capture_backend": "native-percpu-ring+syscall-bpf-perf",
+    "cpu_policy": "timer-opportunity-per-cpu-at-most-20Hz",
+    "deferred_dropped_delta": 0,
+    "end_ns": 23614804620,
+    "events": 4,
+    "format": 1,
+    "kinds": {
+      "2": 2,
+      "5": 1,
+      "6": 1
+    },
+    "lost": 0,
+    "mapping_policy": "process snapshots with capture timestamps; unresolved mappings remain unknown",
+    "native_records_outside_tree": 544,
+    "native_records_seen": 546,
+    "phase": "compile",
+    "scope_policy": "generation tree; native read precedes complete perf-head snapshots before filtering",
+    "stack_limit": 8,
+    "storage_policy": "bounded RAM during capture; gzip after native descriptor closes"
+  },
+  "source_sha256": "0c2dd7e7b489318999e37adb4f5dd5fe5f2a55bb2248b093937ad60c6e09eaf8",
+  "symbol_inputs": {
+    "kernel_elf": {
+      "path": "venuos/logs/observability-20261118/prepared-final-la64/assets/la64/starryos",
+      "sha256": "57329550d33b0f1fc9ee558a0a76e25144659e3c59f922f62ef085002dd0aebd"
+    },
+    "image": {
+      "path": "venuos/logs/observability-20261118/prepared-final-la64/rootfs.img",
+      "sha256": "4d716d207e5ac6d4099e0404477d08d346280846373a2af7d9e9594afd48fbf9"
+    }
+  }
+}
