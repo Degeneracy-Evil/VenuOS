@@ -1,0 +1,14 @@
+.....F
+======================================================================
+FAIL: test_official_success_requires_probe_completion_when_instrumented (test_qemu_pinning.ProfileCompletionTest.test_official_success_requires_probe_completion_when_instrumented) (mode='missed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/scripts/test_qemu_pinning.py", line 107, in test_official_success_requires_probe_completion_when_instrumented
+    self.assertEqual(report['ok'], mode == 'complete')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True != False
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.115s
+
+FAILED (failures=1)
