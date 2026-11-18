@@ -1,0 +1,122 @@
+{
+  "state": "complete",
+  "arch": "la64",
+  "input_hashes_and_placement_match": true,
+  "probe_sha256": "ac3470d05fc84429ca66489a12a9dc88dc7fa2b08c772eff2dcbbde8b941aafe",
+  "runs": {
+    "control": {
+      "result": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 1388.84,
+        "wall_s": 1516.996772216633,
+        "rss_peak": 2994728960,
+        "mean_cpu_percent": 373.5363109101066,
+        "measurement": "control",
+        "phases": {
+          "compile_begin_s": 124.62790028192103,
+          "compile_end_s": 1516.4307489488274
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ]
+      },
+      "resources": {
+        "sampled_wall_s": 1391.598094318062,
+        "host_cpu_s": 5465.278852101116,
+        "mean_host_cpu_cores": 3.9273399945113594,
+        "host_read_mib": 0.0,
+        "host_write_mib": 445.8419707748146
+      }
+    },
+    "latency": {
+      "result": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 1452.93,
+        "wall_s": 1588.1839184239507,
+        "rss_peak": 2989989888,
+        "mean_cpu_percent": 378.2712693450806,
+        "measurement": "latency",
+        "phases": {
+          "compile_begin_s": 130.68290144205093,
+          "compile_end_s": 1587.8607643861324
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ]
+      },
+      "resources": {
+        "sampled_wall_s": 1456.6328501068056,
+        "host_cpu_s": 5782.049765300096,
+        "mean_host_cpu_cores": 3.9694626994552094,
+        "host_read_mib": 0.0,
+        "host_write_mib": 442.6171875
+      },
+      "probe": {
+        "syscalls": 89,
+        "entries": 601668,
+        "sampled_completions": 468,
+        "lost": 0,
+        "terminated_samples": 0,
+        "pending_empty": true,
+        "total_sampled_ns": 94635266680,
+        "futex_98_sampled_ns": 94513393110,
+        "scope": "all wrapped script, including untimed preparation; per-CPU/per-syscall 1/1024 sampling"
+      }
+    }
+  },
+  "comparison": {
+    "compile_delta_s": 64.09000000000015,
+    "compile_overhead_percent": 4.6146424354137405,
+    "wall_overhead_percent": 4.692636629892055
+  },
+  "limits": [
+    "One sequential control/latency pair; not a three-round median or a stable 5% budget guarantee.",
+    "Latency includes blocking; aggregate nanoseconds do not identify CPU hotspots.",
+    "Background backup uses a different CPU, but memory and storage remain shared.",
+    "No final full-workload RV rerun in this batch."
+  ]
+}
