@@ -241,6 +241,8 @@ def run_round(output, manifest, arch, number, timeout):
         ok = ok and placement.get("state") in ("pinned", "exited")
     if manifest.get("require_probe"):
         ok = ok and bool(re.search(r"(?m)^VENUOS_PROFILE_PASS [^\r\n]*\blost=0(?:\s|$)", text))
+        # Runtime drops happen before BPF executes and cannot reach its LOST map.
+        ok = ok and "No free KretprobeInstance" not in text
     report = {"arch": arch, "round": number, "ok": ok, "timeout": timed_out,
               "script_exit": result, "elapsed_s": float(matches[0][1]) if len(matches) == 1 else None,
               "wall_s": time.monotonic() - start, "rss_peak": max((r[2] for r in rows), default=0),

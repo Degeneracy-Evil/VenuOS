@@ -86,12 +86,14 @@ print('BUILDSTORM_TOOLCHAIN ok')
 print('BUILDSTORM_MINIBUILD ok')
 print('BUILDSTORM_BEGIN mode=multi')
 print('BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1.23 cores=8 bytes=600000')
-if sys.argv[1] == 'complete':
+if sys.argv[1] == 'missed':
+    print('No free KretprobeInstance available in pre_handler_kretprobe')
+if sys.argv[1] != 'incomplete':
     print('VENUOS_PROFILE_PASS syscalls=1 lost=0 self_test_entries=0')
 print('BUILDSTORM_SCRIPT_EXIT=0', flush=True)
 sys.stdin.readline()
 ''')
-            for mode in ('complete', 'incomplete'):
+            for mode in ('complete', 'incomplete', 'missed'):
                 with self.subTest(mode=mode):
                     output = root / mode
                     output.mkdir()
