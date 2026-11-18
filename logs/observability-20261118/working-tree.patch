@@ -106,7 +106,7 @@ index 7c3c69e..ddbe344 100644
      }
  }
 diff --git a/os/StarryOS/kernel/src/syscall/mod.rs b/os/StarryOS/kernel/src/syscall/mod.rs
-index 15d20b8..5295819 100644
+index 15d20b8..c794cc1 100644
 --- a/os/StarryOS/kernel/src/syscall/mod.rs
 +++ b/os/StarryOS/kernel/src/syscall/mod.rs
 @@ -87,8 +87,19 @@ ax_tracepoint::define_event_trace!(
@@ -129,14 +129,23 @@ index 15d20b8..5295819 100644
          id: id,
          args: [
              uctx.arg0() as u64,
-@@ -119,8 +130,8 @@ ax_tracepoint::define_event_trace!(
+@@ -119,8 +130,17 @@ ax_tracepoint::define_event_trace!(
      TP_kops(crate::tracepoint::KernelTraceAux),
      TP_system(raw_syscalls),
      TP_PROTO(id: i64, ret: i64),
 -    TP_STRUCT__entry { id: i64, ret: i64 },
 -    TP_fast_assign { id: id, ret: ret },
-+    TP_STRUCT__entry { id: i64, ret: i64, runtime_id: u64 },
-+    TP_fast_assign { id: id, ret: ret, runtime_id: ax_runtime::task::thread::current::current_thread_id().map_or(0, |id| id.as_u64()) },
++    TP_STRUCT__entry {
++        id: i64,
++        ret: i64,
++        runtime_id: u64
++    },
++    TP_fast_assign {
++        id: id,
++        ret: ret,
++        runtime_id: ax_runtime::task::thread::current::current_thread_id()
++            .map_or(0, |id| id.as_u64())
++    },
      TP_ident(__entry),
      TP_printk({ alloc::format!("NR {} = {}", __entry.id, __entry.ret) })
  );
@@ -222,7 +231,7 @@ index 682cd89..50cab68 100644
      proc_data.set_envp(new_envp);
      let auxv_len = auxv.len();
 diff --git a/os/StarryOS/kernel/src/tracepoint/control.rs b/os/StarryOS/kernel/src/tracepoint/control.rs
-index e25e26d..7ad9006 100644
+index e25e26d..951df65 100644
 --- a/os/StarryOS/kernel/src/tracepoint/control.rs
 +++ b/os/StarryOS/kernel/src/tracepoint/control.rs
 @@ -124,3 +124,27 @@ impl DirectRwFsFileOps for TraceCmdLineSizeObj {
@@ -236,7 +245,7 @@ index e25e26d..7ad9006 100644
 +impl DirectRwFsFileOps for ObservabilityHealth {
 +    fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
 +        let mut text = alloc::format!(
-+            "schema 1\ndeferred_dropped {}\npending {}\n",
++            "schema 2\ndeferred_dropped {}\npending {}\n",
 +            super::sched::dropped(),
 +            super::sched::pending()
 +        );
@@ -254,7 +263,7 @@ index e25e26d..7ad9006 100644
 +    }
 +}
 diff --git a/os/StarryOS/kernel/src/tracepoint/mod.rs b/os/StarryOS/kernel/src/tracepoint/mod.rs
-index a729e24..649cd33 100644
+index a729e24..ce65d85 100644
 --- a/os/StarryOS/kernel/src/tracepoint/mod.rs
 +++ b/os/StarryOS/kernel/src/tracepoint/mod.rs
 @@ -1,5 +1,6 @@
@@ -264,7 +273,23 @@ index a729e24..649cd33 100644
  pub(crate) mod gate;
  mod net;
  mod registry;
-@@ -869,6 +870,14 @@ pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
+@@ -860,6 +861,15 @@ fn init_events(fs: Arc<SimpleFs>) -> DirMaker {
+ pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
+     let mut tracing_root = DirMapping::new();
+     tracing_root.set_cacheable(false);
++    tracing_root.add(
++        "observability_events",
++        crate::pseudofs::Device::new(
++            fs.clone(),
++            axfs_ng_vfs::NodeType::CharacterDevice,
++            axfs_ng_vfs::DeviceId::new(0, 0),
++            Arc::new(sched::NativeStream),
++        ),
++    );
+ 
+     tracing_root.add(
+         "saved_cmdlines_size",
+@@ -869,6 +879,14 @@ pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
              NodePermission::from_bits_truncate(0o640),
          ),
      );
@@ -280,10 +305,10 @@ index a729e24..649cd33 100644
          "trace_pipe",
          SpecialFsFile::new_regular_with_perm(
 diff --git a/os/StarryOS/kernel/src/tracepoint/sched.rs b/os/StarryOS/kernel/src/tracepoint/sched.rs
-index 8255aab..4512d63 100644
+index 8255aab..2d7e02f 100644
 --- a/os/StarryOS/kernel/src/tracepoint/sched.rs
 +++ b/os/StarryOS/kernel/src/tracepoint/sched.rs
-@@ -16,31 +16,50 @@ use core::{
+@@ -16,31 +16,52 @@ use core::{
  };
  
  use ax_lazyinit::LazyInit;
@@ -297,7 +322,9 @@ index 8255aab..4512d63 100644
 +const DEFERRED_RING_CAPACITY: usize = 2048;
  const DEFERRED_DRAIN_BATCH: usize = 64;
  const TASK_COMM_LEN: usize = 16;
- 
++static NATIVE_CAPTURE: AtomicBool = AtomicBool::new(false);
++static DRAIN_LOCK: crate::sync::Mutex<()> = crate::sync::Mutex::new(());
++
 +#[derive(Clone, Copy)]
 +enum DiagnosticRecord {
 +    Switch(SchedSwitchRecord),
@@ -314,7 +341,7 @@ index 8255aab..4512d63 100644
 +        }
 +    }
 +}
-+
+ 
  #[derive(Clone, Copy)]
  struct DeferredSchedSwitch {
 -    record: SchedSwitchRecord,
@@ -338,7 +365,7 @@ index 8255aab..4512d63 100644
              record,
              pid,
              comm_len,
-@@ -52,6 +71,7 @@ impl DeferredSchedSwitch {
+@@ -52,6 +73,7 @@ impl DeferredSchedSwitch {
  struct DeferredSchedRing {
      head: AtomicUsize,
      tail: AtomicUsize,
@@ -346,7 +373,7 @@ index 8255aab..4512d63 100644
      slots: UnsafeCell<[MaybeUninit<DeferredSchedSwitch>; DEFERRED_RING_CAPACITY]>,
  }
  
-@@ -60,6 +80,7 @@ impl DeferredSchedRing {
+@@ -60,6 +82,7 @@ impl DeferredSchedRing {
          Self {
              head: AtomicUsize::new(0),
              tail: AtomicUsize::new(0),
@@ -354,7 +381,26 @@ index 8255aab..4512d63 100644
              slots: UnsafeCell::new([MaybeUninit::uninit(); DEFERRED_RING_CAPACITY]),
          }
      }
-@@ -188,16 +209,32 @@ ax_tracepoint::define_event_trace!(
+@@ -86,7 +109,7 @@ impl DeferredSchedRing {
+         }
+         let record = unsafe {
+             // Acquire observation of head makes the producer's initialized
+-            // slot visible. This service thread is the sole consumer.
++            // slot visible. DRAIN_LOCK serializes the worker and descriptor consumers.
+             (*self.slots.get())[tail % DEFERRED_RING_CAPACITY].assume_init_read()
+         };
+         self.tail.store(tail.wrapping_add(1), Ordering::Release);
+@@ -99,7 +122,8 @@ impl DeferredSchedRing {
+ }
+ 
+ // SAFETY: one IRQ-disabled scheduler producer owns each indexed ring and the
+-// single deferred worker owns all tail updates. Release/Acquire publication
++// DRAIN_LOCK serializes the deferred worker and native reader tail updates.
++// Release/Acquire publication
+ // excludes overlapping access to every slot.
+ unsafe impl Sync for DeferredSchedRing {}
+ 
+@@ -188,16 +212,32 @@ ax_tracepoint::define_event_trace!(
      sched_switch,
      TP_kops(crate::tracepoint::KernelTraceAux),
      TP_system(sched),
@@ -388,20 +434,31 @@ index 8255aab..4512d63 100644
      },
      TP_ident(__entry),
      TP_printk({
-@@ -231,6 +268,12 @@ pub(super) fn install() {
+@@ -231,10 +271,10 @@ pub(super) fn install() {
          .into_boxed_slice();
      DEFERRED_RINGS.init_once(rings);
      ax_runtime::diagnostics::install_sched_switch_trace_hook(on_sched_switch);
+-    super::gate::register(
+-        &__sched_switch,
+-        ax_runtime::diagnostics::publish_sched_switch_trace_gate,
+-    );
 +    ax_runtime::diagnostics::install_sched_wake_trace_hook(on_sched_wake);
-+    super::gate::register(
-+        &__sched_wakeup,
-+        ax_runtime::diagnostics::publish_sched_wake_trace_gate,
-+    );
++    super::gate::register(&__sched_wakeup, publish_wake_gate);
 +    super::cpu::install();
-     super::gate::register(
-         &__sched_switch,
-         ax_runtime::diagnostics::publish_sched_switch_trace_gate,
-@@ -261,11 +304,14 @@ fn on_sched_switch(record: SchedSwitchRecord) -> Option<fn()> {
++    super::gate::register(&__sched_switch, publish_switch_gate);
+ }
+ 
+ pub(super) fn start_worker() -> ax_runtime::task::thread::ThreadHandle {
+@@ -253,7 +293,7 @@ pub(super) fn start_worker() -> ax_runtime::task::thread::ThreadHandle {
+ }
+ 
+ fn on_sched_switch(record: SchedSwitchRecord) -> Option<fn()> {
+-    if !__sched_switch.key_is_enabled() {
++    if !__sched_switch.key_is_enabled() && !native_capture() {
+         return None;
+     }
+     let worker_ids = [
+@@ -261,11 +301,14 @@ fn on_sched_switch(record: SchedSwitchRecord) -> Option<fn()> {
          super::TRACE_PIPE_NOTIFY_WORKER_ID.load(Ordering::Acquire),
          super::TRACEPOINT_RECLAIM_WORKER_ID.load(Ordering::Acquire),
      ];
@@ -417,11 +474,11 @@ index 8255aab..4512d63 100644
 +    let published = publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Switch(
 +        record,
 +    )));
-+    (published && notify).then_some(notify_sched_trace_worker as fn())
++    (published && notify && !native_capture()).then_some(notify_sched_trace_worker as fn())
  }
  
  fn notify_sched_trace_worker() {
-@@ -277,7 +323,7 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
+@@ -277,7 +320,7 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
          DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
          return false;
      };
@@ -430,7 +487,18 @@ index 8255aab..4512d63 100644
          DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
          return false;
      };
-@@ -303,6 +349,7 @@ fn drain_deferred(limit: usize, mut consume: impl FnMut(DeferredSchedSwitch)) ->
+@@ -289,6 +332,10 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
+ }
+ 
+ fn drain_deferred(limit: usize, mut consume: impl FnMut(DeferredSchedSwitch)) -> bool {
++    let _guard = DRAIN_LOCK.lock();
++    if native_capture() {
++        return false;
++    }
+     let Some(rings) = DEFERRED_RINGS.get() else {
+         return false;
+     };
+@@ -303,6 +350,7 @@ fn drain_deferred(limit: usize, mut consume: impl FnMut(DeferredSchedSwitch)) ->
              let cpu = (start + offset) % rings.len();
              if let Some(record) = rings[cpu].pop() {
                  consume(record);
@@ -438,7 +506,7 @@ index 8255aab..4512d63 100644
                  drained += 1;
                  progressed = true;
                  start = (cpu + 1) % rings.len();
-@@ -324,9 +371,112 @@ fn replay_sched_switch(record: DeferredSchedSwitch) {
+@@ -324,9 +372,260 @@ fn replay_sched_switch(record: DeferredSchedSwitch) {
          DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
          return;
      };
@@ -501,7 +569,7 @@ index 8255aab..4512d63 100644
 +);
 +
 +fn on_sched_wake(record: SchedWakeRecord) {
-+    if !__sched_wakeup.key_is_enabled() {
++    if !__sched_wakeup.key_is_enabled() && !native_capture() {
 +        return;
 +    }
 +    let workers = [
@@ -513,14 +581,18 @@ index 8255aab..4512d63 100644
 +        return;
 +    }
 +    let _guard = crate::sync::PreemptIrqSaveGuard::new();
-+    if publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Wake(record))) {
++    if publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Wake(record)))
++        && !native_capture()
++    {
 +        notify_sched_trace_worker();
 +    }
 +}
 +
 +pub(super) fn publish_cpu(record: super::cpu::CpuSampleRecord) {
 +    // The timer producer already owns local IRQ exclusion.
-+    if publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Cpu(record))) {
++    if publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Cpu(record)))
++        && !native_capture()
++    {
 +        notify_sched_trace_worker();
 +    }
 +}
@@ -555,6 +627,150 @@ index 8255aab..4512d63 100644
 +            })
 +            .collect()
 +    })
++}
++
++pub(super) fn native_capture() -> bool {
++    NATIVE_CAPTURE.load(Ordering::Acquire)
++}
++
++fn publish_switch_gate(enabled: bool) {
++    ax_runtime::diagnostics::publish_sched_switch_trace_gate(enabled || native_capture());
++}
++
++fn publish_wake_gate(enabled: bool) {
++    ax_runtime::diagnostics::publish_sched_wake_trace_gate(enabled || native_capture());
++}
++
++/// A descriptor owns the ring's single reader; the same reader also replays
++/// any legacy consumers. IRQ producers never acquire this reader's mutex.
++pub(super) struct NativeStream;
++
++impl crate::pseudofs::DeviceOps for NativeStream {
++    fn open(&self, _exclusive: bool) -> axfs_ng_vfs::VfsResult<()> {
++        let current = crate::task::current_user_task();
++        let thread = current.as_thread();
++        if !thread.cred().has_cap_sys_admin()
++            || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
++        {
++            return Err(axfs_ng_vfs::VfsError::PermissionDenied);
++        }
++        let _guard = DRAIN_LOCK.lock();
++        if NATIVE_CAPTURE.swap(true, Ordering::AcqRel) {
++            return Err(axfs_ng_vfs::VfsError::ResourceBusy);
++        }
++        publish_switch_gate(__sched_switch.key_is_enabled());
++        publish_wake_gate(__sched_wakeup.key_is_enabled());
++        super::cpu::refresh_gate();
++        Ok(())
++    }
++
++    fn close(&self, _exclusive: bool) {
++        let _guard = DRAIN_LOCK.lock();
++        NATIVE_CAPTURE.store(false, Ordering::Release);
++        publish_switch_gate(__sched_switch.key_is_enabled());
++        publish_wake_gate(__sched_wakeup.key_is_enabled());
++        super::cpu::refresh_gate();
++        if pending() != 0 {
++            notify_sched_trace_worker();
++        }
++    }
++
++    fn read_at(&self, buf: &mut [u8], _offset: u64) -> axfs_ng_vfs::VfsResult<usize> {
++        if buf.len() < 160 {
++            return Err(axfs_ng_vfs::VfsError::InvalidInput);
++        }
++        let _guard = DRAIN_LOCK.lock();
++        if !native_capture() {
++            return Err(axfs_ng_vfs::VfsError::BadState);
++        }
++        let Some(rings) = DEFERRED_RINGS.get() else {
++            return Err(axfs_ng_vfs::VfsError::BadState);
++        };
++        if rings.is_empty() {
++            return Ok(0);
++        }
++        let start = DRAIN_CPU_CURSOR.load(Ordering::Relaxed) % rings.len();
++        let mut copied = 0;
++        for offset in 0..rings.len() {
++            let cpu = (start + offset) % rings.len();
++            let ring = &rings[cpu];
++            for _ in 0..64 {
++                if buf.len() - copied < 160 {
++                    break;
++                }
++                let Some(record) = ring.pop() else {
++                    break;
++                };
++                let legacy = match record.record {
++                    DiagnosticRecord::Switch(_) => __sched_switch.key_is_enabled(),
++                    DiagnosticRecord::Wake(_) => __sched_wakeup.key_is_enabled(),
++                    DiagnosticRecord::Cpu(_) => super::cpu::legacy_enabled(),
++                };
++                if legacy {
++                    replay_sched_switch(record);
++                }
++                for (index, word) in wire(record).into_iter().enumerate() {
++                    buf[copied + index * 8..copied + index * 8 + 8]
++                        .copy_from_slice(&word.to_le_bytes());
++                }
++                copied += 160;
++                ring.replayed.fetch_add(1, Ordering::Release);
++            }
++        }
++        DRAIN_CPU_CURSOR.store((start + 1) % rings.len(), Ordering::Relaxed);
++        Ok(copied)
++    }
++
++    fn write_at(&self, _buf: &[u8], _offset: u64) -> axfs_ng_vfs::VfsResult<usize> {
++        Err(axfs_ng_vfs::VfsError::InvalidInput)
++    }
++
++    fn as_any(&self) -> &dyn core::any::Any {
++        self
++    }
++}
++
++fn wire(record: DeferredSchedSwitch) -> [u64; 20] {
++    let mut words = [0; 20];
++    match record.record {
++        DiagnosticRecord::Switch(event) => {
++            words[..8].copy_from_slice(&[
++                2,
++                event.timestamp_ns,
++                record.pid_tgid,
++                event.previous_thread,
++                event.next_thread,
++                u64::from(event.reason),
++                u64::from(event.cpu.as_u32()),
++                dropped(),
++            ]);
++        }
++        DiagnosticRecord::Wake(event) => {
++            words[..7].copy_from_slice(&[
++                3,
++                event.timestamp_ns,
++                record.pid_tgid,
++                event.thread,
++                u64::from(event.source_cpu),
++                u64::from(event.target_cpu),
++                dropped(),
++            ]);
++        }
++        DiagnosticRecord::Cpu(event) => {
++            words[..8].copy_from_slice(&[
++                4,
++                event.timestamp_ns,
++                event.pid_tgid,
++                event.runtime_id,
++                event.cpu,
++                event.user,
++                event.depth,
++                event.stop,
++            ]);
++            words[12..20].copy_from_slice(&event.ips);
++        }
++    }
++    words
  }
 diff --git a/os/arceos/modules/axruntime/src/clock_event_runtime.rs b/os/arceos/modules/axruntime/src/clock_event_runtime.rs
 index 7bab740..50be058 100644
@@ -1163,25 +1379,28 @@ index b4ca4a7..79dbecf 100644
  
  if __name__ == "__main__":
 diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
-index 11dc66e..44eff97 100644
+index 11dc66e..f7c94a3 100644
 --- a/venuos/DEVELOPMENT.md
 +++ b/venuos/DEVELOPMENT.md
-@@ -54,7 +54,9 @@
+@@ -54,7 +54,12 @@
  11. `os/StarryOS/kernel/src/task/user.rs`：在系统调用分发返回后发布既有 tracepoint 子系统的出口事件，不改动系统调用结果或调度状态。
  12. `Cargo.toml` / `Cargo.lock`：固定竞赛侧 kprobe/rbpf 最小源码修复，保留依赖来源与许可证；禁止构建期改写 Cargo 缓存。
  13. `os/StarryOS/kernel/src/kprobe.rs`：返回回调迁移的真实内核回归。
 -14. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 +14. `tools/qperf/src/{qemu.rs,qemu/ffi.rs,qemu/gate.rs,profiler.rs}`、`tools/qperf/tests/qemu_sample.py` 与
 +    `tools/qperf/ABI.md`：扩展既有采样器的 QEMU 条件回调、限频及真实采样回归，不在竞赛目录复制工具。
-+15. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
++15. `components/ax-task/src/runtime/{interface,switch}.rs` 及 `sched/system/task_system/dispatch/wake/{activation,on_run_queue}.rs`：在已提交的唤醒边界复制原始时刻与身份，不改变队列规则。
++16. `os/arceos/modules/axruntime/src/{clock_event_runtime,diagnostics}.rs` 与 `thread/{mod,runtime_impl}.rs`：注册默认关闭的定时采样与唤醒钩子，沿用现有 IRQ 上下文。
++17. `os/StarryOS/kernel/src/tracepoint/{mod,control,sched,cpu}.rs`、`syscall/mod.rs`、`syscall/task/{clone,execve}.rs`：扩展观测事件、单消费者诊断流及 fork/exec 身份；新增工具留在竞赛目录。
++18. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
  
  构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
  `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
-index 55ab31b..f872041 100644
+index 55ab31b..3627bad 100644
 --- a/venuos/UPSTREAM.md
 +++ b/venuos/UPSTREAM.md
-@@ -48,6 +48,18 @@
+@@ -48,6 +48,40 @@
  说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
  `docs`（上游文档的一行指针）。
  
@@ -1197,11 +1416,33 @@ index 55ab31b..f872041 100644
 +| `tools/qperf/tests/qemu_sample.py` | test | 在真实 QEMU 中验证筛选前后的精确计数、有效调用栈与零丢失。 | 同上 |
 +| `tools/qperf/ABI.md` | docs | 同步新增 ABI、所有权、限频及回归责任。 | 同上 |
 +
++### 1.1 定向 CPU、调度与等待观测
++
++所有生产者仅复制事件，调度对象所有权保持在 ax-task；单消费者与 IRQ 生命周期见 [OBSERVABILITY.md](OBSERVABILITY.md)。
++
++| 路径 | 类别 | 原因 | 引入提交 |
++| --- | --- | --- | --- |
++| `components/ax-task/src/runtime/interface.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
++| `components/ax-task/src/runtime/switch.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
++| `components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
++| `components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
++| `os/arceos/modules/axruntime/src/clock_event_runtime.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
++| `os/arceos/modules/axruntime/src/diagnostics.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
++| `os/arceos/modules/axruntime/src/thread/mod.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
++| `os/arceos/modules/axruntime/src/thread/runtime_impl.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/tracepoint/mod.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/tracepoint/control.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/tracepoint/sched.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/tracepoint/cpu.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/syscall/mod.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/syscall/task/clone.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++| `os/StarryOS/kernel/src/syscall/task/execve.rs` | seam | 扩展诊断记录与进程身份，复用既有 tracepoint 所有者。 | 定向观测阶段 |
++
  ## 2. 允许列表的使用
  
  `upstream-touched.txt` 每行一个路径：
 diff --git a/venuos/probes/syscalls/Cargo.lock b/venuos/probes/syscalls/Cargo.lock
-index f5e77b7..c24fa44 100644
+index f5e77b7..6f55706 100644
 --- a/venuos/probes/syscalls/Cargo.lock
 +++ b/venuos/probes/syscalls/Cargo.lock
 @@ -2,6 +2,12 @@
@@ -1217,15 +1458,6 @@ index f5e77b7..c24fa44 100644
  [[package]]
  name = "anyhow"
  version = "1.0.104"
-@@ -39,7 +45,7 @@ dependencies = [
-  "anyhow",
-  "cargo_metadata",
-  "rustc_version",
-- "which 8.0.2",
-+ "which 8.0.6",
- ]
- 
- [[package]]
 @@ -93,6 +99,12 @@ dependencies = [
   "thiserror",
  ]
@@ -1239,49 +1471,7 @@ index f5e77b7..c24fa44 100644
  [[package]]
  name = "bitflags"
  version = "2.13.2"
-@@ -101,9 +113,9 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
- 
- [[package]]
- name = "bytes"
--version = "1.12.1"
-+version = "1.12.2"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
-+checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
- 
- [[package]]
- name = "camino"
-@@ -146,9 +158,9 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
- 
- [[package]]
- name = "crc32fast"
--version = "1.5.2"
-+version = "1.5.5"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "01a7799fd6b852db0e61728dde9a204c423b44d689dbd432522543614b490e78"
-+checksum = "2b929dd2a135771f40afabd1073f85eed59c800b7c61901e5c254270497dad64"
- dependencies = [
-  "cfg-if",
- ]
-@@ -161,20 +173,30 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
- 
- [[package]]
- name = "equivalent"
--version = "1.0.2"
-+version = "1.0.3"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
-+checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
- 
- [[package]]
- name = "errno"
--version = "0.3.14"
-+version = "0.3.15"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
-+checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
- dependencies = [
-  "libc",
+@@ -175,6 +187,16 @@ dependencies = [
   "windows-sys 0.61.2",
  ]
  
@@ -1340,18 +1530,6 @@ index f5e77b7..c24fa44 100644
   "venuos-profile-common",
  ]
  
-@@ -468,9 +509,9 @@ dependencies = [
- 
- [[package]]
- name = "which"
--version = "8.0.2"
-+version = "8.0.6"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "81995fafaaaf6ae47a7d0cc83c67caf92aeb7e5331650ae6ff856f7c0c60c459"
-+checksum = "bae2f2b2b816647a1cab1acc91f5bd20812d53cb344382635ec2181940c8034f"
- dependencies = [
-  "libc",
- ]
 diff --git a/venuos/probes/syscalls/build.sh b/venuos/probes/syscalls/build.sh
 index cd8fe0b..0a6d1b4 100755
 --- a/venuos/probes/syscalls/build.sh
@@ -1556,7 +1734,7 @@ index b39a152..f8bad73 100644
  
  anyhow = { workspace = true, default-features = true }
 diff --git a/venuos/probes/syscalls/venuos-profile/src/main.rs b/venuos/probes/syscalls/venuos-profile/src/main.rs
-index f6540f3..19ac823 100644
+index f6540f3..f3b7508 100644
 --- a/venuos/probes/syscalls/venuos-profile/src/main.rs
 +++ b/venuos/probes/syscalls/venuos-profile/src/main.rs
 @@ -1,3 +1,5 @@
@@ -1565,15 +1743,15 @@ index f6540f3..19ac823 100644
  use std::{
      ffi::OsString,
      process::Command,
-@@ -9,7 +11,7 @@ use anyhow::{Context, bail, ensure};
- use aya::{
-     Ebpf,
-     maps::{Array, HashMap, MapData, PerCpuArray},
--    programs::TracePoint,
-+    programs::{RawTracePoint, TracePoint},
+@@ -12,7 +14,7 @@ use aya::{
+     programs::TracePoint,
  };
  use venuos_profile_common::{
-     Counters, EXCLUDED_TID, EXPECTED_GETPGID, GATE, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
+-    Counters, EXCLUDED_TID, EXPECTED_GETPGID, GATE, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
++    Counters, EXCLUDED_TID, GATE, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
+     SYSCALLS,
+ };
+ 
 @@ -22,6 +24,9 @@ struct Options {
      latency: bool,
      sample_every: u64,
@@ -1622,8 +1800,12 @@ index f6540f3..19ac823 100644
              result.latency = true;
          } else if arg == "--sample-every" {
              result.sample_every = args
-@@ -53,10 +81,11 @@ fn options() -> anyhow::Result<Options> {
-             bail!("usage: venuos-profile [--latency] [--sample-every N] [-- command args...]");
+@@ -50,13 +78,14 @@ fn options() -> anyhow::Result<Options> {
+                 "sample interval must be a nonzero power of two"
+             );
+         } else {
+-            bail!("usage: venuos-profile [--latency] [--sample-every N] [-- command args...]");
++            bail!("usage: venuos-profile [--observe] [--tree] [--phase NAME] [--latency] [--sample-every N] [-- command args...]");
          }
      }
 +    result.tree |= result.observe && !result.command.is_empty();
@@ -1651,10 +1833,14 @@ index f6540f3..19ac823 100644
              for index in 0..1000 {
                  let pid = if index & 1 == 0 { 0_i64 } else { -1_i64 };
                  // SAFETY: getpgid consumes integer arguments only. The extra
-@@ -130,6 +168,54 @@ fn main() -> anyhow::Result<()> {
+@@ -130,10 +168,38 @@ fn main() -> anyhow::Result<()> {
      config.set(SAMPLE_MASK, options.sample_every - 1, 0)?;
      config.set(LATENCY, u64::from(options.latency), 0)?;
      config.set(SELF_TEST, u64::from(options.command.is_empty()), 0)?;
+-    // SAFETY: getpgid has no pointer arguments; the loader is excluded.
+-    let group = unsafe { libc::syscall(libc::SYS_getpgid, 0) };
+-    ensure!(group >= 0, "getpgid failed in loader");
+-    config.set(EXPECTED_GETPGID, group as u64, 0)?;
 +    config.set(
 +        venuos_profile_common::OBSERVE,
 +        u64::from(options.observe),
@@ -1680,33 +1866,17 @@ index f6540f3..19ac823 100644
 +        program.attach("sched", "sched_process_fork")?;
 +    }
 +    if options.observe {
-+        for (name, event) in [
-+            ("profile_switch", "sched_switch"),
-+            ("profile_wake", "sched_wakeup"),
-+        ] {
-+            let program: &mut RawTracePoint = bpf
-+                .program_mut(name)
-+                .context("scheduler program missing")?
-+                .try_into()?;
-+            program.load()?;
-+            program.attach(event)?;
-+        }
-+        for (name, category, event) in [
-+            ("profile_cpu", "venuos", "cpu_sample"),
-+            ("profile_exec", "venuos", "process_exec"),
-+        ] {
-+            let program: &mut TracePoint = bpf
-+                .program_mut(name)
-+                .context("observation program missing")?
-+                .try_into()?;
-+            program.load()?;
-+            program.attach(category, event)?;
-+        }
++        let program: &mut TracePoint = bpf
++            .program_mut("profile_exec")
++            .context("exec program missing")?
++            .try_into()?;
++        program.load()?;
++        program.attach("venuos", "process_exec")?;
 +    }
-     // SAFETY: getpgid has no pointer arguments; the loader is excluded.
-     let group = unsafe { libc::syscall(libc::SYS_getpgid, 0) };
-     ensure!(group >= 0, "getpgid failed in loader");
-@@ -155,13 +241,14 @@ fn main() -> anyhow::Result<()> {
+     if options.latency {
+         let program: &mut TracePoint = bpf
+             .program_mut("syscall_terminated")
+@@ -155,13 +221,14 @@ fn main() -> anyhow::Result<()> {
          .try_into()?;
      program.load()?;
      program.attach("raw_syscalls", "sys_enter")?;
@@ -1722,7 +1892,7 @@ index f6540f3..19ac823 100644
      } else {
          Command::new(&options.command[0])
              .args(&options.command[1..])
-@@ -172,7 +259,34 @@ fn main() -> anyhow::Result<()> {
+@@ -172,7 +239,26 @@ fn main() -> anyhow::Result<()> {
                  Ok(None)
              })
      };
@@ -1739,25 +1909,17 @@ index f6540f3..19ac823 100644
 +        program.unload()?;
 +    }
 +    if options.observe {
-+        for name in ["profile_switch", "profile_wake"] {
-+            let program: &mut RawTracePoint = bpf
-+                .program_mut(name)
-+                .context("scheduler program missing")?
-+                .try_into()?;
-+            program.unload()?;
-+        }
-+        for name in ["profile_cpu", "profile_exec"] {
-+            let program: &mut TracePoint = bpf
-+                .program_mut(name)
-+                .context("observation program missing")?
-+                .try_into()?;
-+            program.unload()?;
-+        }
++        let program: &mut TracePoint = bpf
++            .program_mut("profile_exec")
++            .context("exec program missing")?
++            .try_into()?;
++        program.unload()?;
 +    }
++
      let program: &mut TracePoint = bpf
          .program_mut("syscall_entry")
          .context("entry program missing")?
-@@ -190,6 +304,10 @@ fn main() -> anyhow::Result<()> {
+@@ -190,6 +276,10 @@ fn main() -> anyhow::Result<()> {
              .try_into()?;
          program.unload()?;
      }
@@ -1841,10 +2003,10 @@ index a340950..7aba3c0 100644
          base.write_json(run / 'manifest.json', manifest)
          result = base.run_round(run, manifest, args.arch, 1, args.timeout)
 diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
-index de0ad2f..c1e712f 100644
+index de0ad2f..ccf81aa 100644
 --- a/venuos/upstream-touched.txt
 +++ b/venuos/upstream-touched.txt
-@@ -28,3 +28,9 @@ os/StarryOS/kernel/src/syscall/mod.rs
+@@ -28,3 +28,23 @@ os/StarryOS/kernel/src/syscall/mod.rs
  Cargo.toml
  Cargo.lock
  os/StarryOS/kernel/src/kprobe.rs
@@ -1854,3 +2016,17 @@ index de0ad2f..c1e712f 100644
 +tools/qperf/src/profiler.rs
 +tools/qperf/tests/qemu_sample.py
 +tools/qperf/ABI.md
++components/ax-task/src/runtime/interface.rs
++components/ax-task/src/runtime/switch.rs
++components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs
++components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs
++os/arceos/modules/axruntime/src/clock_event_runtime.rs
++os/arceos/modules/axruntime/src/diagnostics.rs
++os/arceos/modules/axruntime/src/thread/mod.rs
++os/arceos/modules/axruntime/src/thread/runtime_impl.rs
++os/StarryOS/kernel/src/tracepoint/mod.rs
++os/StarryOS/kernel/src/tracepoint/control.rs
++os/StarryOS/kernel/src/tracepoint/sched.rs
++os/StarryOS/kernel/src/tracepoint/cpu.rs
++os/StarryOS/kernel/src/syscall/task/clone.rs
++os/StarryOS/kernel/src/syscall/task/execve.rs

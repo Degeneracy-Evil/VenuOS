@@ -1,0 +1,46 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running `target/debug/tg-xtask clippy --package starry-kernel --package ax-task --package ax-runtime`
+clippy started at: 2026-11-18 16:20:08 +0800
+running clippy for 3 package(s) with 106 check(s) from /home/wzy/Venuos
+[1/106] starry-kernel (base, target: aarch64-unknown-none-softfloat)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --target scripts/targets/bare/aarch64-unknown-none-softfloat.json -Z json-target-spec -Z build-std=core,alloc -- -Cllvm-args=--max-store-memcpy=16 -D warnings
+    Checking starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.45s
+warning: the following packages contain code that will be rejected by a future version of Rust: core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+[axbuild] accepted known upstream Rust #134375 future-incompatibility for core@0.0.0, memchr@2.8.3
+ok: starry-kernel (base, target: aarch64-unknown-none-softfloat)
+[2/106] starry-kernel (feature: axtest, target: aarch64-unknown-none-softfloat)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features axtest --target scripts/targets/bare/aarch64-unknown-none-softfloat.json -Z json-target-spec -Z build-std=core,alloc -- -Cllvm-args=--max-store-memcpy=16 -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling axtest-macros v0.5.16 (/home/wzy/Venuos/components/axtest/axtest_macros)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking axtest v0.5.16 (/home/wzy/Venuos/components/axtest/axtest)
+    Checking ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+    Checking ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+    Checking ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+    Checking ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Checking ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+    Checking ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+    Checking starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+    Checking ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+    Checking ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+warning: unused dependency `axtest`
+  --> os/StarryOS/kernel/Cargo.toml:60:1
+   |
+60 | axtest = { workspace = true, optional = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axtest`
+warning: `starry-kernel` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.50s
+warning: the following packages contain code that will be rejected by a future version of Rust: core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core), memchr v2.8.3
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+[axbuild] accepted known upstream Rust #134375 future-incompatibility for core@0.0.0, memchr@2.8.3
+ok: starry-kernel (feature: axtest, target: aarch64-unknown-none-softfloat)
+[3/106] starry-kernel (feature: axtest-coverage, target: aarch64-unknown-none-softfloat)
+          cd /home/wzy/Venuos && CARGO_UNSTABLE_JSON_TARGET_SPEC=true cargo clippy --no-deps -p starry-kernel --no-default-features --features axtest-coverage --target scripts/targets/bare/aarch64-unknown-none-softfloat.json -Z json-target-spec -Z build-std=core,alloc -- -Cllvm-args=--max-store-memcpy=16 -D warnings
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Checking axtest v0.5.16 (/home/wzy/Venuos/components/axtest/axtest)

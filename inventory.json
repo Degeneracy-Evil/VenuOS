@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-18T16:15:25+0800",
+  "captured_at": "2026-11-18T16:20:34+0800",
   "code_commit": "2e6cf92b56b876ffd930cd521a3ba1716bbd5894",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -941,17 +941,17 @@
       "file": "logs/observability-20261118/before.json"
     },
     "logs/observability-20261118/working-tree.patch": {
-      "sha256": "a44d4b2ea603fee7e9c8e582b41147dfdb78f420074e49cfb7a3d0c606eb8370",
-      "bytes": 75605,
+      "sha256": "d60cc96e505622fdd6946eca824d07d290fa763d7d5ee1dd34b7ac35b88bfe2f",
+      "bytes": 84527,
       "encoding": "plain",
       "file": "logs/observability-20261118/working-tree.patch"
     },
     "logs/observability-20261118/new-sources.tar.bin": {
-      "sha256": "717c1289330db2f51eeb47b5145a41c584157d6f395cd7a1c12a805cd269dd69",
-      "bytes": 17057,
+      "sha256": "83f231a37c4f690a8a15638542a4d79955cd5ed32667727503bf7ded57d41bce",
+      "bytes": 16988,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/717c1289330db2f51eeb47b5145a41c584157d6f395cd7a1c12a805cd269dd69/0000.gzpart"
+        "objects/83f231a37c4f690a8a15638542a4d79955cd5ed32667727503bf7ded57d41bce/0000.gzpart"
       ]
     },
     "logs/probe-loongarch64-joRXAl/qemu.toml": {
@@ -995,6 +995,12 @@
       "bytes": 1133,
       "encoding": "plain",
       "file": "logs/probe-loongarch64-QOYyLa/qemu.toml"
+    },
+    "logs/probe-loongarch64-Av1MJD/qemu.toml": {
+      "sha256": "497ce69302a274253e3e5cb4ab4cde083bd0f8898476287cfd0e19d8f43811f2",
+      "bytes": 1133,
+      "encoding": "plain",
+      "file": "logs/probe-loongarch64-Av1MJD/qemu.toml"
     },
     "logs/observability-20261118/qperf-cost-default/status.json": {
       "sha256": "c1de9a90ef393ecae709d5f9927109afe761c932ddbb0d2fad357e79375c4425",
@@ -5349,8 +5355,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "d7f5179f607e4bf9a9d3a316bb16d95a7b4e097dc37d03a425d3ad0163bbc946",
-      "bytes": 138421,
+      "sha256": "f60bdb48c2777452d0ae54932ffe13ceb4af1f14fa586c7e52735fc3419f1307",
+      "bytes": 138959,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -5691,10 +5697,58 @@
       "file": "validation/venuos-observability-native-stream-la.log"
     },
     "validation/venuos-observability-native-stream-la2.log": {
-      "sha256": "fb707e3856d1616a520929d0d7fc93f7668d14a91a1d6650c9dcac7e6249b66e",
-      "bytes": 5658,
+      "sha256": "d2b40e76ca9aa1da7c3d12664cc21f13d34d309e376e636ee76df05470cb21d8",
+      "bytes": 23253,
       "encoding": "plain",
       "file": "validation/venuos-observability-native-stream-la2.log"
+    },
+    "validation/venuos-qperf-gate-final-clippy.log": {
+      "sha256": "ae8b06fa761156c84fe4c11d45f3525483152bf860340227e791f664d2c1a207",
+      "bytes": 744,
+      "encoding": "plain",
+      "file": "validation/venuos-qperf-gate-final-clippy.log"
+    },
+    "validation/venuos-observability-seams.log": {
+      "sha256": "de262573aeeb4380764a39e742533ddc9e9fe664f0e1c071e2ec3712954ec0d1",
+      "bytes": 2255,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-seams.log"
+    },
+    "validation/venuos-observability-probe-clippy-la.log": {
+      "sha256": "874d29331c8b64dbcd9347c006b850aa4672384eed795567c6f873ea83cf44e5",
+      "bytes": 8693,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-probe-clippy-la.log"
+    },
+    "validation/venuos-observability-analysis-tests.log": {
+      "sha256": "1dce85386c40491a292edd4f2f827dc57e25ab900f0d9b7f5122e3df9e4a82cf",
+      "bytes": 100,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-analysis-tests.log"
+    },
+    "validation/venuos-observability-native-stream-la3.log": {
+      "sha256": "81ae7039cc10f65703bfff80c737302de83c77047029b79b7cfb498914ca95df",
+      "bytes": 5710,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-native-stream-la3.log"
+    },
+    "validation/venuos-observability-kernel-clippy.log": {
+      "sha256": "1dc99d774e1c465978eb907a0c9ed25b3c9cdb24e0929e3560aa43f99a9f5b8a",
+      "bytes": 7356,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-kernel-clippy.log"
+    },
+    "validation/venuos-observability-kernel-clippy2.log": {
+      "sha256": "ffb8eb70b6daea9fffc66251f458be8cdd1641338ba3f62a41f82635a1a584b8",
+      "bytes": 4250,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-kernel-clippy2.log"
+    },
+    "validation/venuos-observability-probe-clippy-la2.log": {
+      "sha256": "a2ade4da444dd15c2e2621d2ff3008fc00f2772c5648f54f419b1276c5a9ca94",
+      "bytes": 3825,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-probe-clippy-la2.log"
     },
     "supervisors/venuos-profile-preparation.py": {
       "sha256": "50a0b4bed2b3a774dcbd2b5e3d4bd0d1884ff1855ac3edbe79ba4762f6f35c30",
@@ -5741,11 +5795,11 @@
       ]
     },
     "probes/loongarch64-unknown-linux-musl/venuos-profile": {
-      "sha256": "5e972ef0ef14037243bb6697bcbec9f467ec54234a9569479752776a7da8a8bb",
-      "bytes": 2287976,
+      "sha256": "ed8052d5f4968f1947f89474c6468547abf15777a3bbff14c5ef993cc0f0a1ba",
+      "bytes": 2287784,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/5e972ef0ef14037243bb6697bcbec9f467ec54234a9569479752776a7da8a8bb/0000.gzpart"
+        "objects/ed8052d5f4968f1947f89474c6468547abf15777a3bbff14c5ef993cc0f0a1ba/0000.gzpart"
       ]
     }
   },
@@ -5892,6 +5946,11 @@
     },
     {
       "path": "logs/probe-loongarch64-QOYyLa/rootfs.img",
+      "bytes": 2743074816,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/probe-loongarch64-Av1MJD/rootfs.img",
       "bytes": 2743074816,
       "reason": "disk image; see input manifests and reconstruction scripts"
     },
