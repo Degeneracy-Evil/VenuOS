@@ -1,0 +1,118 @@
+[
+  {
+    "arch": "la64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 8.134616838768125,
+    "rss_peak": 353009664,
+    "mean_cpu_percent": 109.31805055616681,
+    "measurement": "qperf-observer-cost-screen",
+    "phases": {},
+    "mode": "control-before"
+  },
+  {
+    "arch": "la64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 15.52908338047564,
+    "rss_peak": 367812608,
+    "mean_cpu_percent": 323.5526986995883,
+    "measurement": "qperf-observer-cost-screen",
+    "phases": {
+      "plugin_install_s": 0.06981527246534824
+    },
+    "mode": "fp-19",
+    "qperf": {
+      "qperf_format_version": "3",
+      "record_timestamp": "elapsed_ns",
+      "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+      "callchain_method": "fp",
+      "callchain_enabled": "true",
+      "samples": "209",
+      "dropped_samples": "0",
+      "sample_failures": "0",
+      "max_stack_depth": "256",
+      "frequency_hz": "19",
+      "callback_stride": "256",
+      "exec_callbacks": "3122688",
+      "eligible_executions": "799409833",
+      "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
+      "arch": "loongarch64",
+      "output": "/home/wzy/Venuos/venuos/logs/observability-20261118/qperf-cost-single-counter/fp-19/la64-1/qperf.bin"
+    }
+  },
+  {
+    "arch": "la64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 15.580853831022978,
+    "rss_peak": 368250880,
+    "mean_cpu_percent": 330.0596901405955,
+    "measurement": "qperf-observer-cost-screen",
+    "phases": {
+      "plugin_install_s": 0.07171793282032013
+    },
+    "mode": "fp-1",
+    "qperf": {
+      "qperf_format_version": "3",
+      "record_timestamp": "elapsed_ns",
+      "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+      "callchain_method": "fp",
+      "callchain_enabled": "true",
+      "samples": "12",
+      "dropped_samples": "0",
+      "sample_failures": "0",
+      "max_stack_depth": "256",
+      "frequency_hz": "1",
+      "callback_stride": "256",
+      "exec_callbacks": "3152514",
+      "eligible_executions": "807044966",
+      "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
+      "arch": "loongarch64",
+      "output": "/home/wzy/Venuos/venuos/logs/observability-20261118/qperf-cost-single-counter/fp-1/la64-1/qperf.bin"
+    }
+  },
+  {
+    "arch": "la64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 14.619924055412412,
+    "rss_peak": 364294144,
+    "mean_cpu_percent": 320.8476561137832,
+    "measurement": "qperf-observer-cost-screen",
+    "phases": {
+      "plugin_install_s": 0.06995538994669914
+    },
+    "mode": "leaf-19",
+    "qperf": {
+      "qperf_format_version": "3",
+      "record_timestamp": "elapsed_ns",
+      "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+      "callchain_method": "leaf",
+      "callchain_enabled": "false",
+      "samples": "191",
+      "dropped_samples": "0",
+      "sample_failures": "0",
+      "max_stack_depth": "256",
+      "frequency_hz": "19",
+      "callback_stride": "256",
+      "exec_callbacks": "3065337",
+      "eligible_executions": "784727824",
+      "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
+      "arch": "loongarch64",
+      "output": "/home/wzy/Venuos/venuos/logs/observability-20261118/qperf-cost-single-counter/leaf-19/la64-1/qperf.bin"
+    }
+  }
+]
