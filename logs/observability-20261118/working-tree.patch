@@ -222,10 +222,10 @@ index 682cd89..50cab68 100644
      proc_data.set_envp(new_envp);
      let auxv_len = auxv.len();
 diff --git a/os/StarryOS/kernel/src/tracepoint/control.rs b/os/StarryOS/kernel/src/tracepoint/control.rs
-index e25e26d..31aa39b 100644
+index e25e26d..7ad9006 100644
 --- a/os/StarryOS/kernel/src/tracepoint/control.rs
 +++ b/os/StarryOS/kernel/src/tracepoint/control.rs
-@@ -124,3 +124,23 @@ impl DirectRwFsFileOps for TraceCmdLineSizeObj {
+@@ -124,3 +124,27 @@ impl DirectRwFsFileOps for TraceCmdLineSizeObj {
          Ok(buf.len())
      }
  }
@@ -235,11 +235,15 @@ index e25e26d..31aa39b 100644
 +
 +impl DirectRwFsFileOps for ObservabilityHealth {
 +    fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
-+        let text = alloc::format!(
-+            "deferred_dropped {}\npending {}\n",
++        let mut text = alloc::format!(
++            "schema 1\ndeferred_dropped {}\npending {}\n",
 +            super::sched::dropped(),
 +            super::sched::pending()
 +        );
++        use core::fmt::Write;
++        for (cpu, (head, replayed)) in super::sched::positions().into_iter().enumerate() {
++            let _ = writeln!(text, "cpu {cpu} {head} {replayed}");
++        }
 +        let offset = usize::try_from(offset).unwrap_or(usize::MAX);
 +        let Some(remaining) = text.as_bytes().get(offset..) else {
 +            return Ok(0);
@@ -276,10 +280,10 @@ index a729e24..649cd33 100644
          "trace_pipe",
          SpecialFsFile::new_regular_with_perm(
 diff --git a/os/StarryOS/kernel/src/tracepoint/sched.rs b/os/StarryOS/kernel/src/tracepoint/sched.rs
-index 8255aab..3fcbd9e 100644
+index 8255aab..4512d63 100644
 --- a/os/StarryOS/kernel/src/tracepoint/sched.rs
 +++ b/os/StarryOS/kernel/src/tracepoint/sched.rs
-@@ -16,7 +16,7 @@ use core::{
+@@ -16,31 +16,50 @@ use core::{
  };
  
  use ax_lazyinit::LazyInit;
@@ -288,7 +292,9 @@ index 8255aab..3fcbd9e 100644
  
  use super::sched_filter::should_defer_sched_switch;
  use crate::task::try_current_user_irq_view;
-@@ -25,22 +25,41 @@ const DEFERRED_RING_CAPACITY: usize = 256;
+ 
+-const DEFERRED_RING_CAPACITY: usize = 256;
++const DEFERRED_RING_CAPACITY: usize = 2048;
  const DEFERRED_DRAIN_BATCH: usize = 64;
  const TASK_COMM_LEN: usize = 16;
  
@@ -332,7 +338,23 @@ index 8255aab..3fcbd9e 100644
              record,
              pid,
              comm_len,
-@@ -188,16 +207,32 @@ ax_tracepoint::define_event_trace!(
+@@ -52,6 +71,7 @@ impl DeferredSchedSwitch {
+ struct DeferredSchedRing {
+     head: AtomicUsize,
+     tail: AtomicUsize,
++    replayed: AtomicUsize,
+     slots: UnsafeCell<[MaybeUninit<DeferredSchedSwitch>; DEFERRED_RING_CAPACITY]>,
+ }
+ 
+@@ -60,6 +80,7 @@ impl DeferredSchedRing {
+         Self {
+             head: AtomicUsize::new(0),
+             tail: AtomicUsize::new(0),
++            replayed: AtomicUsize::new(0),
+             slots: UnsafeCell::new([MaybeUninit::uninit(); DEFERRED_RING_CAPACITY]),
+         }
+     }
+@@ -188,16 +209,32 @@ ax_tracepoint::define_event_trace!(
      sched_switch,
      TP_kops(crate::tracepoint::KernelTraceAux),
      TP_system(sched),
@@ -366,7 +388,7 @@ index 8255aab..3fcbd9e 100644
      },
      TP_ident(__entry),
      TP_printk({
-@@ -231,6 +266,12 @@ pub(super) fn install() {
+@@ -231,6 +268,12 @@ pub(super) fn install() {
          .into_boxed_slice();
      DEFERRED_RINGS.init_once(rings);
      ax_runtime::diagnostics::install_sched_switch_trace_hook(on_sched_switch);
@@ -379,20 +401,27 @@ index 8255aab..3fcbd9e 100644
      super::gate::register(
          &__sched_switch,
          ax_runtime::diagnostics::publish_sched_switch_trace_gate,
-@@ -264,8 +305,10 @@ fn on_sched_switch(record: SchedSwitchRecord) -> Option<fn()> {
-     if !should_defer_sched_switch(true, worker_ids, record.previous_thread, record.next_thread) {
-         return None;
-     }
+@@ -261,11 +304,14 @@ fn on_sched_switch(record: SchedSwitchRecord) -> Option<fn()> {
+         super::TRACE_PIPE_NOTIFY_WORKER_ID.load(Ordering::Acquire),
+         super::TRACEPOINT_RECLAIM_WORKER_ID.load(Ordering::Acquire),
+     ];
+-    if !should_defer_sched_switch(true, worker_ids, record.previous_thread, record.next_thread) {
+-        return None;
+-    }
 -    publish_deferred(DeferredSchedSwitch::capture(record))
 -        .then_some(notify_sched_trace_worker as fn())
-+    publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Switch(
++    // Preserve workload edges involving tracing workers but suppress their
++    // recursive notification. Timer capture or a later ordinary edge drains them.
++    let notify =
++        should_defer_sched_switch(true, worker_ids, record.previous_thread, record.next_thread);
++    let published = publish_deferred(DeferredSchedSwitch::capture(DiagnosticRecord::Switch(
 +        record,
-+    )))
-+    .then_some(notify_sched_trace_worker as fn())
++    )));
++    (published && notify).then_some(notify_sched_trace_worker as fn())
  }
  
  fn notify_sched_trace_worker() {
-@@ -277,7 +320,7 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
+@@ -277,7 +323,7 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
          DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
          return false;
      };
@@ -401,7 +430,15 @@ index 8255aab..3fcbd9e 100644
          DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
          return false;
      };
-@@ -324,9 +367,97 @@ fn replay_sched_switch(record: DeferredSchedSwitch) {
+@@ -303,6 +349,7 @@ fn drain_deferred(limit: usize, mut consume: impl FnMut(DeferredSchedSwitch)) ->
+             let cpu = (start + offset) % rings.len();
+             if let Some(record) = rings[cpu].pop() {
+                 consume(record);
++                rings[cpu].replayed.fetch_add(1, Ordering::Release);
+                 drained += 1;
+                 progressed = true;
+                 start = (cpu + 1) % rings.len();
+@@ -324,9 +371,112 @@ fn replay_sched_switch(record: DeferredSchedSwitch) {
          DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
          return;
      };
@@ -502,6 +539,21 @@ index 8255aab..3fcbd9e 100644
 +                    .wrapping_sub(ring.tail.load(Ordering::Acquire))
 +            })
 +            .sum()
++    })
++}
++
++/// Per-CPU publication and completed replay watermarks.
++pub(super) fn positions() -> Vec<(usize, usize)> {
++    DEFERRED_RINGS.get().map_or_else(Vec::new, |rings| {
++        rings
++            .iter()
++            .map(|ring| {
++                (
++                    ring.head.load(Ordering::Acquire),
++                    ring.replayed.load(Ordering::Acquire),
++                )
++            })
++            .collect()
 +    })
  }
 diff --git a/os/arceos/modules/axruntime/src/clock_event_runtime.rs b/os/arceos/modules/axruntime/src/clock_event_runtime.rs
@@ -1504,7 +1556,7 @@ index b39a152..f8bad73 100644
  
  anyhow = { workspace = true, default-features = true }
 diff --git a/venuos/probes/syscalls/venuos-profile/src/main.rs b/venuos/probes/syscalls/venuos-profile/src/main.rs
-index f6540f3..2f6497f 100644
+index f6540f3..19ac823 100644
 --- a/venuos/probes/syscalls/venuos-profile/src/main.rs
 +++ b/venuos/probes/syscalls/venuos-profile/src/main.rs
 @@ -1,3 +1,5 @@
@@ -1513,6 +1565,15 @@ index f6540f3..2f6497f 100644
  use std::{
      ffi::OsString,
      process::Command,
+@@ -9,7 +11,7 @@ use anyhow::{Context, bail, ensure};
+ use aya::{
+     Ebpf,
+     maps::{Array, HashMap, MapData, PerCpuArray},
+-    programs::TracePoint,
++    programs::{RawTracePoint, TracePoint},
+ };
+ use venuos_profile_common::{
+     Counters, EXCLUDED_TID, EXPECTED_GETPGID, GATE, LATENCY, Pending, SAMPLE_MASK, SELF_TEST,
 @@ -22,6 +24,9 @@ struct Options {
      latency: bool,
      sample_every: u64,
@@ -1590,7 +1651,7 @@ index f6540f3..2f6497f 100644
              for index in 0..1000 {
                  let pid = if index & 1 == 0 { 0_i64 } else { -1_i64 };
                  // SAFETY: getpgid consumes integer arguments only. The extra
-@@ -130,6 +168,42 @@ fn main() -> anyhow::Result<()> {
+@@ -130,6 +168,54 @@ fn main() -> anyhow::Result<()> {
      config.set(SAMPLE_MASK, options.sample_every - 1, 0)?;
      config.set(LATENCY, u64::from(options.latency), 0)?;
      config.set(SELF_TEST, u64::from(options.command.is_empty()), 0)?;
@@ -1608,6 +1669,9 @@ index f6540f3..2f6497f 100644
 +        None
 +    };
 +    if options.tree || options.observe {
++        observe::require_schema()?;
++    }
++    if options.tree || options.observe {
 +        let program: &mut TracePoint = bpf
 +            .program_mut("profile_fork")
 +            .context("fork program missing")?
@@ -1616,9 +1680,18 @@ index f6540f3..2f6497f 100644
 +        program.attach("sched", "sched_process_fork")?;
 +    }
 +    if options.observe {
++        for (name, event) in [
++            ("profile_switch", "sched_switch"),
++            ("profile_wake", "sched_wakeup"),
++        ] {
++            let program: &mut RawTracePoint = bpf
++                .program_mut(name)
++                .context("scheduler program missing")?
++                .try_into()?;
++            program.load()?;
++            program.attach(event)?;
++        }
 +        for (name, category, event) in [
-+            ("profile_switch", "sched", "sched_switch"),
-+            ("profile_wake", "sched", "sched_wakeup"),
 +            ("profile_cpu", "venuos", "cpu_sample"),
 +            ("profile_exec", "venuos", "process_exec"),
 +        ] {
@@ -1633,7 +1706,7 @@ index f6540f3..2f6497f 100644
      // SAFETY: getpgid has no pointer arguments; the loader is excluded.
      let group = unsafe { libc::syscall(libc::SYS_getpgid, 0) };
      ensure!(group >= 0, "getpgid failed in loader");
-@@ -155,13 +229,14 @@ fn main() -> anyhow::Result<()> {
+@@ -155,13 +241,14 @@ fn main() -> anyhow::Result<()> {
          .try_into()?;
      program.load()?;
      program.attach("raw_syscalls", "sys_enter")?;
@@ -1649,7 +1722,7 @@ index f6540f3..2f6497f 100644
      } else {
          Command::new(&options.command[0])
              .args(&options.command[1..])
-@@ -172,7 +247,32 @@ fn main() -> anyhow::Result<()> {
+@@ -172,7 +259,34 @@ fn main() -> anyhow::Result<()> {
                  Ok(None)
              })
      };
@@ -1666,12 +1739,14 @@ index f6540f3..2f6497f 100644
 +        program.unload()?;
 +    }
 +    if options.observe {
-+        for name in [
-+            "profile_switch",
-+            "profile_wake",
-+            "profile_cpu",
-+            "profile_exec",
-+        ] {
++        for name in ["profile_switch", "profile_wake"] {
++            let program: &mut RawTracePoint = bpf
++                .program_mut(name)
++                .context("scheduler program missing")?
++                .try_into()?;
++            program.unload()?;
++        }
++        for name in ["profile_cpu", "profile_exec"] {
 +            let program: &mut TracePoint = bpf
 +                .program_mut(name)
 +                .context("observation program missing")?
@@ -1682,7 +1757,7 @@ index f6540f3..2f6497f 100644
      let program: &mut TracePoint = bpf
          .program_mut("syscall_entry")
          .context("entry program missing")?
-@@ -190,6 +290,10 @@ fn main() -> anyhow::Result<()> {
+@@ -190,6 +304,10 @@ fn main() -> anyhow::Result<()> {
              .try_into()?;
          program.unload()?;
      }
@@ -1693,6 +1768,52 @@ index f6540f3..2f6497f 100644
      let expected = workload?;
      if options.latency {
          let pending: HashMap<_, u64, Pending> =
+diff --git a/venuos/scripts/buildstorm-profile.py b/venuos/scripts/buildstorm-profile.py
+index 0946910..00705e2 100644
+--- a/venuos/scripts/buildstorm-profile.py
++++ b/venuos/scripts/buildstorm-profile.py
+@@ -64,6 +64,10 @@ def prepare(output, arch, node):
+     if 'INTERP' in headers:
+         raise RuntimeError('probe is not statically linked')
+     subprocess.run(['debugfs', '-w', str(image), '-R', f'write {binary} /venuos-profile'], check=True)
++    shim = ROOT / 'venuos/probes/syscalls/cargo-shim.sh'
++    subprocess.run(['debugfs', '-w', str(image), '-R', 'mkdir /venuos-tools'], check=True)
++    subprocess.run(['debugfs', '-w', str(image), '-R', f'write {shim} /venuos-tools/cargo'], check=True)
++    subprocess.run(['debugfs', '-w', str(image), '-R', 'set_inode_field /venuos-tools/cargo mode 0100755'], check=True)
+     # debugfs may return success despite a failed write. Verify actual bytes.
+     copied = output / 'probe.check'
+     subprocess.run(['debugfs', str(image), '-R', f'dump /venuos-profile {copied}'], check=True)
+@@ -71,7 +75,7 @@ def prepare(output, arch, node):
+         raise RuntimeError('injected probe checksum differs')
+     copied.unlink()
+     manifest.update(measurement='prepared-profile-input', probe_sha256=base.sha256(binary),
+-                    original_image=str(original))
++                    original_image=str(original), compile_shim_sha256=base.sha256(shim))
+     manifest['assets'][arch].update(image=str(image), image_sha256=base.sha256(image))
+     base.write_json(output / 'manifest.json', manifest)
+     base.write_json(output / 'status.json', {'state': 'prepared', 'arch': arch})
+@@ -171,6 +175,12 @@ def run(output, source, arch, mode, freq):
+         options = ' --latency --sample-every 1024' if mode == 'latency' else ''
+         command = f'/venuos-profile{options} -- {command}'
+         manifest['require_probe'] = True
++    if mode == 'observe':
++        if 'compile_shim_sha256' not in source_manifest:
++            raise RuntimeError('observe needs freshly prepared input with the compile shim')
++        command = ('VENUOS_REAL_CARGO=$(command -v cargo) VENUOS_COMPILE_PROFILE=1 '
++                   'PATH=/venuos-tools:$PATH /bin/sh /glibc/buildstorm_testcode.sh')
++        manifest.update(require_probe=True, observation_scope='timed Cargo command and its process tree')
+     manifest['guest_command'] = command
+     if mode == 'qperf':
+         qemu = Path.home() / 'opt/qemu-11.1.1/bin' / f'qemu-system-{base.TARGETS[arch][2]}'
+@@ -202,7 +212,7 @@ def main():
+     parser.add_argument('--node', type=int, required=True)
+     parser.add_argument('--output', type=Path, required=True)
+     parser.add_argument('--prepared', type=Path)
+-    parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf'), default='control')
++    parser.add_argument('--mode', choices=('smoke', 'control', 'count', 'latency', 'qperf', 'observe'), default='control')
+     parser.add_argument('--freq', type=int, default=19)
+     args = parser.parse_args()
+     if args.output.exists():
 diff --git a/venuos/scripts/qperf-cost.py b/venuos/scripts/qperf-cost.py
 index a340950..7aba3c0 100644
 --- a/venuos/scripts/qperf-cost.py

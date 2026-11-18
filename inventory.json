@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-18T15:49:31+0800",
+  "captured_at": "2026-11-18T15:54:40+0800",
   "code_commit": "2e6cf92b56b876ffd930cd521a3ba1716bbd5894",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -941,17 +941,17 @@
       "file": "logs/observability-20261118/before.json"
     },
     "logs/observability-20261118/working-tree.patch": {
-      "sha256": "49337f402a77b46fe2fc98caa750a72929a135126e1fcbd80b2256d14b8b5207",
-      "bytes": 69568,
+      "sha256": "a44d4b2ea603fee7e9c8e582b41147dfdb78f420074e49cfb7a3d0c606eb8370",
+      "bytes": 75605,
       "encoding": "plain",
       "file": "logs/observability-20261118/working-tree.patch"
     },
     "logs/observability-20261118/new-sources.tar.bin": {
-      "sha256": "352156a49380d15544751eb87e3b1968cc4aa55f2bb88523bc9ccd002bde7a2c",
-      "bytes": 11289,
+      "sha256": "717c1289330db2f51eeb47b5145a41c584157d6f395cd7a1c12a805cd269dd69",
+      "bytes": 17057,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/352156a49380d15544751eb87e3b1968cc4aa55f2bb88523bc9ccd002bde7a2c/0000.gzpart"
+        "objects/717c1289330db2f51eeb47b5145a41c584157d6f395cd7a1c12a805cd269dd69/0000.gzpart"
       ]
     },
     "logs/probe-loongarch64-joRXAl/qemu.toml": {
@@ -971,6 +971,18 @@
       "bytes": 1133,
       "encoding": "plain",
       "file": "logs/probe-loongarch64-iV1AsT/qemu.toml"
+    },
+    "logs/probe-loongarch64-loIamG/qemu.toml": {
+      "sha256": "497ce69302a274253e3e5cb4ab4cde083bd0f8898476287cfd0e19d8f43811f2",
+      "bytes": 1133,
+      "encoding": "plain",
+      "file": "logs/probe-loongarch64-loIamG/qemu.toml"
+    },
+    "logs/probe-loongarch64-8rOMOg/qemu.toml": {
+      "sha256": "497ce69302a274253e3e5cb4ab4cde083bd0f8898476287cfd0e19d8f43811f2",
+      "bytes": 1133,
+      "encoding": "plain",
+      "file": "logs/probe-loongarch64-8rOMOg/qemu.toml"
     },
     "logs/observability-20261118/qperf-cost-default/status.json": {
       "sha256": "c1de9a90ef393ecae709d5f9927109afe761c932ddbb0d2fad357e79375c4425",
@@ -5325,8 +5337,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "e3604da0b6b5d217dd45680d3a22bca127bd2d3f4036d7b47bdb5a257396fbb5",
-      "bytes": 135731,
+      "sha256": "fdf5acb769ab6ffa35e6c6bfd4dbd725df2d14ddd040af9698f9805a8abc1927",
+      "bytes": 136269,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -5643,10 +5655,22 @@
       "file": "validation/venuos-observability-smoke-la-watermark.log"
     },
     "validation/venuos-observability-smoke-la-raw.log": {
-      "sha256": "139af229ebbb80f940dae706b501924a6d9096a335c1360fdcabbe9b22307280",
-      "bytes": 318,
+      "sha256": "58f99659cd13cf475a7b1799ff112843ef8642cf2c2b67cf45b6e31651bf11b6",
+      "bytes": 21714,
       "encoding": "plain",
       "file": "validation/venuos-observability-smoke-la-raw.log"
+    },
+    "validation/venuos-observability-smoke-la-loss-detail.log": {
+      "sha256": "cd6c5da355dbb815df1e193e87356f87188739c4c86080b25740744058c955ab",
+      "bytes": 452677,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-smoke-la-loss-detail.log"
+    },
+    "validation/venuos-observability-lock-update.log": {
+      "sha256": "1072842eb0f3be5721fdf5fdaec6a0dd08716525c95a62c30eeb040190a3796e",
+      "bytes": 359,
+      "encoding": "plain",
+      "file": "validation/venuos-observability-lock-update.log"
     },
     "supervisors/venuos-profile-preparation.py": {
       "sha256": "50a0b4bed2b3a774dcbd2b5e3d4bd0d1884ff1855ac3edbe79ba4762f6f35c30",
@@ -5693,11 +5717,11 @@
       ]
     },
     "probes/loongarch64-unknown-linux-musl/venuos-profile": {
-      "sha256": "83e263ba62479ab85580c929b8ac52a2b841871f130536a3f2cbd84afaed7523",
-      "bytes": 2301032,
+      "sha256": "b64c427e5305b6ee91b6a6c501703b67345f87c9f868e274bbde521985da64ce",
+      "bytes": 2321768,
       "encoding": "concatenated-gzip-parts",
       "parts": [
-        "objects/83e263ba62479ab85580c929b8ac52a2b841871f130536a3f2cbd84afaed7523/0000.gzpart"
+        "objects/b64c427e5305b6ee91b6a6c501703b67345f87c9f868e274bbde521985da64ce/0000.gzpart"
       ]
     }
   },
@@ -5824,6 +5848,16 @@
     },
     {
       "path": "logs/probe-loongarch64-iV1AsT/rootfs.img",
+      "bytes": 2743074816,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/probe-loongarch64-loIamG/rootfs.img",
+      "bytes": 2743074816,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/probe-loongarch64-8rOMOg/rootfs.img",
       "bytes": 2743074816,
       "reason": "disk image; see input manifests and reconstruction scripts"
     },
