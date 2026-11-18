@@ -197,7 +197,15 @@ def run(output, source, arch, mode, freq):
     if mode in ('smoke', 'observe-smoke'):
         command = "/venuos-profile --latency --sample-every 1 -- /bin/sh -c 'grep -q handle_syscall /proc/kallsyms && uname -m'"
         if mode == 'observe-smoke':
-            command = '/venuos-profile --observe --sample-every 1 --phase selftest'
+            command = (
+                'RUSTUP_TOOLCHAIN=nightly-2026-05-28 RUSTUP_HOME=/root/.rustup '
+                'CARGO_HOME=/root/.cargo /root/.cargo/bin/cargo --version && '
+                '/venuos-profile --observe --sample-every 1 --phase selftest && '
+                "/venuos-profile --observe --tree --sample-every 1 --phase tree -- "
+                "/bin/sh -c '/bin/echo VENUOS_TREE_OK; sleep 1' && "
+                'VENUOS_REAL_CARGO=/bin/echo VENUOS_COMPILE_PROFILE=1 '
+                '/root/.cargo/bin/cargo xtask arceos build --package tree-check'
+            )
         manifest.update(official_workload=False, require_probe=True)
     if mode in ('count', 'latency'):
         options = ' --latency --sample-every 1024' if mode == 'latency' else ''

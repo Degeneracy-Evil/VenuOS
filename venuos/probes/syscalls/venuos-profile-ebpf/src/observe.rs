@@ -26,7 +26,24 @@ fn tracked(runtime_id: u64) -> bool {
 
 pub(super) fn output(ctx: &impl aya_ebpf::EbpfContext, event: Event) {
     if super::config(OBSERVE) != 0 {
-        EVENTS.output(ctx, event, 0);
+        // SAFETY: Aya's pinned PerfEventArray is repr(transparent) over its
+        // MapDef, so this is the same map relocation as its output() wrapper.
+        // The fully initialized fixed-size Event has no padding, is readable
+        // for the synchronous helper, and is not retained. Check the helper
+        // result too: Aya's output() discards it, and a final dropped event
+        // need not be followed by a record carrying PERF_RECORD_LOST.
+        let result = unsafe {
+            aya_ebpf::helpers::bpf_perf_event_output(
+                ctx.as_ptr(),
+                core::ptr::from_ref(&EVENTS).cast_mut().cast(),
+                u64::from(u32::MAX),
+                core::ptr::from_ref(&event).cast_mut().cast(),
+                core::mem::size_of::<Event>() as u64,
+            )
+        };
+        if result != 0 {
+            super::lost(0);
+        }
     }
 }
 

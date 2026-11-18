@@ -49,7 +49,8 @@ scoreboard 不缓存可因扩容失效的 entry 地址；所有访问通过 QEMU
 `OBSERVATION_DEMAND` 用单个原子位图区分三个旧事件与原生会话的需求，RMW 只修改对应 bit，避免关闭会话与旧消费者 attach 相互覆盖。
 `DRAIN_LOCK` 保证原延迟 worker 与原生读取器仅有一个消费所有者；原生 fd 读出时仍回放已启用的旧 tracepoint 消费者。
 打开 fd 需要初始 user namespace 的 CAP_SYS_ADMIN，第二次打开返回 EBUSY；最终打开文件引用释放后关闭钩子，失败或进程退出不依赖显式清理命令。
-每 CPU 预分配 8,192 条记录，生产者在 IRQ 排除下只写本 CPU，Release/Acquire 发布和回收槽位；每次读取及轮转都有上界。
+每 CPU 预分配 16,384 条记录，生产者在 IRQ 排除下只写当前 CPU 的环，原始 source_cpu 仅作为事件数据；Release/Acquire 发布和回收槽位。
+槽位直接分配到堆上，避免大数组经过内核栈；每次读取及轮转都有上界。
 关闭原生 fd 后有遗留记录时通知旧 worker。暂存溢出进入消费者完成判定，不能把丢失切换当作长阻塞或长运行。
 
 ### 3.2 futex 归因
@@ -72,9 +73,14 @@ IRQ 关闭区间可推迟采样，频率是机会采样上限，不是定时器�
 
 ## 4. 范围与验证
 
-`Collector` 同时轮转读取 syscall BPF perf 缓冲与原生调度流，把 160 字节小端记录保存为 gzip。
+`Collector` 先读取一批原生事件，再完整消费各 perf 缓冲当次 head 快照。fork 的 perf 记录在子任务激活前
+已发布，因此这时可以按代际身份与 fork 时间过滤原生批次，而不会漏掉迁移到另一 CPU 的快速子进程。
+每次 perf 快照有环容量上界，不追逐无限增长的生产端。与目标无关的原生事件仅计数，不编码入结果。
 消费按水位确认窗口内已发布记录，不等待持续产生新事件的全局队列永久清空；丢失、遗留 PENDING 和计数错误均拒绝通过。
-高频 scheduler/CPU 原始流保留全局记录，分析器按 fork 的代际 runtime ID 过滤，原始数据仍可审计。
+保留的事件先存入有界 RAM，关闭原生 fd 后才编码 160 字节小端记录并压缩，避免观察期的压缩和文件 I/O。
+上限 8,000,000 条，事件正文最多约 1.28 GB；Vec capacity 与重分配峰值可能更高，元数据单列已保留容量。
+每 65,536 条输出一条进度；超限记 lost 并拒绝通过。窗口内数据驻留客户机 RAM，主机故障需重跑本轮；
+完成后的原始数据与日志持续上传备份。BPF 输出同时检查 helper 返回值，避免最后一个失败输出没有后继 LOST 记录而漏报。
 
 探针默认兼容现有全脚本模式，新增正式编译阶段和目标进程树选择，阶段边界使用客户机时钟。
 `cargo-shim.sh` 只包装官方 `cargo xtask arceos build`，其他命令直接传递参数；官方脚本会重设 PATH，
@@ -118,7 +124,8 @@ python3 venuos/scripts/test_observations.py
 ```
 
 完整原始记录通过冻结性能运行器收集，保持性能运行与功能验证两条证据的目的清楚。
-`observe-smoke` 是同一观察器的 32 线程自检；正式编译使用 `--mode observe`，其余参数不变。
+`observe-smoke` 在同次启动运行 32 线程自检、进程树及 Cargo 代理验证，保留三份完整数据；
+正式编译使用 `--mode observe`，其余参数不变。
 
 ```sh
 python3 venuos/scripts/buildstorm-profile.py prepare --arch la64 --node 1 --output /tmp/observe-input
@@ -140,9 +147,9 @@ python3 venuos/scripts/analyze-observations.py /tmp/observe-smoke/la64-1/console
 
 | 文件 | 含义 |
 | --- | --- |
-| `events.gz`、`mappings.gz` | 解码前的完整原始事件及带 capture_ns 的映射快照 |
+| `events.gz`、`mappings.gz` | 保留的原始事件及带 capture_ns 的映射快照，作用域外的过滤数量单列 |
 | `report.json` | 时窗、过滤数量、线程运行/阻塞/就绪时间、样本与终止原因、输入哈希 |
-| `scheduler-events.tsv` | 原始时序，含窗口外或作用域外记录供复核；汇总仅使用过滤后的目标记录 |
+| `scheduler-events.tsv` | 已保留事件的原始时序；旧全局流也可分析，汇总再按时窗及目标过滤 |
 | `cpu.folded` | 按进程及用户/内核区分的 CPU 样本栈，权重为样本数 |
 | `futex-objects.tsv`、`futex-histogram.tsv` | 对象、原始 op、作用域、errno、调用点及抽样时延分布 |
 | `futex-call-sites.folded` | futex 用户调用点，权重为采样完成次数，不能作为 CPU 占比 |
@@ -177,6 +184,10 @@ LoongArch 同一有效窗口 159,000 条原始记录中识别 32 个目标线程
 正式编译窗口的 CPU/调度/futex 联合观测成本、多个门限的三轮中位数、足够低的 CPU 采样扰动仍未证明。
 8 帧 FP 栈有明确截断边界；没有 FP 的代码、JIT/运行中生成或删除的映像及缺失映射仍可能 unresolved。
 新采样从现有 timer IRQ 取得机会，长 IRQ-off 区间会推迟采样；它不是硬件 PMU 或理想等间隔 CPU 时钟采样。
+标准库增量入口选中 17 个依赖包，15 个通过。`ax-block` 的三项分区增长测试因缺少 `sfdisk` 失败；
+`ax-fs-ng` 的 root 增长测试得到 48 MiB 而预期 96 MiB。修改前的独立检出（仅注释触发相同选择器）
+复现相同两个失败包；本次直接改动的 ax-task、ax-runtime 和新增开关测试均通过。
+基线选择器补丁及提交见 `logs/observability-20261118/std-baseline-*`，根日志为 `venuos-observability-std-baseline3.log`。
 合入主分支前仍需要并发、IRQ 与 unsafe 领域审查。
 
 ### 6.3 系统调用复核范围

@@ -83,7 +83,7 @@ fn options() -> anyhow::Result<Options> {
             );
         }
     }
-    result.tree |= result.observe && !result.command.is_empty();
+    result.tree |= result.observe;
     Ok(result)
 }
 

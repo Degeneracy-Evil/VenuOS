@@ -21,7 +21,7 @@ use ax_runtime::task::runtime::switch::{SchedSwitchRecord, SchedWakeRecord};
 use super::sched_filter::should_defer_sched_switch;
 use crate::task::try_current_user_irq_view;
 
-const DEFERRED_RING_CAPACITY: usize = 8192;
+const DEFERRED_RING_CAPACITY: usize = 16384;
 const DEFERRED_DRAIN_BATCH: usize = 64;
 const TASK_COMM_LEN: usize = 16;
 static NATIVE_CAPTURE: AtomicBool = AtomicBool::new(false);
@@ -32,16 +32,6 @@ enum DiagnosticRecord {
     Switch(SchedSwitchRecord),
     Wake(SchedWakeRecord),
     Cpu(super::cpu::CpuSampleRecord),
-}
-
-impl DiagnosticRecord {
-    fn cpu(self) -> usize {
-        match self {
-            Self::Switch(record) => record.cpu.as_u32() as usize,
-            Self::Wake(record) => record.source_cpu as usize,
-            Self::Cpu(record) => record.cpu as usize,
-        }
-    }
 }
 
 #[derive(Clone, Copy)]
@@ -74,16 +64,21 @@ struct DeferredSchedRing {
     head: AtomicUsize,
     tail: AtomicUsize,
     replayed: AtomicUsize,
-    slots: UnsafeCell<[MaybeUninit<DeferredSchedSwitch>; DEFERRED_RING_CAPACITY]>,
+    slots: Box<[UnsafeCell<MaybeUninit<DeferredSchedSwitch>>]>,
 }
 
 impl DeferredSchedRing {
-    const fn new() -> Self {
+    fn new() -> Self {
         Self {
             head: AtomicUsize::new(0),
             tail: AtomicUsize::new(0),
             replayed: AtomicUsize::new(0),
-            slots: UnsafeCell::new([MaybeUninit::uninit(); DEFERRED_RING_CAPACITY]),
+            // Allocate slots directly on the heap: an embedded array would
+            // require a multi-megabyte intermediate on unoptimized stacks.
+            slots: (0..DEFERRED_RING_CAPACITY)
+                .map(|_| UnsafeCell::new(MaybeUninit::uninit()))
+                .collect::<Vec<_>>()
+                .into_boxed_slice(),
         }
     }
 
@@ -96,7 +91,7 @@ impl DeferredSchedRing {
         unsafe {
             // Each logical CPU is the sole producer for its ring. The consumer
             // cannot read this slot until the Release head publication below.
-            (*self.slots.get())[head % DEFERRED_RING_CAPACITY].write(record);
+            (*self.slots[head % DEFERRED_RING_CAPACITY].get()).write(record);
         }
         self.head.store(head.wrapping_add(1), Ordering::Release);
         true
@@ -110,7 +105,7 @@ impl DeferredSchedRing {
         let record = unsafe {
             // Acquire observation of head makes the producer's initialized
             // slot visible. DRAIN_LOCK serializes the worker and descriptor consumers.
-            (*self.slots.get())[tail % DEFERRED_RING_CAPACITY].assume_init_read()
+            (*self.slots[tail % DEFERRED_RING_CAPACITY].get()).assume_init_read()
         };
         self.tail.store(tail.wrapping_add(1), Ordering::Release);
         Some(record)
@@ -320,7 +315,11 @@ fn publish_deferred(record: DeferredSchedSwitch) -> bool {
         DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
         return false;
     };
-    let Some(ring) = rings.get(record.record.cpu()) else {
+    // Every caller pins the executing CPU and excludes local IRQ reentry.
+    // A wake may migrate after its timestamp was captured: its source_cpu is
+    // event data, not ownership of another CPU's single-producer ring.
+    let cpu = ax_runtime::hal::percpu::this_cpu_id();
+    let Some(ring) = rings.get(cpu) else {
         DEFERRED_DROPPED.fetch_add(1, Ordering::Relaxed);
         return false;
     };
