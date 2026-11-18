@@ -639,6 +639,37 @@ mod tests {
 
     use super::OwnedEbpfVm;
 
+    #[axtest::axtest]
+    fn unsigned_jump_immediates_follow_operand_width() {
+        // JMP uses a sign-extended s32 immediate before unsigned u64 comparison;
+        // JMP32 compares the low u32 operands. Both widths must implement the
+        // same ordered/equality decisions for these neighbouring negative bits.
+        for (opcode, left, immediate, expected) in [
+            (0x15_u8, -1_i32, -1_i32, 1_u64), // JEQ
+            (0x55, -1, -1, 0),                // JNE
+            (0x25, -2, -1, 0),                // JGT
+            (0x35, -2, -1, 0),                // JGE
+            (0xa5, -2, -1, 1),                // JLT
+            (0xb5, -2, -1, 1),                // JLE
+        ] {
+            for width in [0_u8, 1] {
+                let mut program = vec![0xb7, 1, 0, 0]; // r1 = left
+                program.extend_from_slice(&left.to_le_bytes());
+                program.extend_from_slice(&[0xb7, 0, 0, 0, 1, 0, 0, 0]); // r0 = 1
+                program.extend_from_slice(&[opcode + width, 1, 1, 0]);
+                program.extend_from_slice(&immediate.to_le_bytes());
+                program.extend_from_slice(&[0xb7, 0, 0, 0, 0, 0, 0, 0]); // r0 = 0
+                program.extend_from_slice(&[0x95, 0, 0, 0, 0, 0, 0, 0]);
+                let vm = rbpf::EbpfVmRaw::new(Some(&program)).unwrap();
+                assert_eq!(
+                    vm.execute_program(&mut []).unwrap(),
+                    expected,
+                    "opcode={opcode:#x}, width={width}"
+                );
+            }
+        }
+    }
+
     fn probe_irq_state(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
         u64::from(!irqs_enabled())
     }

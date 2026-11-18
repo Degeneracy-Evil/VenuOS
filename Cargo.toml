@@ -144,6 +144,7 @@ exclude = [
     "os/StarryOS/lkm/linux-hello",
     "virtualization/test_crates",
     "venuos/patches/kprobe",
+    "venuos/patches/rbpf",
 ]
 
 [workspace.dependencies]
@@ -372,3 +373,4 @@ kprobe = "0.6"
 # Competition-side fix for the LoongArch kernel return CPU-anchor contract.
 [patch.crates-io]
 kprobe = { path = "venuos/patches/kprobe" }
+rbpf = { path = "venuos/patches/rbpf" }
