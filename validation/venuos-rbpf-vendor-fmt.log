@@ -1,0 +1,58 @@
+Diff in /home/wzy/Venuos/venuos/patches/rbpf/src/interpreter.rs:5:
+ // Copyright 2016 6WIND S.A. <quentin.monnet@6wind.com>
+ //      (Translation to Rust, MetaBuff/multiple classes addition, hashmaps for helpers)
+ 
+[31m-use crate::ebpf;
+(B[m[31m-use crate::ebpf::MAX_CALL_DEPTH;
+(B[m[31m-use crate::lib::*;
+(B[m[31m-use crate::stack::{StackFrame, StackUsage};
+(B[m use core::ops::Range;
+ 
+[32m+use crate::{
+(B[m[32m+    ebpf,
+(B[m[32m+    ebpf::MAX_CALL_DEPTH,
+(B[m[32m+    lib::*,
+(B[m[32m+    stack::{StackFrame, StackUsage},
+(B[m[32m+};
+(B[m[32m+
+(B[m #[allow(clippy::too_many_arguments)]
+ fn check_mem(
+     addr: u64,
+Diff in /home/wzy/Venuos/venuos/patches/rbpf/src/interpreter.rs:38:
+     }
+ 
+     Err(Error::other(format!(
+[31m-        "Error: out of bounds memory {} (insn #{:?}), addr {:#x}, size {:?}\nmbuff: {:#x}/{:#x}, mem: {:#x}/{:#x}, stack: {:#x}/{:#x}",
+(B[m[31m-        access_type, insn_ptr, addr, len,
+(B[m[31m-        mbuff.as_ptr() as u64, mbuff.len(),
+(B[m[31m-        mem.as_ptr() as u64, mem.len(),
+(B[m[31m-        stack.as_ptr() as u64, stack.len()
+(B[m[32m+        "Error: out of bounds memory {} (insn #{:?}), addr {:#x}, size {:?}\nmbuff: {:#x}/{:#x}, \
+(B[m[32m+         mem: {:#x}/{:#x}, stack: {:#x}/{:#x}",
+(B[m[32m+        access_type,
+(B[m[32m+        insn_ptr,
+(B[m[32m+        addr,
+(B[m[32m+        len,
+(B[m[32m+        mbuff.as_ptr() as u64,
+(B[m[32m+        mbuff.len(),
+(B[m[32m+        mem.as_ptr() as u64,
+(B[m[32m+        mem.len(),
+(B[m[32m+        stack.as_ptr() as u64,
+(B[m[32m+        stack.len()
+(B[m     )))
+ }
+ 
+Diff in /home/wzy/Venuos/venuos/patches/rbpf/src/interpreter.rs:117:
+     while insn_ptr * ebpf::INSN_SIZE < prog.len() {
+         let insn = ebpf::get_insn(prog, insn_ptr);
+         if stack_frame_idx < MAX_CALL_DEPTH
+[31m-            && let Some(usage) = stack_usage.stack_usage_for_local_func(insn_ptr) {
+(B[m[31m-                stacks[stack_frame_idx].set_stack_usage(usage);
+(B[m[31m-            }
+(B[m[32m+            && let Some(usage) = stack_usage.stack_usage_for_local_func(insn_ptr)
+(B[m[32m+        {
+(B[m[32m+            stacks[stack_frame_idx].set_stack_usage(usage);
+(B[m[32m+        }
+(B[m         insn_ptr += 1;
+         let _dst = insn.dst as usize;
+         let _src = insn.src as usize;

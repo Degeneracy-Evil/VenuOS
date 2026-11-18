@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index af3f085..e5983a8 100644
+index af3f085..db7a515 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -4994,8 +4994,6 @@ dependencies = [
@@ -11,19 +11,29 @@ index af3f085..e5983a8 100644
  dependencies = [
   "cfg-if",
   "lock_api",
+@@ -6677,8 +6675,6 @@ dependencies = [
+ [[package]]
+ name = "rbpf"
+ version = "0.4.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0c7fd1b4fdf96615efe17cfd01307737988fd17ece498e36f34d30e98726027d"
+ dependencies = [
+  "byteorder",
+  "combine",
 diff --git a/Cargo.toml b/Cargo.toml
-index 718e7fb..23ce74b 100644
+index 718e7fb..6c2e429 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -143,6 +143,7 @@ members = [
+@@ -143,6 +143,8 @@ members = [
  exclude = [
      "os/StarryOS/lkm/linux-hello",
      "virtualization/test_crates",
 +    "venuos/patches/kprobe",
++    "venuos/patches/rbpf",
  ]
  
  [workspace.dependencies]
-@@ -367,3 +368,7 @@ x86 = "0.52"
+@@ -367,3 +369,8 @@ x86 = "0.52"
  x2apic = "0.5"
  kmod-tools = "0.3"
  kprobe = "0.6"
@@ -31,6 +41,7 @@ index 718e7fb..23ce74b 100644
 +# Competition-side fix for the LoongArch kernel return CPU-anchor contract.
 +[patch.crates-io]
 +kprobe = { path = "venuos/patches/kprobe" }
++rbpf = { path = "venuos/patches/rbpf" }
 diff --git a/os/StarryOS/kernel/src/kprobe.rs b/os/StarryOS/kernel/src/kprobe.rs
 index b13caba..4213ae8 100644
 --- a/os/StarryOS/kernel/src/kprobe.rs
@@ -103,6 +114,48 @@ index b13caba..4213ae8 100644
 +        current::set_current_thread_affinity(original).unwrap();
 +    }
 +}
+diff --git a/os/StarryOS/kernel/src/perf/bpf.rs b/os/StarryOS/kernel/src/perf/bpf.rs
+index 87c52a1..f88439c 100644
+--- a/os/StarryOS/kernel/src/perf/bpf.rs
++++ b/os/StarryOS/kernel/src/perf/bpf.rs
+@@ -639,6 +639,37 @@ mod tests {
+ 
+     use super::OwnedEbpfVm;
+ 
++    #[axtest::axtest]
++    fn unsigned_jump_immediates_follow_operand_width() {
++        // JMP uses a sign-extended s32 immediate before unsigned u64 comparison;
++        // JMP32 compares the low u32 operands. Both widths must implement the
++        // same ordered/equality decisions for these neighbouring negative bits.
++        for (opcode, left, immediate, expected) in [
++            (0x15_u8, -1_i32, -1_i32, 1_u64), // JEQ
++            (0x55, -1, -1, 0),                // JNE
++            (0x25, -2, -1, 0),                // JGT
++            (0x35, -2, -1, 0),                // JGE
++            (0xa5, -2, -1, 1),                // JLT
++            (0xb5, -2, -1, 1),                // JLE
++        ] {
++            for width in [0_u8, 1] {
++                let mut program = vec![0xb7, 1, 0, 0]; // r1 = left
++                program.extend_from_slice(&left.to_le_bytes());
++                program.extend_from_slice(&[0xb7, 0, 0, 0, 1, 0, 0, 0]); // r0 = 1
++                program.extend_from_slice(&[opcode + width, 1, 1, 0]);
++                program.extend_from_slice(&immediate.to_le_bytes());
++                program.extend_from_slice(&[0xb7, 0, 0, 0, 0, 0, 0, 0]); // r0 = 0
++                program.extend_from_slice(&[0x95, 0, 0, 0, 0, 0, 0, 0]);
++                let vm = rbpf::EbpfVmRaw::new(Some(&program)).unwrap();
++                assert_eq!(
++                    vm.execute_program(&mut []).unwrap(),
++                    expected,
++                    "opcode={opcode:#x}, width={width}"
++                );
++            }
++        }
++    }
++
+     fn probe_irq_state(_a: u64, _b: u64, _c: u64, _d: u64, _e: u64) -> u64 {
+         u64::from(!irqs_enabled())
+     }
 diff --git a/os/StarryOS/kernel/src/syscall/mod.rs b/os/StarryOS/kernel/src/syscall/mod.rs
 index 58ec548..15d20b8 100644
 --- a/os/StarryOS/kernel/src/syscall/mod.rs
@@ -153,7 +206,7 @@ index 0278d45..980a276 100644
                          uctx.refresh_address_space()
                              .expect("execve must leave a valid current address space");
 diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
-index 9bce2fa..af37051 100644
+index 9bce2fa..11dc66e 100644
 --- a/venuos/DEVELOPMENT.md
 +++ b/venuos/DEVELOPMENT.md
 @@ -51,7 +51,10 @@
@@ -162,14 +215,14 @@ index 9bce2fa..af37051 100644
  10. `os/StarryOS/kernel/src/task/pid.rs`：删除 BPF 改用 IRQ 快照后无调用方的角色投影方法；角色解析回归继续保留。
 -11. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 +11. `os/StarryOS/kernel/src/task/user.rs`：在系统调用分发返回后发布既有 tracepoint 子系统的出口事件，不改动系统调用结果或调度状态。
-+12. `Cargo.toml` / `Cargo.lock`：固定竞赛侧 kprobe 最小源码修复，保留依赖来源与许可证；禁止构建期改写 Cargo 缓存。
++12. `Cargo.toml` / `Cargo.lock`：固定竞赛侧 kprobe/rbpf 最小源码修复，保留依赖来源与许可证；禁止构建期改写 Cargo 缓存。
 +13. `os/StarryOS/kernel/src/kprobe.rs`：返回回调迁移的真实内核回归。
 +14. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
  
  构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
  `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
-index 3db2bbe..58a6905 100644
+index 3db2bbe..55ab31b 100644
 --- a/venuos/UPSTREAM.md
 +++ b/venuos/UPSTREAM.md
 @@ -39,6 +39,12 @@
@@ -179,7 +232,7 @@ index 3db2bbe..58a6905 100644
 +| `os/StarryOS/kernel/src/syscall/mod.rs` | seam | 增加 raw_syscalls:sys_exit 定义，复用既有事件布局与注册所有者。 | 返回探针修复阶段 |
 +| `os/StarryOS/kernel/src/task/user.rs` | seam | 分发完成且任务未终止时发布 sys_exit，采集发生在 ptrace 出口 stop 与信号/重启处理前。 | 同上 |
 +
-+| `Cargo.toml`、`Cargo.lock` | seam | 将 kprobe 0.6.0 解析到 venuos/patches/kprobe 的最小 LA CPU-anchor 修复，保留原包逐文件哈希与许可证。 | 返回探针修复阶段 |
++| `Cargo.toml`、`Cargo.lock` | seam | 将 kprobe 0.6.0 / rbpf 0.4.1 解析到 venuos/patches 下的最小 CPU-anchor / JMP 立即数扩展修复，保留原包逐文件哈希与许可证。 | 返回探针修复阶段 |
 +| `os/StarryOS/kernel/src/kprobe.rs` | test | 返回回调强制迁移后验证目标 CPU 身份与返回值，原依赖真实 QEMU 中 panic。 | 同上 |
 +
  说明：表格里的"类别"取值 `fix`（改既有函数体）、`seam`（注册接缝）、`test`（新增用例目录）、
@@ -206,7 +259,7 @@ index 5950b39..2919cb7 100644
 +/// Expected controlled getpgid return value.
 +pub const EXPECTED_GETPGID: u32 = 5;
 diff --git a/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs b/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs
-index f6af37b..441d2ed 100644
+index f6af37b..ec6cc32 100644
 --- a/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs
 +++ b/venuos/probes/syscalls/venuos-profile-ebpf/src/main.rs
 @@ -3,17 +3,17 @@
@@ -232,7 +285,16 @@ index f6af37b..441d2ed 100644
  #[map]
  static COUNTERS: PerCpuArray<Counters> = PerCpuArray::with_max_entries(SYSCALLS, 0);
  #[map]
-@@ -87,9 +87,31 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
+@@ -22,6 +22,8 @@ static PENDING: HashMap<u64, Pending> = HashMap::with_max_entries(32768, 0);
+ static PADDED: PerCpuArray<[u8; 3]> = PerCpuArray::with_max_entries(1, 0);
+ #[map]
+ static LOST: PerCpuArray<u64> = PerCpuArray::with_max_entries(2, 0);
++#[map]
++static FAILURE: PerCpuArray<[u64; 3]> = PerCpuArray::with_max_entries(1, 0);
+ 
+ #[inline(always)]
+ fn config(index: u32) -> u64 {
+@@ -87,9 +89,36 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
          let _ = PADDED.set(0, [0xa5, 0x5a, cpu], 0);
      }
      let _ = COUNTERS.set(sysno as u32, row, 0);
@@ -254,7 +316,12 @@ index f6af37b..441d2ed 100644
 +            match unsafe { ctx.read_at::<i64>(16) } {
 +                Ok(-1) => (-3_i64) as u64, // ESRCH for the controlled invalid PID.
 +                Ok(0) => config(EXPECTED_GETPGID),
-+                _ => {
++                Ok(actual) => {
++                    let _ = FAILURE.set(0, [1, u64::MAX, actual as u64], 0);
++                    lost(1);
++                    return 0;
++                }
++                Err(_) => {
 +                    lost(1);
 +                    return 0;
 +                }
@@ -266,7 +333,7 @@ index f6af37b..441d2ed 100644
          if PENDING.insert(identity, pending, 0).is_err() {
              lost(0);
          }
-@@ -97,18 +119,30 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
+@@ -97,18 +126,32 @@ pub fn syscall_entry(ctx: TracePointContext) -> u32 {
      0
  }
  
@@ -292,7 +359,9 @@ index f6af37b..441d2ed 100644
 +    }
 +    if config(SELF_TEST) != 0 && sysno == u64::from(GETPGID) {
 +        // SAFETY: the signed return value follows id at byte 16.
-+        if unsafe { ctx.read_at::<i64>(16) } != Ok(expected_return as i64) {
++        let actual = unsafe { ctx.read_at::<i64>(16) };
++        if actual != Ok(expected_return as i64) {
++            let _ = FAILURE.set(0, [2, expected_return, actual.unwrap_or(0) as u64], 0);
 +            lost(1);
 +            return 0;
 +        }
@@ -301,7 +370,7 @@ index f6af37b..441d2ed 100644
      let elapsed = unsafe { bpf_ktime_get_ns() }.wrapping_sub(start);
      let Some(mut row) = counters(sysno as u32) else {
 diff --git a/venuos/probes/syscalls/venuos-profile/src/main.rs b/venuos/probes/syscalls/venuos-profile/src/main.rs
-index 26482a0..1ec30f2 100644
+index 26482a0..a7dc6b6 100644
 --- a/venuos/probes/syscalls/venuos-profile/src/main.rs
 +++ b/venuos/probes/syscalls/venuos-profile/src/main.rs
 @@ -1,13 +1,19 @@
@@ -446,6 +515,18 @@ index 26482a0..1ec30f2 100644
      let counters: PerCpuArray<_, Counters> =
          PerCpuArray::try_from(bpf.map("COUNTERS").context("COUNTERS missing")?)?;
      let mut rows = Vec::new();
+@@ -197,6 +207,11 @@ fn main() -> anyhow::Result<()> {
+     for key in 0..2 {
+         lost_count += lost.get(&key, 0)?.iter().sum::<u64>();
+     }
++    if lost_count != 0 {
++        let failure: PerCpuArray<_, [u64; 3]> =
++            PerCpuArray::try_from(bpf.map("FAILURE").context("FAILURE missing")?)?;
++        eprintln!("VENUOS_PROFILE_FAILURE per_cpu={:x?}", failure.get(&0, 0)?);
++    }
+     ensure!(
+         lost_count == 0,
+         "probe recorded {lost_count} map or task-identity errors"
 diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
 index 9258fe1..de0ad2f 100644
 --- a/venuos/upstream-touched.txt
