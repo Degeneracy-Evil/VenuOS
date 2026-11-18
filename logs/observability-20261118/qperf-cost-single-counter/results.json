@@ -11,7 +11,11 @@
     "mean_cpu_percent": 109.31805055616681,
     "measurement": "qperf-observer-cost-screen",
     "phases": {},
-    "mode": "control-before"
+    "mode": "control-before",
+    "wall_ratio_range": [
+      1.0,
+      1.0642617868314415
+    ]
   },
   {
     "arch": "la64",
@@ -45,7 +49,11 @@
       "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
       "arch": "loongarch64",
       "output": "/home/wzy/Venuos/venuos/logs/observability-20261118/qperf-cost-single-counter/fp-19/la64-1/qperf.bin"
-    }
+    },
+    "wall_ratio_range": [
+      1.9090122728911847,
+      2.0316888126303234
+    ]
   },
   {
     "arch": "la64",
@@ -79,7 +87,11 @@
       "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
       "arch": "loongarch64",
       "output": "/home/wzy/Venuos/venuos/logs/observability-20261118/qperf-cost-single-counter/fp-1/la64-1/qperf.bin"
-    }
+    },
+    "wall_ratio_range": [
+      1.9153764878964457,
+      2.038462003463602
+    ]
   },
   {
     "arch": "la64",
@@ -113,6 +125,28 @@
       "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
       "arch": "loongarch64",
       "output": "/home/wzy/Venuos/venuos/logs/observability-20261118/qperf-cost-single-counter/leaf-19/la64-1/qperf.bin"
-    }
+    },
+    "wall_ratio_range": [
+      1.7972480259594374,
+      1.9127423954868719
+    ]
+  },
+  {
+    "arch": "la64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 7.64343598484993,
+    "rss_peak": 353247232,
+    "mean_cpu_percent": 118.02669751628103,
+    "measurement": "qperf-observer-cost-screen",
+    "phases": {},
+    "mode": "control-after",
+    "wall_ratio_range": [
+      0.9396184400994384,
+      1.0
+    ]
   }
 ]
