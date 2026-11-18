@@ -169,10 +169,19 @@ CPU 停止原因 0 表示达到深度上限，1 表示正常终点或无效下�
 两架构 `check.sh` 均通过，覆盖 32,000 次调用的完整返回配对及零丢失、树过滤与编译阶段包装；
 `cargo xtask clippy --package starry-kernel --package ax-task --package ax-runtime` 的 106 项检查全部通过。
 独立探针双架构 Clippy、Python 分析的区间/过滤/错误归因及损坏传输拒绝测试也通过。
-LoongArch 同一有效窗口 159,000 条原始记录中识别 32 个目标线程，202 个目标 CPU 样本（29 用户态、173 内核态），
-78 条 futex 完成记录；调度未知转换为 0，CPU 及 futex 保存的帧均能在匹配的 ELF 中解析。
-官方 QEMU 10.0.2 另一短测保存 255,109 条零丢失原始记录，同样识别 32 个目标线程，344 个目标 CPU 样本。
-这些是功能数据，不代表正式编译热点，也不证明该采样策略无偏。
+最终代码 `365a4e37` 的 LoongArch 原始数据位于 `logs/observability-20261118/raw-final-la64/`。
+`analysis-0/report.json` 在 3.825 s 自检窗口中识别 32 个目标线程、93,779 条已过滤事件、
+366 个 CPU 样本（21 用户态、345 内核态）和 130 条 futex 完成记录。
+源端及传输丢失、窗口外事件和调度未知转换均为 0；CPU 及 futex 保存的帧均在匹配的 ELF 中解析，
+其中 51 个 CPU 样本达到 8 帧上限。进程树窗口的 `analysis-1` 保留 993 条事件，
+`analysis-2` 则验证编译包装器转发参数；该窗口执行的是 echo 替身，不是正式编译。
+同一输入还实际运行了镜像中的 Cargo rustup 代理。RISC-V 最终集成自检保留 87,074 条事件、
+432 个 CPU 样本，零丢失。上述结果是功能数据，不代表正式编译热点，也不证明该采样策略无偏。
+
+最终内核的 Clippy 另有 72 项检查通过，独立探针两架构 Clippy、进程树过滤组件测试及三项主机分析测试通过。
+完整内核自检的 LA 249 项、RV 247 项通过记录早于最后的环形队列容量与分配调整，
+最终队列实现由两架构探针集成检查覆盖，不把旧内核自检报告当作最终提交的完整证明。
+检查日志及哈希汇总在 `logs/observability-20261118/validation.json`。
 
 原始运行、失败样本及恢复所需二进制保存在 `logs/observability-20261118/`，通过独立
 `backup/performance-20261117` 分支持续备份。系统探测中的 `BPF_BTF_LOAD`、`BPF_LINK_CREATE` 和未支持 map 的
@@ -182,6 +191,14 @@ LoongArch 同一有效窗口 159,000 条原始记录中识别 32 个目标线程
 ### 6.2 尚未证明的内容
 
 正式编译窗口的 CPU/调度/futex 联合观测成本、多个门限的三轮中位数、足够低的 CPU 采样扰动仍未证明。
+2026-11-18 18:11 已启动 `logs/observability-20261118/formal-cost-la64/` 的后台单轮对照，
+由 `supervisor.py` 串行调用 `buildstorm-profile.run` 的 control 与 observe 模式，完成后执行主机分析。
+两轮复用 `prepared-final-la64` 中源码提交 `365a4e37` 的内核、镜像和官方 QEMU 10.0.2，
+固定 LA 12 vCPU、8 GiB、宿主 NUMA node 1 的独立物理核；实际核号在各轮 `affinity.json` 中核对，
+没有强制 NUMA 内存绑定。以 `status.json` 的 complete 和有效 `comparison.json` 为完成依据，
+运行中的日志不作为成本结论。官方 observe 耗时包含装载、导出；原生窗口排除它们但边界不同，
+报告分别列出，单轮也不能代替三轮中位数。
+
 8 帧 FP 栈有明确截断边界；没有 FP 的代码、JIT/运行中生成或删除的映像及缺失映射仍可能 unresolved。
 新采样从现有 timer IRQ 取得机会，长 IRQ-off 区间会推迟采样；它不是硬件 PMU 或理想等间隔 CPU 时钟采样。
 标准库增量入口选中 17 个依赖包，15 个通过。`ax-block` 的三项分区增长测试因缺少 `sfdisk` 失败；
