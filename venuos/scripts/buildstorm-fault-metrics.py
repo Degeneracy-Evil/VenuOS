@@ -43,7 +43,7 @@ def percentile(buckets, percent, max_ns):
     raise AssertionError("percentile rank exceeds histogram")
 
 
-def recover(console, start, seconds):
+def recover(console, start, seconds, *, trigger_crate=None):
     origins = re.findall(r"(?m)^VENUOS_FAULT_STARTED (\d+\.\d+)$", console)
     reports = re.findall(
         r"(?ms)^VENUOS_FAULT_REPORT_BEGIN\n(.*?)^VENUOS_FAULT_REPORT_END$", console,
@@ -53,9 +53,23 @@ def recover(console, start, seconds):
     rows = reports[0].splitlines()
     label, version, generation, begin, end = rows[0].split()
     begin, end = int(begin), int(end)
-    offset = begin / 1e9 - float(Decimal(origins[0]))
+    origin = Decimal(origins[0])
+    offset = float(Decimal(begin) / 10**9 - origin)
     if label != "window" or version not in ("1", "2", "3", "4", "5") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
+    trigger = None
+    if trigger_crate is not None:
+        detected = re.findall(r"(?m)^VENUOS_FAULT_TRIGGER ([A-Za-z0-9_-]+) (\d+\.\d+)$", console)
+        _, timed_marker, timed_output = console.partition("\nBUILDSTORM_BEGIN mode=multi\n")
+        if (len(detected) != 1 or detected[0][0] != trigger_crate
+                or not timed_marker
+                or not re.search(rf"(?m)^[ \t]+Compiling {re.escape(trigger_crate)} v", timed_output)):
+            raise ValueError("expected one matching Cargo phase trigger")
+        trigger_offset = float(Decimal(detected[0][1]) - origin)
+        if not 0 <= trigger_offset <= 14400:
+            raise ValueError("Cargo phase trigger outside timed workload")
+        start = trigger_offset
+        trigger = dict(crate=trigger_crate, offset_s=round(trigger_offset, 6))
     if end - begin != seconds * 10**9 or not start <= offset <= start + 3:
         raise ValueError(f"window outside requested duration/offset: {offset:.3f} s")
     has_pi = version in ("3", "4", "5")
@@ -129,6 +143,8 @@ def recover(console, start, seconds):
                 files_by_wait=[dict(cache_id=key, count=values[0], wait_ns=values[1], hold_ns=values[2])
                                for key, values in sorted(files.items(), key=lambda row: -row[1][1])],
                 untracked_files=dict(calls=untracked[0], wait_ns=untracked[1], hold_ns=untracked[2]))
+    if trigger is not None:
+        result["trigger"] = trigger
     if version != "1":
         devices = re.findall(r"(?m)^VENUOS_FAULT_ROOT_DEVICE (\d+)$", console)
         if hold_overflow is None or len(devices) != 1:
@@ -224,6 +240,12 @@ def run(args):
         install = f"printf %b {shlex.quote(encoded)} > {WRAPPER} && chmod 700 {WRAPPER}"
         env = (f"VENUOS_REAL_CARGO={WRAPPER} VENUOS_FAULT_START={args.start} "
                f"VENUOS_FAULT_SECONDS={args.seconds}")
+        window = dict(start_seconds=args.start, duration_seconds=args.seconds)
+        if args.trigger_crate is not None:
+            # The official image may already contain a log from an earlier run.
+            install += " && : > /work/buildstorm.build.out"
+            env += f" VENUOS_FAULT_TRIGGER_CRATE={shlex.quote(args.trigger_crate)}"
+            window = dict(trigger_crate=args.trigger_crate, duration_seconds=args.seconds)
         if args.inode:
             env += f" VENUOS_PI_DEVICE={args.device} VENUOS_PI_INODE={args.inode}"
         if args.smoke:
@@ -236,7 +258,7 @@ def run(args):
         payload = install + " && " + workload
         manifest.update(measurement="fault-metrics", official_workload=not args.smoke,
                         guest_command=f"/bin/sh -c {shlex.quote(payload)}",
-                        fault_window=dict(start_seconds=args.start, duration_seconds=args.seconds),
+                        fault_window=window,
                         guest_shim_sha256=base.sha256(GUEST))
         if args.inode:
             manifest["pi_target"] = dict(device=args.device, inode=args.inode)
@@ -245,7 +267,7 @@ def run(args):
         if not result["ok"]:
             raise RuntimeError("guest workload did not complete successfully")
         console = (output / f"{args.arch}-1/console.log").read_text(errors="replace")
-        report = recover(console, args.start, args.seconds)
+        report = recover(console, args.start, args.seconds, trigger_crate=args.trigger_crate)
         resolve_image_paths(report, manifest["assets"][args.arch]["image"])
         base.write_json(output / "fault-metrics.json", report)
         if args.smoke and "cache_holders" in report:
@@ -279,12 +301,20 @@ def main():
     parser.add_argument("--prepared", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--arch", choices=base.TARGETS, default="la64")
-    parser.add_argument("--start", type=int, default=700)
+    selector = parser.add_mutually_exclusive_group()
+    selector.add_argument("--start", type=int, help="seconds after timed Cargo starts (default: 700)")
+    selector.add_argument("--trigger-crate", help="start on the named crate's Cargo Compiling line")
     parser.add_argument("--seconds", type=int, default=30)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--inode", type=int, default=0)
     args = parser.parse_args()
+    if args.trigger_crate is not None:
+        if args.smoke or not re.fullmatch(r"[A-Za-z0-9_-]+", args.trigger_crate):
+            parser.error("--trigger-crate requires the official workload and an exact Cargo package name")
+        args.start = 0
+    elif args.start is None:
+        args.start = 700
     if args.output.exists() or not 0 <= args.start <= 14400 or not 1 <= args.seconds <= 60:
         parser.error("use a new output, start 0..14400 and duration 1..60")
     if min(args.device, args.inode) < 0 or bool(args.device) != bool(args.inode):

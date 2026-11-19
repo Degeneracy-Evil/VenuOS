@@ -20,7 +20,15 @@ read -r origin _ < /proc/uptime
         wait "$sleeper"
         sleeper=
     }
-    if [ "$VENUOS_FAULT_START" -gt 0 ]; then
+    trigger=${VENUOS_FAULT_TRIGGER_CRATE:-}
+    if [ -n "$trigger" ]; then
+        progress=/work/buildstorm.build.out
+        until [ -f "$progress" ] && grep -qF "   Compiling $trigger v" "$progress"; do
+            delay 1
+        done
+        read -r detected _ < /proc/uptime
+        printf 'VENUOS_FAULT_TRIGGER %s %s\n' "$trigger" "$detected"
+    elif [ "$VENUOS_FAULT_START" -gt 0 ]; then
         delay "$VENUOS_FAULT_START"
     fi
     if [ "${VENUOS_PI_INODE:-0}" -gt 0 ]; then
