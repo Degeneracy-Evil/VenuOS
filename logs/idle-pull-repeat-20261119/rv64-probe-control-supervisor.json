@@ -1,0 +1,26 @@
+{
+  "state": "running",
+  "updated": "2026-11-19T22:34:08+08:00",
+  "pid": 2991449,
+  "command": [
+    "taskset",
+    "--cpu-list",
+    "150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169",
+    "python3",
+    "venuos/scripts/buildstorm-fault-metrics.py",
+    "--arch",
+    "rv64",
+    "--prepared",
+    "/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/inputs/rv64-probe-control",
+    "--output",
+    "/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/rv64-probe-control",
+    "--device",
+    "64512",
+    "--inode",
+    "139764",
+    "--trigger-crate",
+    "rdif-pcie",
+    "--seconds",
+    "30"
+  ]
+}

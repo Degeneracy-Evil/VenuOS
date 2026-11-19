@@ -1,0 +1,30 @@
+{
+  "commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+  "started": "2026-11-19T22:36:24+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "rv64": {
+      "kernel_sha256": {
+        "starryos": "3186a9c816042c082208b452d03f73f2e4d382d959170997e1bab6402c97e6a3",
+        "starryos.bin": "2254d1b554474a1d95b86a283498a339647d8a074396d2a9439bb5b0f1f34a8b",
+        "starryos.axbt": "e4e32da3cd5ff6d2c78bd3d9cc85fe4a478d3a837889e7d57f6ba3102c3c7f52",
+        "starryos.axks": "eb9eecfd448cc4f1b471adeeb8f10b8bc573d00584f7d03ee99cc47fd4d0ec81",
+        "starryos.initramfs.cpio": "171299b45719070f1175ece741262c7a11b1bf6c21618d9e79930b3c931e34df"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/prepared-rv64/rootfs.img",
+      "image_sha256": "8170059fcf27c7b0f6247319f4183bccaad31728859e5e237326600ed2cdaa20",
+      "smp": 8,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/inputs/rv64-timing-candidate",
+  "measurement": "control",
+  "source_worktree": {
+    "dirty": false
+  },
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh"
+}

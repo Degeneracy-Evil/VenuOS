@@ -1,0 +1,395 @@
+{
+  "state": "pinned",
+  "qemu_pid": 2992195,
+  "launcher_pid": 2992192,
+  "node": 0,
+  "vcpu_cpus": [
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80
+  ],
+  "emulator_cpus": [
+    82,
+    84
+  ],
+  "reserved_cpus": [
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85
+  ],
+  "cores": [
+    {
+      "socket": 0,
+      "core": 29,
+      "node": 0,
+      "siblings": [
+        58,
+        59
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 30,
+      "node": 0,
+      "siblings": [
+        60,
+        61
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 31,
+      "node": 0,
+      "siblings": [
+        62,
+        63
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 32,
+      "node": 0,
+      "siblings": [
+        64,
+        65
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 33,
+      "node": 0,
+      "siblings": [
+        66,
+        67
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 34,
+      "node": 0,
+      "siblings": [
+        68,
+        69
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 35,
+      "node": 0,
+      "siblings": [
+        70,
+        71
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 36,
+      "node": 0,
+      "siblings": [
+        72,
+        73
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 37,
+      "node": 0,
+      "siblings": [
+        74,
+        75
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 38,
+      "node": 0,
+      "siblings": [
+        76,
+        77
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 39,
+      "node": 0,
+      "siblings": [
+        78,
+        79
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 40,
+      "node": 0,
+      "siblings": [
+        80,
+        81
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 41,
+      "node": 0,
+      "siblings": [
+        82,
+        83
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 42,
+      "node": 0,
+      "siblings": [
+        84,
+        85
+      ]
+    }
+  ],
+  "command": [
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "la464",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/rootfs.img,snapshot=on",
+    "-device",
+    "virtio-blk-pci,drive=disk0",
+    "-device",
+    "virtio-net-pci,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-drive",
+    "if=pflash,format=raw,unit=0,readonly=on,file=/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/la64-timing-3-candidate/assets/la64/code.fd",
+    "-drive",
+    "if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/la64-timing-3-candidate/la64-1/vars.fd",
+    "-drive",
+    "format=raw,file=fat:rw:/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/la64-timing-3-candidate/la64-1/esp",
+    "-accel",
+    "tcg,thread=multi",
+    "-S",
+    "-qmp",
+    "unix:/tmp/venuos-qmp-lzszq8fo/qmp,server=on,wait=off"
+  ],
+  "memory_policy": "host default; NUMA memory binding not enforced",
+  "vcpus": [
+    {
+      "index": 0,
+      "tid": 2992213,
+      "host_cpu": 58
+    },
+    {
+      "index": 1,
+      "tid": 2992216,
+      "host_cpu": 60
+    },
+    {
+      "index": 2,
+      "tid": 2992219,
+      "host_cpu": 62
+    },
+    {
+      "index": 3,
+      "tid": 2992224,
+      "host_cpu": 64
+    },
+    {
+      "index": 4,
+      "tid": 2992226,
+      "host_cpu": 66
+    },
+    {
+      "index": 5,
+      "tid": 2992227,
+      "host_cpu": 68
+    },
+    {
+      "index": 6,
+      "tid": 2992229,
+      "host_cpu": 70
+    },
+    {
+      "index": 7,
+      "tid": 2992231,
+      "host_cpu": 72
+    },
+    {
+      "index": 8,
+      "tid": 2992233,
+      "host_cpu": 74
+    },
+    {
+      "index": 9,
+      "tid": 2992235,
+      "host_cpu": 76
+    },
+    {
+      "index": 10,
+      "tid": 2992238,
+      "host_cpu": 78
+    },
+    {
+      "index": 11,
+      "tid": 2992240,
+      "host_cpu": 80
+    }
+  ],
+  "threads": [
+    {
+      "tid": 2992195,
+      "role": "emulator",
+      "cpus": [
+        82,
+        84
+      ]
+    },
+    {
+      "tid": 2992199,
+      "role": "emulator",
+      "cpus": [
+        82,
+        84
+      ]
+    },
+    {
+      "tid": 2992201,
+      "role": "emulator",
+      "cpus": [
+        82,
+        84
+      ]
+    },
+    {
+      "tid": 2992209,
+      "role": "emulator",
+      "cpus": [
+        82,
+        84
+      ]
+    },
+    {
+      "tid": 2992213,
+      "role": "vcpu",
+      "cpus": [
+        58
+      ]
+    },
+    {
+      "tid": 2992216,
+      "role": "vcpu",
+      "cpus": [
+        60
+      ]
+    },
+    {
+      "tid": 2992219,
+      "role": "vcpu",
+      "cpus": [
+        62
+      ]
+    },
+    {
+      "tid": 2992224,
+      "role": "vcpu",
+      "cpus": [
+        64
+      ]
+    },
+    {
+      "tid": 2992226,
+      "role": "vcpu",
+      "cpus": [
+        66
+      ]
+    },
+    {
+      "tid": 2992227,
+      "role": "vcpu",
+      "cpus": [
+        68
+      ]
+    },
+    {
+      "tid": 2992229,
+      "role": "vcpu",
+      "cpus": [
+        70
+      ]
+    },
+    {
+      "tid": 2992231,
+      "role": "vcpu",
+      "cpus": [
+        72
+      ]
+    },
+    {
+      "tid": 2992233,
+      "role": "vcpu",
+      "cpus": [
+        74
+      ]
+    },
+    {
+      "tid": 2992235,
+      "role": "vcpu",
+      "cpus": [
+        76
+      ]
+    },
+    {
+      "tid": 2992238,
+      "role": "vcpu",
+      "cpus": [
+        78
+      ]
+    },
+    {
+      "tid": 2992240,
+      "role": "vcpu",
+      "cpus": [
+        80
+      ]
+    }
+  ]
+}

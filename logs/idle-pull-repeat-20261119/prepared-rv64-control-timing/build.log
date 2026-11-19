@@ -51,3 +51,20 @@ cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf
    Compiling starry-signal v0.10.5 (/home/wzy/venuos-idle-pull-control-20261119/os/StarryOS/signal)
    Compiling ax-posix-api v0.6.8 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/api/arceos_posix_api)
    Compiling ax-std v0.7.5 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/ulib/axstd)
+   Compiling starryos v0.5.39 (/home/wzy/venuos-idle-pull-control-20261119/os/StarryOS/starryos)
+    Finished `release` profile [optimized] target(s) in 2m 42s
+Converting ELF to BIN format...
+  elf: /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-riscv64-qemu.toml ... done (162.71s)
+[axbuild] AXBT map: /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build bin=/home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build artifact_dir=/home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (181.03s)
+[axbuild] starry artifact elf=/home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry bin refresh /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (237.35ms)
+[axbuild] validated RISC-V Image header: /home/wzy/venuos-idle-pull-control-20261119/target/riscv64gc-unknown-none-elf/release/starryos.bin

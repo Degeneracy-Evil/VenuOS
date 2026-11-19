@@ -1,0 +1,23 @@
+{
+  "state": "running",
+  "updated": "2026-11-19T22:36:24+08:00",
+  "pid": 2991870,
+  "command": [
+    "taskset",
+    "--cpu-list",
+    "110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129",
+    "python3",
+    "venuos/scripts/buildstorm-profile.py",
+    "run",
+    "--arch",
+    "rv64",
+    "--node",
+    "1",
+    "--mode",
+    "control",
+    "--prepared",
+    "/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/inputs/rv64-timing-candidate",
+    "--output",
+    "/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/rv64-timing-2-candidate"
+  ]
+}
