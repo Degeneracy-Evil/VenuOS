@@ -328,6 +328,7 @@ impl CacheMutex {
             .expect("blocking cache lock always acquires")
     }
 
+    #[cfg(any(feature = "vfs", test))]
     #[track_caller]
     fn try_lock(&self) -> Option<venuos_fault_metrics::CacheGuard<MutexGuard<'_, CachedPages>>> {
         venuos_fault_metrics::CacheGuard::acquire(self.id.get(), None, || self.inner.try_lock())
