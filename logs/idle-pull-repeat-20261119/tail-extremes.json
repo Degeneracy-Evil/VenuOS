@@ -1,0 +1,187 @@
+{
+  "la64": {
+    "control": {
+      "stages": {
+        "ready_to_on_cpu": {
+          "count": 133998,
+          "total_ns": 15328087830,
+          "max_ns": 3599700,
+          "p99_ns": [
+            262144,
+            524287
+          ],
+          "mean_ns": 114390.42246899208,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 9
+        },
+        "same_cpu_ready_to_selected": {
+          "count": 92431,
+          "total_ns": 3681782650,
+          "max_ns": 2527540,
+          "p99_ns": [
+            65536,
+            131071
+          ],
+          "mean_ns": 39832.76876805401,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 2
+        },
+        "cross_cpu_ready_to_selected": {
+          "count": 41567,
+          "total_ns": 6638847410,
+          "max_ns": 3495980,
+          "p99_ns": [
+            131072,
+            262143
+          ],
+          "mean_ns": 159714.37462410086,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 7
+        }
+      },
+      "longest_path": "cross_cpu",
+      "upper_bounds_on_cpu_ns": {
+        "same_cpu": 3329050,
+        "cross_cpu": 4297490
+      }
+    },
+    "candidate": {
+      "stages": {
+        "ready_to_on_cpu": {
+          "count": 156679,
+          "total_ns": 13881597680,
+          "max_ns": 8885790,
+          "p99_ns": [
+            131072,
+            262143
+          ],
+          "mean_ns": 88598.96782593711,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 20
+        },
+        "same_cpu_ready_to_selected": {
+          "count": 156163,
+          "total_ns": 10243085620,
+          "max_ns": 5256660,
+          "p99_ns": [
+            131072,
+            262143
+          ],
+          "mean_ns": 65592.26974379334,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 14
+        },
+        "cross_cpu_ready_to_selected": {
+          "count": 516,
+          "total_ns": 131395830,
+          "max_ns": 8355960,
+          "p99_ns": [
+            524288,
+            1048575
+          ],
+          "mean_ns": 254643.08139534883,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 4
+        }
+      },
+      "longest_path": "cross_cpu",
+      "upper_bounds_on_cpu_ns": {
+        "same_cpu": 5892460,
+        "cross_cpu": 8991760
+      }
+    }
+  },
+  "rv64": {
+    "control": {
+      "stages": {
+        "ready_to_on_cpu": {
+          "count": 81383,
+          "total_ns": 14187405000,
+          "max_ns": 9496700,
+          "p99_ns": [
+            262144,
+            524287
+          ],
+          "mean_ns": 174328.8524630451,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 18
+        },
+        "same_cpu_ready_to_selected": {
+          "count": 62178,
+          "total_ns": 4104658700,
+          "max_ns": 2103800,
+          "p99_ns": [
+            65536,
+            131071
+          ],
+          "mean_ns": 66014.6466595902,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 2
+        },
+        "cross_cpu_ready_to_selected": {
+          "count": 19205,
+          "total_ns": 5608403000,
+          "max_ns": 9409800,
+          "p99_ns": [
+            262144,
+            524287
+          ],
+          "mean_ns": 292028.2738870086,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 13
+        }
+      },
+      "longest_path": "cross_cpu",
+      "upper_bounds_on_cpu_ns": {
+        "same_cpu": 2773900,
+        "cross_cpu": 10079900
+      }
+    },
+    "candidate": {
+      "stages": {
+        "ready_to_on_cpu": {
+          "count": 95948,
+          "total_ns": 12198288300,
+          "max_ns": 10370700,
+          "p99_ns": [
+            262144,
+            524287
+          ],
+          "mean_ns": 127134.36757410264,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 19
+        },
+        "same_cpu_ready_to_selected": {
+          "count": 95263,
+          "total_ns": 8127717100,
+          "max_ns": 10359600,
+          "p99_ns": [
+            131072,
+            262143
+          ],
+          "mean_ns": 85318.71870505862,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 14
+        },
+        "cross_cpu_ready_to_selected": {
+          "count": 685,
+          "total_ns": 260036800,
+          "max_ns": 1754900,
+          "p99_ns": [
+            524288,
+            1048575
+          ],
+          "mean_ns": 379615.76642335765,
+          "threshold_ns": 1048576,
+          "above_or_equal_threshold": 3
+        }
+      },
+      "longest_path": "same_cpu",
+      "upper_bounds_on_cpu_ns": {
+        "same_cpu": 10861600,
+        "cross_cpu": 2256900
+      },
+      "min_longest_before_scheduler_observation_ns": 8969500
+    }
+  }
+}
