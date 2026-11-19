@@ -130,3 +130,17 @@ kmod subsystem initialized
 rustc 1.98.0-nightly (57d06900f 2026-05-27)
 cargo 1.98.0-nightly (fbb61be30 2026-05-26)
 BUILDSTORM_TOOLCHAIN ok
+BUILDSTORM_MINIBUILD ok
+----- pre-build tg-xtask (untimed) -----
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 1m 07s
+----- build arceos-helloworld (timed, arch=riscv64) -----
+BUILDSTORM_BEGIN mode=multi
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.32s
+     Running `target/debug/tg-xtask arceos build -p arceos-helloworld --arch riscv64`
+[2026-11-19T15:12:52Z INFO  axbuild::context] Workspace root: /work/tgoskits
+Using build config: /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[2026-11-19T15:12:59Z INFO  axbuild::build::config_file] Found build config at /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+Using build config: /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[2026-11-19T15:13:03Z INFO  axbuild::build::config_file] Found build config at /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ...
+sh -c /work/tgoskits/tmp/axbuild/std/prebuild/prebuild-riscv64gc-unknown-linux-musl-5d5e8c438d29430d.sh

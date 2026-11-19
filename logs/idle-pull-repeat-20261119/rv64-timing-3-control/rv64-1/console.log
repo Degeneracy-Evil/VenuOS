@@ -520,3 +520,20 @@ warning: `someboot` (lib) generated 1 warning
    Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
 [37m[1891.278037 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
 [37m[1891.453729 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1893.428174 0:4294967301 [37max_fs_ng::file::cache::writeback_worker:246] [33mperiodic file writeback failed: FilesystemCorrupted[m[m
+[37m[1896.381759 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+    Finished `release` profile [optimized] target(s) in 24m 55s
+[37m[1903.676182 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+[37m[1906.480159 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/rustlib/riscv64gc-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ... done (1532.48s)
+[axbuild] cargo build elf=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release
+[37m[1912.426368 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1712.42 cores=8 bytes=1681000 arch=riscv64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+[37m[1916.191906 6:90194313264 [37mstarry_kernel::syscall::fs::ctl:1245] [33msync(2) page-cache writeback failed: Vfs(FilesystemCorrupted)[m[m
+BUILDSTORM_SCRIPT_EXIT=0
