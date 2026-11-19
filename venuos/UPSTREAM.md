@@ -70,7 +70,8 @@
 | `components/ax-task/src/runtime/interface.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
 | `components/ax-task/src/runtime/switch.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
 | `components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs` | seam | 有界唤醒事件和目标 PI 等待者的队列发布时间。 | 定向观测阶段 |
-| `components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs` | seam | 有界唤醒事件和目标 PI 等待者的队列发布时间。 | 定向观测阶段 |
+| `components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs` | seam | 有界唤醒事件、目标 PI 等待者的队列发布时间和保留原队列时的空闲候选状态。 | 定向观测阶段 |
+| `components/ax-task/src/sched/system/task_system/dispatch/wake/placement.rs` | seam | 记录目标 PI 等待者初次 Fair 选核时的空闲候选状态。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/clock_event_runtime.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/diagnostics.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/thread/mod.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
@@ -105,7 +106,7 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 | `components/ax-task/src/sched/system/task_system/switch/handoff.rs` | seam | 在已提交的切换计划中记录调度器选中目标 PI 等待者的时间。 |
 | `components/ax-task/src/sched/system/cpu/remote/scheduler.rs` | seam | 记录唤醒目标核首次观察调度请求的时间。 |
 | `components/ax-task/src/sched/system/task_system/park_exit/completion.rs` | seam | 为切入观测提供已有的 CPU 所有者身份。 |
-| `components/ax-task/src/sched/system/task_system/balance.rs` | seam | 为目标等待者记录已有负载均衡迁移交付的时间和 CPU。 |
+| `components/ax-task/src/sched/system/task_system/balance.rs` | seam | 为目标等待者记录已有负载均衡迁移交付的时间、原因和两核可运行任务数。 |
 | `fs/ax-fs-ng/src/file/page.rs` | perf | 将缓存页 pin 计数放到被 pin 持有的页帧。 |
 | `fs/ax-fs-ng/src/file/cache/{mod,mapping,reclaim,resize,fill/mod,writeback/pages}.rs` | perf | 析构 pin 时直接释放份额，所有脱离索引路径在缓存锁下检查页帧是否仍被 pin。 |
 | `fs/ax-fs-ng/src/file/cache/tests/{mapping,writeback_progress,writeback_batches}.rs` | perf | 验证多个瞬态 pin 的独立生命周期和写回取消后的释放。 |

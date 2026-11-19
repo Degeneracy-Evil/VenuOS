@@ -64,7 +64,9 @@
    `sched/system/task_system/switch/handoff.rs` 在已提交调度决定后记录选中等待者的时间。
    `sched/system/cpu/remote/scheduler.rs` 记录唤醒目标核首次处理调度请求的时间，
    `sched/system/task_system/park_exit/completion.rs` 将实际切入 CPU 交给现有诊断边界核对。
-   `sched/system/task_system/balance.rs` 在现有负载均衡交付前记录目标等待者的发送时间。
+   `sched/system/task_system/dispatch/wake/{placement,on_run_queue}.rs` 在目标等待者的 Fair
+   唤醒路径读取已发布的空闲选核状态。`sched/system/task_system/balance.rs` 在现有负载均衡
+   交付边界记录迁移原因、队列摘要和发送时间。
 20. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 21. `fs/ax-fs-ng/src/file/page.rs` 与 `file/cache/` 中的 pin、写回、回收和 resize 路径及对应测试。页帧自行释放瞬态 pin，缓存索引锁继续串行化新增 pin 和脱离索引。
 

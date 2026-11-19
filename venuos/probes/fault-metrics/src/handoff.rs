@@ -1,10 +1,15 @@
 //! Measures one selected PI mutex during a fault metrics window.
+mod balance;
+
 use core::{
     num::NonZeroU64,
     sync::atomic::{AtomicU64, Ordering},
 };
 
 use ax_sync::RawSpinLock;
+pub use balance::{BalanceReason, BalanceTransfer, WakeCpuState, WakePlacementKind};
+use balance::{BalanceSample, WakePlacement};
+pub(crate) use balance::{BalanceStats, write_balance_rows};
 
 use super::{ACTIVE, CLOCK, Shard, Stage, Timer};
 
@@ -35,26 +40,32 @@ struct Publication {
     selected_ns: Option<u64>,
     on_cpu_ns: Option<u64>,
     execution_cpu: Option<u32>,
+    wake_placement: Option<WakePlacement>,
     balance: BalanceObservation,
 }
 
 #[derive(Clone, Copy, Debug)]
 struct DeliveryOffsets {
+    claim: Offset24,
     wake: Offset24,
     runnable: Offset24,
     on_cpu: Offset24,
     selected: Offset24,
     selection_kind: SelectionKind,
     selection_stamp: Offset24,
+    balance: Option<BalanceSample>,
 }
 
 enum BalanceObservation {
     None,
-    Single { target_cpu: u32, send_ns: u64 },
+    Single {
+        target_cpu: u32,
+        send_ns: u64,
+        sample: BalanceSample,
+    },
     Unmatched,
 }
 
-// The reserved enum values keep Option<DeliveryOffsets> within 16 bytes.
 #[derive(Clone, Copy, Debug)]
 #[repr(u8)]
 enum SelectionKind {
@@ -84,22 +95,27 @@ impl Offset24 {
 }
 
 impl Publication {
-    fn delivery_offsets_ns(&self) -> Option<DeliveryOffsets> {
+    fn delivery_offsets_ns(&self, claim_ns: u64) -> Option<DeliveryOffsets> {
         let offset = |timestamp: u64| timestamp.checked_sub(self.key.release_ns.get());
         let short = |timestamp| Offset24::encode(offset(timestamp)?);
         let runnable = self.runnable_ns?;
-        let (selection_kind, selection_stamp) = self.selection_observation(runnable);
+        let (selection_kind, selection_stamp, balance) = self.selection_observation(runnable);
         Some(DeliveryOffsets {
+            claim: short(claim_ns)?,
             wake: short(self.wake_ns?)?,
             runnable: short(runnable)?,
             on_cpu: short(self.on_cpu_ns?)?,
             selected: self.selected_ns.and_then(short).unwrap_or_default(),
             selection_kind,
             selection_stamp: selection_stamp.and_then(short).unwrap_or_default(),
+            balance,
         })
     }
 
-    fn selection_observation(&self, runnable: u64) -> (SelectionKind, Option<u64>) {
+    fn selection_observation(
+        &self,
+        runnable: u64,
+    ) -> (SelectionKind, Option<u64>, Option<BalanceSample>) {
         let before_selection =
             |stamp| runnable <= stamp && self.selected_ns.is_some_and(|selected| stamp <= selected);
         if self.target_cpu != self.execution_cpu {
@@ -107,16 +123,19 @@ impl Publication {
                 BalanceObservation::Single {
                     target_cpu,
                     send_ns,
+                    sample,
                 } if self.execution_cpu == Some(target_cpu) && before_selection(send_ns) => {
-                    (SelectionKind::OtherCpuBalance, Some(send_ns))
+                    (SelectionKind::OtherCpuBalance, Some(send_ns), Some(sample))
                 }
-                _ => (SelectionKind::OtherCpu, None),
+                _ => (SelectionKind::OtherCpu, None, None),
             };
         }
         match self.scheduler_entry_ns {
-            Some(entry) if before_selection(entry) => (SelectionKind::SchedulerEntry, Some(entry)),
-            Some(_) => (SelectionKind::OutOfOrder, None),
-            None => (SelectionKind::MissingEntry, None),
+            Some(entry) if before_selection(entry) => {
+                (SelectionKind::SchedulerEntry, Some(entry), None)
+            }
+            Some(_) => (SelectionKind::OutOfOrder, None, None),
+            None => (SelectionKind::MissingEntry, None, None),
         }
     }
 }
@@ -125,9 +144,26 @@ impl Publication {
 #[derive(Clone, Copy, Debug)]
 pub struct ClaimSnapshot {
     release_ns: NonZeroU64,
-    claim_ns: u64,
-    // Keep the wait token small and preserve exact offsets in the common case.
-    delivery_offsets_ns: Option<DeliveryOffsets>,
+    timing: ClaimTiming,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum ClaimTiming {
+    // Byte alignment keeps the wait token small. A long claim still has an
+    // exact absolute timestamp when delivery offsets are out of range.
+    ClaimOnly([u8; 8]),
+    Delivery(DeliveryOffsets),
+}
+
+impl ClaimSnapshot {
+    fn claim_ns(self) -> Option<u64> {
+        match self.timing {
+            ClaimTiming::ClaimOnly(claim) => Some(u64::from_le_bytes(claim)),
+            ClaimTiming::Delivery(offsets) => {
+                self.release_ns.get().checked_add(offsets.claim.decode()?)
+            }
+        }
+    }
 }
 
 pub(super) fn reset(device: u64, inode: u64) {
@@ -201,6 +237,7 @@ pub fn ownerless(lock: u64, thread: u64, wait_generation: u64) -> Option<WakeKey
         selected_ns: None,
         on_cpu_ns: None,
         execution_cpu: None,
+        wake_placement: None,
         balance: BalanceObservation::None,
     });
     PENDING_CPU.store(0, Ordering::Release);
@@ -216,6 +253,35 @@ pub fn wake_enter(key: WakeKey) {
         && key.window == ACTIVE.load(Ordering::Acquire)
     {
         publication.wake_ns = CLOCK.get().map(|clock| clock());
+    }
+}
+
+/// Returns a fast hint for gating read-only scheduler snapshots.
+/// The recording hooks recheck the binding under its lock.
+pub fn observing(thread: u64) -> bool {
+    SELECTED_THREAD.load(Ordering::Acquire) == thread && ACTIVE.load(Ordering::Acquire) != 0
+}
+
+/// Captures Fair idle eligibility for the first 64 CPU indices.
+/// The iterator reads advisory CPU summaries without the probe lock.
+pub fn wake_placement(
+    thread: u64,
+    target_cpu: u32,
+    kind: WakePlacementKind,
+    cpus: impl Iterator<Item = WakeCpuState>,
+) {
+    if !observing(thread) {
+        return;
+    }
+    let placement = WakePlacement::capture(target_cpu, kind, cpus);
+    let mut publication = BIND.lock_irqsave();
+    if let Some(publication) = publication.as_mut()
+        && publication.key.thread == thread
+        && publication.key.window == ACTIVE.load(Ordering::Acquire)
+        && publication.wake_ns.is_some()
+        && publication.runnable_ns.is_none()
+    {
+        publication.wake_placement = Some(placement);
     }
 }
 
@@ -264,8 +330,8 @@ pub fn scheduler_entry(cpu: u32) {
 }
 
 /// Records a selected runnable waiter being handed off by load balancing.
-pub fn balance_send(thread: u64, source_cpu: u32, target_cpu: u32) {
-    if SELECTED_THREAD.load(Ordering::Acquire) != thread || ACTIVE.load(Ordering::Acquire) == 0 {
+pub fn balance_send(thread: u64, transfer: BalanceTransfer) {
+    if !observing(thread) {
         return;
     }
     let mut publication = BIND.lock_irqsave();
@@ -276,11 +342,17 @@ pub fn balance_send(thread: u64, source_cpu: u32, target_cpu: u32) {
         && publication.on_cpu_ns.is_none()
     {
         publication.balance = match publication.balance {
-            BalanceObservation::None if publication.target_cpu == Some(source_cpu) => {
+            BalanceObservation::None if publication.target_cpu == Some(transfer.source_cpu) => {
                 CLOCK.get().map_or(BalanceObservation::Unmatched, |clock| {
+                    let send_ns = clock();
+                    let placement = publication
+                        .wake_placement
+                        .as_ref()
+                        .filter(|wake| wake.target_cpu == transfer.source_cpu);
                     BalanceObservation::Single {
-                        target_cpu,
-                        send_ns: clock(),
+                        target_cpu: transfer.target_cpu,
+                        send_ns,
+                        sample: BalanceSample::capture(transfer, placement),
                     }
                 })
             }
@@ -340,12 +412,16 @@ pub fn claim(lock: u64, thread: u64, wait_generation: u64) -> Option<ClaimSnapsh
     if key.window != window {
         return None;
     }
+    let claim_ns = CLOCK.get()?();
+    let offsets = (key.thread == thread && key.wait_generation == wait_generation)
+        .then(|| publication.delivery_offsets_ns(claim_ns))
+        .flatten();
     Some(ClaimSnapshot {
         release_ns: key.release_ns,
-        claim_ns: CLOCK.get()?(),
-        delivery_offsets_ns: (key.thread == thread && key.wait_generation == wait_generation)
-            .then(|| publication.delivery_offsets_ns())
-            .flatten(),
+        timing: offsets.map_or(
+            ClaimTiming::ClaimOnly(claim_ns.to_le_bytes()),
+            ClaimTiming::Delivery,
+        ),
     })
 }
 
@@ -354,13 +430,13 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
     let end = (timer.clock)();
     timer.record(lock, end, |shard| {
         let elapsed = end.saturating_sub(timer.start_ns);
-        if let Some(snapshot) = snapshot.filter(|snapshot| {
-            timer.start_ns <= snapshot.release_ns.get()
-                && snapshot.release_ns.get() <= snapshot.claim_ns
-                && snapshot.claim_ns <= end
-        }) {
+        if let Some(snapshot) = snapshot
+            && let Some(claim) = snapshot.claim_ns()
+            && timer.start_ns <= snapshot.release_ns.get()
+            && snapshot.release_ns.get() <= claim
+            && claim <= end
+        {
             let release = snapshot.release_ns.get();
-            let claim = snapshot.claim_ns;
             for (stage, ns) in [
                 (Stage::PiSlowPaired, elapsed),
                 (Stage::PiBeforeHandoff, release - timer.start_ns),
@@ -369,15 +445,12 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
             ] {
                 shard.stages[stage as usize].record(ns);
             }
-            if let Some((wake, runnable, on_cpu, offsets)) =
-                snapshot.delivery_offsets_ns.and_then(|offsets| {
-                    Some((
-                        offsets.wake.decode()?,
-                        offsets.runnable.decode()?,
-                        offsets.on_cpu.decode()?,
-                        offsets,
-                    ))
-                })
+            if let ClaimTiming::Delivery(offsets) = snapshot.timing
+                && let (Some(wake), Some(runnable), Some(on_cpu)) = (
+                    offsets.wake.decode(),
+                    offsets.runnable.decode(),
+                    offsets.on_cpu.decode(),
+                )
                 && wake <= runnable
                 && runnable <= on_cpu
                 && on_cpu <= claim - release
@@ -421,8 +494,8 @@ fn record_selection(shard: &mut Shard, runnable: u64, selected: u64, offsets: De
         .selection_stamp
         .decode()
         .filter(|&stamp| runnable <= stamp && stamp <= selected);
-    let reason = match (offsets.selection_kind, stamp) {
-        (SelectionKind::SchedulerEntry, Some(entry)) => {
+    let reason = match (offsets.selection_kind, stamp, offsets.balance) {
+        (SelectionKind::SchedulerEntry, Some(entry), _) => {
             for (stage, ns) in [
                 (Stage::PiSelectionSplit, total),
                 (Stage::PiRunnableToScheduler, entry - runnable),
@@ -432,7 +505,7 @@ fn record_selection(shard: &mut Shard, runnable: u64, selected: u64, offsets: De
             }
             return;
         }
-        (SelectionKind::OtherCpuBalance, Some(send)) => {
+        (SelectionKind::OtherCpuBalance, Some(send), Some(balance)) => {
             for (stage, ns) in [
                 (Stage::PiOtherCpuBalanceSplit, total),
                 (Stage::PiRunnableToBalanceSend, send - runnable),
@@ -440,14 +513,15 @@ fn record_selection(shard: &mut Shard, runnable: u64, selected: u64, offsets: De
             ] {
                 shard.stages[stage as usize].record(ns);
             }
+            shard.balance.record(balance, total, send - runnable);
             Stage::PiSelectionOtherCpu
         }
-        (SelectionKind::OtherCpu | SelectionKind::OtherCpuBalance, _) => {
+        (SelectionKind::OtherCpu | SelectionKind::OtherCpuBalance, ..) => {
             shard.stages[Stage::PiOtherCpuBalanceUnsplit as usize].record(total);
             Stage::PiSelectionOtherCpu
         }
-        (SelectionKind::MissingEntry, _) => Stage::PiSelectionMissingEntry,
-        (SelectionKind::OutOfOrder | SelectionKind::SchedulerEntry, _) => {
+        (SelectionKind::MissingEntry, ..) => Stage::PiSelectionMissingEntry,
+        (SelectionKind::OutOfOrder | SelectionKind::SchedulerEntry, ..) => {
             Stage::PiSelectionOutOfOrder
         }
     };

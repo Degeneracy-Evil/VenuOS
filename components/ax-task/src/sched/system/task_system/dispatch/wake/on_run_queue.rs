@@ -50,6 +50,16 @@ impl TaskSystem {
                     if sched.placement.queued_cpu() != Some(target) {
                         task_runtime::fatal_invariant(0x574b_0016, core.id().as_u64() as usize);
                     }
+                    #[cfg(feature = "venuos-fault-metrics")]
+                    if let SchedulePolicy::Fair { mode, .. } = policy {
+                        self.observe_fair_wake_placement(
+                            sched,
+                            core,
+                            target,
+                            mode,
+                            venuos_fault_metrics::handoff::WakePlacementKind::Retained,
+                        );
+                    }
                     let action = if fair_wake {
                         on_rq_wake_action(run_queue.is_delayed_fair(core.id()))
                     } else {

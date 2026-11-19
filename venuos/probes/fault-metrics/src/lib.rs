@@ -215,6 +215,7 @@ impl FileTotals {
 
 struct Shard {
     stages: [Histogram; STAGES.len()],
+    balance: handoff::BalanceStats,
     files: [FileTotals; FILES_PER_SHARD],
     untracked_files: FileTotals,
     holders: HoldTable,
@@ -224,6 +225,7 @@ impl Shard {
     const fn new() -> Self {
         Self {
             stages: [Histogram::EMPTY; STAGES.len()],
+            balance: handoff::BalanceStats::EMPTY,
             files: [FileTotals::EMPTY; FILES_PER_SHARD],
             untracked_files: FileTotals::EMPTY,
             holders: HoldTable::new(),
@@ -357,7 +359,7 @@ impl Window {
         }
         ACTIVE.store(0, Ordering::Release);
         let mut text = alloc::format!(
-            "window 7 {} {} {}\n",
+            "window 8 {} {} {}\n",
             self.generation,
             self.begin_ns,
             self.deadline_ns
@@ -375,6 +377,7 @@ impl Window {
             }
             text.push('\n');
         }
+        handoff::write_balance_rows(&mut text);
         let mut other = FileTotals::EMPTY;
         for shard in &DATA {
             let (files, untracked) = {

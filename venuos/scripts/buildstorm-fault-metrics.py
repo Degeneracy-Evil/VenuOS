@@ -34,6 +34,11 @@ PI_SELECTION_REASONS = ("pi_selection_other_cpu", "pi_selection_missing_entry",
                         "pi_selection_out_of_order")
 PI_BALANCE_STAGES = ("pi_runnable_to_balance_send", "pi_balance_send_to_selected")
 PI_BALANCE_TOTALS = {"pi_other_cpu_balance_split", "pi_other_cpu_balance_unsplit", *PI_BALANCE_STAGES}
+PI_BALANCE_REASONS = ("idle_pull", "fair_periodic", "rt_deadline_push")
+PI_BALANCE_WAKE_STATES = ("unknown", "unavailable", "busy", "idle")
+PI_BALANCE_FIELDS = ("count", "total_ns", "before_send_ns", "source_runnable_sum",
+                     "target_runnable_sum", "source_empty_at_send", "target_empty_at_send",
+                     "source_idle_at_wake", "source_observed_at_wake", "wake_rq_retained")
 
 
 def percentile(buckets, percent, max_ns):
@@ -61,7 +66,7 @@ def recover(console, start, seconds, *, trigger_crate=None):
     begin, end = int(begin), int(end)
     origin = Decimal(origins[0])
     offset = float(Decimal(begin) / 10**9 - origin)
-    if label != "window" or version not in ("1", "2", "3", "4", "5", "6", "7") or int(generation) <= 0:
+    if label != "window" or version not in ("1", "2", "3", "4", "5", "6", "7", "8") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
     trigger = None
     if trigger_crate is not None:
@@ -90,12 +95,13 @@ def recover(console, start, seconds, *, trigger_crate=None):
         expected_stages |= PI_DISPATCH_TOTALS
     if has_selection:
         expected_stages |= PI_SELECTION_TOTALS
-    if version == "7":
+    if revision >= 7:
         expected_stages.update(PI_SELECTION_REASONS, PI_BALANCE_TOTALS)
     target = None
     stages = {}
     files = {}
     holders = {}
+    balance = {}
     hold_overflow = None
     untracked = None
     for row in rows[1:]:
@@ -134,6 +140,12 @@ def recover(console, start, seconds, *, trigger_crate=None):
             if min(device, inode) < 0 or bound not in (0, 1) or (bound and not inode):
                 raise ValueError("invalid PI target")
             target = dict(device=device, inode=inode, bound=bool(bound))
+        elif revision >= 8 and kind == "pi_balance":
+            reason, state, *values = fields
+            key = (reason, state)
+            if reason not in PI_BALANCE_REASONS or state not in PI_BALANCE_WAKE_STATES or key in balance:
+                raise ValueError("invalid or duplicate PI balance group")
+            balance[key] = pi_balance_group(values)
         elif kind == "untracked" and untracked is None:
             untracked = list(map(int, fields))
             if len(untracked) != 3 or min(untracked) < 0:
@@ -189,13 +201,48 @@ def recover(console, start, seconds, *, trigger_crate=None):
         validate_pi_split(stages, "dispatch", "pi_runnable_to_on_cpu", PI_DISPATCH_STAGES)
     if has_selection:
         validate_pi_split(stages, "selection", "pi_runnable_to_selected", PI_SELECTION_STAGES)
-    if version == "7":
+    if revision >= 7:
         unsplit = stages["pi_selection_unsplit"]
         for key in ("count", "total_ns"):
             if sum(stages[name][key] for name in PI_SELECTION_REASONS) != unsplit[key]:
                 raise ValueError("PI selection reasons do not reconcile")
         validate_pi_split(stages, "other_cpu_balance", "pi_selection_other_cpu", PI_BALANCE_STAGES)
+    if revision >= 8:
+        result["pi_balance"] = reconcile_pi_balance(stages, balance)
     return result
+
+
+def pi_balance_group(values):
+    if len(values) != len(PI_BALANCE_FIELDS):
+        raise ValueError("invalid PI balance group width")
+    numbers = list(map(int, values))
+    group = dict(zip(PI_BALANCE_FIELDS, numbers, strict=True))
+    count = group["count"]
+    if (min(numbers) < 0 or (count == 0 and any(numbers))
+            or group["before_send_ns"] > group["total_ns"]
+            or not group["source_idle_at_wake"] <= group["source_observed_at_wake"] <= count
+            or group["wake_rq_retained"] > count):
+        raise ValueError("invalid PI balance group totals")
+    for endpoint in ("source", "target"):
+        nonempty = count - group[f"{endpoint}_empty_at_send"]
+        runnable = group[f"{endpoint}_runnable_sum"]
+        if not 0 <= nonempty <= runnable <= 255 * nonempty:
+            raise ValueError("invalid PI balance runnable counts")
+    group["after_send_ns"] = group["total_ns"] - group["before_send_ns"]
+    return group
+
+
+def reconcile_pi_balance(stages, balance):
+    expected = {(reason, state) for reason in PI_BALANCE_REASONS for state in PI_BALANCE_WAKE_STATES}
+    if balance.keys() != expected:
+        raise ValueError("incomplete PI balance groups")
+    split = stages["pi_other_cpu_balance_split"]
+    for field, total in (("count", split["count"]), ("total_ns", split["total_ns"]),
+                         ("before_send_ns", stages["pi_runnable_to_balance_send"]["total_ns"])):
+        if sum(group[field] for group in balance.values()) != total:
+            raise ValueError("PI balance reasons do not reconcile with matched transfers")
+    return [dict(reason=reason, target_at_wake=state, **group)
+            for (reason, state), group in balance.items()]
 
 
 def validate_pi_split(stages, label, parent, children):

@@ -844,3 +844,22 @@ ownerless 空档占 30 秒窗口的 84.72% 和 86.30%。跨核样本贡献了「
 
 启动清单、原始串口、报告、绑核、宿主记录与自动汇总等 24 个文件已核对远端备份
 `55c60d6` 的 SHA-256。
+
+### 6.28 区分跨核迁移原因
+
+格式 8 将已配对的迁移按 `BalanceReason` 和最终目标核在初次唤醒时的空闲选核资格聚合。
+`select_wake_target()` 在 Fair 选核后读取各核发布的摘要，`wake_on_rq_locked()` 记录
+线程留在原队列的路径。快照覆盖前 64 个 vCPU，越界或缺少快照记为 `unknown`。状态读取
+与调度器选核相邻，远端负载和预留可以在两次读取之间变化。
+[唤醒选核](../components/ax-task/src/sched/system/task_system/dispatch/wake/placement.rs)
+
+`commit_owner_balance_transfer()` 在源队列提交前读取两核发布的可运行任务数，源核口径包含
+等待者，目标核口径只统计已运行或排队的任务。每核计数以 255 表示 255 个及以上任务。
+空队列和唤醒时的空闲选核资格各自计数。探针沿用 PI 交接代际和窗口，在同一交接完成时更新
+原因分组与耗时直方图。为保持 PI 等待令牌大小，交接至 claim 超过约 16.78 ms 时保留精确
+总时长，归入未拆分交接。
+[迁移交付](../components/ax-task/src/sched/system/task_system/balance.rs) · [探针聚合](probes/fault-metrics/src/handoff/balance.rs)
+
+`recover()` 继续读取格式 1 至 7，并校验格式 8 的原因分组能完整还原配对迁移的样本数、
+总时长和交付前时长。短测使用 LA64，以正式轮同一镜像、绑核和 `rdif-pcie` 触发窗口复核。
+[报告校验](scripts/buildstorm-fault-metrics.py)
