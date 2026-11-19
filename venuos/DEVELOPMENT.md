@@ -59,7 +59,7 @@
 15. `components/ax-task/src/runtime/{interface,switch}.rs` 及 `sched/system/task_system/dispatch/wake/{activation,on_run_queue}.rs`：在已提交的唤醒边界复制原始时刻与身份，不改变队列规则。
 16. `os/arceos/modules/axruntime/src/{clock_event_runtime,diagnostics}.rs` 与 `thread/{mod,runtime_impl}.rs`：注册默认关闭的定时采样与唤醒钩子，沿用现有 IRQ 上下文。
 17. `os/StarryOS/kernel/src/tracepoint/{mod,control,sched,cpu}.rs`、`syscall/mod.rs`、`syscall/task/{clone,execve}.rs`：扩展观测事件、单消费者诊断流及 fork/exec 身份；新增工具留在竞赛目录。
-18. `fs/ax-fs-ng/src/file/cache/mapping.rs`、`os/StarryOS/kernel/src/mm/aspace/lifecycle.rs`：可选缺页诊断在原有锁与事务边界计时，聚合实现留在竞赛目录。
+18. `fs/ax-fs-ng/src/file/cache/{mod,mapping}.rs`、`os/StarryOS/kernel/src/mm/aspace/lifecycle.rs`：可选缺页诊断在原有锁与事务边界计时，聚合实现留在竞赛目录。
 19. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动

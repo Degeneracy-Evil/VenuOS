@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shlex
 import signal
+import subprocess
 
 base = importlib.import_module("buildstorm-baseline")
 GUEST = base.ROOT / "venuos/probes/fault-metrics/guest.sh"
@@ -44,12 +45,14 @@ def recover(console, start, seconds):
     label, version, generation, begin, end = rows[0].split()
     begin, end = int(begin), int(end)
     offset = begin / 1e9 - float(Decimal(origins[0]))
-    if (label, version) != ("window", "1") or int(generation) <= 0:
+    if label != "window" or version not in ("1", "2") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
     if end - begin != seconds * 10**9 or not start <= offset <= start + 3:
         raise ValueError(f"window outside requested duration/offset: {offset:.3f} s")
     stages = {}
     files = {}
+    holders = {}
+    hold_overflow = None
     untracked = None
     for row in rows[1:]:
         kind, *fields = row.split()
@@ -67,9 +70,21 @@ def recover(console, start, seconds):
                                  p99_ns=percentile(buckets, 99, maximum))
         elif kind == "file":
             identity, *values = map(int, fields)
-            if identity <= 0 or identity in files or len(values) != 3 or values[0] <= 0 or min(values) < 0:
+            if (identity <= 0 or identity in files or len(values) != (5 if version == "2" else 3)
+                    or values[0] <= 0 or min(values) < 0):
                 raise ValueError("invalid file totals")
             files[identity] = values
+        elif version == "2" and kind == "hold":
+            if len(fields) != 8:
+                raise ValueError("invalid cache holder row width")
+            key, line, column, count, total, maximum, long_holds = map(int, fields[:7])
+            source = bytes.fromhex(fields[7]).decode()
+            site = (key, source, line, column)
+            if min(key, line, column, count) <= 0 or not source or site in holders:
+                raise ValueError("invalid or duplicate cache holder")
+            holders[site] = hold_summary(count, total, maximum, long_holds)
+        elif version == "2" and kind == "hold_overflow" and hold_overflow is None:
+            hold_overflow = hold_summary(*map(int, fields))
         elif kind == "untracked" and untracked is None:
             untracked = list(map(int, fields))
             if len(untracked) != 3 or min(untracked) < 0:
@@ -85,14 +100,59 @@ def recover(console, start, seconds):
     cache_hold = stages["cache_publish_hold"]
     if cache_wait["count"] == 0 or stages["mm_apply_wait"]["count"] == 0:
         raise ValueError("window did not exercise MM and file-cache publication")
-    totals = [sum(args) for args in zip(*files.values(), untracked, strict=True)]
+    totals = [sum(args) for args in zip(*(values[:3] for values in files.values()), untracked, strict=True)]
     if totals != [cache_wait["count"], cache_wait["total_ns"], cache_hold["total_ns"]]:
         raise ValueError("file totals do not reconcile with cache publication histograms")
-    return dict(generation=int(generation), begin_ns=begin, end_ns=end,
+    result = dict(generation=int(generation), begin_ns=begin, end_ns=end,
                 offset_s=round(offset, 6), stages=stages,
                 files_by_wait=[dict(cache_id=key, count=values[0], wait_ns=values[1], hold_ns=values[2])
                                for key, values in sorted(files.items(), key=lambda row: -row[1][1])],
                 untracked_files=dict(calls=untracked[0], wait_ns=untracked[1], hold_ns=untracked[2]))
+    if version == "2":
+        devices = re.findall(r"(?m)^VENUOS_FAULT_ROOT_DEVICE (\d+)$", console)
+        if hold_overflow is None or len(devices) != 1:
+            raise ValueError("missing holder table or root device")
+        if (sum(row["count"] for row in holders.values()) + hold_overflow["count"] < cache_hold["count"]
+                or sum(row["total_ns"] for row in holders.values()) + hold_overflow["total_ns"] < cache_hold["total_ns"]):
+            raise ValueError("holder table does not cover the recorded cache publications")
+        for row in result["files_by_wait"]:
+            device, inode = files[row["cache_id"]][3:]
+            row.update(device=device, inode=inode)
+        result.update(root_device=int(devices[0]), cache_holders=[
+            dict(cache_id=key, source=source, line=line, column=column, **row)
+            for (key, source, line, column), row in sorted(
+                holders.items(), key=lambda item: (-item[1]["total_ns"], item[0]))
+        ], cache_holder_overflow=hold_overflow)
+    return result
+
+
+def hold_summary(count, total, maximum, long_holds):
+    if not (0 <= long_holds <= count and 0 <= maximum <= total <= maximum * count
+            and long_holds * 1_000_000 <= total
+            and bool(long_holds) == (maximum >= 1_000_000)):
+        raise ValueError("invalid holder totals")
+    return dict(count=count, total_ns=total, max_ns=maximum, over_1ms=long_holds)
+
+
+def resolve_image_paths(report, image):
+    """Resolve root-filesystem identities against the frozen ext4 image."""
+    if "root_device" not in report:
+        return
+    files = [row for row in report["files_by_wait"][:16]
+             if row["device"] == report["root_device"] and row["inode"]]
+    if not files:
+        return
+    inodes = sorted({row["inode"] for row in files})
+    command = "ncheck " + " ".join(map(str, inodes))
+    result = subprocess.run(["debugfs", "-R", command, image], capture_output=True,
+                            text=True, check=True)
+    paths = {}
+    for line in result.stdout.splitlines():
+        match = re.fullmatch(r"(\d+)\s+(/.*)", line)
+        if match:
+            paths.setdefault(int(match[1]), []).append(match[2])
+    for row in files:
+        row["frozen_image_paths"] = paths.get(row["inode"], [])
 
 
 def run(args):
@@ -125,6 +185,7 @@ def run(args):
             raise RuntimeError("guest workload did not complete successfully")
         console = (output / f"{args.arch}-1/console.log").read_text(errors="replace")
         report = recover(console, args.start, args.seconds)
+        resolve_image_paths(report, manifest["assets"][args.arch]["image"])
         base.write_json(output / "fault-metrics.json", report)
         base.write_json(output / "status.json", dict(state="complete", result=result))
     except BaseException as error:

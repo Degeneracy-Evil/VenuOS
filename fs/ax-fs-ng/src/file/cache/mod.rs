@@ -307,9 +307,54 @@ impl Drop for MappingUpdateGuard<'_> {
     }
 }
 
+#[cfg(feature = "venuos-fault-metrics")]
+struct CacheMutex {
+    inner: Mutex<CachedPages>,
+    id: CachedFileIdentity,
+}
+
+#[cfg(feature = "venuos-fault-metrics")]
+impl CacheMutex {
+    fn new(inner: CachedPages, id: CachedFileIdentity) -> Self {
+        Self {
+            inner: Mutex::new(inner),
+            id,
+        }
+    }
+
+    #[track_caller]
+    fn lock(&self) -> venuos_fault_metrics::CacheGuard<MutexGuard<'_, CachedPages>> {
+        venuos_fault_metrics::CacheGuard::acquire(self.id.get(), None, || Some(self.inner.lock()))
+            .expect("blocking cache lock always acquires")
+    }
+
+    #[track_caller]
+    fn try_lock(&self) -> Option<venuos_fault_metrics::CacheGuard<MutexGuard<'_, CachedPages>>> {
+        venuos_fault_metrics::CacheGuard::acquire(self.id.get(), None, || self.inner.try_lock())
+    }
+
+    #[track_caller]
+    fn lock_for_publication(
+        &self,
+        location: &Location,
+    ) -> venuos_fault_metrics::CacheGuard<MutexGuard<'_, CachedPages>> {
+        let publication = venuos_fault_metrics::CachePublication {
+            device: location.mountpoint().device(),
+            inode: location.inode(),
+        };
+        venuos_fault_metrics::CacheGuard::acquire(self.id.get(), Some(publication), || {
+            Some(self.inner.lock())
+        })
+        .expect("blocking cache lock always acquires")
+    }
+}
+
 struct CachedFileShared {
     identity: CachedFileIdentity,
+    #[cfg(not(feature = "venuos-fault-metrics"))]
     page_cache: Mutex<CachedPages>,
+    #[cfg(feature = "venuos-fault-metrics")]
+    page_cache: CacheMutex,
     pending_fills: fill::PendingFills,
     updating: AtomicBool,
     mapping_layout_lock: Mutex<()>,
@@ -334,9 +379,14 @@ struct CachedFileShared {
 
 impl CachedFileShared {
     pub fn new(len: u64, backing: FileNode) -> Self {
+        let identity = CachedFileIdentity::allocate();
+        let pages = CachedPages::new(Self::disk_reclaim_target(len));
         Self {
-            identity: CachedFileIdentity::allocate(),
-            page_cache: Mutex::new(CachedPages::new(Self::disk_reclaim_target(len))),
+            identity,
+            #[cfg(not(feature = "venuos-fault-metrics"))]
+            page_cache: Mutex::new(pages),
+            #[cfg(feature = "venuos-fault-metrics")]
+            page_cache: CacheMutex::new(pages, identity),
             pending_fills: fill::PendingFills::new(),
             updating: AtomicBool::new(false),
             mapping_layout_lock: Mutex::new(()),
@@ -358,9 +408,14 @@ impl CachedFileShared {
     }
 
     pub fn new_unbounded(len: u64) -> Self {
+        let identity = CachedFileIdentity::allocate();
+        let pages = CachedPages::unbounded();
         Self {
-            identity: CachedFileIdentity::allocate(),
-            page_cache: Mutex::new(CachedPages::unbounded()),
+            identity,
+            #[cfg(not(feature = "venuos-fault-metrics"))]
+            page_cache: Mutex::new(pages),
+            #[cfg(feature = "venuos-fault-metrics")]
+            page_cache: CacheMutex::new(pages, identity),
             pending_fills: fill::PendingFills::new(),
             updating: AtomicBool::new(false),
             mapping_layout_lock: Mutex::new(()),

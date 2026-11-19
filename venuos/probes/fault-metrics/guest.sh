@@ -51,6 +51,7 @@ if kill -0 "$observer" 2>/dev/null; then
     exit 1
 fi
 wait "$observer"
+printf 'VENUOS_FAULT_ROOT_DEVICE %s\n' "$(stat -c %d /)"
 printf 'VENUOS_FAULT_REPORT_BEGIN\n'
 cat "$snapshot"
 printf 'VENUOS_FAULT_REPORT_END\n'

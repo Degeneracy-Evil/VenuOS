@@ -3,6 +3,9 @@
 
 extern crate alloc;
 
+mod cache;
+mod holders;
+
 use alloc::string::String;
 use core::{
     fmt::Write,
@@ -12,6 +15,8 @@ use core::{
 
 use ax_lazyinit::LazyInit;
 use ax_sync::RawSpinLock;
+pub use cache::{CacheGuard, CachePublication};
+use holders::{HoldTable, Holds};
 
 const SHARDS: usize = 32;
 const FILES_PER_SHARD: usize = 8;
@@ -70,7 +75,6 @@ const STAGES: &[(Stage, &str)] = &[
 pub enum LockSite {
     MmPlan,
     MmApply,
-    CachePublish,
 }
 
 impl LockSite {
@@ -78,7 +82,6 @@ impl LockSite {
         match self {
             Self::MmPlan => (Stage::MmPlanWait, Stage::MmPlanHold),
             Self::MmApply => (Stage::MmApplyWait, Stage::MmApplyHold),
-            Self::CachePublish => (Stage::CachePublishWait, Stage::CachePublishHold),
         }
     }
 }
@@ -114,8 +117,14 @@ impl Histogram {
 }
 
 #[derive(Clone, Copy, Default)]
-struct FileTotals {
+struct FileIdentity {
     id: u64,
+    publication: CachePublication,
+}
+
+#[derive(Clone, Copy, Default)]
+struct FileTotals {
+    identity: FileIdentity,
     calls: u64,
     wait_ns: u64,
     hold_ns: u64,
@@ -123,7 +132,13 @@ struct FileTotals {
 
 impl FileTotals {
     const EMPTY: Self = Self {
-        id: 0,
+        identity: FileIdentity {
+            id: 0,
+            publication: CachePublication {
+                device: 0,
+                inode: 0,
+            },
+        },
         calls: 0,
         wait_ns: 0,
         hold_ns: 0,
@@ -140,6 +155,7 @@ struct Shard {
     stages: [Histogram; STAGES.len()],
     files: [FileTotals; FILES_PER_SHARD],
     untracked_files: FileTotals,
+    holders: HoldTable,
 }
 
 impl Shard {
@@ -148,17 +164,18 @@ impl Shard {
             stages: [Histogram::EMPTY; STAGES.len()],
             files: [FileTotals::EMPTY; FILES_PER_SHARD],
             untracked_files: FileTotals::EMPTY,
+            holders: HoldTable::new(),
         }
     }
 
-    fn record_file(&mut self, id: u64, wait_ns: u64, hold_ns: u64) {
+    fn record_file(&mut self, identity: FileIdentity, wait_ns: u64, hold_ns: u64) {
         let index = self
             .files
             .iter()
-            .position(|file| file.id == id)
-            .or_else(|| self.files.iter().position(|file| file.id == 0));
+            .position(|file| file.identity.id == identity.id)
+            .or_else(|| self.files.iter().position(|file| file.identity.id == 0));
         if let Some(index) = index {
-            self.files[index].id = id;
+            self.files[index].identity = identity;
             self.files[index].record(wait_ns, hold_ns);
         } else {
             self.untracked_files.record(wait_ns, hold_ns);
@@ -207,7 +224,7 @@ impl Timer {
 
 /// Measures acquisition and the interval up to releasing the guard.
 /// The callback runs under the original guard. Aggregation follows its release.
-/// Use a nonzero cache identity for file publication and an MM identity otherwise.
+/// Use the MM identity as the aggregation key.
 #[inline]
 pub fn measure_lock<G: DerefMut, R>(
     site: LockSite,
@@ -229,9 +246,6 @@ pub fn measure_lock<G: DerefMut, R>(
     timer.record(key, end_ns, |shard| {
         shard.stages[wait as usize].record(wait_ns);
         shard.stages[hold as usize].record(hold_ns);
-        if matches!(site, LockSite::CachePublish) {
-            shard.record_file(key, wait_ns, hold_ns);
-        }
     });
     result
 }
@@ -280,7 +294,7 @@ impl Window {
         }
         ACTIVE.store(0, Ordering::Release);
         let mut text = alloc::format!(
-            "window 1 {} {} {}\n",
+            "window 2 {} {} {}\n",
             self.generation,
             self.begin_ns,
             self.deadline_ns
@@ -305,8 +319,13 @@ impl Window {
             for file in files.into_iter().filter(|file| file.calls != 0) {
                 writeln!(
                     text,
-                    "file {} {} {} {}",
-                    file.id, file.calls, file.wait_ns, file.hold_ns
+                    "file {} {} {} {} {} {}",
+                    file.identity.id,
+                    file.calls,
+                    file.wait_ns,
+                    file.hold_ns,
+                    file.identity.publication.device,
+                    file.identity.publication.inode
                 )
                 .unwrap();
             }
@@ -318,6 +337,23 @@ impl Window {
             text,
             "untracked {} {} {}",
             other.calls, other.wait_ns, other.hold_ns
+        )
+        .unwrap();
+        let mut overflow = Holds::default();
+        for shard in &DATA {
+            let (rows, overflow_row) = {
+                let shard = shard.lock_irqsave();
+                (shard.holders.rows(), shard.holders.overflow)
+            };
+            overflow.merge(overflow_row);
+            for row in rows.into_iter().flatten() {
+                row.write_to(&mut text);
+            }
+        }
+        writeln!(
+            text,
+            "hold_overflow {} {} {} {}",
+            overflow.calls, overflow.total_ns, overflow.max_ns, overflow.over_1ms
         )
         .unwrap();
         Some(text)

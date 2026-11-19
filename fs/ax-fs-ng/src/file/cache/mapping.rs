@@ -86,12 +86,7 @@ impl CachedFile {
             publish().map(Some)
         };
         #[cfg(feature = "venuos-fault-metrics")]
-        return venuos_fault_metrics::measure_lock(
-            venuos_fault_metrics::LockSite::CachePublish,
-            self.identity().get(),
-            || self.shared.page_cache.lock(),
-            publish_current,
-        );
+        return publish_current(&mut self.shared.page_cache.lock_for_publication(&self.inner));
         #[cfg(not(feature = "venuos-fault-metrics"))]
         publish_current(&mut self.shared.page_cache.lock())
     }
