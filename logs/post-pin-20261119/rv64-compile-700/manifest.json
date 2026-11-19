@@ -1,0 +1,37 @@
+{
+  "commit": "a49629290f107072e23b540f725eeb87c86fba78",
+  "started": "2026-11-19T16:50:43+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 0,
+  "assets": {
+    "rv64": {
+      "kernel_sha256": {
+        "starryos": "7b171d197968bca66830901ade17af7a13f4697a4a8921e73f7f2530911c879c",
+        "starryos.bin": "3f81b4c909af0a516cc9d85d953fe1ef08104cc7392a0017dbd987b324ed7efd",
+        "starryos.axbt": "69f492e8735a29ee43660f06d5099af5287ab53aa365d4787a76d0df24d49186",
+        "starryos.axks": "4a67ade88308c60fdf3c6c2381d78f04584635c1f17b4b1ebcd68df8a2feafe3",
+        "starryos.initramfs.cpio": "8c7e6a65af0ca58b779d04e211768d415f0ed79377a3ed182708c69dddadfbe3"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/prepared-rv64/rootfs.img",
+      "image_sha256": "8170059fcf27c7b0f6247319f4183bccaad31728859e5e237326600ed2cdaa20",
+      "smp": 8,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/prepared-rv64",
+  "measurement": "fault-metrics",
+  "official_workload": true,
+  "guest_command": "/bin/sh -c 'printf %b '\"'\"'#!/bin/sh\\n# The prepared competition image'\"'\"'\"'\"'\"'\"'\"'\"'s Cargo shim calls this via VENUOS_REAL_CARGO.\\nset -eu\\nunset VENUOS_REAL_CARGO\\nreal_cargo=/venuos-tools/real/cargo\\nif [ \"${1-}\" != xtask ] || [ \"${2-}\" != arceos ] || [ \"${3-}\" != build ]; then\\n    exec \"$real_cargo\" \"$@\"\\nfi\\n\\ncontrol=/sys/kernel/debug/tracing/fault_metrics_window\\nreport=/sys/kernel/debug/tracing/fault_metrics_report\\nsnapshot=$(mktemp /tmp/venuos-fault-report.XXXXXX)\\nread -r origin _ < /proc/uptime\\n(\\n    sleeper=\\n    trap '\"'\"'\"'\"'\"'\"'\"'\"'[ -z \"$sleeper\" ] || kill \"$sleeper\" 2>/dev/null || :; exit 1'\"'\"'\"'\"'\"'\"'\"'\"' HUP INT TERM\\n    delay() {\\n        sleep \"$1\" &\\n        sleeper=$!\\n        wait \"$sleeper\"\\n        sleeper=\\n    }\\n    if [ \"$VENUOS_FAULT_START\" -gt 0 ]; then\\n        delay \"$VENUOS_FAULT_START\"\\n    fi\\n    if [ \"${VENUOS_PI_INODE:-0}\" -gt 0 ]; then\\n        printf '\"'\"'\"'\"'\"'\"'\"'\"'%s %s %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$VENUOS_FAULT_SECONDS\" \"$VENUOS_PI_DEVICE\" \"$VENUOS_PI_INODE\" > \"$control\"\\n    else\\n        printf '\"'\"'\"'\"'\"'\"'\"'\"'%s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$VENUOS_FAULT_SECONDS\" > \"$control\"\\n    fi\\n    delay \"$VENUOS_FAULT_SECONDS\"\\n    cat \"$report\" > \"$snapshot\"\\n    printf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_STARTED %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$origin\"\\n) &\\nobserver=$!\\ncleanup() {\\n    kill \"$observer\" 2>/dev/null || :\\n    wait \"$observer\" 2>/dev/null || :\\n    rm -f \"$snapshot\"\\n}\\ntrap cleanup EXIT\\ntrap '\"'\"'\"'\"'\"'\"'\"'\"'exit 1'\"'\"'\"'\"'\"'\"'\"'\"' HUP INT TERM\\n\\nif [ \"${VENUOS_FAULT_SMOKE-}\" = 1 ]; then\\n    if [ \"${VENUOS_PI_INODE:-0}\" -gt 0 ]; then\\n        pids=\\n        for index in 1 2 3 4 5 6 7 8 9 10 11 12; do\\n            /root/.cargo/bin/rustc --version &\\n            pids=\"$pids $!\"\\n        done\\n        for pid in $pids; do\\n            wait \"$pid\"\\n        done\\n    else\\n        for index in 1 2 3 4; do\\n            \"$real_cargo\" --version\\n        done\\n    fi\\n    sleep \"$((VENUOS_FAULT_START + VENUOS_FAULT_SECONDS + 1))\"\\nelse\\n    \"$real_cargo\" \"$@\"\\nfi\\n\\n# Early workload completion cannot leave a delayed observer or publish a report.\\nif kill -0 \"$observer\" 2>/dev/null; then\\n    exit 1\\nfi\\nwait \"$observer\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_ROOT_DEVICE %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$(stat -c %d /)\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_REPORT_BEGIN\\\\n'\"'\"'\"'\"'\"'\"'\"'\"'\\ncat \"$snapshot\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_REPORT_END\\\\n'\"'\"'\"'\"'\"'\"'\"'\"'\\n'\"'\"' > /tmp/venuos-fault-cargo && chmod 700 /tmp/venuos-fault-cargo && VENUOS_REAL_CARGO=/tmp/venuos-fault-cargo VENUOS_FAULT_START=700 VENUOS_FAULT_SECONDS=30 VENUOS_PI_DEVICE=64512 VENUOS_PI_INODE=139764 /bin/sh /glibc/buildstorm_testcode.sh'",
+  "fault_window": {
+    "start_seconds": 700,
+    "duration_seconds": 30
+  },
+  "guest_shim_sha256": "650a0f474537eb6d2e477dd9092d36b55bb4309300ef354f979692630438af67",
+  "pi_target": {
+    "device": 64512,
+    "inode": 139764
+  }
+}
