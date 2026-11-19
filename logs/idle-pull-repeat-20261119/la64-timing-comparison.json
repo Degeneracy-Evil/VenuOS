@@ -1,0 +1,195 @@
+{
+  "variants": {
+    "control": {
+      "samples_s": [
+        1152.64,
+        1235.38,
+        1147.49
+      ],
+      "mean_s": 1178.5033333333333,
+      "median_s": 1152.64,
+      "sample_stddev_s": 49.32389921055853
+    },
+    "candidate": {
+      "samples_s": [
+        1120.91,
+        1041.44,
+        1136.38
+      ],
+      "mean_s": 1099.5766666666668,
+      "median_s": 1120.91,
+      "sample_stddev_s": 50.93853387498835
+    }
+  },
+  "pairs": [
+    {
+      "candidate": 1120.91,
+      "control": 1152.64,
+      "ran_first": "candidate",
+      "speedup_percent": 2.752810938367578
+    },
+    {
+      "control": 1235.38,
+      "candidate": 1041.44,
+      "ran_first": "control",
+      "speedup_percent": 15.698813320597715
+    },
+    {
+      "candidate": 1136.38,
+      "control": 1147.49,
+      "ran_first": "candidate",
+      "speedup_percent": 0.9682001586070355
+    }
+  ],
+  "mean_paired_speedup_percent": 6.473274805857443,
+  "sd_paired_speedup_percent": 8.039224438590235,
+  "ratio_of_means_speedup_percent": 6.6971950298542415,
+  "by_first_variant": {
+    "control": [
+      15.698813320597715
+    ],
+    "candidate": [
+      2.752810938367578,
+      0.9682001586070355
+    ]
+  },
+  "previous": {
+    "variants": {
+      "control": {
+        "samples_s": [
+          1191.38,
+          1152.84,
+          1202.69
+        ],
+        "mean_s": 1182.3033333333333,
+        "median_s": 1191.38,
+        "sample_stddev_s": 26.135130252848136
+      },
+      "candidate": {
+        "samples_s": [
+          1069.24,
+          1110.62,
+          1040.16
+        ],
+        "mean_s": 1073.34,
+        "median_s": 1069.24,
+        "sample_stddev_s": 35.40847921049411
+      }
+    },
+    "pairs": [
+      {
+        "control": 1191.38,
+        "candidate": 1069.24,
+        "ran_first": "control",
+        "speedup_percent": 10.25197669928991
+      },
+      {
+        "candidate": 1110.62,
+        "control": 1152.84,
+        "ran_first": "candidate",
+        "speedup_percent": 3.662260157524033
+      },
+      {
+        "control": 1202.69,
+        "candidate": 1040.16,
+        "ran_first": "control",
+        "speedup_percent": 13.51387306787285
+      }
+    ],
+    "mean_paired_speedup_percent": 9.142703308228931,
+    "sd_paired_speedup_percent": 5.018608853649068,
+    "ratio_of_means_speedup_percent": 9.216190994414863,
+    "by_first_variant": {
+      "control": [
+        10.25197669928991,
+        13.51387306787285
+      ],
+      "candidate": [
+        3.662260157524033
+      ]
+    }
+  },
+  "pooled_same_groups_with_reversed_order": {
+    "variants": {
+      "control": {
+        "samples_s": [
+          1191.38,
+          1152.84,
+          1202.69,
+          1152.64,
+          1235.38,
+          1147.49
+        ],
+        "mean_s": 1180.4033333333334,
+        "median_s": 1172.1100000000001,
+        "sample_stddev_s": 35.36507919780005
+      },
+      "candidate": {
+        "samples_s": [
+          1069.24,
+          1110.62,
+          1040.16,
+          1120.91,
+          1041.44,
+          1136.38
+        ],
+        "mean_s": 1086.4583333333335,
+        "median_s": 1089.9299999999998,
+        "sample_stddev_s": 41.78404787316167
+      }
+    },
+    "pairs": [
+      {
+        "control": 1191.38,
+        "candidate": 1069.24,
+        "ran_first": "control",
+        "speedup_percent": 10.25197669928991
+      },
+      {
+        "candidate": 1110.62,
+        "control": 1152.84,
+        "ran_first": "candidate",
+        "speedup_percent": 3.662260157524033
+      },
+      {
+        "control": 1202.69,
+        "candidate": 1040.16,
+        "ran_first": "control",
+        "speedup_percent": 13.51387306787285
+      },
+      {
+        "candidate": 1120.91,
+        "control": 1152.64,
+        "ran_first": "candidate",
+        "speedup_percent": 2.752810938367578
+      },
+      {
+        "control": 1235.38,
+        "candidate": 1041.44,
+        "ran_first": "control",
+        "speedup_percent": 15.698813320597715
+      },
+      {
+        "candidate": 1136.38,
+        "control": 1147.49,
+        "ran_first": "candidate",
+        "speedup_percent": 0.9682001586070355
+      }
+    ],
+    "mean_paired_speedup_percent": 7.807989057043187,
+    "sd_paired_speedup_percent": 6.1696013095468745,
+    "ratio_of_means_speedup_percent": 7.958720324408885,
+    "by_first_variant": {
+      "control": [
+        10.25197669928991,
+        13.51387306787285,
+        15.698813320597715
+      ],
+      "candidate": [
+        3.662260157524033,
+        2.752810938367578,
+        0.9682001586070355
+      ]
+    }
+  }
+}
