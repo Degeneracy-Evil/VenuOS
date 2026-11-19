@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-19T13:22:51+0800",
+  "captured_at": "2026-11-19T13:28:03+0800",
   "code_commit": "a48987ee9f5a759ce93ae19ffe7c69005c73cc55",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -1489,8 +1489,8 @@
       "file": "logs/pi-dispatch-20261119/timing-prepare-control.stdout"
     },
     "logs/pi-dispatch-20261119/timing-supervisor.log": {
-      "sha256": "ac2f63ce2ccd1ed7d1fb0bc0f89320704bf42b86f2c54df8b8978b26a7297855",
-      "bytes": 195,
+      "sha256": "981e6f9f8f5c38886580f5dfb3dd86ea7dadeac136587503d01c89abd513e5fe",
+      "bytes": 321,
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/timing-supervisor.log"
     },
@@ -1501,8 +1501,8 @@
       "file": "logs/pi-dispatch-20261119/timing-launch.json"
     },
     "logs/pi-dispatch-20261119/supervisor-status.json": {
-      "sha256": "2fd9784dee9ffe7f01a2221d4cfddbf9b9168fac06c28253d4b333173f2371ce",
-      "bytes": 95,
+      "sha256": "49cd986d0587cefb56780652ecfb716d6af77cc26df06ec4e35d00f10e033c20",
+      "bytes": 187,
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/supervisor-status.json"
     },
@@ -1633,10 +1633,16 @@
       "file": "logs/pi-dispatch-20261119/diagnostic-official/manifest.json"
     },
     "logs/pi-dispatch-20261119/diagnostic-official/status.json": {
-      "sha256": "8381eb3a50fd0af75fd18fe736353202392d18cffcbbdac927fa6e1a908f1bef",
-      "bytes": 317,
+      "sha256": "1c5a72ee54d513289efe31ee050cb1a6706849b420074385fa7462960d9ceea4",
+      "bytes": 416,
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/diagnostic-official/status.json"
+    },
+    "logs/pi-dispatch-20261119/diagnostic-official/fault-metrics.json": {
+      "sha256": "12e032742390dde280ab9a3a5d3d5e80582af19ed605402f6cbdf8e4ae7d10ba",
+      "bytes": 327257,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/diagnostic-official/fault-metrics.json"
     },
     "logs/pi-dispatch-20261119/prepared-control-timing-initial/status.json": {
       "sha256": "5e9ef02ff5739fc8d0c8d1fbb4f1734d7e2e30527e3ad0438ee49e2b4888ff85",
@@ -1704,6 +1710,76 @@
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/prepared-candidate-timing/build-config.toml"
     },
+    "logs/pi-dispatch-20261119/timing/plan.json": {
+      "sha256": "71854cd453aa1984cd1b8eb28403abfea1a5815f9231f3ad38ab16ab5b858526",
+      "bytes": 5951,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/plan.json"
+    },
+    "logs/pi-dispatch-20261119/timing/status.json": {
+      "sha256": "ef5ccfbf1b12ce343b276e89d629c4720ef3f3bb7f610b25d0ed33c9c483d8ef",
+      "bytes": 138,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/status.json"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/manifest.json": {
+      "sha256": "81ab05e310a67822d54b8c0d84291a5d45359eaf1b72c3e803db04e1b6892d9f",
+      "bytes": 1758,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/control-1/manifest.json"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/status.json": {
+      "sha256": "1fafd80e3d7cdbd2724aeac57296fea9e21a24de7d4765ca83888ca2141f62a6",
+      "bytes": 311,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/control-1/status.json"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/la64-1/cmd.txt": {
+      "sha256": "fb38809733e9b146096f200a012a6bc976d19e1f0c2cbf2901ac5c0c0b877d46",
+      "bytes": 873,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/control-1/la64-1/cmd.txt"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/la64-1/guest-command.txt": {
+      "sha256": "f107ce0c538a82783a5da2051ca8dc26c345cdade89e9ab3c235fc46f7084a6a",
+      "bytes": 70,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/control-1/la64-1/guest-command.txt"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/la64-1/console.log": {
+      "sha256": "7a6106efc9e5b24449e0e6163946204b2a52d3915ae124a3e0c66a70ebb9a260",
+      "bytes": 12450,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/control-1/la64-1/console.log"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/la64-1/host.tsv": {
+      "sha256": "5bcafe8937659a192ae6f09d9398b80d9c071f556c8c946ea9a38421d62dd603",
+      "bytes": 18058,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/control-1/la64-1/host.tsv"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/la64-1/affinity.json": {
+      "sha256": "de69ab1659c3215a209ab9a8887572df8b2f7d4d7526f60d1d81a85d9a974f42",
+      "bytes": 5762,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/timing/control-1/la64-1/affinity.json"
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/assets/la64/starryos.axbt": {
+      "sha256": "8a68006a34c6b529263a780b03016eca2e319634193ce7f33d08c5267406748a",
+      "bytes": 2122521,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/8a68006a34c6b529263a780b03016eca2e319634193ce7f33d08c5267406748a/0000.gzpart"
+      ]
+    },
+    "logs/pi-dispatch-20261119/timing/control-1/assets/la64/starryos.axks": {
+      "sha256": "3cf9f37b66aef99e2b869acccefe86161047cf11f2683ae5e0e103e8d85a88d3",
+      "bytes": 2651234,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/3cf9f37b66aef99e2b869acccefe86161047cf11f2683ae5e0e103e8d85a88d3/0000.gzpart"
+      ]
+    },
     "logs/pi-dispatch-20261119/prepared-candidate-timing/assets/la64/starryos.axbt": {
       "sha256": "7ee88d1f6c8bf2b7d993cb8968e7d232151e926b2f87d0aab2b7b4c3cd8a8e6a",
       "bytes": 2122892,
@@ -1765,22 +1841,34 @@
       "file": "logs/pi-dispatch-20261119/diagnostic-official/la64-1/guest-command.txt"
     },
     "logs/pi-dispatch-20261119/diagnostic-official/la64-1/console.log": {
-      "sha256": "9b786fb07ef739ed37503351c09bd3fce1bb599330c3594775a82a25d90a1e2b",
-      "bytes": 22423,
+      "sha256": "ed6e1390747405a9f48ef5b79815d81e63f51c3c723d514da9bc19fa85762adf",
+      "bytes": 186892,
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/diagnostic-official/la64-1/console.log"
     },
     "logs/pi-dispatch-20261119/diagnostic-official/la64-1/host.tsv": {
-      "sha256": "e10dbda7f27feab0f0186ea2001fd4abec696c5f39a30a1ce0f737827ae09215",
-      "bytes": 150429,
+      "sha256": "285e1ffc23c540ad4835cffaf1c166a042653748bd71e01e8fb87536c9d0b685",
+      "bytes": 159343,
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/diagnostic-official/la64-1/host.tsv"
     },
     "logs/pi-dispatch-20261119/diagnostic-official/la64-1/affinity.json": {
-      "sha256": "b5c3dd3c1cd83057a5c54fcd7771e2002cac01f28cf62694996c2d38eaef7f7f",
-      "bytes": 5771,
+      "sha256": "a9640d8276fc8c2704ad0b3de399a56b56161ac9411c71b180cfce698dcc9923",
+      "bytes": 5790,
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/diagnostic-official/la64-1/affinity.json"
+    },
+    "logs/pi-dispatch-20261119/diagnostic-official/la64-1/result.json": {
+      "sha256": "079f57d6aac96311d872d14960c695cc94b34bdcc4d23897df7a35d154c54c48",
+      "bytes": 347,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/diagnostic-official/la64-1/result.json"
+    },
+    "logs/pi-dispatch-20261119/diagnostic-official/la64-1/judge.txt": {
+      "sha256": "dccba936ec27b25a61f1df40d1d43877bd1e41d686205eaeea9713d35bd5f588",
+      "bytes": 442,
+      "encoding": "plain",
+      "file": "logs/pi-dispatch-20261119/diagnostic-official/la64-1/judge.txt"
     },
     "logs/pi-dispatch-20261119/diagnostic-official/assets/la64/starryos.axbt": {
       "sha256": "5e8e9f6155103752bbc14cd3258ba036d1af9289df4f6906a13978ecdb02f498",
@@ -9435,8 +9523,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "20819dd2eb21499ea6ff655788d13b1464cc3a2cdf09a7d52c0f27a5ff795684",
-      "bytes": 270769,
+      "sha256": "da9a872b0ab1a69df6f993ab3522a92b13843d1425996f044301996c5c9c87b6",
+      "bytes": 271307,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -10719,6 +10807,66 @@
   ],
   "live_snapshot": "Files are captured sequentially. Running rounds are partial; consult status/results.",
   "excluded_rebuildable_assets": [
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/la64-1/vars.fd",
+      "bytes": 786432,
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12140544,
+      "sha256": "f394c7bf1de5f5bb9b6170fbdb9319837caa7394b262e5d18bd25baba60dd6d4",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4774400,
+      "sha256": "08643fba6e6ea272033f9b313fd781247cc7b2d8f50dd33274b134c47625c274",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/starryos",
+      "bytes": 247115528,
+      "sha256": "663881b21cb45e0c3b04acbf440cffc3c0e295f71fcd1ca5da48a3473285237a",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/starryos.bin",
+      "bytes": 12140544,
+      "sha256": "f394c7bf1de5f5bb9b6170fbdb9319837caa7394b262e5d18bd25baba60dd6d4",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4774400,
+      "sha256": "08643fba6e6ea272033f9b313fd781247cc7b2d8f50dd33274b134c47625c274",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12140544,
+      "sha256": "f394c7bf1de5f5bb9b6170fbdb9319837caa7394b262e5d18bd25baba60dd6d4",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4774400,
+      "sha256": "08643fba6e6ea272033f9b313fd781247cc7b2d8f50dd33274b134c47625c274",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
     {
       "path": "logs/pi-dispatch-20261119/prepared-candidate-timing/assets/la64/starryos",
       "bytes": 247079992,
