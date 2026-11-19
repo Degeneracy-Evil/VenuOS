@@ -68,6 +68,13 @@ pub enum Stage {
     PiSelectionUnsplit,
     PiRunnableToScheduler,
     PiSchedulerToSelected,
+    PiSelectionOtherCpu,
+    PiSelectionMissingEntry,
+    PiSelectionOutOfOrder,
+    PiOtherCpuBalanceSplit,
+    PiOtherCpuBalanceUnsplit,
+    PiRunnableToBalanceSend,
+    PiBalanceSendToSelected,
 }
 
 const STAGES: &[(Stage, &str)] = &[
@@ -108,6 +115,22 @@ const STAGES: &[(Stage, &str)] = &[
     (Stage::PiSelectionUnsplit, "pi_selection_unsplit"),
     (Stage::PiRunnableToScheduler, "pi_runnable_to_scheduler"),
     (Stage::PiSchedulerToSelected, "pi_scheduler_to_selected"),
+    (Stage::PiSelectionOtherCpu, "pi_selection_other_cpu"),
+    (Stage::PiSelectionMissingEntry, "pi_selection_missing_entry"),
+    (Stage::PiSelectionOutOfOrder, "pi_selection_out_of_order"),
+    (Stage::PiOtherCpuBalanceSplit, "pi_other_cpu_balance_split"),
+    (
+        Stage::PiOtherCpuBalanceUnsplit,
+        "pi_other_cpu_balance_unsplit",
+    ),
+    (
+        Stage::PiRunnableToBalanceSend,
+        "pi_runnable_to_balance_send",
+    ),
+    (
+        Stage::PiBalanceSendToSelected,
+        "pi_balance_send_to_selected",
+    ),
 ];
 
 #[derive(Clone, Copy)]
@@ -334,7 +357,7 @@ impl Window {
         }
         ACTIVE.store(0, Ordering::Release);
         let mut text = alloc::format!(
-            "window 6 {} {} {}\n",
+            "window 7 {} {} {}\n",
             self.generation,
             self.begin_ns,
             self.deadline_ns

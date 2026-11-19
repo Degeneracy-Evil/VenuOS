@@ -30,6 +30,10 @@ PI_DISPATCH_STAGES = ("pi_runnable_to_selected", "pi_selected_to_on_cpu")
 PI_DISPATCH_TOTALS = {"pi_dispatch_split", "pi_dispatch_unsplit", *PI_DISPATCH_STAGES}
 PI_SELECTION_STAGES = ("pi_runnable_to_scheduler", "pi_scheduler_to_selected")
 PI_SELECTION_TOTALS = {"pi_selection_split", "pi_selection_unsplit", *PI_SELECTION_STAGES}
+PI_SELECTION_REASONS = ("pi_selection_other_cpu", "pi_selection_missing_entry",
+                        "pi_selection_out_of_order")
+PI_BALANCE_STAGES = ("pi_runnable_to_balance_send", "pi_balance_send_to_selected")
+PI_BALANCE_TOTALS = {"pi_other_cpu_balance_split", "pi_other_cpu_balance_unsplit", *PI_BALANCE_STAGES}
 
 
 def percentile(buckets, percent, max_ns):
@@ -57,7 +61,7 @@ def recover(console, start, seconds, *, trigger_crate=None):
     begin, end = int(begin), int(end)
     origin = Decimal(origins[0])
     offset = float(Decimal(begin) / 10**9 - origin)
-    if label != "window" or version not in ("1", "2", "3", "4", "5", "6") or int(generation) <= 0:
+    if label != "window" or version not in ("1", "2", "3", "4", "5", "6", "7") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
     trigger = None
     if trigger_crate is not None:
@@ -74,16 +78,20 @@ def recover(console, start, seconds, *, trigger_crate=None):
         trigger = dict(crate=trigger_crate, offset_s=round(trigger_offset, 6))
     if end - begin != seconds * 10**9 or not start <= offset <= start + 3:
         raise ValueError(f"window outside requested duration/offset: {offset:.3f} s")
-    has_pi = version in ("3", "4", "5", "6")
-    has_delivery = version in ("4", "5", "6")
-    has_dispatch = version in ("5", "6")
+    revision = int(version)
+    has_pi = revision >= 3
+    has_delivery = revision >= 4
+    has_dispatch = revision >= 5
+    has_selection = revision >= 6
     expected_stages = STAGES | PI_TOTALS if has_pi else STAGES
     if has_delivery:
         expected_stages |= PI_DELIVERY_TOTALS
     if has_dispatch:
         expected_stages |= PI_DISPATCH_TOTALS
-    if version == "6":
+    if has_selection:
         expected_stages |= PI_SELECTION_TOTALS
+    if version == "7":
+        expected_stages.update(PI_SELECTION_REASONS, PI_BALANCE_TOTALS)
     target = None
     stages = {}
     files = {}
@@ -179,8 +187,14 @@ def recover(console, start, seconds, *, trigger_crate=None):
         validate_pi_split(stages, "delivery", "pi_handoff_to_claim", PI_DELIVERY_STAGES)
     if has_dispatch:
         validate_pi_split(stages, "dispatch", "pi_runnable_to_on_cpu", PI_DISPATCH_STAGES)
-    if version == "6":
+    if has_selection:
         validate_pi_split(stages, "selection", "pi_runnable_to_selected", PI_SELECTION_STAGES)
+    if version == "7":
+        unsplit = stages["pi_selection_unsplit"]
+        for key in ("count", "total_ns"):
+            if sum(stages[name][key] for name in PI_SELECTION_REASONS) != unsplit[key]:
+                raise ValueError("PI selection reasons do not reconcile")
+        validate_pi_split(stages, "other_cpu_balance", "pi_selection_other_cpu", PI_BALANCE_STAGES)
     return result
 
 

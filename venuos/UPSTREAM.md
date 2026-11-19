@@ -105,6 +105,7 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 | `components/ax-task/src/sched/system/task_system/switch/handoff.rs` | seam | 在已提交的切换计划中记录调度器选中目标 PI 等待者的时间。 |
 | `components/ax-task/src/sched/system/cpu/remote/scheduler.rs` | seam | 记录唤醒目标核首次观察调度请求的时间。 |
 | `components/ax-task/src/sched/system/task_system/park_exit/completion.rs` | seam | 为切入观测提供已有的 CPU 所有者身份。 |
+| `components/ax-task/src/sched/system/task_system/balance.rs` | seam | 为目标等待者记录已有负载均衡迁移交付的时间和 CPU。 |
 | `fs/ax-fs-ng/src/file/page.rs` | perf | 将缓存页 pin 计数放到被 pin 持有的页帧。 |
 | `fs/ax-fs-ng/src/file/cache/{mod,mapping,reclaim,resize,fill/mod,writeback/pages}.rs` | perf | 析构 pin 时直接释放份额，所有脱离索引路径在缓存锁下检查页帧是否仍被 pin。 |
 | `fs/ax-fs-ng/src/file/cache/tests/{mapping,writeback_progress,writeback_batches}.rs` | perf | 验证多个瞬态 pin 的独立生命周期和写回取消后的释放。 |

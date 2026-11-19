@@ -1,12 +1,12 @@
 //! Measures one selected PI mutex during a fault metrics window.
 use core::{
-    num::{NonZeroU32, NonZeroU64},
+    num::NonZeroU64,
     sync::atomic::{AtomicU64, Ordering},
 };
 
 use ax_sync::RawSpinLock;
 
-use super::{ACTIVE, CLOCK, Stage, Timer};
+use super::{ACTIVE, CLOCK, Shard, Stage, Timer};
 
 static BIND: RawSpinLock<Option<Publication>> = RawSpinLock::new(None);
 static DEVICE: AtomicU64 = AtomicU64::new(0);
@@ -34,16 +34,35 @@ struct Publication {
     scheduler_entry_ns: Option<u64>,
     selected_ns: Option<u64>,
     on_cpu_ns: Option<u64>,
+    execution_cpu: Option<u32>,
+    balance: BalanceObservation,
 }
 
 #[derive(Clone, Copy, Debug)]
 struct DeliveryOffsets {
-    // Store offset + 1 so Option<DeliveryOffsets> has no extra tag.
-    wake: NonZeroU32,
+    wake: Offset24,
     runnable: Offset24,
     on_cpu: Offset24,
     selected: Offset24,
-    scheduler_entry: Offset24,
+    selection_kind: SelectionKind,
+    selection_stamp: Offset24,
+}
+
+enum BalanceObservation {
+    None,
+    Single { target_cpu: u32, send_ns: u64 },
+    Unmatched,
+}
+
+// The reserved enum values keep Option<DeliveryOffsets> within 16 bytes.
+#[derive(Clone, Copy, Debug)]
+#[repr(u8)]
+enum SelectionKind {
+    SchedulerEntry,
+    OtherCpuBalance,
+    OtherCpu,
+    MissingEntry,
+    OutOfOrder,
 }
 
 /// Exact nanosecond offsets up to 16,777,214 ns. Zero encodes a missing stamp.
@@ -68,13 +87,37 @@ impl Publication {
     fn delivery_offsets_ns(&self) -> Option<DeliveryOffsets> {
         let offset = |timestamp: u64| timestamp.checked_sub(self.key.release_ns.get());
         let short = |timestamp| Offset24::encode(offset(timestamp)?);
+        let runnable = self.runnable_ns?;
+        let (selection_kind, selection_stamp) = self.selection_observation(runnable);
         Some(DeliveryOffsets {
-            wake: NonZeroU32::new(u32::try_from(offset(self.wake_ns?)?).ok()?.checked_add(1)?)?,
-            runnable: short(self.runnable_ns?)?,
+            wake: short(self.wake_ns?)?,
+            runnable: short(runnable)?,
             on_cpu: short(self.on_cpu_ns?)?,
             selected: self.selected_ns.and_then(short).unwrap_or_default(),
-            scheduler_entry: self.scheduler_entry_ns.and_then(short).unwrap_or_default(),
+            selection_kind,
+            selection_stamp: selection_stamp.and_then(short).unwrap_or_default(),
         })
+    }
+
+    fn selection_observation(&self, runnable: u64) -> (SelectionKind, Option<u64>) {
+        let before_selection =
+            |stamp| runnable <= stamp && self.selected_ns.is_some_and(|selected| stamp <= selected);
+        if self.target_cpu != self.execution_cpu {
+            return match self.balance {
+                BalanceObservation::Single {
+                    target_cpu,
+                    send_ns,
+                } if self.execution_cpu == Some(target_cpu) && before_selection(send_ns) => {
+                    (SelectionKind::OtherCpuBalance, Some(send_ns))
+                }
+                _ => (SelectionKind::OtherCpu, None),
+            };
+        }
+        match self.scheduler_entry_ns {
+            Some(entry) if before_selection(entry) => (SelectionKind::SchedulerEntry, Some(entry)),
+            Some(_) => (SelectionKind::OutOfOrder, None),
+            None => (SelectionKind::MissingEntry, None),
+        }
     }
 }
 
@@ -157,6 +200,8 @@ pub fn ownerless(lock: u64, thread: u64, wait_generation: u64) -> Option<WakeKey
         scheduler_entry_ns: None,
         selected_ns: None,
         on_cpu_ns: None,
+        execution_cpu: None,
+        balance: BalanceObservation::None,
     });
     PENDING_CPU.store(0, Ordering::Release);
     SELECTED_THREAD.store(thread, Ordering::Release);
@@ -195,7 +240,9 @@ pub fn wake_publish(thread: u64, cpu: u32, timestamp_ns: u64) {
 
 /// Records the target CPU's first scheduler request observation after runnable publication.
 pub fn scheduler_entry(cpu: u32) {
-    if PENDING_CPU.load(Ordering::Acquire) != u64::from(cpu) + 1 {
+    if PENDING_CPU.load(Ordering::Acquire) != u64::from(cpu) + 1
+        || ACTIVE.load(Ordering::Acquire) == 0
+    {
         return;
     }
     let Some(clock) = CLOCK.get() else {
@@ -213,6 +260,32 @@ pub fn scheduler_entry(cpu: u32) {
     {
         publication.scheduler_entry_ns = Some(entered);
         PENDING_CPU.store(0, Ordering::Release);
+    }
+}
+
+/// Records a selected runnable waiter being handed off by load balancing.
+pub fn balance_send(thread: u64, source_cpu: u32, target_cpu: u32) {
+    if SELECTED_THREAD.load(Ordering::Acquire) != thread || ACTIVE.load(Ordering::Acquire) == 0 {
+        return;
+    }
+    let mut publication = BIND.lock_irqsave();
+    if let Some(publication) = publication.as_mut()
+        && publication.key.thread == thread
+        && publication.key.window == ACTIVE.load(Ordering::Acquire)
+        && publication.runnable_ns.is_some()
+        && publication.on_cpu_ns.is_none()
+    {
+        publication.balance = match publication.balance {
+            BalanceObservation::None if publication.target_cpu == Some(source_cpu) => {
+                CLOCK.get().map_or(BalanceObservation::Unmatched, |clock| {
+                    BalanceObservation::Single {
+                        target_cpu,
+                        send_ns: clock(),
+                    }
+                })
+            }
+            _ => BalanceObservation::Unmatched,
+        };
     }
 }
 
@@ -245,9 +318,7 @@ pub fn on_cpu(thread: u64, cpu: u32) {
         && publication.on_cpu_ns.is_none()
     {
         publication.on_cpu_ns = CLOCK.get().map(|clock| clock());
-        if publication.target_cpu != Some(cpu) {
-            publication.scheduler_entry_ns = None;
-        }
+        publication.execution_cpu = Some(cpu);
         PENDING_CPU.store(0, Ordering::Release);
     }
 }
@@ -298,14 +369,13 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
             ] {
                 shard.stages[stage as usize].record(ns);
             }
-            if let Some((wake, runnable, on_cpu, selected, scheduler_entry)) =
+            if let Some((wake, runnable, on_cpu, offsets)) =
                 snapshot.delivery_offsets_ns.and_then(|offsets| {
                     Some((
-                        u64::from(offsets.wake.get() - 1),
+                        offsets.wake.decode()?,
                         offsets.runnable.decode()?,
                         offsets.on_cpu.decode()?,
-                        offsets.selected.decode(),
-                        offsets.scheduler_entry.decode(),
+                        offsets,
                     ))
                 })
                 && wake <= runnable
@@ -321,7 +391,7 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
                 ] {
                     shard.stages[stage as usize].record(ns);
                 }
-                if let Some(selected) = selected
+                if let Some(selected) = offsets.selected.decode()
                     && runnable <= selected
                     && selected <= on_cpu
                 {
@@ -332,21 +402,7 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
                     ] {
                         shard.stages[stage as usize].record(ns);
                     }
-                    if let Some(entry) = scheduler_entry
-                        && runnable <= entry
-                        && entry <= selected
-                    {
-                        for (stage, ns) in [
-                            (Stage::PiSelectionSplit, selected - runnable),
-                            (Stage::PiRunnableToScheduler, entry - runnable),
-                            (Stage::PiSchedulerToSelected, selected - entry),
-                        ] {
-                            shard.stages[stage as usize].record(ns);
-                        }
-                    } else {
-                        shard.stages[Stage::PiSelectionUnsplit as usize]
-                            .record(selected - runnable);
-                    }
+                    record_selection(shard, runnable, selected, offsets);
                 } else {
                     shard.stages[Stage::PiDispatchUnsplit as usize].record(on_cpu - runnable);
                 }
@@ -357,4 +413,44 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
             shard.stages[Stage::PiSlowUnpaired as usize].record(elapsed);
         }
     });
+}
+
+fn record_selection(shard: &mut Shard, runnable: u64, selected: u64, offsets: DeliveryOffsets) {
+    let total = selected - runnable;
+    let stamp = offsets
+        .selection_stamp
+        .decode()
+        .filter(|&stamp| runnable <= stamp && stamp <= selected);
+    let reason = match (offsets.selection_kind, stamp) {
+        (SelectionKind::SchedulerEntry, Some(entry)) => {
+            for (stage, ns) in [
+                (Stage::PiSelectionSplit, total),
+                (Stage::PiRunnableToScheduler, entry - runnable),
+                (Stage::PiSchedulerToSelected, selected - entry),
+            ] {
+                shard.stages[stage as usize].record(ns);
+            }
+            return;
+        }
+        (SelectionKind::OtherCpuBalance, Some(send)) => {
+            for (stage, ns) in [
+                (Stage::PiOtherCpuBalanceSplit, total),
+                (Stage::PiRunnableToBalanceSend, send - runnable),
+                (Stage::PiBalanceSendToSelected, selected - send),
+            ] {
+                shard.stages[stage as usize].record(ns);
+            }
+            Stage::PiSelectionOtherCpu
+        }
+        (SelectionKind::OtherCpu | SelectionKind::OtherCpuBalance, _) => {
+            shard.stages[Stage::PiOtherCpuBalanceUnsplit as usize].record(total);
+            Stage::PiSelectionOtherCpu
+        }
+        (SelectionKind::MissingEntry, _) => Stage::PiSelectionMissingEntry,
+        (SelectionKind::OutOfOrder | SelectionKind::SchedulerEntry, _) => {
+            Stage::PiSelectionOutOfOrder
+        }
+    };
+    shard.stages[reason as usize].record(total);
+    shard.stages[Stage::PiSelectionUnsplit as usize].record(total);
 }

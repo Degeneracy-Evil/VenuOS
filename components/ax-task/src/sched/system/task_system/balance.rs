@@ -336,6 +336,12 @@ impl TaskSystem {
         sched.placement.begin_migration(source, target);
         core.set_wake_cpu_hint(target);
         transaction.commit();
+        #[cfg(feature = "venuos-fault-metrics")]
+        venuos_fault_metrics::handoff::balance_send(
+            core.id().as_u64(),
+            source.as_u32(),
+            target.as_u32(),
+        );
         drop(sched);
         carrier.commit();
         if migrated_fair && reason != BalanceReason::FairPeriodic {
