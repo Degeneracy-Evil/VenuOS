@@ -1,0 +1,117 @@
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running `target/debug/tg-xtask clippy --package venuos-fault-metrics --package ax-fs-ng --jobs 2`
+clippy started at: 2026-11-19 09:38:49 +0800
+running clippy for 2 package(s) with 8 check(s) from /home/wzy/Venuos
+[1/8] venuos-fault-metrics (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p venuos-fault-metrics -- -D warnings
+    Blocking waiting for file lock on package cache
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+ok: venuos-fault-metrics (base)
+[2/8] ax-fs-ng (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng -- -D warnings
+    Blocking waiting for file lock on package cache
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+ok: ax-fs-ng (base)
+[3/8] ax-fs-ng (feature: ext4)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features ext4 -- -D warnings
+    Checking rsext4 v0.9.2 (/home/wzy/Venuos/fs/rsext4)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.67s
+ok: ax-fs-ng (feature: ext4)
+[4/8] ax-fs-ng (feature: fat)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features fat -- -D warnings
+    Checking starry-fatfs v0.4.1-preview.2
+    Checking chrono v0.4.45
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.98s
+ok: ax-fs-ng (feature: fat)
+[5/8] ax-fs-ng (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features lockdep -- -D warnings
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+ok: ax-fs-ng (feature: lockdep)
+[6/8] ax-fs-ng (feature: venuos-fault-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features venuos-fault-metrics -- -D warnings
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s
+ok: ax-fs-ng (feature: venuos-fault-metrics)
+[7/8] ax-fs-ng (feature: vfs)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features vfs -- -D warnings
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.04s
+ok: ax-fs-ng (feature: vfs)
+[8/8] ax-fs-ng (feature: host-test)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --tests --no-default-features --features host-test -- -D warnings
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling strsim v0.11.1
+   Compiling prettyplease v0.3.0
+   Compiling rust_decimal v1.43.0
+    Checking uguid v2.2.1
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking const-str v1.1.0
+   Compiling num-traits v0.2.19
+    Checking arrayvec v0.7.8
+    Checking ucs2 v0.3.3
+    Checking utf8-width v0.1.9
+    Checking bit v0.1.1
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+    Checking x86_64 v0.15.5
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-linked-list-r4l v0.5.7 (/home/wzy/Venuos/components/linked_list_r4l)
+   Compiling ptr_meta_derive v0.3.2
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+   Compiling ax-plat-macros v0.3.10 (/home/wzy/Venuos/platforms/ax-plat-macros)
+   Compiling uefi-macros v0.19.0
+    Checking rdif-serial v0.10.1 (/home/wzy/Venuos/drivers/interface/rdif-serial)
+    Checking ranges-ext v0.6.4 (/home/wzy/Venuos/memory/ranges-ext)
+    Checking uefi-raw v0.14.0
+   Compiling ax-ctor-bare-macros v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare_macros)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking axbacktrace v0.4.12 (/home/wzy/Venuos/components/axbacktrace)
+    Checking axpanic v0.1.1 (/home/wzy/Venuos/components/axpanic)
+    Checking fdt-parser v0.4.19
+   Compiling indoc v2.0.8
+   Compiling darling_core v0.23.0
+    Checking ax-log v0.6.1 (/home/wzy/Venuos/os/arceos/modules/axlog)
+    Checking ax-sched v0.5.11 (/home/wzy/Venuos/components/axsched)
+    Checking kernutil v0.3.1 (/home/wzy/Venuos/components/kernutil)
+    Checking rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+    Checking buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+    Checking axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking some-serial v0.7.8 (/home/wzy/Venuos/drivers/serial/some-serial)
+    Checking ptr_meta v0.3.2
+    Checking ax-ctor-bare v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare)
+    Checking chrono v0.4.45
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+    Checking byte-unit v5.2.6
+    Checking x2apic v0.5.0
+    Checking x86-apic-driver v0.2.0 (/home/wzy/Venuos/drivers/intc/x86-apic-driver)
+   Compiling darling_macro v0.23.0
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling darling v0.23.0
+   Compiling somehal-macros v0.1.7 (/home/wzy/Venuos/platforms/somehal-macros)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Checking uefi v0.37.0
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.11s
+ok: ax-fs-ng (feature: host-test)
+clippy summary: 2 package(s), 8 check(s), 2 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 8, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-19 09:39:00 +0800
+clippy elapsed: 10s
+all clippy checks passed
