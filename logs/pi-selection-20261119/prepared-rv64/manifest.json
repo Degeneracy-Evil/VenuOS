@@ -1,0 +1,42 @@
+{
+  "commit": "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+  "started": "2026-11-19T18:21:19+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 0,
+  "assets": {
+    "rv64": {
+      "kernel_sha256": {
+        "starryos": "4e134eeea9c371726a3d01263a3fe262d03b0b199db10e72f4e0d01d9dfd839e",
+        "starryos.bin": "5ea0dd87ad6780be8eaad862f932673ea8b0f33a4189253b9826b17b204cf894",
+        "starryos.axbt": "868cea834086dbe2ada599200513ad26bab42f211cdc42bad12e7439ca5c0e31",
+        "starryos.axks": "1e81a0bd59174069b2886ce35b30f467eeb2e6aa411477de7d08b08e0647f367",
+        "starryos.initramfs.cpio": "a0504848e507ac80bf117b9d0fa2883543fa70e77bb7f73aa2e62e1c53e12484"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/prepared-rv64/rootfs.img",
+      "image_sha256": "8170059fcf27c7b0f6247319f4183bccaad31728859e5e237326600ed2cdaa20",
+      "smp": 8,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/prepared-rv64",
+  "measurement": "prepared-kernel-variant",
+  "source_worktree": {
+    "dirty": false
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml",
+    "sha256": "9d6dfb599101d7d607ece3d5a8b53024c4b33c3a07b320197317ecc6823f8450"
+  },
+  "build_command": [
+    "bash",
+    "-c",
+    ". venuos/env.sh\ncargo xtask starry build --config \"$1\"",
+    "bash",
+    "/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml"
+  ],
+  "compile_shim_sha256": "11cbbf0cad85cf22e342f098cea2977f577c15827fc4f3cfde2749333d8b3982",
+  "original_image": "/home/wzy/sdcard-rv-pub.img"
+}
