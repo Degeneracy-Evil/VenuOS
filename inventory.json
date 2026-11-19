@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-19T19:57:02+0800",
+  "captured_at": "2026-11-19T19:58:50+0800",
   "code_commit": "7a716b5b17aef430049a00788b8c0feec9950a86",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -1741,8 +1741,8 @@
       "file": "logs/pi-balance-20261119/la64-supervisor-status.json"
     },
     "logs/pi-balance-20261119/rv64-supervisor-status.json": {
-      "sha256": "13029a7ccf80dd04418df7c96c05d8e8eaba3e854dc32468cb9fba188247582d",
-      "bytes": 87,
+      "sha256": "09e4c69d8cace8ff5d5e51db79164b582b1d0f82e05e974cd09d04ce081b5071",
+      "bytes": 68,
       "encoding": "plain",
       "file": "logs/pi-balance-20261119/rv64-supervisor-status.json"
     },
@@ -1753,8 +1753,8 @@
       "file": "logs/pi-balance-20261119/summarize-balance.py"
     },
     "logs/pi-balance-20261119/analysis.log": {
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "bytes": 0,
+      "sha256": "0e69fad369a5c5114e8872dcfd7d3599ad798b83f2cf7ab08ad6e7e373d80b8c",
+      "bytes": 86,
       "encoding": "plain",
       "file": "logs/pi-balance-20261119/analysis.log"
     },
@@ -1817,6 +1817,12 @@
       "bytes": 18809,
       "encoding": "plain",
       "file": "logs/pi-balance-20261119/smoke-summary.json"
+    },
+    "logs/pi-balance-20261119/rdif-pcie-summary.json": {
+      "sha256": "87a025d2a8a196257dac58fd0976ab5535b6a70327cd1eb91dc8e93b5a999e39",
+      "bytes": 18942,
+      "encoding": "plain",
+      "file": "logs/pi-balance-20261119/rdif-pcie-summary.json"
     },
     "logs/pi-balance-20261119/prepared-rv64/status.json": {
       "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
@@ -1927,10 +1933,16 @@
       "file": "logs/pi-balance-20261119/rv64-rdif-pcie/manifest.json"
     },
     "logs/pi-balance-20261119/rv64-rdif-pcie/status.json": {
-      "sha256": "b3885d750ece2987fa127b93aca6dc71c0471b2588259a250a3648bcd54b08f8",
-      "bytes": 305,
+      "sha256": "b6661d86215ccae0b5786fa34686e6f3c2a7302606d9e155c06105c762f5b437",
+      "bytes": 416,
       "encoding": "plain",
       "file": "logs/pi-balance-20261119/rv64-rdif-pcie/status.json"
+    },
+    "logs/pi-balance-20261119/rv64-rdif-pcie/fault-metrics.json": {
+      "sha256": "db1ecff691c92e6c1a50bf29e02c6a284529d2716e0a4c448d2671ac94d93a54",
+      "bytes": 372450,
+      "encoding": "plain",
+      "file": "logs/pi-balance-20261119/rv64-rdif-pcie/fault-metrics.json"
     },
     "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/cmd.txt": {
       "sha256": "a6e5c07e7e63d933df1bb771e19a0ef5fc84e4346176159a96f7b8ad2f7e2840",
@@ -1945,22 +1957,34 @@
       "file": "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/guest-command.txt"
     },
     "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/console.log": {
-      "sha256": "4e8b2c97fe466a4dede38b3a1fab5b5603be2cc1c7d6bb8245219cea98c1ee3d",
-      "bytes": 19850,
+      "sha256": "33edf61731003cfe3f03d87f19b084523fa7313ffc880dc7ddbb6627e34ec6cd",
+      "bytes": 206453,
       "encoding": "plain",
       "file": "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/console.log"
     },
     "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/host.tsv": {
-      "sha256": "6dd2581075d5afbae49fa299778074a1f5be3bdde6eb5dc84934bddcab0a562d",
-      "bytes": 185337,
+      "sha256": "d10c783d3eb70236696a5f6c03e2d679a18acc739772c7b0f507cfe6c042d243",
+      "bytes": 188312,
       "encoding": "plain",
       "file": "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/host.tsv"
     },
     "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/affinity.json": {
-      "sha256": "17111685b95ed16e85f2b272215761cdeb7700a3a20e23623a61253135cdd853",
-      "bytes": 4306,
+      "sha256": "4bb6a0a779d10d96df55c460fab2977fe4533cfb25e112effe43db79c3158094",
+      "bytes": 4325,
       "encoding": "plain",
       "file": "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/affinity.json"
+    },
+    "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/result.json": {
+      "sha256": "d136aec66a5a3c1b0f5e47cf4452a0a441ea2f43576d229c0abdcecfd1208ea9",
+      "bytes": 347,
+      "encoding": "plain",
+      "file": "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/result.json"
+    },
+    "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/judge.txt": {
+      "sha256": "e7dd6e4694f78a3546b61d7f86f06edfb7ec78479f4f78e3aa7bd035310697df",
+      "bytes": 438,
+      "encoding": "plain",
+      "file": "logs/pi-balance-20261119/rv64-rdif-pcie/rv64-1/judge.txt"
     },
     "logs/pi-balance-20261119/rv64-rdif-pcie/assets/rv64/starryos.axbt": {
       "sha256": "094986e6785070fd8c32e81deb97ca715f94e41f304478f00493fa038a4ffebb",
@@ -11425,8 +11449,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "ba13dc2478e7db82b58603e745283e783507c193043e078adba95f03454d6197",
-      "bytes": 312733,
+      "sha256": "7c98f0ef991ab6161caf3b7405580e26a470d3f470312f6e512a584e0c5f7929",
+      "bytes": 313271,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
