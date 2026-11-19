@@ -69,6 +69,8 @@
    交付边界记录迁移原因、队列摘要和发送时间。
 20. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 21. `fs/ax-fs-ng/src/file/page.rs` 与 `file/cache/` 中的 pin、写回、回收和 resize 路径及对应测试。页帧自行释放瞬态 pin，缓存索引锁继续串行化新增 pin 和脱离索引。
+22. `components/ax-task/src/sched/system/task_system/balance.rs` 的 Fair 空闲拉取提交及
+   `sched/system/cpu/transaction/observation.rs` 的队列计数观察，允许在源队列锁内保留源核可执行的最后一个线程。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

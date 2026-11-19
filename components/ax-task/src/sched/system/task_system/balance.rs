@@ -313,6 +313,18 @@ impl TaskSystem {
         };
         let remote = Arc::clone(cpu.remote());
         let mut transaction = OwnerRqTxn::begin(self, &remote);
+        // A passive Fair pull should leave runnable work on a source that
+        // can dispatch the task locally. The source may have drained since
+        // the idle CPU chose it, so check under the detach transaction.
+        if reason == BalanceReason::IdlePull
+            && migrated_fair
+            && transaction.nr_running() <= 1
+            && sched.affinity.affinity.contains(source)
+            && remote.accepts_placement()
+        {
+            transaction.commit();
+            return Ok(BalanceTransferOutcome::NoCandidate);
+        }
         let detached = {
             let current_fair = transaction.current_fair_contender();
             let Some(detached) = transaction.detach_for_transfer(

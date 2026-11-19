@@ -917,3 +917,16 @@ ownerless 空档占 30 秒窗口的 84.72% 和 86.30%。跨核样本贡献了「
 
 短测及正式轮的原始串口、报告、启动清单、绑核与验证日志等 23 个文件已与远端备份
 `1da63cb` 核对大小和 SHA-256。
+
+### 6.31 保留源核的最后一个可运行线程
+
+候选改动针对 Fair 空闲拉取在源核无队列积压时引入的交付。Linux v6.12 的 `detach_tasks()`
+也在源队列锁下保留最后一个可运行任务。直接将线程交给另一个空闲核会把启动工作从一个
+空闲核移到另一个空闲核。调整唤醒 CPU 优先级或使用时间阈值需要额外的参数，并且允许
+空闲拉取再次迁走已选中的任务。 [Linux v6.12 Fair 负载均衡](https://github.com/torvalds/linux/blob/v6.12/kernel/sched/fair.c#L8914-L8940)
+
+`commit_owner_balance_transfer()` 在候选线程状态锁和源队列事务同时有效时检查可运行数。
+Fair `IdlePull` 可以在源核有积压，或者任务无法在源核继续运行时执行。保留本地任务时
+以 `NoCandidate` 结束事务，既有迁移租约与拉取请求沿用对应的释放路径。实验以现有 Fair
+拉取 QEMU 用例验证积压场景，再比较 LA64 的 30 秒正式窗口和无探针完整编译耗时。
+[迁移提交](../components/ax-task/src/sched/system/task_system/balance.rs)
