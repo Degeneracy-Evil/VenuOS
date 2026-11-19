@@ -1,0 +1,2069 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+     Running `target/debug/tg-xtask test --since b11195a`
+using input ref `b11195a` (`b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a`) as incremental diff base
+incremental std tests since b11195a: changed [ax-fs-ng], affected [aic8800, arceos-arce-agent, arceos-axtest-sg2002-usb-msc, arceos-cpu-cpufreq, arceos-cpu-fp-context, arceos-cpu-guest-entry, arceos-cpu-hypervisor-probe, arceos-cpu-paging, arceos-cpu-pmu, arceos-cpu-trap-entry, arceos-cpu-user-entry, arceos-cpu-virtualization-lifecycle, arceos-helloworld, arceos-httpclient, arceos-httpserver, arceos-io-test, arceos-loongarch-unaligned-fixup, arceos-scheduler-latency-bench, arceos-shell, arceos-test-acpica-interpreter, arceos-test-intel-hda, arceos-thread-test, arceos-tokio-test, arceos-vcpu-perf, arceos-virtio-blk-test, arceos-virtio-net-peer, arceos-vm-shell, ax-api, ax-block, ax-display, ax-driver, ax-drm, ax-fs-ng, ax-gpu, ax-hal, ax-ipi, ax-libc, ax-mm, ax-net, ax-posix-api, ax-runtime, ax-std, axfs-ng-vfs, axplat-dyn, axvisor, axvm, driver-tests, eth-intel, hello, kprobe_test, rd-net, rdif-eth, realtek-rtl8125, starry-kernel, starry-signal, starryos, task-switch, virtualization-tests]
+running std tests for 17 package(s) from /home/wzy/Venuos/scripts/test/std_crates.csv
+[1/17] running 1 std test profile(s) for ax-hal
+cargo test -p ax-hal --features host-test
+
+running 8 tests
+test cache::tests::all_cpu_tlb_shootdown_propagates_remote_failure ... ok
+test cache::tests::cpu_offline_withdrawal_reflushes_a_racing_generation ... ok
+test cache::tests::cpu_ready_publication_reflushes_a_racing_generation ... ok
+test cache::tests::cpu_ready_publication_rejects_unrepresentable_cpu_ids ... ok
+test cache::tests::selected_offline_cpu_cannot_be_silently_acknowledged ... ok
+test cache::tests::tag_capacity_uses_the_smallest_online_cpu_capability ... ok
+test cache::tests::targeted_tlb_shootdown_skips_unselected_remote_and_local_cpus ... ok
+test irq::tests::acknowledged_irq_completion_precedes_preempt_release ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+   Compiling buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+warning: unused dependency `axplat-dyn`
+  --> os/arceos/modules/axhal/Cargo.toml:61:1
+   |
+61 | axplat-dyn = { workspace = true, default-features = false }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `axplat-dyn`
+warning: `ax-hal` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.59s
+     Running unittests src/lib.rs (target/debug/build/ax-hal/0a029080cb6ca19f/out/ax_hal-0a029080cb6ca19f)
+   Doc-tests ax_hal
+ok: ax-hal
+[2/17] running 1 std test profile(s) for aic8800
+cargo test -p aic8800 --features host-test,rdif
+
+running 162 tests
+test device::control::tests::disconnect_waits_for_confirmation_not_the_async_indication ... ok
+test device::control::tests::secure_connect_requires_owned_entropy ... ok
+test device::control::tests::connect_request_carries_the_firmware_interface_index ... ok
+test device::data_plane::tests::a_batch_that_does_not_fit_releases_the_tokens_it_drops ... ok
+test device::data_plane::tests::a_full_event_queue_defers_batch_completions_without_displacing_receive_frames ... ok
+test device::data_plane::tests::a_lifecycle_write_never_carries_user_packets ... ok
+test device::data_plane::tests::a_write_completion_continues_the_pipeline_once_then_yields_to_the_scan ... ok
+test device::data_plane::tests::a_pool_that_cannot_back_the_batch_does_not_buy_a_smaller_write ... ok
+test device::data_plane::tests::a_single_frame_that_does_not_fit_is_reported_complete ... ok
+test device::data_plane::tests::a_write_completion_without_a_cached_credit_reads_the_flow_register_first ... ok
+test device::data_plane::tests::asynchronous_disconnect_clears_the_learned_peer ... ok
+test device::data_plane::tests::active_connect_rejection_reports_failure_and_allows_another_connection ... ok
+test device::data_plane::tests::cancellation_drops_the_armed_continuation_instead_of_writing_it ... ok
+test device::data_plane::tests::cancellation_releases_the_write_in_flight ... ok
+test device::data_plane::tests::command_traffic_clears_the_cached_tx_credit ... ok
+test device::data_plane::tests::control_completion_precedes_a_persistent_card_interrupt_scan ... ok
+test device::data_plane::tests::dc_byte_mode_interrupt_reads_the_length_register_before_the_fifo ... ok
+test device::data_plane::tests::dc_data_tx_checks_firmware_credits_before_writing ... ok
+test device::data_plane::tests::encrypted_mpdu_skips_the_ccmp_header_before_llc ... ok
+test device::data_plane::tests::management_frames_are_not_exposed_as_ethernet_events ... ok
+test device::data_plane::tests::mailbox_confirmation_survives_control_budget_exhaustion ... ok
+test device::data_plane::tests::one_credit_read_serves_a_packet_burst ... ok
+test device::data_plane::tests::one_write_carries_a_packet_batch_and_completes_every_token ... ok
+test device::data_plane::tests::qos_amsdu_subframes_are_decapsulated_to_ethernet ... ok
+test device::data_plane::tests::qos_data_mpdu_is_decapsulated_to_ethernet ... ok
+test device::data_plane::tests::reserve_credit_read_is_not_cached ... ok
+test device::data_plane::tests::single_function_profile_is_probed_once_per_card_interrupt ... ok
+test device::data_plane::tests::startup_ignores_unowned_connect_results_and_keeps_mailbox_confirmation ... ok
+test device::data_plane::tests::the_soft_byte_target_allows_one_crossing_frame_then_stops_growth ... ok
+test device::data_plane::tests::successful_connect_indication_publishes_firmware_vif_and_station_indices ... ok
+test device::data_plane::tests::thin_credit_wait_is_bounded_and_eventually_writes_the_available_batch ... ok
+test device::data_plane::tests::transmit_backoff_services_card_irq_without_retrying_credits_early ... ok
+test device::data_plane::tests::v1_receive_counts_never_trigger_the_v3_other_interrupt_ack ... ok
+test device::data_plane::tests::receive_events_do_not_stall_after_the_first_bounded_window ... ok
+test device::data_plane::tests::v3_other_ack_re_reads_the_same_path_count_until_empty ... ok
+test device::data_plane::tests::transmit_completion_precedes_a_receive_backlog ... ok
+test device::data_plane::tests::v3_other_interrupt_acknowledges_the_dev_to_host_soft_irq ... ok
+test device::link::tests::rejects_zero_and_multicast_mac_addresses ... ok
+test device::mailbox::tests::ap_add_if_confirmation_assigns_the_vif_index_to_beacon_and_apm_start ... ok
+test device::mailbox::tests::ap_add_if_rejection_surfaces_the_firmware_status ... ok
+test device::mailbox::tests::ap_add_interface_rejects_invalid_identity_before_followup_commands ... ok
+test device::mailbox::tests::apm_start_rejection_surfaces_the_firmware_status ... ok
+test device::mailbox::tests::connect_confirmation_does_not_complete_before_connect_indication ... ok
+test device::mailbox::tests::dc_firmware_mailbox_bypasses_data_fifo_flow_credits ... ok
+test device::data_plane::tests::receive_event_queue_obeys_item_and_byte_limits ... ok
+test device::mailbox::tests::nonzero_connect_confirmation_status_is_rejected ... ok
+test device::mailbox::tests::dc_mailbox_confirmation_waits_for_card_interrupt_and_scans_both_functions ... ok
+test device::mailbox::tests::out_of_order_confirmation_is_rejected_before_startup_state_changes ... ok
+test device::mailbox::tests::ready_mailbox_backoff_drains_rx_before_retrying_command_credits ... ok
+test device::mailbox::tests::ready_mailbox_is_serviced_before_a_repeated_card_receive_scan ... ok
+test device::mailbox::tests::received_confirmation_wins_over_the_same_deadline_observation ... ok
+test device::mailbox::tests::startup_card_interrupts_do_not_preempt_function_setup ... ok
+test device::mailbox::tests::startup_mailbox_does_not_queue_unbounded_receive_rescans ... ok
+test device::owner::tests::card_interrupt_is_needed_only_for_ready_or_startup_confirmation ... ok
+test device::owner::tests::dc_has_one_supported_dual_function_profile ... ok
+test device::owner::tests::tx_aggregation_rejects_a_zero_limit_instead_of_repairing_it ... ok
+test device::owner::tests::unsupported_variants_do_not_fall_back_to_the_dc_profile ... ok
+test device::progress::tests::aborted_completion_finishes_cancellation_without_failing_device ... ok
+test device::progress::tests::cancellation_requests_abort_for_the_exact_active_transaction ... ok
+test device::progress::tests::dc_configures_both_sdio_functions_before_vendor_setup ... ok
+test device::progress::tests::dc_enables_cccr_interrupts_for_both_functions ... ok
+test device::progress::tests::failure_reclaims_active_and_queued_transmit_tokens_before_terminal_error ... ok
+test device::progress::tests::non_monotonic_input_fails_closed ... ok
+test device::progress::tests::retry_deadline_does_not_advance_early ... ok
+test device::progress::tests::shutdown_reclaims_a_queued_aggregate_continuation_before_sdio_shutdown ... ok
+test device::progress::tests::startup_begins_with_protocol_owned_function_lifecycle ... ok
+test device::request::tests::fifo_request_uses_block_mode_for_aligned_payload ... ok
+test device::startup::d80::tests::corrupt_patch_metadata_is_rejected_before_any_write ... ok
+test device::startup::d80::tests::firmware_metadata_drives_the_complete_patch_transaction ... ok
+test device::startup::dc::tests::calibration_confirmation_does_not_jump_directly_to_patch_config ... ok
+test device::startup::dc::tests::high_performance_bluetooth_identity_selects_hbt_firmware ... ok
+test device::startup::dc::tests::mcu_system_config_adds_vendor_power_bits ... ok
+test device::startup::dc::tests::dpd_segments_follow_the_vendor_misc_ram_layout ... ok
+test device::startup::dc::tests::pinned_patch_tables_have_strict_vendor_shape ... ok
+test device::startup::dc::tests::revision_read_uses_the_vendor_chip_address ... ok
+test device::startup::dc::tests::u01_and_inconsistent_h_identity_fail_closed ... ok
+test device::startup::dc::tests::u02_validates_misc_ram_before_forced_dpd_calibration ... ok
+test device::startup::firmware::tests::d80_upload_completion_begins_patch_configuration_before_starting_the_app ... ok
+test device::startup::firmware::tests::dc_empty_rf_calibration_confirmation_advances_to_mac_read ... ok
+test device::startup::firmware::tests::dc_revision_enters_the_dc_owner_state_machine ... ok
+test device::startup::tests::dc_arms_both_device_interrupt_registers_before_firmware_startup ... ok
+test device::startup::tests::dc_rf_calibration_request_does_not_enable_5ghz_calibration ... ok
+test device::startup::tests::startup_mailbox_is_not_preempted_by_a_stale_receive_scan ... ok
+test device::startup::tests::startup_me_config_request_uses_chip_specific_capability_profile ... ok
+test device::startup::tests::startup_refuses_to_publish_an_all_zero_mac_address ... ok
+test device::startup::tests::vendor_cmd52_write_accepts_the_raw_readback_byte ... ok
+test device::startup::vendor::tests::v3_rom_interrupt_arm_accepts_the_raw_read_back_byte ... ok
+test device::startup::vendor::tests::v3_vendor_setup_arms_the_device_interrupt_before_the_rom_mailbox_phase ... ok
+test device::startup::vendor::tests::v3_vendor_writes_still_enforce_the_read_back_value ... ok
+test device::startup::vendor::tests::v3_wakeup_write_accepts_a_non_echoing_read_back_byte ... ok
+test firmware::tests::each_supported_dc_revision_has_complete_wifi_assets ... ok
+test lmac::tests::add_interface_rejects_invalid_firmware_index ... ok
+test lmac::tests::ap_start_confirmation_requires_the_requested_vif_and_complete_firmware_layout ... ok
+test lmac::tests::asynchronous_traffic_confirmation_is_not_a_control_mailbox_result ... ok
+test lmac::tests::channel_config_uses_six_byte_vendor_channel_entries ... ok
+test lmac::tests::connect_confirmation_status_is_not_an_association_result ... ok
+test lmac::tests::d80_profile_declares_the_vendor_vht_and_he_capabilities ... ok
+test lmac::tests::d80_rf_calibration_matches_the_vendor_request ... ok
+test lmac::tests::d80_tx_power_profile_matches_the_vendor_defaults ... ok
+test lmac::tests::dc_rf_calibration_matches_the_2ghz_only_vendor_request ... ok
+test lmac::tests::dc_rf_config_uses_the_vendor_c_layout ... ok
+test lmac::tests::disconnect_message_ids_follow_the_vendor_sm_enum ... ok
+test lmac::tests::disconnect_request_and_key_confirmation_use_exact_vendor_sizes ... ok
+test lmac::tests::key_add_uses_the_vendor_mm_key_add_layout ... ok
+test lmac::tests::mac_start_uses_the_vendor_runtime_defaults ... ok
+test lmac::tests::me_config_profiles_encode_the_vendor_ht_and_scalar_fields ... ok
+test lmac::tests::secured_connect_uses_the_vendor_sm_connect_layout ... ok
+test profile::tests::unsupported_variants_have_no_implicit_v1_profile ... ok
+test protocol::tests::block_write_uses_the_fixed_vendor_request_layout ... ok
+test protocol::tests::command_frame_is_block_aligned_and_typed ... ok
+test protocol::tests::d80_ethernet_tx_matches_the_vendor_fullmac_descriptor ... ok
+test protocol::tests::debug_read_rejects_an_out_of_order_address ... ok
+test protocol::tests::debug_status_rejects_firmware_failure ... ok
+test protocol::tests::ethernet_tx_rejects_lengths_that_do_not_fit_the_sdio_header ... ok
+test rdif::device::endpoints::control::tests::connect_backoff_respects_cancellation_deadline_and_permanent_errors ... ok
+test rdif::device::endpoints::control::tests::control_wait_is_bounded_by_the_injected_monotonic_deadline ... ok
+test rdif::device::endpoints::startup::tests::failed_owner_transfer_restores_the_unique_owner ... ok
+test rdif::device::endpoints::startup::tests::interrupt_deadline_rearms_card_irq_and_schedules_owner_retry ... ok
+test rdif::device::endpoints::control::tests::transient_association_retries_are_delayed_bounded_and_preserve_the_request ... ok
+test rdif::device::endpoints::startup::tests::shutdown_consumes_owner_and_is_idempotent ... ok
+test rdif::device::endpoints::startup::tests::startup_retry_never_extends_the_end_to_end_timeout ... ok
+test rdif::device::shared::tests::irq_published_while_snapshot_is_taken_is_never_hidden_by_the_same_sequence ... ok
+test rdif::device::shared::tests::mac_publication_round_trips_all_six_bytes ... ok
+test rdif::device::shared::tests::progress_signal_tracks_each_item_until_control_consumes_it ... ok
+test rdif::error::tests::memory_only_card_is_not_published_as_an_aic_network_device ... ok
+test rdif::owner::output::tests::bounded_batch_take_moves_real_buffers_and_limits_the_producer_batch ... ok
+test rdif::owner::output::tests::aggregate_mismatch_returns_every_buffer_the_completion_named ... ok
+test rdif::owner::output::tests::full_return_ring_holds_the_overflow_until_the_ring_drains ... ok
+test rdif::owner::output::tests::full_wifi_progress_ring_retains_the_next_owner_event ... ok
+test rdif::owner::output::tests::oversized_receive_frame_is_rejected_before_an_invalid_completion_is_published ... ok
+test rdif::owner::output::tests::receive_frame_is_retained_until_an_rx_buffer_is_available ... ok
+test rdif::owner::output::tests::terminal_wifi_progress_supersedes_a_pending_wait ... ok
+test rdif::owner::output::tests::unknown_transmit_completion_is_rejected ... ok
+test rdif::owner::progress::tests::asserted_card_interrupt_is_republished_before_startup_waits ... ok
+test rdif::owner::progress::tests::card_interrupt_stays_masked_until_sdio_enumeration_completes ... ok
+test rdif::owner::progress::tests::common_cis_identifies_dc_when_function_one_omits_manfid ... ok
+test rdif::owner::progress::tests::latched_completion_is_retried_even_before_card_startup_completes ... ok
+test rdif::owner::progress::tests::rejected_identity_reports_function_and_common_manfid ... ok
+test rdif::owner::progress::tests::transmit_completion_yields_to_card_irq_before_next_sdio_submission ... ok
+test registers::tests::v1_interrupt_status_selects_the_vendor_byte_mode ... ok
+test registers::tests::v3_flow_credits_read_the_full_byte_without_the_vendor_mask ... ok
+test registers::tests::v3_interrupt_status_decodes_the_function_two_queue_domain ... ok
+test registers::tests::v3_interrupt_status_keeps_other_source_separate_from_block_count ... ok
+test registers::tests::v3_interrupt_status_treats_120_as_the_byte_mode_marker ... ok
+test registers::tests::v3_register_map_selects_v3_fifo_and_status_addresses ... ok
+test rx::tests::command_response_with_payload_beyond_the_declared_packet_is_rejected ... ok
+test rx::tests::dc_debug_memory_read_confirmation_uses_the_twelve_byte_e2a_header ... ok
+test rx::tests::expected_confirmation_has_a_reserved_slot_after_control_budget_is_full ... ok
+test rx::tests::firmware_print_is_consumed_without_treating_it_as_lmac ... ok
+test rx::tests::truncated_command_response_is_rejected ... ok
+test rx::tests::vendor_zero_data_type_is_parsed_as_an_ethernet_frame ... ok
+test rx::tests::control_response_payloads_have_a_byte_budget ... ok
+test wpa2::tests::aes_unwrap_matches_rfc3394_vector ... ok
+test wpa2::tests::gtk_kde_rejects_reserved_bytes_overlong_keys_and_duplicates ... ok
+test wpa2::tests::parser_rejects_declared_body_truncation ... ok
+test wpa2::tests::handshake_rejects_invalid_m1_and_m3_key_info ... ok
+test wpa2::tests::four_way_handshake_builds_m2_and_m4_with_valid_mics ... ok
+test wpa2::tests::ptk_prf_matches_fixed_vector ... ok
+test wpa2::tests::rsn_validation_accepts_ap_capabilities_but_rejects_tkip ... ok
+test wpa2::tests::m3_rejects_a_modified_rsn_ie ... ok
+test wpa2::tests::repeated_m1_with_the_same_replay_counter_retransmits_m2 ... ok
+test wpa2::tests::m3_rejects_bad_mic_and_replayed_counter ... ok
+
+test result: ok. 162 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test public_startup_api_owns_the_sdio_function_lifecycle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ring v0.17.14
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+   Compiling dma-api v0.10.2 (/home/wzy/Venuos/memory/dma-api)
+   Compiling rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+   Compiling buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+   Compiling axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+   Compiling sdmmc-host v0.1.8 (/home/wzy/Venuos/drivers/blk/sdmmc-host)
+   Compiling rdif-eth v0.6.0 (/home/wzy/Venuos/drivers/interface/rdif-eth)
+   Compiling sdmmc-protocol v0.5.4 (/home/wzy/Venuos/drivers/blk/sdmmc-protocol)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling rustls v0.23.45
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling rustls-webpki v0.103.15
+   Compiling ureq v3.4.2
+   Compiling aic8800 v0.3.3 (/home/wzy/Venuos/drivers/net/aic8800)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.41s
+     Running unittests src/lib.rs (target/debug/build/aic8800/40c2a4eac781ab30/out/aic8800-40c2a4eac781ab30)
+     Running tests/std.rs (target/debug/build/aic8800/589c6cdd3caebd5f/out/std-589c6cdd3caebd5f)
+   Doc-tests aic8800
+ok: aic8800
+[3/17] cargo test -p rdif-eth
+
+running 1 test
+test tests::checksum_capabilities_distinguish_transport_and_ip_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test rdif_eth_errors_map_to_io_kinds ... ok
+test wifi_transaction_only_fills_missing_secured_entropy ... ok
+test submit_failure_and_reclaim_preserve_unique_dma_token ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling rdif-eth v0.6.0 (/home/wzy/Venuos/drivers/interface/rdif-eth)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+     Running unittests src/lib.rs (target/debug/build/rdif-eth/094a3a7bc902ee46/out/rdif_eth-094a3a7bc902ee46)
+     Running tests/std.rs (target/debug/build/rdif-eth/496e5a738aabea48/out/std-496e5a738aabea48)
+   Doc-tests rdif_eth
+ok: rdif-eth
+[4/17] running 4 std test profile(s) for ax-fs-ng
+cargo test -p ax-fs-ng --features host-test,vfs,fat,ext4
+
+running 249 tests
+test bootargs::tests::quoted_values_and_delimiter_follow_linux_next_arg ... ok
+test error::tests::contextual_device_errors_keep_their_vfs_category ... ok
+test file::cache::fill::pending::tests::ranges_coalesce_clip_and_invalidate_without_reusing_old_identity ... ok
+test file::cache::readahead::tests::sequential_reads_grow_a_bounded_window_and_random_reads_reset_it ... ok
+test file::cache::fill::pending::tests::admission_budget_wait_does_not_inherit_unrelated_read_failure ... ok
+test file::cache::reclaim::tests::pressure_reclaim_endpoint_race_never_reallocates_cache_nodes ... ok
+test file::cache::reclaim::tests::pruning_keeps_a_cache_reopened_during_ownership_claim ... ok
+test file::cache::fill::pending::tests::admission_capacity_wakes_when_any_fill_finishes ... ok
+test file::cache::reclaim::tests::allocator_pressure_reclaim_skips_mapped_pages_without_callbacks ... ok
+test file::cache::reclaim::tests::pruning_keeps_dirty_pages_after_a_racing_open_and_close ... ok
+test file::cache::reclaim::tests::registry_does_not_restore_retired_cache_owners_after_pruning ... ok
+test file::cache::tests::cached_file_identity_follows_shared_cache_owner ... ok
+test bundle::tests::directory_install_replaces_recovers_and_preserves_on_validation_failure ... ok
+test bundle::tests::failed_publication_flush_restores_the_installed_directory ... ok
+test file::cache::pages::tests::dirty_accounting_survives_writeback_and_membership_changes ... ok
+test file::cache::tests::buffered_redirty_during_writeback_keeps_current_bytes_for_retry ... ok
+test file::cache::tests::background_watermark_defers_writeback_to_the_worker ... ok
+test file::cache::tests::buffered_write_reclaims_dirty_lru_page_when_cache_is_full ... ok
+test file::cache::tests::background_writeback_skips_a_retired_registry_snapshot ... ok
+test file::cache::tests::cached_hit_does_not_expose_failed_truncate_preparation ... ok
+test file::cache::tests::cached_read_can_progress_while_io_lock_is_held ... ok
+test file::cache::tests::cached_read_releases_layout_before_faultable_destination_copy ... ok
+test file::cache::tests::capacity_writeback_revalidates_a_mapping_installed_during_the_writeback ... ok
+test file::cache::tests::dirty_watermark_writeback_skips_files_with_mapping_endpoint ... ok
+test file::cache::tests::disk_cache_retention_tracks_growth_without_forcing_writeback ... ok
+test file::cache::tests::extending_write_cache_miss_zeroes_gap_before_write_offset ... ok
+test file::cache::tests::failed_background_writeback_waits_for_a_new_request ... ok
+test file::cache::tests::failed_extension_zero_write_rolls_back_backing_length ... ok
+test file::cache::tests::fill::missing_page_read_releases_both_owners_for_an_independent_miss ... ok
+test file::cache::tests::failed_shifted_backing_operation_restores_retired_cache_owners ... ok
+test file::cache::tests::failed_shrink_after_mapping_retirement_restores_dirty_cached_tail ... ok
+test file::cache::tests::failed_shrink_restores_cached_and_backing_tail ... ok
+test file::cache::tests::filesystem_sync_does_not_visit_another_filesystems_busy_mapping ... ok
+test file::cache::tests::fill::buffered_reads_reclaim_clean_pages_with_live_mapping_endpoint ... ok
+test file::cache::tests::fill::captured_fill_cannot_overwrite_a_concurrent_cached_write ... ok
+test file::cache::tests::fill::captured_fill_cannot_resurrect_pages_after_truncate_and_regrowth ... ok
+test file::cache::tests::in_memory_inode_cache_is_shared_across_independent_dentries ... ok
+test file::cache::tests::fill::concurrent_truncate_ends_read_without_publishing_old_tail ... ok
+test file::cache::tests::invalid_shifted_ranges_fail_before_mapping_retirement ... ok
+test file::cache::tests::fill::full_speculative_queue_rearms_the_rejected_window ... ok
+test file::cache::tests::fill::mapped_cache_trim_preserves_unrelated_inflight_fill ... ok
+test file::cache::tests::failed_retirement_keeps_dirty_file_registered_for_retry ... ok
+test file::cache::tests::fill::overlapping_misses_wait_for_one_backing_read ... ok
+test file::cache::tests::fill::partial_preparation_oom_releases_every_unpublished_page ... ok
+test file::cache::tests::only_one_live_mapping_endpoint_can_be_installed ... ok
+test file::cache::tests::fill::readahead_smaller_cache_keeps_the_demand_page_resident ... ok
+test file::cache::tests::page_cache_paddr_reports_bad_state_when_translation_is_missing ... ok
+test file::cache::tests::fill::replacement_fill_reads_without_holding_cache_or_endpoint_index ... ok
+test file::cache::tests::fill::sequential_cache_hits_schedule_the_next_window_without_backing_io ... ok
+test file::cache::tests::fill::speculative_admission_failures_retry_without_another_demand_miss ... ok
+test file::cache::tests::fill::speculative_fill_skips_resident_prefix_and_retries_mapping_contention ... ok
+test file::cache::tests::hard_watermark_makes_the_unmapped_writer_assist_to_low_watermark ... ok
+test file::cache::tests::fill::failed_fill_wakes_all_waiters_and_releases_its_slot_for_retry ... ok
+test file::cache::tests::invalidate_clean_pages_detaches_disk_cache_copy ... ok
+test file::cache::tests::invalidate_clean_pages_holds_the_fault_barrier_until_retirement ... ok
+test file::cache::tests::invalidate_clean_pages_preserves_tmpfs_backing_object ... ok
+test file::cache::tests::range_operation_blocks_fault_publication_after_cache_snapshot ... ok
+test file::cache::tests::mapping::complete_read_backing_requires_current_cache_identity_and_eof ... ok
+test file::cache::tests::mapping_epoch_overflow_precedes_truncate_side_effects ... ok
+test file::cache::tests::pageout_writeback_failure_defers_and_retains_dirty_cache_owner ... ok
+test file::cache::tests::pageout_writes_back_dirty_page_before_reclaiming_cache_owner ... ok
+test file::cache::tests::read::resident_cache_hit_does_not_take_unrelated_io_owner ... ok
+test file::cache::tests::partial_mapping_retirement_failure_restores_the_whole_cache_batch ... ok
+test file::cache::tests::partial_page_truncate_revokes_mappings_and_blocks_republication ... ok
+test file::cache::tests::periodic_writeback_flushes_available_pages_and_retries_busy_pages ... ok
+test file::cache::tests::periodic_writeback_flushes_dirty_pages_below_the_background_watermark ... ok
+test file::cache::tests::periodic_writeback_skips_a_retired_registry_snapshot ... ok
+test file::cache::tests::pinning_empty_backing_preserves_memory_file_page_identity ... ok
+test file::cache::tests::mapped_file_with_unavailable_worker_retains_growing_dirty_pages ... ok
+test file::cache::tests::read::backing_failure_leaves_cursor_prefix_and_no_new_cached_page ... ok
+test file::cache::tests::read::direct_backend_cursor_handles_short_reads_and_eof_incrementally ... ok
+test file::cache::tests::tmpfs_and_ramfs_use_unbounded_page_cache ... ok
+test file::cache::tests::read::empty_and_eof_reads_do_not_allocate_or_touch_storage ... ok
+test file::cache::tests::partial_cached_write_reads_backing_without_cache_index_lock ... ok
+test file::cache::tests::truncate_cache_miss_does_not_expose_stale_tail_after_reopen_and_extend ... ok
+test file::cache::tests::read::resident_read_crosses_multiple_pages_without_skipping_bytes ... ok
+test file::cache::tests::read::resident_read_preserves_prefix_and_clips_cross_page_eof ... ok
+test file::cache::tests::read::short_user_writer_can_reenter_cache_without_locks_or_lost_bytes ... ok
+test file::cache::tests::real_worker_scans_registry_and_writes_to_low_watermark ... ok
+test file::cache::tests::rejected_truncate_preserves_cache_and_backing_length ... ok
+test file::cache::tests::repeated_large_file_reads_reuse_cached_pages ... ok
+test file::cache::tests::retirement_waits_for_periodic_writeback_before_registry_removal ... ok
+test file::cache::tests::shifted_range_blocks_fault_publication_during_mapping_update ... ok
+test file::cache::tests::successful_truncate_retires_dirty_tail_as_invalidated ... ok
+test file::cache::tests::read::resident_cache_hit_needs_no_scratch_page_or_backing_read ... ok
+test file::cache::tests::truncate_notifies_discard_listeners_without_cached_file_locks ... ok
+test file::cache::writeback_worker::tests::concurrent_successful_requests_start_one_worker ... ok
+test file::cache::writeback_worker::tests::publisher_arriving_during_failed_start_retries_after_rollback ... ok
+test file::cache::tests::truncate_waits_for_writeback_without_restoring_the_old_eof ... ok
+test file::cache::writeback_worker::tests::repeated_immediate_work_cannot_starve_periodic_work ... ok
+test file::cache::tests::writeback_completes_short_writes_before_cleaning_pages ... ok
+test file::cache::writeback_worker::tests::spawn_failure_leaves_no_published_manager_resources_and_can_retry ... ok
+test file::cache::writeback_worker::tests::work_published_during_scan_runs_another_scan ... ok
+test file::handle::tests::direct_read_preserves_progress_before_a_later_error ... ok
+test file::handle::tests::readonly_file_drop_skips_metadata_update_after_read ... ok
+test file::handle::tests::writable_file_drop_updates_metadata_after_read ... ok
+test file::open::tests::newly_created_inode_skips_final_access_check ... ok
+test file::open::tests::truncate_requires_write_and_path_skips_final_access ... ok
+test file::open::tests::final_access_uses_owner_group_and_other_mode_bits ... ok
+test fops::directory_tests::peek_does_not_advance_until_output_is_committed ... ok
+test fops::directory_tests::seek_to_shared_htree_cookie_restarts_the_collision_chain ... ok
+test fs::ext4::rsext4::fs::access::tests::failed_reader_wait_does_not_claim_a_reader_slot ... ok
+test fs::ext4::rsext4::fs::access::tests::failed_writer_wait_reopens_reader_admission_without_losing_the_error ... ok
+test fs::ext4::rsext4::fs::access::tests::independent_readers_share_ownership_until_the_last_release ... ok
+test fs::ext4::rsext4::fs::access::tests::queued_writer_excludes_new_readers_and_waits_without_state_exclusion ... ok
+test fs::ext4::rsext4::fs::access::tests::read_and_writer_count_overflow_preserve_admission_state ... ok
+test fs::ext4::rsext4::fs::access::tests::real_waiter_wakes_after_the_final_reader_releases ... ok
+test fs::ext4::rsext4::fs::access::tests::writer_waits_for_every_reader_and_spurious_wakes_do_not_admit_it ... ok
+test fs::ext4::rsext4::fs::admission::tests::failed_drain_reopens_admission_and_preserves_the_wait_error ... ok
+test fs::ext4::rsext4::fs::admission::tests::reopening_after_abort_preserves_the_first_failure ... ok
+test fs::ext4::rsext4::fs::admission::tests::temporary_pause_waits_for_resume_but_terminal_closure_rejects ... ok
+test fs::ext4::rsext4::fs::namespace::tests::concurrent_aliases_share_one_directory_gate_and_retire_idle_keys ... ok
+test fs::ext4::rsext4::fs::namespace::tests::local_change_allows_another_directory_lookup_to_progress ... ok
+test file::cache::tests::writeback_merges_contiguous_pages_with_a_bounded_snapshot ... ok
+test file::cache::tests::writeback_progress::explicit_empty_sync_releases_io_and_failed_sync_releases_the_round ... ok
+test file::cache::tests::writeback_progress::failed_backing_write_after_redirty_preserves_current_contents_for_retry ... ok
+test file::cache::tests::writeback_progress::writeback_entries_retain_the_round_and_release_io_during_backing_writes ... ok
+test file::cache::tests::writeback_progress::writeback_protection_retains_the_round_without_io_index_or_endpoint_locks ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_cached_io_lock ... ok
+test file::cache::tests::unlink_wins_before_periodic_writeback_rechecks_the_registry_snapshot ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_endpoint_lock ... ok
+test file::cache::tests::zero_progress_writeback_keeps_dirty_bytes_for_retry ... ok
+test file::cache::tests::writeback_batches::selected_sparse_writeback_preserves_holes_and_clips_the_eof_tail ... ok
+test file::page::tests::backing_copy_checks_bounds_and_serializes_cache_writes ... ok
+test file::page::tests::retained_backing_survives_eviction_and_releases_exactly_once ... ok
+test file::cache::tests::writeback_batches::a_failed_second_batch_leaves_the_unwritten_tail_dirty_for_retry ... ok
+test fs::ext4::rsext4::fs::tests::inode_io::hardlink_write_append_truncate_and_hole_punch_share_inode_exclusion ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::failed_directory_lookup_releases_namespace_and_mount_admission ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::unlink_during_cold_metadata_io_cannot_reap_the_live_inode ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::child_lookup_keeps_its_reference_across_cold_metadata_io_and_unlink ... ok
+test fs::ext4::rsext4::fs::tests::final_root_reference_releases_the_backing_device ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::sync_table_preread_releases_ext4_and_allows_another_file_read ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::cold_metadata_io_does_not_hold_the_mount_lock ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::directory_io_allows_a_different_directory_to_create_an_entry ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::failed_sync_table_preread_retains_metadata_for_a_fresh_sync ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::failed_cold_inode_read_releases_admission_and_retains_the_reference ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::unsupported_table_endpoint_falls_back_without_changing_sync_semantics ... ok
+test fs::ext4::rsext4::fs::tests::lifetime::unlink_reaps_a_closed_clean_cached_inode_before_the_next_unlink ... ok
+test fs::ext4::rsext4::fs::tests::mmp_identity_uses_the_device_name_and_region ... ok
+test fs::ext4::rsext4::fs::tests::lifetime::moving_an_allocation_reference_into_a_wrapper_does_not_register_it_twice ... ok
+test fs::ext4::rsext4::fs::tests::lifetime::unwrapped_inode_reference_prevents_reap_until_the_last_owner_is_dropped ... ok
+test fs::ext4::rsext4::fs::tests::metadata::hardlink_metadata_updates_remain_visible_without_global_lock_after_unlink ... ok
+test fs::ext4::rsext4::fs::tests::metadata::cached_metadata_observes_committed_changes_and_open_unlinked_lifetime ... ok
+test fs::ext4::rsext4::fs::tests::metadata::directory_exchange_preserves_both_cached_file_owners ... ok
+test fs::ext4::rsext4::fs::tests::metadata::cached_vfs_metadata_and_length_complete_while_ext4_is_locked ... ok
+test fs::ext4::rsext4::fs::tests::metadata::negative_directory_cache_follows_rename_and_preserves_unsupported_whiteout ... ok
+test fs::ext4::rsext4::fs::tests::metadata::negative_directory_cache_is_revalidated_through_a_renamed_open_directory ... ok
+test fs::ext4::rsext4::fs::tests::metadata::negative_directory_cache_follows_create_link_symlink_and_unlink ... ok
+test fs::ext4::rsext4::fs::tests::namespace::closed_mount_admission_rejects_namespace_mutation_without_a_guard_leak ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::table_endpoint_io_and_allocation_errors_are_not_synchronous_fallbacks ... ok
+test fs::ext4::rsext4::fs::tests::metadata::repeated_missing_directory_lookup_completes_while_ext4_is_locked ... ok
+test fs::ext4::rsext4::fs::tests::namespace::failed_pressure_flush_returns_io_without_publishing_a_child ... ok
+test fs::ext4::rsext4::fs::tests::namespace::non_retryable_namespace_error_does_not_wait_for_journal_progress ... ok
+test fs::ext4::rsext4::fs::tests::metadata::metadata_miss_prepares_and_publishes_before_the_next_cache_only_hit ... ok
+test fs::ext4::rsext4::fs::tests::namespace::real_checkpoint_pressure_retries_without_holding_namespace_rights ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::rename_retry_re_resolves_a_replaced_source_name ... ok
+test fs::ext4::rsext4::fs::tests::namespace::symlink_and_hardlink_staging_release_namespace_rights ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::create_retry_preserves_a_name_created_during_commit ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::rename_retry_rejects_a_removed_retained_destination_directory ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::removed_retained_parent_cannot_publish_a_child_after_pressure ... ok
+test fs::ext4::rsext4::fs::tests::persistence::boot_directory_exchange_replaces_assets_and_preserves_open_old_files ... ok
+test fs::ext4::rsext4::fs::tests::persistence::read_close_changes_atime_without_forcing_a_filesystem_commit ... ok
+test fs::ext4::rsext4::fs::tests::read::data_io_releases_ext4_lock_and_allows_another_inode_to_progress ... ok
+test fs::ext4::rsext4::fs::tests::read::large_eof_offset_preserves_the_serialized_read_result ... ok
+test fs::ext4::rsext4::fs::tests::read::late_inode_drop_leaves_orphan_reclamation_to_the_shutdown_owner ... ok
+test fs::ext4::rsext4::fs::tests::namespace::unlink_and_rmdir_staging_release_both_namespace_scopes ... ok
+test fs::ext4::rsext4::fs::tests::namespace::rename_replace_and_exchange_retain_current_successful_inodes ... ok
+test fs::ext4::rsext4::fs::tests::read::failed_data_io_preserves_output_and_releases_inode_protection ... ok
+test fs::ext4::rsext4::fs::tests::read::extents::failed_extent_io_leaves_output_untouched_and_releases_read_admission ... ok
+test fs::ext4::rsext4::fs::tests::read::extents::cold_extent_io_releases_mount_state_and_another_inode_can_write ... ok
+test fs::ext4::rsext4::fs::tests::persistence::metadata_owner_and_times_remain_durable_after_explicit_sync ... ok
+test fs::ext4::rsext4::fs::tests::read::completed_read_rejects_a_different_mount_without_consuming_its_bytes ... ok
+test fs::ext4::rsext4::fs::tests::read::shared::failed_nested_reader_does_not_release_the_outer_mapping_owner ... ok
+test fs::ext4::rsext4::fs::tests::read::rename_replacement_preserves_the_open_victims_in_flight_data ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::ordinary_namespace_and_metadata_changes_do_not_force_a_commit ... ok
+test fs::ext4::rsext4::fs::tests::read::independent_endpoint_failures_do_not_silently_fall_back_or_publish_bytes ... ok
+test fs::ext4::rsext4::fs::tests::readonly_shutdown_finishes_the_core_mount_lifecycle ... ok
+test fs::ext4::rsext4::fs::tests::readonly_sync_preserves_the_core_device_flush_boundary ... ok
+test fs::ext4::rsext4::fs::tests::read::unsupported_independent_endpoint_uses_the_serialized_data_path ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::open_unlinked_hardlink_reuses_dirty_cache_until_final_inode_retirement ... ok
+test fs::ext4::rsext4::fs::tests::read::oversized_read_returns_the_entire_file_through_serialized_fallback ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::no_background_runtime_keeps_synchronous_namespace_completion ... ok
+test fs::ext4::rsext4::fs::tests::readonly_query_tracks_core_remount_state ... ok
+test fs::ext4::rsext4::fs::tests::read::shared::hardlink_readers_complete_same_and_disjoint_ranges_during_another_read ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::synchronous_inode_metadata_and_directory_flags_force_commit ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::synchronous_inode_cached_mutations_hold_admission_until_commit ... ok
+test fs::ext4::rsext4::fs::tests::write::data_write_failure_releases_both_mapping_and_content_ownership ... ok
+test fs::ext4::rsext4::fs::tests::writeback::cached_write_guard_releases_admission_on_an_error_return ... ok
+test fs::ext4::rsext4::fs::tests::write::failed_external_progress_discards_the_completed_mapping_owner ... ok
+test fs::ext4::rsext4::fs::tests::zero_link_reap_claim_is_unique_and_retryable ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::directory_mutation_discards_private_collision_continuation ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::external_seek_cookie_resets_private_collision_state ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::htree_eof_cookie_maps_to_core_end ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::largest_linux_directory_hash_does_not_collide_with_eof ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::linux_64_bit_htree_cookie_round_trips_private_collision_state ... ok
+test fs::ext4::rsext4::fs::tests::write::mixed_initialized_and_unwritten_data_releases_mount_and_other_inode_can_write ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::unchanged_directory_keeps_private_collision_continuation ... ok
+test fs::ext4::rsext4::tests::ext4_disk_does_not_invent_flush_or_barrier_support ... ok
+test fs::ext4::rsext4::tests::ext4_disk_forwards_native_fua_without_a_flush ... ok
+test fs::ext4::rsext4::tests::ext4_disk_preserves_physical_block_geometry ... ok
+test fs::ext4::rsext4::tests::ext4_disk_propagates_read_only_and_rejects_writes ... ok
+test fs::ext4::rsext4::fs::tests::write::unsupported_endpoint_is_explicit_serialized_compatibility ... ok
+test fs::ext4::rsext4::tests::ext4_disk_uses_advertised_flush_as_its_barrier ... ok
+test fs::ext4::rsext4::tests::ext4_disk_rejects_geometry_that_cannot_cross_the_core_boundary ... ok
+test fs::ext4::rsext4::util::tests::domain_errors_are_translated_only_at_the_vfs_boundary ... ok
+test fs::fat::disk::tests::flusher_persists_pending_write_and_propagates_device_error ... ok
+test fs::fat::disk::tests::dropping_disk_persists_pending_partial_write ... ok
+test fs::fat::disk::tests::fat_remount_respects_backing_write_authority ... ok
+test migration::tests::rejects_writable_resources_and_invalid_paths ... ok
+test fs::ext4::rsext4::fs::tests::write::partial_initialized_read_modify_write_is_entirely_outside_mount_state ... ok
+test fs::ext4::rsext4::fs::tests::write::unlink_during_real_data_write_keeps_zero_links_and_the_open_inode ... ok
+test mounts::tests::shutdown_preserves_mounts_registered_by_an_unlocked_callback ... ok
+test mounts::tests::shutdown_retains_failures_in_mount_order_and_retries_only_those ... ok
+test fs::ext4::rsext4::fs::tests::writeback::closing_cached_admission_blocks_mutations_but_still_allows_page_writeback ... ok
+test fs::ext4::rsext4::fs::tests::write::endpoint_errors_do_not_start_data_io_or_leave_a_mapping_lease ... ok
+test fs::ext4::rsext4::fs::tests::namespace::namespace_staging_releases_lookup_before_real_flush ... ok
+test fs::ext4::rsext4::fs::tests::writeback::detached_journal_abort_blocks_cached_overwrites ... ok
+test root::tests::additional_partition_mount_paths_preserve_userdata_overlay_path ... ok
+test root::tests::default_root_prefers_only_bootable_mbr_filesystem_partition ... ok
+test root::tests::default_root_source_tracks_the_selected_hardware_device ... ok
+test root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents ... FAILED
+test root::tests::default_root_uses_only_supported_mbr_filesystem_partition_without_boot_flag ... ok
+test root::tests::inherited_root_keeps_memory_root_without_block_devices ... ok
+test root::tests::malformed_scratch_declarations_are_reported_not_folded_into_fallback ... ok
+test root::tests::missing_requested_root_returns_an_error_without_publishing ... ok
+test root::tests::missing_scratch_declaration_falls_back_to_the_marker_disk ... ok
+test root::tests::raw_filesystem_probe_failure_remains_unknown_after_device_recovery ... ok
+test root::tests::raw_filesystem_protection_uses_the_production_scan_and_probe_chain ... ok
+test root::tests::raw_root_selection_preserves_detected_filesystem_kind ... ok
+test root::tests::readonly_root_shadows_bad_mountpoint_type_for_auto_mount_dir ... ok
+test root::tests::readonly_root_uses_transient_mountpoint_for_missing_auto_mount_dir ... ok
+test fs::ext4::rsext4::fs::tests::writeback::periodic_writeback_finds_an_open_unlinked_cached_file ... ok
+test root::tests::uuid_root_lookup_uses_filesystem_identity_and_rejects_ambiguity ... ok
+test root::tests::valid_scratch_declaration_resolves_to_a_half_open_region ... ok
+test root::tests::volume_reader_reports_persistent_metadata_read_errors ... ok
+test root::tests::volume_reader_retries_transient_metadata_read_errors ... ok
+test fs::ext4::rsext4::fs::tests::writeback::periodic_writeback_flushes_cached_overwrites_only_on_its_own_mount ... ok
+test fs::ext4::rsext4::fs::tests::writeback::shutdown_flushes_cached_pages_before_closing_internal_inode_writes ... ok
+test fs::ext4::rsext4::fs::tests::writeback::synchronous_journal_abort_blocks_cached_overwrites ... ok
+test initramfs::tests::concatenation_links_permissions_and_overlay ... ok
+test initramfs::tests::gzip_and_rejection_cases ... ok
+test migration::tests::recovery_revalidates_an_incomplete_published_package ... ok
+test migration::tests::stages_and_hashes_resources ... ok
+test migration::tests::validation_failure_keeps_the_installed_resource ... ok
+test os::memory::tests::page_provider_allocates_and_deallocates_pages ... ok
+test os::memory::tests::page_provider_counters_ignore_pages_from_previous_epoch ... ok
+test os::memory::tests::page_provider_reports_missing_physical_address ... ok
+test root::tests::initramfs_selection_follows_pid1_and_explicit_root_rules ... ok
+test root::tests::shutdown_closes_root_and_additional_mounts_in_reverse_order ... ok
+
+failures:
+
+---- root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents stdout ----
+
+thread 'root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents' (2829977) panicked at fs/ax-fs-ng/src/root/grow.rs:533:17:
+assertion `left == right` failed
+  left: 50331648
+ right: 100663296
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents
+
+test result: FAILED. 248 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+   Compiling axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.68s
+     Running unittests src/lib.rs (target/debug/build/ax-fs-ng/a34782d82ef5ff5d/out/ax_fs_ng-a34782d82ef5ff5d)
+error: test failed, to rerun pass `-p ax-fs-ng --lib`
+profile `host-test+vfs+fat+ext4` tests failed
+cargo test -p ax-fs-ng --features host-test,vfs,fat
+
+running 141 tests
+test bootargs::tests::quoted_values_and_delimiter_follow_linux_next_arg ... ok
+test error::tests::contextual_device_errors_keep_their_vfs_category ... ok
+test file::cache::fill::pending::tests::ranges_coalesce_clip_and_invalidate_without_reusing_old_identity ... ok
+test file::cache::fill::pending::tests::admission_budget_wait_does_not_inherit_unrelated_read_failure ... ok
+test file::cache::readahead::tests::sequential_reads_grow_a_bounded_window_and_random_reads_reset_it ... ok
+test file::cache::reclaim::tests::allocator_pressure_reclaim_skips_mapped_pages_without_callbacks ... ok
+test file::cache::fill::pending::tests::admission_capacity_wakes_when_any_fill_finishes ... ok
+test file::cache::reclaim::tests::pruning_keeps_a_cache_reopened_during_ownership_claim ... ok
+test file::cache::reclaim::tests::pressure_reclaim_endpoint_race_never_reallocates_cache_nodes ... ok
+test file::cache::reclaim::tests::pruning_keeps_dirty_pages_after_a_racing_open_and_close ... ok
+test file::cache::tests::cached_file_identity_follows_shared_cache_owner ... ok
+test bundle::tests::directory_install_replaces_recovers_and_preserves_on_validation_failure ... ok
+test bundle::tests::failed_publication_flush_restores_the_installed_directory ... ok
+test file::cache::pages::tests::dirty_accounting_survives_writeback_and_membership_changes ... ok
+test file::cache::tests::background_watermark_defers_writeback_to_the_worker ... ok
+test file::cache::tests::background_writeback_skips_a_retired_registry_snapshot ... ok
+test file::cache::tests::buffered_redirty_during_writeback_keeps_current_bytes_for_retry ... ok
+test file::cache::tests::buffered_write_reclaims_dirty_lru_page_when_cache_is_full ... ok
+test file::cache::tests::cached_hit_does_not_expose_failed_truncate_preparation ... ok
+test file::cache::tests::cached_read_can_progress_while_io_lock_is_held ... ok
+test file::cache::tests::cached_read_releases_layout_before_faultable_destination_copy ... ok
+test file::cache::tests::capacity_writeback_revalidates_a_mapping_installed_during_the_writeback ... ok
+test file::cache::tests::dirty_watermark_writeback_skips_files_with_mapping_endpoint ... ok
+test file::cache::tests::disk_cache_retention_tracks_growth_without_forcing_writeback ... ok
+test file::cache::tests::extending_write_cache_miss_zeroes_gap_before_write_offset ... ok
+test file::cache::tests::failed_background_writeback_waits_for_a_new_request ... ok
+test file::cache::tests::failed_extension_zero_write_rolls_back_backing_length ... ok
+test file::cache::tests::failed_shifted_backing_operation_restores_retired_cache_owners ... ok
+test file::cache::tests::failed_shrink_after_mapping_retirement_restores_dirty_cached_tail ... ok
+test file::cache::tests::failed_shrink_restores_cached_and_backing_tail ... ok
+test file::cache::tests::filesystem_sync_does_not_visit_another_filesystems_busy_mapping ... ok
+test file::cache::tests::fill::buffered_reads_reclaim_clean_pages_with_live_mapping_endpoint ... ok
+test file::cache::tests::fill::captured_fill_cannot_overwrite_a_concurrent_cached_write ... ok
+test file::cache::tests::fill::captured_fill_cannot_resurrect_pages_after_truncate_and_regrowth ... ok
+test file::cache::tests::in_memory_inode_cache_is_shared_across_independent_dentries ... ok
+test file::cache::tests::fill::concurrent_truncate_ends_read_without_publishing_old_tail ... ok
+test file::cache::tests::fill::failed_fill_wakes_all_waiters_and_releases_its_slot_for_retry ... ok
+test file::cache::tests::fill::full_speculative_queue_rearms_the_rejected_window ... ok
+test file::cache::tests::fill::mapped_cache_trim_preserves_unrelated_inflight_fill ... ok
+test file::cache::tests::fill::missing_page_read_releases_both_owners_for_an_independent_miss ... ok
+test file::cache::tests::fill::overlapping_misses_wait_for_one_backing_read ... ok
+test file::cache::tests::fill::partial_preparation_oom_releases_every_unpublished_page ... ok
+test file::cache::tests::only_one_live_mapping_endpoint_can_be_installed ... ok
+test file::cache::tests::fill::readahead_smaller_cache_keeps_the_demand_page_resident ... ok
+test file::cache::tests::page_cache_paddr_reports_bad_state_when_translation_is_missing ... ok
+test file::cache::tests::fill::replacement_fill_reads_without_holding_cache_or_endpoint_index ... ok
+test file::cache::tests::pageout_writes_back_dirty_page_before_reclaiming_cache_owner ... ok
+test file::cache::tests::fill::speculative_admission_failures_retry_without_another_demand_miss ... ok
+test file::cache::tests::fill::speculative_fill_skips_resident_prefix_and_retries_mapping_contention ... ok
+test file::cache::tests::hard_watermark_makes_the_unmapped_writer_assist_to_low_watermark ... ok
+test file::cache::tests::invalid_shifted_ranges_fail_before_mapping_retirement ... ok
+test file::cache::tests::invalidate_clean_pages_detaches_disk_cache_copy ... ok
+test file::cache::tests::invalidate_clean_pages_holds_the_fault_barrier_until_retirement ... ok
+test file::cache::tests::invalidate_clean_pages_preserves_tmpfs_backing_object ... ok
+test file::cache::tests::mapped_file_with_unavailable_worker_retains_growing_dirty_pages ... ok
+test file::cache::tests::mapping::complete_read_backing_requires_current_cache_identity_and_eof ... ok
+test file::cache::tests::mapping_epoch_overflow_precedes_truncate_side_effects ... ok
+test file::cache::tests::read::empty_and_eof_reads_do_not_allocate_or_touch_storage ... ok
+test file::cache::tests::fill::sequential_cache_hits_schedule_the_next_window_without_backing_io ... ok
+test file::cache::tests::partial_cached_write_reads_backing_without_cache_index_lock ... ok
+test file::cache::tests::read::resident_read_crosses_multiple_pages_without_skipping_bytes ... ok
+test file::cache::tests::partial_page_truncate_revokes_mappings_and_blocks_republication ... ok
+test file::cache::tests::periodic_writeback_flushes_available_pages_and_retries_busy_pages ... ok
+test file::cache::tests::periodic_writeback_flushes_dirty_pages_below_the_background_watermark ... ok
+test file::cache::tests::periodic_writeback_skips_a_retired_registry_snapshot ... ok
+test file::cache::tests::pinning_empty_backing_preserves_memory_file_page_identity ... ok
+test file::cache::tests::range_operation_blocks_fault_publication_after_cache_snapshot ... ok
+test file::cache::tests::read::backing_failure_leaves_cursor_prefix_and_no_new_cached_page ... ok
+test file::cache::tests::tmpfs_and_ramfs_use_unbounded_page_cache ... ok
+test file::cache::tests::read::direct_backend_cursor_handles_short_reads_and_eof_incrementally ... ok
+test file::cache::tests::pageout_writeback_failure_defers_and_retains_dirty_cache_owner ... ok
+test file::cache::tests::truncate_waits_for_writeback_without_restoring_the_old_eof ... ok
+test file::cache::tests::read::short_user_writer_can_reenter_cache_without_locks_or_lost_bytes ... ok
+test file::cache::tests::real_worker_scans_registry_and_writes_to_low_watermark ... ok
+test file::cache::tests::rejected_truncate_preserves_cache_and_backing_length ... ok
+test file::cache::tests::repeated_large_file_reads_reuse_cached_pages ... ok
+test file::cache::tests::shifted_range_blocks_fault_publication_during_mapping_update ... ok
+test file::cache::tests::successful_truncate_retires_dirty_tail_as_invalidated ... ok
+test file::cache::tests::truncate_cache_miss_does_not_expose_stale_tail_after_reopen_and_extend ... ok
+test file::cache::tests::truncate_notifies_discard_listeners_without_cached_file_locks ... ok
+test file::cache::tests::read::resident_cache_hit_does_not_take_unrelated_io_owner ... ok
+test file::cache::tests::writeback_batches::a_failed_second_batch_leaves_the_unwritten_tail_dirty_for_retry ... ok
+test file::cache::writeback_worker::tests::concurrent_successful_requests_start_one_worker ... ok
+test file::cache::tests::read::resident_cache_hit_needs_no_scratch_page_or_backing_read ... ok
+test file::cache::writeback_worker::tests::repeated_immediate_work_cannot_starve_periodic_work ... ok
+test file::cache::tests::partial_mapping_retirement_failure_restores_the_whole_cache_batch ... ok
+test file::cache::writeback_worker::tests::work_published_during_scan_runs_another_scan ... ok
+test file::cache::writeback_worker::tests::spawn_failure_leaves_no_published_manager_resources_and_can_retry ... ok
+test file::cache::tests::read::resident_read_preserves_prefix_and_clips_cross_page_eof ... ok
+test file::cache::writeback_worker::tests::publisher_arriving_during_failed_start_retries_after_rollback ... ok
+test file::handle::tests::direct_read_preserves_progress_before_a_later_error ... ok
+test file::handle::tests::readonly_file_drop_skips_metadata_update_after_read ... ok
+test file::handle::tests::writable_file_drop_updates_metadata_after_read ... ok
+test file::open::tests::final_access_uses_owner_group_and_other_mode_bits ... ok
+test file::open::tests::newly_created_inode_skips_final_access_check ... ok
+test file::open::tests::truncate_requires_write_and_path_skips_final_access ... ok
+test file::cache::tests::writeback_batches::selected_sparse_writeback_preserves_holes_and_clips_the_eof_tail ... ok
+test fops::directory_tests::peek_does_not_advance_until_output_is_committed ... ok
+test fops::directory_tests::seek_to_shared_htree_cookie_restarts_the_collision_chain ... ok
+test file::cache::tests::writeback_completes_short_writes_before_cleaning_pages ... ok
+test fs::fat::disk::tests::flusher_persists_pending_write_and_propagates_device_error ... ok
+test fs::fat::disk::tests::dropping_disk_persists_pending_partial_write ... ok
+test fs::fat::disk::tests::fat_remount_respects_backing_write_authority ... ok
+test migration::tests::rejects_writable_resources_and_invalid_paths ... ok
+test file::cache::tests::writeback_merges_contiguous_pages_with_a_bounded_snapshot ... ok
+test file::cache::tests::writeback_progress::explicit_empty_sync_releases_io_and_failed_sync_releases_the_round ... ok
+test file::cache::tests::writeback_progress::failed_backing_write_after_redirty_preserves_current_contents_for_retry ... ok
+test mounts::tests::shutdown_preserves_mounts_registered_by_an_unlocked_callback ... ok
+test mounts::tests::shutdown_retains_failures_in_mount_order_and_retries_only_those ... ok
+test file::cache::tests::writeback_progress::writeback_entries_retain_the_round_and_release_io_during_backing_writes ... ok
+test file::cache::tests::writeback_progress::writeback_protection_retains_the_round_without_io_index_or_endpoint_locks ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_cached_io_lock ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_endpoint_lock ... ok
+test root::tests::additional_partition_mount_paths_preserve_userdata_overlay_path ... ok
+test root::tests::default_root_prefers_only_bootable_mbr_filesystem_partition ... ok
+test file::cache::tests::zero_progress_writeback_keeps_dirty_bytes_for_retry ... ok
+test file::page::tests::backing_copy_checks_bounds_and_serializes_cache_writes ... ok
+test file::page::tests::retained_backing_survives_eviction_and_releases_exactly_once ... ok
+test root::tests::inherited_root_keeps_memory_root_without_block_devices ... ok
+test root::tests::default_root_uses_only_supported_mbr_filesystem_partition_without_boot_flag ... ok
+test root::tests::malformed_scratch_declarations_are_reported_not_folded_into_fallback ... ok
+test root::tests::default_root_source_tracks_the_selected_hardware_device ... ok
+test root::tests::missing_requested_root_returns_an_error_without_publishing ... ok
+test root::tests::missing_scratch_declaration_falls_back_to_the_marker_disk ... ok
+test root::tests::raw_root_selection_preserves_detected_filesystem_kind ... ok
+test root::tests::readonly_root_shadows_bad_mountpoint_type_for_auto_mount_dir ... ok
+test root::tests::readonly_root_uses_transient_mountpoint_for_missing_auto_mount_dir ... ok
+test root::tests::valid_scratch_declaration_resolves_to_a_half_open_region ... ok
+test root::tests::volume_reader_reports_persistent_metadata_read_errors ... ok
+test root::tests::volume_reader_retries_transient_metadata_read_errors ... ok
+test root::tests::uuid_root_lookup_uses_filesystem_identity_and_rejects_ambiguity ... ok
+test initramfs::tests::concatenation_links_permissions_and_overlay ... ok
+test initramfs::tests::gzip_and_rejection_cases ... ok
+test migration::tests::recovery_revalidates_an_incomplete_published_package ... ok
+test migration::tests::stages_and_hashes_resources ... ok
+test migration::tests::validation_failure_keeps_the_installed_resource ... ok
+test os::memory::tests::page_provider_allocates_and_deallocates_pages ... ok
+test os::memory::tests::page_provider_counters_ignore_pages_from_previous_epoch ... ok
+test os::memory::tests::page_provider_reports_missing_physical_address ... ok
+test root::tests::initramfs_selection_follows_pid1_and_explicit_root_rules ... ok
+test root::tests::shutdown_closes_root_and_additional_mounts_in_reverse_order ... ok
+
+test result: ok. 141 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+
+running 2 tests
+test malformed_root_identities_are_rejected ... ok
+test parses_root_identity_and_mount_access ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.84s
+     Running unittests src/lib.rs (target/debug/build/ax-fs-ng/d454184c470c5cf7/out/ax_fs_ng-d454184c470c5cf7)
+     Running tests/root_selector.rs (target/debug/build/ax-fs-ng/5c6077ea8dda0324/out/root_selector-5c6077ea8dda0324)
+   Doc-tests ax_fs_ng
+cargo test -p ax-fs-ng --features host-test,ext4
+
+running 223 tests
+test bootargs::tests::quoted_values_and_delimiter_follow_linux_next_arg ... ok
+test error::tests::contextual_device_errors_keep_their_vfs_category ... ok
+test file::cache::fill::pending::tests::ranges_coalesce_clip_and_invalidate_without_reusing_old_identity ... ok
+test file::cache::fill::pending::tests::admission_budget_wait_does_not_inherit_unrelated_read_failure ... ok
+test file::cache::readahead::tests::sequential_reads_grow_a_bounded_window_and_random_reads_reset_it ... ok
+test file::cache::fill::pending::tests::admission_capacity_wakes_when_any_fill_finishes ... ok
+test file::cache::tests::cached_file_identity_follows_shared_cache_owner ... ok
+test bundle::tests::directory_install_replaces_recovers_and_preserves_on_validation_failure ... ok
+test bundle::tests::failed_publication_flush_restores_the_installed_directory ... ok
+test file::cache::pages::tests::dirty_accounting_survives_writeback_and_membership_changes ... ok
+test file::cache::tests::buffered_redirty_during_writeback_keeps_current_bytes_for_retry ... ok
+test file::cache::tests::cached_read_can_progress_while_io_lock_is_held ... ok
+test file::cache::tests::cached_read_releases_layout_before_faultable_destination_copy ... ok
+test file::cache::tests::disk_cache_retention_tracks_growth_without_forcing_writeback ... ok
+test file::cache::tests::cached_hit_does_not_expose_failed_truncate_preparation ... ok
+test file::cache::tests::extending_write_cache_miss_zeroes_gap_before_write_offset ... ok
+test file::cache::tests::failed_dirty_watermark_writeback_keeps_pages_dirty ... ok
+test file::cache::tests::failed_extension_zero_write_rolls_back_backing_length ... ok
+test file::cache::tests::failed_shifted_backing_operation_restores_retired_cache_owners ... ok
+test file::cache::tests::failed_shrink_after_mapping_retirement_restores_dirty_cached_tail ... ok
+test file::cache::tests::fill::replacement_fill_reads_without_holding_cache_or_endpoint_index ... ok
+test file::cache::tests::fill::buffered_reads_reclaim_clean_pages_with_live_mapping_endpoint ... ok
+test file::cache::tests::fill::captured_fill_cannot_overwrite_a_concurrent_cached_write ... ok
+test file::cache::tests::in_memory_inode_cache_is_shared_across_independent_dentries ... ok
+test file::cache::tests::fill::captured_fill_cannot_resurrect_pages_after_truncate_and_regrowth ... ok
+test file::cache::tests::fill::concurrent_truncate_ends_read_without_publishing_old_tail ... ok
+test file::cache::tests::fill::failed_fill_wakes_all_waiters_and_releases_its_slot_for_retry ... ok
+test file::cache::tests::fill::full_speculative_queue_rearms_the_rejected_window ... ok
+test file::cache::tests::fill::mapped_cache_trim_preserves_unrelated_inflight_fill ... ok
+test file::cache::tests::fill::missing_page_read_releases_both_owners_for_an_independent_miss ... ok
+test file::cache::tests::fill::overlapping_misses_wait_for_one_backing_read ... ok
+test file::cache::tests::only_one_live_mapping_endpoint_can_be_installed ... ok
+test file::cache::tests::fill::partial_preparation_oom_releases_every_unpublished_page ... ok
+test file::cache::tests::fill::readahead_smaller_cache_keeps_the_demand_page_resident ... ok
+test file::cache::tests::failed_shrink_restores_cached_and_backing_tail ... ok
+test file::cache::tests::fill::sequential_cache_hits_schedule_the_next_window_without_backing_io ... ok
+test file::cache::tests::fill::speculative_admission_failures_retry_without_another_demand_miss ... ok
+test file::cache::tests::fill::speculative_fill_skips_resident_prefix_and_retries_mapping_contention ... ok
+test file::cache::tests::invalid_shifted_ranges_fail_before_mapping_retirement ... ok
+test file::cache::tests::pinning_empty_backing_preserves_memory_file_page_identity ... ok
+test file::cache::tests::invalidate_clean_pages_holds_the_fault_barrier_until_retirement ... ok
+test file::cache::tests::invalidate_clean_pages_preserves_tmpfs_backing_object ... ok
+test file::cache::tests::mapping::complete_read_backing_requires_current_cache_identity_and_eof ... ok
+test file::cache::tests::mapping_epoch_overflow_precedes_truncate_side_effects ... ok
+test file::cache::tests::non_vfs_background_watermark_stays_synchronous ... ok
+test file::cache::tests::page_cache_paddr_reports_bad_state_when_translation_is_missing ... ok
+test file::cache::tests::pageout_writeback_failure_defers_and_retains_dirty_cache_owner ... ok
+test file::cache::tests::pageout_writes_back_dirty_page_before_reclaiming_cache_owner ... ok
+test file::cache::tests::partial_cached_write_reads_backing_without_cache_index_lock ... ok
+test file::cache::tests::partial_mapping_retirement_failure_restores_the_whole_cache_batch ... ok
+test file::cache::tests::partial_page_truncate_revokes_mappings_and_blocks_republication ... ok
+test file::cache::tests::invalidate_clean_pages_detaches_disk_cache_copy ... ok
+test file::cache::tests::tmpfs_and_ramfs_use_unbounded_page_cache ... ok
+test file::cache::tests::range_operation_blocks_fault_publication_after_cache_snapshot ... ok
+test file::cache::tests::read::backing_failure_leaves_cursor_prefix_and_no_new_cached_page ... ok
+test file::cache::tests::read::direct_backend_cursor_handles_short_reads_and_eof_incrementally ... ok
+test file::cache::tests::read::empty_and_eof_reads_do_not_allocate_or_touch_storage ... ok
+test file::cache::tests::read::resident_cache_hit_does_not_take_unrelated_io_owner ... ok
+test file::cache::tests::read::resident_cache_hit_needs_no_scratch_page_or_backing_read ... ok
+test file::cache::tests::read::resident_read_crosses_multiple_pages_without_skipping_bytes ... ok
+test file::cache::tests::read::resident_read_preserves_prefix_and_clips_cross_page_eof ... ok
+test file::cache::tests::read::short_user_writer_can_reenter_cache_without_locks_or_lost_bytes ... ok
+test file::cache::tests::rejected_truncate_preserves_cache_and_backing_length ... ok
+test file::cache::tests::repeated_large_file_reads_reuse_cached_pages ... ok
+test file::cache::tests::shifted_range_blocks_fault_publication_during_mapping_update ... ok
+test file::cache::tests::successful_truncate_retires_dirty_tail_as_invalidated ... ok
+test file::cache::tests::truncate_cache_miss_does_not_expose_stale_tail_after_reopen_and_extend ... ok
+test file::cache::tests::truncate_notifies_discard_listeners_without_cached_file_locks ... ok
+test file::handle::tests::direct_read_preserves_progress_before_a_later_error ... ok
+test file::handle::tests::readonly_file_drop_skips_metadata_update_after_read ... ok
+test file::handle::tests::writable_file_drop_updates_metadata_after_read ... ok
+test file::open::tests::final_access_uses_owner_group_and_other_mode_bits ... ok
+test file::open::tests::newly_created_inode_skips_final_access_check ... ok
+test file::open::tests::truncate_requires_write_and_path_skips_final_access ... ok
+test file::cache::tests::truncate_waits_for_writeback_without_restoring_the_old_eof ... ok
+test file::page::tests::backing_copy_checks_bounds_and_serializes_cache_writes ... ok
+test fops::directory_tests::peek_does_not_advance_until_output_is_committed ... ok
+test fs::ext4::rsext4::fs::access::tests::failed_reader_wait_does_not_claim_a_reader_slot ... ok
+test fs::ext4::rsext4::fs::access::tests::failed_writer_wait_reopens_reader_admission_without_losing_the_error ... ok
+test fops::directory_tests::seek_to_shared_htree_cookie_restarts_the_collision_chain ... ok
+test fs::ext4::rsext4::fs::access::tests::queued_writer_excludes_new_readers_and_waits_without_state_exclusion ... ok
+test fs::ext4::rsext4::fs::access::tests::read_and_writer_count_overflow_preserve_admission_state ... ok
+test fs::ext4::rsext4::fs::access::tests::real_waiter_wakes_after_the_final_reader_releases ... ok
+test fs::ext4::rsext4::fs::access::tests::writer_waits_for_every_reader_and_spurious_wakes_do_not_admit_it ... ok
+test fs::ext4::rsext4::fs::admission::tests::failed_drain_reopens_admission_and_preserves_the_wait_error ... ok
+test fs::ext4::rsext4::fs::admission::tests::reopening_after_abort_preserves_the_first_failure ... ok
+test fs::ext4::rsext4::fs::access::tests::independent_readers_share_ownership_until_the_last_release ... ok
+test fs::ext4::rsext4::fs::admission::tests::temporary_pause_waits_for_resume_but_terminal_closure_rejects ... ok
+test fs::ext4::rsext4::fs::namespace::tests::concurrent_aliases_share_one_directory_gate_and_retire_idle_keys ... ok
+test fs::ext4::rsext4::fs::namespace::tests::local_change_allows_another_directory_lookup_to_progress ... ok
+test file::cache::tests::writeback_merges_contiguous_pages_with_a_bounded_snapshot ... ok
+test file::cache::tests::writeback_progress::explicit_empty_sync_releases_io_and_failed_sync_releases_the_round ... ok
+test file::cache::tests::writeback_progress::failed_backing_write_after_redirty_preserves_current_contents_for_retry ... ok
+test file::cache::tests::writeback_progress::writeback_entries_retain_the_round_and_release_io_during_backing_writes ... ok
+test file::cache::tests::writeback_progress::writeback_protection_retains_the_round_without_io_index_or_endpoint_locks ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_cached_io_lock ... ok
+test file::cache::tests::writeback_batches::a_failed_second_batch_leaves_the_unwritten_tail_dirty_for_retry ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_endpoint_lock ... ok
+test file::cache::tests::zero_progress_writeback_keeps_dirty_bytes_for_retry ... ok
+test file::cache::tests::writeback_batches::selected_sparse_writeback_preserves_holes_and_clips_the_eof_tail ... ok
+test file::cache::tests::writeback_completes_short_writes_before_cleaning_pages ... ok
+test file::page::tests::retained_backing_survives_eviction_and_releases_exactly_once ... ok
+test fs::ext4::rsext4::fs::tests::inode_io::hardlink_write_append_truncate_and_hole_punch_share_inode_exclusion ... ok
+test fs::ext4::rsext4::fs::tests::final_root_reference_releases_the_backing_device ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::child_lookup_keeps_its_reference_across_cold_metadata_io_and_unlink ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::cold_metadata_io_does_not_hold_the_mount_lock ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::sync_table_preread_releases_ext4_and_allows_another_file_read ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::directory_io_allows_a_different_directory_to_create_an_entry ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::failed_directory_lookup_releases_namespace_and_mount_admission ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::unsupported_table_endpoint_falls_back_without_changing_sync_semantics ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::unlink_during_cold_metadata_io_cannot_reap_the_live_inode ... ok
+test fs::ext4::rsext4::fs::tests::lifetime::unlink_reaps_a_closed_clean_cached_inode_before_the_next_unlink ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::failed_sync_table_preread_retains_metadata_for_a_fresh_sync ... ok
+test fs::ext4::rsext4::fs::tests::mmp_identity_uses_the_device_name_and_region ... ok
+test fs::ext4::rsext4::fs::tests::lifetime::unwrapped_inode_reference_prevents_reap_until_the_last_owner_is_dropped ... ok
+test fs::ext4::rsext4::fs::tests::lifetime::moving_an_allocation_reference_into_a_wrapper_does_not_register_it_twice ... ok
+test fs::ext4::rsext4::fs::tests::inode_load::failed_cold_inode_read_releases_admission_and_retains_the_reference ... ok
+test fs::ext4::rsext4::fs::tests::metadata::cached_metadata_observes_committed_changes_and_open_unlinked_lifetime ... ok
+test fs::ext4::rsext4::fs::tests::metadata::cached_vfs_metadata_and_length_complete_while_ext4_is_locked ... ok
+test fs::ext4::rsext4::fs::tests::metadata::hardlink_metadata_updates_remain_visible_without_global_lock_after_unlink ... ok
+test fs::ext4::rsext4::fs::tests::metadata::negative_directory_cache_follows_create_link_symlink_and_unlink ... ok
+test fs::ext4::rsext4::fs::tests::metadata::directory_exchange_preserves_both_cached_file_owners ... ok
+test fs::ext4::rsext4::fs::tests::metadata::negative_directory_cache_follows_rename_and_preserves_unsupported_whiteout ... ok
+test fs::ext4::rsext4::fs::tests::metadata::negative_directory_cache_is_revalidated_through_a_renamed_open_directory ... ok
+test fs::ext4::rsext4::fs::tests::metadata::repeated_missing_directory_lookup_completes_while_ext4_is_locked ... ok
+test fs::ext4::rsext4::fs::tests::inode_writeback::table_endpoint_io_and_allocation_errors_are_not_synchronous_fallbacks ... ok
+test fs::ext4::rsext4::fs::tests::namespace::closed_mount_admission_rejects_namespace_mutation_without_a_guard_leak ... ok
+test fs::ext4::rsext4::fs::tests::namespace::failed_pressure_flush_returns_io_without_publishing_a_child ... ok
+test fs::ext4::rsext4::fs::tests::namespace::non_retryable_namespace_error_does_not_wait_for_journal_progress ... ok
+test fs::ext4::rsext4::fs::tests::namespace::real_checkpoint_pressure_retries_without_holding_namespace_rights ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::create_retry_preserves_a_name_created_during_commit ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::removed_retained_parent_cannot_publish_a_child_after_pressure ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::rename_retry_re_resolves_a_replaced_source_name ... ok
+test fs::ext4::rsext4::fs::tests::namespace::revalidation::rename_retry_rejects_a_removed_retained_destination_directory ... ok
+test fs::ext4::rsext4::fs::tests::persistence::read_close_changes_atime_without_forcing_a_filesystem_commit ... ok
+test fs::ext4::rsext4::fs::tests::namespace::symlink_and_hardlink_staging_release_namespace_rights ... ok
+test fs::ext4::rsext4::fs::tests::namespace::rename_replace_and_exchange_retain_current_successful_inodes ... ok
+test fs::ext4::rsext4::fs::tests::persistence::boot_directory_exchange_replaces_assets_and_preserves_open_old_files ... ok
+test fs::ext4::rsext4::fs::tests::read::data_io_releases_ext4_lock_and_allows_another_inode_to_progress ... ok
+test fs::ext4::rsext4::fs::tests::read::extents::cold_extent_io_releases_mount_state_and_another_inode_can_write ... ok
+test fs::ext4::rsext4::fs::tests::read::failed_data_io_preserves_output_and_releases_inode_protection ... ok
+test fs::ext4::rsext4::fs::tests::namespace::unlink_and_rmdir_staging_release_both_namespace_scopes ... ok
+test fs::ext4::rsext4::fs::tests::metadata::metadata_miss_prepares_and_publishes_before_the_next_cache_only_hit ... ok
+test fs::ext4::rsext4::fs::tests::read::late_inode_drop_leaves_orphan_reclamation_to_the_shutdown_owner ... ok
+test fs::ext4::rsext4::fs::tests::read::completed_read_rejects_a_different_mount_without_consuming_its_bytes ... ok
+test fs::ext4::rsext4::fs::tests::read::large_eof_offset_preserves_the_serialized_read_result ... ok
+test fs::ext4::rsext4::fs::tests::read::extents::failed_extent_io_leaves_output_untouched_and_releases_read_admission ... ok
+test fs::ext4::rsext4::fs::tests::read::shared::failed_nested_reader_does_not_release_the_outer_mapping_owner ... ok
+test fs::ext4::rsext4::fs::tests::read::rename_replacement_preserves_the_open_victims_in_flight_data ... ok
+test fs::ext4::rsext4::fs::tests::persistence::metadata_owner_and_times_remain_durable_after_explicit_sync ... ok
+test fs::ext4::rsext4::fs::tests::read::unsupported_independent_endpoint_uses_the_serialized_data_path ... ok
+test fs::ext4::rsext4::fs::tests::read::independent_endpoint_failures_do_not_silently_fall_back_or_publish_bytes ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::no_background_runtime_keeps_synchronous_namespace_completion ... ok
+test fs::ext4::rsext4::fs::tests::readonly_sync_preserves_the_core_device_flush_boundary ... ok
+test fs::ext4::rsext4::fs::tests::readonly_shutdown_finishes_the_core_mount_lifecycle ... ok
+test fs::ext4::rsext4::fs::tests::readonly_query_tracks_core_remount_state ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::open_unlinked_hardlink_reuses_dirty_cache_until_final_inode_retirement ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::ordinary_namespace_and_metadata_changes_do_not_force_a_commit ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::synchronous_inode_metadata_and_directory_flags_force_commit ... ok
+test fs::ext4::rsext4::fs::tests::read::oversized_read_returns_the_entire_file_through_serialized_fallback ... ok
+test fs::ext4::rsext4::fs::tests::read::shared::hardlink_readers_complete_same_and_disjoint_ranges_during_another_read ... ok
+test fs::ext4::rsext4::fs::tests::write::failed_external_progress_discards_the_completed_mapping_owner ... ok
+test fs::ext4::rsext4::fs::tests::sync_policy::synchronous_inode_cached_mutations_hold_admission_until_commit ... ok
+test fs::ext4::rsext4::fs::tests::write::data_write_failure_releases_both_mapping_and_content_ownership ... ok
+test fs::ext4::rsext4::fs::tests::write::unlink_during_real_data_write_keeps_zero_links_and_the_open_inode ... ok
+test fs::ext4::rsext4::fs::tests::zero_link_reap_claim_is_unique_and_retryable ... ok
+test fs::ext4::rsext4::fs::tests::write::partial_initialized_read_modify_write_is_entirely_outside_mount_state ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::directory_mutation_discards_private_collision_continuation ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::external_seek_cookie_resets_private_collision_state ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::htree_eof_cookie_maps_to_core_end ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::largest_linux_directory_hash_does_not_collide_with_eof ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::linux_64_bit_htree_cookie_round_trips_private_collision_state ... ok
+test fs::ext4::rsext4::inode::directory::cursor::directory_cursor_tests::unchanged_directory_keeps_private_collision_continuation ... ok
+test fs::ext4::rsext4::tests::ext4_disk_does_not_invent_flush_or_barrier_support ... ok
+test fs::ext4::rsext4::tests::ext4_disk_forwards_native_fua_without_a_flush ... ok
+test fs::ext4::rsext4::tests::ext4_disk_preserves_physical_block_geometry ... ok
+test fs::ext4::rsext4::tests::ext4_disk_propagates_read_only_and_rejects_writes ... ok
+test fs::ext4::rsext4::tests::ext4_disk_rejects_geometry_that_cannot_cross_the_core_boundary ... ok
+test fs::ext4::rsext4::tests::ext4_disk_uses_advertised_flush_as_its_barrier ... ok
+test fs::ext4::rsext4::util::tests::domain_errors_are_translated_only_at_the_vfs_boundary ... ok
+test fs::ext4::rsext4::fs::tests::write::unsupported_endpoint_is_explicit_serialized_compatibility ... ok
+test fs::ext4::rsext4::fs::tests::writeback::cached_write_guard_releases_admission_on_an_error_return ... ok
+test migration::tests::rejects_writable_resources_and_invalid_paths ... ok
+test fs::ext4::rsext4::fs::tests::write::mixed_initialized_and_unwritten_data_releases_mount_and_other_inode_can_write ... ok
+test fs::ext4::rsext4::fs::tests::write::endpoint_errors_do_not_start_data_io_or_leave_a_mapping_lease ... ok
+test mounts::tests::shutdown_preserves_mounts_registered_by_an_unlocked_callback ... ok
+test mounts::tests::shutdown_retains_failures_in_mount_order_and_retries_only_those ... ok
+test fs::ext4::rsext4::fs::tests::writeback::closing_cached_admission_blocks_mutations_but_still_allows_page_writeback ... ok
+test fs::ext4::rsext4::fs::tests::namespace::namespace_staging_releases_lookup_before_real_flush ... ok
+test fs::ext4::rsext4::fs::tests::writeback::detached_journal_abort_blocks_cached_overwrites ... ok
+test root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents ... FAILED
+test root::tests::additional_partition_mount_paths_preserve_userdata_overlay_path ... ok
+test root::tests::default_root_prefers_only_bootable_mbr_filesystem_partition ... ok
+test root::tests::default_root_source_tracks_the_selected_hardware_device ... ok
+test root::tests::default_root_uses_only_supported_mbr_filesystem_partition_without_boot_flag ... ok
+test root::tests::inherited_root_keeps_memory_root_without_block_devices ... ok
+test fs::ext4::rsext4::fs::tests::writeback::failed_final_mount_writeback_keeps_dirty_cache_for_retry ... ok
+test root::tests::malformed_scratch_declarations_are_reported_not_folded_into_fallback ... ok
+test root::tests::missing_requested_root_returns_an_error_without_publishing ... ok
+test root::tests::missing_scratch_declaration_falls_back_to_the_marker_disk ... ok
+test root::tests::raw_filesystem_probe_failure_remains_unknown_after_device_recovery ... ok
+test root::tests::raw_filesystem_protection_uses_the_production_scan_and_probe_chain ... ok
+test root::tests::raw_root_selection_preserves_detected_filesystem_kind ... ok
+test root::tests::readonly_root_shadows_bad_mountpoint_type_for_auto_mount_dir ... ok
+test root::tests::readonly_root_uses_transient_mountpoint_for_missing_auto_mount_dir ... ok
+test fs::ext4::rsext4::fs::tests::writeback::periodic_writeback_finds_an_open_unlinked_cached_file ... ok
+test root::tests::uuid_root_lookup_uses_filesystem_identity_and_rejects_ambiguity ... ok
+test root::tests::valid_scratch_declaration_resolves_to_a_half_open_region ... ok
+test root::tests::volume_reader_reports_persistent_metadata_read_errors ... ok
+test root::tests::volume_reader_retries_transient_metadata_read_errors ... ok
+test fs::ext4::rsext4::fs::tests::writeback::periodic_writeback_flushes_cached_overwrites_only_on_its_own_mount ... ok
+test fs::ext4::rsext4::fs::tests::writeback::shutdown_flushes_cached_pages_before_closing_internal_inode_writes ... ok
+test fs::ext4::rsext4::fs::tests::writeback::synchronous_journal_abort_blocks_cached_overwrites ... ok
+test initramfs::tests::concatenation_links_permissions_and_overlay ... ok
+test initramfs::tests::gzip_and_rejection_cases ... ok
+test migration::tests::recovery_revalidates_an_incomplete_published_package ... ok
+test migration::tests::stages_and_hashes_resources ... ok
+test migration::tests::validation_failure_keeps_the_installed_resource ... ok
+test os::memory::tests::page_provider_allocates_and_deallocates_pages ... ok
+test os::memory::tests::page_provider_counters_ignore_pages_from_previous_epoch ... ok
+test os::memory::tests::page_provider_reports_missing_physical_address ... ok
+test root::tests::initramfs_selection_follows_pid1_and_explicit_root_rules ... ok
+test root::tests::shutdown_closes_root_and_additional_mounts_in_reverse_order ... ok
+
+failures:
+
+---- root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents stdout ----
+
+thread 'root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents' (2833968) panicked at fs/ax-fs-ng/src/root/grow.rs:533:17:
+assertion `left == right` failed
+  left: 50331648
+ right: 100663296
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    root::grow::tests::root_growth_preserves_other_partitions_and_ext4_contents
+
+test result: FAILED. 222 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.58s
+     Running unittests src/lib.rs (target/debug/build/ax-fs-ng/0be74ffbcaaac50e/out/ax_fs_ng-0be74ffbcaaac50e)
+error: test failed, to rerun pass `-p ax-fs-ng --lib`
+profile `host-test+ext4` tests failed
+cargo test -p ax-fs-ng --features host-test
+
+running 116 tests
+test bootargs::tests::quoted_values_and_delimiter_follow_linux_next_arg ... ok
+test file::cache::fill::pending::tests::ranges_coalesce_clip_and_invalidate_without_reusing_old_identity ... ok
+test file::cache::fill::pending::tests::admission_budget_wait_does_not_inherit_unrelated_read_failure ... ok
+test file::cache::readahead::tests::sequential_reads_grow_a_bounded_window_and_random_reads_reset_it ... ok
+test file::cache::tests::cached_file_identity_follows_shared_cache_owner ... ok
+test file::cache::fill::pending::tests::admission_capacity_wakes_when_any_fill_finishes ... ok
+test bundle::tests::directory_install_replaces_recovers_and_preserves_on_validation_failure ... ok
+test bundle::tests::failed_publication_flush_restores_the_installed_directory ... ok
+test file::cache::pages::tests::dirty_accounting_survives_writeback_and_membership_changes ... ok
+test file::cache::tests::buffered_redirty_during_writeback_keeps_current_bytes_for_retry ... ok
+test file::cache::tests::cached_hit_does_not_expose_failed_truncate_preparation ... ok
+test file::cache::tests::cached_read_can_progress_while_io_lock_is_held ... ok
+test file::cache::tests::cached_read_releases_layout_before_faultable_destination_copy ... ok
+test file::cache::tests::disk_cache_retention_tracks_growth_without_forcing_writeback ... ok
+test file::cache::tests::extending_write_cache_miss_zeroes_gap_before_write_offset ... ok
+test file::cache::tests::failed_dirty_watermark_writeback_keeps_pages_dirty ... ok
+test file::cache::tests::failed_extension_zero_write_rolls_back_backing_length ... ok
+test file::cache::tests::failed_shifted_backing_operation_restores_retired_cache_owners ... ok
+test file::cache::tests::failed_shrink_after_mapping_retirement_restores_dirty_cached_tail ... ok
+test file::cache::tests::failed_shrink_restores_cached_and_backing_tail ... ok
+test file::cache::tests::fill::buffered_reads_reclaim_clean_pages_with_live_mapping_endpoint ... ok
+test file::cache::tests::fill::captured_fill_cannot_overwrite_a_concurrent_cached_write ... ok
+test file::cache::tests::in_memory_inode_cache_is_shared_across_independent_dentries ... ok
+test file::cache::tests::fill::captured_fill_cannot_resurrect_pages_after_truncate_and_regrowth ... ok
+test file::cache::tests::fill::concurrent_truncate_ends_read_without_publishing_old_tail ... ok
+test file::cache::tests::fill::failed_fill_wakes_all_waiters_and_releases_its_slot_for_retry ... ok
+test file::cache::tests::fill::full_speculative_queue_rearms_the_rejected_window ... ok
+test file::cache::tests::fill::mapped_cache_trim_preserves_unrelated_inflight_fill ... ok
+test file::cache::tests::fill::missing_page_read_releases_both_owners_for_an_independent_miss ... ok
+test file::cache::tests::fill::overlapping_misses_wait_for_one_backing_read ... ok
+test file::cache::tests::only_one_live_mapping_endpoint_can_be_installed ... ok
+test file::cache::tests::fill::partial_preparation_oom_releases_every_unpublished_page ... ok
+test file::cache::tests::fill::readahead_smaller_cache_keeps_the_demand_page_resident ... ok
+test file::cache::tests::fill::replacement_fill_reads_without_holding_cache_or_endpoint_index ... ok
+test file::cache::tests::fill::sequential_cache_hits_schedule_the_next_window_without_backing_io ... ok
+test file::cache::tests::fill::speculative_admission_failures_retry_without_another_demand_miss ... ok
+test file::cache::tests::fill::speculative_fill_skips_resident_prefix_and_retries_mapping_contention ... ok
+test file::cache::tests::invalid_shifted_ranges_fail_before_mapping_retirement ... ok
+test file::cache::tests::pinning_empty_backing_preserves_memory_file_page_identity ... ok
+test file::cache::tests::invalidate_clean_pages_holds_the_fault_barrier_until_retirement ... ok
+test file::cache::tests::invalidate_clean_pages_preserves_tmpfs_backing_object ... ok
+test file::cache::tests::mapping::complete_read_backing_requires_current_cache_identity_and_eof ... ok
+test file::cache::tests::mapping_epoch_overflow_precedes_truncate_side_effects ... ok
+test file::cache::tests::non_vfs_background_watermark_stays_synchronous ... ok
+test file::cache::tests::page_cache_paddr_reports_bad_state_when_translation_is_missing ... ok
+test file::cache::tests::pageout_writeback_failure_defers_and_retains_dirty_cache_owner ... ok
+test file::cache::tests::read::resident_read_preserves_prefix_and_clips_cross_page_eof ... ok
+test file::cache::tests::partial_cached_write_reads_backing_without_cache_index_lock ... ok
+test file::cache::tests::partial_mapping_retirement_failure_restores_the_whole_cache_batch ... ok
+test file::cache::tests::partial_page_truncate_revokes_mappings_and_blocks_republication ... ok
+test file::cache::tests::invalidate_clean_pages_detaches_disk_cache_copy ... ok
+test file::cache::tests::tmpfs_and_ramfs_use_unbounded_page_cache ... ok
+test file::cache::tests::range_operation_blocks_fault_publication_after_cache_snapshot ... ok
+test file::cache::tests::read::backing_failure_leaves_cursor_prefix_and_no_new_cached_page ... ok
+test file::cache::tests::read::direct_backend_cursor_handles_short_reads_and_eof_incrementally ... ok
+test file::cache::tests::read::empty_and_eof_reads_do_not_allocate_or_touch_storage ... ok
+test file::cache::tests::truncate_waits_for_writeback_without_restoring_the_old_eof ... ok
+test file::cache::tests::pageout_writes_back_dirty_page_before_reclaiming_cache_owner ... ok
+test file::cache::tests::writeback_completes_short_writes_before_cleaning_pages ... ok
+test file::cache::tests::rejected_truncate_preserves_cache_and_backing_length ... ok
+test file::cache::tests::repeated_large_file_reads_reuse_cached_pages ... ok
+test file::cache::tests::shifted_range_blocks_fault_publication_during_mapping_update ... ok
+test file::cache::tests::successful_truncate_retires_dirty_tail_as_invalidated ... ok
+test file::cache::tests::truncate_cache_miss_does_not_expose_stale_tail_after_reopen_and_extend ... ok
+test file::cache::tests::truncate_notifies_discard_listeners_without_cached_file_locks ... ok
+test file::cache::tests::read::resident_cache_hit_does_not_take_unrelated_io_owner ... ok
+test file::handle::tests::direct_read_preserves_progress_before_a_later_error ... ok
+test file::handle::tests::readonly_file_drop_skips_metadata_update_after_read ... ok
+test file::handle::tests::writable_file_drop_updates_metadata_after_read ... ok
+test file::open::tests::final_access_uses_owner_group_and_other_mode_bits ... ok
+test file::open::tests::newly_created_inode_skips_final_access_check ... ok
+test file::open::tests::truncate_requires_write_and_path_skips_final_access ... ok
+test file::cache::tests::writeback_batches::a_failed_second_batch_leaves_the_unwritten_tail_dirty_for_retry ... ok
+test file::cache::tests::writeback_batches::selected_sparse_writeback_preserves_holes_and_clips_the_eof_tail ... ok
+test fops::directory_tests::peek_does_not_advance_until_output_is_committed ... ok
+test file::cache::tests::read::resident_cache_hit_needs_no_scratch_page_or_backing_read ... ok
+test fops::directory_tests::seek_to_shared_htree_cookie_restarts_the_collision_chain ... ok
+test file::cache::tests::read::resident_read_crosses_multiple_pages_without_skipping_bytes ... ok
+test file::cache::tests::read::short_user_writer_can_reenter_cache_without_locks_or_lost_bytes ... ok
+test migration::tests::rejects_writable_resources_and_invalid_paths ... ok
+test file::cache::tests::writeback_merges_contiguous_pages_with_a_bounded_snapshot ... ok
+test file::cache::tests::writeback_progress::explicit_empty_sync_releases_io_and_failed_sync_releases_the_round ... ok
+test mounts::tests::shutdown_preserves_mounts_registered_by_an_unlocked_callback ... ok
+test file::cache::tests::writeback_progress::failed_backing_write_after_redirty_preserves_current_contents_for_retry ... ok
+test mounts::tests::shutdown_retains_failures_in_mount_order_and_retries_only_those ... ok
+test file::cache::tests::writeback_progress::writeback_entries_retain_the_round_and_release_io_during_backing_writes ... ok
+test file::cache::tests::writeback_progress::writeback_protection_retains_the_round_without_io_index_or_endpoint_locks ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_cached_io_lock ... ok
+test file::cache::tests::writeback_protect_endpoint_runs_without_endpoint_lock ... ok
+test root::tests::additional_partition_mount_paths_preserve_userdata_overlay_path ... ok
+test root::tests::default_root_prefers_only_bootable_mbr_filesystem_partition ... ok
+test file::cache::tests::zero_progress_writeback_keeps_dirty_bytes_for_retry ... ok
+test file::page::tests::backing_copy_checks_bounds_and_serializes_cache_writes ... ok
+test root::tests::default_root_uses_only_supported_mbr_filesystem_partition_without_boot_flag ... ok
+test root::tests::inherited_root_keeps_memory_root_without_block_devices ... ok
+test file::page::tests::retained_backing_survives_eviction_and_releases_exactly_once ... ok
+test root::tests::malformed_scratch_declarations_are_reported_not_folded_into_fallback ... ok
+test root::tests::default_root_source_tracks_the_selected_hardware_device ... ok
+test root::tests::missing_requested_root_returns_an_error_without_publishing ... ok
+test root::tests::missing_scratch_declaration_falls_back_to_the_marker_disk ... ok
+test root::tests::raw_root_selection_preserves_detected_filesystem_kind ... ok
+test root::tests::readonly_root_shadows_bad_mountpoint_type_for_auto_mount_dir ... ok
+test root::tests::readonly_root_uses_transient_mountpoint_for_missing_auto_mount_dir ... ok
+test root::tests::valid_scratch_declaration_resolves_to_a_half_open_region ... ok
+test root::tests::volume_reader_reports_persistent_metadata_read_errors ... ok
+test root::tests::volume_reader_retries_transient_metadata_read_errors ... ok
+test initramfs::tests::concatenation_links_permissions_and_overlay ... ok
+test initramfs::tests::gzip_and_rejection_cases ... ok
+test migration::tests::recovery_revalidates_an_incomplete_published_package ... ok
+test migration::tests::stages_and_hashes_resources ... ok
+test migration::tests::validation_failure_keeps_the_installed_resource ... ok
+test os::memory::tests::page_provider_allocates_and_deallocates_pages ... ok
+test os::memory::tests::page_provider_counters_ignore_pages_from_previous_epoch ... ok
+test os::memory::tests::page_provider_reports_missing_physical_address ... ok
+test root::tests::initramfs_selection_follows_pid1_and_explicit_root_rules ... ok
+test root::tests::shutdown_closes_root_and_additional_mounts_in_reverse_order ... ok
+
+test result: ok. 116 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+
+running 2 tests
+test malformed_root_identities_are_rejected ... ok
+test parses_root_identity_and_mount_access ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.60s
+     Running unittests src/lib.rs (target/debug/build/ax-fs-ng/2ba768f5b8aa5af6/out/ax_fs_ng-2ba768f5b8aa5af6)
+     Running tests/root_selector.rs (target/debug/build/ax-fs-ng/2966d5800171932f/out/root_selector-2966d5800171932f)
+   Doc-tests ax_fs_ng
+failed: ax-fs-ng
+[5/17] running 2 std test profile(s) for ax-block
+cargo test -p ax-block --features host-test,write-zeroes,reclaim
+
+running 188 tests
+test access::tests::cache_requests_coexist_with_volumes_and_block_new_admission_until_completion ... ok
+test access::tests::layout_changes_and_publication_preserve_the_same_owner ... ok
+test access::tests::overlapping_permissions_and_request_ownership_exclude_maintenance ... ok
+test block::cache::range_locks::tests::a_wide_range_is_released_as_one_reservation ... ok
+test block::cache::range_locks::tests::reversed_range_does_not_reserve_stripes_or_wait ... ok
+test block::cache::registry::tests::reclaim_capability_does_not_defer_last_endpoint_drop ... ok
+test block::cache::tests::allocator_reclaim_skips_a_cache_with_its_state_lock_held ... ok
+test block::cache::range_locks::tests::disjoint_reservations_progress_while_an_overlap_waits ... ok
+test block::cache::tests::cache_drop_cleanup_skips_a_contended_registry_lock ... ok
+test block::cache::range_locks::tests::wide_range_does_not_exclude_distant_single_frame ... ok
+test block::cache::concurrency_tests::blocked_writeback_allows_other_folios_and_keeps_redirty ... ok
+test block::cache::concurrency_tests::full_budget_writes_in_place_without_allocating_an_extra_frame ... ok
+test block::cache::concurrency_tests::failed_snapshot_preserves_the_latest_dirty_image ... ok
+test block::cache::tests::direct_read_observes_deferred_dirty_data ... ok
+test block::cache::tests::direct_write_overlays_cached_folio ... ok
+test block::cache::tests::dropping_last_consumer_releases_registry_endpoint ... ok
+test block::cache::tests::dirty_writeback_precedes_barrier_and_later_writes ... ok
+test block::cache::tests::failed_direct_write_invalidates_partially_updated_folios ... ok
+test block::cache::tests::failed_fua_invalidates_overlapping_cache_slots ... ok
+test block::cache::tests::failed_last_drop_retains_dirty_cache_until_global_retry ... ok
+test block::cache::tests::drop_flushes_last_instance ... ok
+test block::cache::tests::failed_writeback_retains_dirty_data_for_retry ... ok
+test block::cache::tests::flush_merges_adjacent_dirty_runs ... ok
+test block::cache::tests::folio_allocation_failure_returns_no_memory_without_io ... ok
+test block::cache::tests::fua_bypasses_deferred_write_and_refreshes_cached_bytes ... ok
+test block::cache::tests::invalid_request_geometry_is_rejected ... ok
+test block::region_tests::forked_partition_reads_translate_the_original_relative_sector_once ... ok
+test block::region_tests::forked_partition_rejects_end_alignment_overflow_and_zero_geometry_without_io ... ok
+test block::cache::tests::lru_eviction_writes_back_dirty_victim ... ok
+test block::runtime::channel::tests::batch_receive_releases_channel_capacity ... ok
+test block::cache::tests::lru_hit_preserves_the_recently_used_folio ... ok
+test block::cache::tests::lru_reserve_failure_preserves_existing_entry ... ok
+test block::cache::tests::non_power_of_two_block_size_is_rejected ... ok
+test block::cache::tests::partial_folio_reads_track_slot_state ... ok
+test block::cache::tests::read_is_served_from_cache_on_second_access ... ok
+test block::runtime::channel::tests::nowait_sender_never_sleeps_on_channel_owner ... ok
+test block::runtime::channel::tests::batch_receive_wakes_every_blocked_sender ... ok
+test block::runtime::channel::tests::notification_between_empty_check_and_sleep_is_not_lost ... ok
+test block::runtime::channel::tests::nonblocking_sender_never_waits_on_channel_owner ... ok
+test block::runtime::completion::tests::async_completion_composes_in_nonblocking_context_where_sync_receive_rejects ... ok
+test block::cache::tests::reclaim_clean_folios_drops_only_clean_frames ... ok
+test block::runtime::completion::tests::completion_before_first_poll_is_observed ... ok
+test block::runtime::completion::tests::completion_between_waker_registration_and_result_recheck_is_observed ... ok
+test block::runtime::completion::tests::completion_future_delivers_published_result ... ok
+test block::runtime::completion::tests::completion_group_notifies_waiter_once_after_all_members_complete ... ok
+test block::runtime::completion::tests::dropping_pending_future_clears_waker_outside_lock_after_sender_drop ... ok
+test block::runtime::completion::tests::io_accounting_outlives_cancelled_receiver_and_releases_abandoned_admission ... ok
+test block::runtime::completion::tests::publisher_invokes_waker_after_releasing_the_cell_lock ... ok
+test block::runtime::completion::tests::non_final_group_member_wakes_its_own_future ... ok
+test block::runtime::completion::tests::repeated_poll_replaces_the_registered_waker ... ok
+test block::cache::tests::shared_partition_wrappers_keep_physical_lbas_distinct ... ok
+test block::runtime::completion::tests::receiver_cancel_and_publisher_release_dma_once_outside_the_cell_lock ... ok
+test block::cache::tests::shared_registry_serves_two_instances_from_one_tree ... ok
+test block::runtime::hctx::tests::progress::negotiated_queue_depth_may_shrink_but_never_grow ... ok
+test block::cache::tests::shared_wrappers_observe_dirty_and_direct_updates_without_stale_reads ... ok
+test block::runtime::hctx::tests::progress::retry_backlog_does_not_starve_fresh_cpu_channel_submissions ... ok
+test block::runtime::hctx::tests::progress::irq_drain_refreshes_hctx_queue_capabilities ... ok
+test block::runtime::completion::tests::stale_wake_can_finish_after_the_future_is_dropped ... ok
+test block::runtime::hctx::tests::progress::terminal_state_rejects_an_already_due_register_retry ... ok
+test block::runtime::hctx::tests::progress::register_retry_advances_only_register_state_and_posts_controller_event ... ok
+test block::runtime::hctx::tests::queue_info::frozen_queue_info_rejects_every_admission_contract_change ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_accepts_compatible_discovery_updates ... ok
+test block::runtime::hctx::tests::progress::terminal_irq_drain_failure_does_not_advance_controller_or_rearm ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_rejects_identity_and_reserved_capacity_growth ... ok
+test block::runtime::hctx::tests::progress::concurrent_stop_does_not_wait_for_a_single_consumer_notification ... ok
+test block::cache::tests::sync_all_block_caches_writes_back_every_registered_device ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_rejects_zero_depth_and_submit_batch ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_rejects_zero_submit_batch ... ok
+test block::cache::tests::write_is_deferred_until_flush ... ok
+test block::runtime::hctx::tests::submission::closing_channels_checks_state_after_releasing_submission_registry_lock ... ok
+test block::runtime::hctx::tests::submission::accepted_prefix_is_committed_before_fatal_batch_teardown ... ok
+test block::runtime::hctx::tests::submission::dequeue_wakes_capacity_listener_after_releasing_submission_registry_lock ... ok
+test block::runtime::hctx::tests::submission::commit_failure_terminates_every_accepted_request ... ok
+test block::runtime::hctx::tests::submission::dropped_subscription_does_not_cancel_hardware_ownership ... ok
+test block::runtime::hctx::tests::submission::prune_checks_channel_state_after_releasing_submission_registry_lock ... ok
+test block::runtime::hctx::tests::submission::malformed_acceptance_report_still_terminates_every_runtime_request ... ok
+test block::runtime::hctx::tests::submission::single_dequeue_wakes_after_releasing_submission_registry_lock ... ok
+test block::runtime::io_stats::tests::queued_rw_and_hardware_flush_account_completed_latency_and_retired_bytes ... ok
+test block::runtime::hctx::tests::submission::partial_batch_is_committed_and_remaining_request_is_retried_after_irq ... ok
+test block::runtime::irq::tests::acknowledged_empty_irq_does_not_activate_worker ... ok
+test block::cache::tests::zero_ranges_preserve_dirty_neighbors_and_invalidate_partial_results ... ok
+test block::runtime::irq::tests::hard_irq_only_latches_and_notifies_deferred_work ... ok
+test block::runtime::hctx::tests::submission::out_of_order_irq_completions_reach_the_right_subscriptions ... ok
+test block::runtime::hctx::tests::submission::unexpected_completion_fails_hctx_and_preserves_pending_ownership ... ok
+test block::runtime::irq::tests::irq_arriving_during_take_keeps_drain_and_rearm_together ... ok
+test block::runtime::irq::tests::one_shared_handler_fans_out_to_two_member_devices ... ok
+test block::runtime::irq::tests::queue_coupled_control_is_deferred_to_hctx ... ok
+test block::runtime::irq::tests::queue_coupled_rearm_is_owned_only_by_hctx ... ok
+test block::runtime::irq::tests::spurious_irq_does_not_activate_worker ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_notification_after_pending_poll_rechecks_the_gate ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_notification_between_check_and_wait_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_publisher_invokes_waker_after_releasing_gate_lock ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_state_published_before_first_listener_check_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::async_admission_returns_io_after_teardown_begins ... ok
+test block::runtime::lifecycle::tests::async_submission::async_flush_nowait_rolls_back_gate_after_data_drain_rejection ... ok
+test block::runtime::lifecycle::tests::async_submission::async_data_submit_waiting_on_flush_gate_returns_dma_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::async_data_submit_waits_for_full_channel_and_rolls_back_on_cancel ... ok
+test block::runtime::lifecycle::tests::async_submission::async_data_submit_waiting_on_full_channel_returns_dma_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::async_flush_submit_waiting_on_data_drain_rolls_back_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_keeps_sticky_channel_after_mapping_replacement ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_full_channel_returns_retry_when_channel_retires ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_repoll_replaces_channel_capacity_waker ... ok
+test block::runtime::lifecycle::tests::async_submission::async_reads_respect_single_hardware_inflight_slot_and_return_dma ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_returns_owned_request_when_no_cpu_channel_is_available ... ok
+test block::runtime::lifecycle::tests::async_submission::channel_capacity_publisher_invokes_waker_after_releasing_state_lock ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_nowait_returns_request_when_channel_is_full ... ok
+test block::runtime::lifecycle::tests::async_submission::channel_close_wakes_every_async_capacity_waiter ... ok
+test block::runtime::lifecycle::tests::async_submission::data_admission_waits_on_flush_and_rolls_back_when_cancelled ... ok
+test block::runtime::lifecycle::tests::async_submission::async_validation_error_returns_prepared_dma_to_the_caller ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_waits_for_full_channel_and_rolls_back_on_cancel ... ok
+test block::runtime::lifecycle::tests::async_submission::flush_drain_notification_between_check_and_wait_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_waiting_on_full_channel_returns_io_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::flush_gate_notification_between_check_and_wait_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::channel_async_waiter_is_woken_after_capacity_is_released ... ok
+test block::runtime::lifecycle::tests::async_submission::nowait_and_cancelled_mutation_admission_preserve_gate_count ... ok
+test block::runtime::lifecycle::tests::async_submission::ordinary_admission_future_remains_pending_in_nonblocking_context ... ok
+test block::runtime::lifecycle::tests::async_submission::flush_admission_holds_and_rolls_back_while_draining_data ... ok
+test block::runtime::lifecycle::tests::async_submission::second_flush_cancel_and_nowait_preserve_gate_owner ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_nowait_never_waits_on_channel_owner ... ok
+test block::runtime::lifecycle::tests::async_submission::released_capacity_wakes_sync_and_async_channel_waiters ... ok
+test block::runtime::lifecycle::tests::async_submission::permit_release_wakes_sync_and_async_admission_waiters ... ok
+test block::runtime::lifecycle::tests::flush_barrier::nowait_admission_never_sleeps_behind_flush_barrier ... ok
+test block::runtime::lifecycle::tests::async_submission::ordinary_channel_wait_remains_pending_in_nonblocking_context ... ok
+test block::runtime::lifecycle::tests::publication::frozen_device_info_rejects_every_identity_and_geometry_change ... ok
+test block::runtime::lifecycle::tests::async_submission::dropping_async_completion_receiver_keeps_enqueued_submission ... ok
+test block::runtime::lifecycle::tests::flush_barrier::flush_completion_wakes_every_blocked_data_submitter ... ok
+test block::runtime::lifecycle::tests::batching::fua_write_marks_every_split_request ... ok
+test block::runtime::lifecycle::tests::publication::starting_device_info_tracks_discovery_until_ready_freezes_it ... ok
+test block::runtime::lifecycle::tests::publication::provisional_hctx_is_promoted_only_by_a_ready_update ... ok
+test block::runtime::lifecycle::tests::resource_rollback::duplicate_queue_update_keeps_current_and_trailing_queues_until_controller_shutdown ... ok
+test block::runtime::lifecycle::tests::batching::read_blocks_queues_the_next_bounded_window_before_waiting ... ok
+test block::runtime::lifecycle::tests::resource_rollback::failed_hctx_start_keeps_current_and_trailing_queues_until_controller_shutdown ... ok
+test block::runtime::lifecycle::tests::teardown::active_queue_shutdown_failure_is_reported_and_quarantined ... ok
+test block::runtime::channel::tests::full_channel_rejects_nowait_and_blocks_regular_sender ... ok
+test block::runtime::channel::tests::one_released_slot_wakes_only_one_blocked_sender ... ok
+test block::runtime::channel::tests::released_capacity_skips_a_batch_that_cannot_fit ... ok
+test block::runtime::lifecycle::tests::teardown::detached_queue_shutdown_failure_is_reported_and_quarantined ... ok
+test block::runtime::hctx::tests::progress::missing_irq_times_out_without_completion_drain ... ok
+test block::runtime::lifecycle::tests::teardown::failed_terminal_teardown_quarantines_group_controller ... ok
+test block::runtime::lifecycle::tests::flush_barrier::flush_barrier_waits_for_prior_data_and_holds_later_data ... ok
+test block::runtime::lifecycle::tests::batching::synchronous_io_drains_submitted_windows_before_returning_error ... ok
+test block::runtime::lifecycle::tests::publication::ready_hctx_rejects_changed_dma_coherency ... ok
+test block::runtime::lifecycle::tests::publication::runtime_admission_returns_request_with_mismatched_dma_coherency ... ok
+test block::runtime::lifecycle::tests::resource_rollback::rejected_device_info_update_keeps_emitted_queue_until_controller_shutdown ... ok
+test block::runtime::lifecycle::tests::teardown::group_teardown_wakes_every_concurrent_waiter ... ok
+test block::runtime::lifecycle::tests::teardown::bootstrap_preserves_waiting_for_irq_controller_without_io_queue ... ok
+test block::runtime::lifecycle::tests::teardown::closed_submission_channel_is_retryable_only_while_device_is_ready ... ok
+test block::runtime::lifecycle::tests::teardown::controller_can_register_control_irq_before_creating_an_io_queue ... ok
+test block::runtime::lifecycle::tests::teardown::controller_group_enables_shared_irq_before_unmasking_sources_and_tears_down_once ... ok
+test block::runtime::lifecycle::tests::teardown::failed_irq_registration_stops_controller_before_dropping_emitted_queue ... ok
+test block::runtime::lifecycle::tests::teardown::provisional_group_terminal_waits_for_shared_irq_owner ... ok
+test block::runtime::lifecycle::tests::teardown::rejected_shutdown_update_keeps_emitted_queue_quarantined ... ok
+test block::runtime::lifecycle::tests::teardown::runtime_teardown_continues_after_terminal_device_error ... ok
+test block::runtime::lifecycle::tests::batching::zero_ranges_pipeline_across_gaps_and_recycle_completed_dma ... ok
+test block::runtime::lifecycle::tests::publication::idempotent_online_smp_is_serialized_without_replacing_cpu_channels ... ok
+test block::runtime::lifecycle::tests::teardown::group_irq_failure_does_not_bypass_shared_owner ... ok
+test block::runtime::metrics::tests::batch_metrics_distinguish_dispatch_commit_and_completion ... ok
+test block::runtime::waiters::tests::async_waiter_wake_allows_reentrant_registration ... ok
+test block::runtime::waiters::tests::available_capacity_notifies_registered_waiter ... ok
+test block::runtime::lifecycle::tests::publication::ready_device_rejects_changed_device_info_without_overwriting_epoch ... ok
+test block::runtime::waiters::tests::capacity_waiter_registered_after_detach_remains_visible ... ok
+test block::tests::cache_allocation_failure_is_not_downgraded_to_uncached_io ... ok
+test block::tests::malformed_cache_geometry_keeps_the_uncached_fallback ... ok
+test os::irq::tests::irq_registrar_readiness_starts_unpublished ... ok
+test os::waiters::tests::notification_between_registration_and_predicate_is_not_lost ... ok
+test os::sync::ownership_tests::irq_mutex_ownership_is_local_to_the_holding_thread ... ok
+test os::waiters::tests::registration_allocation_runs_unlocked_and_failure_adds_no_waiter ... ok
+test volume::tests::gpt_backup_entry_array_must_follow_last_usable_lba ... ok
+test volume::tests::gpt_corruption_is_not_published_as_partitions ... ok
+test volume::tests::gpt_entry_array_must_fit_disk ... ok
+test volume::tests::preserves_mbr_and_ebr_metadata_without_data_partitions ... ok
+test volume::tests::gpt_primary_entry_array_must_precede_first_usable_lba ... ok
+test volume::tests::raw_disk_fallback_covers_entire_reader ... ok
+test block::runtime::lifecycle::tests::teardown::group_member_terminal_is_escalated_to_shared_irq_owner ... ok
+test volume::tests::scans_mbr_logical_partitions_without_exposing_extended_container ... ok
+test volume::tests::scans_mbr_primary_partition ... ok
+test volume::tests::scans_gpt_single_partition ... ok
+test block::runtime::lifecycle::tests::teardown::group_member_watchdog_terminal_is_escalated_to_shared_irq_owner ... ok
+test block::runtime::lifecycle::tests::teardown::group_queue_shutdown_failure_is_reported_and_quarantined ... ok
+test block::runtime::lifecycle::tests::teardown::irq_synchronize_failure_blocks_hardware_shutdown ... ok
+test block::runtime::lifecycle::tests::teardown::last_device_handle_drop_owns_teardown_despite_internal_references ... ok
+test block::runtime::lifecycle::tests::teardown::late_hctx_failure_cannot_resurrect_a_stopped_device ... ok
+test block::runtime::lifecycle::tests::teardown::member_shutdown_failure_quarantines_unstopped_group_controller ... ok
+test block::runtime::lifecycle::tests::teardown::partial_group_irq_enable_with_failed_synchronize_quarantines_all_owners ... ok
+test block::runtime::lifecycle::tests::teardown::failed_terminal_teardown_quarantines_standalone_irq_registration ... ok
+test block::runtime::lifecycle::tests::teardown::teardown_accepts_repeated_device_info_and_releases_resources_in_order ... ok
+test block::runtime::lifecycle::tests::teardown::teardown_releases_queue_when_quiesce_confirms_prior_watchdog_shutdown ... ok
+test block::runtime::lifecycle::tests::teardown::teardown_shutdowns_queue_rolled_back_while_shutdown_is_queued ... ok
+
+test result: ok. 188 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+
+running 3 tests
+test growth_survives_each_interrupted_write_and_keeps_partition_identity ... FAILED
+test growth_respects_next_partition_boundaries_on_gpt_and_mbr ... FAILED
+test logical_mbr_growth_preserves_chain_and_container_bounds ... FAILED
+
+failures:
+
+---- growth_survives_each_interrupted_write_and_keeps_partition_identity stdout ----
+
+thread 'growth_survives_each_interrupted_write_and_keeps_partition_identity' (2837535) panicked at fs/ax-block/tests/partition_growth.rs:89:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- growth_respects_next_partition_boundaries_on_gpt_and_mbr stdout ----
+
+thread 'growth_respects_next_partition_boundaries_on_gpt_and_mbr' (2837534) panicked at fs/ax-block/tests/partition_growth.rs:365:14:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- logical_mbr_growth_preserves_chain_and_container_bounds stdout ----
+
+thread 'logical_mbr_growth_preserves_chain_and_container_bounds' (2837536) panicked at fs/ax-block/tests/partition_growth.rs:491:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+
+failures:
+    growth_respects_next_partition_boundaries_on_gpt_and_mbr
+    growth_survives_each_interrupted_write_and_keeps_partition_identity
+    logical_mbr_growth_preserves_chain_and_container_bounds
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.93s
+     Running unittests src/lib.rs (target/debug/build/ax-block/45a5cbc795ac8b45/out/ax_block-45a5cbc795ac8b45)
+     Running tests/partition_growth.rs (target/debug/build/ax-block/60b9b1d5c3c998f7/out/partition_growth-60b9b1d5c3c998f7)
+error: test failed, to rerun pass `-p ax-block --test partition_growth`
+profile `host-test+write-zeroes+reclaim` tests failed
+cargo test -p ax-block --features host-test
+
+running 144 tests
+test block::runtime::channel::tests::batch_receive_releases_channel_capacity ... ok
+test access::tests::overlapping_permissions_and_request_ownership_exclude_maintenance ... ok
+test block::runtime::channel::tests::nowait_sender_never_sleeps_on_channel_owner ... ok
+test access::tests::cache_requests_coexist_with_volumes_and_block_new_admission_until_completion ... ok
+test block::runtime::completion::tests::async_completion_composes_in_nonblocking_context_where_sync_receive_rejects ... ok
+test block::runtime::channel::tests::notification_between_empty_check_and_sleep_is_not_lost ... ok
+test block::runtime::completion::tests::completion_before_first_poll_is_observed ... ok
+test block::runtime::completion::tests::completion_between_waker_registration_and_result_recheck_is_observed ... ok
+test block::runtime::completion::tests::completion_group_notifies_waiter_once_after_all_members_complete ... ok
+test block::runtime::completion::tests::completion_future_delivers_published_result ... ok
+test block::runtime::channel::tests::nonblocking_sender_never_waits_on_channel_owner ... ok
+test block::runtime::completion::tests::dropping_pending_future_clears_waker_outside_lock_after_sender_drop ... ok
+test block::runtime::completion::tests::io_accounting_outlives_cancelled_receiver_and_releases_abandoned_admission ... ok
+test block::runtime::completion::tests::publisher_invokes_waker_after_releasing_the_cell_lock ... ok
+test block::runtime::completion::tests::non_final_group_member_wakes_its_own_future ... ok
+test block::runtime::completion::tests::repeated_poll_replaces_the_registered_waker ... ok
+test block::runtime::channel::tests::batch_receive_wakes_every_blocked_sender ... ok
+test block::runtime::completion::tests::receiver_cancel_and_publisher_release_dma_once_outside_the_cell_lock ... ok
+test block::runtime::hctx::tests::progress::negotiated_queue_depth_may_shrink_but_never_grow ... ok
+test block::runtime::hctx::tests::progress::register_retry_advances_only_register_state_and_posts_controller_event ... ok
+test block::runtime::hctx::tests::progress::irq_drain_refreshes_hctx_queue_capabilities ... ok
+test block::runtime::hctx::tests::progress::terminal_state_rejects_an_already_due_register_retry ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_accepts_compatible_discovery_updates ... ok
+test block::runtime::completion::tests::stale_wake_can_finish_after_the_future_is_dropped ... ok
+test block::runtime::hctx::tests::queue_info::frozen_queue_info_rejects_every_admission_contract_change ... ok
+test block::runtime::hctx::tests::progress::retry_backlog_does_not_starve_fresh_cpu_channel_submissions ... ok
+test block::runtime::hctx::tests::progress::terminal_irq_drain_failure_does_not_advance_controller_or_rearm ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_rejects_identity_and_reserved_capacity_growth ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_rejects_zero_depth_and_submit_batch ... ok
+test block::runtime::hctx::tests::queue_info::provisional_queue_info_rejects_zero_submit_batch ... ok
+test block::runtime::hctx::tests::progress::concurrent_stop_does_not_wait_for_a_single_consumer_notification ... ok
+test block::runtime::hctx::tests::submission::closing_channels_checks_state_after_releasing_submission_registry_lock ... ok
+test block::runtime::hctx::tests::submission::dequeue_wakes_capacity_listener_after_releasing_submission_registry_lock ... ok
+test block::runtime::hctx::tests::submission::commit_failure_terminates_every_accepted_request ... ok
+test block::runtime::hctx::tests::submission::prune_checks_channel_state_after_releasing_submission_registry_lock ... ok
+test block::runtime::hctx::tests::submission::accepted_prefix_is_committed_before_fatal_batch_teardown ... ok
+test block::runtime::hctx::tests::submission::malformed_acceptance_report_still_terminates_every_runtime_request ... ok
+test block::runtime::hctx::tests::submission::single_dequeue_wakes_after_releasing_submission_registry_lock ... ok
+test block::runtime::io_stats::tests::queued_rw_and_hardware_flush_account_completed_latency_and_retired_bytes ... ok
+test block::runtime::irq::tests::acknowledged_empty_irq_does_not_activate_worker ... ok
+test block::runtime::hctx::tests::submission::out_of_order_irq_completions_reach_the_right_subscriptions ... ok
+test block::runtime::hctx::tests::submission::dropped_subscription_does_not_cancel_hardware_ownership ... ok
+test block::runtime::hctx::tests::submission::partial_batch_is_committed_and_remaining_request_is_retried_after_irq ... ok
+test block::runtime::hctx::tests::submission::unexpected_completion_fails_hctx_and_preserves_pending_ownership ... ok
+test block::runtime::irq::tests::hard_irq_only_latches_and_notifies_deferred_work ... ok
+test block::runtime::irq::tests::one_shared_handler_fans_out_to_two_member_devices ... ok
+test block::runtime::irq::tests::queue_coupled_rearm_is_owned_only_by_hctx ... ok
+test block::runtime::irq::tests::irq_arriving_during_take_keeps_drain_and_rearm_together ... ok
+test block::runtime::irq::tests::queue_coupled_control_is_deferred_to_hctx ... ok
+test block::runtime::irq::tests::spurious_irq_does_not_activate_worker ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_notification_after_pending_poll_rechecks_the_gate ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_notification_between_check_and_wait_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_publisher_invokes_waker_after_releasing_gate_lock ... ok
+test block::runtime::lifecycle::tests::async_submission::async_admission_returns_io_after_teardown_begins ... ok
+test block::runtime::lifecycle::tests::async_submission::admission_state_published_before_first_listener_check_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::async_flush_nowait_rolls_back_gate_after_data_drain_rejection ... ok
+test block::runtime::lifecycle::tests::async_submission::async_data_submit_waiting_on_full_channel_returns_dma_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::async_data_submit_waiting_on_flush_gate_returns_dma_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::async_data_submit_waits_for_full_channel_and_rolls_back_on_cancel ... ok
+test block::runtime::lifecycle::tests::async_submission::async_flush_submit_waiting_on_data_drain_rolls_back_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_full_channel_returns_retry_when_channel_retires ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_keeps_sticky_channel_after_mapping_replacement ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_nowait_returns_request_when_channel_is_full ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_repoll_replaces_channel_capacity_waker ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_returns_owned_request_when_no_cpu_channel_is_available ... ok
+test block::runtime::lifecycle::tests::async_submission::async_reads_respect_single_hardware_inflight_slot_and_return_dma ... ok
+test block::runtime::lifecycle::tests::async_submission::channel_capacity_publisher_invokes_waker_after_releasing_state_lock ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_nowait_never_waits_on_channel_owner ... ok
+test block::runtime::lifecycle::tests::async_submission::channel_close_wakes_every_async_capacity_waiter ... ok
+test block::runtime::lifecycle::tests::async_submission::data_admission_waits_on_flush_and_rolls_back_when_cancelled ... ok
+test block::runtime::lifecycle::tests::async_submission::flush_admission_holds_and_rolls_back_while_draining_data ... ok
+test block::runtime::lifecycle::tests::async_submission::flush_drain_notification_between_check_and_wait_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_waiting_on_full_channel_returns_io_when_device_fails ... ok
+test block::runtime::lifecycle::tests::async_submission::flush_gate_notification_between_check_and_wait_is_observed ... ok
+test block::runtime::lifecycle::tests::async_submission::async_submit_waits_for_full_channel_and_rolls_back_on_cancel ... ok
+test block::runtime::lifecycle::tests::async_submission::ordinary_admission_future_remains_pending_in_nonblocking_context ... ok
+test block::runtime::lifecycle::tests::async_submission::nowait_and_cancelled_mutation_admission_preserve_gate_count ... ok
+test block::runtime::lifecycle::tests::async_submission::async_validation_error_returns_prepared_dma_to_the_caller ... ok
+test block::runtime::lifecycle::tests::async_submission::second_flush_cancel_and_nowait_preserve_gate_owner ... ok
+test block::runtime::lifecycle::tests::async_submission::channel_async_waiter_is_woken_after_capacity_is_released ... ok
+test block::runtime::lifecycle::tests::async_submission::dropping_async_completion_receiver_keeps_enqueued_submission ... ok
+test block::runtime::lifecycle::tests::async_submission::released_capacity_wakes_sync_and_async_channel_waiters ... ok
+test block::runtime::lifecycle::tests::flush_barrier::nowait_admission_never_sleeps_behind_flush_barrier ... ok
+test block::runtime::lifecycle::tests::publication::frozen_device_info_rejects_every_identity_and_geometry_change ... ok
+test block::runtime::lifecycle::tests::async_submission::permit_release_wakes_sync_and_async_admission_waiters ... ok
+test block::runtime::lifecycle::tests::async_submission::ordinary_channel_wait_remains_pending_in_nonblocking_context ... ok
+test block::runtime::lifecycle::tests::publication::starting_device_info_tracks_discovery_until_ready_freezes_it ... ok
+test block::runtime::lifecycle::tests::flush_barrier::flush_completion_wakes_every_blocked_data_submitter ... ok
+test block::runtime::lifecycle::tests::batching::read_blocks_queues_the_next_bounded_window_before_waiting ... ok
+test block::runtime::lifecycle::tests::publication::provisional_hctx_is_promoted_only_by_a_ready_update ... ok
+test block::runtime::lifecycle::tests::resource_rollback::duplicate_queue_update_keeps_current_and_trailing_queues_until_controller_shutdown ... ok
+test block::runtime::lifecycle::tests::resource_rollback::failed_hctx_start_keeps_current_and_trailing_queues_until_controller_shutdown ... ok
+test block::runtime::lifecycle::tests::teardown::active_queue_shutdown_failure_is_reported_and_quarantined ... ok
+test block::runtime::lifecycle::tests::publication::idempotent_online_smp_is_serialized_without_replacing_cpu_channels ... ok
+test block::runtime::lifecycle::tests::publication::ready_hctx_rejects_changed_dma_coherency ... ok
+test block::runtime::lifecycle::tests::teardown::detached_queue_shutdown_failure_is_reported_and_quarantined ... ok
+test block::runtime::lifecycle::tests::teardown::failed_terminal_teardown_quarantines_group_controller ... ok
+test block::runtime::lifecycle::tests::publication::runtime_admission_returns_request_with_mismatched_dma_coherency ... ok
+test block::runtime::lifecycle::tests::publication::ready_device_rejects_changed_device_info_without_overwriting_epoch ... ok
+test block::runtime::lifecycle::tests::resource_rollback::rejected_device_info_update_keeps_emitted_queue_until_controller_shutdown ... ok
+test block::runtime::lifecycle::tests::teardown::bootstrap_preserves_waiting_for_irq_controller_without_io_queue ... ok
+test block::runtime::lifecycle::tests::teardown::closed_submission_channel_is_retryable_only_while_device_is_ready ... ok
+test block::runtime::lifecycle::tests::teardown::group_teardown_wakes_every_concurrent_waiter ... ok
+test block::runtime::lifecycle::tests::teardown::controller_can_register_control_irq_before_creating_an_io_queue ... ok
+test block::runtime::lifecycle::tests::teardown::controller_group_enables_shared_irq_before_unmasking_sources_and_tears_down_once ... ok
+test block::runtime::lifecycle::tests::teardown::failed_irq_registration_stops_controller_before_dropping_emitted_queue ... ok
+test block::runtime::lifecycle::tests::teardown::failed_terminal_teardown_quarantines_standalone_irq_registration ... ok
+test block::runtime::lifecycle::tests::teardown::group_irq_failure_does_not_bypass_shared_owner ... ok
+test block::runtime::lifecycle::tests::teardown::provisional_group_terminal_waits_for_shared_irq_owner ... ok
+test block::runtime::lifecycle::tests::teardown::rejected_shutdown_update_keeps_emitted_queue_quarantined ... ok
+test block::runtime::lifecycle::tests::teardown::group_member_terminal_is_escalated_to_shared_irq_owner ... ok
+test block::runtime::lifecycle::tests::teardown::runtime_teardown_continues_after_terminal_device_error ... ok
+test block::runtime::lifecycle::tests::teardown::group_member_watchdog_terminal_is_escalated_to_shared_irq_owner ... ok
+test block::runtime::lifecycle::tests::teardown::group_queue_shutdown_failure_is_reported_and_quarantined ... ok
+test block::runtime::metrics::tests::batch_metrics_distinguish_dispatch_commit_and_completion ... ok
+test block::runtime::waiters::tests::async_waiter_wake_allows_reentrant_registration ... ok
+test block::runtime::waiters::tests::available_capacity_notifies_registered_waiter ... ok
+test block::runtime::lifecycle::tests::teardown::irq_synchronize_failure_blocks_hardware_shutdown ... ok
+test block::runtime::waiters::tests::capacity_waiter_registered_after_detach_remains_visible ... ok
+test os::irq::tests::irq_registrar_readiness_starts_unpublished ... ok
+test os::waiters::tests::notification_between_registration_and_predicate_is_not_lost ... ok
+test os::sync::ownership_tests::irq_mutex_ownership_is_local_to_the_holding_thread ... ok
+test os::waiters::tests::registration_allocation_runs_unlocked_and_failure_adds_no_waiter ... ok
+test volume::tests::gpt_backup_entry_array_must_follow_last_usable_lba ... ok
+test volume::tests::gpt_corruption_is_not_published_as_partitions ... ok
+test block::runtime::lifecycle::tests::teardown::last_device_handle_drop_owns_teardown_despite_internal_references ... ok
+test volume::tests::gpt_entry_array_must_fit_disk ... ok
+test volume::tests::gpt_primary_entry_array_must_precede_first_usable_lba ... ok
+test volume::tests::preserves_mbr_and_ebr_metadata_without_data_partitions ... ok
+test volume::tests::raw_disk_fallback_covers_entire_reader ... ok
+test volume::tests::scans_mbr_logical_partitions_without_exposing_extended_container ... ok
+test volume::tests::scans_mbr_primary_partition ... ok
+test block::runtime::lifecycle::tests::teardown::late_hctx_failure_cannot_resurrect_a_stopped_device ... ok
+test volume::tests::scans_gpt_single_partition ... ok
+test block::runtime::lifecycle::tests::teardown::member_shutdown_failure_quarantines_unstopped_group_controller ... ok
+test block::runtime::lifecycle::tests::teardown::partial_group_irq_enable_with_failed_synchronize_quarantines_all_owners ... ok
+test block::runtime::lifecycle::tests::teardown::teardown_accepts_repeated_device_info_and_releases_resources_in_order ... ok
+test block::runtime::lifecycle::tests::teardown::teardown_releases_queue_when_quiesce_confirms_prior_watchdog_shutdown ... ok
+test block::runtime::lifecycle::tests::teardown::teardown_shutdowns_queue_rolled_back_while_shutdown_is_queued ... ok
+test block::runtime::channel::tests::full_channel_rejects_nowait_and_blocks_regular_sender ... ok
+test block::runtime::channel::tests::released_capacity_skips_a_batch_that_cannot_fit ... ok
+test block::runtime::channel::tests::one_released_slot_wakes_only_one_blocked_sender ... ok
+test block::runtime::hctx::tests::progress::missing_irq_times_out_without_completion_drain ... ok
+test block::runtime::lifecycle::tests::flush_barrier::flush_barrier_waits_for_prior_data_and_holds_later_data ... ok
+
+test result: ok. 144 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 3 tests
+test growth_respects_next_partition_boundaries_on_gpt_and_mbr ... FAILED
+test growth_survives_each_interrupted_write_and_keeps_partition_identity ... FAILED
+test logical_mbr_growth_preserves_chain_and_container_bounds ... FAILED
+
+failures:
+
+---- growth_respects_next_partition_boundaries_on_gpt_and_mbr stdout ----
+
+thread 'growth_respects_next_partition_boundaries_on_gpt_and_mbr' (2839116) panicked at fs/ax-block/tests/partition_growth.rs:365:14:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- growth_survives_each_interrupted_write_and_keeps_partition_identity stdout ----
+
+thread 'growth_survives_each_interrupted_write_and_keeps_partition_identity' (2839117) panicked at fs/ax-block/tests/partition_growth.rs:89:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- logical_mbr_growth_preserves_chain_and_container_bounds stdout ----
+
+thread 'logical_mbr_growth_preserves_chain_and_container_bounds' (2839118) panicked at fs/ax-block/tests/partition_growth.rs:491:10:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+
+failures:
+    growth_respects_next_partition_boundaries_on_gpt_and_mbr
+    growth_survives_each_interrupted_write_and_keeps_partition_identity
+    logical_mbr_growth_preserves_chain_and_container_bounds
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.02s
+     Running unittests src/lib.rs (target/debug/build/ax-block/dc02eb54920a1da4/out/ax_block-dc02eb54920a1da4)
+     Running tests/partition_growth.rs (target/debug/build/ax-block/c7dd64620a18e6b1/out/partition_growth-c7dd64620a18e6b1)
+error: test failed, to rerun pass `-p ax-block --test partition_growth`
+profile `host-test` tests failed
+failed: ax-block
+[6/17] running 1 std test profile(s) for axfs-ng-vfs
+cargo test -p axfs-ng-vfs --features host-test
+
+running 49 tests
+test mount::tests::clone_tree_rebuilds_slave_master_directionality ... ok
+test mount::tests::bind_and_namespace_clone_preserve_mount_source ... ok
+test mount::tests::clone_tree_reconnects_shared_clone_to_source_peer_group ... ok
+test mount::tests::cloned_relations_do_not_depend_on_slave_master_rebuild_order ... ok
+test mount::tests::detach_private_mount_does_not_propagate ... ok
+test mount::tests::location_descendant_checks_resolved_parent_chain ... ok
+test mount::tests::detaching_shared_mount_preserves_unrelated_peer ... ok
+test mount::tests::location_descendant_crosses_mount_boundary_and_stops_at_root ... ok
+test mount::tests::lazy_detach_removes_complete_propagated_subtrees_child_first ... ok
+test mount::tests::joining_shared_group_prunes_dead_and_duplicate_peer_edges ... ok
+test mount::tests::detach_releases_lifetime_guard_before_mountpoint_drop ... ok
+test mount::tests::mount_invokes_filesystem_callbacks_outside_topology_guard ... ok
+test mount::tests::detaching_slave_removes_master_slave_edges_symmetrically ... ok
+test mount::tests::pivot_mount_reparents_old_root_below_put_old ... ok
+test mount::tests::pivot_mount_detaches_new_root_from_its_immediate_parent ... ok
+test mount::tests::normal_unmount_plan_rejects_corresponding_child_subtree_without_mutation ... ok
+test mount::tests::propagated_child_has_destination_specific_mount_identity ... ok
+test mount::tests::propagated_detach_includes_downstream_slaves ... ok
+test mount::tests::propagated_detach_is_all_or_nothing_when_a_target_cannot_detach ... ok
+test mount::tests::recursive_bind_clones_only_mounts_below_source ... ok
+test mount::tests::propagation_change_removes_master_slave_edges_symmetrically ... ok
+test mount::tests::propagate_new_child_reaches_slave_of_slave ... ok
+test mount::tests::recursive_private_change_removes_descendant_relations_symmetrically ... ok
+test mount::tests::stale_unmount_plan_reports_topology_change_without_detaching ... ok
+test mount::tests::recursive_propagation_change_reaches_every_descendant ... ok
+test mount::tests::unmount_all_on_root_returns_invalid_input ... ok
+test mount::tests::symlink_creation_uses_atomic_typed_operation ... ok
+test mount::tests::walk_tree_root_only ... ok
+test mount::tests::topology_guard_ownership_check_is_thread_local ... ok
+test mount::tests::unmount_rejects_a_replan_that_adds_an_unflushed_peer ... ok
+test mount::tests::walk_tree_root_two_children_one_grandchild ... ok
+test mount::tests::unmount_replans_after_unrelated_topology_change_during_flush ... ok
+test node::dir::tests::a_second_directory_alias_invalidates_cached_missing_names ... ok
+test node::dir::tests::an_alias_mutation_during_lookup_prevents_negative_publication ... ok
+test node::dir::tests::cache_clear_rejects_an_in_flight_missing_lookup ... ok
+test node::dir::tests::cache_clear_rejects_an_in_flight_positive_lookup ... ok
+test node::dir::tests::failed_mutation_invalidates_missing_results_without_losing_positive_owners ... ok
+test node::dir::tests::mixed_directory_revalidates_only_dynamic_children ... ok
+test node::dir::tests::non_not_found_errors_are_never_cached ... ok
+test node::dir::tests::opted_out_and_uncacheable_directories_revalidate_missing_names ... ok
+test node::dir::tests::stale_missing_lookup_cannot_hide_a_completed_create ... ok
+test node::dir::tests::successful_create_replaces_a_cached_missing_name ... ok
+test node::dir::tests::unavailable_generation_forces_authoritative_lookup ... ok
+test path::test::test_back_components ... ok
+test path::test::test_file_name ... ok
+test path::test::verify_entry_name_accepts_regular_component ... ok
+test path::test::verify_entry_name_rejects_invalid_components ... ok
+test path::test::verify_entry_name_rejects_overlong_component ... ok
+test node::dir::tests::missing_names_are_cached_without_evicting_positive_owners ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+test axfs_ng_vfs_file_node_defaults_hold ... ok
+test axfs_ng_vfs_dir_node_cache_and_mutation_rules_hold ... ok
+test axfs_ng_vfs_path_ownership_and_join_rules_hold ... ok
+test axfs_ng_vfs_path_rules_hold ... ok
+test axfs_ng_vfs_type_rules_hold ... ok
+test axfs_ng_vfs_location_link_rename_and_transient_rules_hold ... ok
+test axfs_ng_vfs_mount_move_detach_and_error_rules_hold ... ok
+test axfs_ng_vfs_bind_mount_propagation_and_unbindable_rules_hold ... ok
+test axfs_ng_vfs_shared_mount_propagation_rules_hold ... ok
+test axfs_ng_vfs_mount_tree_rules_hold ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.24s
+     Running unittests src/lib.rs (target/debug/build/axfs-ng-vfs/ceb1fe5fe1385c0c/out/axfs_ng_vfs-ceb1fe5fe1385c0c)
+     Running tests/std.rs (target/debug/build/axfs-ng-vfs/3c2459620c77993a/out/std-3c2459620c77993a)
+   Doc-tests axfs_ng_vfs
+ok: axfs-ng-vfs
+[7/17] running 4 std test profile(s) for ax-driver
+cargo test -p ax-driver --features host-test,rtc,starfive-jh7110-dwmmc
+
+running 18 tests
+test binding_resolver::dma_coherency_unit_tests::dma_mem_interconnect_uses_provider_defined_entry_widths ... ok
+test binding_resolver::dma_coherency_unit_tests::explicit_acpi_cca_overrides_architecture_default ... ok
+test binding_resolver::dma_coherency_unit_tests::malformed_dma_mem_interconnect_is_rejected_for_parent_fallback ... ok
+test binding_resolver::dma_coherency_unit_tests::missing_acpi_cca_follows_linux_architecture_contract ... ok
+test binding_resolver::dma_coherency_unit_tests::platform_fdt_dma_default_matches_linux_supported_architectures ... ok
+test block::starfive_mmc::tests::malformed_fifo_depth_is_not_treated_as_a_missing_property ... ok
+test block::starfive_mmc::tests::starfive_profiles_are_dt_capability_driven_not_base_driven ... ok
+test soc::starfive::syscrg::tests::sdio_clock_enable_and_rate_use_jh71x0_control_fields ... ok
+test soc::starfive::syscrg::tests::sys_reset_deassert_clears_assert_bit_for_sdio1 ... ok
+test soc::starfive::syscrg::tests::unsupported_clock_and_reset_ids_are_rejected ... ok
+test time::cmos_decode::tests::decodes_bcd_24h_with_century ... ok
+test time::cmos_decode::tests::decodes_binary_12h_pm_without_century ... ok
+test time::loongson_decode::tests::toy_decodes_wall_time_to_unix_timestamp ... ok
+test time::loongson_decode::tests::toy_rejects_invalid_zero_timestamp ... ok
+test time::starfive_decode::tests::decodes_valid_wall_clock ... ok
+test time::starfive_decode::tests::rejects_invalid_month_and_day ... ok
+test time::starfive_decode::tests::rejects_years_outside_jh7110_range ... ok
+test binding_resolver::dma_coherency_fdt_tests::fdt_dma_coherency_follows_device_dma_mem_and_parent_precedence ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test acpi_binding_info_preserves_route_without_setup ... ok
+test fdt_binding_info_carries_first_irq_specifier_without_setup ... ok
+test named_fdt_interrupt_binding_selects_matching_specifier ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test fdt_irq_parent_requires_registered_intc_capability ... ok
+test named_fdt_irq_requires_registered_intc_capability ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test combined_syscrg_node_publishes_clock_and_reset_capabilities ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test ax_driver_binding_info_handles_empty_legacy_and_explicit_irq_ids ... ok
+test ax_driver_binding_info_tracks_multiple_named_irq_sources ... ok
+test ax_driver_binding_irq_sources_convert_to_framework_sources ... ok
+test ax_driver_converts_rdif_intc_acpi_routes_without_losing_metadata ... ok
+test ax_driver_error_conversions_preserve_driver_and_probe_categories ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+warning: function `register_mmio_mapping` is never used
+   --> drivers/ax-driver/src/../tests/common/mod.rs:125:8
+    |
+125 | pub fn register_mmio_mapping(paddr: usize, size: usize, vaddr: usize) {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `register_mmio_mapping` is never used
+   --> drivers/ax-driver/tests/common/mod.rs:125:8
+    |
+125 | pub fn register_mmio_mapping(paddr: usize, size: usize, vaddr: usize) {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ax-driver` (lib test) generated 1 warning
+warning: `ax-driver` (test "std") generated 1 warning (1 duplicate)
+warning: `ax-driver` (test "fdt_irq_capability") generated 1 warning
+warning: `ax-driver` (test "binding_info") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running unittests src/lib.rs (target/debug/build/ax-driver/b47b2e9f2dbf294e/out/ax_driver-b47b2e9f2dbf294e)
+     Running tests/binding_info.rs (target/debug/build/ax-driver/5479103311a7e9f7/out/binding_info-5479103311a7e9f7)
+     Running tests/fdt_irq_capability.rs (target/debug/build/ax-driver/820e643f248ec5a4/out/fdt_irq_capability-820e643f248ec5a4)
+     Running tests/pci_fdt_irq_capability.rs (target/debug/build/ax-driver/1801285b20dd1f5f/out/pci_fdt_irq_capability-1801285b20dd1f5f)
+     Running tests/starfive_syscrg_fdt.rs (target/debug/build/ax-driver/d22f06b8c8485bad/out/starfive_syscrg_fdt-d22f06b8c8485bad)
+     Running tests/std.rs (target/debug/build/ax-driver/807b82bd0f80cc56/out/std-807b82bd0f80cc56)
+   Doc-tests ax_driver
+cargo test -p ax-driver --features pci
+
+running 28 tests
+test binding_resolver::dma_coherency_unit_tests::dma_mem_interconnect_uses_provider_defined_entry_widths ... ok
+test binding_resolver::dma_coherency_unit_tests::explicit_acpi_cca_overrides_architecture_default ... ok
+test binding_resolver::dma_coherency_unit_tests::malformed_dma_mem_interconnect_is_rejected_for_parent_fallback ... ok
+test binding_resolver::dma_coherency_unit_tests::missing_acpi_cca_follows_linux_architecture_contract ... ok
+test binding_resolver::dma_coherency_unit_tests::platform_fdt_dma_default_matches_linux_supported_architectures ... ok
+test pci::msi::tests::binding_info_uses_leaf_irq_not_parent_lpi ... ok
+test pci::msi::tests::missing_msi_provider_is_unsupported_for_legacy_fallback ... ok
+test pci::msi::tests::msi_map_matches_masked_requester_id ... ok
+test pci::msi::tests::non_msi_controller_interface_is_unsupported_for_legacy_fallback ... ok
+test pci::msi::tests::requester_id_uses_bus_device_function ... ok
+test pci::tests::legacy_route_ignores_endpoints_without_intx_route ... ok
+test pci::tests::legacy_route_uses_swizzled_root_device_and_pin ... ok
+test pci::tests::non_x86_64_legacy_line_remains_raw_irq ... ok
+test pci::tests::prepare_intx_passthrough_command_masks_native_intx_until_guest_route_ready ... ok
+test pci::tests::resolve_intx_binding_acpi_keeps_gsi_source_native ... ok
+test pci::tests::resolve_intx_binding_fdt_keeps_interrupt_cells_native ... ok
+test pci::tests::resolve_intx_binding_fdt_prefers_registered_native_legacy_route ... ok
+test pci::tests::resolve_intx_binding_acpi_keeps_route_metadata_native ... ok
+test pci::tests::resolve_intx_binding_without_dynamic_firmware_uses_legacy_irq_line ... ok
+test binding_resolver::dma_coherency_fdt_tests::fdt_dma_coherency_follows_device_dma_mem_and_parent_precedence ... ok
+test pci::tests::resolve_intx_irq_acpi_error_does_not_fallback_to_fdt_or_legacy ... ok
+test pci::tests::resolve_intx_irq_acpi_none_does_not_fallback_to_legacy_or_interrupt_line ... ok
+test pci::tests::resolve_intx_irq_dynamic_source_without_intx_route_does_not_use_interrupt_line ... ok
+test pci::tests::resolve_intx_irq_fdt_none_does_not_fallback_to_legacy_or_interrupt_line ... ok
+test pci::tests::resolve_intx_irq_source_prefers_acpi_when_both_backends_exist ... ok
+test pci::tests::resolve_intx_irq_static_source_keeps_legacy_and_interrupt_line_fallback ... ok
+test pci::tests::unmask_intx_passthrough_command_clears_native_intx_mask ... ok
+test pci::tests::x86_64_legacy_line_uses_dynamic_ioapic_base ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test optional_pci_binding_info_can_be_empty ... ok
+test required_pci_binding_info_reports_unresolved_irq ... ok
+test acpi_binding_info_preserves_route_without_setup ... ok
+test named_fdt_interrupt_binding_selects_matching_specifier ... ok
+test fdt_binding_info_carries_first_irq_specifier_without_setup ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test pci_fdt_interrupt_map_requires_and_accepts_registered_intc ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test ax_driver_binding_info_handles_empty_legacy_and_explicit_irq_ids ... ok
+test ax_driver_binding_info_tracks_multiple_named_irq_sources ... ok
+test ax_driver_binding_irq_sources_convert_to_framework_sources ... ok
+test ax_driver_converts_rdif_intc_acpi_routes_without_losing_metadata ... ok
+test ax_driver_error_conversions_preserve_driver_and_probe_categories ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running unittests src/lib.rs (target/debug/build/ax-driver/3d5296b2f58323fd/out/ax_driver-3d5296b2f58323fd)
+     Running tests/binding_info.rs (target/debug/build/ax-driver/081429b8dfd25c15/out/binding_info-081429b8dfd25c15)
+     Running tests/fdt_irq_capability.rs (target/debug/build/ax-driver/bbe70070dee79e36/out/fdt_irq_capability-bbe70070dee79e36)
+     Running tests/pci_fdt_irq_capability.rs (target/debug/build/ax-driver/7d83374d044094f6/out/pci_fdt_irq_capability-7d83374d044094f6)
+     Running tests/starfive_syscrg_fdt.rs (target/debug/build/ax-driver/fc9b28b825653113/out/starfive_syscrg_fdt-fc9b28b825653113)
+     Running tests/std.rs (target/debug/build/ax-driver/f0000b33be264105/out/std-f0000b33be264105)
+   Doc-tests ax_driver
+cargo test -p ax-driver --features host-test,rk3588-cpufreq
+
+running 39 tests
+test binding_resolver::dma_coherency_unit_tests::explicit_acpi_cca_overrides_architecture_default ... ok
+test binding_resolver::dma_coherency_unit_tests::dma_mem_interconnect_uses_provider_defined_entry_widths ... ok
+test binding_resolver::dma_coherency_unit_tests::malformed_dma_mem_interconnect_is_rejected_for_parent_fallback ... ok
+test binding_resolver::dma_coherency_unit_tests::missing_acpi_cca_follows_linux_architecture_contract ... ok
+test binding_resolver::dma_coherency_unit_tests::platform_fdt_dma_default_matches_linux_supported_architectures ... ok
+test soc::rockchip::cpufreq::board::tests::unmeasured_grade_rates_are_excluded ... ok
+test soc::rockchip::cpufreq::margin::tests::bsp_thresholds_select_the_first_matching_voltage ... ok
+test soc::rockchip::cpufreq::pmic_i2c::tests::envelope_is_675k_to_1000k_inclusive ... ok
+test soc::rockchip::cpufreq::pmic_i2c::tests::step_size_is_four_lsb_25mv ... ok
+test soc::rockchip::cpufreq::pmic_i2c::tests::uv_encode_rejects_non_step_and_out_of_range ... ok
+test soc::rockchip::cpufreq::pmic_i2c::tests::uv_encode_roundtrips_board_points ... ok
+test soc::rockchip::cpufreq::pmic_i2c::tests::vsel_decode_matches_board_points ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::baud_divider_clamps_and_stays_even ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::baud_divider_even_and_under_target ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::ctrlr0_mode0_8bit_value ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::rk806_identity_and_rail_gate_rejects_loopback ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::spi2_reset_deassert_matches_reset_bits ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::spi2_ungate_value_matches_gate_bits ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::step_size_is_four_selectors ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::uv_encode_rejects_out_of_range1 ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::uv_encode_rejects_unaligned_steps ... ok
+test binding_resolver::dma_coherency_fdt_tests::fdt_dma_coherency_follows_device_dma_mem_and_parent_precedence ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::uv_encode_roundtrips_within_range1 ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::uv_encodes_opp_nominals_exactly ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::vsel_decodes_known_opp_nominals ... ok
+test soc::rockchip::cpufreq::pmic_spi::tests::vsel_decodes_upper_ranges ... ok
+test soc::rockchip::cpufreq::pvtm::tests::bsp_temperature_selects_a_safe_standard_voltage_grade ... ok
+test soc::rockchip::cpufreq::pvtm::tests::malformed_measurement_or_table_cannot_authorize_an_opp ... ok
+test soc::rockchip::cpufreq::sensors::tests::rk3588_tsadc_thresholds_and_invalid_samples ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::gpio_bank_without_gpio_ranges_is_rejected ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::gpio_ranges_define_bank_order_independently_of_node_address ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::fixed_regulator_gpio_and_pinctrl_paths_map_to_gpio_lines ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::pinctrl_0_multiple_phandles_merge_into_one_state ... ok
+test soc::rockchip::pinctrl::tests::preserves_rk3588_pinctrl_selection ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::rockchip_pins_state_preserves_raw_mux_value ... ok
+test soc::rockchip::pinctrl::tests::rejects_unknown_rockchip_pinctrl_compatible ... ok
+test soc::rockchip::pinctrl::tests::selects_rk3576_pinctrl_from_fdt_compatible ... ok
+test soc::rockchip::pinctrl::tests::rk3576_fixed_gpio_regulator_applies_pinctrl_and_drives_enable ... ok
+test soc::rockchip::pinctrl::tests::rock_4d_sdmmc_default_state_programs_rk3576_ioc ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test acpi_binding_info_preserves_route_without_setup ... ok
+test fdt_binding_info_carries_first_irq_specifier_without_setup ... ok
+test named_fdt_interrupt_binding_selects_matching_specifier ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test fdt_irq_parent_requires_registered_intc_capability ... ok
+test named_fdt_irq_requires_registered_intc_capability ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test ax_driver_binding_info_handles_empty_legacy_and_explicit_irq_ids ... ok
+test ax_driver_binding_info_tracks_multiple_named_irq_sources ... ok
+test ax_driver_binding_irq_sources_convert_to_framework_sources ... ok
+test ax_driver_error_conversions_preserve_driver_and_probe_categories ... ok
+test ax_driver_converts_rdif_intc_acpi_routes_without_losing_metadata ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test drivers/ax-driver/src/soc/rockchip/cpufreq/pmic_spi.rs - soc::rockchip::cpufreq::pmic_spi (line 69) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.11s; merged doctests compilation took 0.11s
+   Compiling arm-scmi-rs v0.1.11 (/home/wzy/Venuos/drivers/firmware/arm-scmi-rs)
+   Compiling rockchip-soc v0.4.8 (/home/wzy/Venuos/drivers/soc/rockchip/rockchip-soc)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.22s
+     Running unittests src/lib.rs (target/debug/build/ax-driver/0232ea60e37d5ea0/out/ax_driver-0232ea60e37d5ea0)
+     Running tests/binding_info.rs (target/debug/build/ax-driver/5d6fe12c90efe3c4/out/binding_info-5d6fe12c90efe3c4)
+     Running tests/fdt_irq_capability.rs (target/debug/build/ax-driver/792f653e4f3abbfe/out/fdt_irq_capability-792f653e4f3abbfe)
+     Running tests/pci_fdt_irq_capability.rs (target/debug/build/ax-driver/f7913ccffa024fd3/out/pci_fdt_irq_capability-f7913ccffa024fd3)
+     Running tests/starfive_syscrg_fdt.rs (target/debug/build/ax-driver/b563ec0962f1d504/out/starfive_syscrg_fdt-b563ec0962f1d504)
+     Running tests/std.rs (target/debug/build/ax-driver/d737177fa40822c3/out/std-d737177fa40822c3)
+   Doc-tests ax_driver
+cargo test -p ax-driver --features host-test,rockchip-sdhci
+
+running 26 tests
+test binding_resolver::dma_coherency_unit_tests::explicit_acpi_cca_overrides_architecture_default ... ok
+test binding_resolver::dma_coherency_unit_tests::dma_mem_interconnect_uses_provider_defined_entry_widths ... ok
+test binding_resolver::dma_coherency_unit_tests::malformed_dma_mem_interconnect_is_rejected_for_parent_fallback ... ok
+test binding_resolver::dma_coherency_unit_tests::missing_acpi_cca_follows_linux_architecture_contract ... ok
+test binding_resolver::dma_coherency_unit_tests::platform_fdt_dma_default_matches_linux_supported_architectures ... ok
+test block::rockchip::sdhci_rk3568::tests::rk3568_block_io_uses_dma_config_with_irq_completion ... ok
+test block::rockchip::sdhci_rk3568::tests::rk3568_dma_queue_limits_multi_block_requests ... ok
+test block::rockchip::sdhci_rk3588::tests::dwcmshc_cqhci_pointer_must_cover_the_complete_register_window ... ok
+test block::rockchip::sdhci_rk3588::tests::dwcmshc_vendor_area_masks_pointer_register ... ok
+test block::rockchip::sdhci_rk3588::tests::rk3588_adma_queue_limits_expose_sdhci_window ... ok
+test block::rockchip::sdhci_rk3588::tests::rk3588_block_io_uses_adma_config_with_irq_completion ... ok
+test block::rockchip::sdhci_rk3588::tests::rk3588_dwcmshc_after_reset_programs_low_speed_vendor_defaults ... ok
+test block::rockchip::sdhci_rk3588::tests::rk3588_dwcmshc_clock_stage_programs_low_speed_dll_bypass ... ok
+test block::rockchip::sdhci_rk3588::tests::rk3588_cqhci_platform_programs_linux_compatible_data_path ... ok
+test soc::rockchip::pinctrl::tests::preserves_rk3588_pinctrl_selection ... ok
+test soc::rockchip::pinctrl::tests::rejects_unknown_rockchip_pinctrl_compatible ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::gpio_ranges_define_bank_order_independently_of_node_address ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::rockchip_pins_state_preserves_raw_mux_value ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::gpio_bank_without_gpio_ranges_is_rejected ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::pinctrl_0_multiple_phandles_merge_into_one_state ... ok
+test soc::rockchip::pinctrl::tests::selects_rk3576_pinctrl_from_fdt_compatible ... ok
+test soc::rockchip::pinctrl::rdif_glue::tests::fixed_regulator_gpio_and_pinctrl_paths_map_to_gpio_lines ... ok
+test soc::rockchip::pm::tests::domain_parent_map_reads_power_controller_tree ... ok
+test soc::rockchip::pinctrl::tests::rk3576_fixed_gpio_regulator_applies_pinctrl_and_drives_enable ... ok
+test soc::rockchip::pinctrl::tests::rock_4d_sdmmc_default_state_programs_rk3576_ioc ... ok
+test binding_resolver::dma_coherency_fdt_tests::fdt_dma_coherency_follows_device_dma_mem_and_parent_precedence ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test acpi_binding_info_preserves_route_without_setup ... ok
+test fdt_binding_info_carries_first_irq_specifier_without_setup ... ok
+test named_fdt_interrupt_binding_selects_matching_specifier ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test fdt_irq_parent_requires_registered_intc_capability ... ok
+test named_fdt_irq_requires_registered_intc_capability ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test ax_driver_binding_info_handles_empty_legacy_and_explicit_irq_ids ... ok
+test ax_driver_binding_info_tracks_multiple_named_irq_sources ... ok
+test ax_driver_binding_irq_sources_convert_to_framework_sources ... ok
+test ax_driver_converts_rdif_intc_acpi_routes_without_losing_metadata ... ok
+test ax_driver_error_conversions_preserve_driver_and_probe_categories ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling rockchip-pm v0.4.10 (/home/wzy/Venuos/drivers/soc/rockchip/rockchip-pm)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s
+     Running unittests src/lib.rs (target/debug/build/ax-driver/221c730b08ebf11c/out/ax_driver-221c730b08ebf11c)
+     Running tests/binding_info.rs (target/debug/build/ax-driver/264040592de464e4/out/binding_info-264040592de464e4)
+     Running tests/fdt_irq_capability.rs (target/debug/build/ax-driver/3591e5ee470709f1/out/fdt_irq_capability-3591e5ee470709f1)
+     Running tests/pci_fdt_irq_capability.rs (target/debug/build/ax-driver/6c3dfffbc125fe7b/out/pci_fdt_irq_capability-6c3dfffbc125fe7b)
+     Running tests/starfive_syscrg_fdt.rs (target/debug/build/ax-driver/af25109f21a6ca07/out/starfive_syscrg_fdt-af25109f21a6ca07)
+     Running tests/std.rs (target/debug/build/ax-driver/432609b6c33d18c0/out/std-432609b6c33d18c0)
+   Doc-tests ax_driver
+ok: ax-driver
+[8/17] running 1 std test profile(s) for ax-runtime
+cargo test -p ax-runtime --features host-test
