@@ -23,6 +23,9 @@ prepare_other_mapped fault_handled fault_retry fault_failed local_tlb remote_tlb
 
 PI_STAGES = ("pi_before_handoff", "pi_handoff_to_claim", "pi_claim_to_return")
 PI_TOTALS = {"pi_slow_paired", "pi_slow_unpaired", *PI_STAGES}
+PI_DELIVERY_STAGES = ("pi_release_to_wake", "pi_wake_to_runnable",
+                      "pi_runnable_to_on_cpu", "pi_on_cpu_to_claim")
+PI_DELIVERY_TOTALS = {"pi_delivery_split", "pi_delivery_unsplit", *PI_DELIVERY_STAGES}
 
 
 def percentile(buckets, percent, max_ns):
@@ -49,11 +52,14 @@ def recover(console, start, seconds):
     label, version, generation, begin, end = rows[0].split()
     begin, end = int(begin), int(end)
     offset = begin / 1e9 - float(Decimal(origins[0]))
-    if label != "window" or version not in ("1", "2", "3") or int(generation) <= 0:
+    if label != "window" or version not in ("1", "2", "3", "4") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
     if end - begin != seconds * 10**9 or not start <= offset <= start + 3:
         raise ValueError(f"window outside requested duration/offset: {offset:.3f} s")
-    expected_stages = STAGES | PI_TOTALS if version == "3" else STAGES
+    has_pi = version in ("3", "4")
+    expected_stages = STAGES | PI_TOTALS if has_pi else STAGES
+    if version == "4":
+        expected_stages |= PI_DELIVERY_TOTALS
     target = None
     stages = {}
     files = {}
@@ -91,7 +97,7 @@ def recover(console, start, seconds):
             holders[site] = hold_summary(count, total, maximum, long_holds)
         elif version != "1" and kind == "hold_overflow" and hold_overflow is None:
             hold_overflow = hold_summary(*map(int, fields))
-        elif version == "3" and kind == "pi_target" and target is None:
+        elif has_pi and kind == "pi_target" and target is None:
             device, inode, bound = map(int, fields)
             if min(device, inode) < 0 or bound not in (0, 1) or (bound and not inode):
                 raise ValueError("invalid PI target")
@@ -134,7 +140,7 @@ def recover(console, start, seconds):
             for (key, source, line, column), row in sorted(
                 holders.items(), key=lambda item: (-item[1]["total_ns"], item[0]))
         ], cache_holder_overflow=hold_overflow)
-    if version == "3":
+    if has_pi:
         if target is None:
             raise ValueError("missing PI target")
         paired = stages["pi_slow_paired"]
@@ -143,6 +149,16 @@ def recover(console, start, seconds):
                 or sum(part["total_ns"] for part in parts) != paired["total_ns"]):
             raise ValueError("PI stage counts or durations do not reconcile")
         result["pi_target"] = target
+    if version == "4":
+        handoff = stages["pi_handoff_to_claim"]
+        split = stages["pi_delivery_split"]
+        unsplit = stages["pi_delivery_unsplit"]
+        parts = [stages[name] for name in PI_DELIVERY_STAGES]
+        if (split["count"] + unsplit["count"] != handoff["count"]
+                or split["total_ns"] + unsplit["total_ns"] != handoff["total_ns"]
+                or any(part["count"] != split["count"] for part in parts)
+                or sum(part["total_ns"] for part in parts) != split["total_ns"]):
+            raise ValueError("PI delivery counts or durations do not reconcile")
     return result
 
 
@@ -229,6 +245,9 @@ def run(args):
                 raise ValueError("requested PI mutex was not bound")
             if not report["stages"]["pi_slow_paired"]["count"]:
                 raise ValueError("no complete PI handoffs for the target inode")
+            if ("pi_delivery_split" in report["stages"]
+                    and not report["stages"]["pi_delivery_split"]["count"]):
+                raise ValueError("no PI handoffs with all delivery stages observed")
             if not any(row["device"] == args.device and row["inode"] == args.inode
                        for row in report["files_by_wait"]):
                 raise ValueError("target inode is absent from publication report")

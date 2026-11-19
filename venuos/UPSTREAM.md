@@ -69,8 +69,8 @@
 | --- | --- | --- | --- |
 | `components/ax-task/src/runtime/interface.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
 | `components/ax-task/src/runtime/switch.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
-| `components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
-| `components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs` | seam | 调度状态提交后的有界唤醒事件。 | 定向观测阶段 |
+| `components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs` | seam | 有界唤醒事件和目标 PI 等待者的队列发布时间。 | 定向观测阶段 |
+| `components/ax-task/src/sched/system/task_system/dispatch/wake/on_run_queue.rs` | seam | 有界唤醒事件和目标 PI 等待者的队列发布时间。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/clock_event_runtime.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/diagnostics.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
 | `os/arceos/modules/axruntime/src/thread/mod.rs` | seam | 默认关闭的运行时观测钩子与原始中断上下文。 | 定向观测阶段 |
@@ -100,6 +100,8 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 | `os/arceos/modules/axsync/src/mutex/mod.rs` | seam | 按现有代际字段读取稳定诊断身份。 |
 | `components/ax-task/src/sync/mutex/{mod,pi_core}.rs` | seam | 通过当前等待令牌保留一次交接的测量边界。 |
 | `components/ax-task/src/sched/system/task_system/pi/operations.rs` | seam | 在现有 wait lock 下为 ownerless 发布和领取打时间戳。 |
+| `components/ax-task/src/sched/system/task_system/pi/mod.rs` | seam | 将选定等待者的交接标识带到唤醒入口。 |
+| `components/ax-task/src/sched/system/task_system/outcome.rs` | seam | 在真实的上下文切换完成后记录选定等待者上 CPU 的时间。 |
 
 ## 2. 允许列表的使用
 

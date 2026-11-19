@@ -636,7 +636,8 @@ pub struct PiWaitToken {
     provider_waiter: NonNull<()>,
     prepared_park: RefCell<Option<ParkTicket>>,
     #[cfg(feature = "venuos-fault-metrics")]
-    pub(crate) diagnostic_claim: core::cell::Cell<Option<(u64, u64)>>,
+    pub(crate) diagnostic_claim:
+        core::cell::Cell<Option<venuos_fault_metrics::handoff::ClaimSnapshot>>,
 }
 
 impl PiWaitToken {

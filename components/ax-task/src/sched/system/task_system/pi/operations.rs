@@ -358,10 +358,16 @@ impl TaskSystem {
             }
             mutex_core.publish_ownerless();
             #[cfg(feature = "venuos-fault-metrics")]
-            venuos_fault_metrics::handoff::ownerless(lock.id().get());
+            let diagnostic = venuos_fault_metrics::handoff::ownerless(
+                lock.id().get(),
+                selected.id().as_u64(),
+                selected_generation,
+            );
             // Snapshot the wake channel while wait_lock still protects this
             // registration. A delayed lock wake must never notify a later wait.
             let wake = PiHandoffWake::new(selected, selected_generation);
+            #[cfg(feature = "venuos-fault-metrics")]
+            let wake = PiHandoffWake { diagnostic, ..wake };
             drop(lock_state);
             break wake;
         };
@@ -406,7 +412,11 @@ impl TaskSystem {
         #[cfg(feature = "venuos-fault-metrics")]
         token
             .diagnostic_claim
-            .set(venuos_fault_metrics::handoff::claim(lock.id().get()));
+            .set(venuos_fault_metrics::handoff::claim(
+                lock.id().get(),
+                claimant.as_u64(),
+                token.generation(),
+            ));
         mutex_core.publish_owner(claimant.into(), !lock_state.waiters.is_empty());
         claimant_core
             .pi_wait_state()

@@ -236,6 +236,8 @@ impl TaskSystem {
             &irq_owner,
         );
         let trace_timestamp_ns = task_runtime::monotonic_now().as_nanos();
+        #[cfg(feature = "venuos-fault-metrics")]
+        venuos_fault_metrics::handoff::wake_publish(core.id().as_u64(), trace_timestamp_ns);
         run_queue.commit();
         if let Some(deadline) = local_runtime {
             // The outer task lock retains local IRQ exclusion after rq commit.

@@ -54,6 +54,12 @@ pub enum Stage {
     PiBeforeHandoff,
     PiHandoffToClaim,
     PiClaimToReturn,
+    PiDeliverySplit,
+    PiDeliveryUnsplit,
+    PiReleaseToWake,
+    PiWakeToRunnable,
+    PiRunnableToOnCpu,
+    PiOnCpuToClaim,
 }
 
 const STAGES: &[(Stage, &str)] = &[
@@ -80,6 +86,12 @@ const STAGES: &[(Stage, &str)] = &[
     (Stage::PiBeforeHandoff, "pi_before_handoff"),
     (Stage::PiHandoffToClaim, "pi_handoff_to_claim"),
     (Stage::PiClaimToReturn, "pi_claim_to_return"),
+    (Stage::PiDeliverySplit, "pi_delivery_split"),
+    (Stage::PiDeliveryUnsplit, "pi_delivery_unsplit"),
+    (Stage::PiReleaseToWake, "pi_release_to_wake"),
+    (Stage::PiWakeToRunnable, "pi_wake_to_runnable"),
+    (Stage::PiRunnableToOnCpu, "pi_runnable_to_on_cpu"),
+    (Stage::PiOnCpuToClaim, "pi_on_cpu_to_claim"),
 ];
 
 #[derive(Clone, Copy)]
@@ -306,7 +318,7 @@ impl Window {
         }
         ACTIVE.store(0, Ordering::Release);
         let mut text = alloc::format!(
-            "window 3 {} {} {}\n",
+            "window 4 {} {} {}\n",
             self.generation,
             self.begin_ns,
             self.deadline_ns

@@ -78,6 +78,10 @@ impl SwitchInCompletion {
 
     #[doc(hidden)]
     pub fn finish(self) {
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(thread) = self.thread {
+            venuos_fault_metrics::handoff::on_cpu(thread.as_u64());
+        }
         if let (Some(thread), Some(policy), Some(extension)) =
             (self.thread, self.policy, self.extension)
         {

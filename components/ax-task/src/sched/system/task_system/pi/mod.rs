@@ -36,6 +36,8 @@ struct PiHandoffWake {
     core: Arc<ThreadCore>,
     generation: u64,
     rt_lock_wait: bool,
+    #[cfg(feature = "venuos-fault-metrics")]
+    diagnostic: Option<venuos_fault_metrics::handoff::WakeKey>,
 }
 
 impl PiHandoffWake {
@@ -45,10 +47,16 @@ impl PiHandoffWake {
             core,
             generation,
             rt_lock_wait,
+            #[cfg(feature = "venuos-fault-metrics")]
+            diagnostic: None,
         }
     }
 
     fn deliver(self, system: &TaskSystem) {
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(key) = self.diagnostic {
+            venuos_fault_metrics::handoff::wake_enter(key);
+        }
         if self.rt_lock_wait {
             system.wake_rt_lock_thread(&self.core, self.generation);
         } else {
