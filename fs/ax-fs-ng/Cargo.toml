@@ -13,7 +13,7 @@ fat = ["dep:fatfs", "dep:chrono", "ax-block/cache"]
 ext4 = ["dep:rsext4", "ax-block/cache", "ax-block/write-zeroes"]
 vfs = ["ax-sync/sleep", "ax-block/reclaim"]
 lockdep = ["axfs-ng-vfs/lockdep"]
-venuos-fault-metrics = ["dep:venuos-fault-metrics"]
+venuos-fault-metrics = ["dep:venuos-fault-metrics", "ax-sync/venuos-fault-metrics"]
 
 [dependencies]
 venuos-fault-metrics = { path = "../../venuos/probes/fault-metrics", optional = true }

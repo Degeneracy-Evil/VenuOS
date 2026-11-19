@@ -635,6 +635,8 @@ pub struct PiWaitToken {
     lock: PiMutexRaw,
     provider_waiter: NonNull<()>,
     prepared_park: RefCell<Option<ParkTicket>>,
+    #[cfg(feature = "venuos-fault-metrics")]
+    pub(crate) diagnostic_claim: core::cell::Cell<Option<(u64, u64)>>,
 }
 
 impl PiWaitToken {
@@ -660,6 +662,8 @@ impl PiWaitToken {
             lock,
             provider_waiter,
             prepared_park: RefCell::new(None),
+            #[cfg(feature = "venuos-fault-metrics")]
+            diagnostic_claim: core::cell::Cell::new(None),
         }
     }
 

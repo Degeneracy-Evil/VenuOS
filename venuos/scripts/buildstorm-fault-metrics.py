@@ -21,6 +21,10 @@ prepare_other_mapped fault_handled fault_retry fault_failed local_tlb remote_tlb
 """.split())
 
 
+PI_STAGES = ("pi_before_handoff", "pi_handoff_to_claim", "pi_claim_to_return")
+PI_TOTALS = {"pi_slow_paired", "pi_slow_unpaired", *PI_STAGES}
+
+
 def percentile(buckets, percent, max_ns):
     count = sum(buckets)
     if not count:
@@ -45,10 +49,12 @@ def recover(console, start, seconds):
     label, version, generation, begin, end = rows[0].split()
     begin, end = int(begin), int(end)
     offset = begin / 1e9 - float(Decimal(origins[0]))
-    if label != "window" or version not in ("1", "2") or int(generation) <= 0:
+    if label != "window" or version not in ("1", "2", "3") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
     if end - begin != seconds * 10**9 or not start <= offset <= start + 3:
         raise ValueError(f"window outside requested duration/offset: {offset:.3f} s")
+    expected_stages = STAGES | PI_TOTALS if version == "3" else STAGES
+    target = None
     stages = {}
     files = {}
     holders = {}
@@ -60,7 +66,7 @@ def recover(console, start, seconds):
             stage, *values = fields
             total, maximum, *buckets = map(int, values)
             count = sum(buckets)
-            if (stage not in STAGES or stage in stages or len(buckets) != 32
+            if (stage not in expected_stages or stage in stages or len(buckets) != 32
                     or min(total, maximum, *buckets) < 0 or not maximum <= total <= maximum * count
                     or (count and not buckets[min(31, max(1, maximum).bit_length() - 1)])):
                 raise ValueError(f"invalid histogram for {stage}")
@@ -70,11 +76,11 @@ def recover(console, start, seconds):
                                  p99_ns=percentile(buckets, 99, maximum))
         elif kind == "file":
             identity, *values = map(int, fields)
-            if (identity <= 0 or identity in files or len(values) != (5 if version == "2" else 3)
+            if (identity <= 0 or identity in files or len(values) != (5 if version != "1" else 3)
                     or values[0] <= 0 or min(values) < 0):
                 raise ValueError("invalid file totals")
             files[identity] = values
-        elif version == "2" and kind == "hold":
+        elif version != "1" and kind == "hold":
             if len(fields) != 8:
                 raise ValueError("invalid cache holder row width")
             key, line, column, count, total, maximum, long_holds = map(int, fields[:7])
@@ -83,15 +89,20 @@ def recover(console, start, seconds):
             if min(key, line, column, count) <= 0 or not source or site in holders:
                 raise ValueError("invalid or duplicate cache holder")
             holders[site] = hold_summary(count, total, maximum, long_holds)
-        elif version == "2" and kind == "hold_overflow" and hold_overflow is None:
+        elif version != "1" and kind == "hold_overflow" and hold_overflow is None:
             hold_overflow = hold_summary(*map(int, fields))
+        elif version == "3" and kind == "pi_target" and target is None:
+            device, inode, bound = map(int, fields)
+            if min(device, inode) < 0 or bound not in (0, 1) or (bound and not inode):
+                raise ValueError("invalid PI target")
+            target = dict(device=device, inode=inode, bound=bool(bound))
         elif kind == "untracked" and untracked is None:
             untracked = list(map(int, fields))
             if len(untracked) != 3 or min(untracked) < 0:
                 raise ValueError("invalid untracked totals")
         else:
             raise ValueError(f"unexpected report row: {kind}")
-    if set(stages) != STAGES or untracked is None:
+    if set(stages) != expected_stages or untracked is None:
         raise ValueError("incomplete fault metrics report")
     for lock in ("mm_plan", "mm_apply", "cache_publish"):
         if stages[f"{lock}_wait"]["count"] != stages[f"{lock}_hold"]["count"]:
@@ -108,7 +119,7 @@ def recover(console, start, seconds):
                 files_by_wait=[dict(cache_id=key, count=values[0], wait_ns=values[1], hold_ns=values[2])
                                for key, values in sorted(files.items(), key=lambda row: -row[1][1])],
                 untracked_files=dict(calls=untracked[0], wait_ns=untracked[1], hold_ns=untracked[2]))
-    if version == "2":
+    if version != "1":
         devices = re.findall(r"(?m)^VENUOS_FAULT_ROOT_DEVICE (\d+)$", console)
         if hold_overflow is None or len(devices) != 1:
             raise ValueError("missing holder table or root device")
@@ -123,6 +134,15 @@ def recover(console, start, seconds):
             for (key, source, line, column), row in sorted(
                 holders.items(), key=lambda item: (-item[1]["total_ns"], item[0]))
         ], cache_holder_overflow=hold_overflow)
+    if version == "3":
+        if target is None:
+            raise ValueError("missing PI target")
+        paired = stages["pi_slow_paired"]
+        parts = [stages[name] for name in PI_STAGES]
+        if (any(part["count"] != paired["count"] for part in parts)
+                or sum(part["total_ns"] for part in parts) != paired["total_ns"]):
+            raise ValueError("PI stage counts or durations do not reconcile")
+        result["pi_target"] = target
     return result
 
 
@@ -178,6 +198,8 @@ def run(args):
         install = f"printf %b {shlex.quote(encoded)} > {WRAPPER} && chmod 700 {WRAPPER}"
         env = (f"VENUOS_REAL_CARGO={WRAPPER} VENUOS_FAULT_START={args.start} "
                f"VENUOS_FAULT_SECONDS={args.seconds}")
+        if args.inode:
+            env += f" VENUOS_PI_DEVICE={args.device} VENUOS_PI_INODE={args.inode}"
         if args.smoke:
             workload = (f"{env} VENUOS_FAULT_SMOKE=1 RUSTUP_TOOLCHAIN=nightly-2026-05-28 "
                         f"RUSTUP_HOME=/root/.rustup CARGO_HOME=/root/.cargo {WRAPPER} xtask arceos build")
@@ -190,6 +212,8 @@ def run(args):
                         guest_command=f"/bin/sh -c {shlex.quote(payload)}",
                         fault_window=dict(start_seconds=args.start, duration_seconds=args.seconds),
                         guest_shim_sha256=base.sha256(GUEST))
+        if args.inode:
+            manifest["pi_target"] = dict(device=args.device, inode=args.inode)
         base.write_json(output / "manifest.json", manifest)
         result = base.run_round(output, manifest, args.arch, 1, 300 if args.smoke else 10800)
         if not result["ok"]:
@@ -200,6 +224,14 @@ def run(args):
         base.write_json(output / "fault-metrics.json", report)
         if args.smoke and "cache_holders" in report:
             validate_holder_smoke(report)
+        if args.inode:
+            if report.get("pi_target") != dict(device=args.device, inode=args.inode, bound=True):
+                raise ValueError("requested PI mutex was not bound")
+            if not report["stages"]["pi_slow_paired"]["count"]:
+                raise ValueError("no complete PI handoffs for the target inode")
+            if not any(row["device"] == args.device and row["inode"] == args.inode
+                       for row in report["files_by_wait"]):
+                raise ValueError("target inode is absent from publication report")
         base.write_json(output / "status.json", dict(state="complete", result=result))
     except BaseException as error:
         base.write_json(output / "status.json", dict(state="failed", error=str(error)))
@@ -218,9 +250,13 @@ def main():
     parser.add_argument("--start", type=int, default=700)
     parser.add_argument("--seconds", type=int, default=30)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--device", type=int, default=0)
+    parser.add_argument("--inode", type=int, default=0)
     args = parser.parse_args()
     if args.output.exists() or not 0 <= args.start <= 14400 or not 1 <= args.seconds <= 60:
         parser.error("use a new output, start 0..14400 and duration 1..60")
+    if min(args.device, args.inode) < 0 or bool(args.device) != bool(args.inode):
+        parser.error("set both device and inode to positive values for targeted PI measurements")
     signal.signal(signal.SIGINT, interrupted)
     signal.signal(signal.SIGTERM, interrupted)
     run(args)

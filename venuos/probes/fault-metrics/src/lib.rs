@@ -4,6 +4,7 @@
 extern crate alloc;
 
 mod cache;
+pub mod handoff;
 mod holders;
 
 use alloc::string::String;
@@ -48,6 +49,11 @@ pub enum Stage {
     FaultFailed,
     LocalTlb,
     RemoteTlb,
+    PiSlowPaired,
+    PiSlowUnpaired,
+    PiBeforeHandoff,
+    PiHandoffToClaim,
+    PiClaimToReturn,
 }
 
 const STAGES: &[(Stage, &str)] = &[
@@ -69,6 +75,11 @@ const STAGES: &[(Stage, &str)] = &[
     (Stage::FaultFailed, "fault_failed"),
     (Stage::LocalTlb, "local_tlb"),
     (Stage::RemoteTlb, "remote_tlb"),
+    (Stage::PiSlowPaired, "pi_slow_paired"),
+    (Stage::PiSlowUnpaired, "pi_slow_unpaired"),
+    (Stage::PiBeforeHandoff, "pi_before_handoff"),
+    (Stage::PiHandoffToClaim, "pi_handoff_to_claim"),
+    (Stage::PiClaimToReturn, "pi_claim_to_return"),
 ];
 
 #[derive(Clone, Copy)]
@@ -267,7 +278,7 @@ impl Window {
     }
 
     /// Opens one window up to 60 seconds long. An expired unread window may be replaced.
-    pub fn start(&mut self, seconds: u64, clock: fn() -> u64) -> bool {
+    pub fn start(&mut self, seconds: u64, device: u64, inode: u64, clock: fn() -> u64) -> bool {
         if !(1..=60).contains(&seconds) || clock() < self.deadline_ns {
             return false;
         }
@@ -279,6 +290,7 @@ impl Window {
         for shard in &DATA {
             *shard.lock_irqsave() = Shard::new();
         }
+        handoff::reset(device, inode);
         self.generation = generation;
         self.begin_ns = clock();
         self.deadline_ns = self.begin_ns.saturating_add(seconds * 1_000_000_000);
@@ -294,11 +306,13 @@ impl Window {
         }
         ACTIVE.store(0, Ordering::Release);
         let mut text = alloc::format!(
-            "window 2 {} {} {}\n",
+            "window 3 {} {} {}\n",
             self.generation,
             self.begin_ns,
             self.deadline_ns
         );
+        let (device, inode, bound) = handoff::target();
+        writeln!(text, "pi_target {device} {inode} {}", u8::from(bound)).unwrap();
         for (stage, name) in STAGES {
             let mut total = Histogram::EMPTY;
             for shard in &DATA {

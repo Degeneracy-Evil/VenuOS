@@ -177,15 +177,23 @@ mod fault_metrics {
 
         fn write_at(&self, buf: &[u8], offset: u64) -> VfsResult<usize> {
             authorize()?;
-            let seconds: u64 = core::str::from_utf8(buf)
+            let mut fields = core::str::from_utf8(buf)
                 .map_err(|_| VfsError::InvalidInput)?
-                .trim_ascii()
-                .parse()
-                .map_err(|_| VfsError::InvalidInput)?;
+                .split_ascii_whitespace();
+            let parse = |s: &str| s.parse::<u64>().map_err(|_| VfsError::InvalidInput);
+            let seconds = parse(fields.next().ok_or(VfsError::InvalidInput)?)?;
+            let (device, inode) = match (fields.next(), fields.next(), fields.next()) {
+                (None, None, None) => (0, 0),
+                (Some(device), Some(inode), None) => (parse(device)?, parse(inode)?),
+                _ => return Err(VfsError::InvalidInput),
+            };
             if offset != 0 || !(1..=60).contains(&seconds) {
                 return Err(VfsError::InvalidInput);
             }
-            if !WINDOW.lock().start(seconds, monotonic_time_nanos) {
+            if !WINDOW
+                .lock()
+                .start(seconds, device, inode, monotonic_time_nanos)
+            {
                 return Err(VfsError::ResourceBusy);
             }
             Ok(buf.len())

@@ -343,6 +343,11 @@ impl CacheMutex {
             device: location.mountpoint().device(),
             inode: location.inode(),
         };
+        venuos_fault_metrics::handoff::bind(
+            publication.device,
+            publication.inode,
+            self.inner.diagnostic_generation(),
+        );
         venuos_fault_metrics::CacheGuard::acquire(self.id.get(), Some(publication), || {
             Some(self.inner.lock())
         })

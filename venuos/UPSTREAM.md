@@ -92,6 +92,15 @@
 | `os/StarryOS/kernel/src/mm/aspace/lifecycle.rs` | seam | 在规划、提交、准备和 TLB 边界加入可选计时。 |
 | `os/StarryOS/kernel/src/tracepoint/{mod,control}.rs` | seam | 注册有界测量窗口与只读报告。 |
 
+PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
+
+| 路径 | 类别 | 原因 |
+| --- | --- | --- |
+| `components/ax-task/Cargo.toml`、`os/arceos/modules/{axruntime,axsync}/Cargo.toml` | seam | 转发默认关闭的诊断 feature。 |
+| `os/arceos/modules/axsync/src/mutex/mod.rs` | seam | 按现有代际字段读取稳定诊断身份。 |
+| `components/ax-task/src/sync/mutex/{mod,pi_core}.rs` | seam | 通过当前等待令牌保留一次交接的测量边界。 |
+| `components/ax-task/src/sched/system/task_system/pi/operations.rs` | seam | 在现有 wait lock 下为 ownerless 发布和领取打时间戳。 |
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：

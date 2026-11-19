@@ -174,6 +174,15 @@ impl<T: ?Sized> Mutex<T> {
         unsafe { self.raw.force_unlock() };
     }
 
+    /// Returns the assigned PI diagnostic identity, or zero before any slow acquisition.
+    #[cfg(feature = "venuos-fault-metrics")]
+    pub fn diagnostic_generation(&self) -> u64 {
+        self.raw
+            .storage
+            .generation()
+            .load(core::sync::atomic::Ordering::Acquire)
+    }
+
     /// Returns whether the mutex appears locked.
     pub fn is_locked(&self) -> bool {
         self.raw.is_locked()
