@@ -1,0 +1,66 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running `target/debug/tg-xtask clippy --package ax-task --package venuos-fault-metrics --jobs 2`
+clippy started at: 2026-11-19 18:18:16 +0800
+running clippy for 2 package(s) with 8 check(s) from /home/wzy/Venuos
+[1/8] ax-task (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+ok: ax-task (base)
+[2/8] ax-task (feature: fault-injection)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features fault-injection -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+ok: ax-task (feature: fault-injection)
+[3/8] ax-task (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features lockdep -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+ok: ax-task (feature: lockdep)
+[4/8] ax-task (feature: qperf-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features qperf-metrics -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+ok: ax-task (feature: qperf-metrics)
+[5/8] ax-task (feature: smp)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features smp -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.21s
+ok: ax-task (feature: smp)
+[6/8] ax-task (feature: venuos-fault-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features venuos-fault-metrics -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.45s
+ok: ax-task (feature: venuos-fault-metrics)
+[7/8] ax-task (feature: host-test)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --tests --no-default-features --features host-test -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.22s
+ok: ax-task (feature: host-test)
+[8/8] venuos-fault-metrics (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p venuos-fault-metrics -- -D warnings
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+ok: venuos-fault-metrics (base)
+clippy summary: 2 package(s), 8 check(s), 2 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 8, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-19 18:18:20 +0800
+clippy elapsed: 3s
+all clippy checks passed
