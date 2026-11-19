@@ -102,6 +102,7 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 | `components/ax-task/src/sched/system/task_system/pi/operations.rs` | seam | 在现有 wait lock 下为 ownerless 发布和领取打时间戳。 |
 | `components/ax-task/src/sched/system/task_system/pi/mod.rs` | seam | 将选定等待者的交接标识带到唤醒入口。 |
 | `components/ax-task/src/sched/system/task_system/outcome.rs` | seam | 在真实的上下文切换完成后记录选定等待者上 CPU 的时间。 |
+| `components/ax-task/src/sched/system/task_system/switch/handoff.rs` | seam | 在已提交的切换计划中记录调度器选中目标 PI 等待者的时间。 |
 
 ## 2. 允许列表的使用
 

@@ -1,6 +1,6 @@
 //! Measures one selected PI mutex during a fault metrics window.
 use core::{
-    num::NonZeroU64,
+    num::{NonZeroU32, NonZeroU64},
     sync::atomic::{AtomicU64, Ordering},
 };
 
@@ -28,18 +28,30 @@ struct Publication {
     key: WakeKey,
     wake_ns: Option<u64>,
     runnable_ns: Option<u64>,
+    selected_ns: Option<u64>,
     on_cpu_ns: Option<u64>,
 }
 
+#[derive(Clone, Copy, Debug)]
+struct DeliveryOffsets {
+    // Store offset + 1 so Option<DeliveryOffsets> has no extra tag.
+    wake: NonZeroU32,
+    runnable: u32,
+    on_cpu: u32,
+    selected: Option<NonZeroU32>,
+}
+
 impl Publication {
-    fn delivery_offsets_ns(&self) -> Option<[u32; 3]> {
+    fn delivery_offsets_ns(&self) -> Option<DeliveryOffsets> {
         let offset =
             |timestamp: u64| u32::try_from(timestamp.checked_sub(self.key.release_ns.get())?).ok();
-        Some([
-            offset(self.wake_ns?)?,
-            offset(self.runnable_ns?)?,
-            offset(self.on_cpu_ns?)?,
-        ])
+        let encoded = |timestamp| NonZeroU32::new(offset(timestamp)?.checked_add(1)?);
+        Some(DeliveryOffsets {
+            wake: encoded(self.wake_ns?)?,
+            runnable: offset(self.runnable_ns?)?,
+            on_cpu: offset(self.on_cpu_ns?)?,
+            selected: self.selected_ns.and_then(encoded),
+        })
     }
 }
 
@@ -49,7 +61,7 @@ pub struct ClaimSnapshot {
     release_ns: NonZeroU64,
     claim_ns: u64,
     // Keep the wait token small and preserve exact offsets in the common case.
-    delivery_offsets_ns: Option<[u32; 3]>,
+    delivery_offsets_ns: Option<DeliveryOffsets>,
 }
 
 pub(super) fn reset(device: u64, inode: u64) {
@@ -117,6 +129,7 @@ pub fn ownerless(lock: u64, thread: u64, wait_generation: u64) -> Option<WakeKey
         key,
         wake_ns: None,
         runnable_ns: None,
+        selected_ns: None,
         on_cpu_ns: None,
     });
     SELECTED_THREAD.store(thread, Ordering::Release);
@@ -148,6 +161,22 @@ pub fn wake_publish(thread: u64, timestamp_ns: u64) {
         && publication.runnable_ns.is_none()
     {
         publication.runnable_ns = Some(timestamp_ns);
+    }
+}
+
+/// Records the first committed scheduler decision that switches to the selected waiter.
+pub fn switch_selected(thread: u64) {
+    if SELECTED_THREAD.load(Ordering::Acquire) != thread || ACTIVE.load(Ordering::Acquire) == 0 {
+        return;
+    }
+    let mut publication = BIND.lock_irqsave();
+    if let Some(publication) = publication.as_mut()
+        && publication.key.thread == thread
+        && publication.key.window == ACTIVE.load(Ordering::Acquire)
+        && publication.runnable_ns.is_some()
+        && publication.selected_ns.is_none()
+    {
+        publication.selected_ns = CLOCK.get().map(|clock| clock());
     }
 }
 
@@ -212,9 +241,15 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
             ] {
                 shard.stages[stage as usize].record(ns);
             }
-            if let Some([wake, runnable, on_cpu]) = snapshot
-                .delivery_offsets_ns
-                .map(|offsets| offsets.map(u64::from))
+            if let Some((wake, runnable, on_cpu, selected)) =
+                snapshot.delivery_offsets_ns.map(|offsets| {
+                    (
+                        u64::from(offsets.wake.get() - 1),
+                        u64::from(offsets.runnable),
+                        u64::from(offsets.on_cpu),
+                        offsets.selected.map(|stamp| u64::from(stamp.get() - 1)),
+                    )
+                })
                 && wake <= runnable
                 && runnable <= on_cpu
                 && on_cpu <= claim - release
@@ -227,6 +262,20 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
                     (Stage::PiOnCpuToClaim, claim - release - on_cpu),
                 ] {
                     shard.stages[stage as usize].record(ns);
+                }
+                if let Some(selected) = selected
+                    && runnable <= selected
+                    && selected <= on_cpu
+                {
+                    for (stage, ns) in [
+                        (Stage::PiDispatchSplit, on_cpu - runnable),
+                        (Stage::PiRunnableToSelected, selected - runnable),
+                        (Stage::PiSelectedToOnCpu, on_cpu - selected),
+                    ] {
+                        shard.stages[stage as usize].record(ns);
+                    }
+                } else {
+                    shard.stages[Stage::PiDispatchUnsplit as usize].record(on_cpu - runnable);
                 }
             } else {
                 shard.stages[Stage::PiDeliveryUnsplit as usize].record(claim - release);

@@ -97,6 +97,10 @@ impl TaskSystem {
                     )
                 })
             });
+        #[cfg(feature = "venuos-fault-metrics")]
+        if runtime_switch_plan.is_some() {
+            venuos_fault_metrics::handoff::switch_selected(next_endpoint.thread().as_u64());
+        }
         ScheduleDecision {
             previous: previous_endpoint.map(SwitchEndpoint::thread),
             next: next_endpoint.thread(),
