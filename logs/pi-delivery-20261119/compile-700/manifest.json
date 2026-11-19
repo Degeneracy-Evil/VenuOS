@@ -1,0 +1,41 @@
+{
+  "commit": "94f66bbea10850dfcce3afa65c86047dbea45a84",
+  "started": "2026-11-19T11:58:41+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "kernel_sha256": {
+        "starryos": "d81233794e8c7cb648198f5aea01dfd2569d61709603286494d2e48a52a6b4bb",
+        "starryos.bin": "423b41d83ad15355b62facd2e3695ae4e108775fb3286d5b23df7c7b084c5387",
+        "starryos.axbt": "e732907877aad1712178ece10434d348c4eeefe5b173960f8eb68620de39f874",
+        "starryos.axks": "8d128a02603bdebe274cb1595855bf56f75a2d700a78a1b4ce697fec45be54a7",
+        "starryos.initramfs.cpio": "1fd2043133703d6d8d2b443fe643bf51cba0c5ee96092189296adb199dde3855",
+        "vars-template.fd": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "423b41d83ad15355b62facd2e3695ae4e108775fb3286d5b23df7c7b084c5387",
+        "esp/EFI/BOOT/initramfs.cpio": "1fd2043133703d6d8d2b443fe643bf51cba0c5ee96092189296adb199dde3855"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/rootfs.img",
+      "image_sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/pi-delivery-20261119/prepared",
+  "measurement": "fault-metrics",
+  "official_workload": true,
+  "guest_command": "/bin/sh -c 'printf %b '\"'\"'#!/bin/sh\\n# The prepared competition image'\"'\"'\"'\"'\"'\"'\"'\"'s Cargo shim calls this via VENUOS_REAL_CARGO.\\nset -eu\\nunset VENUOS_REAL_CARGO\\nreal_cargo=/venuos-tools/real/cargo\\nif [ \"${1-}\" != xtask ] || [ \"${2-}\" != arceos ] || [ \"${3-}\" != build ]; then\\n    exec \"$real_cargo\" \"$@\"\\nfi\\n\\ncontrol=/sys/kernel/debug/tracing/fault_metrics_window\\nreport=/sys/kernel/debug/tracing/fault_metrics_report\\nsnapshot=$(mktemp /tmp/venuos-fault-report.XXXXXX)\\nread -r origin _ < /proc/uptime\\n(\\n    sleeper=\\n    trap '\"'\"'\"'\"'\"'\"'\"'\"'[ -z \"$sleeper\" ] || kill \"$sleeper\" 2>/dev/null || :; exit 1'\"'\"'\"'\"'\"'\"'\"'\"' HUP INT TERM\\n    delay() {\\n        sleep \"$1\" &\\n        sleeper=$!\\n        wait \"$sleeper\"\\n        sleeper=\\n    }\\n    if [ \"$VENUOS_FAULT_START\" -gt 0 ]; then\\n        delay \"$VENUOS_FAULT_START\"\\n    fi\\n    if [ \"${VENUOS_PI_INODE:-0}\" -gt 0 ]; then\\n        printf '\"'\"'\"'\"'\"'\"'\"'\"'%s %s %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$VENUOS_FAULT_SECONDS\" \"$VENUOS_PI_DEVICE\" \"$VENUOS_PI_INODE\" > \"$control\"\\n    else\\n        printf '\"'\"'\"'\"'\"'\"'\"'\"'%s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$VENUOS_FAULT_SECONDS\" > \"$control\"\\n    fi\\n    delay \"$VENUOS_FAULT_SECONDS\"\\n    cat \"$report\" > \"$snapshot\"\\n    printf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_STARTED %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$origin\"\\n) &\\nobserver=$!\\ncleanup() {\\n    kill \"$observer\" 2>/dev/null || :\\n    wait \"$observer\" 2>/dev/null || :\\n    rm -f \"$snapshot\"\\n}\\ntrap cleanup EXIT\\ntrap '\"'\"'\"'\"'\"'\"'\"'\"'exit 1'\"'\"'\"'\"'\"'\"'\"'\"' HUP INT TERM\\n\\nif [ \"${VENUOS_FAULT_SMOKE-}\" = 1 ]; then\\n    if [ \"${VENUOS_PI_INODE:-0}\" -gt 0 ]; then\\n        pids=\\n        for index in 1 2 3 4 5 6 7 8 9 10 11 12; do\\n            /root/.cargo/bin/rustc --version &\\n            pids=\"$pids $!\"\\n        done\\n        for pid in $pids; do\\n            wait \"$pid\"\\n        done\\n    else\\n        for index in 1 2 3 4; do\\n            \"$real_cargo\" --version\\n        done\\n    fi\\n    sleep \"$((VENUOS_FAULT_START + VENUOS_FAULT_SECONDS + 1))\"\\nelse\\n    \"$real_cargo\" \"$@\"\\nfi\\n\\n# Early workload completion cannot leave a delayed observer or publish a report.\\nif kill -0 \"$observer\" 2>/dev/null; then\\n    exit 1\\nfi\\nwait \"$observer\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_ROOT_DEVICE %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$(stat -c %d /)\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_REPORT_BEGIN\\\\n'\"'\"'\"'\"'\"'\"'\"'\"'\\ncat \"$snapshot\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_REPORT_END\\\\n'\"'\"'\"'\"'\"'\"'\"'\"'\\n'\"'\"' > /tmp/venuos-fault-cargo && chmod 700 /tmp/venuos-fault-cargo && VENUOS_REAL_CARGO=/tmp/venuos-fault-cargo VENUOS_FAULT_START=700 VENUOS_FAULT_SECONDS=30 VENUOS_PI_DEVICE=64512 VENUOS_PI_INODE=51658 /bin/sh /glibc/buildstorm_testcode.sh'",
+  "fault_window": {
+    "start_seconds": 700,
+    "duration_seconds": 30
+  },
+  "guest_shim_sha256": "650a0f474537eb6d2e477dd9092d36b55bb4309300ef354f979692630438af67",
+  "pi_target": {
+    "device": 64512,
+    "inode": 51658
+  }
+}
