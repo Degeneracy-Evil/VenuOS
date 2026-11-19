@@ -70,7 +70,7 @@ fn a_failed_second_batch_leaves_the_unwritten_tail_dirty_for_retry() {
                 .page_cache
                 .lock()
                 .iter()
-                .all(|(_, page)| page.pins == 0)
+                .all(|(_, page)| !page.is_pinned())
         );
         cached.sync(false).unwrap();
         assert_eq!(backing.state.lock().unwrap().physical_data, bytes);

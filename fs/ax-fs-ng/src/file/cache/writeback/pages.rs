@@ -47,9 +47,7 @@ impl<'a> WritebackPages<'a> {
             for (&number, mut page) in cache.iter_mut() {
                 if page.dirty && selected(number) {
                     let paddr = page.paddr()?;
-                    let pins = page.pins.checked_add(1).ok_or(VfsError::ValueOverflow)?;
                     page.begin_writeback()?;
-                    page.pins = pins;
                     round.pages.push(WritebackPage {
                         number,
                         paddr,
@@ -106,10 +104,9 @@ impl Drop for WritebackPages<'_> {
         for tracked in &self.pages {
             if let Some(mut page) = cache.peek_mut(&tracked.number)
                 && page.paddr() == Ok(tracked.paddr)
-                && page.pins != 0
+                && page.is_pinned()
             {
                 page.finish_writeback();
-                page.pins -= 1;
             } else {
                 warn!("writeback reservation lost cached page {}", tracked.number);
             }

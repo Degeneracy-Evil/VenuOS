@@ -31,17 +31,8 @@ impl CachedFile {
                 if end > self.shared.len() {
                     return Ok(None);
                 }
-                match cache.get_mut(&number) {
-                    Some(mut page) => {
-                        let paddr = page.paddr()?;
-                        page.pins = page.pins.checked_add(1).ok_or(VfsError::ValueOverflow)?;
-                        Some(CachedPagePin {
-                            shared: self.shared.clone(),
-                            page_number: number,
-                            paddr,
-                            backing: page.backing(),
-                        })
-                    }
+                match cache.get(&number) {
+                    Some(page) => Some(CachedPagePin::new(&self.shared, number, page)?),
                     None => None,
                 }
             };

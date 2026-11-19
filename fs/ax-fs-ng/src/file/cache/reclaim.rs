@@ -295,7 +295,7 @@ impl CachedFileShared {
         let mut to_pop = [0u32; MAX_RECLAIM_BATCH];
         let mut count = 0;
         for (&pn, page) in cache.iter().rev() {
-            if !page.dirty && page.pins == 0 && count < limit {
+            if !page.dirty && !page.is_pinned() && count < limit {
                 to_pop[count] = pn;
                 count += 1;
             }

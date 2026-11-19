@@ -153,7 +153,7 @@ impl CachedFile {
                 return;
             }
             for (&number, page) in cache.iter().rev() {
-                if !page.dirty && page.pins == 0 {
+                if !page.dirty && !page.is_pinned() {
                     candidates[count] = number;
                     count += 1;
                     if count == BATCH {
@@ -172,7 +172,7 @@ impl CachedFile {
                 }
                 let removable = cache
                     .peek_mut(&number)
-                    .is_some_and(|page| !page.dirty && page.pins == 0);
+                    .is_some_and(|page| !page.dirty && !page.is_pinned());
                 if removable { cache.pop(&number) } else { None }
             };
             drop(io);

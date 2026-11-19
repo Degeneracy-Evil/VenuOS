@@ -63,6 +63,7 @@
 19. `ax-sync` 的互斥锁代际访问器与 `ax-task` 的 PI mutex 慢路径、交接、claim 及 `sched/system/task_system/outcome.rs` 的切换完成边界。缺页诊断 feature 用这些边界和第 15 项的唤醒边界计量选定文件的锁等待。
    `sched/system/task_system/switch/handoff.rs` 在已提交调度决定后记录选中等待者的时间。
 20. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
+21. `fs/ax-fs-ng/src/file/page.rs` 与 `file/cache/` 中的 pin、写回、回收和 resize 路径及对应测试。页帧自行释放瞬态 pin，缓存索引锁继续串行化新增 pin 和脱离索引。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

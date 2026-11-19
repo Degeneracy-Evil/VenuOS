@@ -67,7 +67,15 @@ fn writeback_entries_retain_the_round_and_release_io_during_backing_writes() {
             assert_eq!(backing.state.lock().unwrap().physical_data[0], 0x41);
             assert!(cached.dirty_pages_in_range(0, 1).unwrap().is_empty());
             assert!(cached.shared.writeback_lock.try_lock().is_some());
-            assert_eq!(cached.shared.page_cache.lock().get_mut(&0).unwrap().pins, 0);
+            assert!(
+                !cached
+                    .shared
+                    .page_cache
+                    .lock()
+                    .get_mut(&0)
+                    .unwrap()
+                    .is_pinned()
+            );
         }
     });
 }
@@ -111,7 +119,15 @@ fn failed_backing_write_after_redirty_preserves_current_contents_for_retry() {
         assert_eq!(cached.sync(false), Err(VfsError::Io));
         assert!(cached.shared.writeback_lock.try_lock().is_some());
         assert_eq!(cached.dirty_pages_in_range(0, 1).unwrap(), [0]);
-        assert_eq!(cached.shared.page_cache.lock().get_mut(&0).unwrap().pins, 0);
+        assert!(
+            !cached
+                .shared
+                .page_cache
+                .lock()
+                .get_mut(&0)
+                .unwrap()
+                .is_pinned()
+        );
         cached.sync(false).unwrap();
         assert_eq!(backing.state.lock().unwrap().physical_data[0], 0x72);
     });

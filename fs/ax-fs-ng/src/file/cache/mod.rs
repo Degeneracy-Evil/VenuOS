@@ -239,13 +239,23 @@ pub trait CacheMappingEndpoint: Send + Sync {
 /// publication. Its independently retained backing can outlive this transient
 /// pin without blocking subsequent mapping invalidation or cache eviction.
 pub struct CachedPagePin {
-    shared: Arc<CachedFileShared>,
+    // Keep the cache owner alive through the pin's lifetime.
+    _shared: Arc<CachedFileShared>,
     page_number: u32,
     paddr: usize,
     backing: CachedPageBacking,
 }
 
 impl CachedPagePin {
+    fn new(shared: &Arc<CachedFileShared>, page_number: u32, page: &PageCache) -> VfsResult<Self> {
+        Ok(Self {
+            paddr: page.paddr()?,
+            backing: page.pin_backing()?,
+            _shared: Arc::clone(shared),
+            page_number,
+        })
+    }
+
     pub const fn paddr(&self) -> usize {
         self.paddr
     }
@@ -257,29 +267,9 @@ impl CachedPagePin {
 
 impl Drop for CachedPagePin {
     fn drop(&mut self) {
-        let mut cache = self.shared.page_cache.lock();
-        let Some(mut page) = cache.get_mut(&self.page_number) else {
-            // Reclaim/truncate must reject pinned entries, so disappearance is
-            // an ownership protocol violation.  The underlying frame cannot be
-            // repaired here because its cache owner is already unknown.
-            warn!(
-                "pinned cached page {} disappeared before pin release",
-                self.page_number
-            );
-            return;
-        };
-        if !page.matches_backing(&self.backing) {
-            warn!(
-                "cached page identity changed before pin release for page {}",
-                self.page_number
-            );
-            return;
-        }
-        if page.pins == 0 {
+        if !self.backing.release_pin() {
             warn!("cached page pin underflow for page {}", self.page_number);
-            return;
         }
-        page.pins -= 1;
     }
 }
 
@@ -516,7 +506,7 @@ impl CachedFileShared {
                 .is_some_and(|endpoint| endpoint.strong_count() != 0)
             && cache
                 .peek_lru()
-                .is_some_and(|(_, page)| !page.dirty && page.pins == 0);
+                .is_some_and(|(_, page)| !page.dirty && !page.is_pinned());
         if can_evict {
             cache.pop_lru().map(|(_, page)| page)
         } else {
@@ -879,7 +869,7 @@ impl CachedFile {
                 let Some(page) = cache.get_mut(&pn) else {
                     continue;
                 };
-                if page.dirty || page.pins != 0 {
+                if page.dirty || page.is_pinned() {
                     busy = true;
                 } else {
                     drop(page);
@@ -1157,30 +1147,16 @@ impl CachedFile {
     /// not a request to fault the page back in while holding MM metadata.
     pub fn pin_cached_page(&self, pn: u32) -> VfsResult<CachedPagePin> {
         let mut cache = self.shared.page_cache.lock();
-        let mut page = cache.get_mut(&pn).ok_or(VfsError::BadState)?;
-        let paddr = page.paddr()?;
-        page.pins = page.pins.checked_add(1).ok_or(VfsError::ValueOverflow)?;
-        Ok(CachedPagePin {
-            shared: self.shared.clone(),
-            page_number: pn,
-            paddr,
-            backing: page.backing(),
-        })
+        let page = cache.get(&pn).ok_or(VfsError::BadState)?;
+        CachedPagePin::new(&self.shared, pn, page)
     }
 
     fn pin_cached_page_if_present(&self, pn: u32) -> VfsResult<Option<CachedPagePin>> {
         let mut cache = self.shared.page_cache.lock();
-        let Some(mut page) = cache.get_mut(&pn) else {
+        let Some(page) = cache.get(&pn) else {
             return Ok(None);
         };
-        let paddr = page.paddr()?;
-        page.pins = page.pins.checked_add(1).ok_or(VfsError::ValueOverflow)?;
-        Ok(Some(CachedPagePin {
-            shared: self.shared.clone(),
-            page_number: pn,
-            paddr,
-            backing: page.backing(),
-        }))
+        CachedPagePin::new(&self.shared, pn, page).map(Some)
     }
 
     fn write_at_locked(

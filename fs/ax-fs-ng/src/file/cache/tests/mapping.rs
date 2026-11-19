@@ -18,8 +18,11 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
         // Physical retention is separate from a transient publication pin.
         // Truncate must first reject that publication, then invalidate it once
         // the transient pin is released without freeing retained source bytes.
+        let other_pin = cached.pin_cached_page(0).unwrap();
         assert_eq!(cached.set_len(0), Err(VfsError::ResourceBusy));
         drop(pin);
+        assert_eq!(cached.set_len(0), Err(VfsError::ResourceBusy));
+        drop(other_pin);
         cached.set_len(0).unwrap();
         assert_eq!(
             cached.with_current_read_backing(0, epoch, &old, || -> VfsResult<()> {
