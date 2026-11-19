@@ -155,6 +155,17 @@ def resolve_image_paths(report, image):
         row["frozen_image_paths"] = paths.get(row["inode"], [])
 
 
+def validate_holder_smoke(report):
+    resolved = {row["cache_id"] for row in report["files_by_wait"] if row.get("frozen_image_paths")}
+    sites = {key: set() for key in resolved}
+    for row in report["cache_holders"]:
+        if row["cache_id"] in sites and "fs/ax-fs-ng/src/file/cache/" in row["source"]:
+            sites[row["cache_id"]].add((row["source"], row["line"], row["column"]))
+    if not any(len(locations) > 1 and any(source.endswith("/mapping.rs") for source, _, _ in locations)
+               for locations in sites.values()):
+        raise ValueError("smoke needs a resolved file with distinct real cache lock call sites")
+
+
 def run(args):
     output, source = args.output.resolve(), args.prepared.resolve()
     output.mkdir(parents=True)
@@ -187,6 +198,8 @@ def run(args):
         report = recover(console, args.start, args.seconds)
         resolve_image_paths(report, manifest["assets"][args.arch]["image"])
         base.write_json(output / "fault-metrics.json", report)
+        if args.smoke and "cache_holders" in report:
+            validate_holder_smoke(report)
         base.write_json(output / "status.json", dict(state="complete", result=result))
     except BaseException as error:
         base.write_json(output / "status.json", dict(state="failed", error=str(error)))

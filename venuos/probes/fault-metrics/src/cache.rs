@@ -37,11 +37,12 @@ impl<G> CacheGuard<G> {
     ) -> Option<Self> {
         let timer = Timer::start();
         let guard = lock()?;
+        let site = Location::caller();
         let measurement = timer.map(|timer| Measurement {
             acquired_ns: (timer.clock)(),
             timer,
             key,
-            site: Location::caller(),
+            site,
             publication,
         });
         Some(Self {
