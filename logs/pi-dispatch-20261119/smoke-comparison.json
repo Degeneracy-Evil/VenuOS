@@ -1,0 +1,71 @@
+{
+  "input": {
+    "image_sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731",
+    "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+    "smp": 12,
+    "memory": "8G",
+    "guest_shim_sha256": "650a0f474537eb6d2e477dd9092d36b55bb4309300ef354f979692630438af67",
+    "fault_window": {
+      "start_seconds": 0,
+      "duration_seconds": 12
+    },
+    "pi_target": {
+      "device": 64512,
+      "inode": 51658
+    }
+  },
+  "runs": {
+    "control-smoke-1": {
+      "publish": 1396,
+      "pin_release_lock": 1392,
+      "paired_handoffs": 6300,
+      "handoffs_per_publication": 4.512893982808023,
+      "publish_wait_ms_per_publication": 1.4378562679083093,
+      "ownerless_mean_us": 149.0292253968254,
+      "before_selection_us": 63.95994306165609,
+      "after_selection_us": 26.4167691556857,
+      "dispatch_paired": 6147,
+      "before_selection_percent": 70.77038043588317,
+      "wall_s": 64.50162529759109
+    },
+    "control-smoke-2": {
+      "publish": 1716,
+      "pin_release_lock": 1716,
+      "paired_handoffs": 7893,
+      "handoffs_per_publication": 4.59965034965035,
+      "publish_wait_ms_per_publication": 1.5819594172494171,
+      "ownerless_mean_us": 148.778484733308,
+      "before_selection_us": 63.68194719042664,
+      "after_selection_us": 26.23567117585848,
+      "dispatch_paired": 7688,
+      "before_selection_percent": 70.82254662374862,
+      "wall_s": 64.09876994043589
+    },
+    "candidate-smoke-1": {
+      "publish": 3024,
+      "pin_release_lock": 0,
+      "paired_handoffs": 10908,
+      "handoffs_per_publication": 3.607142857142857,
+      "publish_wait_ms_per_publication": 1.6685612235449736,
+      "ownerless_mean_us": 153.43198753208657,
+      "before_selection_us": 64.87488794326241,
+      "after_selection_us": 26.303420330969267,
+      "dispatch_paired": 10575,
+      "before_selection_percent": 71.1516688247187,
+      "wall_s": 59.05459025502205
+    },
+    "candidate-smoke-2": {
+      "publish": 3095,
+      "pin_release_lock": 0,
+      "paired_handoffs": 11019,
+      "handoffs_per_publication": 3.560258481421648,
+      "publish_wait_ms_per_publication": 1.6311904523424878,
+      "ownerless_mean_us": 152.79547781105362,
+      "before_selection_us": 66.54728177210437,
+      "after_selection_us": 26.43484888304862,
+      "dispatch_paired": 10654,
+      "before_selection_percent": 71.5699686630233,
+      "wall_s": 58.04866258613765
+    }
+  }
+}
