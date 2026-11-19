@@ -1,0 +1,47 @@
+{
+  "commit": "858628e32043e61800cb271b99370ce2bd8f8afe",
+  "started": "2026-11-19T09:42:18+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "kernel_sha256": {
+        "starryos": "21b66b2ab44e90101b8fcc67294b64a0fc795769bc7bf42cb7c71acfd2641390",
+        "starryos.bin": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+        "starryos.axbt": "0dcc45447836dbc1e991bd0cfbfebeb5fc4246b43282bcdbee6959f7c596a574",
+        "starryos.axks": "f3a86459a3e1678fbcbc2ff352f37ab24ec5f2db98bde505dc664e6f3ab4cb31",
+        "starryos.initramfs.cpio": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82",
+        "vars-template.fd": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+        "esp/EFI/BOOT/initramfs.cpio": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/rootfs.img",
+      "image_sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64",
+  "measurement": "prepared-kernel-variant",
+  "source_worktree": {
+    "dirty": false
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-fault-metrics.toml",
+    "sha256": "6bf9e00224aeacdaa639510fd370a6c257bc2c1bd6adcb829bdb732c9a83289f"
+  },
+  "build_command": [
+    "bash",
+    "-c",
+    ". venuos/env.sh\ncargo xtask starry build --config \"$1\"",
+    "bash",
+    "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-fault-metrics.toml"
+  ],
+  "compile_shim_sha256": "11cbbf0cad85cf22e342f098cea2977f577c15827fc4f3cfde2749333d8b3982",
+  "probe_sha256": "d5c7d9c4b9a79f5f5538246e6593fd8015cf513162d80c0fcf3c6b7a40df4031",
+  "original_image": "/home/wzy/sdcard-la-pub.img"
+}

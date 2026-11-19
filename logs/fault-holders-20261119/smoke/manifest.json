@@ -1,0 +1,37 @@
+{
+  "commit": "858628e32043e61800cb271b99370ce2bd8f8afe",
+  "started": "2026-11-19T09:43:00+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "kernel_sha256": {
+        "starryos": "21b66b2ab44e90101b8fcc67294b64a0fc795769bc7bf42cb7c71acfd2641390",
+        "starryos.bin": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+        "starryos.axbt": "0dcc45447836dbc1e991bd0cfbfebeb5fc4246b43282bcdbee6959f7c596a574",
+        "starryos.axks": "f3a86459a3e1678fbcbc2ff352f37ab24ec5f2db98bde505dc664e6f3ab4cb31",
+        "starryos.initramfs.cpio": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82",
+        "vars-template.fd": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+        "esp/EFI/BOOT/initramfs.cpio": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/rootfs.img",
+      "image_sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/fault-holders-20261119/prepared",
+  "measurement": "fault-metrics",
+  "official_workload": false,
+  "guest_command": "/bin/sh -c 'printf %b '\"'\"'#!/bin/sh\\n# The prepared competition image'\"'\"'\"'\"'\"'\"'\"'\"'s Cargo shim calls this via VENUOS_REAL_CARGO.\\nset -eu\\nunset VENUOS_REAL_CARGO\\nreal_cargo=/venuos-tools/real/cargo\\nif [ \"${1-}\" != xtask ] || [ \"${2-}\" != arceos ] || [ \"${3-}\" != build ]; then\\n    exec \"$real_cargo\" \"$@\"\\nfi\\n\\ncontrol=/sys/kernel/debug/tracing/fault_metrics_window\\nreport=/sys/kernel/debug/tracing/fault_metrics_report\\nsnapshot=$(mktemp /tmp/venuos-fault-report.XXXXXX)\\nread -r origin _ < /proc/uptime\\n(\\n    sleeper=\\n    trap '\"'\"'\"'\"'\"'\"'\"'\"'[ -z \"$sleeper\" ] || kill \"$sleeper\" 2>/dev/null || :; exit 1'\"'\"'\"'\"'\"'\"'\"'\"' HUP INT TERM\\n    delay() {\\n        sleep \"$1\" &\\n        sleeper=$!\\n        wait \"$sleeper\"\\n        sleeper=\\n    }\\n    if [ \"$VENUOS_FAULT_START\" -gt 0 ]; then\\n        delay \"$VENUOS_FAULT_START\"\\n    fi\\n    printf '\"'\"'\"'\"'\"'\"'\"'\"'%s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$VENUOS_FAULT_SECONDS\" > \"$control\"\\n    delay \"$VENUOS_FAULT_SECONDS\"\\n    cat \"$report\" > \"$snapshot\"\\n    printf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_STARTED %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$origin\"\\n) &\\nobserver=$!\\ncleanup() {\\n    kill \"$observer\" 2>/dev/null || :\\n    wait \"$observer\" 2>/dev/null || :\\n    rm -f \"$snapshot\"\\n}\\ntrap cleanup EXIT\\ntrap '\"'\"'\"'\"'\"'\"'\"'\"'exit 1'\"'\"'\"'\"'\"'\"'\"'\"' HUP INT TERM\\n\\nif [ \"${VENUOS_FAULT_SMOKE-}\" = 1 ]; then\\n    for index in 1 2 3 4; do\\n        \"$real_cargo\" --version\\n    done\\n    sleep \"$((VENUOS_FAULT_START + VENUOS_FAULT_SECONDS + 1))\"\\nelse\\n    \"$real_cargo\" \"$@\"\\nfi\\n\\n# Early workload completion cannot leave a delayed observer or publish a report.\\nif kill -0 \"$observer\" 2>/dev/null; then\\n    exit 1\\nfi\\nwait \"$observer\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_ROOT_DEVICE %s\\\\n'\"'\"'\"'\"'\"'\"'\"'\"' \"$(stat -c %d /)\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_REPORT_BEGIN\\\\n'\"'\"'\"'\"'\"'\"'\"'\"'\\ncat \"$snapshot\"\\nprintf '\"'\"'\"'\"'\"'\"'\"'\"'VENUOS_FAULT_REPORT_END\\\\n'\"'\"'\"'\"'\"'\"'\"'\"'\\n'\"'\"' > /tmp/venuos-fault-cargo && chmod 700 /tmp/venuos-fault-cargo && VENUOS_REAL_CARGO=/tmp/venuos-fault-cargo VENUOS_FAULT_START=0 VENUOS_FAULT_SECONDS=4 VENUOS_FAULT_SMOKE=1 RUSTUP_TOOLCHAIN=nightly-2026-05-28 RUSTUP_HOME=/root/.rustup CARGO_HOME=/root/.cargo /tmp/venuos-fault-cargo xtask arceos build'",
+  "fault_window": {
+    "start_seconds": 0,
+    "duration_seconds": 4
+  },
+  "guest_shim_sha256": "450248bc614dbe4d521ac53c10b32429afbb650b5cf5f408e3150a5f0bb15153"
+}

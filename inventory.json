@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-11-19T09:40:36+0800",
-  "code_commit": "858628e32043e61800cb271b99370ce2bd8f8afe",
+  "captured_at": "2026-11-19T09:45:51+0800",
+  "code_commit": "0909743079ec9e341df0e6b6641dd79b4df24097",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
       "sha256": "63274184c7ab09cab3cdb5d90a0c718bac97b4f38a116201335b626ea0269db8",
@@ -1302,6 +1302,42 @@
       "encoding": "plain",
       "file": "logs/fault-holders-20261119/std-test.log"
     },
+    "logs/fault-holders-20261119/std-baseline-worktree.txt": {
+      "sha256": "5ea6e147e0b3e42e3b4aad22f782edf82e88f56af46cbf4d251ff74cf5e203ad",
+      "bytes": 35,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/std-baseline-worktree.txt"
+    },
+    "logs/fault-holders-20261119/std-baseline.log": {
+      "sha256": "0ec686a8a13965abcd8c009d4d4d42258a6298eca4f291170fc4952cc249b0b9",
+      "bytes": 307780,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/std-baseline.log"
+    },
+    "logs/fault-holders-20261119/parser-validation.log": {
+      "sha256": "e8c42357b0cc7d946ec619d0c7f5e0548c77f8d6ee8db4365dcdcb789bb9fbcf",
+      "bytes": 174,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/parser-validation.log"
+    },
+    "logs/fault-holders-20261119/smoke.log": {
+      "sha256": "e1ee091e9f2c1f0bfa99d82cc58aecde5bb0231925aa0cbcb78d1e44793a2bec",
+      "bytes": 82,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke.log"
+    },
+    "logs/fault-holders-20261119/clippy-final.log": {
+      "sha256": "595dbd03131a1aaa5acfdac0e60f3b40b336e95e62a760dee5d6b5a63f418f91",
+      "bytes": 992,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/clippy-final.log"
+    },
+    "logs/fault-holders-20261119/prepare-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/prepare-final.log"
+    },
     "logs/fault-holders-20261119/preparation-replaced/status.json": {
       "sha256": "c60d6f3e5ab67c40cbd192c686a07837cb48112a5e0535f463364de5ed3262e8",
       "bytes": 225,
@@ -1315,16 +1351,126 @@
       "file": "logs/fault-holders-20261119/preparation-replaced/build.log"
     },
     "logs/fault-holders-20261119/prepared/status.json": {
-      "sha256": "c60d6f3e5ab67c40cbd192c686a07837cb48112a5e0535f463364de5ed3262e8",
-      "bytes": 225,
+      "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
+      "bytes": 26,
       "encoding": "plain",
       "file": "logs/fault-holders-20261119/prepared/status.json"
     },
     "logs/fault-holders-20261119/prepared/build.log": {
-      "sha256": "bd340f8d48370ec19c025987685268f3a40b261a6d380cdb8496ed10beb6da4e",
-      "bytes": 2504,
+      "sha256": "98e1f7a23063e8fafe33b6a73489adc0737afe77776a7abbd68fe4bc11439b50",
+      "bytes": 3736,
       "encoding": "plain",
       "file": "logs/fault-holders-20261119/prepared/build.log"
+    },
+    "logs/fault-holders-20261119/prepared/manifest.json": {
+      "sha256": "6cd169fbba23ce973bf2d8e8cbcc90f315b341f0ac024c1acc41cf6e1e9942eb",
+      "bytes": 2331,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/prepared/manifest.json"
+    },
+    "logs/fault-holders-20261119/prepared/build-config.toml": {
+      "sha256": "6bf9e00224aeacdaa639510fd370a6c257bc2c1bd6adcb829bdb732c9a83289f",
+      "bytes": 364,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/prepared/build-config.toml"
+    },
+    "logs/fault-holders-20261119/smoke/manifest.json": {
+      "sha256": "f5ae41fd88d09e09febed2e9bfe0347ce14f2b4572799b2e0200ec40931895e5",
+      "bytes": 4349,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/manifest.json"
+    },
+    "logs/fault-holders-20261119/smoke/status.json": {
+      "sha256": "8e0853ff7bbf2a7630aa66901a419f68b530cc6179c80853fe1596894393d188",
+      "bytes": 322,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/status.json"
+    },
+    "logs/fault-holders-20261119/smoke/fault-metrics.json": {
+      "sha256": "127e5ac6c066feb5e050e18491f8e71b34da08e5b57e609daf60ba5e2e96606f",
+      "bytes": 16315,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/fault-metrics.json"
+    },
+    "logs/fault-holders-20261119/prepared-final/status.json": {
+      "sha256": "c60d6f3e5ab67c40cbd192c686a07837cb48112a5e0535f463364de5ed3262e8",
+      "bytes": 225,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/prepared-final/status.json"
+    },
+    "logs/fault-holders-20261119/prepared-final/build.log": {
+      "sha256": "d2fa431cc081cd94be0d97f6e2dd8dfd72641600cd61fed5f44f96e526bf77bb",
+      "bytes": 2504,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/prepared-final/build.log"
+    },
+    "logs/fault-holders-20261119/smoke/la64-1/cmd.txt": {
+      "sha256": "62a6b1b74d9548d704af401c3342248f3222b139f51a2157580e6fcc3e5c0c0f",
+      "bytes": 837,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/la64-1/cmd.txt"
+    },
+    "logs/fault-holders-20261119/smoke/la64-1/guest-command.txt": {
+      "sha256": "e5ff8c0a538c1e05eebe66486a13b424debc653d7715bda0944a7f5b32cb7625",
+      "bytes": 2270,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/la64-1/guest-command.txt"
+    },
+    "logs/fault-holders-20261119/smoke/la64-1/console.log": {
+      "sha256": "2218b20624695694f47ae4b89c9c32661d778c14c7681e2c525b8140bce09812",
+      "bytes": 16238,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/la64-1/console.log"
+    },
+    "logs/fault-holders-20261119/smoke/la64-1/host.tsv": {
+      "sha256": "54b0860fef58d7d41447b986b506af31bad830099d15ac7e15bbdf1671b97779",
+      "bytes": 1791,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/la64-1/host.tsv"
+    },
+    "logs/fault-holders-20261119/smoke/la64-1/affinity.json": {
+      "sha256": "a6ecbdaebba9e35cef9f1a38c25e244032c3da6d8e0bcb1f4a76f347b4677ef9",
+      "bytes": 5754,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/la64-1/affinity.json"
+    },
+    "logs/fault-holders-20261119/smoke/la64-1/result.json": {
+      "sha256": "755139be411dc6709cfacf8a659f23470cdc4c297a4577e561899e0392f69245",
+      "bytes": 259,
+      "encoding": "plain",
+      "file": "logs/fault-holders-20261119/smoke/la64-1/result.json"
+    },
+    "logs/fault-holders-20261119/smoke/assets/la64/starryos.axbt": {
+      "sha256": "0dcc45447836dbc1e991bd0cfbfebeb5fc4246b43282bcdbee6959f7c596a574",
+      "bytes": 2104547,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/0dcc45447836dbc1e991bd0cfbfebeb5fc4246b43282bcdbee6959f7c596a574/0000.gzpart"
+      ]
+    },
+    "logs/fault-holders-20261119/smoke/assets/la64/starryos.axks": {
+      "sha256": "f3a86459a3e1678fbcbc2ff352f37ab24ec5f2db98bde505dc664e6f3ab4cb31",
+      "bytes": 2660327,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/f3a86459a3e1678fbcbc2ff352f37ab24ec5f2db98bde505dc664e6f3ab4cb31/0000.gzpart"
+      ]
+    },
+    "logs/fault-holders-20261119/prepared/assets/la64/starryos.axbt": {
+      "sha256": "0dcc45447836dbc1e991bd0cfbfebeb5fc4246b43282bcdbee6959f7c596a574",
+      "bytes": 2104547,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/0dcc45447836dbc1e991bd0cfbfebeb5fc4246b43282bcdbee6959f7c596a574/0000.gzpart"
+      ]
+    },
+    "logs/fault-holders-20261119/prepared/assets/la64/starryos.axks": {
+      "sha256": "f3a86459a3e1678fbcbc2ff352f37ab24ec5f2db98bde505dc664e6f3ab4cb31",
+      "bytes": 2660327,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/f3a86459a3e1678fbcbc2ff352f37ab24ec5f2db98bde505dc664e6f3ab4cb31/0000.gzpart"
+      ]
     },
     "logs/fault-metrics-20261119/prepared/status.json": {
       "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
@@ -7985,8 +8131,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "5a58a26dae9604159b4e1c74a6b682ad62ffc9c88e39f1c9cb4a3d21d54cc74c",
-      "bytes": 247097,
+      "sha256": "36dc261e5d394ecee4748ae65853cfcc525cd80d7e2c64564c59af3d89eb352f",
+      "bytes": 247635,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -9257,6 +9403,108 @@
   ],
   "live_snapshot": "Files are captured sequentially. Running rounds are partial; consult status/results.",
   "excluded_rebuildable_assets": [
+    {
+      "path": "logs/fault-holders-20261119/smoke/la64-1/vars.fd",
+      "bytes": 786432,
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12455936,
+      "sha256": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4765696,
+      "sha256": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/assets/la64/starryos",
+      "bytes": 248545472,
+      "sha256": "21b66b2ab44e90101b8fcc67294b64a0fc795769bc7bf42cb7c71acfd2641390",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/assets/la64/starryos.bin",
+      "bytes": 12455936,
+      "sha256": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4765696,
+      "sha256": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12455936,
+      "sha256": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/smoke/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4765696,
+      "sha256": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/prepared/assets/la64/starryos",
+      "bytes": 248545472,
+      "sha256": "21b66b2ab44e90101b8fcc67294b64a0fc795769bc7bf42cb7c71acfd2641390",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/prepared/assets/la64/starryos.bin",
+      "bytes": 12455936,
+      "sha256": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/prepared/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4765696,
+      "sha256": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/prepared/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/prepared/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/prepared/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12455936,
+      "sha256": "09c89e6aae0250c5267bee2c11a29f32d50e754f412aca4109d6b2290e1eb401",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-holders-20261119/prepared/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4765696,
+      "sha256": "30238b9d6e155c705434864d56d8705e33c386f9da07b61005c40852f3878b82",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
     {
       "path": "logs/fault-metrics-20261119/compile-700/la64-1/vars.fd",
       "bytes": 786432,

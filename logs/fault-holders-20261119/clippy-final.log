@@ -1,0 +1,16 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask clippy --package venuos-fault-metrics`
+clippy started at: 2026-11-19 09:44:27 +0800
+running clippy for 1 package(s) with 1 check(s) from /home/wzy/Venuos
+[1/1] venuos-fault-metrics (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p venuos-fault-metrics -- -D warnings
+   Compiling ax-crate-interface v0.5.8 (/home/wzy/Venuos/components/crate_interface)
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+ok: venuos-fault-metrics (base)
+clippy summary: 1 package(s), 1 check(s), 1 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 1, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-19 09:44:28 +0800
+clippy elapsed: 634ms
+all clippy checks passed
