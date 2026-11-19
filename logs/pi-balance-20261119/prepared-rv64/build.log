@@ -1,0 +1,22 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running `target/debug/tg-xtask starry build --config /home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml`
+[2026-11-19T11:16:42Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-19T11:16:42Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml
+[2026-11-19T11:16:42Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-blk,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc,starry-kernel/venuos-fault-metrics -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
