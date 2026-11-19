@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-19T16:39:29+0800",
+  "captured_at": "2026-11-19T16:44:42+0800",
   "code_commit": "a49629290f107072e23b540f725eeb87c86fba78",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -1505,6 +1505,76 @@
       "bytes": 147,
       "encoding": "plain",
       "file": "logs/pi-dispatch-20261119/supervisor-status.json"
+    },
+    "logs/post-pin-20261119/la64.stdout": {
+      "sha256": "a9e0e6c34e2f61a6b379c48cc5b6339ceb09f5d4b17196c7dc34199d8e4267aa",
+      "bytes": 82,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64.stdout"
+    },
+    "logs/post-pin-20261119/la64-launch.json": {
+      "sha256": "33942cb0be736f1a4d5b93d476c2bc26ad09544478267d883f8433cbb8ca2806",
+      "bytes": 751,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-launch.json"
+    },
+    "logs/post-pin-20261119/la64-compile-700/manifest.json": {
+      "sha256": "5223bdfb46b1b29ac0105fa8f9b60b7e7acfd4b5cc897dffc354cf1bdd1d0dcf",
+      "bytes": 4920,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-compile-700/manifest.json"
+    },
+    "logs/post-pin-20261119/la64-compile-700/status.json": {
+      "sha256": "2c3b0d19e1d98ee857beab4eeb407697b7e502329e25ec7854ee8c6a5cd3e200",
+      "bytes": 305,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-compile-700/status.json"
+    },
+    "logs/post-pin-20261119/la64-compile-700/la64-1/cmd.txt": {
+      "sha256": "7330f3308f5c522cbd276889a5c1aa17cd0d9de3673d762ca6cd184f101db544",
+      "bytes": 861,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-compile-700/la64-1/cmd.txt"
+    },
+    "logs/post-pin-20261119/la64-compile-700/la64-1/guest-command.txt": {
+      "sha256": "963a61a2576d891d2e530ec075ec7bb3861324d2ef5dfbf8334a08d2257190e5",
+      "bytes": 2720,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-compile-700/la64-1/guest-command.txt"
+    },
+    "logs/post-pin-20261119/la64-compile-700/la64-1/console.log": {
+      "sha256": "7240d8e66935cfcbf2a160be4c839d42f4b48f635fb5336520e0283e68d29a4e",
+      "bytes": 12956,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-compile-700/la64-1/console.log"
+    },
+    "logs/post-pin-20261119/la64-compile-700/la64-1/host.tsv": {
+      "sha256": "9d69b16c6d426929b7b4d1d6de2d5c59d1c517444cd223e03d3cc022339783d1",
+      "bytes": 8120,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-compile-700/la64-1/host.tsv"
+    },
+    "logs/post-pin-20261119/la64-compile-700/la64-1/affinity.json": {
+      "sha256": "6d612886309d94416fbff6bfe98b254dc4a08471d4f778734211284de327a02e",
+      "bytes": 5753,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/la64-compile-700/la64-1/affinity.json"
+    },
+    "logs/post-pin-20261119/la64-compile-700/assets/la64/starryos.axbt": {
+      "sha256": "7ef8b6230dd5cb36666c01bda61ea9a5697c4906efec6937713398cdbc5d8897",
+      "bytes": 2101589,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/7ef8b6230dd5cb36666c01bda61ea9a5697c4906efec6937713398cdbc5d8897/0000.gzpart"
+      ]
+    },
+    "logs/post-pin-20261119/la64-compile-700/assets/la64/starryos.axks": {
+      "sha256": "89479d133d46e05c5f1f581c5f729f2a11a564b8afc03c625d864f5544648fe0",
+      "bytes": 2662340,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/89479d133d46e05c5f1f581c5f729f2a11a564b8afc03c625d864f5544648fe0/0000.gzpart"
+      ]
     },
     "logs/pi-dispatch-20261119/prepared-control/status.json": {
       "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
@@ -9933,8 +10003,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "d0b1640a84b77902fbdf3a7b85ec081cb2af7ab9891891bead259c99517be973",
-      "bytes": 291213,
+      "sha256": "1c44fc88fde7f4181781c487e84989c479fecbf302d312fb3b7d55279efcea7d",
+      "bytes": 291751,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -11217,6 +11287,66 @@
   ],
   "live_snapshot": "Files are captured sequentially. Running rounds are partial; consult status/results.",
   "excluded_rebuildable_assets": [
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/la64-1/vars.fd",
+      "bytes": 786432,
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12611584,
+      "sha256": "8e0815a9f9be98e5288743ef54b26067aabc8a269e43f1734c535e3fdb83f4d6",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4764672,
+      "sha256": "dfb25422fe02a7f5cc7e208a48c387426abfc3c57a3dfd858a8bc54e12be9f75",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/assets/la64/starryos",
+      "bytes": 249005480,
+      "sha256": "835f61beb4827517ebaad1c4ae13d78caeeccddf651aa44458bb4fecccb95070",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/assets/la64/starryos.bin",
+      "bytes": 12611584,
+      "sha256": "8e0815a9f9be98e5288743ef54b26067aabc8a269e43f1734c535e3fdb83f4d6",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4764672,
+      "sha256": "dfb25422fe02a7f5cc7e208a48c387426abfc3c57a3dfd858a8bc54e12be9f75",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12611584,
+      "sha256": "8e0815a9f9be98e5288743ef54b26067aabc8a269e43f1734c535e3fdb83f4d6",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/post-pin-20261119/la64-compile-700/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4764672,
+      "sha256": "dfb25422fe02a7f5cc7e208a48c387426abfc3c57a3dfd858a8bc54e12be9f75",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
     {
       "path": "logs/pi-dispatch-20261119/timing/candidate-3/la64-1/vars.fd",
       "bytes": 786432,
