@@ -1,0 +1,474 @@
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
+     Running `target/debug/tg-xtask arceos test qemu --test-group rust --test-case task-fair-idle-pull --target loongarch64-unknown-none-softfloat`
+[2026-11-19T13:01:57Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-19T13:01:57Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+running arceos rust qemu tests for arch: loongarch64 (target: loongarch64-unknown-none-softfloat, cases: 1)
+Using build config: /home/wzy/Venuos/test-suit/arceos/rust/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-19T13:01:57Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/test-suit/arceos/rust/build-loongarch64-unknown-none-softfloat.toml
+[2026-11-19T13:01:57Z INFO  ostool::run::qemu] Using QEMU config file: /home/wzy/Venuos/test-suit/arceos/rust/qemu-loongarch64.toml
+generating FAT32 rootfs /home/wzy/Venuos/tmp/axbuild/runtime-assets/arceos/rust/disk.img ...
+generating FAT32 rootfs /home/wzy/Venuos/tmp/axbuild/runtime-assets/arceos/rust/disk.img ... done
+[axbuild] cargo build package=arceos-test-suit target=scripts/targets/std/pie/loongarch64-unknown-linux-musl.json config=/home/wzy/Venuos/test-suit/arceos/rust/build-loongarch64-unknown-none-softfloat.toml ...
+sh -c /home/wzy/Venuos/target/axbuild/std/prebuild/prebuild-loongarch64-unknown-linux-musl-b97646e535bd2108.sh
+AR_loongarch64_unknown_linux_musl=loongarch64-linux-musl-ar
+AX_LOG=info
+AX_TARGET=loongarch64-unknown-none-softfloat
+BACKTRACE=y
+BINDGEN_EXTRA_CLANG_ARGS_loongarch64_unknown_linux_musl=--target=loongarch64-linux-musl --sysroot=/home/wzy/opt/loongarch64-linux-musl-cross/bin/../loongarch64-linux-musl --gcc-toolchain=/home/wzy/opt/loongarch64-linux-musl-cross -isystem /home/wzy/opt/loongarch64-linux-musl-cross/bin/../loongarch64-linux-musl/include -isystem /home/wzy/opt/loongarch64-linux-musl-cross/lib/gcc/loongarch64-linux-musl/13.2.0/include -mabi=lp64s -msoft-float
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+CC_loongarch64_unknown_linux_musl=loongarch64-linux-musl-cc
+CFLAGS_loongarch64_unknown_linux_musl=-mabi=lp64s -msoft-float -fno-stack-protector
+CXXFLAGS_loongarch64_unknown_linux_musl=-mabi=lp64s -msoft-float -fno-stack-protector
+DWARF=y
+SMP=4
+cargo build --config /home/wzy/Venuos/target/axbuild/std/config/3ef62389a18e63c2/config-loongarch64-unknown-linux-musl-dynamic.toml -p arceos-test-suit --target scripts/targets/std/pie/loongarch64-unknown-linux-musl.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-std/smp,task-fair-idle-pull -Z json-target-spec --config target."loongarch64-unknown-linux-musl".rustflags=["-Zstack-protector=strong"] --release --message-format json-render-diagnostics
+   Compiling compiler_builtins v0.1.160 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling libc v0.2.189
+   Compiling std v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+   Compiling thiserror v2.0.21
+   Compiling heapless v0.9.3
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling libc v0.2.190
+   Compiling rust_decimal v1.43.0
+   Compiling anyhow v1.0.104
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling syscalls v0.8.1
+   Compiling num-traits v0.2.19
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ptr_meta_derive v0.3.2
+   Compiling uefi-macros v0.19.0
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling rustc-std-workspace-core v1.99.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc)
+   Compiling cfg-if v1.0.4
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling unwind v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_abort v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_abort)
+   Compiling panic_unwind v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling std_detect v0.1.5 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+   Compiling hashbrown v0.17.1
+   Compiling proc_macro v0.0.0 (/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling bitflags v2.13.2
+   Compiling byteorder v1.5.0
+   Compiling log v0.4.34
+   Compiling stable_deref_trait v1.2.1
+   Compiling bit_field v0.10.3
+   Compiling as-any v0.3.2
+   Compiling cfg-if v1.0.5
+   Compiling num-align v0.1.0
+   Compiling ax-memory-addr v0.7.1 (/home/wzy/Venuos/memory/memory_addr)
+   Compiling scopeguard v1.2.0
+   Compiling trait-ffi v0.3.1 (/home/wzy/Venuos/components/trait-ffi/trait-ffi)
+   Compiling tock-registers v0.10.1
+   Compiling ax-lazyinit v0.5.1 (/home/wzy/Venuos/components/ax-lazyinit)
+   Compiling derive_more v2.1.1
+   Compiling ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+   Compiling arrayvec v0.7.8
+   Compiling const-str v1.1.0
+   Compiling const-default v1.0.0
+   Compiling uguid v2.2.1
+   Compiling utf8-width v0.1.9
+   Compiling mbarrier v0.1.3
+   Compiling ptr_meta v0.3.2
+   Compiling strum v0.27.2
+   Compiling fdt-parser v0.4.19
+   Compiling linux-raw-sys v0.12.1
+   Compiling ax-linked-list-r4l v0.5.7 (/home/wzy/Venuos/components/linked_list_r4l)
+   Compiling bitmaps v3.2.1
+   Compiling axpanic v0.1.1 (/home/wzy/Venuos/components/axpanic)
+   Compiling memchr v2.8.3
+   Compiling ax-ctor-bare v0.4.10 (/home/wzy/Venuos/components/ctor_bare/ctor_bare)
+   Compiling rdif-def v0.4.1 (/home/wzy/Venuos/drivers/interface/rdif-def)
+   Compiling irq-framework v0.5.0 (/home/wzy/Venuos/components/irq-framework)
+   Compiling lock_api v0.4.14
+   Compiling axbacktrace v0.4.12 (/home/wzy/Venuos/components/axbacktrace)
+   Compiling ax-memory-set v0.8.0 (/home/wzy/Venuos/memory/memory_set)
+   Compiling ucs2 v0.3.3
+   Compiling mmio-api v0.3.1 (/home/wzy/Venuos/memory/mmio-api)
+   Compiling loongArch64 v0.2.6
+   Compiling pci_types v0.10.1
+   Compiling rdif-serial v0.10.1 (/home/wzy/Venuos/drivers/interface/rdif-serial)
+   Compiling rdif-base v0.9.1 (/home/wzy/Venuos/drivers/interface/rdif-base)
+   Compiling hash32 v0.3.1
+   Compiling buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+   Compiling rdif-iommu v0.1.0 (/home/wzy/Venuos/drivers/interface/rdif-iommu)
+   Compiling rdif-reset v0.2.1 (/home/wzy/Venuos/drivers/interface/rdif-reset)
+   Compiling rdif-clk v0.5.7 (/home/wzy/Venuos/drivers/interface/rdif-clk)
+   Compiling rdif-power v0.9.1 (/home/wzy/Venuos/drivers/interface/rdif-power)
+   Compiling rdif-cpufreq v0.1.0 (/home/wzy/Venuos/drivers/interface/rdif-cpufreq)
+   Compiling ax-log v0.6.1 (/home/wzy/Venuos/os/arceos/modules/axlog)
+   Compiling dma-api v0.10.2 (/home/wzy/Venuos/memory/dma-api)
+   Compiling spinning_top v0.3.0
+   Compiling ax-sched v0.5.11 (/home/wzy/Venuos/components/axsched)
+   Compiling uefi-raw v0.14.0
+   Compiling rdif-msi v0.3.1 (/home/wzy/Venuos/drivers/interface/rdif-msi)
+   Compiling rdif-intc v0.16.1 (/home/wzy/Venuos/drivers/interface/rdif-intc)
+   Compiling rdif-pcie v0.3.1 (/home/wzy/Venuos/drivers/interface/rdif-pcie)
+   Compiling acpi v6.1.1
+   Compiling ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+   Compiling axpoll v0.7.0 (/home/wzy/Venuos/components/axpoll)
+   Compiling loongarch-intc-driver v0.1.1 (/home/wzy/Venuos/drivers/intc/loongarch-intc-driver)
+   Compiling pcie v0.7.1 (/home/wzy/Venuos/drivers/pci/pcie)
+   Compiling axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+   Compiling chrono v0.4.45
+   Compiling ax-cpumask v0.4.1 (/home/wzy/Venuos/components/cpumask)
+   Compiling flatten_objects v0.2.4
+   Compiling rlsf v0.2.3
+   Compiling page-table-generic v0.9.1 (/home/wzy/Venuos/memory/page-table-generic)
+   Compiling fdt-raw v0.3.0
+   Compiling some-serial v0.7.8 (/home/wzy/Venuos/drivers/serial/some-serial)
+   Compiling ranges-ext v0.6.4 (/home/wzy/Venuos/memory/ranges-ext)
+   Compiling ax-io v0.7.2 (/home/wzy/Venuos/components/axio)
+   Compiling byte-unit v5.2.6
+   Compiling kernutil v0.3.1 (/home/wzy/Venuos/components/kernutil)
+   Compiling fdt-edit v0.2.3
+   Compiling rdif-pinctrl v0.2.1 (/home/wzy/Venuos/drivers/interface/rdif-pinctrl)
+   Compiling rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+   Compiling uefi v0.37.0
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling arceos-test-suit v0.3.1 (/home/wzy/Venuos/test-suit/arceos/rust)
+    Finished `release` profile [optimized] target(s) in 23.96s
+[axbuild] cargo build package=arceos-test-suit target=scripts/targets/std/pie/loongarch64-unknown-linux-musl.json config=/home/wzy/Venuos/test-suit/arceos/rust/build-loongarch64-unknown-none-softfloat.toml ... done (24.32s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release
+[1/1] arceos rust qemu task-fair-idle-pull
+  host http server: 127.0.0.1:18183
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit.initramfs.cpio
+host initramfs: /home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit.initramfs.symbols_kernel.axks.cpio
+[axbuild] qemu run package=arceos-test-suit target=scripts/targets/std/pie/loongarch64-unknown-linux-musl.json ...
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit
+  bin: /home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit /home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit.bin
+Preparing OVMF firmware for architecture: LoongArch64
+qemu-system-loongarch64 -m 2G -smp 4 -device nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65 -drive id=disk0,if=none,format=raw,file=/home/wzy/Venuos/tmp/axbuild/runtime-assets/arceos/rust/disk.img,snapshot=on -device virtio-net-pci,netdev=net0 -netdev user,id=net0 -device virtio-gpu-pci -display none -serial mon:stdio -machine virt -drive if=pflash,format=raw,unit=0,readonly=on,file=/tmp/ostool/ovmf/loongarch64/code.fd -drive if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit.vars.fd -drive format=raw,file=fat:rw:/home/wzy/Venuos/target/loongarch64-unknown-linux-musl/release/arceos-test-suit.esp
+InitializeExceptions,IrqEnabled = 0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03040002 I0
+PROGRESS CODE: V03040003 I0
+PROGRESS CODE: V03041001 I0
+PROGRESS CODE: V03051005 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02011000 I0
+PROGRESS CODE: V02011001 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V02010004 I0
+[2J[01;01H[=3h[2J[01;01HPROGRESS CODE: V01040001 I0
+PROGRESS CODE: V02010000 I0
+PROGRESS CODE: V02010004 I0
+PROGRESS CODE: V03051007 I0
+PROGRESS CODE: V03051001 I0
+ERROR: C40000002:V03051002 I0 6D33944A-EC75-4855-A54D-809C75241F6C F2719C0
+BdsDxe: failed to load Boot0001 "UEFI QEMU NVMe Ctrl tgoskits 1" from PciRoot(0x0)/Pci(0x1,0x0)/NVMe(0x1,00-00-00-00-00-00-00-00): Not Found
+PROGRESS CODE: V03051001 I0
+PROGRESS CODE: V03058000 I0
+BdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0)
+PROGRESS CODE: V03058001 I0
+BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0)
+UEFI application started.
+UEFI host initramfs loaded: 1519328 bytes
+UEFI console ok.
+No FDT found in UEFI config tables.
+Found ACPI 1.0 RSDP at address: 0xdf7f000
+Found ACPI 2.0 RSDP at address: 0xdf7f014
+Using ACPI 2 RSDP at address: 0xdf7f014
+UEFI setup.
+Kernel LMA: 0xc219000
+Found Full16550
+  Base address: 0x1fe001e0
+  Baud rate: Some(115200)
+  Clock frequency: None
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Exiting UEFI boot services...
+PROGRESS CODE: V03101019 I0
+Exited boot services, memory map obtained.
+VM Load @PA:0xc219000
+VM Load Offset: 0x8c219000
+Memory Map:
+  Free   0x00000000000000 - 0x0000000c0a6000 (192.65 MiB)
+  Boot   0x0000000c0a6000 - 0x0000000c219000 (1.45 MiB)
+  KImg   0x0000000c219000 - 0x0000000c600000 (3.9 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df75000 (20 KiB)
+  Rsv    0x0000000df75000 - 0x0000000e160000 (1.92 MiB)
+  Free   0x0000000e160000 - 0x0000000e2a4000 (1.27 MiB)
+  Rsv    0x0000000e2a4000 - 0x0000000f060000 (13.73 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f272000 (264 KiB)
+  Rsv    0x0000000f272000 - 0x0000000f2ae000 (240 KiB)
+  Free   0x0000000f2ae000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  Free   0x00000080000000 - 0x000000f0000000 (1.75 GiB)
+Initialize RAM allocator: 0x0..0xc0a6000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x104000 bytes (4 CPUs)
+Flushed RAM used range to memory map: 0x0..0x1000, current: 0x1000
+Flushed RAM used range to memory map: 0x1000..0x105000, current: 0x105000
+CPU-local areas allocated at 0x1000 - 0x105000
+CPU boot vectors: 0x900000000c359000, refill: 0xc34a000
+Page table entry flags: PteConfig { read: true, writable: true, executable: true, lower: false, dirty: false, global: false, mem_attr: Normal }
+KImage              : [0xffffffff80000000, 0xffffffff80400000) -> [0x000000000c219000, 0x000000000c619000) (4 MiB)
+Mapping: vaddr=0xffffffff80000000, paddr=0xc219000, size=0x400000
+Boot page table at physical address: 0x105000
+MMU Entry point at physical address: 0xc336fc0
+MMU Entry virtual address: 0xffffffff8011dfc0
+Setting up page table...
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff8011dfc0, sp=0x900000000c4df000
+Early console initialized at vaddr 0x800000001fe001e0
+Early console setup complete.
+Trap vector at 0x900000000c359000
+Memory Map:
+  Rsv    0x00000000000000 - 0x00000000001000 (4 KiB)
+  PerCPU 0x00000000001000 - 0x00000000105000 (1.02 MiB)
+  Boot   0x00000000105000 - 0x0000000010a000 (20 KiB)
+  Free   0x0000000010a000 - 0x0000000c0a6000 (191.61 MiB)
+  Boot   0x0000000c0a6000 - 0x0000000c219000 (1.45 MiB)
+  KImg   0x0000000c219000 - 0x0000000c600000 (3.9 MiB)
+  Free   0x0000000c600000 - 0x0000000d410000 (14.06 MiB)
+  Rsv    0x0000000d410000 - 0x0000000d420000 (64 KiB)
+  Free   0x0000000d420000 - 0x0000000d990000 (5.44 MiB)
+  Rsv    0x0000000d990000 - 0x0000000dba0000 (2.06 MiB)
+  Free   0x0000000dba0000 - 0x0000000dc00000 (384 KiB)
+  Rsv    0x0000000dc00000 - 0x0000000dd20000 (1.13 MiB)
+  Free   0x0000000dd20000 - 0x0000000dde0000 (768 KiB)
+  Rsv    0x0000000dde0000 - 0x0000000df70000 (1.56 MiB)
+  Free   0x0000000df70000 - 0x0000000df75000 (20 KiB)
+  Rsv    0x0000000df75000 - 0x0000000e160000 (1.92 MiB)
+  Free   0x0000000e160000 - 0x0000000e2a4000 (1.27 MiB)
+  Rsv    0x0000000e2a4000 - 0x0000000f060000 (13.73 MiB)
+  Free   0x0000000f060000 - 0x0000000f1e0000 (1.5 MiB)
+  Rsv    0x0000000f1e0000 - 0x0000000f230000 (320 KiB)
+  Free   0x0000000f230000 - 0x0000000f272000 (264 KiB)
+  Rsv    0x0000000f272000 - 0x0000000f2ae000 (240 KiB)
+  Free   0x0000000f2ae000 - 0x00000010000000 (13.32 MiB)
+  MMIO   0x000000100d0000 - 0x000000100d1000 (4 KiB)
+  MMIO   0x000000100e0000 - 0x000000100e1000 (4 KiB)
+  MMIO   0x0000001d000000 - 0x0000001d0c0000 (768 KiB)
+  MMIO   0x0000001fe00000 - 0x0000001fe01000 (4 KiB)
+  Free   0x00000080000000 - 0x000000f0000000 (1.75 GiB)
+Jumping to main entry point at 0xffffffff800fb200 with SP 0x9000000000042000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = loongarch64
+platform = acpi
+target = loongarch64-unknown-none-softfloat
+build_mode = 
+log_level = info
+backtrace = false
+smp = 4
+
+[37m[  4.482605 0 [37max_runtime::bootstrap:97] [32mLogging is enabled.[m[m
+[37m[  4.483077 0 [37max_runtime::bootstrap:98] [32mPrimary CPU 0 started, arg = 0x0.[m[m
+[37m[  4.483258 0 [37max_runtime::bootstrap:100] [32mFound physcial memory regions:[m[m
+[37m[  4.485344 0 [37max_runtime::bootstrap:102] [32m  [PA:0x0, PA:0x1000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.485732 0 [37max_runtime::bootstrap:102] [32m  [PA:0x1000, PA:0x105000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.485957 0 [37max_runtime::bootstrap:102] [32m  [PA:0x105000, PA:0x10a000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.486171 0 [37max_runtime::bootstrap:102] [32m  [PA:0x10a000, PA:0xc0a6000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.486376 0 [37max_runtime::bootstrap:102] [32m  [PA:0xc0a6000, PA:0xc219000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.486582 0 [37max_runtime::bootstrap:102] [32m  [PA:0xc219000, PA:0xc600000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.486787 0 [37max_runtime::bootstrap:102] [32m  [PA:0xc600000, PA:0xd410000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.487004 0 [37max_runtime::bootstrap:102] [32m  [PA:0xd410000, PA:0xd420000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.487210 0 [37max_runtime::bootstrap:102] [32m  [PA:0xd420000, PA:0xd990000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.487419 0 [37max_runtime::bootstrap:102] [32m  [PA:0xd990000, PA:0xdba0000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.487623 0 [37max_runtime::bootstrap:102] [32m  [PA:0xdba0000, PA:0xdc00000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.487837 0 [37max_runtime::bootstrap:102] [32m  [PA:0xdc00000, PA:0xdd20000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.488043 0 [37max_runtime::bootstrap:102] [32m  [PA:0xdd20000, PA:0xdde0000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.488247 0 [37max_runtime::bootstrap:102] [32m  [PA:0xdde0000, PA:0xdf70000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.488451 0 [37max_runtime::bootstrap:102] [32m  [PA:0xdf70000, PA:0xdf75000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.488655 0 [37max_runtime::bootstrap:102] [32m  [PA:0xdf75000, PA:0xe160000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.488869 0 [37max_runtime::bootstrap:102] [32m  [PA:0xe160000, PA:0xe2a4000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.489074 0 [37max_runtime::bootstrap:102] [32m  [PA:0xe2a4000, PA:0xf060000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.489278 0 [37max_runtime::bootstrap:102] [32m  [PA:0xf060000, PA:0xf1e0000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.489483 0 [37max_runtime::bootstrap:102] [32m  [PA:0xf1e0000, PA:0xf230000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.489687 0 [37max_runtime::bootstrap:102] [32m  [PA:0xf230000, PA:0xf272000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.489902 0 [37max_runtime::bootstrap:102] [32m  [PA:0xf272000, PA:0xf2ae000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.490112 0 [37max_runtime::bootstrap:102] [32m  [PA:0xf2ae000, PA:0x10000000) reserved (READ | WRITE | EXECUTE | RESERVED)[m[m
+[37m[  4.490317 0 [37max_runtime::bootstrap:102] [32m  [PA:0x100d0000, PA:0x100d1000) mmio (READ | WRITE | DEVICE | RESERVED)[m[m
+[37m[  4.490519 0 [37max_runtime::bootstrap:102] [32m  [PA:0x100e0000, PA:0x100e1000) mmio (READ | WRITE | DEVICE | RESERVED)[m[m
+[37m[  4.490720 0 [37max_runtime::bootstrap:102] [32m  [PA:0x1d000000, PA:0x1d0c0000) mmio (READ | WRITE | DEVICE | RESERVED)[m[m
+[37m[  4.490932 0 [37max_runtime::bootstrap:102] [32m  [PA:0x1fe00000, PA:0x1fe01000) mmio (READ | WRITE | DEVICE | RESERVED)[m[m
+[37m[  4.491131 0 [37max_runtime::bootstrap:102] [32m  [PA:0x80000000, PA:0xf0000000) free memory (READ | WRITE | FREE)[m[m
+[37m[  4.491368 0 [37max_runtime::boot_memory:6] [32mInitialize global memory allocator...[m[m
+[37m[  4.491544 0 [37max_runtime::boot_memory:7] [32m  use buddy-slab-allocator allocator.[m[m
+[37m[  4.491889 0 [37max_alloc::buddy_slab:173] [32mInitialize global memory allocator, start_vaddr: 0x9000000080000000, size: 0x70000000[m[m
+[37m[  4.494345 0 [37max_alloc::buddy_slab:429] [32mglobal allocator initialized[m[m
+[37m[  4.496030 0 [37max_runtime::bootstrap:147] [32mkernel aspace: [VA:0xffff800000000000, VA:0xffffffffffffffff)[m[m
+[37m[  4.496352 0 [37max_mm:136] [32mInitialize virtual memory management...[m[m
+[37m[  4.514850 0:4294967296 [37max_runtime::bootstrap:44] [32mInitialize platform devices...[m[m
+[37m[  4.515408 0:4294967296 [37msomehal::driver:11] [32mInitializing rdrive with ACPI RSDP at 0xdf7f014[m[m
+[37m[  4.518287 0:4294967296 [37macpi::aml:106] [32mInitializing AML interpreter v6.1.1[m[m
+[37m[  4.550119 0:4294967296 [37macpi::aml:289] [32mInitialized 20 devices[m[m
+[37m[  4.578601 0:4294967296 [37mrdrive::probe::acpi:1119] [32mACPI initialized: 1 PCI ECAM region(s), 0 IOAPIC(s), 1 PCH-PIC(s)[m[m
+[37m[  4.582367 0:4294967296 [37max_runtime::bootstrap:171] [32mInitialize interrupt handlers...[m[m
+[37m[  4.605249 0:4294967296 [37max_runtime::devices:2] [32mProbe platform devices...[m[m
+[37m[  4.614180 0:4294967296 [37max_driver::serial::ns16550:154] [32mProbing ACPI NS16550 serial device: \_SB_.COM0[m[m
+[37m[  4.615036 0:4294967296 [37max_driver::serial::ns16550:163] [32mACPI NS16550 serial@0x1fe001e0 registered successfully[m[m
+[37m[  4.624529 0:4294967296 [37max_runtime::serial:1148] [32mserial runtime NS16550 UART ready: cpu=0, irq=Some(Source(AcpiGsiRoute(AcpiGsiRoute { gsi: 66, vector: 114, controller: PchPic, controller_id: 0, controller_address: 268435456, controller_input: 2, trigger: Level, polarity: ActiveHigh }))), polling=false[m[m
+[37m[  4.633933 0:4294967296 [37max_runtime::bootstrap:201] [32mruntime console active: serial0, ttyS0[m[m
+ArceOS test suite run begin: 1 tests
+[37m[  4.637983 1 [37max_runtime::mp:71] [32mSecondary CPU 1 started.[m[m
+ARCEOS_TEST_BEGIN feature=task-fair-idle-pull name=late Fair backlog kicks an idle CPU
+[37m[  4.638172 2 [37max_runtime::mp:71] [32mSecondary CPU 2 started.[m[m
+[37m[  4.638375 3 [37max_runtime::mp:71] [32mSecondary CPU 3 started.[m[m
+[37m[  4.638438 0:4294967296 [37max_runtime::bootstrap:238] [32mPrimary CPU 0 init OK.[m[m
+[37m[  4.641065 1:4294967301 [37max_runtime::mp:116] [32mSecondary CPU 1 init OK.[m[m
+[37m[  4.641052 2:4294967302 [37max_runtime::mp:116] [32mSecondary CPU 2 init OK.[m[m
+[37m[  4.641031 3:4294967303 [37max_runtime::mp:116] [32mSecondary CPU 3 init OK.[m[m
+ARCEOS_TEST_END feature=task-fair-idle-pull name=late Fair backlog kicks an idle CPU status=pass elapsed_ms=39
+ArceOS test suite run OK!
+[axbuild] qemu run package=arceos-test-suit target=scripts/targets/std/pie/loongarch64-unknown-linux-musl.json ... done (5.45s)
+ok: task-fair-idle-pull (5.47s)
+
+arceos rust qemu test summary:
+  PASS task-fair-idle-pull (5.47s)
+result: 1/1 case(s) passed
+total: 34.41s
+all arceos rust qemu tests passed

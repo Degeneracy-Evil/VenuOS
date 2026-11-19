@@ -1,0 +1,44 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running `target/debug/tg-xtask clippy --package ax-task`
+clippy started at: 2026-11-19 21:01:51 +0800
+running clippy for 1 package(s) with 7 check(s) from /home/wzy/Venuos
+[1/7] ax-task (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s
+ok: ax-task (base)
+[2/7] ax-task (feature: fault-injection)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features fault-injection -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.21s
+ok: ax-task (feature: fault-injection)
+[3/7] ax-task (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features lockdep -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.24s
+ok: ax-task (feature: lockdep)
+[4/7] ax-task (feature: qperf-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features qperf-metrics -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.20s
+ok: ax-task (feature: qperf-metrics)
+[5/7] ax-task (feature: smp)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features smp -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.20s
+ok: ax-task (feature: smp)
+[6/7] ax-task (feature: venuos-fault-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features venuos-fault-metrics -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.28s
+ok: ax-task (feature: venuos-fault-metrics)
+[7/7] ax-task (feature: host-test)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --tests --no-default-features --features host-test -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.35s
+ok: ax-task (feature: host-test)
+clippy summary: 1 package(s), 7 check(s), 1 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 7, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-19 21:02:00 +0800
+clippy elapsed: 9s
+all clippy checks passed

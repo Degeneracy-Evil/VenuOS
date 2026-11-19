@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/wzy/venuos-idle-pull-control-20261119/venuos/scripts/buildstorm-ab.py", line 165, in <module>
+    main()
+    ~~~~^^
+  File "/home/wzy/venuos-idle-pull-control-20261119/venuos/scripts/buildstorm-ab.py", line 159, in main
+    prepare_candidate(args.output.resolve(), args.control.resolve(), args.prepare_config.resolve(), args.arch)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wzy/venuos-idle-pull-control-20261119/venuos/scripts/buildstorm-ab.py", line 46, in prepare_candidate
+    shutil.copy2(release / name, frozen / name)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/shutil.py", line 529, in copy2
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/shutil.py", line 313, in copyfile
+    with open(src, 'rb') as fsrc:
+         ~~~~^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/wzy/venuos-idle-pull-control-20261119/target/loongarch64-unknown-none-softfloat/release/starryos.bin'
