@@ -46,6 +46,8 @@ pub struct SwitchInCompletion {
     extension: Option<ThreadExtensionView>,
     charged_runtime_ns: u64,
     trace_wake: Option<fn()>,
+    #[cfg(feature = "venuos-fault-metrics")]
+    owner: Option<CpuId>,
 }
 
 impl SwitchInCompletion {
@@ -55,12 +57,15 @@ impl SwitchInCompletion {
         extension: None,
         charged_runtime_ns: 0,
         trace_wake: None,
+        #[cfg(feature = "venuos-fault-metrics")]
+        owner: None,
     };
 
     pub(crate) fn for_core(
         core: &ThreadCore,
         policy: SchedulePolicy,
         charged_runtime_ns: u64,
+        #[cfg(feature = "venuos-fault-metrics")] owner: CpuId,
     ) -> Self {
         Self {
             thread: Some(core.id()),
@@ -68,6 +73,8 @@ impl SwitchInCompletion {
             extension: core.extension_view(),
             charged_runtime_ns,
             trace_wake: None,
+            #[cfg(feature = "venuos-fault-metrics")]
+            owner: Some(owner),
         }
     }
 
@@ -79,8 +86,8 @@ impl SwitchInCompletion {
     #[doc(hidden)]
     pub fn finish(self) {
         #[cfg(feature = "venuos-fault-metrics")]
-        if let Some(thread) = self.thread {
-            venuos_fault_metrics::handoff::on_cpu(thread.as_u64());
+        if let (Some(thread), Some(owner)) = (self.thread, self.owner) {
+            venuos_fault_metrics::handoff::on_cpu(thread.as_u64(), owner.as_u32());
         }
         if let (Some(thread), Some(policy), Some(extension)) =
             (self.thread, self.policy, self.extension)

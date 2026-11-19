@@ -14,6 +14,8 @@ static INODE: AtomicU64 = AtomicU64::new(0);
 static LOCK: AtomicU64 = AtomicU64::new(0);
 // Reject unrelated scheduler events without taking the binding lock.
 static SELECTED_THREAD: AtomicU64 = AtomicU64::new(0);
+// Encodes the CPU index plus one until its first scheduler observation.
+static PENDING_CPU: AtomicU64 = AtomicU64::new(0);
 
 /// Identity retained by the release path until it delivers the selected wake.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -28,6 +30,8 @@ struct Publication {
     key: WakeKey,
     wake_ns: Option<u64>,
     runnable_ns: Option<u64>,
+    target_cpu: Option<u32>,
+    scheduler_entry_ns: Option<u64>,
     selected_ns: Option<u64>,
     on_cpu_ns: Option<u64>,
 }
@@ -36,21 +40,40 @@ struct Publication {
 struct DeliveryOffsets {
     // Store offset + 1 so Option<DeliveryOffsets> has no extra tag.
     wake: NonZeroU32,
-    runnable: u32,
-    on_cpu: u32,
-    selected: Option<NonZeroU32>,
+    runnable: Offset24,
+    on_cpu: Offset24,
+    selected: Offset24,
+    scheduler_entry: Offset24,
+}
+
+/// Exact nanosecond offsets up to 16,777,214 ns. Zero encodes a missing stamp.
+#[derive(Clone, Copy, Debug, Default)]
+struct Offset24([u8; 3]);
+
+impl Offset24 {
+    fn encode(ns: u64) -> Option<Self> {
+        let [lo, mid, hi, overflow] = u32::try_from(ns).ok()?.checked_add(1)?.to_le_bytes();
+        (overflow == 0).then_some(Self([lo, mid, hi]))
+    }
+
+    fn decode(self) -> Option<u64> {
+        let [lo, mid, hi] = self.0;
+        u32::from_le_bytes([lo, mid, hi, 0])
+            .checked_sub(1)
+            .map(u64::from)
+    }
 }
 
 impl Publication {
     fn delivery_offsets_ns(&self) -> Option<DeliveryOffsets> {
-        let offset =
-            |timestamp: u64| u32::try_from(timestamp.checked_sub(self.key.release_ns.get())?).ok();
-        let encoded = |timestamp| NonZeroU32::new(offset(timestamp)?.checked_add(1)?);
+        let offset = |timestamp: u64| timestamp.checked_sub(self.key.release_ns.get());
+        let short = |timestamp| Offset24::encode(offset(timestamp)?);
         Some(DeliveryOffsets {
-            wake: encoded(self.wake_ns?)?,
-            runnable: offset(self.runnable_ns?)?,
-            on_cpu: offset(self.on_cpu_ns?)?,
-            selected: self.selected_ns.and_then(encoded),
+            wake: NonZeroU32::new(u32::try_from(offset(self.wake_ns?)?).ok()?.checked_add(1)?)?,
+            runnable: short(self.runnable_ns?)?,
+            on_cpu: short(self.on_cpu_ns?)?,
+            selected: self.selected_ns.and_then(short).unwrap_or_default(),
+            scheduler_entry: self.scheduler_entry_ns.and_then(short).unwrap_or_default(),
         })
     }
 }
@@ -71,6 +94,7 @@ pub(super) fn reset(device: u64, inode: u64) {
     LOCK.store(0, Ordering::Release);
     *publication = None;
     SELECTED_THREAD.store(0, Ordering::Release);
+    PENDING_CPU.store(0, Ordering::Release);
 }
 
 /// Binds the requested inode to its unique PI mutex lifetime.
@@ -129,9 +153,12 @@ pub fn ownerless(lock: u64, thread: u64, wait_generation: u64) -> Option<WakeKey
         key,
         wake_ns: None,
         runnable_ns: None,
+        target_cpu: None,
+        scheduler_entry_ns: None,
         selected_ns: None,
         on_cpu_ns: None,
     });
+    PENDING_CPU.store(0, Ordering::Release);
     SELECTED_THREAD.store(thread, Ordering::Release);
     Some(key)
 }
@@ -149,7 +176,7 @@ pub fn wake_enter(key: WakeKey) {
 
 /// Records the selected thread's runnable publication before runqueue unlock.
 /// The timestamp must use the same monotonic clock as this capture.
-pub fn wake_publish(thread: u64, timestamp_ns: u64) {
+pub fn wake_publish(thread: u64, cpu: u32, timestamp_ns: u64) {
     if SELECTED_THREAD.load(Ordering::Acquire) != thread || ACTIVE.load(Ordering::Acquire) == 0 {
         return;
     }
@@ -161,6 +188,31 @@ pub fn wake_publish(thread: u64, timestamp_ns: u64) {
         && publication.runnable_ns.is_none()
     {
         publication.runnable_ns = Some(timestamp_ns);
+        publication.target_cpu = Some(cpu);
+        PENDING_CPU.store(u64::from(cpu) + 1, Ordering::Release);
+    }
+}
+
+/// Records the target CPU's first scheduler request observation after runnable publication.
+pub fn scheduler_entry(cpu: u32) {
+    if PENDING_CPU.load(Ordering::Acquire) != u64::from(cpu) + 1 {
+        return;
+    }
+    let Some(clock) = CLOCK.get() else {
+        return;
+    };
+    let entered = clock();
+    let mut publication = BIND.lock_irqsave();
+    if let Some(publication) = publication.as_mut()
+        && publication.key.window == ACTIVE.load(Ordering::Acquire)
+        && publication.target_cpu == Some(cpu)
+        && publication
+            .runnable_ns
+            .is_some_and(|runnable| runnable <= entered)
+        && publication.scheduler_entry_ns.is_none()
+    {
+        publication.scheduler_entry_ns = Some(entered);
+        PENDING_CPU.store(0, Ordering::Release);
     }
 }
 
@@ -181,7 +233,7 @@ pub fn switch_selected(thread: u64) {
 }
 
 /// Records the first completed switch to the selected thread after wake publication.
-pub fn on_cpu(thread: u64) {
+pub fn on_cpu(thread: u64, cpu: u32) {
     if SELECTED_THREAD.load(Ordering::Acquire) != thread || ACTIVE.load(Ordering::Acquire) == 0 {
         return;
     }
@@ -193,6 +245,10 @@ pub fn on_cpu(thread: u64) {
         && publication.on_cpu_ns.is_none()
     {
         publication.on_cpu_ns = CLOCK.get().map(|clock| clock());
+        if publication.target_cpu != Some(cpu) {
+            publication.scheduler_entry_ns = None;
+        }
+        PENDING_CPU.store(0, Ordering::Release);
     }
 }
 
@@ -208,6 +264,7 @@ pub fn claim(lock: u64, thread: u64, wait_generation: u64) -> Option<ClaimSnapsh
     }
     let publication = publication.take()?;
     SELECTED_THREAD.store(0, Ordering::Release);
+    PENDING_CPU.store(0, Ordering::Release);
     let key = publication.key;
     if key.window != window {
         return None;
@@ -241,14 +298,15 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
             ] {
                 shard.stages[stage as usize].record(ns);
             }
-            if let Some((wake, runnable, on_cpu, selected)) =
-                snapshot.delivery_offsets_ns.map(|offsets| {
-                    (
+            if let Some((wake, runnable, on_cpu, selected, scheduler_entry)) =
+                snapshot.delivery_offsets_ns.and_then(|offsets| {
+                    Some((
                         u64::from(offsets.wake.get() - 1),
-                        u64::from(offsets.runnable),
-                        u64::from(offsets.on_cpu),
-                        offsets.selected.map(|stamp| u64::from(stamp.get() - 1)),
-                    )
+                        offsets.runnable.decode()?,
+                        offsets.on_cpu.decode()?,
+                        offsets.selected.decode(),
+                        offsets.scheduler_entry.decode(),
+                    ))
                 })
                 && wake <= runnable
                 && runnable <= on_cpu
@@ -273,6 +331,21 @@ pub fn finish(timer: Timer, lock: u64, snapshot: Option<ClaimSnapshot>) {
                         (Stage::PiSelectedToOnCpu, on_cpu - selected),
                     ] {
                         shard.stages[stage as usize].record(ns);
+                    }
+                    if let Some(entry) = scheduler_entry
+                        && runnable <= entry
+                        && entry <= selected
+                    {
+                        for (stage, ns) in [
+                            (Stage::PiSelectionSplit, selected - runnable),
+                            (Stage::PiRunnableToScheduler, entry - runnable),
+                            (Stage::PiSchedulerToSelected, selected - entry),
+                        ] {
+                            shard.stages[stage as usize].record(ns);
+                        }
+                    } else {
+                        shard.stages[Stage::PiSelectionUnsplit as usize]
+                            .record(selected - runnable);
                     }
                 } else {
                     shard.stages[Stage::PiDispatchUnsplit as usize].record(on_cpu - runnable);

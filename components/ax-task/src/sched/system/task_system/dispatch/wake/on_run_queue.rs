@@ -149,7 +149,11 @@ impl TaskSystem {
                     );
                     let timestamp_ns = task_runtime::monotonic_now().as_nanos();
                     #[cfg(feature = "venuos-fault-metrics")]
-                    venuos_fault_metrics::handoff::wake_publish(core.id().as_u64(), timestamp_ns);
+                    venuos_fault_metrics::handoff::wake_publish(
+                        core.id().as_u64(),
+                        target.as_u32(),
+                        timestamp_ns,
+                    );
                     run_queue.commit();
                     Some(timestamp_ns)
                 }

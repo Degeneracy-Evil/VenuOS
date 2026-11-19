@@ -503,6 +503,8 @@ impl CpuRemote {
         &self,
         scope: SchedulerRequestScope,
     ) -> SchedulerRequestClaim {
+        #[cfg(feature = "venuos-fault-metrics")]
+        venuos_fault_metrics::handoff::scheduler_entry(self.owner().as_u32());
         self.scheduler_request.claim(scope)
     }
 

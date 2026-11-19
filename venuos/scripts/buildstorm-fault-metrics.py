@@ -28,6 +28,8 @@ PI_DELIVERY_STAGES = ("pi_release_to_wake", "pi_wake_to_runnable",
 PI_DELIVERY_TOTALS = {"pi_delivery_split", "pi_delivery_unsplit", *PI_DELIVERY_STAGES}
 PI_DISPATCH_STAGES = ("pi_runnable_to_selected", "pi_selected_to_on_cpu")
 PI_DISPATCH_TOTALS = {"pi_dispatch_split", "pi_dispatch_unsplit", *PI_DISPATCH_STAGES}
+PI_SELECTION_STAGES = ("pi_runnable_to_scheduler", "pi_scheduler_to_selected")
+PI_SELECTION_TOTALS = {"pi_selection_split", "pi_selection_unsplit", *PI_SELECTION_STAGES}
 
 
 def percentile(buckets, percent, max_ns):
@@ -55,7 +57,7 @@ def recover(console, start, seconds, *, trigger_crate=None):
     begin, end = int(begin), int(end)
     origin = Decimal(origins[0])
     offset = float(Decimal(begin) / 10**9 - origin)
-    if label != "window" or version not in ("1", "2", "3", "4", "5") or int(generation) <= 0:
+    if label != "window" or version not in ("1", "2", "3", "4", "5", "6") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
     trigger = None
     if trigger_crate is not None:
@@ -72,12 +74,16 @@ def recover(console, start, seconds, *, trigger_crate=None):
         trigger = dict(crate=trigger_crate, offset_s=round(trigger_offset, 6))
     if end - begin != seconds * 10**9 or not start <= offset <= start + 3:
         raise ValueError(f"window outside requested duration/offset: {offset:.3f} s")
-    has_pi = version in ("3", "4", "5")
+    has_pi = version in ("3", "4", "5", "6")
+    has_delivery = version in ("4", "5", "6")
+    has_dispatch = version in ("5", "6")
     expected_stages = STAGES | PI_TOTALS if has_pi else STAGES
-    if version in ("4", "5"):
+    if has_delivery:
         expected_stages |= PI_DELIVERY_TOTALS
-    if version == "5":
+    if has_dispatch:
         expected_stages |= PI_DISPATCH_TOTALS
+    if version == "6":
+        expected_stages |= PI_SELECTION_TOTALS
     target = None
     stages = {}
     files = {}
@@ -169,10 +175,12 @@ def recover(console, start, seconds, *, trigger_crate=None):
                 or sum(part["total_ns"] for part in parts) != paired["total_ns"]):
             raise ValueError("PI stage counts or durations do not reconcile")
         result["pi_target"] = target
-    if version in ("4", "5"):
+    if has_delivery:
         validate_pi_split(stages, "delivery", "pi_handoff_to_claim", PI_DELIVERY_STAGES)
-    if version == "5":
+    if has_dispatch:
         validate_pi_split(stages, "dispatch", "pi_runnable_to_on_cpu", PI_DISPATCH_STAGES)
+    if version == "6":
+        validate_pi_split(stages, "selection", "pi_runnable_to_selected", PI_SELECTION_STAGES)
     return result
 
 
@@ -283,6 +291,9 @@ def run(args):
             if ("pi_dispatch_split" in report["stages"]
                     and not report["stages"]["pi_dispatch_split"]["count"]):
                 raise ValueError("no PI handoffs with a committed switch decision observed")
+            if ("pi_selection_split" in report["stages"]
+                    and not report["stages"]["pi_selection_split"]["count"]):
+                raise ValueError("no PI handoffs with a scheduler observation on the wake target")
             if not any(row["device"] == args.device and row["inode"] == args.inode
                        for row in report["files_by_wait"]):
                 raise ValueError("target inode is absent from publication report")

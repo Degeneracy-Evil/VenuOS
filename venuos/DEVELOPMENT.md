@@ -62,6 +62,8 @@
 18. `fs/ax-fs-ng/src/file/cache/{mod,mapping}.rs`、`os/StarryOS/kernel/src/mm/aspace/lifecycle.rs`：可选缺页诊断在原有锁与事务边界计时，聚合实现留在竞赛目录。
 19. `ax-sync` 的互斥锁代际访问器与 `ax-task` 的 PI mutex 慢路径、交接、claim 及 `sched/system/task_system/outcome.rs` 的切换完成边界。缺页诊断 feature 用这些边界和第 15 项的唤醒边界计量选定文件的锁等待。
    `sched/system/task_system/switch/handoff.rs` 在已提交调度决定后记录选中等待者的时间。
+   `sched/system/cpu/remote/scheduler.rs` 记录唤醒目标核首次处理调度请求的时间，
+   `sched/system/task_system/park_exit/completion.rs` 将实际切入 CPU 交给现有诊断边界核对。
 20. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
 21. `fs/ax-fs-ng/src/file/page.rs` 与 `file/cache/` 中的 pin、写回、回收和 resize 路径及对应测试。页帧自行释放瞬态 pin，缓存索引锁继续串行化新增 pin 和脱离索引。
 
