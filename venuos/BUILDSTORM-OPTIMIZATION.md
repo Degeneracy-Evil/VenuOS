@@ -930,3 +930,16 @@ Fair `IdlePull` 可以在源核有积压，或者任务无法在源核继续运�
 以 `NoCandidate` 结束事务，既有迁移租约与拉取请求沿用对应的释放路径。实验以现有 Fair
 拉取 QEMU 用例验证积压场景，再比较 LA64 的 30 秒正式窗口和无探针完整编译耗时。
 [迁移提交](../components/ax-task/src/sched/system/task_system/balance.rs)
+
+### 6.32 LA64 候选短测
+
+`551d0e5` 在 LA64 四核 ArceOS QEMU 上通过 `task-fair-idle-pull`，验证源端有积压时，
+原本空闲的核仍能在周期均衡前拉取任务。7 项 `ax-task` Clippy 检查通过。
+[Fair 拉取用例](../test-suit/arceos/rust/src/task/fair_idle_pull.rs)
+
+12 路 `rustc --version` 短测复用 §6.29 的镜像与实际绑核。原始串口和落盘报告一致。
+就绪到提交决定的样本数从 11,221 增至 20,168，跨核比例从 30.44% 降至 0.20%。
+就绪到首次运行的平均耗时从 101.95 µs 降至 67.90 µs。交接至 claim 的平均耗时从
+165.58 µs 降至 122.74 µs，P99 直方图区间从 262–524 µs 降至 131–262 µs。两轮完成的
+交接数量不同，端到端收益由单独的无探针计时检验。
+[候选短测](logs/idle-pull-20261119/la64-smoke-summary.json) · [对照短测](logs/pi-balance-reasons-20261119/la64-smoke-summary.json)
