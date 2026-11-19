@@ -1,0 +1,13 @@
+# Same competition devices and resources, with optional fault metrics.
+target = "loongarch64-unknown-none-softfloat"
+log = "Warn"
+features = [
+  "axplat-dyn/efi",
+  "ax-driver/nvme",
+  "ax-driver/virtio-blk-pci",
+  "ax-driver/virtio-net",
+  "ax-driver/virtio-gpu",
+  "ax-driver/virtio-input",
+  "ax-driver/virtio-socket",
+  "starry-kernel/venuos-fault-metrics",
+]

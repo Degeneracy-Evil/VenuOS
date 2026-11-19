@@ -1,0 +1,304 @@
+{
+  "commit": "69d76816170e61967f88e0e3285d80981af085b5",
+  "result": {
+    "arch": "la64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 58.14974820613861,
+    "rss_peak": 538365952,
+    "mean_cpu_percent": 274.21146088836696,
+    "measurement": "fault-metrics",
+    "phases": {}
+  },
+  "offset_s": 0.027322,
+  "split_transfers": {
+    "count": 3394,
+    "total_ns": 529404560,
+    "max_ns": 875920,
+    "buckets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      374,
+      3012,
+      6,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "p50_ns": [
+      131072,
+      262143
+    ],
+    "p95_ns": [
+      131072,
+      262143
+    ],
+    "p99_ns": [
+      131072,
+      262143
+    ]
+  },
+  "cross_cpu": {
+    "count": 3416,
+    "total_ns": 536359370,
+    "max_ns": 875920,
+    "buckets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      374,
+      3014,
+      26,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "p50_ns": [
+      131072,
+      262143
+    ],
+    "p95_ns": [
+      131072,
+      262143
+    ],
+    "p99_ns": [
+      131072,
+      262143
+    ]
+  },
+  "ready_to_selected": {
+    "count": 11221,
+    "total_ns": 828086470,
+    "max_ns": 2824520,
+    "buckets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      95,
+      2889,
+      4743,
+      436,
+      3017,
+      38,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "p50_ns": [
+      32768,
+      65535
+    ],
+    "p95_ns": [
+      131072,
+      262143
+    ],
+    "p99_ns": [
+      131072,
+      262143
+    ]
+  },
+  "paired_handoffs": {
+    "count": 11573,
+    "total_ns": 1916242730,
+    "max_ns": 2943580,
+    "buckets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      38,
+      84,
+      120,
+      138,
+      4574,
+      4976,
+      1630,
+      11,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "p50_ns": [
+      131072,
+      262143
+    ],
+    "p95_ns": [
+      262144,
+      524287
+    ],
+    "p99_ns": [
+      262144,
+      524287
+    ]
+  },
+  "delivery_unsplit": {
+    "count": 352,
+    "total_ns": 9328080,
+    "max_ns": 190190,
+    "buckets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      38,
+      84,
+      120,
+      100,
+      9,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "p50_ns": [
+      16384,
+      32767
+    ],
+    "p95_ns": [
+      32768,
+      65535
+    ],
+    "p99_ns": [
+      65536,
+      131071
+    ]
+  },
+  "groups": [
+    {
+      "reason": "idle_pull",
+      "target_at_wake": "busy",
+      "count": 186,
+      "total_ns": 32796940,
+      "before_send_ns": 17673790,
+      "source_runnable_sum": 201,
+      "target_runnable_sum": 1,
+      "source_empty_at_send": 0,
+      "target_empty_at_send": 185,
+      "source_idle_at_wake": 183,
+      "source_observed_at_wake": 186,
+      "wake_rq_retained": 0,
+      "after_send_ns": 15123150
+    },
+    {
+      "reason": "idle_pull",
+      "target_at_wake": "idle",
+      "count": 3208,
+      "total_ns": 496607620,
+      "before_send_ns": 260979080,
+      "source_runnable_sum": 3250,
+      "target_runnable_sum": 2,
+      "source_empty_at_send": 0,
+      "target_empty_at_send": 3206,
+      "source_idle_at_wake": 3206,
+      "source_observed_at_wake": 3208,
+      "wake_rq_retained": 2,
+      "after_send_ns": 235628540
+    }
+  ]
+}
