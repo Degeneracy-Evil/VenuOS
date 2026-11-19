@@ -1,0 +1,60 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask clippy --package ax-task --package venuos-fault-metrics`
+clippy started at: 2026-11-19 20:12:38 +0800
+running clippy for 2 package(s) with 8 check(s) from /home/wzy/Venuos
+[1/8] ax-task (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.20s
+ok: ax-task (base)
+[2/8] ax-task (feature: fault-injection)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features fault-injection -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s
+ok: ax-task (feature: fault-injection)
+[3/8] ax-task (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features lockdep -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.18s
+ok: ax-task (feature: lockdep)
+[4/8] ax-task (feature: qperf-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features qperf-metrics -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.17s
+ok: ax-task (feature: qperf-metrics)
+[5/8] ax-task (feature: smp)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features smp -- -D warnings
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+ok: ax-task (feature: smp)
+[6/8] ax-task (feature: venuos-fault-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-task --no-default-features --features venuos-fault-metrics -- -D warnings
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+error: large size difference between variants
+   --> components/ax-task/src/sync/mutex/pi_core.rs:755:1
+    |
+755 | / pub enum PiMutexLockResult {
+756 | |     /// A racing fast unlock let this caller acquire the mutex directly.
+757 | |     Acquired,
+    | |     -------- the second-largest variant carries no data at all
+758 | |     /// The caller is linked in the mutex-owned waiter tree.
+759 | |     Waiting(PiWaitToken),
+    | |     -------------------- the largest variant contains at least 248 bytes
+760 | | }
+    | |_^ the entire enum is at least 248 bytes
+    |
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+   --> components/ax-task/src/sync/mutex/pi_core.rs:759:5
+    |
+759 |     Waiting(PiWaitToken),
+    |     ^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/main/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+
+error: could not compile `ax-task` (lib) due to 1 previous error
+clippy finished at: 2026-11-19 20:12:46 +0800
+clippy elapsed: 8s
+Error: clippy failed for ax-task (feature: venuos-fault-metrics): aborting (fail-fast, 2 check(s) remaining)
