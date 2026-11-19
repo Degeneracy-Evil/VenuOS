@@ -1,0 +1,50 @@
+{
+  "la64": {
+    "pid": 2925670,
+    "command": [
+      "python3",
+      "venuos/scripts/buildstorm-fault-metrics.py",
+      "--prepared",
+      "/home/wzy/Venuos/venuos/logs/pi-dispatch-20261119/prepared-candidate",
+      "--arch",
+      "la64",
+      "--trigger-crate",
+      "rdif-pcie",
+      "--seconds",
+      "30",
+      "--device",
+      "64512",
+      "--inode",
+      "51658",
+      "--output",
+      "/home/wzy/Venuos/venuos/logs/post-pin-20261119/la64-phase-rdif-pcie"
+    ],
+    "kernel_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+    "node": 1,
+    "started": "2026-11-19T17:28:22+08:00"
+  },
+  "rv64": {
+    "pid": 2925671,
+    "command": [
+      "python3",
+      "venuos/scripts/buildstorm-fault-metrics.py",
+      "--prepared",
+      "/home/wzy/Venuos/venuos/logs/post-pin-20261119/prepared-rv64",
+      "--arch",
+      "rv64",
+      "--trigger-crate",
+      "rdif-pcie",
+      "--seconds",
+      "30",
+      "--device",
+      "64512",
+      "--inode",
+      "139764",
+      "--output",
+      "/home/wzy/Venuos/venuos/logs/post-pin-20261119/rv64-phase-rdif-pcie"
+    ],
+    "kernel_commit": "a49629290f107072e23b540f725eeb87c86fba78",
+    "node": 0,
+    "started": "2026-11-19T17:28:22+08:00"
+  }
+}
