@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-19T17:22:29+0800",
+  "captured_at": "2026-11-19T17:27:38+0800",
   "code_commit": "a49629290f107072e23b540f725eeb87c86fba78",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -1549,8 +1549,8 @@
       "file": "logs/post-pin-20261119/rv64-supervisor-status-initial.json"
     },
     "logs/post-pin-20261119/rv64-supervisor.log": {
-      "sha256": "5a2de2069e94fb14839db1658061e9163de8b36f4938638cbd02bc1ece285f44",
-      "bytes": 444,
+      "sha256": "20ee9eef96f73810e17b87cc3ffb2c3fd45ea2d3d46a013747da8e5d7b389a83",
+      "bytes": 2016,
       "encoding": "plain",
       "file": "logs/post-pin-20261119/rv64-supervisor.log"
     },
@@ -1561,8 +1561,8 @@
       "file": "logs/post-pin-20261119/rv64-launch.json"
     },
     "logs/post-pin-20261119/rv64-supervisor-status.json": {
-      "sha256": "9635e702ff501a9f0bc68a1becfa6f5a48ca4663f8455e642d87d40a6deb51c0",
-      "bytes": 113,
+      "sha256": "9949401c517e2545221fc5a128d468cfcc9d93b806b0963df1cf403bb848222c",
+      "bytes": 462,
       "encoding": "plain",
       "file": "logs/post-pin-20261119/rv64-supervisor-status.json"
     },
@@ -1669,10 +1669,16 @@
       "file": "logs/post-pin-20261119/rv64-compile-700/manifest.json"
     },
     "logs/post-pin-20261119/rv64-compile-700/status.json": {
-      "sha256": "995fc11bdf175428a62f7e326250c631f2400390a89ade5d14c3e0a36a54c59e",
-      "bytes": 305,
+      "sha256": "3ad4b5f5a8a9b95e6d7a8ae34eb0a2f52b1ac997b2098512c8b4d994ac9e1868",
+      "bytes": 87,
       "encoding": "plain",
       "file": "logs/post-pin-20261119/rv64-compile-700/status.json"
+    },
+    "logs/post-pin-20261119/rv64-compile-700/fault-metrics.json": {
+      "sha256": "943f24be820287739ae78781986430f5786affb797ea65516474580aed1c6b60",
+      "bytes": 73253,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/rv64-compile-700/fault-metrics.json"
     },
     "logs/post-pin-20261119/rv64-compile-700/rv64-1/cmd.txt": {
       "sha256": "d759777d4404c80cb675830e72d86c3650b46560976ac9e3cb2debbd1674f122",
@@ -1687,22 +1693,34 @@
       "file": "logs/post-pin-20261119/rv64-compile-700/rv64-1/guest-command.txt"
     },
     "logs/post-pin-20261119/rv64-compile-700/rv64-1/console.log": {
-      "sha256": "ea5235c719d87fab7845d9c52f623fd9ed43d43ba72fb87e864da5e427a83f45",
-      "bytes": 19272,
+      "sha256": "de1c1afba4a4d9575a68cd2675ff33b77a9508e5621d3dc5e72d2e90c252a91f",
+      "bytes": 49007,
       "encoding": "plain",
       "file": "logs/post-pin-20261119/rv64-compile-700/rv64-1/console.log"
     },
     "logs/post-pin-20261119/rv64-compile-700/rv64-1/host.tsv": {
-      "sha256": "a27cb30fb07c4a4628eaa1cf2cee56eea3335b3f06263ce61d5276582a06fe83",
-      "bytes": 180781,
+      "sha256": "2a41e2eb00abeb75f0b2d92db91a9b2ae5a87506dc77a2b983e48623412b33e7",
+      "bytes": 186531,
       "encoding": "plain",
       "file": "logs/post-pin-20261119/rv64-compile-700/rv64-1/host.tsv"
     },
     "logs/post-pin-20261119/rv64-compile-700/rv64-1/affinity.json": {
-      "sha256": "ed9478ab36ae8e517d696f844653bb15824ccdd6e48bf89e0602a7c23eb5d3aa",
-      "bytes": 4306,
+      "sha256": "0e2355636dfc9821c83af1898785a060359c6ccbf4a577f8278ab90835b54b63",
+      "bytes": 4325,
       "encoding": "plain",
       "file": "logs/post-pin-20261119/rv64-compile-700/rv64-1/affinity.json"
+    },
+    "logs/post-pin-20261119/rv64-compile-700/rv64-1/result.json": {
+      "sha256": "c4f5b9189ba1a6b41c76bc4278303a891141a74e30b016e2b23840f320d9af25",
+      "bytes": 348,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/rv64-compile-700/rv64-1/result.json"
+    },
+    "logs/post-pin-20261119/rv64-compile-700/rv64-1/judge.txt": {
+      "sha256": "c62690d23a187394fc59f7463f15d3e94875700b252b516533ab61632996d67d",
+      "bytes": 438,
+      "encoding": "plain",
+      "file": "logs/post-pin-20261119/rv64-compile-700/rv64-1/judge.txt"
     },
     "logs/post-pin-20261119/rv64-compile-700/assets/rv64/starryos.axbt": {
       "sha256": "69f492e8735a29ee43660f06d5099af5287ab53aa365d4787a76d0df24d49186",
@@ -10289,8 +10307,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "4c61934c4da929bde2bc4bbad39938c4a6f8ad9503ffa02654d7a2970cd01055",
-      "bytes": 296055,
+      "sha256": "da55993b05b149cba80f862e77faece002ac66b820768899b63742ea7b2a27b9",
+      "bytes": 296593,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
