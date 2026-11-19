@@ -1,0 +1,270 @@
+{
+  "control": {
+    "stages": {
+      "pi_runnable_to_selected": {
+        "count": 11221,
+        "total_ns": 828086470,
+        "max_ns": 2824520,
+        "p50_ns": [
+          32768,
+          65535
+        ],
+        "p95_ns": [
+          131072,
+          262143
+        ],
+        "p99_ns": [
+          131072,
+          262143
+        ],
+        "mean_us": 73.7979208626682
+      },
+      "pi_runnable_to_on_cpu": {
+        "count": 11221,
+        "total_ns": 1143989430,
+        "max_ns": 2880590,
+        "p50_ns": [
+          65536,
+          131071
+        ],
+        "p95_ns": [
+          131072,
+          262143
+        ],
+        "p99_ns": [
+          131072,
+          262143
+        ],
+        "mean_us": 101.95075572587113
+      },
+      "pi_selection_other_cpu": {
+        "count": 3416,
+        "total_ns": 536359370,
+        "max_ns": 875920,
+        "p50_ns": [
+          131072,
+          262143
+        ],
+        "p95_ns": [
+          131072,
+          262143
+        ],
+        "p99_ns": [
+          131072,
+          262143
+        ],
+        "mean_us": 157.01386709601874
+      },
+      "pi_other_cpu_balance_split": {
+        "count": 3394,
+        "total_ns": 529404560,
+        "max_ns": 875920,
+        "p50_ns": [
+          131072,
+          262143
+        ],
+        "p95_ns": [
+          131072,
+          262143
+        ],
+        "p99_ns": [
+          131072,
+          262143
+        ],
+        "mean_us": 155.98248674130818
+      },
+      "pi_handoff_to_claim": {
+        "count": 11573,
+        "total_ns": 1916242730,
+        "max_ns": 2943580,
+        "p50_ns": [
+          131072,
+          262143
+        ],
+        "p95_ns": [
+          262144,
+          524287
+        ],
+        "p99_ns": [
+          262144,
+          524287
+        ],
+        "mean_us": 165.57873757884732
+      }
+    },
+    "trigger": null,
+    "offset_s": 0.027322,
+    "cross_cpu_percent": 30.442919525888957,
+    "cross_cpu_time_percent": 64.77093750849473,
+    "ownerless_percent": 15.968689416666667,
+    "target_publication_count": 3120,
+    "target_publication_wait_ns": 5709837540,
+    "target_mean_publication_wait_us": 1830.0761346153845,
+    "pi_balance": [
+      {
+        "reason": "idle_pull",
+        "target_at_wake": "busy",
+        "count": 186,
+        "total_ns": 32796940,
+        "before_send_ns": 17673790,
+        "source_runnable_sum": 201,
+        "target_runnable_sum": 1,
+        "source_empty_at_send": 0,
+        "target_empty_at_send": 185,
+        "source_idle_at_wake": 183,
+        "source_observed_at_wake": 186,
+        "wake_rq_retained": 0,
+        "after_send_ns": 15123150
+      },
+      {
+        "reason": "idle_pull",
+        "target_at_wake": "idle",
+        "count": 3208,
+        "total_ns": 496607620,
+        "before_send_ns": 260979080,
+        "source_runnable_sum": 3250,
+        "target_runnable_sum": 2,
+        "source_empty_at_send": 0,
+        "target_empty_at_send": 3206,
+        "source_idle_at_wake": 3206,
+        "source_observed_at_wake": 3208,
+        "wake_rq_retained": 2,
+        "after_send_ns": 235628540
+      }
+    ]
+  },
+  "candidate": {
+    "stages": {
+      "pi_runnable_to_selected": {
+        "count": 20168,
+        "total_ns": 1178615860,
+        "max_ns": 2297870,
+        "p50_ns": [
+          32768,
+          65535
+        ],
+        "p95_ns": [
+          131072,
+          262143
+        ],
+        "p99_ns": [
+          131072,
+          262143
+        ],
+        "mean_us": 58.43989785799286
+      },
+      "pi_runnable_to_on_cpu": {
+        "count": 20168,
+        "total_ns": 1369369380,
+        "max_ns": 2355700,
+        "p50_ns": [
+          32768,
+          65535
+        ],
+        "p95_ns": [
+          131072,
+          262143
+        ],
+        "p99_ns": [
+          131072,
+          262143
+        ],
+        "mean_us": 67.89812475208251
+      },
+      "pi_selection_other_cpu": {
+        "count": 40,
+        "total_ns": 8395600,
+        "max_ns": 598980,
+        "p50_ns": [
+          131072,
+          262143
+        ],
+        "p95_ns": [
+          262144,
+          524287
+        ],
+        "p99_ns": [
+          524288,
+          598980
+        ],
+        "mean_us": 209.89
+      },
+      "pi_other_cpu_balance_split": {
+        "count": 39,
+        "total_ns": 7796620,
+        "max_ns": 564660,
+        "p50_ns": [
+          131072,
+          262143
+        ],
+        "p95_ns": [
+          262144,
+          524287
+        ],
+        "p99_ns": [
+          524288,
+          564660
+        ],
+        "mean_us": 199.91333333333336
+      },
+      "pi_handoff_to_claim": {
+        "count": 20835,
+        "total_ns": 2557270260,
+        "max_ns": 3424630,
+        "p50_ns": [
+          65536,
+          131071
+        ],
+        "p95_ns": [
+          131072,
+          262143
+        ],
+        "p99_ns": [
+          131072,
+          262143
+        ],
+        "mean_us": 122.73915334773218
+      }
+    },
+    "trigger": null,
+    "offset_s": 0.024043,
+    "cross_cpu_percent": 0.19833399444664812,
+    "cross_cpu_time_percent": 0.7123270850945447,
+    "ownerless_percent": 21.310585500000002,
+    "target_publication_count": 5262,
+    "target_publication_wait_ns": 7447139810,
+    "target_mean_publication_wait_us": 1415.2679228430256,
+    "pi_balance": [
+      {
+        "reason": "idle_pull",
+        "target_at_wake": "busy",
+        "count": 9,
+        "total_ns": 1769660,
+        "before_send_ns": 919930,
+        "source_runnable_sum": 18,
+        "target_runnable_sum": 0,
+        "source_empty_at_send": 0,
+        "target_empty_at_send": 9,
+        "source_idle_at_wake": 7,
+        "source_observed_at_wake": 9,
+        "wake_rq_retained": 0,
+        "after_send_ns": 849730
+      },
+      {
+        "reason": "idle_pull",
+        "target_at_wake": "idle",
+        "count": 30,
+        "total_ns": 6026960,
+        "before_send_ns": 3684170,
+        "source_runnable_sum": 60,
+        "target_runnable_sum": 0,
+        "source_empty_at_send": 0,
+        "target_empty_at_send": 30,
+        "source_idle_at_wake": 29,
+        "source_observed_at_wake": 30,
+        "wake_rq_retained": 1,
+        "after_send_ns": 2342790
+      }
+    ]
+  }
+}
