@@ -1,5 +1,21 @@
 {
-  "pid": 2878573,
-  "created_at": "2026-11-19T12:56:59.127184+08:00",
+  "pid": 2880190,
+  "control_build_pid": 2880189,
+  "control_build_command": [
+    "taskset",
+    "-c",
+    "16-31",
+    "python3",
+    "venuos/scripts/buildstorm-ab.py",
+    "--arch",
+    "la64",
+    "--control",
+    "/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64",
+    "--prepare-config",
+    "venuos/configs/build-loongarch64-qemu.toml",
+    "--output",
+    "/home/wzy/Venuos/venuos/logs/pi-dispatch-20261119/prepared-control-timing"
+  ],
+  "created_at": "2026-11-19T13:00:52.463462+08:00",
   "supervisor": "/home/wzy/Venuos/venuos/logs/pi-dispatch-20261119/timing-supervisor.py"
 }

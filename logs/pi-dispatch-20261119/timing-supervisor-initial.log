@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/logs/pi-dispatch-20261119/timing-supervisor.py", line 55, in <module>
+    await_status(control, {'prepared'}, 1800)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wzy/Venuos/venuos/logs/pi-dispatch-20261119/timing-supervisor.py", line 38, in await_status
+    raise RuntimeError(f'{directory}: {state}')
+RuntimeError: /home/wzy/Venuos/venuos/logs/pi-dispatch-20261119/prepared-control-timing: {'state': 'failed', 'error': "FileNotFoundError: [Errno 2] No such file or directory: '/home/wzy/venuos-pin-ab-control-20261119/target/loongarch64-unknown-none-softfloat/release/starryos.bin'"}
