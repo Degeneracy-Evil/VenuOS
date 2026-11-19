@@ -1,0 +1,51 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running `target/debug/tg-xtask starry build --config /home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml`
+[2026-11-19T14:28:29Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-19T14:28:29Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+Using build config: /home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml
+[2026-11-19T14:28:29Z INFO  axbuild::build::config_file] Found build config at /home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-blk,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc,starry-kernel/venuos-fault-metrics -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+   Compiling ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+   Compiling ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+   Compiling ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+   Compiling ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+   Compiling ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+   Compiling ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling starryos v0.5.39 (/home/wzy/Venuos/os/StarryOS/starryos)
+    Finished `release` profile [optimized] target(s) in 2m 40s
+Converting ELF to BIN format...
+  elf: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+  bin: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+/home/wzy/.rustup/toolchains/nightly-2026-09-04-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml ... done (161.11s)
+[axbuild] AXBT map: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.axbt
+[axbuild] cargo build elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] cargo build bin=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] cargo build artifact_dir=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ... done (179.63s)
+[axbuild] starry artifact elf=/home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ...
+rust-objcopy --strip-all -O binary /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin
+[axbuild] starry bin refresh /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin ... done (235.44ms)
+[axbuild] validated RISC-V Image header: /home/wzy/Venuos/target/riscv64gc-unknown-none-elf/release/starryos.bin

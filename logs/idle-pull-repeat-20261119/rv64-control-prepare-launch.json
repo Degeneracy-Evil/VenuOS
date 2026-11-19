@@ -1,0 +1,30 @@
+{
+  "pid": 2985282,
+  "cwd": "/home/wzy/venuos-idle-pull-control-20261119",
+  "commands": [
+    [
+      "python3",
+      "venuos/scripts/buildstorm-ab.py",
+      "--arch",
+      "rv64",
+      "--control",
+      "/home/wzy/Venuos/venuos/logs/pi-balance-20261119/prepared-rv64",
+      "--prepare-config",
+      "/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml",
+      "--output",
+      "/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/prepared-rv64-control-probe"
+    ],
+    [
+      "python3",
+      "venuos/scripts/buildstorm-ab.py",
+      "--arch",
+      "rv64",
+      "--control",
+      "/home/wzy/Venuos/venuos/logs/pi-balance-20261119/prepared-rv64",
+      "--prepare-config",
+      "/home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-riscv64-qemu.toml",
+      "--output",
+      "/home/wzy/Venuos/venuos/logs/idle-pull-repeat-20261119/prepared-rv64-control-timing"
+    ]
+  ]
+}

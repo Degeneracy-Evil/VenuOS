@@ -1,0 +1,53 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/tg-xtask starry build --config /home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-riscv64-qemu.toml`
+[2026-11-19T14:32:19Z INFO  axbuild::context] Workspace root: /home/wzy/venuos-idle-pull-control-20261119
+[2026-11-19T14:32:19Z INFO  axbuild::context] Cargo target directory: /home/wzy/venuos-idle-pull-control-20261119/target
+Using build config: /home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-riscv64-qemu.toml
+[2026-11-19T14:32:19Z INFO  axbuild::build::config_file] Found build config at /home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-riscv64-qemu.toml
+[axbuild] starry build package=starryos target=riscv64gc-unknown-none-elf arch=riscv64 ...
+[axbuild] cargo build package=starryos target=scripts/targets/bare/riscv64gc-unknown-none-elf.json config=/home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-riscv64-qemu.toml ...
+AX_ARCH=riscv64
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starryos --target scripts/targets/bare/riscv64gc-unknown-none-elf.json -Z unstable-options --target-dir /home/wzy/venuos-idle-pull-control-20261119/target --features ax-driver/nvme,ax-driver/serial,ax-driver/virtio-blk,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,ax-runtime/display,ax-runtime/rtc -Z json-target-spec -Z build-std=core,alloc --config target.riscv64gc-unknown-none-elf.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--no-relax", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings"] --bin starryos --release --message-format json-render-diagnostics
+   Compiling starry-kernel v0.12.1 (/home/wzy/venuos-idle-pull-control-20261119/os/StarryOS/kernel)
+   Compiling ax-runtime v0.13.5 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axruntime)
+   Compiling ax-sync v0.6.0 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axsync)
+   Compiling ax-task v0.8.4 (/home/wzy/venuos-idle-pull-control-20261119/components/ax-task)
+   Compiling dma-api v0.10.2 (/home/wzy/venuos-idle-pull-control-20261119/memory/dma-api)
+   Compiling rdrive v0.25.0 (/home/wzy/venuos-idle-pull-control-20261119/drivers/rdrive)
+   Compiling buddy-slab-allocator v0.6.1 (/home/wzy/venuos-idle-pull-control-20261119/memory/buddy-slab-allocator)
+   Compiling axpoll-set v0.1.1 (/home/wzy/venuos-idle-pull-control-20261119/components/axpoll-set)
+   Compiling axfs-ng-vfs v0.8.1 (/home/wzy/venuos-idle-pull-control-20261119/fs/axfs-ng-vfs)
+   Compiling scope-local v0.6.5 (/home/wzy/venuos-idle-pull-control-20261119/components/scope-local)
+   Compiling ax-cgroup v0.3.0 (/home/wzy/venuos-idle-pull-control-20261119/components/ax-cgroup)
+   Compiling rdif-block v0.13.2 (/home/wzy/venuos-idle-pull-control-20261119/drivers/interface/rdif-block)
+   Compiling rdif-gpu v0.1.0 (/home/wzy/venuos-idle-pull-control-20261119/drivers/interface/rdif-gpu)
+   Compiling rdif-eth v0.6.0 (/home/wzy/venuos-idle-pull-control-20261119/drivers/interface/rdif-eth)
+   Compiling crab-usb v0.12.1 (/home/wzy/venuos-idle-pull-control-20261119/drivers/usb/usb-host)
+   Compiling rockchip-soc v0.4.8 (/home/wzy/venuos-idle-pull-control-20261119/drivers/soc/rockchip/rockchip-soc)
+   Compiling rdif-display v0.5.0 (/home/wzy/venuos-idle-pull-control-20261119/drivers/interface/rdif-display)
+   Compiling rd-net v0.3.3 (/home/wzy/venuos-idle-pull-control-20261119/drivers/net/rd-net)
+   Compiling nvme-driver v0.8.2 (/home/wzy/venuos-idle-pull-control-20261119/drivers/blk/nvme-driver)
+   Compiling ax-block v0.1.0 (/home/wzy/venuos-idle-pull-control-20261119/fs/ax-block)
+   Compiling virtio-gpu v0.1.0 (/home/wzy/venuos-idle-pull-control-20261119/drivers/gpu/virtio-gpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/venuos-idle-pull-control-20261119/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/venuos-idle-pull-control-20261119/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/venuos-idle-pull-control-20261119/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/venuos-idle-pull-control-20261119/components/axklib)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/venuos-idle-pull-control-20261119/fs/ax-fs-ng)
+   Compiling ax-driver v0.18.1 (/home/wzy/venuos-idle-pull-control-20261119/drivers/ax-driver)
+   Compiling ax-input v0.7.0 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axinput)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/venuos-idle-pull-control-20261119/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axhal)
+   Compiling ax-gpu v0.1.0 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axgpu)
+   Compiling ax-mm v0.8.4 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axmm)
+   Compiling ax-net v0.13.6 (/home/wzy/venuos-idle-pull-control-20261119/net/ax-net)
+   Compiling ax-ipi v0.6.5 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axipi)
+   Compiling ax-display v0.7.0 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axdisplay)
+   Compiling ax-drm v0.1.0 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/modules/axdrm)
+   Compiling ax-api v0.8.6 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/api/arceos_api)
+   Compiling starry-signal v0.10.5 (/home/wzy/venuos-idle-pull-control-20261119/os/StarryOS/signal)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/venuos-idle-pull-control-20261119/os/arceos/ulib/axstd)
