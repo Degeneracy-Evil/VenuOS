@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/logs/post-pin-20261119/rv64-supervisor.py", line 111, in <module>
+    manifest=json.loads((PREPARED/'manifest.json').read_text())
+      ^^^^^^^^^
+  File "/home/wzy/Venuos/venuos/logs/post-pin-20261119/rv64-supervisor.py", line 62, in prepare
+    print('boot binary matches the freshly built ELF',file=log)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: a bytes-like object is required, not 'str'

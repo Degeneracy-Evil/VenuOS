@@ -1,0 +1,51 @@
+{
+  "commit": "a49629290f107072e23b540f725eeb87c86fba78",
+  "started": "2026-11-19T16:49:10+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 0,
+  "assets": {
+    "rv64": {
+      "kernel_sha256": {
+        "starryos": "7b171d197968bca66830901ade17af7a13f4697a4a8921e73f7f2530911c879c",
+        "starryos.bin": "3f81b4c909af0a516cc9d85d953fe1ef08104cc7392a0017dbd987b324ed7efd",
+        "starryos.axbt": "69f492e8735a29ee43660f06d5099af5287ab53aa365d4787a76d0df24d49186",
+        "starryos.axks": "4a67ade88308c60fdf3c6c2381d78f04584635c1f17b4b1ebcd68df8a2feafe3",
+        "starryos.initramfs.cpio": "8c7e6a65af0ca58b779d04e211768d415f0ed79377a3ed182708c69dddadfbe3"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/prepared-rv64/rootfs.img",
+      "image_sha256": "8170059fcf27c7b0f6247319f4183bccaad31728859e5e237326600ed2cdaa20",
+      "smp": 8,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/parallel-check-20261117-201233/rv64",
+  "source_worktree": {
+    "dirty": false
+  },
+  "kernel_source_equivalent_to": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+  "measurement": "prepared-rv64-fault-metrics",
+  "build_command": [
+    "taskset",
+    "-c",
+    "2-15,18-31",
+    "bash",
+    "-c",
+    ". venuos/env.sh\ncargo xtask starry build --config \"$1\"",
+    "bash",
+    "/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml"
+  ],
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/logs/post-pin-20261119/build-riscv64-qemu-fault-metrics.toml",
+    "sha256": "9d6dfb599101d7d607ece3d5a8b53024c4b33c3a07b320197317ecc6823f8450"
+  },
+  "original_image": "/home/wzy/sdcard-rv-pub.img",
+  "original_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "compile_shim_sha256": "11cbbf0cad85cf22e342f098cea2977f577c15827fc4f3cfde2749333d8b3982",
+  "rustc_driver": {
+    "path": "/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/librustc_driver-37ff94a6423d6d34.so",
+    "inode": 139764
+  }
+}
