@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-11-19T11:02:28+0800",
-  "code_commit": "104883cff53e735360fa454a00e14b71860c6454",
+  "captured_at": "2026-11-19T11:03:42+0800",
+  "code_commit": "e5a2419b97d25983773d5ce9a26c55ddce6b62f7",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
       "sha256": "63274184c7ab09cab3cdb5d90a0c718bac97b4f38a116201335b626ea0269db8",
@@ -1392,6 +1392,18 @@
       "encoding": "plain",
       "file": "logs/pi-handoff-20261119/smoke.log"
     },
+    "logs/pi-handoff-20261119/compile-700.log": {
+      "sha256": "75289990e2bf9bc16f2337f6db173cf3a436fcb62f8dabd7e0920e05cc8a04df",
+      "bytes": 82,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700.log"
+    },
+    "logs/pi-handoff-20261119/launch.json": {
+      "sha256": "67a91dc61dda3797cb2ae673ca1d335ef229672196dbf3c1825c4f68b6b440e5",
+      "bytes": 504,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/launch.json"
+    },
     "logs/pi-handoff-20261119/prepared/status.json": {
       "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
       "bytes": 26,
@@ -1423,10 +1435,74 @@
       "file": "logs/pi-handoff-20261119/smoke/manifest.json"
     },
     "logs/pi-handoff-20261119/smoke/status.json": {
-      "sha256": "6667ba44515f02413d96827d494d9ed3b01712784d26bcbbdd4b716d8cfdcd94",
-      "bytes": 287,
+      "sha256": "5a1347e2034c0bb0d1b7fe14c0fc1bd977c52f0508888563a916352a2768068a",
+      "bytes": 320,
       "encoding": "plain",
       "file": "logs/pi-handoff-20261119/smoke/status.json"
+    },
+    "logs/pi-handoff-20261119/smoke/fault-metrics.json": {
+      "sha256": "eafc3e68070000bad02dfaa4fb5102fa8cdc1bc361bd1fd8a92c4b5fb961bce5",
+      "bytes": 39806,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/smoke/fault-metrics.json"
+    },
+    "logs/pi-handoff-20261119/compile-700/manifest.json": {
+      "sha256": "9ca579e73c8652bf561d4ab9b325b39260e0d7f0338fcd4e09826c805cb9aede",
+      "bytes": 4909,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700/manifest.json"
+    },
+    "logs/pi-handoff-20261119/compile-700/status.json": {
+      "sha256": "205be36177f1363bf77459b7cf486039b32df38bccb246edeb805423f5779594",
+      "bytes": 299,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700/status.json"
+    },
+    "logs/pi-handoff-20261119/compile-700/la64-1/cmd.txt": {
+      "sha256": "dbca26119a468025867d7bf4013072ccb05b9c9d5f3e67d79160215daf332f87",
+      "bytes": 849,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700/la64-1/cmd.txt"
+    },
+    "logs/pi-handoff-20261119/compile-700/la64-1/guest-command.txt": {
+      "sha256": "963a61a2576d891d2e530ec075ec7bb3861324d2ef5dfbf8334a08d2257190e5",
+      "bytes": 2720,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700/la64-1/guest-command.txt"
+    },
+    "logs/pi-handoff-20261119/compile-700/la64-1/console.log": {
+      "sha256": "c9c40a805d4fa294366ebfc531843cafed8cec182657fa35328d7e1b6733b757",
+      "bytes": 12895,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700/la64-1/console.log"
+    },
+    "logs/pi-handoff-20261119/compile-700/la64-1/host.tsv": {
+      "sha256": "3784950053da3adf2830aebc301f43384e8c3fec91ee819c70f4b23524855f61",
+      "bytes": 3372,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700/la64-1/host.tsv"
+    },
+    "logs/pi-handoff-20261119/compile-700/la64-1/affinity.json": {
+      "sha256": "0606b2904bf2e57bee88fa5919b1b75b50cc2460e2d93f5a8cf6a70c05a2a969",
+      "bytes": 5744,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/compile-700/la64-1/affinity.json"
+    },
+    "logs/pi-handoff-20261119/compile-700/assets/la64/starryos.axbt": {
+      "sha256": "1c58ffa4ea28880c758eb5e648e094661bd57659c1dfc9da6fe3472003ff2038",
+      "bytes": 2099753,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/1c58ffa4ea28880c758eb5e648e094661bd57659c1dfc9da6fe3472003ff2038/0000.gzpart"
+      ]
+    },
+    "logs/pi-handoff-20261119/compile-700/assets/la64/starryos.axks": {
+      "sha256": "656676957ec552e8fd8827e8bbd754d06a21b7a18976dc3c3dfb975f0078776c",
+      "bytes": 2660489,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/656676957ec552e8fd8827e8bbd754d06a21b7a18976dc3c3dfb975f0078776c/0000.gzpart"
+      ]
     },
     "logs/pi-handoff-20261119/smoke/la64-1/cmd.txt": {
       "sha256": "32f71ef738a8ccd565d18d83270ac78e34fc49fb19949b5355c10137c458b03c",
@@ -1441,22 +1517,28 @@
       "file": "logs/pi-handoff-20261119/smoke/la64-1/guest-command.txt"
     },
     "logs/pi-handoff-20261119/smoke/la64-1/console.log": {
-      "sha256": "8748f9ffe1918cac0b7dd6f643a2e92b4ae89e325f2ea0a764d4db415884bbe1",
-      "bytes": 12864,
+      "sha256": "903af457829aee8cea664e9a1b907273533696d7935308f50cf0959e5e3b1742",
+      "bytes": 27838,
       "encoding": "plain",
       "file": "logs/pi-handoff-20261119/smoke/la64-1/console.log"
     },
     "logs/pi-handoff-20261119/smoke/la64-1/host.tsv": {
-      "sha256": "30ec9ae55609c581eecf42fdeb427fd7ab0b1290f1f257ce9d9ea1927fad1515",
-      "bytes": 4921,
+      "sha256": "f3bd443787957179337160b7a006c5d8ca9506283e732aba4486f601cec5da26",
+      "bytes": 6586,
       "encoding": "plain",
       "file": "logs/pi-handoff-20261119/smoke/la64-1/host.tsv"
     },
     "logs/pi-handoff-20261119/smoke/la64-1/affinity.json": {
-      "sha256": "3995f0b2e846e486ee331576d89d2242d910e27b3a71e71730762614066ce445",
-      "bytes": 5726,
+      "sha256": "7d8b780930d3c1e444fb85542eb5872f4c0a35c26c773502487a4777cfda2c3e",
+      "bytes": 5745,
       "encoding": "plain",
       "file": "logs/pi-handoff-20261119/smoke/la64-1/affinity.json"
+    },
+    "logs/pi-handoff-20261119/smoke/la64-1/result.json": {
+      "sha256": "6730a7cfe02c5619af81a3d980796b6105091f01624b41ab73daab00848b855c",
+      "bytes": 257,
+      "encoding": "plain",
+      "file": "logs/pi-handoff-20261119/smoke/la64-1/result.json"
     },
     "logs/pi-handoff-20261119/smoke/assets/la64/starryos.axbt": {
       "sha256": "1c58ffa4ea28880c758eb5e648e094661bd57659c1dfc9da6fe3472003ff2038",
@@ -8457,8 +8539,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "28c327cbb20bb91eba336705a05bd384315bdddba7c65ba668bedfc574f46174",
-      "bytes": 255705,
+      "sha256": "696aec33c2c84cc63f8abf4ec216c8939ab2a64cd91bc3c6774bfc6718c029a5",
+      "bytes": 256243,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -9735,6 +9817,66 @@
   ],
   "live_snapshot": "Files are captured sequentially. Running rounds are partial; consult status/results.",
   "excluded_rebuildable_assets": [
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/la64-1/vars.fd",
+      "bytes": 786432,
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12513280,
+      "sha256": "b08d73f690f1dbed6aadf06c7dabc8533dffd098b9c08753ff04af9804386840",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4761088,
+      "sha256": "20a5c3ae71bb8492b6829cd2a9ccaab84bee57401e9b205c166418c3fb76f6a5",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/assets/la64/starryos",
+      "bytes": 248750136,
+      "sha256": "35d3427eec6abe0f3eba27badbddf01ccca9a671c6b037704b4f8ef6796c5238",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/assets/la64/starryos.bin",
+      "bytes": 12513280,
+      "sha256": "b08d73f690f1dbed6aadf06c7dabc8533dffd098b9c08753ff04af9804386840",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4761088,
+      "sha256": "20a5c3ae71bb8492b6829cd2a9ccaab84bee57401e9b205c166418c3fb76f6a5",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12513280,
+      "sha256": "b08d73f690f1dbed6aadf06c7dabc8533dffd098b9c08753ff04af9804386840",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/pi-handoff-20261119/compile-700/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4761088,
+      "sha256": "20a5c3ae71bb8492b6829cd2a9ccaab84bee57401e9b205c166418c3fb76f6a5",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
     {
       "path": "logs/pi-handoff-20261119/smoke/la64-1/vars.fd",
       "bytes": 786432,
