@@ -281,3 +281,31 @@ cargo build --config /work/tgoskits/tmp/axbuild/std/config-riscv64gc-unknown-lin
    Compiling linux-raw-sys v0.12.1
    Compiling memchr v2.8.2
    Compiling bitmaps v3.2.1
+   Compiling axpoll v0.5.1 (/work/tgoskits/components/axpoll)
+warning: function `set_fdt_addr_phys_if_valid` is never used
+  --> platforms/someboot/src/fdt/mod.rs:32:15
+   |
+32 | pub(crate) fn set_fdt_addr_phys_if_valid(fdt_addr: usize) -> bool {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling ax-io v0.6.1 (/work/tgoskits/components/axio)
+   Compiling flatten_objects v0.2.4
+warning: `someboot` (lib) generated 1 warning
+   Compiling ax-mm v0.5.28 (/work/tgoskits/os/arceos/modules/axmm)
+   Compiling ax-sync v0.5.28 (/work/tgoskits/os/arceos/modules/axsync)
+   Compiling ax-api v0.7.4 (/work/tgoskits/os/arceos/api/arceos_api)
+   Compiling ax-std v0.5.28 (/work/tgoskits/os/arceos/ulib/axstd)
+   Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
+    Finished `release` profile [optimized] target(s) in 24m 03s
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/rustlib/riscv64gc-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ... done (1479.51s)
+[axbuild] cargo build elf=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1663.67 cores=8 bytes=1681000 arch=riscv64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+BUILDSTORM_SCRIPT_EXIT=0

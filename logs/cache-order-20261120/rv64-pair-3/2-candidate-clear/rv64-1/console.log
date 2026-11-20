@@ -259,3 +259,53 @@ cargo build --config /work/tgoskits/tmp/axbuild/std/config-riscv64gc-unknown-lin
    Compiling byte-unit v5.2.5
    Compiling dma-api v0.9.3 (/work/tgoskits/memory/dma-api)
    Compiling sbi-rt v0.0.4
+   Compiling kernutil v0.2.2 (/work/tgoskits/components/kernutil)
+   Compiling ansi_rgb v0.2.0
+   Compiling page-table-generic v0.7.4 (/work/tgoskits/memory/page-table-generic)
+   Compiling ax-page-table-entry v0.8.10 (/work/tgoskits/memory/page_table_entry)
+   Compiling numeric-enum-macro v0.2.0
+   Compiling uguid v2.2.1
+   Compiling axklib v0.7.5 (/work/tgoskits/components/axklib)
+   Compiling axbacktrace v0.4.5 (/work/tgoskits/components/axbacktrace)
+   Compiling aml v0.16.4
+   Compiling ax-riscv-plic v0.4.9 (/work/tgoskits/drivers/intc/riscv_plic)
+   Compiling riscv_goldfish v0.1.1
+   Compiling ax-cpu v0.8.3 (/work/tgoskits/components/axcpu)
+   Compiling ax-page-table-multiarch v0.8.13 (/work/tgoskits/memory/page_table_multiarch)
+   Compiling fdt-parser v0.4.19
+   Compiling ax-memory-set v0.6.12 (/work/tgoskits/memory/memory_set)
+   Compiling ax-lazyinit v0.4.8 (/work/tgoskits/components/ax-lazyinit)
+   Compiling ax-log v0.5.18 (/work/tgoskits/os/arceos/modules/axlog)
+   Compiling chrono v0.4.45
+   Compiling ax-ctor-bare v0.4.8 (/work/tgoskits/components/ctor_bare/ctor_bare)
+   Compiling linux-raw-sys v0.12.1
+   Compiling memchr v2.8.2
+   Compiling bitmaps v3.2.1
+   Compiling axpoll v0.5.1 (/work/tgoskits/components/axpoll)
+warning: function `set_fdt_addr_phys_if_valid` is never used
+  --> platforms/someboot/src/fdt/mod.rs:32:15
+   |
+32 | pub(crate) fn set_fdt_addr_phys_if_valid(fdt_addr: usize) -> bool {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling ax-io v0.6.1 (/work/tgoskits/components/axio)
+   Compiling flatten_objects v0.2.4
+warning: `someboot` (lib) generated 1 warning
+   Compiling ax-mm v0.5.28 (/work/tgoskits/os/arceos/modules/axmm)
+   Compiling ax-sync v0.5.28 (/work/tgoskits/os/arceos/modules/axsync)
+   Compiling ax-api v0.7.4 (/work/tgoskits/os/arceos/api/arceos_api)
+   Compiling ax-std v0.5.28 (/work/tgoskits/os/arceos/ulib/axstd)
+   Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
+    Finished `release` profile [optimized] target(s) in 22m 34s
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/rustlib/riscv64gc-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ... done (1390.31s)
+[axbuild] cargo build elf=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1562.38 cores=8 bytes=1681000 arch=riscv64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+BUILDSTORM_SCRIPT_EXIT=0
