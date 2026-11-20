@@ -1,0 +1,22 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running `target/debug/tg-xtask ktest qemu -p starry-kernel --arch loongarch64 --features venuos-fault-around --config venuos/configs/build-loongarch64-qemu.toml`
+[2026-11-20T12:58:29Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-20T12:58:29Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+[axtest] execution plan (1 unit(s)):
+  starry-kernel --test axtest_kernel --target loongarch64-unknown-none-softfloat runtime=starry
+[axtest] running package=starry-kernel test=axtest_kernel target=loongarch64-unknown-none-softfloat
+Using build config: venuos/configs/build-loongarch64-qemu.toml
+[2026-11-20T12:58:29Z INFO  axbuild::build::config_file] Found build config at venuos/configs/build-loongarch64-qemu.toml
+[axbuild] cargo build package=starry-kernel target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=venuos/configs/build-loongarch64-qemu.toml ...
+AX_ARCH=loongarch64
+AX_LOG=warn
+AX_TARGET=loongarch64-unknown-none-softfloat
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starry-kernel --test axtest_kernel --target scripts/targets/bare/loongarch64-unknown-none-softfloat.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/virtio-blk-pci,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,axplat-dyn/efi,axtest,venuos-fault-around -Z json-target-spec -Z build-std=core,alloc --config target.loongarch64-unknown-none-softfloat.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings", "--cfg", "axtest", "--check-cfg", "cfg(axtest)"] --release --message-format json-render-diagnostics
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+    Finished `release` profile [optimized] target(s) in 1m 54s
+[axbuild] cargo build package=starry-kernel target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=venuos/configs/build-loongarch64-qemu.toml ... done (114.46s)
