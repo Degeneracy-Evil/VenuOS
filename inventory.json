@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-20T21:00:27+0800",
+  "captured_at": "2026-11-20T21:05:40+0800",
   "code_commit": "6ed74990f8ab8e3643c9cf4e4b727b5b3c462042",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -2995,14 +2995,14 @@
       "file": "logs/fault-around-speed-20261120/ktest-la64-retry.log"
     },
     "logs/fault-around-speed-20261120/clippy-kernel-final.log": {
-      "sha256": "20334ca599128e4883aba56722ccd5a8c7839cb682eb7e3f4b8b65827d162e88",
-      "bytes": 33135,
+      "sha256": "aa8f9467486f1e56092492de26a1f1de641a1f7ea90df1656dda731fd39421fd",
+      "bytes": 125115,
       "encoding": "plain",
       "file": "logs/fault-around-speed-20261120/clippy-kernel-final.log"
     },
     "logs/fault-around-speed-20261120/ktest-la64-final.log": {
-      "sha256": "bc0d195839d44d2437eb9eb1743a260d159fcdc4f3272b9842eaa7ed9795242c",
-      "bytes": 2492,
+      "sha256": "03754021910737aab035ff5b6991065aff463655ae5e95cec2dbb7779cafdd43",
+      "bytes": 111767,
       "encoding": "plain",
       "file": "logs/fault-around-speed-20261120/ktest-la64-final.log"
     },
@@ -3019,22 +3019,74 @@
       "file": "logs/fault-around-speed-20261120/prepare-control.stdout"
     },
     "logs/fault-around-speed-20261120/std-tests-committed.log": {
-      "sha256": "28194d43f6b75d63207b7d31a00ab09d9a5e49e69328fcce045beca8aa0c64ad",
-      "bytes": 59731,
+      "sha256": "16caf5f7efc4d39d6fdae32642c45a8acef0547d1307ba3ad2a4329ac094db86",
+      "bytes": 281808,
       "encoding": "plain",
       "file": "logs/fault-around-speed-20261120/std-tests-committed.log"
     },
+    "logs/fault-around-speed-20261120/run-speed.py": {
+      "sha256": "333a3033b101eed807ae4b9cb7b7a130328351ba8a3d029620ed90186e55190e",
+      "bytes": 6173,
+      "encoding": "plain",
+      "file": "logs/fault-around-speed-20261120/run-speed.py"
+    },
+    "logs/fault-around-speed-20261120/prepare-candidate.stdout": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "encoding": "plain",
+      "file": "logs/fault-around-speed-20261120/prepare-candidate.stdout"
+    },
     "logs/fault-around-speed-20261120/prepared-control/status.json": {
-      "sha256": "d445a8006c008b9da2829771a31708e970b6854d18caa36b70bd042fbe6673f0",
-      "bytes": 211,
+      "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
+      "bytes": 26,
       "encoding": "plain",
       "file": "logs/fault-around-speed-20261120/prepared-control/status.json"
     },
     "logs/fault-around-speed-20261120/prepared-control/build.log": {
-      "sha256": "c31ca1ddb041f56042cfb34c528182f5cc54420d6df8f6717a42bfd62aa2b5d3",
-      "bytes": 2069,
+      "sha256": "ac55b09ecd3200adcde32c2e10b1ab76189fcec6e414db0598ee4863213bac9d",
+      "bytes": 3651,
       "encoding": "plain",
       "file": "logs/fault-around-speed-20261120/prepared-control/build.log"
+    },
+    "logs/fault-around-speed-20261120/prepared-control/manifest.json": {
+      "sha256": "9b5dc7014dea970d8dd2b2ce33c3c103bcc632852739064aa2ad39ba2e3502b9",
+      "bytes": 2316,
+      "encoding": "plain",
+      "file": "logs/fault-around-speed-20261120/prepared-control/manifest.json"
+    },
+    "logs/fault-around-speed-20261120/prepared-control/build-config.toml": {
+      "sha256": "11502b397be32b37a6314a52dcb261cbbb2e0f51d4c235418bdbf7b6acece780",
+      "bytes": 696,
+      "encoding": "plain",
+      "file": "logs/fault-around-speed-20261120/prepared-control/build-config.toml"
+    },
+    "logs/fault-around-speed-20261120/prepared-candidate/status.json": {
+      "sha256": "c8dde82d900c68c745f32e259225c11341cbd08ce97aca3a7b315133c9848fe4",
+      "bytes": 224,
+      "encoding": "plain",
+      "file": "logs/fault-around-speed-20261120/prepared-candidate/status.json"
+    },
+    "logs/fault-around-speed-20261120/prepared-candidate/build.log": {
+      "sha256": "35c3fe21c1d282fd005bc61222129cf8814ba238c4442e514ebb9ca136b736ea",
+      "bytes": 2031,
+      "encoding": "plain",
+      "file": "logs/fault-around-speed-20261120/prepared-candidate/build.log"
+    },
+    "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.axbt": {
+      "sha256": "b07a8b97c961fd4d5215bcdb2369cf9cc0476c51d18847c4d950b8a19e03a7e5",
+      "bytes": 2098456,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/b07a8b97c961fd4d5215bcdb2369cf9cc0476c51d18847c4d950b8a19e03a7e5/0000.gzpart"
+      ]
+    },
+    "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.axks": {
+      "sha256": "f1ac18563e9a4114206d0c2b921389781e3485cbc50bbc43153337315f696b01",
+      "bytes": 2652993,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/f1ac18563e9a4114206d0c2b921389781e3485cbc50bbc43153337315f696b01/0000.gzpart"
+      ]
     },
     "logs/fault-around-20261120/prepared-la64/status.json": {
       "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
@@ -16407,8 +16459,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "7f4822805e72dd80f6b75b7748f03312ad3d61d0f57ae5c4269e3c997462751e",
-      "bytes": 468753,
+      "sha256": "bc97f798e69cf82bf28d31502f8c7036a1c5f6d1d92aec6dc8c5f275c6119804",
+      "bytes": 469291,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -17737,6 +17789,48 @@
   ],
   "live_snapshot": "Files are captured sequentially. Running rounds are partial; consult status/results.",
   "excluded_rebuildable_assets": [
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos",
+      "bytes": 247123304,
+      "sha256": "1d8c6478a9686f96cd3253e7a174cf4c1ea9e786700d1b73d05e86e73dba70a8",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.bin",
+      "bytes": 12136448,
+      "sha256": "eb5a0ea63ff1bbf128d3929ee4b1dc07942e81073930a1ffe6c754c08b993ab9",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4752384,
+      "sha256": "0b9c510db551699e1a0f7cda80e573bb367b1d47acfe0bc84575ee201766b4f1",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 12136448,
+      "sha256": "eb5a0ea63ff1bbf128d3929ee4b1dc07942e81073930a1ffe6c754c08b993ab9",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4752384,
+      "sha256": "0b9c510db551699e1a0f7cda80e573bb367b1d47acfe0bc84575ee201766b4f1",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
     {
       "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/vars.fd",
       "bytes": 786432,

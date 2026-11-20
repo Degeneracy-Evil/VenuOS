@@ -1,0 +1,10 @@
+{
+  "state": "building",
+  "command": [
+    "bash",
+    "-c",
+    ". venuos/env.sh\ncargo xtask starry build --config \"$1\"",
+    "bash",
+    "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-fault-around.toml"
+  ]
+}
