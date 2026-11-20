@@ -24,10 +24,10 @@ class FaultAround(unittest.TestCase):
 
     def test_incomplete_or_inconsistent_trace_is_rejected(self):
         row = [10, 1, 1, 0, 16, 1, 1]
-        for rows, metadata in [([row], [16, 100, 2, 0]),
-                               ([row], [16, 100, 1, 1]),
-                               ([row[:-1] + [3]], [16, 100, 1, 0])]:
-            with self.assertRaises(ValueError):
+        for rows, metadata, reason in [([row], [16, 100, 2, 0], 'transport incomplete'),
+                                       ([row], [16, 100, 1, 1], 'buffer overflow'),
+                                       ([row[:-1] + [3]], [16, 100, 1, 0], 'invalid.*record')]:
+            with self.assertRaisesRegex(ValueError, reason):
                 fault_around.analyze(rows, metadata, 0, 100)
 
 

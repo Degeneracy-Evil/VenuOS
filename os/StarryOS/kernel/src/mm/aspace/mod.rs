@@ -6716,7 +6716,8 @@ impl AddrSpace {
                 return None;
             }
             let entry = self.vma_root.lookup_entry(vaddr)?;
-            let block = owner_va.as_usize() & !(PAGE_SIZE_4K * venuos_fault_metrics::around::WINDOW_PAGES - 1);
+            let block = owner_va.as_usize()
+                & !(PAGE_SIZE_4K * venuos_fault_metrics::around::WINDOW_PAGES - 1);
             let mut missing = 0_u16;
             for bit in 0..venuos_fault_metrics::around::WINDOW_PAGES {
                 let address = VirtAddr::from(block + bit * PAGE_SIZE_4K);

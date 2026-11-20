@@ -5,8 +5,10 @@ def analyze(rows, metadata, begin, end):
     width, capacity, stored, dropped = metadata
     if width != 16 or capacity <= 0 or not 0 <= stored <= capacity or dropped < 0:
         raise ValueError('invalid fault-around metadata')
-    if dropped or len(rows) != stored:
-        raise ValueError('incomplete fault-around records')
+    if len(rows) != stored:
+        raise ValueError(f'fault-around transport incomplete: expected {stored} rows, got {len(rows)}')
+    if dropped:
+        raise ValueError(f'fault-around buffer overflow: {stored} rows retained, {dropped} dropped')
     for stamp, space, mapping, address, page, missing, cached in rows:
         slot = (address // 4096) % width
         if (not begin <= stamp <= end or min(space, mapping) <= 0
