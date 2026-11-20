@@ -7,8 +7,8 @@ from pathlib import Path
 import statistics
 import sys
 
-root = Path(__file__).resolve().parents[2]
 folder = Path(__file__).resolve().parent
+root = folder.parents[2]
 sys.path.insert(0, str(root / "venuos/scripts"))
 base = importlib.import_module("buildstorm-baseline")
 

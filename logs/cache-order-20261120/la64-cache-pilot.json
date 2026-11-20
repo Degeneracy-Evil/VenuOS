@@ -1,0 +1,88 @@
+{
+  "rounds": [
+    {
+      "variant": "control",
+      "cache": "clear",
+      "timing": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 1177.97,
+        "wall_s": 1309.7350951842964,
+        "rss_peak": 3062480896,
+        "mean_cpu_percent": 388.508469346766,
+        "measurement": "backing-cache-test",
+        "phases": {
+          "compile_begin_s": 128.29302288778126,
+          "compile_end_s": 1309.4984623529017
+        }
+      },
+      "residency": {
+        "before_preconditioning": 15032385536,
+        "before_qemu": 0,
+        "timed_compile_begin": 226013184,
+        "after_qemu": 810401792
+      },
+      "artifact_bytes": 1714568
+    },
+    {
+      "variant": "control",
+      "cache": "keep",
+      "timing": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 1201.87,
+        "wall_s": 1334.13383731246,
+        "rss_peak": 3037360128,
+        "mean_cpu_percent": 385.1335447509854,
+        "measurement": "backing-cache-test",
+        "phases": {
+          "compile_begin_s": 128.6900117173791,
+          "compile_end_s": 1333.944425009191
+        }
+      },
+      "residency": {
+        "before_preconditioning": 810401792,
+        "before_qemu": 810401792,
+        "timed_compile_begin": 810516480,
+        "after_qemu": 811556864
+      },
+      "artifact_bytes": 1714568
+    },
+    {
+      "variant": "control",
+      "cache": "clear",
+      "timing": {
+        "arch": "la64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 1191.45,
+        "wall_s": 1323.5926400553435,
+        "rss_peak": 3033546752,
+        "mean_cpu_percent": 386.5162471286483,
+        "measurement": "backing-cache-test",
+        "phases": {
+          "compile_begin_s": 128.54873338527977,
+          "compile_end_s": 1323.007444523275
+        }
+      },
+      "residency": {
+        "before_preconditioning": 811556864,
+        "before_qemu": 0,
+        "timed_compile_begin": 226816000,
+        "after_qemu": 811855872
+      },
+      "artifact_bytes": 1714568
+    }
+  ],
+  "mean_cleared_s": 1184.71,
+  "retained_s": 1201.87,
+  "retained_vs_mean_cleared_percent": -1.4484557402233422
+}
