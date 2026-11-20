@@ -1242,10 +1242,18 @@ impl MappingOperation {
     pub(super) fn with_current_page_backing<T, E>(
         &self,
         page: &super::objects::PageObject,
+        #[cfg(feature = "venuos-fault-metrics")] observation: Option<
+            venuos_fault_metrics::around::FaultAround,
+        >,
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
         match &self.kind {
-            MappingOperationKind::Cow(cow) => cow.with_current_page_backing(page, publish),
+            MappingOperationKind::Cow(cow) => cow.with_current_page_backing(
+                page,
+                #[cfg(feature = "venuos-fault-metrics")]
+                observation,
+                publish,
+            ),
             _ => publish().map(Some),
         }
     }

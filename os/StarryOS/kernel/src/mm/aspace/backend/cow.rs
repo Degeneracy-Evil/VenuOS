@@ -300,14 +300,28 @@ impl CowBackend {
     pub(super) fn with_current_page_backing<T, E>(
         &self,
         page: &PageObject,
+        #[cfg(feature = "venuos-fault-metrics")] observation: Option<
+            venuos_fault_metrics::around::FaultAround,
+        >,
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
         let Some(source) = page.frame().provider::<CachedFilePage>() else {
             return publish().map(Some);
         };
-        let Some((FileBackend::Cached(cache), ..)) = &self.file else {
+        let Some((FileBackend::Cached(cache), _base, _start, _end)) = &self.file else {
             return Ok(None);
         };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(mut observation) = observation {
+            observation.retain_file_range(source.page_number, *_start, *_end);
+            return cache.with_observed_read_backing(
+                source.page_number,
+                cache.mapping_epoch(),
+                &source.backing,
+                publish,
+                observation,
+            );
+        }
         cache.with_current_read_backing(
             source.page_number,
             cache.mapping_epoch(),
@@ -863,8 +877,11 @@ impl CowBackend {
                             }
                         };
                         let mut deposit = Some(deposit);
-                        let applied = self.with_current_page_backing(&page, || {
-                            match pt.try_map_page_with(
+                        let applied = self.with_current_page_backing(
+                            &page,
+                            #[cfg(feature = "venuos-fault-metrics")]
+                            None,
+                            || match pt.try_map_page_with(
                                 deposit
                                     .take()
                                     .expect("prepared read page owns its map deposit"),
@@ -875,8 +892,8 @@ impl CowBackend {
                                     deposit = Some(returned);
                                     Err(error)
                                 }
-                            }
-                        });
+                            },
+                        );
                         // Loser page tables are released outside cache exclusion.
                         drop(deposit);
                         match applied {

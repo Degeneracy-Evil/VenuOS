@@ -90,7 +90,7 @@
 | --- | --- | --- |
 | `Cargo.toml`、`Cargo.lock`、`fs/ax-fs-ng/Cargo.toml`、`os/StarryOS/kernel/Cargo.toml` | seam | 注册独立诊断 crate 和可选依赖。 |
 | `fs/ax-fs-ng/src/file/cache/{mod,mapping}.rs` | seam | 可选测量包装统一的页缓存 guard，在发布入口关联设备与 inode，聚合实现在竞赛诊断 crate。 |
-| `os/StarryOS/kernel/src/mm/aspace/lifecycle.rs` | seam | 在规划、提交、准备和 TLB 边界加入可选计时。 |
+| `os/StarryOS/kernel/src/mm/aspace/{lifecycle,mod}.rs`、`aspace/backend/{mod,cow}.rs` | seam | 在规划、提交、准备和 TLB 边界加入可选计时，在既有 MM/缓存锁内观测同 VMA 邻页，记录成功 PTE 发布供 fault-around 回放。 |
 | `os/StarryOS/kernel/src/tracepoint/{mod,control}.rs` | seam | 注册有界测量窗口与只读报告。 |
 
 PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。

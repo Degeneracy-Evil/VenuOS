@@ -10,6 +10,8 @@ import shlex
 import signal
 import subprocess
 
+import fault_around
+
 base = importlib.import_module("buildstorm-baseline")
 GUEST = base.ROOT / "venuos/probes/fault-metrics/guest.sh"
 WRAPPER = "/tmp/venuos-fault-cargo"
@@ -66,7 +68,7 @@ def recover(console, start, seconds, *, trigger_crate=None):
     begin, end = int(begin), int(end)
     origin = Decimal(origins[0])
     offset = float(Decimal(begin) / 10**9 - origin)
-    if label != "window" or version not in ("1", "2", "3", "4", "5", "6", "7", "8") or int(generation) <= 0:
+    if label != "window" or version not in ("1", "2", "3", "4", "5", "6", "7", "8", "9") or int(generation) <= 0:
         raise ValueError("unsupported fault metrics report")
     trigger = None
     if trigger_crate is not None:
@@ -104,9 +106,20 @@ def recover(console, start, seconds, *, trigger_crate=None):
     balance = {}
     hold_overflow = None
     untracked = None
+    around_rows = []
+    around_meta = None
     for row in rows[1:]:
         kind, *fields = row.split()
-        if kind == "hist":
+        if revision >= 9 and kind == "around_meta" and around_meta is None:
+            around_meta = list(map(int, fields))
+            if len(around_meta) != 4:
+                raise ValueError("invalid fault-around metadata width")
+        elif revision >= 9 and kind == "around":
+            values = list(map(int, fields))
+            if len(values) != 7:
+                raise ValueError("invalid fault-around record width")
+            around_rows.append(values)
+        elif kind == "hist":
             stage, *values = fields
             total, maximum, *buckets = map(int, values)
             count = sum(buckets)
@@ -169,6 +182,10 @@ def recover(console, start, seconds, *, trigger_crate=None):
                 files_by_wait=[dict(cache_id=key, count=values[0], wait_ns=values[1], hold_ns=values[2])
                                for key, values in sorted(files.items(), key=lambda row: -row[1][1])],
                 untracked_files=dict(calls=untracked[0], wait_ns=untracked[1], hold_ns=untracked[2]))
+    if revision >= 9:
+        if around_meta is None:
+            raise ValueError("missing fault-around metadata")
+        result['fault_around'] = fault_around.analyze(around_rows, around_meta, begin, end)
     if trigger is not None:
         result["trigger"] = trigger
     if version != "1":

@@ -3,6 +3,7 @@
 
 extern crate alloc;
 
+pub mod around;
 mod cache;
 pub mod handoff;
 mod holders;
@@ -344,6 +345,7 @@ impl Window {
             *shard.lock_irqsave() = Shard::new();
         }
         handoff::reset(device, inode);
+        around::reset();
         self.generation = generation;
         self.begin_ns = clock();
         self.deadline_ns = self.begin_ns.saturating_add(seconds * 1_000_000_000);
@@ -359,7 +361,7 @@ impl Window {
         }
         ACTIVE.store(0, Ordering::Release);
         let mut text = alloc::format!(
-            "window 8 {} {} {}\n",
+            "window 9 {} {} {}\n",
             self.generation,
             self.begin_ns,
             self.deadline_ns
@@ -378,6 +380,7 @@ impl Window {
             text.push('\n');
         }
         handoff::write_balance_rows(&mut text);
+        around::write_rows(&mut text);
         let mut other = FileTotals::EMPTY;
         for shard in &DATA {
             let (files, untracked) = {

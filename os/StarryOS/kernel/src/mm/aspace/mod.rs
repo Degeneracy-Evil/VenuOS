@@ -6706,55 +6706,87 @@ impl AddrSpace {
             .owner()
             .expect("prepared fault retains its provider until publication")
             .page;
+        #[cfg(feature = "venuos-fault-metrics")]
+        let observation = venuos_fault_metrics::Timer::start().and_then(|_| {
+            if !fresh_install
+                || owner_page_size != PAGE_SIZE_4K
+                || access_flags.contains(MappingFlags::WRITE)
+                || !vma_flags.contains(MappingFlags::READ)
+            {
+                return None;
+            }
+            let entry = self.vma_root.lookup_entry(vaddr)?;
+            let block = owner_va.as_usize() & !(PAGE_SIZE_4K * venuos_fault_metrics::around::WINDOW_PAGES - 1);
+            let mut missing = 0_u16;
+            for bit in 0..venuos_fault_metrics::around::WINDOW_PAGES {
+                let address = VirtAddr::from(block + bit * PAGE_SIZE_4K);
+                if entry.snapshot().range.contains(address)
+                    && FaultPteSnapshot::NotMapped.matches(address, &self.pt)
+                {
+                    missing |= 1 << bit;
+                }
+            }
+            venuos_fault_metrics::around::FaultAround::start(
+                self.id.get(),
+                prepared.plan.operation.mapping_id().get(),
+                owner_va.as_usize() as u64,
+                missing,
+            )
+        });
         let apply_result = prepared
             .plan
             .operation
-            .with_current_page_backing(owner_page, || {
-                let _structure = (owner_transition == PteOwnerTransition::Installed)
-                    .then(|| self.pte_domain.lock_structure());
-                let _stripe = self.pte_domain.lock_range(range);
-                let pt = &mut self.pt;
-                let preimage_matches = fault_preimage.matches(range.start, pt);
-                let result = if !preimage_matches {
-                    Err(PagingError::stale_map_deposit(owner_va))
-                } else {
-                    // Linux set_ptes synchronizes executable folios before making
-                    // the PTE visible, including read faults on executable VMAs.
-                    let owner = attempt
-                        .prepared()
-                        .materialization
-                        .owner()
-                        .expect("prepared fault retains its page until PTE publication");
-                    owner.page.prepare_executable_mapping(
-                        owner_paddr,
-                        owner_page_size,
-                        desired_flags,
-                    );
-                    match owner_transition {
-                        PteOwnerTransition::Installed => {
-                            let deposit = map_deposit
-                                .take()
-                                .expect("fresh page fault must retain its map deposit");
-                            match pt.try_map_page_with(deposit) {
-                                Ok(()) => Ok(owner_page_size),
-                                Err(failure) => {
-                                    let (error, deposit) = failure.into_parts();
-                                    map_deposit = Some(deposit);
-                                    Err(error)
+            .with_current_page_backing(
+                owner_page,
+                #[cfg(feature = "venuos-fault-metrics")]
+                observation,
+                || {
+                    let _structure = (owner_transition == PteOwnerTransition::Installed)
+                        .then(|| self.pte_domain.lock_structure());
+                    let _stripe = self.pte_domain.lock_range(range);
+                    let pt = &mut self.pt;
+                    let preimage_matches = fault_preimage.matches(range.start, pt);
+                    let result = if !preimage_matches {
+                        Err(PagingError::stale_map_deposit(owner_va))
+                    } else {
+                        // Linux set_ptes synchronizes executable folios before making
+                        // the PTE visible, including read faults on executable VMAs.
+                        let owner = attempt
+                            .prepared()
+                            .materialization
+                            .owner()
+                            .expect("prepared fault retains its page until PTE publication");
+                        owner.page.prepare_executable_mapping(
+                            owner_paddr,
+                            owner_page_size,
+                            desired_flags,
+                        );
+                        match owner_transition {
+                            PteOwnerTransition::Installed => {
+                                let deposit = map_deposit
+                                    .take()
+                                    .expect("fresh page fault must retain its map deposit");
+                                match pt.try_map_page_with(deposit) {
+                                    Ok(()) => Ok(owner_page_size),
+                                    Err(failure) => {
+                                        let (error, deposit) = failure.into_parts();
+                                        map_deposit = Some(deposit);
+                                        Err(error)
+                                    }
                                 }
                             }
+                            PteOwnerTransition::Replaced | PteOwnerTransition::Updated => {
+                                pt.remap_page(owner_va, owner_paddr, desired_flags)
+                            }
                         }
-                        PteOwnerTransition::Replaced | PteOwnerTransition::Updated => {
-                            pt.remap_page(owner_va, owner_paddr, desired_flags)
-                        }
-                    }
-                };
-                result.and_then(|installed_size| {
-                    (installed_size == owner_page_size)
-                        .then_some(installed_size)
-                        .ok_or(PagingError::NotMapped)
-                })
-            })
+                    };
+                    result.and_then(|installed_size| {
+                        (installed_size == owner_page_size)
+                            .then_some(installed_size)
+                            .ok_or(PagingError::NotMapped)
+                    })
+                },
+            )
             .and_then(|result| result.ok_or(PagingError::stale_map_deposit(owner_va)));
         if let Some(deposit) = map_deposit.take() {
             attempt.restore_map_deposit(deposit);

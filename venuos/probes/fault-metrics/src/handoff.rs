@@ -195,6 +195,11 @@ pub fn bind(device: u64, inode: u64, lock: u64) {
     }
 }
 
+/// Selected device and inode, without exposing mutex binding state.
+pub fn target_identity() -> (u64, u64, bool) {
+    target()
+}
+
 pub(super) fn target() -> (u64, u64, bool) {
     (
         DEVICE.load(Ordering::Relaxed),
