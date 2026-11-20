@@ -1326,6 +1326,12 @@ EOF 排除判定，并继续执行既有 COW、fork、保护变更和 truncate �
 `venuos/logs/fault-around-speed-20261120/analysis.json`。
 候选启用配置是 `venuos/configs/build-loongarch64-qemu-fault-around.toml`。
 
+本轮 160 个证据文件已与远端 `backup/performance-20261117` 的
+`eb2fd76d4e3f4b11abe92f47a6ad54f1f4211fe0` 核对大小与 SHA-256，并重读远端提交
+可达的 Git 对象，验证 124 个不同载荷。归档覆盖六轮原始日志、冻结内核、缓存驻留记录、
+运行与恢复脚本、结果和检查日志。原始磁盘镜像不纳入备份，输入身份及哈希保存在 manifest。
+复核脚本为本轮的 `verify-archive.py`，本地回执为 `archive-verification.json`。
+
 ### 6.48 映射相关系统调用验证范围
 
 本轮取得了 LA64 内核级生命周期、EOF、COW、fork 与正式用户态编译的证据。
