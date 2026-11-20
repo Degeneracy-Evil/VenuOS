@@ -1,0 +1,60 @@
+{
+  "name": "la64-cache-pilot",
+  "arch": "la64",
+  "node": 1,
+  "cpus": [
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177
+  ],
+  "rounds": [
+    {
+      "variant": "control",
+      "cache": "clear",
+      "output": "/home/wzy/Venuos/venuos/logs/cache-order-20261120/la64-cache-pilot/1-control-clear"
+    },
+    {
+      "variant": "control",
+      "cache": "keep",
+      "output": "/home/wzy/Venuos/venuos/logs/cache-order-20261120/la64-cache-pilot/2-control-keep"
+    },
+    {
+      "variant": "control",
+      "cache": "clear",
+      "output": "/home/wzy/Venuos/venuos/logs/cache-order-20261120/la64-cache-pilot/3-control-clear"
+    }
+  ],
+  "image": {
+    "path": "/home/wzy/Venuos/venuos/logs/cache-order-20261120/la64-cache-pilot/rootfs.img",
+    "inode": 5917756216,
+    "device": 1048772,
+    "size": 15032385536,
+    "cached_after_hash": 15032385536,
+    "sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731"
+  }
+}

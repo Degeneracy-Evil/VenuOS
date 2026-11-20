@@ -1,0 +1,86 @@
+"""Check raw timing results and compare verified Linux file-cache conditions."""
+import csv
+import importlib
+import json
+import math
+from pathlib import Path
+import statistics
+import sys
+
+root = Path(__file__).resolve().parents[2]
+folder = Path(__file__).resolve().parent
+sys.path.insert(0, str(root / "venuos/scripts"))
+base = importlib.import_module("buildstorm-baseline")
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+def host_stats(path, phases):
+    with path.open() as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    begin, end = (phases[name] for name in ("compile_begin_s","compile_end_s"))
+    previous = None
+    cpu_seconds = 0
+    reads = []
+    for line in rows:
+        timestamp = float(line["elapsed_s"])
+        if previous is not None and previous < end and timestamp > begin:
+            span = min(end,timestamp)-max(begin,previous)
+            cpu_seconds += float(line["cpu_percent"]) / 100 * span
+        previous = timestamp
+        if begin <= timestamp <= end:
+            reads.append(int(line["read_bytes"]))
+    assert len(reads)>1 and reads[-1]>=reads[0]
+    return dict(timed_qemu_cpu_s=cpu_seconds, timed_host_read_bytes=reads[-1]-reads[0],
+                precompile_wall_s=begin, last_qemu_read_bytes=int(rows[-1]["read_bytes"]))
+
+
+def read_lane(plan):
+    rows = []
+    candidates = load(folder/plan["name"]/"rounds.json")
+    assert len(candidates) == len(plan["rounds"])
+    for result, step in zip(candidates,plan["rounds"],strict=True):
+        output=Path(step["output"])
+        run=output/f"{plan['arch']}-1"
+        raw=(run/"console.log").read_text(errors="replace")
+        assert base.EXIT.findall(raw)==["0"]
+        assert base.COMPILE.findall(raw)==[
+            (f"{result['timing']['elapsed_s']:.2f}",str(base.TARGETS[plan["arch"]][1]),str(result["artifact_bytes"]))
+        ]
+        assert result["residency"]==load(output/"cache-residency.json")
+        assert load(output/"status.json")["state"]=="complete"
+        if step["cache"]=="clear":
+            assert result["residency"]["before_qemu"]<=8*1024**2
+        pin=load(run/"affinity.json")
+        assert pin["reserved_cpus"]==plan["cpus"]
+        assert pin["command"][pin["command"].index("-accel")+1]=="tcg,thread=multi"
+        assert result["timing"]==load(run/"result.json")
+        stats=host_stats(run/"host.tsv",result["timing"]["phases"])
+        rows.append({**result,**stats})
+    return rows
+
+
+def summarize(pairs,key):
+    ratios={}
+    for pair in pairs:
+        by_variant={row["variant"]:row["timing"]["elapsed_s"] if key=="elapsed_s" else row[key] for row in pair}
+        ratios.setdefault(pair[0]["variant"],[]).append(by_variant["candidate"]/by_variant["control"])
+    return dict(
+        geometric_ratio_by_first={variant:statistics.geometric_mean(values)
+                                  for variant,values in ratios.items()},
+        order_balanced_speedup_percent=100*(1-math.exp(statistics.mean(
+            statistics.mean(map(math.log,values)) for values in ratios.values()))),
+    )
+
+
+plan=load(folder/"plan.json")
+assert len({(lane["image"]["device"],lane["image"]["inode"]) for lane in plan})==len(plan)
+cases={lane["name"]:read_lane(lane) for lane in plan}
+for arch in ("la64","rv64"):
+    cases[f"{arch}-cold-adjusted"]={
+        key:summarize([cases[f"{arch}-pair-{i}"] for i in (1,2,3)],key)
+        for key in ("elapsed_s","timed_qemu_cpu_s")
+    }
+print(json.dumps(cases,indent=2))

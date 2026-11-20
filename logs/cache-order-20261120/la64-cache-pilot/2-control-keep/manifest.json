@@ -1,0 +1,49 @@
+{
+  "commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+  "started": "2026-11-19T21:05:53+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "kernel_sha256": {
+        "starryos": "14d642e33ed5e661d70450abbd7f63a334503c67d5d3755c87696468d7236d96",
+        "starryos.bin": "a25eaf69565eff037bda5648d41cdab0b75c1baeea07d50072ec92302afb5ff3",
+        "starryos.axbt": "fb5dba8771b4a98a8e22310d680189e955f8b956a8a669f8efeb697ec9cb7a25",
+        "starryos.axks": "17d28f87cc15e6141fc26c2734caeb732e6f574f50fc33f71434ecaa237e7dcd",
+        "starryos.initramfs.cpio": "efb80c848ca7d7e4a443385c471617d77641edeca5b500e4b671ee4dc822827e",
+        "vars-template.fd": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "a25eaf69565eff037bda5648d41cdab0b75c1baeea07d50072ec92302afb5ff3",
+        "esp/EFI/BOOT/initramfs.cpio": "efb80c848ca7d7e4a443385c471617d77641edeca5b500e4b671ee4dc822827e"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/cache-order-20261120/la64-cache-pilot/rootfs.img",
+      "image_sha256": "c850960ab3fc4f0c5011017afa938dfc863389881fe961abf3aac703bf67e731",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "frozen_from": "/home/wzy/Venuos/venuos/logs/idle-pull-20261119/prepared-control",
+  "measurement": "backing-cache-test",
+  "source_worktree": {
+    "dirty": false
+  },
+  "build_config": {
+    "path": "/home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-loongarch64-qemu.toml",
+    "sha256": "11502b397be32b37a6314a52dcb261cbbb2e0f51d4c235418bdbf7b6acece780"
+  },
+  "build_command": [
+    "bash",
+    "-c",
+    ". venuos/env.sh\ncargo xtask starry build --config \"$1\"",
+    "bash",
+    "/home/wzy/venuos-idle-pull-control-20261119/venuos/configs/build-loongarch64-qemu.toml"
+  ],
+  "compile_shim_sha256": "11cbbf0cad85cf22e342f098cea2977f577c15827fc4f3cfde2749333d8b3982",
+  "probe_sha256": "d5c7d9c4b9a79f5f5538246e6593fd8015cf513162d80c0fcf3c6b7a40df4031",
+  "original_image": "/home/wzy/sdcard-la-pub.img",
+  "cache_precondition": "keep",
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh"
+}

@@ -1,0 +1,299 @@
+{
+  "state": "pinned",
+  "qemu_pid": 3040662,
+  "launcher_pid": 3040641,
+  "node": 1,
+  "vcpu_cpus": [
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104
+  ],
+  "emulator_cpus": [
+    106,
+    108
+  ],
+  "reserved_cpus": [
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "cores": [
+    {
+      "socket": 1,
+      "core": 0,
+      "node": 1,
+      "siblings": [
+        90,
+        91
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 1,
+      "node": 1,
+      "siblings": [
+        92,
+        93
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 2,
+      "node": 1,
+      "siblings": [
+        94,
+        95
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 3,
+      "node": 1,
+      "siblings": [
+        96,
+        97
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 4,
+      "node": 1,
+      "siblings": [
+        98,
+        99
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 5,
+      "node": 1,
+      "siblings": [
+        100,
+        101
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 6,
+      "node": 1,
+      "siblings": [
+        102,
+        103
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 7,
+      "node": 1,
+      "siblings": [
+        104,
+        105
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 8,
+      "node": 1,
+      "siblings": [
+        106,
+        107
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 9,
+      "node": 1,
+      "siblings": [
+        108,
+        109
+      ]
+    }
+  ],
+  "command": [
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64",
+    "-bios",
+    "default",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "8",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/cache-order-20261120/rv64-pair-1/rootfs.img,snapshot=on",
+    "-device",
+    "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+    "-device",
+    "virtio-net-device,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-kernel",
+    "/home/wzy/Venuos/venuos/logs/cache-order-20261120/rv64-pair-1/1-control-clear/assets/rv64/starryos.bin",
+    "-initrd",
+    "/home/wzy/Venuos/venuos/logs/cache-order-20261120/rv64-pair-1/1-control-clear/assets/rv64/starryos.initramfs.cpio",
+    "-accel",
+    "tcg,thread=multi",
+    "-S",
+    "-qmp",
+    "unix:/tmp/venuos-qmp-8avoyai1/qmp,server=on,wait=off"
+  ],
+  "memory_policy": "host default; NUMA memory binding not enforced",
+  "vcpus": [
+    {
+      "index": 0,
+      "tid": 3040671,
+      "host_cpu": 90
+    },
+    {
+      "index": 1,
+      "tid": 3040672,
+      "host_cpu": 92
+    },
+    {
+      "index": 2,
+      "tid": 3040674,
+      "host_cpu": 94
+    },
+    {
+      "index": 3,
+      "tid": 3040675,
+      "host_cpu": 96
+    },
+    {
+      "index": 4,
+      "tid": 3040676,
+      "host_cpu": 98
+    },
+    {
+      "index": 5,
+      "tid": 3040678,
+      "host_cpu": 100
+    },
+    {
+      "index": 6,
+      "tid": 3040679,
+      "host_cpu": 102
+    },
+    {
+      "index": 7,
+      "tid": 3040681,
+      "host_cpu": 104
+    }
+  ],
+  "threads": [
+    {
+      "tid": 3040662,
+      "role": "emulator",
+      "cpus": [
+        106,
+        108
+      ]
+    },
+    {
+      "tid": 3040663,
+      "role": "emulator",
+      "cpus": [
+        106,
+        108
+      ]
+    },
+    {
+      "tid": 3040666,
+      "role": "emulator",
+      "cpus": [
+        106,
+        108
+      ]
+    },
+    {
+      "tid": 3040668,
+      "role": "emulator",
+      "cpus": [
+        106,
+        108
+      ]
+    },
+    {
+      "tid": 3040671,
+      "role": "vcpu",
+      "cpus": [
+        90
+      ]
+    },
+    {
+      "tid": 3040672,
+      "role": "vcpu",
+      "cpus": [
+        92
+      ]
+    },
+    {
+      "tid": 3040674,
+      "role": "vcpu",
+      "cpus": [
+        94
+      ]
+    },
+    {
+      "tid": 3040675,
+      "role": "vcpu",
+      "cpus": [
+        96
+      ]
+    },
+    {
+      "tid": 3040676,
+      "role": "vcpu",
+      "cpus": [
+        98
+      ]
+    },
+    {
+      "tid": 3040678,
+      "role": "vcpu",
+      "cpus": [
+        100
+      ]
+    },
+    {
+      "tid": 3040679,
+      "role": "vcpu",
+      "cpus": [
+        102
+      ]
+    },
+    {
+      "tid": 3040681,
+      "role": "vcpu",
+      "cpus": [
+        104
+      ]
+    }
+  ]
+}
