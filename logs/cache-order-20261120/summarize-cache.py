@@ -23,6 +23,7 @@ def host_stats(path, phases):
     begin, end = (phases[name] for name in ("compile_begin_s","compile_end_s"))
     previous = None
     cpu_seconds = 0
+    reads_before_compile = []
     reads = []
     for line in rows:
         timestamp = float(line["elapsed_s"])
@@ -30,11 +31,15 @@ def host_stats(path, phases):
             span = min(end,timestamp)-max(begin,previous)
             cpu_seconds += float(line["cpu_percent"]) / 100 * span
         previous = timestamp
+        if timestamp < begin:
+            reads_before_compile.append(int(line["read_bytes"]))
         if begin <= timestamp <= end:
             reads.append(int(line["read_bytes"]))
     assert len(reads)>1 and reads[-1]>=reads[0]
     return dict(timed_qemu_cpu_s=cpu_seconds, timed_host_read_bytes=reads[-1]-reads[0],
-                precompile_wall_s=begin, last_qemu_read_bytes=int(rows[-1]["read_bytes"]))
+                timed_host_wall_s=end-begin, precompile_wall_s=begin,
+                precompile_host_read_bytes=reads_before_compile[-1],
+                last_qemu_read_bytes=int(rows[-1]["read_bytes"]))
 
 
 def read_lane(plan):
@@ -81,7 +86,7 @@ cases={lane["name"]:read_lane(lane) for lane in plan}
 for arch in ("la64","rv64"):
     cases[f"{arch}-cold-adjusted"]={
         key:summarize([cases[f"{arch}-pair-{i}"] for i in (1,2,3)],key)
-        for key in ("elapsed_s","timed_qemu_cpu_s")
+        for key in ("elapsed_s","timed_host_wall_s","timed_qemu_cpu_s")
     }
 if (folder/"la64-repeats.json").exists():
     summaries=load(folder/"la64-repeats.json")
