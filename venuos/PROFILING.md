@@ -513,17 +513,25 @@ gzip 后拆成不超过 40 MiB 的文件。`inventory.json` 保存原路径、�
 缓存命中还要求当前快照中的分块实际存在。源文件删除后按原时间戳恢复时，会重新生成已清理分块，
 避免清单引用缺失载荷；该过程由真实本地 Git 远端的删除、恢复回归覆盖。
 
-### 6.2 同步与恢复
+### 6.2 手动备份与恢复
 
-本机会话在测试核之外的 CPU 32 上以低优先级运行同步，每轮成功或失败后间隔 300 秒再尝试。
-进程 PID 位于 `/tmp/venuos-backup.pid`，日志位于 `/tmp/venuos-backup.log`，独立仓库为
-`/home/wzy/venuos-performance-backup`。其 `.git/upload-status.json` 仅在推送并核对远端 SHA 后记为
-`uploaded`，失败则保留原因并重试。后台运行依赖本机存活；断电前尚未上传的增量仍可能丢失。
+2026-11-20 起采用手动单次备份，原先每五分钟运行的常驻进程已停止。
+完成一批测试、形成需要保留的分析结果或迁移机器前，主动执行一次备份命令。
+`main()` 的 `--interval` 默认为 0，每次执行 `snapshot()` 保存一份快照、推送并核对远端 SHA 后退出。
+在仓库根目录运行：
+
+```sh
+python3 venuos/scripts/backup-performance.py \
+  --repository /home/wzy/venuos-performance-backup
+```
+
+独立仓库的 `.git/upload-status.json` 仅在推送并核对远端 SHA 后记为 `uploaded`。
+失败会记录原因并以非零状态退出，修复后手动重试。手动备份之间的数据仅保存在本机，需在需要保留的节点执行备份。
 
 恢复时单独克隆数据分支，普通日志直接读取；二进制按 `inventory.json` 的 `parts` 顺序拼接、gzip 解压，
 核对原始长度及 SHA-256 后写回对应路径。`RESTORE.txt` 在数据分支记录同一规则。
-新机器先恢复 SSH 授权和依赖，再启动 `backup-performance.py --repository <独立目录> --interval 300`；
-脚本发现远端分支已存在时会克隆并续写，不创建替代历史。CPU 绑定由外层 `taskset` 指定，应按新机器拓扑选择。
+新机器先恢复 SSH 授权、依赖和需要续存的证据，再按上述方式执行单次备份。
+脚本发现远端分支已存在时会克隆并续写，不创建替代历史。
 
 内核按 manifest 的 `commit`、`build_config` 和 `build_command` 使用 `cargo xtask starry build` 重建。
 存在 `source_worktree.dirty` 时，先恢复该轮的 `source.patch` 与 `source-untracked.tar.bin`。
