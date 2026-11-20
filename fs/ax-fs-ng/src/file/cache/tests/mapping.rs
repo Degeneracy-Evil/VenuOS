@@ -54,5 +54,24 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
         );
         drop(new);
         cached.sync(false).unwrap();
+
+        let backing = Arc::new(CacheTestFile::new(vec![0x52; PAGE_SIZE * 3 + 9]));
+        let cached = reopen_cached_file(backing);
+        for number in 0..3 {
+            drop(cached.pin_read_page(number).unwrap().unwrap());
+        }
+        let (page, neighbours) = cached.pin_read_page_window(1, 1, u8::MAX).unwrap();
+        let page = page.unwrap();
+        assert_eq!(page.cache_identity(), cached.identity());
+        assert_eq!(page.page_number(), 1);
+        assert_eq!(neighbours.len(), 2);
+        assert_eq!(neighbours[0].0, -1);
+        assert_eq!(neighbours[0].1.page_number(), 0);
+        assert_eq!(neighbours[1].0, 1);
+        assert_eq!(neighbours[1].1.page_number(), 2);
+        drop(page);
+        assert_eq!(cached.set_len(0), Err(VfsError::ResourceBusy));
+        drop(neighbours);
+        cached.set_len(0).unwrap();
     });
 }

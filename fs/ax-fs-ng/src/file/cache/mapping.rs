@@ -1,10 +1,11 @@
 //! Physical lifetime and permission to publish a file mapping are distinct.
 
+use alloc::vec::Vec;
 use core::sync::atomic::Ordering;
 
 use axfs_ng_vfs::{VfsError, VfsResult};
 
-use super::{CachedFile, CachedPageBacking, CachedPagePin, PAGE_SIZE};
+use super::{CachedFile, CachedPageBacking, CachedPagePin, CachedReadNeighbours, PAGE_SIZE};
 
 impl CachedFile {
     /// Loads and transiently pins an initialized, complete file page.
@@ -13,6 +14,31 @@ impl CachedFile {
     /// A concurrent cache/layout update returns ResourceBusy for MM to retry.
     /// Publication must revalidate the backing with with_current_read_backing.
     pub fn pin_read_page(&self, number: u32) -> VfsResult<Option<CachedPagePin>> {
+        self.pin_read_page_window(number, 0, 0)
+            .map(|(page, _)| page)
+    }
+
+    /// Pins the demanded page and ready neighbours in one index critical section.
+    ///
+    /// `slot` is the demanded page's position in an eight-page window. `wanted`
+    /// selects optional neighbours. Returned signed offsets are relative to
+    /// `number`. Only the demanded page can initiate I/O. Optional pages must
+    /// already be resident and complete, and allocation failure disables them.
+    pub fn pin_read_page_window(
+        &self,
+        number: u32,
+        slot: u8,
+        wanted: u8,
+    ) -> VfsResult<(Option<CachedPagePin>, CachedReadNeighbours)> {
+        if slot >= 8 {
+            return Err(VfsError::InvalidInput);
+        }
+        let mut neighbours = Vec::new();
+        let wanted = if neighbours.try_reserve(wanted.count_ones() as usize).is_ok() {
+            wanted & !(1 << slot)
+        } else {
+            0
+        };
         let start = u64::from(number) * PAGE_SIZE as u64;
         let end = start + PAGE_SIZE as u64;
         let file = self.inner.entry().as_file()?;
@@ -29,17 +55,42 @@ impl CachedFile {
                     return Err(VfsError::ResourceBusy);
                 }
                 if end > self.shared.len() {
-                    return Ok(None);
+                    return Ok((None, neighbours));
                 }
                 match cache.get(&number) {
-                    Some(page) => Some(CachedPagePin::new(&self.shared, number, page)?),
+                    Some(page) => {
+                        let pin = CachedPagePin::new(&self.shared, number, page)?;
+                        if wanted != 0 {
+                            for bit in 0..8_u8 {
+                                let offset = bit as i8 - slot as i8;
+                                if wanted & (1 << bit) == 0 {
+                                    continue;
+                                }
+                                let Some(neighbour) = number.checked_add_signed(i32::from(offset))
+                                else {
+                                    continue;
+                                };
+                                if (u64::from(neighbour) + 1) * PAGE_SIZE as u64 > self.shared.len()
+                                {
+                                    continue;
+                                }
+                                if let Some(page) = cache.get(&neighbour)
+                                    && let Ok(pin) =
+                                        CachedPagePin::new(&self.shared, neighbour, page)
+                                {
+                                    neighbours.push((offset, pin));
+                                }
+                            }
+                        }
+                        Some(pin)
+                    }
                     None => None,
                 }
             };
             if let Some(pin) = pin {
                 // Page bookkeeping and the cache lock must finish before speculative I/O.
                 self.prefetch_after_read(number);
-                return Ok(Some(pin));
+                return Ok((Some(pin), neighbours));
             }
             self.populate_page_window(file, number, window)?;
         }

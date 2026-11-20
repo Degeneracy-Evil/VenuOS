@@ -90,7 +90,7 @@
 | --- | --- | --- |
 | `Cargo.toml`、`Cargo.lock`、`fs/ax-fs-ng/Cargo.toml`、`os/StarryOS/kernel/Cargo.toml` | seam | 注册独立诊断 crate 和可选依赖。 |
 | `fs/ax-fs-ng/src/file/cache/{mod,mapping}.rs` | seam | 可选测量包装统一的页缓存 guard，在发布入口关联设备与 inode，聚合实现在竞赛诊断 crate。 |
-| `os/StarryOS/kernel/src/mm/aspace/{lifecycle,mod}.rs`、`aspace/backend/{mod,cow}.rs` | seam | 在规划、提交、准备和 TLB 边界加入可选计时，在既有 MM/缓存锁内观测同 VMA 邻页，记录成功 PTE 发布供 fault-around 回放。 |
+| `os/StarryOS/kernel/src/mm/aspace/{lifecycle,mod}.rs`、`aspace/backend/{mod,cow}.rs`、`aspace/lifecycle/fault_around.rs` | seam | 在规划、提交、准备和 TLB 边界加入可选计时，在既有 MM/缓存锁内观测同 VMA 邻页，记录成功 PTE 发布供 fault-around 回放。 |
 | `os/StarryOS/kernel/src/tracepoint/{mod,control}.rs` | seam | 注册有界测量窗口与只读报告。 |
 
 PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
@@ -133,3 +133,11 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 4. **上游合并回来时的顺序**：先 rebase 接缝提交（机械冲突），再 rebase `fix` 提交（人工确认），
    最后跑两架构构建 + BuildStorm 冒烟。
 5. 如果某处改动被上游以等价形式接纳，把该条从台账和允许列表里删掉，并在提交信息里注明上游 PR。
+
+
+有界只读预映射候选通过 `starry-kernel/venuos-fault-around` 默认关闭。
+`fs/ax-fs-ng/src/file/cache/{mod,mapping}.rs` 批量获取既有邻页 pin，
+`fs/ax-fs-ng/src/file/mod.rs` 导出 pin 集合，`file/cache/tests/mapping.rs` 验证 EOF 和生命周期。
+`aspace/backend/{mod,cow}.rs` 消费既有 pin，`aspace/mod.rs` 复用普通 deposit 准备，
+`aspace/lifecycle.rs` 与 `lifecycle/fault_around.rs` 重新规划并逐页提交邻页。
+方案及速度对照口径记录于 `BUILDSTORM-OPTIMIZATION.md` 6.45 节。

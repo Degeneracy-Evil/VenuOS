@@ -32,6 +32,8 @@ use crate::sync::{Mutex, RawSpinLock};
 #[cfg(all(test, axtest, target_arch = "aarch64"))]
 mod lazy_reclaim_axtest;
 
+#[cfg(feature = "venuos-fault-around")]
+mod fault_around;
 mod populate;
 pub(crate) use populate::PopulateAccess;
 
@@ -1047,7 +1049,17 @@ impl MmPin {
                 }
             }
             let mode = self.0.transparent_huge_page_mode();
-            aspace.plan_page_fault(vaddr, access_flags, mode)
+            let plan = aspace.plan_page_fault(vaddr, access_flags, mode);
+            #[cfg(feature = "venuos-fault-around")]
+            let plan = plan.map(|plan| {
+                let window = if available >= ax_runtime::hal::mem::total_ram_size() / 8 {
+                    aspace.fault_around_window(&plan)
+                } else {
+                    None
+                };
+                (plan, window)
+            });
+            plan
         };
         #[cfg(feature = "venuos-fault-metrics")]
         let plan = measure_lock(
@@ -1059,6 +1071,9 @@ impl MmPin {
         #[cfg(not(feature = "venuos-fault-metrics"))]
         let plan = plan(&mut self.0.aspace.lock());
         let result = match plan {
+            #[cfg(feature = "venuos-fault-around")]
+            Ok((plan, window)) => self.resolve_page_fault_around(plan, vaddr, window),
+            #[cfg(not(feature = "venuos-fault-around"))]
             Ok(plan) => self.resolve_page_fault_plan(plan, vaddr),
             Err(result) => result,
         };
@@ -1075,6 +1090,15 @@ impl MmPin {
     }
 
     fn resolve_page_fault_plan(&self, plan: PageFaultPlan, vaddr: VirtAddr) -> FaultResult {
+        self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault)
+    }
+
+    fn resolve_page_fault_plan_with(
+        &self,
+        plan: PageFaultPlan,
+        vaddr: VirtAddr,
+        prepare: impl FnOnce(PageFaultPlan) -> Result<super::PreparedPageFault, FaultResult>,
+    ) -> FaultResult {
         // Allocation, file I/O and page-cache reservation happen with no
         // address-space metadata lock held. The apply phase below rechecks the
         // exact VMA epoch and PTE preimage before publishing anything.
@@ -1100,7 +1124,7 @@ impl MmPin {
             };
             (timer, stage)
         });
-        let prepared = { AddrSpace::prepare_page_fault(plan) };
+        let prepared = prepare(plan);
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some((timer, stage)) = preparation {
             timer.finish(stage, self.id().get());

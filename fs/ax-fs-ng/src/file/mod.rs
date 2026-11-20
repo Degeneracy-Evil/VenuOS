@@ -17,7 +17,7 @@ pub(crate) use cache::start_background_writeback;
 pub use cache::{
     CacheMappingEndpoint, CacheMappingEvent, CacheMappingResult, CachePageIdentity,
     CachePageoutDeferred, CachePageoutResult, CachedFile, CachedFileIdentity, CachedFrameIdentity,
-    CachedPagePin,
+    CachedPagePin, CachedReadNeighbours,
 };
 #[cfg(feature = "vfs")]
 pub use cache::{page_cache_reclaim, sync_all_cached_files, sync_filesystem_cached_files};

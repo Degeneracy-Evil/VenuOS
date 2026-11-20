@@ -1237,6 +1237,45 @@ impl MappingOperation {
         MappingExecution::prepare_fault(self, space_id, request, flags, access_flags, preimage)
     }
 
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_read_window(
+        &self,
+        space_id: AddressSpaceId,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        access: MappingFlags,
+        preimage: FaultPteSnapshot,
+        window: (u8, u8),
+    ) -> StarryResult<(
+        FaultMaterialization,
+        ax_fs_ng::file::CachedReadNeighbours,
+    )> {
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => {
+                cow.prepare_fault_read_window(space_id, request, flags, access, preimage, window)
+            }
+            _ => self
+                .prepare_fault(space_id, request, flags, access, preimage)
+                .map(|materialization| (materialization, Vec::new())),
+        }
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_cached_pin(
+        &self,
+        space_id: AddressSpaceId,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        pin: ax_fs_ng::file::CachedPagePin,
+    ) -> StarryResult<FaultMaterialization> {
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => {
+                cow.prepare_fault_cached_pin(space_id, request, flags, pin)
+            }
+            _ => Err(StarryError::ResourceBusy),
+        }
+    }
+
     /// Revalidates private cache backing before the caller takes PTE locks.
     /// Provider completion and cleanup must happen after this callback returns.
     pub(super) fn with_current_page_backing<T, E>(

@@ -246,6 +246,9 @@ pub struct CachedPagePin {
     backing: CachedPageBacking,
 }
 
+/// Optional complete cached neighbours, with signed offsets measured in pages.
+pub type CachedReadNeighbours = Vec<(i8, CachedPagePin)>;
+
 impl CachedPagePin {
     fn new(shared: &Arc<CachedFileShared>, page_number: u32, page: &PageCache) -> VfsResult<Self> {
         Ok(Self {
@@ -258,6 +261,16 @@ impl CachedPagePin {
 
     pub const fn paddr(&self) -> usize {
         self.paddr
+    }
+
+    /// Returns the cache owner whose index was pinned.
+    pub fn cache_identity(&self) -> CachedFileIdentity {
+        self._shared.identity
+    }
+
+    /// Returns the complete page's index in its file.
+    pub const fn page_number(&self) -> u32 {
+        self.page_number
     }
 
     pub fn backing(&self) -> CachedPageBacking {

@@ -249,14 +249,29 @@ impl CowBackend {
         leaf_size: usize,
         access: MappingFlags,
     ) -> StarryResult<Option<Arc<PageObject>>> {
+        self.prepare_read_cache_page_window(space_id, vaddr, leaf_size, access, None)
+            .map(|(page, _)| page)
+    }
+
+    fn prepare_read_cache_page_window(
+        &self,
+        space_id: AddressSpaceId,
+        vaddr: VirtAddr,
+        leaf_size: usize,
+        access: MappingFlags,
+        window: Option<(u8, u8)>,
+    ) -> StarryResult<(
+        Option<Arc<PageObject>>,
+        ax_fs_ng::file::CachedReadNeighbours,
+    )> {
         if self.shared || leaf_size != PAGE_SIZE_4K || access.contains(MappingFlags::WRITE) {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         }
         let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         };
         let Some(relative) = vaddr.as_usize().checked_sub(base.as_usize()) else {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         };
         let offset = start
             .checked_add(relative as u64)
@@ -265,11 +280,11 @@ impl CowBackend {
             .checked_add(PAGE_SIZE_4K as u64)
             .ok_or(StarryError::InvalidInput)?;
         if !offset.is_multiple_of(PAGE_SIZE_4K as u64) || end.is_some_and(|end| limit > end) {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         }
         let _mm_pin = match pin_mm_for_rmap(space_id) {
             Ok(pin) => pin,
-            Err(RmapMmLookupError::Gone) => return Ok(None),
+            Err(RmapMmLookupError::Gone) => return Ok((None, Vec::new())),
             Err(RmapMmLookupError::Busy) => return Err(StarryError::ResourceBusy),
         };
         let number =
@@ -283,18 +298,115 @@ impl CowBackend {
             owner.get_or_insert_with(|| domain.clone()).clone()
         };
         let epoch = cache.mapping_epoch();
-        let pin = {
-            cache.pin_read_page(number)?
+        let (pin, neighbours) = match window {
+            Some((slot, wanted)) => cache.pin_read_page_window(number, slot, wanted)?,
+            None => (cache.pin_read_page(number)?, Vec::new()),
         };
         let Some(pin) = pin else {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         };
         let page = domain.reserve_page(epoch, number, pin)?;
         if let Err(error) = self.ensure_weak_page_identity(&page) {
             domain.cancel_page_publication(number, &page)?;
             return Err(error);
         }
-        Ok(Some(page))
+        Ok((Some(page), neighbours))
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_read_window(
+        &self,
+        space_id: AddressSpaceId,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        access: MappingFlags,
+        preimage: FaultPteSnapshot,
+        window: (u8, u8),
+    ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
+        if preimage == FaultPteSnapshot::NotMapped {
+            let (page, neighbours) = self.prepare_read_cache_page_window(
+                space_id,
+                request.range().start,
+                request.preferred_leaf_size(),
+                access,
+                Some(window),
+            )?;
+            if let Some(page) = page {
+                let pte_flags = self.pte_flags_for_fault_in(flags, access, &page);
+                let owner = PreparedPteOwner::installed(
+                    request.range().start,
+                    page.frame().paddr(),
+                    PAGE_SIZE_4K,
+                    page.clone(),
+                    page.resident_kind(),
+                    ProviderPublication::Pending,
+                );
+                return Ok((
+                    FaultMaterialization::with_owner(1, owner, pte_flags),
+                    neighbours,
+                ));
+            }
+        }
+        self.prepare_fault(space_id, request, flags, access, preimage)
+            .map(|materialization| (materialization, Vec::new()))
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_cached_pin(
+        &self,
+        space_id: AddressSpaceId,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        pin: ax_fs_ng::file::CachedPagePin,
+    ) -> StarryResult<FaultMaterialization> {
+        let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
+            return Err(StarryError::ResourceBusy);
+        };
+        let address = request.range().start;
+        let relative = address
+            .checked_sub_addr(*base)
+            .ok_or(StarryError::ResourceBusy)?;
+        let offset = start
+            .checked_add(relative as u64)
+            .ok_or(StarryError::ResourceBusy)?;
+        let limit = offset
+            .checked_add(PAGE_SIZE_4K as u64)
+            .ok_or(StarryError::ResourceBusy)?;
+        if self.shared
+            || self.page_size != PAGE_SIZE_4K
+            || request.range().size() != PAGE_SIZE_4K
+            || request.preferred_leaf_size() != PAGE_SIZE_4K
+            || flags.contains(MappingFlags::WRITE)
+            || !flags.contains(MappingFlags::READ)
+            || !offset.is_multiple_of(PAGE_SIZE_4K as u64)
+            || end.is_some_and(|end| limit > end)
+            || pin.cache_identity() != cache.identity()
+            || u64::from(pin.page_number()) != offset / PAGE_SIZE_4K as u64
+        {
+            return Err(StarryError::ResourceBusy);
+        }
+        let _mm_pin = pin_mm_for_rmap(space_id).map_err(|_| StarryError::ResourceBusy)?;
+        let domain = self
+            .cache_domain
+            .lock()
+            .clone()
+            .ok_or(StarryError::ResourceBusy)?;
+        let number = pin.page_number();
+        let page = domain.reserve_page(cache.mapping_epoch(), number, pin)?;
+        if let Err(error) = self.ensure_weak_page_identity(&page) {
+            domain.cancel_page_publication(number, &page)?;
+            return Err(error);
+        }
+        let pte_flags = self.pte_flags_for_fault_in(flags, MappingFlags::READ, &page);
+        let owner = PreparedPteOwner::installed(
+            address,
+            page.frame().paddr(),
+            PAGE_SIZE_4K,
+            page.clone(),
+            page.resident_kind(),
+            ProviderPublication::Pending,
+        );
+        Ok(FaultMaterialization::with_owner(1, owner, pte_flags))
     }
 
     pub(super) fn with_current_page_backing<T, E>(
@@ -3600,6 +3712,28 @@ mod tests {
             unreachable!();
         };
         let space_id = parent.lock().id;
+        #[cfg(feature = "venuos-fault-around")]
+        {
+            parent
+                .lock()
+                .protect(start, size, flags - MappingFlags::WRITE)
+                .unwrap();
+            assert!(
+                parent_owner
+                    .pin()
+                    .unwrap()
+                    .handle_page_fault(start, ax_runtime::hal::trap::PageFaultFlags::READ)
+            );
+            let aspace = parent.lock();
+            assert!(aspace.pt.query(start + PAGE_SIZE_4K).is_ok());
+            assert!(matches!(
+                aspace.pt.query(start + 2 * PAGE_SIZE_4K),
+                Err(PagingError::NotMapped)
+            ));
+            assert_eq!(aspace.resident_page_counts().file, 2);
+            drop(aspace);
+            parent.lock().protect(start, size, flags).unwrap();
+        }
         let cancelled = backend
             .prepare_read_cache_page(space_id, start, PAGE_SIZE_4K, MappingFlags::READ)
             .unwrap()
