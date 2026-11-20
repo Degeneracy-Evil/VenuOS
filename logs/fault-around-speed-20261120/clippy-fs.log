@@ -1,0 +1,29 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running `target/debug/tg-xtask clippy --package ax-fs-ng`
+clippy started at: 2026-11-20 20:52:04 +0800
+running clippy for 1 package(s) with 7 check(s) from /home/wzy/Venuos
+[1/7] ax-fs-ng (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+error: very complex type used. Consider factoring parts into `type` definitions
+  --> fs/ax-fs-ng/src/file/cache/mapping.rs:32:10
+   |
+32 |     ) -> VfsResult<(Option<CachedPagePin>, Vec<(i8, CachedPagePin)>)> {
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/main/index.html#type_complexity
+   = note: `-D clippy::type-complexity` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `ax-fs-ng` (lib) due to 1 previous error
+clippy finished at: 2026-11-20 20:52:05 +0800
+clippy elapsed: 821ms
+Error: clippy failed for ax-fs-ng (base): aborting (fail-fast, 6 check(s) remaining)

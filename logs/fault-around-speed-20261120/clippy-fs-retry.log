@@ -1,0 +1,54 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running `target/debug/tg-xtask clippy --package ax-fs-ng`
+clippy started at: 2026-11-20 20:53:02 +0800
+running clippy for 1 package(s) with 7 check(s) from /home/wzy/Venuos
+[1/7] ax-fs-ng (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng -- -D warnings
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
+ok: ax-fs-ng (base)
+[2/7] ax-fs-ng (feature: ext4)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features ext4 -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
+ok: ax-fs-ng (feature: ext4)
+[3/7] ax-fs-ng (feature: fat)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features fat -- -D warnings
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+ok: ax-fs-ng (feature: fat)
+[4/7] ax-fs-ng (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features lockdep -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.05s
+ok: ax-fs-ng (feature: lockdep)
+[5/7] ax-fs-ng (feature: venuos-fault-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features venuos-fault-metrics -- -D warnings
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s
+ok: ax-fs-ng (feature: venuos-fault-metrics)
+[6/7] ax-fs-ng (feature: vfs)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features vfs -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s
+ok: ax-fs-ng (feature: vfs)
+[7/7] ax-fs-ng (feature: host-test)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --tests --no-default-features --features host-test -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.65s
+ok: ax-fs-ng (feature: host-test)
+clippy summary: 1 package(s), 7 check(s), 1 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 7, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-20 20:53:17 +0800
+clippy elapsed: 14s
+all clippy checks passed

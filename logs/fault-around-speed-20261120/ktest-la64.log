@@ -1,0 +1,153 @@
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.16s
+     Running `target/debug/tg-xtask ktest qemu -p starry-kernel --arch loongarch64 --features venuos-fault-around --config venuos/configs/build-loongarch64-qemu.toml`
+[2026-11-20T12:53:42Z INFO  axbuild::context] Workspace root: /home/wzy/Venuos
+[2026-11-20T12:53:42Z INFO  axbuild::context] Cargo target directory: /home/wzy/Venuos/target
+[axtest] execution plan (1 unit(s)):
+  starry-kernel --test axtest_kernel --target loongarch64-unknown-none-softfloat runtime=starry
+[axtest] running package=starry-kernel test=axtest_kernel target=loongarch64-unknown-none-softfloat
+Using build config: venuos/configs/build-loongarch64-qemu.toml
+[2026-11-20T12:53:43Z INFO  axbuild::build::config_file] Found build config at venuos/configs/build-loongarch64-qemu.toml
+[axbuild] cargo build package=starry-kernel target=scripts/targets/bare/loongarch64-unknown-none-softfloat.json config=venuos/configs/build-loongarch64-qemu.toml ...
+AX_ARCH=loongarch64
+AX_LOG=warn
+AX_TARGET=loongarch64-unknown-none-softfloat
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+cargo build -p starry-kernel --test axtest_kernel --target scripts/targets/bare/loongarch64-unknown-none-softfloat.json -Z unstable-options --target-dir /home/wzy/Venuos/target --features ax-driver/nvme,ax-driver/virtio-blk-pci,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-net,ax-driver/virtio-socket,axplat-dyn/efi,axtest,venuos-fault-around -Z json-target-spec -Z build-std=core,alloc --config target.loongarch64-unknown-none-softfloat.rustflags=["-Zstack-protector=strong", "-Crelocation-model=pic", "-Clink-args=-pie", "-Clink-args=--gc-sections", "-Clink-args=-znorelro", "-Clink-args=-znostart-stop-gc", "-Clink-args=-Tlinker.x", "-Clink-args=-u _head", "-Cdebuginfo=2", "-Cstrip=none", "-Cforce-frame-pointers=yes", "-D", "warnings", "--cfg", "axtest", "--check-cfg", "cfg(axtest)"] --release --message-format json-render-diagnostics
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+   Compiling ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+   Compiling dma-api v0.10.2 (/home/wzy/Venuos/memory/dma-api)
+   Compiling rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+   Compiling buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+   Compiling axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+   Compiling ax-cgroup v0.3.0 (/home/wzy/Venuos/components/ax-cgroup)
+   Compiling rdif-block v0.13.2 (/home/wzy/Venuos/drivers/interface/rdif-block)
+   Compiling rdif-gpu v0.1.0 (/home/wzy/Venuos/drivers/interface/rdif-gpu)
+   Compiling rdif-eth v0.6.0 (/home/wzy/Venuos/drivers/interface/rdif-eth)
+   Compiling crab-usb v0.12.1 (/home/wzy/Venuos/drivers/usb/usb-host)
+   Compiling rockchip-soc v0.4.8 (/home/wzy/Venuos/drivers/soc/rockchip/rockchip-soc)
+   Compiling rdif-display v0.5.0 (/home/wzy/Venuos/drivers/interface/rdif-display)
+   Compiling rd-net v0.3.3 (/home/wzy/Venuos/drivers/net/rd-net)
+   Compiling nvme-driver v0.8.2 (/home/wzy/Venuos/drivers/blk/nvme-driver)
+   Compiling ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+   Compiling virtio-gpu v0.1.0 (/home/wzy/Venuos/drivers/gpu/virtio-gpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+   Compiling ax-input v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axinput)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+   Compiling ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+   Compiling ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+   Compiling ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+   Compiling ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+error: unused import: `MemoryAddr`
+ --> os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs:3:22
+  |
+3 | use ax_memory_addr::{MemoryAddr, PAGE_SIZE_4K, VirtAddr};
+  |                      ^^^^^^^^^^
+  |
+  = note: `-D unused-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error[E0599]: no method named `handle_page_fault` found for struct `lifecycle::MmHandle` in the current scope
+    --> os/StarryOS/kernel/src/mm/aspace/backend/cow.rs:3717:34
+     |
+3717 |             assert!(parent_owner.handle_page_fault(start, ax_runtime::hal::trap::PageFaultFlags::READ));
+     |                                  ^^^^^^^^^^^^^^^^^ method not found in `lifecycle::MmHandle`
+     |
+    ::: os/StarryOS/kernel/src/mm/aspace/lifecycle.rs:744:1
+     |
+ 744 | pub struct MmHandle {
+     | ------------------- method `handle_page_fault` not found for this struct
+
+error[E0599]: no method named `resolve_page_fault_plan_with` found for reference `&lifecycle::MmHandle` in the current scope
+  --> os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs:77:25
+   |
+77 |             return self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault);
+   |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `resolve_page_fault_around` with a similar name
+   |
+77 -             return self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault);
+77 +             return self.resolve_page_fault_around(plan, vaddr, AddrSpace::prepare_page_fault);
+   |
+
+error[E0599]: no method named `resolve_page_fault_plan_with` found for reference `&lifecycle::MmHandle` in the current scope
+  --> os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs:82:27
+   |
+82 |         let result = self.resolve_page_fault_plan_with(plan, vaddr, |plan| {
+   |                      -----^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `resolve_page_fault_around` with a similar name
+   |
+82 -         let result = self.resolve_page_fault_plan_with(plan, vaddr, |plan| {
+82 +         let result = self.resolve_page_fault_around(plan, vaddr, |plan| {
+   |
+
+error[E0609]: no field `0` on type `&lifecycle::MmHandle`
+   --> os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs:100:39
+    |
+100 |                 let mut aspace = self.0.aspace.lock();
+    |                                       ^ unknown field
+    |
+help: one of the expressions' fields has a field of the same name
+    |
+100 |                 let mut aspace = self.inner.id.0.aspace.lock();
+    |                                       +++++++++
+
+error[E0609]: no field `0` on type `&lifecycle::MmHandle`
+   --> os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs:104:26
+    |
+104 |                     self.0.transparent_huge_page_mode(),
+    |                          ^ unknown field
+    |
+help: one of the expressions' fields has a field of the same name
+    |
+104 |                     self.inner.id.0.transparent_huge_page_mode(),
+    |                          +++++++++
+
+error[E0599]: no method named `resolve_page_fault_plan_with` found for reference `&lifecycle::MmHandle` in the current scope
+   --> os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs:119:26
+    |
+119 |             let _ = self.resolve_page_fault_plan_with(plan, address, |plan| {
+    |                     -----^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `resolve_page_fault_around` with a similar name
+    |
+119 -             let _ = self.resolve_page_fault_plan_with(plan, address, |plan| {
+119 +             let _ = self.resolve_page_fault_around(plan, address, |plan| {
+    |
+
+error[E0599]: no method named `resolve_page_fault_around` found for reference `&lifecycle::MmPin` in the current scope
+    --> os/StarryOS/kernel/src/mm/aspace/lifecycle.rs:1071:40
+     |
+1071 |             Ok((plan, window)) => self.resolve_page_fault_around(plan, vaddr, window),
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: there is a method `resolve_page_fault_plan` with a similar name, but with different arguments
+    --> os/StarryOS/kernel/src/mm/aspace/lifecycle.rs:1088:5
+     |
+1088 |     fn resolve_page_fault_plan(&self, plan: PageFaultPlan, vaddr: VirtAddr) -> FaultResult {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0599, E0609.
+For more information about an error, try `rustc --explain E0599`.
+error: could not compile `starry-kernel` (test "axtest_kernel") due to 8 previous errors
+[axtest] failed package=starry-kernel test=axtest_kernel target=loongarch64-unknown-none-softfloat: failed with status: exit status: 101
+[axtest] 1 execution unit(s) failed:
+  starry-kernel --test axtest_kernel --target loongarch64-unknown-none-softfloat: failed with status: exit status: 101
+Error: 1 axtest QEMU execution unit(s) failed
