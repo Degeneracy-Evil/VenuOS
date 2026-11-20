@@ -1,0 +1,19 @@
+{
+  "pid": 3283898,
+  "command": [
+    "taskset",
+    "-c",
+    "32",
+    "nice",
+    "-n",
+    "10",
+    "python3",
+    "venuos/scripts/backup-performance.py",
+    "--repository",
+    "/home/wzy/venuos-performance-backup",
+    "--interval",
+    "300"
+  ],
+  "interval_seconds": 300,
+  "latest_source_commit": "77056d99882324d497ea90f37087a55913a9285c"
+}

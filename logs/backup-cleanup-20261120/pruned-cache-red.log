@@ -1,0 +1,31 @@
+To /tmp/tmpr98w3ia3/remote
+ * [new branch]      HEAD -> backup/performance-20261117
+To /tmp/tmpr98w3ia3/remote
+   617d3c8..5d8c489  HEAD -> backup/performance-20261117
+To /tmp/tmpr98w3ia3/remote
+   5d8c489..b3fb5c6  HEAD -> backup/performance-20261117
+E
+======================================================================
+ERROR: test_snapshots_keep_evidence_and_remove_rebuildable_payloads (test_backup_performance.BackupTests.test_snapshots_keep_evidence_and_remove_rebuildable_payloads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/scripts/test_backup_performance.py", line 103, in test_snapshots_keep_evidence_and_remove_rebuildable_payloads
+    restored = gzip.decompress(b''.join((archive / part).read_bytes()
+                               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        for part in entry['parts']))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wzy/Venuos/venuos/scripts/test_backup_performance.py", line 103, in <genexpr>
+    restored = gzip.decompress(b''.join((archive / part).read_bytes()
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 778, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpr98w3ia3/archive/objects/2ea839b10a32d32d9e8a8ce86f02af09239cdf7ce6b92aafffdaae68f191f601/0000.gzpart'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.126s
+
+FAILED (errors=1)
