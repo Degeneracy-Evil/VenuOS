@@ -1,0 +1,66 @@
+{
+  "source_commit": "6ed74990f8ab8e3643c9cf4e4b727b5b3c462042",
+  "instrumentation": false,
+  "completed_runs": 6,
+  "samples_s": {
+    "control": [
+      1046.34,
+      1059.07,
+      1063.94
+    ],
+    "candidate": [
+      1019.6,
+      1001.28,
+      1004.9
+    ]
+  },
+  "means_s": {
+    "control": 1056.45,
+    "candidate": 1008.5933333333334
+  },
+  "medians_s": {
+    "control": 1059.07,
+    "candidate": 1004.9
+  },
+  "pairs": [
+    {
+      "pair": "la64-pair-1",
+      "ran_first": "control",
+      "control": 1046.34,
+      "candidate": 1019.6,
+      "elapsed_reduction_percent": 2.555574669801397,
+      "host_elapsed_reduction_percent": 2.583240304502332,
+      "log_ratio": -0.025887967107463453
+    },
+    {
+      "pair": "la64-pair-2",
+      "ran_first": "candidate",
+      "candidate": 1001.28,
+      "control": 1059.07,
+      "elapsed_reduction_percent": 5.45667425193802,
+      "host_elapsed_reduction_percent": 5.446667322129139,
+      "log_ratio": -0.056111983030802864
+    },
+    {
+      "pair": "la64-pair-3",
+      "ran_first": "control",
+      "control": 1063.94,
+      "candidate": 1004.9,
+      "elapsed_reduction_percent": 5.549185104423193,
+      "host_elapsed_reduction_percent": 5.537146768142942,
+      "log_ratio": -0.057090964279202246
+    }
+  ],
+  "mean_elapsed_reduction_percent": 4.529950936311867,
+  "median_elapsed_reduction_percent": 5.11486492866382,
+  "mean_paired_elapsed_reduction_percent": 4.52047800872087,
+  "sd_paired_elapsed_reduction_percent": 1.702284762585142,
+  "order_balanced_elapsed_reduction_percent": 4.762910489226401,
+  "mean_host_elapsed_reduction_percent": 4.522351464924805,
+  "all_starting_image_cache_residency_bytes": 0,
+  "all_raw_results_reconciled": true,
+  "paired_placements_identical": true,
+  "parallel_cpu_reservations_disjoint": true,
+  "artifact_bytes": 1714568,
+  "caveat": "Three paired runs are a development measurement. Groups share a host socket and other host activity can contribute noise. Lane 1 started later after a cache-precondition retry that occurred before QEMU launch."
+}
