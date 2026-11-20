@@ -83,4 +83,18 @@ for arch in ("la64","rv64"):
         key:summarize([cases[f"{arch}-pair-{i}"] for i in (1,2,3)],key)
         for key in ("elapsed_s","timed_qemu_cpu_s")
     }
+if (folder/"la64-repeats.json").exists():
+    summaries=load(folder/"la64-repeats.json")
+    cases["la64-repetitions"]=[]
+    for replay in summaries:
+        pair=replay["pair"]
+        original=next(lane for lane in plan if lane["name"]==f"la64-pair-{pair}")
+        repeated=load(folder/f"la64-repeat-{pair}"/"plan.json")
+        assert repeated["image"]==original["image"] and repeated["cpus"]==original["cpus"]
+        repeat=read_lane(repeated)[0]
+        prior=cases[original["name"]][-1]
+        assert repeat["variant"]==prior["variant"]==replay["variant"]
+        assert repeat["timing"]==replay["repeat"]["timing"]
+        cases["la64-repetitions"].append(dict(pair=pair,prior=prior,repeat=repeat,
+                                                 speedup_percent=replay["speedup_percent"]))
 print(json.dumps(cases,indent=2))
