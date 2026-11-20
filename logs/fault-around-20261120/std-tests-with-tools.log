@@ -2925,3 +2925,706 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
    Doc-tests virtualization_tests
 ok: virtualization-tests
 [15/17] cargo test -p starry-kernel
+
+running 310 tests
+test block_scratch_policy::tests::declared_scratch_accepts_the_reserved_region_below_the_root_filesystem ... ok
+test block_scratch_policy::tests::declared_scratch_must_not_overlap_other_partitions_on_the_root_disk ... ok
+test block_scratch_policy::tests::declared_scratch_rejects_extents_passing_the_device_end ... ok
+test block_scratch_policy::tests::declared_scratch_must_not_overlap_the_root_filesystem_region ... ok
+test block_scratch_policy::tests::declared_scratch_only_applies_to_the_writable_root_disk ... ok
+test block_scratch_policy::tests::declared_scratch_must_not_overlap_partition_table_metadata ... ok
+test block_scratch_policy::tests::declared_scratch_rejects_extents_shorter_than_the_test_layout ... ok
+test block_scratch_policy::tests::declared_scratch_rejects_unknown_protected_regions ... ok
+test block_scratch_policy::tests::marker_scratch_rejects_a_detected_whole_disk_filesystem ... ok
+test block_scratch_policy::tests::marker_scratch_rejects_partition_table_metadata ... ok
+test block_scratch_policy::tests::marker_scratch_rejects_partitions_reaching_into_the_fixed_extent ... ok
+test block_scratch_policy::tests::marker_scratch_rejects_root_readonly_and_small_sector_disks ... ok
+test block_scratch_policy::tests::marker_scratch_requires_the_extent_to_fit_the_disk ... ok
+test block_scratch_policy::tests::scratch_coverage_requires_the_whole_case_extent ... ok
+test ebpf::error::tests::bpf_error_adapter_rules_hold ... ok
+test ebpf::error::tests::bpf_error_more_variants_and_edge_cases_hold ... ok
+test ebpf::tests::bpf_unknown_command_is_invalid ... ok
+test ebpf::tests::probe_read_refuses_a_size_beyond_the_cap ... ok
+test ebpf::tests::probe_read_copies_a_size_at_the_cap ... ok
+test ebpf::verify::tests::partial_instruction_is_rejected ... ok
+test ebpf::verify::tests::well_formed_streams_pass_the_structural_check ... ok
+test ebpf::verify::tests::wide_load_pair_without_relocation_is_rejected ... ok
+test ebpf::verify::tests::wide_load_without_an_operand_slot_is_rejected_before_preprocessing ... ok
+test error::tests::native_linux_errno_is_not_canonicalized ... ok
+test error::tests::domain_errors_map_to_stable_linux_errno ... ok
+test error::tests::readiness_retry_recognizes_filesystem_would_block_without_flattening ... ok
+test error::tests::unknown_linux_errno_is_preserved ... ok
+test file::epoll::tests::epoll_event_matching_rules_hold ... ok
+test file::dmabuf::tests::dma_buf_preserves_dma32_size_address_and_arc_lifetime ... ok
+test file::epoll::tests::epoll_hup_does_not_synthesize_readable ... ok
+test file::epoll::tests::registration_wake_state_preserves_both_handoff_orders ... ok
+test file::epoll_axtest::tests::closed_file_releases_its_armed_lease ... ok
+test file::epoll_axtest::tests::armed_lease_survives_repeated_waits ... ok
+test file::epoll_axtest::tests::edge_readiness_requires_a_new_notification ... ok
+test file::epoll_axtest::tests::edge_callback_does_not_reenter_target ... ok
+test file::epoll_axtest::tests::level_aliases_are_both_delivered ... ok
+test file::epoll_axtest::tests::exclusive_aliases_publish_only_one_interest ... ok
+test file::epoll_axtest::tests::level_callback_does_not_reenter_target ... ok
+test file::epoll_axtest::tests::requeues_readiness_observed_during_rearm ... ok
+test file::epoll_axtest::tests::notified_lease_is_registered_again ... ok
+test file::epoll_axtest::tests::one_shot_queued_by_recheck_releases_its_lease ... ok
+test file::epoll_axtest::tests::wake_during_registration_is_deferred ... ok
+test file::fs::tests::metadata_to_kstat_conversion_rules_hold ... ok
+test file::wext::tests::encode_ext_uses_the_linux_pmk_layout_and_rejects_raw_passwords ... ok
+test file::inotify::tests::live_instance_snapshot_is_owned_and_prunes_stale_entries ... ok
+test file::wext::tests::is_wext_ioctl_validation_rules_hold ... ok
+test file::wext::tests::frequency_parser_accepts_linux_channel_and_frequency_encodings ... ok
+test mm::access::tests::user_access_intent_preserves_faultable_permissions ... ok
+test mm::access::tests::user_access_page_span_is_checked_and_bounded ... ok
+test mm::access::tests::user_access_range_rejects_null_overflow_and_kernel_addresses ... ok
+test mm::access::tests::user_access_range_rules_hold ... ok
+test mm::aspace::accounting::tests::resident_watermark_is_monotonic_until_image_reset ... ok
+test mm::aspace::accounting::tests::rss_kind_slot_encoding_is_total_and_typed ... ok
+test mm::aspace::backend::cow::tests::cow_file_max_read_len_boundary_rules_hold ... ok
+test mm::aspace::backend::cow::tests::private_mmap_rejects_fault_at_file_eof ... ok
+test mm::aspace::domain::tests::huge_lazy_range_has_bounded_stripe_probe_count ... ok
+test mm::aspace::domain::tests::one_page_only_takes_one_stripe ... ok
+test mm::aspace::lifecycle::retry::tests::notification_backoff_bounds_traffic_without_abandoning_retries ... ok
+test mm::aspace::domain::tests::unaligned_empty_range_takes_no_stripe ... ok
+test mm::aspace::domain::tests::stripe_lock_order_is_stable_and_unique ... ok
+test mm::aspace::mutation::tests::gate_retains_pending_receipt_until_last_ack ... ok
+test mm::aspace::mutation::tests::oversized_tlb_range_batch_falls_back_to_full_flush ... ok
+test mm::aspace::mutation::tests::commit_freezes_cpus_activated_after_prepare ... ok
+test mm::aspace::mutation::tests::quarantine_releases_frame_only_after_acknowledgement ... ok
+test mm::aspace::mutation::tests::publish_cannot_retire_before_all_tlb_acks ... ok
+test mm::aspace::mutation::tests::prepared_failure_does_not_publish_or_advance_epoch ... ok
+test mm::aspace::mutation::tests::quarantine_does_not_retain_local_flushes ... ok
+test mm::aspace::mutation::tests::quarantine_retry_ignores_unrelated_acknowledgements ... ok
+test mm::aspace::mutation::tests::stale_epoch_aborts_without_publication ... ok
+test mm::aspace::objects::tests::concurrent_mapping_publication_preserves_reserved_capacity ... ok
+test mm::aspace::objects::tests::eviction_cannot_resume_before_tlb_retirement ... ok
+test mm::aspace::objects::tests::lazy_free_page_requeues_after_a_batch_graph_replacement ... ok
+test mm::aspace::objects::tests::lazy_free_page_requeues_when_a_shared_mapping_becomes_exclusive ... ok
+test mm::aspace::objects::tests::relocation_replaces_rmap_key_without_changing_mapping_refs ... ok
+test mm::aspace::objects::tests::reserved_page_cannot_publish_a_mapping_slot ... ok
+test mm::aspace::objects::tests::shared_page_tracks_slots_until_detach ... ok
+test mm::aspace::objects::tests::split_frame_leases_release_the_allocation_once_after_the_last_subpage ... ok
+test mm::aspace::tests::page_fault_completion_updates_only_success ... ok
+test mm::aspace::tests::fresh_mapping_cannot_reuse_range_with_pending_shootdown ... ok
+test mm::aspace::tests::fresh_mapping_publication_has_no_tlb_targets ... ok
+test mm::aspace::tests::pending_full_flush_blocks_every_fresh_mapping_range ... ok
+test mm::aspace::vma::tests::a_grown_vma_merges_with_the_fragment_it_reaches ... ok
+test mm::aspace::vma::tests::a_lookup_starting_inside_a_vma_still_reaches_its_predecessor ... ok
+test mm::aspace::vma::tests::huge_page_advice_is_vma_local_and_path_copied ... ok
+test mm::aspace::vma::tests::partial_lock_is_path_copied_and_unlock_coalesces_fragments ... ok
+test mm::aspace::vma::tests::remove_is_path_copy_and_rejects_overlap ... ok
+test mm::aspace::vma::tests::a_spanning_lookup_returns_every_intersecting_vma_in_order ... ok
+test mm::aspace::vma::tests::protection_successor_changes_only_the_intersection ... ok
+test mm::aspace::vma::tests::snapshots_are_not_mutated_by_path_copy ... ok
+test mm::aspace::vma::tests::unmap_successor_carves_middle_and_preserves_source_coordinates ... ok
+test mm::io::tests::vm_length_error_remains_name_too_long ... ok
+test mm::stats::tests::accumulate_mixed_vmas ... ok
+test mm::aspace::vma::tests::a_windowed_merge_restores_every_fragment_it_split ... ok
+test mm::aspace::vma::tests::process_thp_disable_overrides_vma_preference ... ok
+test mm::stats::tests::classify_stack_by_address_range ... ok
+test mm::layout::tests::low_platform_capability_clips_task_size_and_stack ... ok
+test mm::stats::tests::classify_text_and_data ... ok
+test mm::stats::tests::classify_stack_by_name ... ok
+test mm::stats::tests::format_statm_matches_linux_field_order ... ok
+test mm::aspace::vma::tests::ordered_iteration_does_not_retain_unvisited_snapshots ... ok
+test mm::aspace::vma::tests::mapping_group_reuse_survives_path_copy_and_removal ... ok
+test mm::stats::tests::resident_never_exceeds_vss ... ok
+test mm::stats::tests::format_status_vm_lines_use_kilobytes ... ok
+test mm::stats::tests::stats_classify_and_accumulate_rules_hold ... ok
+test mm::vm_stat::tests::process_vm_stat_edge_cases_hold ... ok
+test mm::aspace::vma::tests::the_vma_count_matches_a_walk_after_every_mutation ... ok
+test mm::vm_stat::tests::process_vm_stat_watermarks_hold ... ok
+test namespace::tests::clone_for_unshare_preserves_cgroup_namespace ... ok
+test namespace::tests::final_process_exit_releases_cgroup_namespace_root ... ok
+test perf::counting::tests::extends_a_32_bit_counter_across_overflow ... ok
+test perf::sampling_lifecycle::tests::a_stale_lease_cannot_stop_the_next_arm_generation ... ok
+test perf::sampling_lifecycle::tests::cancelled_arm_returns_to_the_detached_state ... ok
+test perf::sampling_lifecycle::tests::close_after_registry_publish_must_disarm_before_reclaim ... ok
+test perf::sampling_lifecycle::tests::close_request_remains_visible_to_the_switch_out_owner ... ok
+test perf::sampling_lifecycle::tests::close_upgrades_an_in_flight_disable_to_permanent_teardown ... ok
+test perf::sampling_lifecycle::tests::disable_stops_one_generation_without_closing_the_event ... ok
+test perf::sampling_lifecycle::tests::failed_owner_stop_can_be_claimed_again ... ok
+test perf::sampling_lifecycle::tests::fully_running_generation_is_disarmed_on_its_owner_cpu ... ok
+test perf::target::tests::linux_perf_target_matrix_distinguishes_task_and_cpu_contexts ... ok
+test perf::target::tests::linux_perf_target_matrix_rejects_invalid_tuples ... ok
+test perf::uapi::tests::known_config4_is_not_an_unknown_tail ... ok
+test perf::uapi::tests::malformed_reserved_and_format_bits_are_einval ... ok
+test perf::uapi::tests::short_attributes_are_zero_filled ... ok
+test perf::uapi::tests::unknown_open_flags_are_rejected_without_truncation ... ok
+test perf::uapi::tests::unknown_nonzero_tail_is_e2big ... ok
+test pseudofs::dev::axivc::tests::deferred_notify_service_wakes_registered_channel_pollers ... ok
+test pseudofs::debug::net_queue_tests::net_queue_columns_match_the_header_and_every_counter_keeps_its_column ... ok
+test pseudofs::debug::net_queue_tests::net_queue_renders_missing_values_as_dashes ... ok
+test mm::aspace::vma::tests::a_range_lookup_walks_the_search_path_not_the_whole_tree ... ok
+test pseudofs::dev::axivc::tests::notify_irq_bridge_always_requests_deferred_service ... ok
+test pseudofs::dev::card0::tests::restart_sys_is_deferred_to_signal_return_policy ... ok
+test pseudofs::dev::host_tests::fold_seed_word_uses_the_expected_byte_indices ... ok
+test pseudofs::dev::host_tests::splitmix64_is_deterministic ... ok
+test pseudofs::dev::irq_service::tests::occupied_registration_does_not_run_callbacks ... ok
+test mm::aspace::vma::tests::free_area_search_skips_subtrees_with_only_small_gaps ... ok
+test pseudofs::dev::irq_service::tests::pending_before_register_fans_out_without_parking ... ok
+test pseudofs::dev::kmsg::tests::reports_no_readiness_without_read_side ... ok
+test pseudofs::dev::net::tun::tests::names_stop_before_ifnamsiz ... ok
+test pseudofs::dev::net::tun::tests::packet_info_names_the_frame_protocol ... ok
+test pseudofs::dev::pwm::tests::failed_submission_preserves_requested_state ... ok
+test pseudofs::dev::tty::pty::tests::a_creation_whose_master_never_opens_returns_the_index ... ok
+test pseudofs::dev::tty::pty::tests::a_master_that_outlives_its_slave_keeps_the_index ... ok
+test pseudofs::dev::tty::pty::tests::a_pty_whose_slave_never_opened_frees_the_index ... ok
+test pseudofs::dev::tty::pty::tests::a_slave_open_after_the_master_close_is_refused ... ok
+test pseudofs::dev::tty::pty::tests::a_slave_open_before_the_master_close_keeps_the_index ... ok
+test pseudofs::dev::tty::pty::tests::a_slave_opened_while_the_master_is_being_created_is_allowed ... ok
+test pseudofs::dev::tty::pty::tests::a_slave_reopened_while_the_master_stays_open_is_no_longer_hung_up ... ok
+test pseudofs::dev::tty::pty::tests::abandoning_after_the_master_opened_changes_nothing ... ok
+test pseudofs::dev::tty::pty::tests::an_abandoned_creation_keeps_the_index_for_a_slave_that_is_open ... ok
+test pseudofs::dev::tty::pty::tests::pty_preserves_mouse_escape_reports ... ok
+test pseudofs::dev::tty::pty::tests::the_hangup_follows_the_last_descriptor_of_an_end ... ok
+test pseudofs::dev::tty::pty::tests::the_index_returns_only_after_the_last_open_of_each_end ... ok
+test pseudofs::dev::tty::serial::tests::zero_hardware_baudrate_uses_runtime_default ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::canonical_echo_can_be_flushed_before_input_is_returned ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::canonical_input_progress_does_not_wait_for_echo_writer ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::canonical_echo_is_batched_after_input_progress ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::canonical_small_echo_respects_sync_limit ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::synchronous_echo_backpressure_queues_unsent_suffix ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::passive_read_drains_source_before_reporting_peer_eof ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::canonical_large_echo_exceeding_sync_limit_is_queued ... ok
+test pseudofs::usbfs::irq::tests::event_permit_is_released_before_device_rearm ... ok
+test pseudofs::usbfs::irq::tests::partial_action_enable_rolls_back_previously_enabled_actions ... ok
+test pseudofs::usbfs::irq::tests::shared_irq_reports_only_device_owned_interrupts_as_handled ... ok
+test pseudofs::usbfs::irq::tests::shutdown_rejects_new_event_work_and_waits_for_the_active_permit ... ok
+test pseudofs::dev::tty::tests::failed_termios_hardware_update_preserves_published_state ... ok
+test pseudofs::usbfs::manager::tests::clear_halt_uses_standard_endpoint_clear_feature_request ... ok
+test pseudofs::dev::tty::tests::termios_hardware_update_precedes_publication ... ok
+test pseudofs::usbfs::manager::tests::framework_action_is_ready_before_controller_initialization ... ok
+test pseudofs::usbfs::descriptor::tests::superspeed_root_hub_keeps_usb3_linux_foundation_id ... ok
+test pseudofs::usbfs::tests::malformed_iso_completion_keeps_a_terminal_urb_error ... ok
+test pseudofs::usbfs::irq::tests::event_batch_is_bounded_and_reports_remaining_work ... ok
+test pseudofs::usbfs::manager::tests::clear_halt_does_not_reset_host_endpoint_when_control_request_fails ... ok
+test pseudofs::usbfs::descriptor::tests::high_speed_root_hub_uses_usb2_linux_foundation_id ... ok
+test pseudofs::usbfs::manager::tests::probe_failure_rolls_back_controller_before_framework_action ... ok
+test syscall::fs::aio::tests::aio_iocb_validation_rules_hold ... ok
+test pseudofs::usbfs::tests::discard_reports_enoent_once_then_reclaims_terminal_transfer ... ok
+test syscall::fs::ctl::tests::sync_attempts_every_stage_and_returns_success ... ok
+test pseudofs::usbfs::tests::iso_output_completion_does_not_invent_successful_packet_bytes ... ok
+test pseudofs::usbfs::tests::quiesced_urb_is_removed_only_after_terminal_completion ... ok
+test syscall::fs::io_uring::tests::io_uring_round_ring_entries_rules_hold ... ok
+test syscall::fs::io::tests::io_offset_from_hilo_rules_hold ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::canonical_long_line_drain_continues_past_buf_size ... ok
+test syscall::fs::lock::tests::reactivated_deferred_state_keeps_its_records ... ok
+test syscall::fs::pidfd::tests::pidfd_flags_and_signal_validation_rules_hold ... ok
+test syscall::fs::lock::tests::deferred_empty_state_reclaims_after_last_pin_without_new_inode ... ok
+test syscall::fs::stat::access_tests::file_read_search_capability_only_overrides_read_access ... ok
+test syscall::io_mpx::poll::tests::poll_nfds_validation_rules_hold ... ok
+test syscall::fs::stat::access_tests::uid_zero_without_dac_capability_obeys_file_mode ... ok
+test syscall::fs::io::tests::io_rwf_flags_validation_rules_hold ... ok
+test syscall::fs::stat::access_tests::directory_search_capability_does_not_require_execute_bits ... ok
+test syscall::fs::timerfd::tests::timerfd_timespec_conversion_rules_hold ... ok
+test syscall::io_mpx::poll::tests::pollerr_and_pollhup_are_reported_without_interest ... ok
+test syscall::fs::xattr::tests::xattr_name_and_value_validation_rules_hold ... ok
+test syscall::io_mpx::poll::tests::pollrdhup_is_only_reported_when_requested ... ok
+test syscall::ipc::tests::ipc_permission_and_constants_rules_hold ... ok
+test syscall::mm::mincore::tests::overflowing_range_precedes_output_pointer_validation ... ok
+test syscall::mm::mincore::tests::zero_length_does_not_validate_output_pointer ... ok
+test syscall::mm::mmap::tests::mmap_device_map_len_rules_hold ... ok
+test syscall::mm::placement::tests::exhausted_address_range_preserves_no_memory ... ok
+test syscall::mm::placement::tests::successful_hint_does_not_restart_the_area_search ... ok
+test syscall::mm::placement::tests::unavailable_hint_restarts_at_the_base ... ok
+test syscall::net::addr::tests::net_addr_conversion_rules_hold ... ok
+test syscall::net::cmsg::tests::cmsg_alignment_and_space_rules_hold ... ok
+test syscall::net::opt::tests::net_opt_normalization_rules_hold ... ok
+test syscall::signal::tests::signal_sigset_and_signo_validation_rules_hold ... ok
+test syscall::signal::tests::signal_sigset_size_and_signo_validation_rules_hold ... ok
+test pseudofs::dev::tty::terminal::ldisc::tests::passive_read_preserves_input_across_partially_full_ring_buffer ... ok
+test syscall::sync::membarrier::tests::membarrier_query_and_global_rules_hold ... ok
+test syscall::sync::futex::tests::futex_op_and_compare_rules_hold ... ok
+test syscall::sync::rseq::tests::rseq_validation_rejects_invalid_arguments ... ok
+test syscall::sync::rseq::tests::rseq_validation_rules_hold ... ok
+test syscall::sync::rseq::tests::validate_rseq_args_rejects_bad_flags ... ok
+test syscall::sync::rseq::tests::validate_rseq_args_accepts_aligned_addr ... ok
+test syscall::sync::rseq::tests::validate_rseq_args_rejects_bad_len ... ok
+test syscall::sync::rseq::tests::validate_rseq_args_rejects_misaligned_addr ... ok
+test syscall::sync::rseq::tests::validate_rseq_args_rejects_null_addr ... ok
+test syscall::sys::tests::reboot_syscall_does_not_tear_down_filesystems ... ok
+test syscall::task::execve::tests::address_space_handoff_installs_before_releasing_old ... ok
+test syscall::task::ctl::tests::capability_data_conversion_rules_hold ... ok
+test syscall::sys::tests::uid_valid_and_syslog_validation_rules_hold ... ok
+test syscall::task::schedule_abi::tests::clamps_fair_nice_like_linux_sched_copy_attr ... ok
+test syscall::task::schedule_abi::tests::enforces_unprivileged_rt_and_nice_limits ... ok
+test syscall::task::ctl::tests::mempolicy_validation_rules_hold ... ok
+test syscall::task::schedule_abi::tests::fork_inherits_or_resets_policy_before_child_publication ... ok
+test syscall::task::schedule_abi::tests::keep_policy_and_params_validate_the_requested_class ... ok
+test syscall::task::schedule_abi::tests::exposes_linux_priority_ranges_and_default_rr_interval ... ok
+test syscall::task::schedule_abi::tests::legacy_setscheduler_rejects_deadline_and_preserves_reset_on_fork ... ok
+test syscall::task::schedule_abi::tests::legacy_setscheduler_restores_stored_nice_when_leaving_rt ... ok
+test syscall::task::schedule_abi::tests::maps_deadline_flags_without_accepting_them_for_other_classes ... ok
+test syscall::task::schedule_abi::tests::only_privileged_callers_may_clear_reset_on_fork ... ok
+test syscall::task::schedule_abi::tests::parses_every_supported_sched_attr_policy ... ok
+test syscall::task::schedule_abi::tests::rejects_sched_attr_sizes_outside_supported_versions ... ok
+test syscall::task::schedule_abi::tests::rejects_unknown_and_util_clamp_flags_explicitly ... ok
+test syscall::task::schedule_abi::tests::rt_thread_may_restore_its_stored_nice_without_extra_rlimit ... ok
+test syscall::task::schedule_abi::tests::sched_attr_matches_linux_v1_layout ... ok
+test syscall::task::schedule_abi::tests::sched_attr_serialization_round_trips_deadline_flags ... ok
+test syscall::task::schedule_abi::tests::task_reset_metadata_is_the_only_serialized_reset_source ... ok
+test syscall::task::schedule_abi::tests::validates_deadline_and_realtime_parameters ... ok
+test syscall::task::wait::tests::waitid_selector_rejects_invalid_role_values ... ok
+test syscall::task::wait::tests::waitpid_selector_preserves_linux_role_semantics ... ok
+test syscall::task::wait_scan::tests::refreshes_candidates_after_each_wait_wake ... ok
+test syscall::tests::syscall_signal_restart_rules_hold ... ok
+test syscall::time::tests::alarm_remaining_seconds_matches_linux_half_second_rounding ... ok
+test task::cred::tests::credential_capability_rules_hold ... ok
+test task::cred::tests::real_id_access_applies_identity_and_capability_fixups ... ok
+test task::future::tests::elapsed_maps_to_linux_timeout_error ... ok
+test task::future::tests::timer_runtime_returns_expired_entries_in_one_snapshot ... ok
+test task::future::tests::timer_worker_snapshot_does_not_absorb_a_concurrent_registration ... ok
+test task::interruption::tests::snapshot_acknowledges_only_visible_publications ... ok
+test task::interruption::tests::older_acknowledgement_cannot_regress_a_consumer ... ok
+test task::ops::tests::decode_wait_status_rules_hold ... ok
+test task::interruption::tests::publication_after_snapshot_survives_acknowledgement ... ok
+test task::pid::tests::dropped_exit_path_lease_keeps_unfinished_exit_work_pending ... ok
+test task::pid::tests::live_process_stays_visible_after_its_leader_runtime_exits ... ok
+test task::pid::tests::pgid_and_sid_roles_keep_a_reaped_number_published ... ok
+test task::pid::tests::multi_namespace_reservation_drop_preserves_cyclic_cursors ... ok
+test task::pid::tests::pidfd_arc_resists_number_reuse_after_cyclic_wrap ... ok
+test task::posix_timer::tests::expiry_scan_uses_a_fixed_capacity_batch ... ok
+test task::pid::tests::role_typed_views_reject_a_number_with_the_wrong_role ... ok
+test task::process::relations::tests::capacity_adoption_returns_old_storage_for_deferred_drop ... ok
+test task::process::relations::tests::reserved_insert_preserves_storage_capacity ... ok
+test task::process_image::tests::process_image_heap_fields_use_sleepable_pi_locks ... ok
+test task::posix_timer::tests::posix_timer_clock_validation_rules_hold ... ok
+test task::process_policy::tests::resource_limits_use_a_sleepable_pi_lock ... ok
+test task::pid::tests::retained_tid_lease_observes_its_exact_exit_path_completion ... ok
+test task::pid::tests::released_pid_does_not_move_cyclic_cursor_backwards ... ok
+test task::pid::tests::reservation_is_invisible_until_publication ... ok
+test task::process_ptrace::tests::ptrace_heap_registries_use_sleepable_pi_locks ... ok
+test task::process_ptrace::tests::inactive_syscall_gate_does_not_resolve_tid ... ok
+test task::resources::tests::resource_limit_defaults_hold ... ok
+test task::scheduler_identity::tests::preserves_slot_generation_when_bound ... ok
+test task::scheduler_identity::tests::rejects_rebinding_to_a_reused_slot ... ok
+test task::scheduler_task::tests::accepts_only_starry_extension_ops_identity ... ok
+test task::scheduler_task::tests::matching_ops_reject_malformed_extension_data ... ok
+test task::scheduler_task::tests::weak_generation_reuse_is_not_upgraded ... ok
+test task::seccomp::tests::seccomp_action_and_precedence_rules_hold ... ok
+test task::scheduler_task::tests::missing_and_foreign_extensions_are_not_user_tasks ... ok
+test task::seccomp::tests::seccomp_filter_construction_rules_hold ... ok
+test task::seccomp::tests::seccomp_filter_rules_hold ... ok
+test task::thread::tests::per_thread_signal_check_block_is_isolated ... ok
+test task::signal_publication::tests::fatal_signal_publication_precedes_all_stop_releases ... ok
+test task::tests::namespace_publication_lock_only_contains_a_shared_snapshot ... ok
+test task::thread::tests::old_global_signal_check_block_leaks_between_threads ... ok
+test task::timer::accounting::tests::runtime_remains_unpublished_until_group_accounting_requests_it ... ok
+test task::timer::alarm::tests::alarm_worker_does_not_absorb_a_publish_during_its_queue_snapshot ... ok
+test task::timer::alarm::tests::pruning_a_stale_due_node_reclassifies_the_new_future_head ... ok
+test task::thread::tests::seccomp_reads_use_an_immutable_snapshot_store ... ok
+test task::timer::alarm::tests::rearming_physically_replaces_the_previous_alarm_node ... ok
+test task::timer::alarm::tests::stale_cancellation_does_not_remove_a_newer_alarm_generation ... ok
+test task::timer::alarm::tests::stale_generation_cannot_replace_the_current_alarm ... ok
+test task::timer::itimer::tests::active_mask_tracks_only_armed_interval_timers ... ok
+test task::timer::accounting::tests::adjusted_cpu_time_matches_linux_monotonic_runtime_contract ... ok
+test task::timer::itimer::tests::cpu_timers_do_not_publish_wall_clock_alarms ... ok
+test task::timer::itimer::tests::newly_armed_timer_does_not_consume_prior_clock_time ... ok
+test task::timer::alarm::tests::disarming_physically_removes_the_alarm_node ... ok
+test task::timer::itimer::tests::periodic_timer_coalesces_missed_periods_without_deadline_drift ... ok
+test task::timer::itimer::tests::scheduler_tick_poll_does_not_consume_the_wall_timer ... ok
+test task::timer::itimer::tests::timer_poll_returns_a_bounded_signal_batch_without_a_callback ... ok
+test time::deadline::tests::elapsed_realtime_deadline_resolves_to_the_current_monotonic_time ... ok
+test time::deadline::tests::monotonic_absolute_deadline_does_not_move_between_clock_reads ... ok
+test time::deadline::tests::realtime_absolute_deadline_preserves_its_remaining_interval ... ok
+test time::tests::time_value_conversion_rules_hold ... ok
+test time::tests::timespec_rejects_invalid_nanoseconds ... ok
+test tracepoint::identity_trace_tests::reused_pid_keeps_each_records_emission_generation_and_comm ... ok
+test tracepoint::tests::trace_ingress_is_bounded_fifo_and_preserves_payload ... ok
+test tracepoint::tests::trace_ingress_rejects_oversized_records_without_allocation ... ok
+test mm::aspace::vma::tests::every_mutation_leaves_no_mergeable_neighbours ... ok
+test syscall::fs::lock::tests::deferred_reap_and_last_pin_cannot_both_miss ... ok
+test mm::aspace::vma::tests::free_area_search_preserves_first_fit_across_path_copy_mutations ... ok
+test task::futex::wake_ordering_tests::coalesced_wake_observes_published_state ... ok
+
+test result: ok. 310 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 1 test
+test cgroup_exit_failure_is_fatal_after_thread_retirement - should panic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test cross_credential_task_target_is_denied_even_when_dumpable ... ok
+test real_credentials_must_match_every_target_id_slot ... ok
+test sigtrap_requires_kill_for_perfmon_bypass ... ok
+test thread_group_and_capabilities_bypass_ptrace_id_matching ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test child_inherited_before_mmap_observes_the_later_output_generation ... ok
+test close_rejects_new_members_and_control_updates ... ok
+test retired_children_do_not_exhaust_the_live_family_capacity ... ok
+test enable_disable_intent_covers_existing_and_future_descendants ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test cloned_outputs_share_one_bounded_writer_gate ... ok
+test detach_restores_the_events_own_ring ... ok
+test output_snapshot_pins_ring_until_the_writer_finishes ... ok
+test output_redirect_requires_distinct_events_in_one_owner_context ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test rejected_attach_releases_only_the_reserved_physical_slot ... ok
+test fd_close_and_task_exit_release_one_reservation_once ... ok
+test publication_racing_rollback_reports_the_winning_ownership ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test live_slot_cannot_be_silently_replaced ... ok
+test stale_unregister_cannot_remove_a_reused_counter_slot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test close_rejects_future_attach_and_keeps_the_winning_snapshot ... ok
+test fixed_context_reclaims_retired_entries_without_reopening_admission ... ok
+test attach_racing_close_has_exactly_one_owner ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test reader_admission_prevents_reclaiming_its_loaded_generation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+
+
+running 1 test
+test disabled_trace_and_worker_transitions_cannot_wake_the_deferred_worker ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 17 tests
+test schedule_abi::tests::clamps_fair_nice_like_linux_sched_copy_attr ... ok
+test schedule_abi::tests::enforces_unprivileged_rt_and_nice_limits ... ok
+test schedule_abi::tests::exposes_linux_priority_ranges_and_default_rr_interval ... ok
+test schedule_abi::tests::keep_policy_and_params_validate_the_requested_class ... ok
+test schedule_abi::tests::fork_inherits_or_resets_policy_before_child_publication ... ok
+test schedule_abi::tests::legacy_setscheduler_rejects_deadline_and_preserves_reset_on_fork ... ok
+test schedule_abi::tests::legacy_setscheduler_restores_stored_nice_when_leaving_rt ... ok
+test schedule_abi::tests::maps_deadline_flags_without_accepting_them_for_other_classes ... ok
+test schedule_abi::tests::only_privileged_callers_may_clear_reset_on_fork ... ok
+test schedule_abi::tests::parses_every_supported_sched_attr_policy ... ok
+test schedule_abi::tests::rejects_sched_attr_sizes_outside_supported_versions ... ok
+test schedule_abi::tests::rejects_unknown_and_util_clamp_flags_explicitly ... ok
+test schedule_abi::tests::rt_thread_may_restore_its_stored_nice_without_extra_rlimit ... ok
+test schedule_abi::tests::sched_attr_matches_linux_v1_layout ... ok
+test schedule_abi::tests::sched_attr_serialization_round_trips_deadline_flags ... ok
+test schedule_abi::tests::task_reset_metadata_is_the_only_serialized_reset_source ... ok
+test schedule_abi::tests::validates_deadline_and_realtime_parameters ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test bounded_stack_preserves_lifo_without_exceeding_capacity ... ok
+test nested_user_memory_access_is_removed_by_its_unique_guards ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test busy_device_defers_without_dropping_the_queued_refresh ... ok
+test busy_first_host_does_not_starve_the_next_host ... ok
+test dirty_again_first_host_does_not_starve_the_next_host ... ok
+test disabled_host_cannot_be_requeued_by_a_late_irq ... ok
+test initial_probe_preserves_a_concurrent_topology_event ... ok
+test refresh_retry_backoff_is_bounded_and_resettable ... ok
+test successful_initial_probe_clears_the_bootstrap_refresh ... ok
+test topology_events_are_coalesced_around_the_single_probe_owner ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test completed_operation_wins_over_signal_and_timeout ... ok
+test signal_interrupt_completes_a_pending_user_wait ... ok
+test timeout_is_distinct_from_signal_interruption ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test os/StarryOS/kernel/src/mm/aspace/objects.rs - mm::aspace::objects::FrameLease::owned (line 152) - compile fail ... ok
+test os/StarryOS/kernel/src/lib.rs - (line 8) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling crab-usb v0.12.1 (/home/wzy/Venuos/drivers/usb/usb-host)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling rockchip-soc v0.4.8 (/home/wzy/Venuos/drivers/soc/rockchip/rockchip-soc)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+   Compiling ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+   Compiling ax-net v0.13.6 (/home/wzy/Venuos/net/ax-net)
+   Compiling ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+   Compiling ax-display v0.7.0 (/home/wzy/Venuos/os/arceos/modules/axdisplay)
+   Compiling ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+   Compiling ax-api v0.8.6 (/home/wzy/Venuos/os/arceos/api/arceos_api)
+   Compiling ax-posix-api v0.6.8 (/home/wzy/Venuos/os/arceos/api/arceos_posix_api)
+   Compiling ax-std v0.7.5 (/home/wzy/Venuos/os/arceos/ulib/axstd)
+   Compiling starry-kernel v0.12.1 (/home/wzy/Venuos/os/StarryOS/kernel)
+warning: unused import: `alloc::vec`
+   --> os/StarryOS/kernel/src/task/seccomp.rs:723:9
+    |
+723 |     use alloc::vec;
+    |         ^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `pending_retired_page_table_reclaims` is never used
+    --> os/StarryOS/kernel/src/mm/aspace/mod.rs:2056:8
+     |
+ 799 | impl AddrSpace {
+     | -------------- method in this implementation
+...
+2056 |     fn pending_retired_page_table_reclaims(&self) -> usize {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused `task::pid::ExitPathLease` that must be used
+    --> os/StarryOS/kernel/src/task/pid.rs:1916:9
+     |
+1916 |         first.mark_task_exited();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: an uncompleted exit path keeps PID namespace shutdown waiting; call complete() when the exit path finishes
+     = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+     |
+1916 |         let _ = first.mark_task_exited();
+     |         +++++++
+
+warning: unused `task::pid::ExitPathLease` that must be used
+    --> os/StarryOS/kernel/src/task/pid.rs:1925:9
+     |
+1925 |         second.mark_task_exited();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: an uncompleted exit path keeps PID namespace shutdown waiting; call complete() when the exit path finishes
+help: use `let _ = ...` to ignore the resulting value
+     |
+1925 |         let _ = second.mark_task_exited();
+     |         +++++++
+
+warning: the `deadline:` in this pattern is redundant
+  --> os/StarryOS/kernel/src/task/timer/alarm/tests.rs:71:13
+   |
+71 |             deadline: deadline,
+   |             ^^^^^^^^^^^^^^^^^^ help: use shorthand field pattern: `deadline`
+   |
+   = note: `#[warn(non_shorthand_field_patterns)]` on by default
+
+warning: `starry-kernel` (lib test) generated 5 warnings (run `cargo fix --lib -p starry-kernel --tests` to apply 2 suggestions)
+warning: method `replace` is never used
+  --> os/StarryOS/kernel/tests/../src/perf/sampling_registry.rs:69:19
+   |
+34 | impl<T> SamplingRegistry<T> {
+   | --------------------------- method in this implementation
+...
+69 |     pub(crate) fn replace(
+   |                   ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `effective_output` is never used
+   --> os/StarryOS/kernel/tests/../src/perf/output.rs:180:19
+    |
+150 | impl PerfOutputRoute {
+    | -------------------- method in this implementation
+...
+180 |     pub(crate) fn effective_output(&self) -> Option<PerfRingOutput> {
+    |                   ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `starry-kernel` (test "perf_sampling_registry") generated 1 warning
+warning: `starry-kernel` (test "perf_output_lifetime") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.16s
+     Running unittests src/lib.rs (target/debug/build/starry-kernel/602a1c4077b1a018/out/starry_kernel-602a1c4077b1a018)
+     Running tests/cgroup_exit_invariant.rs (target/debug/build/starry-kernel/c8c246699330b4ad/out/cgroup_exit_invariant-c8c246699330b4ad)
+     Running tests/perf_access_semantics.rs (target/debug/build/starry-kernel/112a34fc050ea1b1/out/perf_access_semantics-112a34fc050ea1b1)
+     Running tests/perf_inheritance_lifecycle.rs (target/debug/build/starry-kernel/b32903b65d0c9dfc/out/perf_inheritance_lifecycle-b32903b65d0c9dfc)
+     Running tests/perf_output_lifetime.rs (target/debug/build/starry-kernel/7719e4ab80dcce20/out/perf_output_lifetime-7719e4ab80dcce20)
+     Running tests/perf_resource_lifecycle.rs (target/debug/build/starry-kernel/a57e287a0e4610d1/out/perf_resource_lifecycle-a57e287a0e4610d1)
+     Running tests/perf_sampling_registry.rs (target/debug/build/starry-kernel/2f94042f3d45d377/out/perf_sampling_registry-2f94042f3d45d377)
+     Running tests/perf_task_context_lifecycle.rs (target/debug/build/starry-kernel/887b7bbc963c2399/out/perf_task_context_lifecycle-887b7bbc963c2399)
+     Running tests/process_memory_publication.rs (target/debug/build/starry-kernel/a971e5d9cfb7d376/out/process_memory_publication-a971e5d9cfb7d376)
+     Running tests/sched_trace_filter.rs (target/debug/build/starry-kernel/b3c8f7a95f28da19/out/sched_trace_filter-b3c8f7a95f28da19)
+     Running tests/schedule_abi_host.rs (target/debug/build/starry-kernel/68b34b9d83565115/out/schedule_abi_host-68b34b9d83565115)
+     Running tests/task_state_primitives.rs (target/debug/build/starry-kernel/7eaf9c51c15a0368/out/task_state_primitives-7eaf9c51c15a0368)
+     Running tests/usbfs_refresh_owner_contract.rs (target/debug/build/starry-kernel/dd2d28c3debd1d41/out/usbfs_refresh_owner_contract-dd2d28c3debd1d41)
+     Running tests/user_wait_outcome.rs (target/debug/build/starry-kernel/77a910f80e5d99d4/out/user_wait_outcome-77a910f80e5d99d4)
+   Doc-tests starry_kernel
+ok: starry-kernel
+[16/17] cargo test -p starry-signal
+
+running 8 tests
+test api::process::tests::registry_growth_retry_reserves_the_complete_slot_count ... ok
+test api::process::tests::last_thread_owner_unregisters_without_an_unrelated_signal ... ok
+test api::process::tests::blocked_process_signal_wakes_the_matching_sigwait_future ... ok
+test api::process::tests::renamed_thread_owner_unregisters_after_exec ... ok
+test api::process::tests::process_signal_prepares_and_releases_targets_outside_action_lock ... ok
+test types::signal_info_tests::posix_timer_signal_carries_merged_overrun_count ... ok
+test error::tests::user_memory_error_preserves_source ... ok
+test api::thread::tests::sigwait_waker_only_fires_for_the_published_set ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test convert ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test can_restart ... ok
+test send_wakes_sets_pending ... ok
+test signal_default_ignore ... ok
+test signal_ignore ... ok
+test exit_group_publishes_all_peer_kills_before_notification ... ok
+test fatal_signal_selects_a_live_unblocked_receiver ... ok
+test fatal_promotion_excludes_handlers_coredumps_and_deferred_targets ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test dequeue_signal ... ok
+test block_ignore_send_signal ... ok
+test check_signals_with_reports_restartable_delivery ... ok
+test handle_signal ... ok
+test restore ... ok
+test fatal_delivery_preserves_the_original_group_status ... ok
+test sigaltstack_reports_active_until_restore ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test concurrent_check_signals ... ok
+test concurrent_send_signal ... ok
+test concurrent_blocked ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test mixed_signal ... ok
+test realtime_signal ... ok
+test standard_signal ... ok
+test synchronous_fault_preempts_lower_numbered_async_signal ... ok
+test user_sent_synchronous_signal_is_not_prioritized ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test signalset_add_remove_has_is_empty ... ok
+test signalset_bounds ... ok
+test signalset_dequeue ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+   Compiling cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+   Compiling someboot v0.7.2 (/home/wzy/Venuos/platforms/someboot)
+   Compiling ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+   Compiling ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+   Compiling ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+   Compiling somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+   Compiling axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+   Compiling ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+   Compiling axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-ipi v0.6.5 (/home/wzy/Venuos/os/arceos/modules/axipi)
+   Compiling starry-signal v0.10.5 (/home/wzy/Venuos/os/StarryOS/signal)
+warning: unused dependency `event-listener`
+  --> os/StarryOS/signal/Cargo.toml:17:1
+   |
+17 | event-listener = { version = "5.4", default-features = false }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `event-listener`
+warning: `starry-signal` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.38s
+     Running unittests src/lib.rs (target/debug/build/starry-signal/cf52d11ffd7c128f/out/starry_signal-cf52d11ffd7c128f)
+     Running tests/action.rs (target/debug/build/starry-signal/afc0b561b25f6886/out/action-afc0b561b25f6886)
+     Running tests/api_process.rs (target/debug/build/starry-signal/3938d418be73ba65/out/api_process-3938d418be73ba65)
+     Running tests/api_thread.rs (target/debug/build/starry-signal/4c1524f5397534fb/out/api_thread-4c1524f5397534fb)
+     Running tests/concurrent.rs (target/debug/build/starry-signal/6082538e4aa2588a/out/concurrent-6082538e4aa2588a)
+     Running tests/pending.rs (target/debug/build/starry-signal/16b38adf3a86dc46/out/pending-16b38adf3a86dc46)
+     Running tests/types.rs (target/debug/build/starry-signal/6d8be1e7a74ff8fd/out/types-6d8be1e7a74ff8fd)
+   Doc-tests starry_signal
+ok: starry-signal
+[17/17] running 1 std test profile(s) for ax-drm
+cargo test -p ax-drm --features host-test
+
+running 12 tests
+test backend::gem::tests::host3d_framebuffer_uses_resource_geometry_not_shadow_gem_size ... ok
+test backend::fence::tests::independent_completions_do_not_block_or_release_unconfirmed_owners ... ok
+test backend::gem::tests::sg_page_ranges_split_at_physical_page_boundaries ... ok
+test backend::kms::tests::plane_only_atomic_state_uses_committed_crtc_and_plane_fallback ... ok
+test backend::host_blob::tests::bar_slots_recycle_holes_without_aliasing_live_mappings ... ok
+test backend::kms::tests::pre_swap_skips_unbound_plane_changes_but_tracks_pipe_detach ... ok
+test backend::kms::tests::successful_precommit_transfers_fence_and_event_exactly_once ... ok
+test backend::kms::tests::unspecified_rdif_refresh_maps_to_advertised_mode_tuple ... ok
+test backend::virtgpu::tests::context_rings_validate_the_declared_ring_namespace ... ok
+test backend::presentation::tests::display_out_fence_and_event_share_the_next_vblank_boundary ... ok
+test backend::virtgpu::tests::file_local_handle_counts_release_keepalives_independently ... ok
+test backend::virtgpu::tests::host_only_blobs_do_not_consume_the_guest_backing_budget ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+   Compiling ax-gpu v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axgpu)
+   Compiling ax-mm v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axmm)
+   Compiling ax-drm v0.1.0 (/home/wzy/Venuos/os/arceos/modules/axdrm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.04s
+     Running unittests src/lib.rs (target/debug/build/ax-drm/175f52c5fdc96d15/out/ax_drm-175f52c5fdc96d15)
+   Doc-tests ax_drm
+ok: ax-drm
+std tests failed for 1 package(s): ax-fs-ng
+Error: std test run failed
