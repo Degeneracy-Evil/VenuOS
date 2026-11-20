@@ -131,3 +131,28 @@ rustc 1.98.0-nightly (57d06900f 2026-05-27)
 cargo 1.98.0-nightly (fbb61be30 2026-05-26)
 BUILDSTORM_TOOLCHAIN ok
 BUILDSTORM_MINIBUILD ok
+----- pre-build tg-xtask (untimed) -----
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 1m 10s
+----- build arceos-helloworld (timed, arch=riscv64) -----
+BUILDSTORM_BEGIN mode=multi
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.28s
+     Running `target/debug/tg-xtask arceos build -p arceos-helloworld --arch riscv64`
+[2026-11-20T02:48:53Z INFO  axbuild::context] Workspace root: /work/tgoskits
+Using build config: /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[2026-11-20T02:48:59Z INFO  axbuild::build::config_file] Found build config at /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+Using build config: /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[2026-11-20T02:49:04Z INFO  axbuild::build::config_file] Found build config at /work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ...
+sh -c /work/tgoskits/tmp/axbuild/std/prebuild/prebuild-riscv64gc-unknown-linux-musl-5d5e8c438d29430d.sh
+AR_riscv64gc_unknown_linux_musl=riscv64-linux-musl-ar
+AX_LOG=warn
+AX_TARGET=riscv64gc-unknown-none-elf
+CARGO_UNSTABLE_JSON_TARGET_SPEC=true
+CC_riscv64gc_unknown_linux_musl=riscv64-linux-musl-cc
+CFLAGS_riscv64gc_unknown_linux_musl=-march=rv64gc -mabi=lp64d -mcmodel=medany -fno-stack-protector
+CXXFLAGS_riscv64gc_unknown_linux_musl=-march=rv64gc -mabi=lp64d -mcmodel=medany -fno-stack-protector
+SMP=1
+cargo build --config /work/tgoskits/tmp/axbuild/std/config-riscv64gc-unknown-linux-musl-dynamic.toml -p arceos-helloworld --target scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json -Z unstable-options --target-dir /work/tgoskits/target --features arceos,ax-std/irq,ax-std/paging,ax-std/smp,ax-std/std-compat -Z json-target-spec --release --message-format json-render-diagnostics
+   Compiling compiler_builtins v0.1.160 (/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.185

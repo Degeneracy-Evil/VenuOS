@@ -504,3 +504,30 @@ warning: `someboot` (lib) generated 1 warning
 [37m[1817.688249 0:4294967301 [37max_fs_ng::file::cache::writeback_worker:246] [33mperiodic file writeback failed: FilesystemCorrupted[m[m
 [37m[1820.797249 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
 [37m[1825.751644 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+   Compiling ax-std v0.5.28 (/work/tgoskits/os/arceos/ulib/axstd)
+[37m[1831.237309 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1835.493624 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1840.503126 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1845.521893 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1847.681387 0:4294967301 [37max_fs_ng::file::cache::writeback_worker:246] [33mperiodic file writeback failed: FilesystemCorrupted[m[m
+[37m[1850.923816 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+   Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
+[37m[1872.640995 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1872.788633 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1877.721012 0:4294967301 [37max_fs_ng::file::cache::writeback_worker:246] [33mperiodic file writeback failed: FilesystemCorrupted[m[m
+[37m[1877.862968 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+    Finished `release` profile [optimized] target(s) in 24m 26s
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+[37m[1884.853617 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+[37m[1887.840112 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/rustlib/riscv64gc-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ... done (1503.13s)
+[axbuild] cargo build elf=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release
+[37m[1893.810087 0:4294967305 [37max_fs_ng::fs::ext4::rsext4::fs::writeback:316] [31mext4 periodic writeback failed: FilesystemCorrupted[m[m
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1687.38 cores=8 bytes=1681000 arch=riscv64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+[37m[1896.468807 0:85899345973 [37mstarry_kernel::syscall::fs::ctl:1245] [33msync(2) page-cache writeback failed: Vfs(FilesystemCorrupted)[m[m
+BUILDSTORM_SCRIPT_EXIT=0

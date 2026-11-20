@@ -298,3 +298,14 @@ warning: `someboot` (lib) generated 1 warning
    Compiling ax-api v0.7.4 (/work/tgoskits/os/arceos/api/arceos_api)
    Compiling ax-std v0.5.28 (/work/tgoskits/os/arceos/ulib/axstd)
    Compiling arceos-helloworld v0.1.0 (/work/tgoskits/apps/arceos/helloworld)
+    Finished `release` profile [optimized] target(s) in 23m 38s
+Converting ELF to BIN format...
+  elf: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+  bin: /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+/root/.rustup/toolchains/nightly-2026-05-28-riscv64gc-unknown-linux-gnu/lib/rustlib/riscv64gc-unknown-linux-gnu/bin/llvm-objcopy --strip-all -O binary /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld /work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld.bin
+[axbuild] cargo build package=arceos-helloworld target=scripts/targets/std/pie/riscv64gc-unknown-linux-musl.json config=/work/tgoskits/tmp/axbuild/config/arceos-helloworld/build-riscv64gc-unknown-none-elf.toml ... done (1455.67s)
+[axbuild] cargo build elf=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release/arceos-helloworld
+[axbuild] cargo build artifact_dir=/work/tgoskits/target/riscv64gc-unknown-linux-musl/release
+BUILDSTORM_COMPILE mode=multi ok=true elapsed_s=1644.52 cores=8 bytes=1681000 arch=riscv64
+#### OS COMP TEST GROUP END buildstorm-glibc ####
+BUILDSTORM_SCRIPT_EXIT=0
