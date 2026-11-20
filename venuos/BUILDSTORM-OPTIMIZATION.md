@@ -1267,3 +1267,34 @@ COW、fork 与 truncate 清理，再执行相同提交 feature 开关的无探�
 每轮使用独立镜像 inode，在输入校验后、QEMU 启动前执行 `POSIX_FADV_DONTNEED`，
 由 `mincore` 核对驻留量。三组绑定独立物理核，每组两轮使用同一核组并交错控制与候选顺序。
 高风险 MM 改动进入主分支前仍需独立领域设计与代码审查。
+
+
+### 6.46 候选运行验证与计时条件
+
+候选源提交为 `6ed7499`，通过默认关闭的 `venuos-fault-around` 启用 8 页只读文件窗口。
+LA64 内核 QEMU 测试完成 249 项，全部通过。增强的
+`private_cache_reads_fork_cow_and_truncate_retire_cache_owners` 实际执行邻页映射与部分
+EOF 排除判定，并继续执行既有 COW、fork、保护变更和 truncate 生命周期检查。
+关闭候选并保留相同断言时，在 `cow.rs` 的第二页未映射断言处确定失败，临时测试改动已恢复。
+该负向运行的宿主 CPU 绑定到 NUMA 1，与 NUMA 0 上的计时 QEMU 分离。
+
+`cargo xtask clippy --package starry-kernel` 的 84 项和 `ax-fs-ng` 的 7 项检查全部通过。
+`cargo xtask test --since 20c796f` 选中 17 个软件包，缓存生命周期测试在四个组合中通过。
+根文件系统扩容用例继续复现 6.43 节的基线失败，记录位于本轮的
+`std-tests-committed.log`。新增缓存准备能力和速度结果仍以实验候选交付。
+
+两版内核由同一提交构建，配置只相差 `starry-kernel/venuos-fault-around`，关闭诊断与采样。
+三组使用 NUMA 0 上互不重叠的物理核和 SMT 兄弟核，每组保持相同的 12 个 vCPU 核及
+两个模拟器核。顺序分别为控制到候选、候选到控制、控制到候选。
+每组使用独立基础镜像 inode，每轮以新的 QEMU 10.0.2 MTTCG 进程和磁盘 snapshot 启动。
+
+镜像输入先完成哈希校验，再对该组镜像执行 `POSIX_FADV_DONTNEED`，记录 `mincore`
+驻留量后启动。第 1 组初次清理仍有 28 KiB 异步预读页，启动前检查拒收该次准备。
+重试加入 `fdatasync` 和 I/O 静置后成功清理，该组约晚三分钟启动。其余已启动运行持续执行，
+恢复流程补齐缺少的计时轮次。六次实际启动前驻留量均为 0。
+清理重试以 0 为目标，最多等待 20 次，持续残留的容许上限为 64 KiB，本轮实际值全部为 0。
+
+输入镜像预清理、计时开始和结束时的驻留量保存在各轮的 `cache-residency.json`。
+每组两轮的绑定核组、磁盘 snapshot 参数、基础镜像 mtime 和正式编译产物大小由运行器核对。
+数据位于 `venuos/logs/fault-around-speed-20261120/`，缓存准备拒收、恢复及正常运行日志均保留。
+方案的语义参考固定于 [Linux v6.12 do_fault_around](https://github.com/torvalds/linux/blob/v6.12/mm/memory.c)。
