@@ -126,7 +126,7 @@ fault-around、按 VMA 修改权限、锁外文件数据 I/O、批量回收与 T
 | 编号 | 优先级与证据 | 候选问题和方向 | 源码锚点 | 决策指标 |
 | --- | --- | --- | --- | --- |
 | BS-01 | P1，结构已确认 | per-CPU slab 外层仍通过全局 `heap_gate` 串行化字节分配/释放，并更新全局 `usages` 锁；研究本地分配、远程释放和 slab 回收协议后缩小锁范围，不直接删锁 | [buddy_slab.rs](../memory/ax-alloc/src/buddy_slab.rs)：`GlobalAllocator::alloc/dealloc`、`heap_gate`、`usages` | 分配次数、锁等待与持锁时间、远程释放比例、关中断时长 |
-| BS-02 | P1，批量提交候选 | 已有只读直映和锁外缺页准备，仍需调查逐页 PTE/owner 提交开销；评估相邻已缓存页的有界 fault-around | [lifecycle.rs](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)：`resolve_page_fault_plan()`；[aspace/mod.rs](../os/StarryOS/kernel/src/mm/aspace/mod.rs)：`apply_prepared_page_fault()` | 文件缺页次数、命中缓存后的处理时间、提交锁占比、重试率 |
+| BS-02 | P1，邻页局部性已观测 | 已有只读直映和锁外缺页准备；6.44 节全分片回放支持有界 fault-around，实际批量 PTE/owner 提交和无探针收益待验证 | [lifecycle.rs](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)：`resolve_page_fault_plan()`；[aspace/mod.rs](../os/StarryOS/kernel/src/mm/aspace/mod.rs)：`apply_prepared_page_fault()` | 文件缺页次数、命中缓存后的处理时间、提交锁占比、重试率 |
 | BS-03 | P1，结构已确认，需 I/O 热点支持 | VirtIO 只有一个硬件队列，且一个 `pending` 请求未完成就返回 `QueueFull`；评估同队列多在途，再考虑多队列，单纯增加描述符数量不能解除此限制 | [block.rs](../drivers/ax-driver/src/virtio/block.rs)：`max_io_queues()`、`VirtioBlockQueue::pending`、`submit_batch_owned()` | 软件排队长度、实际在途数、完成延迟、缺页等待块 I/O 的比例 |
 
 BS-01 的全局锁保护远程释放发布与 slab 回收之间的关系；BS-02 必须保留 VMA/PTE 前像、
@@ -1188,7 +1188,7 @@ backing、epoch、EOF 与 PTE 前像验证。后端文件区间的部分页也�
 缓存发布直方图与 PI 聚合计数独立于逐条缓冲，仍可完整解析。目标库累计等待
 `142.528 s`，持锁 `1.731 s`。累计等待包含不同线程的重叠区间。同一 PI 锁的无所有者间隔合计 `24.708 s`。
 跨核选择部分为 `0.097 s`，剩余成本集中在核内排队、调度切换和恢复执行路径。
-新增邻页检查使本轮目标库平均持锁约 `22.46 us`，相关时延仅描述本诊断构建。
+本轮启用邻页检查的诊断构建中，目标库平均持锁约 `22.46 us`，相关时延仅描述本诊断构建。
 
 ### 6.43 验证门禁
 
@@ -1203,3 +1203,35 @@ backing、epoch、EOF 与 PTE 前像验证。后端文件区间的部分页也�
 实际 48 MiB 与期望 96 MiB 不符。改动前的 `eea41ca` 使用
 `cargo xtask test --since b11195a` 复现相同失败。两版的缓存 backing、epoch、EOF
 与发布回调测试在全部四个测试组合中通过。此处保留完整失败记录。
+
+
+### 6.44 短窗口的全分片验证
+
+同一冻结内核 `38fc953` 再次运行完整 LA64 正式负载，使用同一个 `rdif-pcie` 触发点，
+将窗口缩短为 12 秒。正式编译 `1079.67 s`，脚本退出码为 0。记录 30,477 条，
+与目标文件发布计数完全一致，溢出为 0。覆盖 14 个地址空间和 16 个映射身份，
+最大分片使用 4898/8192 条。`audit-observations.py` 从串口重新解析、定位冻结镜像路径，
+生成的报告与保存的 JSON 完全一致。
+
+全分片回放与 30 秒完整子集的方向和比例接近，支持 BS-02 的邻页批量发布方向。
+下表给出短窗口结果，利用率的分母是额外候选页，分子是其中在观测期内实际发生后续缺页的页。
+
+| 回放窗口 | 模拟发布批次 | 可避免的后续缺页 | 占观测缺页比例 | 额外候选页在观测期内的利用率 |
+| --- | --- | --- | --- | --- |
+| 4 页 | 12,501 | 17,976 | 58.982% | 65.603% |
+| 8 页 | 8,154 | 22,323 | 73.245% | 59.417% |
+| 16 页 | 5,328 | 25,149 | 82.518% | 53.632% |
+
+这组比例来自固定观测序列的回放。批量化后的缓存预读、owner 登记、文件失效、
+PTE 前像、COW 权限、TLB 协议及额外映射的资源成本，需要由实际实现验证。
+观测期结束造成额外页利用率的右截断。实际编译收益由实现后的无探针对照计时确定。
+后续实现需要同时考虑缓存 pin 的准备与 PTE 发布，二者均访问同一个文件缓存互斥锁。
+
+本轮目标库累计等待 `57.502 s`、持锁 `0.703 s`。同一锁的无所有者交接间隔合计
+`9.852 s`，约为 12 秒窗口的 `82.10%`。跨核选择部分为 `0.0467 s`，
+剩余交接成本继续集中在核内调度与恢复执行路径。观测期内 `fault_failed` 为 0，
+两轮正式编译都成功完成，新的批量映射实现及其实际编译提速仍待验证。
+
+汇总和完整性证明位于 `venuos/logs/fault-around-20261120/analysis.json`、`checks.json`。
+30 秒原始报告及其失败状态保留在 `la64-rdif-pcie/`，短窗口完整报告在
+`la64-rdif-pcie-12s/`，完整子集的回放说明在 `partial-analysis.json`。
