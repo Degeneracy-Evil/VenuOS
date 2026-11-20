@@ -1235,3 +1235,10 @@ PTE 前像、COW 权限、TLB 协议及额外映射的资源成本，需要由�
 汇总和完整性证明位于 `venuos/logs/fault-around-20261120/analysis.json`、`checks.json`。
 30 秒原始报告及其失败状态保留在 `la64-rdif-pcie/`，短窗口完整报告在
 `la64-rdif-pcie-12s/`，完整子集的回放说明在 `partial-analysis.json`。
+
+
+本轮 110 个证据文件已与远端 `backup/performance-20261117` 的
+`eadb0f10353385b1cfd40f72518668beadc42328` 核对大小与 SHA-256，并重读归档中的
+70 个不同载荷验证内容。原始串口、短窗口完整 JSON、首轮失败记录、完整子集分析、
+冻结内核及检查日志均在该备份中。镜像输入由 manifest 保存身份和哈希。
+本地核对回执为 `archive-verification.json`，复核脚本为 `verify-archive.py`。
