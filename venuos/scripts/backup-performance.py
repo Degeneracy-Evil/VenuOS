@@ -110,7 +110,9 @@ def snapshot(repo):
         key = str(source)
         stamp = [stat.st_size, stat.st_mtime_ns]
         cached = cache.get(key)
-        if binary and cached and cached['stamp'] == stamp:
+        if (binary and cached and cached['stamp'] == stamp
+                and cached['entry'].get('parts')
+                and all((repo / part).is_file() for part in cached['entry']['parts'])):
             entries[str(relative)] = cached['entry']
             continue
         # Read a bounded prefix so live logs have a well-defined checkpoint.

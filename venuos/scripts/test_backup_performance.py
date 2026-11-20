@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import importlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -86,6 +87,22 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(set(omitted), {'logs/sample/' + name for name in excluded})
             self.assertEqual(omitted['logs/sample/assets/la64/starryos']['sha256'],
                              hashlib.sha256(inputs['assets/la64/starryos']).hexdigest())
+            self.assertEqual(result['commit'], backup.git(remote, 'rev-parse', backup.BRANCH))
+
+            # Restoring a removed source with its original timestamp must also restore its payload.
+            raw = logs / 'qperf.bin'
+            original_stamp = raw.stat()
+            entry = manifest['files']['logs/sample/qperf.bin']
+            raw.unlink()
+            with patch.object(backup, 'ROOT', source), patch.object(backup, 'Path', IsolatedPath):
+                backup.snapshot(archive)
+                self.assertFalse((archive / entry['parts'][0]).exists())
+                raw.write_bytes(inputs['qperf.bin'])
+                os.utime(raw, ns=(original_stamp.st_atime_ns, original_stamp.st_mtime_ns))
+                result = backup.snapshot(archive)
+            restored = gzip.decompress(b''.join((archive / part).read_bytes()
+                                                for part in entry['parts']))
+            self.assertEqual(restored, inputs['qperf.bin'])
             self.assertEqual(result['commit'], backup.git(remote, 'rev-parse', backup.BRANCH))
 
 
