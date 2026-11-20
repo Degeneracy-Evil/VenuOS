@@ -1076,3 +1076,22 @@ LA64 的顺序差异方向一致。
 两架构本批的十二轮计时、RV64 三轮诊断及构建和验证记录等 138 个文件已与远端备份
 `d086527` 核对文件大小和 SHA-256。
 [串口复核记录](logs/idle-pull-repeat-20261119/final-validation.log)
+
+### 6.38 宿主镜像缓存控制
+
+上一轮启用的是多线程 TCG，实际命令包含 `-accel tcg,thread=multi`。每轮均启动新
+QEMU 并使用新的可写快照。`freeze()` 在启动前用 SHA-256 读取整个官方镜像，因此上一轮
+启动前的宿主基础镜像已经经过预读。
+[绑核启动](scripts/qemu_pinning.py) · [输入冻结](scripts/buildstorm-baseline.py)
+
+本轮每个物理核组使用内容相同、inode 独立的基础镜像副本。哈希核验和副本写回在计时前
+完成。用 `POSIX_FADV_DONTNEED` 请求释放该副本的宿主文件缓存，再用 `mincore()`
+独立验证驻留页。采样点包括启动前、串口出现正式编译开始标记时，以及 QEMU 退出后。
+七个副本在哈希校验后均有 14 GiB 驻留，首轮清除后均为 0。此次干预的范围是宿主基础
+镜像页缓存，底层设备缓存与新客户机启动时产生的访问仍在实际运行路径中。
+[Linux 页缓存建议](https://man7.org/linux/man-pages/man2/posix_fadvise.2.html) · [驻留页查询](https://man7.org/linux/man-pages/man2/mincore.2.html)
+
+LA64 使用同一控制内核在独立核组上依次运行清除、保留、再清除三轮。LA64 和 RV64 各
+另设三个 A/B 核组，组内两版都清除镜像缓存，复用实际绑核，并交错控制和候选的顺序。
+耗时按官方串口标记复算，并比较两种顺序等权的配对比值。
+[实验计划](logs/cache-order-20261120/plan.json) · [运行记录脚本](logs/cache-order-20261120/run-cache-matrix.py)
