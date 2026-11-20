@@ -1,1 +1,16 @@
 [run-qemu] log: /home/wzy/Venuos/venuos/logs/qemu-la64-starry-20261120-194824.log
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/scripts/buildstorm-fault-metrics.py", line 417, in <module>
+    main()
+    ~~~~^^
+  File "/home/wzy/Venuos/venuos/scripts/buildstorm-fault-metrics.py", line 413, in main
+    run(args)
+    ~~~^^^^^^
+  File "/home/wzy/Venuos/venuos/scripts/buildstorm-fault-metrics.py", line 356, in run
+    report = recover(console, args.start, args.seconds, trigger_crate=args.trigger_crate)
+  File "/home/wzy/Venuos/venuos/scripts/buildstorm-fault-metrics.py", line 188, in recover
+    result['fault_around'] = fault_around.analyze(around_rows, around_meta, begin, end)
+                             ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wzy/Venuos/venuos/scripts/fault_around.py", line 9, in analyze
+    raise ValueError('incomplete fault-around records')
+ValueError: incomplete fault-around records

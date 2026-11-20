@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-20T20:08:27+0800",
+  "captured_at": "2026-11-20T20:13:43+0800",
   "code_commit": "38fc953471dd17f959f7ff69abdef8365bfb66d5",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -2821,8 +2821,8 @@
       "file": "logs/fault-around-20261120/supervisor.log"
     },
     "logs/fault-around-20261120/experiment-status.json": {
-      "sha256": "ae5b4cb62dca36ac3bd5236835ae06f37114f5eb2bee8278903253e45c416372",
-      "bytes": 252,
+      "sha256": "546f7ba916fbbc6cfa1f5f07b70eed00cdc4802a6bbdcac9cdb1e6ff49b1ba9a",
+      "bytes": 248,
       "encoding": "plain",
       "file": "logs/fault-around-20261120/experiment-status.json"
     },
@@ -2839,8 +2839,8 @@
       "file": "logs/fault-around-20261120/smoke.stdout"
     },
     "logs/fault-around-20261120/la64-rdif-pcie.stdout": {
-      "sha256": "59d46bcde8b7d29b620d02a7c5e5ab1b2dcb7d04b9a58858fed5ba18b46988d8",
-      "bytes": 82,
+      "sha256": "d784032217235391212a6c851d31a234c0f8b66b038829f6c230b515fffcbac1",
+      "bytes": 968,
       "encoding": "plain",
       "file": "logs/fault-around-20261120/la64-rdif-pcie.stdout"
     },
@@ -2892,6 +2892,36 @@
       "encoding": "plain",
       "file": "logs/fault-around-20261120/std-tests-with-tools.log"
     },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s.stdout": {
+      "sha256": "5897b5662d25270d5691928a3993a490ac8ddddcc33f382cea055792af15b800",
+      "bytes": 82,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s.stdout"
+    },
+    "logs/fault-around-20261120/retry-plan.json": {
+      "sha256": "ad34c8d7b37ab09677a75837e84fd0a646cc5a99a1d2bbd9bf4fe045abfcdd8b",
+      "bytes": 590,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/retry-plan.json"
+    },
+    "logs/fault-around-20261120/analyze-complete-shards.py": {
+      "sha256": "73b8aa56c72bf9b09c2a21d18a47ad387bbfae9ddf9034a0d388d69352543ac6",
+      "bytes": 2785,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/analyze-complete-shards.py"
+    },
+    "logs/fault-around-20261120/replay-tests-final.log": {
+      "sha256": "e610b8453a68fd0d72a36b75268da97d4984cda4e135d2aa550d46516601aeb1",
+      "bytes": 394,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/replay-tests-final.log"
+    },
+    "logs/fault-around-20261120/seams-final.log": {
+      "sha256": "60e9fdab10e277cf2504b7b6dba9d8cfc9a03c1c78009355b5f85a9e5de7ff03",
+      "bytes": 3780,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/seams-final.log"
+    },
     "logs/fault-around-20261120/prepared-la64/status.json": {
       "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
       "bytes": 26,
@@ -2923,10 +2953,16 @@
       "file": "logs/fault-around-20261120/la64-rdif-pcie/manifest.json"
     },
     "logs/fault-around-20261120/la64-rdif-pcie/status.json": {
-      "sha256": "109a144a90bb3067cd589a282470f0118e1e7841883cf30394455820285d0f03",
-      "bytes": 309,
+      "sha256": "4604c4b42c4f9481ca295afa569fee8a6bf2e4650c07554e0abac1f498e5aeb9",
+      "bytes": 70,
       "encoding": "plain",
       "file": "logs/fault-around-20261120/la64-rdif-pcie/status.json"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie/partial-analysis.json": {
+      "sha256": "872cb6e0333e61db13a75072458c33b9d39aab0a7182ee8cadf5b9d367f3074d",
+      "bytes": 434658,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie/partial-analysis.json"
     },
     "logs/fault-around-20261120/smoke/manifest.json": {
       "sha256": "e85e452e88257f6a7ad9db8bd747b32a6db27576e8f6a5d2dcdfe67c3e45eb3f",
@@ -2945,6 +2981,64 @@
       "bytes": 639764,
       "encoding": "plain",
       "file": "logs/fault-around-20261120/smoke/fault-metrics.json"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/manifest.json": {
+      "sha256": "5575307b00159cc66255d9a30c9bd72d9ac3a23a037310ec8aa6e34ddd8e5bcf",
+      "bytes": 5424,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s/manifest.json"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/status.json": {
+      "sha256": "6bbd23d211eec7158cb3dceeda4bc01ddb9eb20b5fa464695f6516188c4d4019",
+      "bytes": 317,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s/status.json"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/cmd.txt": {
+      "sha256": "f69e71b1b9300242e9346c60b15b4def47c2a1002759a33fa68f0c2e44061aff",
+      "bytes": 885,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/cmd.txt"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/guest-command.txt": {
+      "sha256": "521ac1e48838d7d99f06893fce5e271d81e9fb37a4219bb33fc7a15b185e40e9",
+      "bytes": 3182,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/guest-command.txt"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/console.log": {
+      "sha256": "ed926ab8ae8d00718757d8b8d7d1a9a89d4b87cb0376b99a48135546692d5018",
+      "bytes": 14773,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/console.log"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/host.tsv": {
+      "sha256": "ae39f1bcc05f3590a559c07c7a9791f46cc604518b8aaefb1aa898a3b7278956",
+      "bytes": 16000,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/host.tsv"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/affinity.json": {
+      "sha256": "8f1638deee91390cab2197c7d0d966002bfba9308d1e9ed63d6f3c40399319b9",
+      "bytes": 5771,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/affinity.json"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.axbt": {
+      "sha256": "78de182dbfe759f15e35c772d000af2b32dff6b265487f1c16d52dbc45a3f134",
+      "bytes": 2104771,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/78de182dbfe759f15e35c772d000af2b32dff6b265487f1c16d52dbc45a3f134/0000.gzpart"
+      ]
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.axks": {
+      "sha256": "ae35ab8e74461788477d1333e20fe8c76ce3c0ab62089c3f55181686d6e4f26c",
+      "bytes": 2665162,
+      "encoding": "concatenated-gzip-parts",
+      "parts": [
+        "objects/ae35ab8e74461788477d1333e20fe8c76ce3c0ab62089c3f55181686d6e4f26c/0000.gzpart"
+      ]
     },
     "logs/fault-around-20261120/smoke/la64-1/cmd.txt": {
       "sha256": "a0b4ed55a86295b3bbb63c6cbcd3ff101e8b5aa0fbddbc83453d46949b23d386",
@@ -3011,22 +3105,34 @@
       "file": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/guest-command.txt"
     },
     "logs/fault-around-20261120/la64-rdif-pcie/la64-1/console.log": {
-      "sha256": "d09f8366885c2f9f5a06cdb5c5c8797c61d710ef838c6b8c5a71dc26ea3182aa",
-      "bytes": 23287,
+      "sha256": "2471d2e23e299ab64b86ef60607de22966395ca517159627c1a5f4464ecdcfdd",
+      "bytes": 4593273,
       "encoding": "plain",
       "file": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/console.log"
     },
     "logs/fault-around-20261120/la64-rdif-pcie/la64-1/host.tsv": {
-      "sha256": "6d619c659d441e43c65b2d61a679ba28a42225776a295b121629063e9fb40b10",
-      "bytes": 120407,
+      "sha256": "325141b606dafd0dc800b97b5760617e14c3e57f664fe8407ca5162f0303677b",
+      "bytes": 122852,
       "encoding": "plain",
       "file": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/host.tsv"
     },
     "logs/fault-around-20261120/la64-rdif-pcie/la64-1/affinity.json": {
-      "sha256": "2521404518a3b7701705da41dfe4547e5a16e3de87d6277f372c71c1d833dd4b",
-      "bytes": 5759,
+      "sha256": "dfdd2b9714af59f5346b8d0205311ca894ff38566be71237af44739132b6239c",
+      "bytes": 5778,
       "encoding": "plain",
       "file": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/affinity.json"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie/la64-1/result.json": {
+      "sha256": "aa12455f51294f0479236e13ef953b3024b3aea270022a998adfd04538df614b",
+      "bytes": 348,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/result.json"
+    },
+    "logs/fault-around-20261120/la64-rdif-pcie/la64-1/judge.txt": {
+      "sha256": "b3ff96f8369126ca8ab931d9855461b4c522b571939b691c652533066e4b1f8b",
+      "bytes": 442,
+      "encoding": "plain",
+      "file": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/judge.txt"
     },
     "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/starryos.axbt": {
       "sha256": "78de182dbfe759f15e35c772d000af2b32dff6b265487f1c16d52dbc45a3f134",
@@ -16169,8 +16275,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "ad227e800a3367592ecf099a3cee53433d9e5bbc9e5b3818fa20d3cb3a031dc6",
-      "bytes": 463373,
+      "sha256": "a201e2dabca2d622b63a6aa2e8ae61b59cf23c4d2e0c56ae5805ff50802c7856",
+      "bytes": 463911,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -17493,6 +17599,66 @@
   ],
   "live_snapshot": "Files are captured sequentially. Running rounds are partial; consult status/results.",
   "excluded_rebuildable_assets": [
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/vars.fd",
+      "bytes": 786432,
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 23236608,
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4770816,
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos",
+      "bytes": 259696072,
+      "sha256": "2d352656dead0c51f5fc44be4bea0923ce673fe8710341e90af4993b35130627",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.bin",
+      "bytes": 23236608,
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.initramfs.cpio",
+      "bytes": 4770816,
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/vars-template.fd",
+      "bytes": 786432,
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/code.fd",
+      "bytes": 4194304,
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "bytes": 23236608,
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "bytes": 4770816,
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "reason": "rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6"
+    },
     {
       "path": "logs/fault-around-20261120/smoke/la64-1/vars.fd",
       "bytes": 786432,

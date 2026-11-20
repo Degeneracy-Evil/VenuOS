@@ -1,0 +1,23 @@
+{
+  "reason": "Two 8192-row shards saturated during the 30-second observation. Keep the strict whole-trace rejection and rerun a shorter window.",
+  "command": [
+    "python3",
+    "venuos/scripts/buildstorm-fault-metrics.py",
+    "--arch",
+    "la64",
+    "--prepared",
+    "venuos/logs/fault-around-20261120/prepared-la64",
+    "--output",
+    "venuos/logs/fault-around-20261120/la64-rdif-pcie-12s",
+    "--device",
+    "64512",
+    "--inode",
+    "51658",
+    "--trigger-crate",
+    "rdif-pcie",
+    "--seconds",
+    "12"
+  ],
+  "pid": 3234316,
+  "started": "2026-11-20T20:10:44+0800"
+}
