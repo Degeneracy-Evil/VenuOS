@@ -16,6 +16,39 @@ BRANCH = 'backup/performance-20261117'
 BINARY = {'.gz', '.bin', '.EFI', '.fd', '.cpio', '.axbt', '.axks'}
 TEXT = {'.log', '.txt', '.tsv', '.csv', '.json', '.toml', '.patch', '.svg', '.folded',
         '.out', '.stdout', '.md', '.py', '.sh', '.sha256'}
+DISK_SUFFIXES = {'.img', '.qcow', '.qcow2', '.raw', '.iso', '.vdi', '.vmdk', '.vhd', '.vhdx'}
+PACK_SUFFIXES = {'.gz', '.xz', '.zst', '.bz2', '.tar'}
+
+
+def excluded_asset_reason(path):
+    """Classify boot assets without treating raw profiling or source archives as images."""
+    unpacked = Path(path)
+    while unpacked.suffix.lower() in PACK_SUFFIXES:
+        unpacked = unpacked.with_suffix('')
+    if unpacked.suffix.lower() in DISK_SUFFIXES:
+        return 'disk image; restore official input or rebuild prepared disk using its manifest'
+    if unpacked.name in ('starryos', 'starryos.bin') or unpacked.suffix.lower() in {'.efi', '.cpio', '.fd'}:
+        return 'rebuildable boot asset; see source commit, patches, build config and PROFILING.md section 6'
+    return None
+
+
+def prune_payloads(repo, entries):
+    """Keep only objects referenced by this snapshot; earlier evidence stays in Git history."""
+    wanted = {part for entry in entries.values() for part in entry.get('parts', [])}
+    objects = repo / 'objects'
+    if objects.exists():
+        for path in objects.glob('*/*'):
+            if path.is_file() and str(path.relative_to(repo)) not in wanted:
+                path.unlink()
+        for folder in objects.iterdir():
+            if folder.is_dir() and not any(folder.iterdir()):
+                folder.rmdir()
+    for prefix in ('logs', 'probes'):
+        directory = repo / prefix
+        if directory.exists():
+            for path in directory.rglob('*'):
+                if path.is_file() and not path.is_symlink() and excluded_asset_reason(path):
+                    path.unlink()
 
 
 def git(repo, *args):
@@ -31,6 +64,7 @@ def save(path, value):
 def snapshot(repo):
     entries = {}
     excluded = []
+    rebuildable = []
     cache_path = repo / '.git/source-cache.json'
     cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     sources = [(p, Path('logs') / p.relative_to(ROOT / 'venuos/logs'))
@@ -43,9 +77,25 @@ def snapshot(repo):
     for source, relative in sources:
         if source.is_symlink() or not source.is_file():
             continue
-        if source.suffix == '.img':
-            excluded.append({'path': str(relative), 'bytes': source.stat().st_size,
-                             'reason': 'disk image; see input manifests and reconstruction scripts'})
+        reason = excluded_asset_reason(source)
+        if reason:
+            stat = source.stat()
+            omitted = {'path': str(relative), 'bytes': stat.st_size, 'reason': reason}
+            if reason.startswith('disk image;'):
+                # Hashing multi-gigabyte disks here would warm benchmark inputs.
+                excluded.append(omitted)
+            else:
+                key = str(source)
+                stamp = [stat.st_size, stat.st_mtime_ns]
+                cached = cache.get(key)
+                if cached and cached['stamp'] == stamp:
+                    digest = cached['entry']['sha256']
+                else:
+                    with source.open('rb') as stream:
+                        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+                omitted['sha256'] = digest
+                cache[key] = {'stamp': stamp, 'entry': {'sha256': digest, 'bytes': stat.st_size}}
+                rebuildable.append(omitted)
             continue
         binary = source.suffix in BINARY or source.name in ('starryos', 'venuos-profile')
         if not binary and source.suffix not in TEXT:
@@ -86,10 +136,12 @@ def snapshot(repo):
             destination.write_bytes(data)
             entry.update(encoding='plain', file=str(relative))
         entries[str(relative)] = entry
+    prune_payloads(repo, entries)
     save(cache_path, cache)
     save(repo / 'inventory.json', {'captured_at': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
                                   'code_commit': git(ROOT, 'rev-parse', 'HEAD'),
                                   'files': entries, 'excluded_disk_images': excluded,
+                                  'excluded_rebuildable_assets': rebuildable,
                                   'live_snapshot': 'Files are captured sequentially. Running rounds are partial; consult status/results.'})
     shutil.copy2(__file__, repo / 'backup-performance.py')
     (repo / 'RESTORE.txt').write_text(
@@ -97,9 +149,12 @@ def snapshot(repo):
         'Plain evidence is under logs/, validation/, supervisors/.\n'
         'Binaries and large text logs are deduplicated by uncompressed SHA-256. For each inventory entry,\n'
         'concatenate parts in listed order, gzip-decompress, and verify bytes and SHA-256.\n'
-        'Raw disk images are excluded. Original image hashes and paths are in manifests.\n'
+        'Disk images (including compressed images), kernel ELF/boot images, EFI, initramfs and firmware are excluded.\n'
+        'Their identities are in manifests and excluded_rebuildable_assets; symbols, raw measurements and source snapshots remain.\n'
+        'Restore firmware via cargo xtask ovmf. Rebuild kernels from the recorded source commit, patches and build config.\n'
         'Recreate prepared disks using the source commit buildstorm-profile.py prepare command.\n'
-        'Rebuilt disks need not have byte-identical filesystem metadata; freeze new controls.\n'
+        'Rebuilt binaries/disks are not promised to be byte-identical; compare recorded hashes and freeze new controls.\n'
+        'If present, history-rewrite-map.tsv maps old backup commits to commits with rebuildable assets removed.\n'
         'Live snapshots are partial, not completed-run evidence. No credentials are included.\n')
     git(repo, 'add', '.')
     git(repo, 'commit', '-m', 'data: checkpoint BuildStorm measurements')

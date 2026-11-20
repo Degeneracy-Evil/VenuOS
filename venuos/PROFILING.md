@@ -491,18 +491,25 @@ loader 先加载出口事件、再加载入口事件，最后打开 gate；结�
 
 本机本地存储不作为持久副本。代码推送到 `perf/observability-20261117`，运行证据由
 `scripts/backup-performance.py` 推送到同一私有仓库的独立 `backup/performance-20261117` 分支。
-备份使用独立 Git 目录，不操作开发工作区的暂存区；不覆盖远端历史，推送后核对远端分支 SHA。
+备份使用独立 Git 目录，不操作开发工作区的暂存区。日常同步只追加提交，推送后核对远端分支 SHA。
+2026-11-20 按清理要求移除可重建启动资产的历史载荷，旧提交与清理后提交的映射保存在数据分支
+`history-rewrite-map.tsv`。此前归档回执中的旧备份提交可通过该表定位，源码提交不受影响。
 
 ### 6.1 数据范围
 
 `snapshot()` 保存原始日志、资源采样、判定、分析表、清单、源码差异、验证日志和后台监督脚本。
-冻结 ELF、启动文件、符号归档、固件、探针二进制及超过 16 MiB 的文本日志按原始 SHA-256 去重，gzip 后拆成不超过 40 MiB
-的文件；`inventory.json` 保存原路径、字节数、摘要及分块顺序。运行中文件按读取时长度保存前缀，
+符号表、原始二进制采样、源码快照、探针二进制及超过 16 MiB 的文本日志按原始 SHA-256 去重，
+gzip 后拆成不超过 40 MiB 的文件。`inventory.json` 保存原路径、字节数、摘要及分块顺序。
+`excluded_asset_reason()` 按用途区分启动资产与采样，保留 `qperf.bin`、`events.gz` 和
+`source-untracked.tar.bin`，排除内核 `starryos`/`starryos.bin`、EFI、initramfs 和固件。
+排除项的路径、字节数与摘要记入 `excluded_rebuildable_assets`。运行中文件按读取时长度保存前缀，
 各文件并非同一时刻的原子快照；只认已完成轮次的最终判定，不能将中途快照算作完成数据。
 
-原始及准备后的大磁盘镜像不上传，排除项显式记入清单。原盘来源、校验值见已有环境文档和测量 manifest；
+原始及准备后的磁盘镜像、压缩磁盘镜像和 qcow2 覆盖盘不上传，排除项显式记入清单。
+备份不重新读取大磁盘计算哈希，避免干扰计时轮的缓存状态。原盘来源、校验值见已有环境文档和测量 manifest；
 准备盘用对应代码提交的 `buildstorm-profile.py prepare` 重建。重新 fsck、注入后文件系统元数据未必逐字节相同，
-需重新冻结控制轮；本备份承诺保留测量证据与冻结内核，不是整个服务器的镜像备份。
+需重新冻结控制轮。本备份保存测量证据、原始地址符号表和恢复依据，启动文件由源码与镜像源恢复。
+`prune_payloads()` 从当前快照移除无引用分块，之前的有效测量版本继续保存在清理后的 Git 历史。
 
 ### 6.2 同步与恢复
 
@@ -515,6 +522,16 @@ loader 先加载出口事件、再加载入口事件，最后打开 gate；结�
 核对原始长度及 SHA-256 后写回对应路径。`RESTORE.txt` 在数据分支记录同一规则。
 新机器先恢复 SSH 授权和依赖，再启动 `backup-performance.py --repository <独立目录> --interval 300`；
 脚本发现远端分支已存在时会克隆并续写，不创建替代历史。CPU 绑定由外层 `taskset` 指定，应按新机器拓扑选择。
+
+内核按 manifest 的 `commit`、`build_config` 和 `build_command` 使用 `cargo xtask starry build` 重建。
+存在 `source_worktree.dirty` 时，先恢复该轮的 `source.patch` 与 `source-untracked.tar.bin`。
+AXBT/AXKS 原始符号表保留在备份，可直接用于历史地址分析。符号 initramfs 由
+`buildstorm-profile.py` 的 `prepare_symbols()` 从对应符号表生成，EFI 来自同次构建的 `starryos.bin`。
+固件使用 `cargo xtask ovmf` 获取，现有缓存对应
+[edk2-stable202508-r1](https://github.com/rust-osdev/ovmf-prebuilt/releases/tag/edk2-stable202508-r1)，
+发布归档 SHA-256 为 `e461e2f0a43092ef9d29996ba0f8c05de097223791c33f5ff61a7e1ea12e6dac`。
+官方盘的来源和哈希见 [ENVIRONMENT.md](ENVIRONMENT.md#42-官方评测镜像已就位)，QEMU 源码构建见同文档 4.1 节。
+重建的二进制和磁盘不承诺逐字节一致，必须与记录哈希比较；不一致时建立新控制组，不能冒充历史冻结输入。
 
 
 ## 7. 定向联合观测
