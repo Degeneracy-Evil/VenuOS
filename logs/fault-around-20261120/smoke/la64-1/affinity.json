@@ -1,0 +1,396 @@
+{
+  "state": "exited",
+  "qemu_pid": 3145188,
+  "launcher_pid": 3145171,
+  "node": 1,
+  "vcpu_cpus": [
+    118,
+    120,
+    122,
+    124,
+    126,
+    128,
+    130,
+    132,
+    134,
+    136,
+    138,
+    140
+  ],
+  "emulator_cpus": [
+    142,
+    144
+  ],
+  "reserved_cpus": [
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145
+  ],
+  "cores": [
+    {
+      "socket": 1,
+      "core": 14,
+      "node": 1,
+      "siblings": [
+        118,
+        119
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 15,
+      "node": 1,
+      "siblings": [
+        120,
+        121
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 16,
+      "node": 1,
+      "siblings": [
+        122,
+        123
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 17,
+      "node": 1,
+      "siblings": [
+        124,
+        125
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 18,
+      "node": 1,
+      "siblings": [
+        126,
+        127
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 19,
+      "node": 1,
+      "siblings": [
+        128,
+        129
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 20,
+      "node": 1,
+      "siblings": [
+        130,
+        131
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 21,
+      "node": 1,
+      "siblings": [
+        132,
+        133
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 22,
+      "node": 1,
+      "siblings": [
+        134,
+        135
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 23,
+      "node": 1,
+      "siblings": [
+        136,
+        137
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 24,
+      "node": 1,
+      "siblings": [
+        138,
+        139
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 25,
+      "node": 1,
+      "siblings": [
+        140,
+        141
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 26,
+      "node": 1,
+      "siblings": [
+        142,
+        143
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 27,
+      "node": 1,
+      "siblings": [
+        144,
+        145
+      ]
+    }
+  ],
+  "command": [
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "la464",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/windowed-20261118/prepared-la64/rootfs.img,snapshot=on",
+    "-device",
+    "virtio-blk-pci,drive=disk0",
+    "-device",
+    "virtio-net-pci,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-drive",
+    "if=pflash,format=raw,unit=0,readonly=on,file=/home/wzy/Venuos/venuos/logs/fault-around-20261120/smoke/assets/la64/code.fd",
+    "-drive",
+    "if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/venuos/logs/fault-around-20261120/smoke/la64-1/vars.fd",
+    "-drive",
+    "format=raw,file=fat:rw:/home/wzy/Venuos/venuos/logs/fault-around-20261120/smoke/la64-1/esp",
+    "-accel",
+    "tcg,thread=multi",
+    "-S",
+    "-qmp",
+    "unix:/tmp/venuos-qmp-66v7uo9h/qmp,server=on,wait=off"
+  ],
+  "memory_policy": "host default; NUMA memory binding not enforced",
+  "vcpus": [
+    {
+      "index": 0,
+      "tid": 3145194,
+      "host_cpu": 118
+    },
+    {
+      "index": 1,
+      "tid": 3145195,
+      "host_cpu": 120
+    },
+    {
+      "index": 2,
+      "tid": 3145196,
+      "host_cpu": 122
+    },
+    {
+      "index": 3,
+      "tid": 3145197,
+      "host_cpu": 124
+    },
+    {
+      "index": 4,
+      "tid": 3145198,
+      "host_cpu": 126
+    },
+    {
+      "index": 5,
+      "tid": 3145199,
+      "host_cpu": 128
+    },
+    {
+      "index": 6,
+      "tid": 3145200,
+      "host_cpu": 130
+    },
+    {
+      "index": 7,
+      "tid": 3145201,
+      "host_cpu": 132
+    },
+    {
+      "index": 8,
+      "tid": 3145202,
+      "host_cpu": 134
+    },
+    {
+      "index": 9,
+      "tid": 3145203,
+      "host_cpu": 136
+    },
+    {
+      "index": 10,
+      "tid": 3145204,
+      "host_cpu": 138
+    },
+    {
+      "index": 11,
+      "tid": 3145205,
+      "host_cpu": 140
+    }
+  ],
+  "threads": [
+    {
+      "tid": 3145188,
+      "role": "emulator",
+      "cpus": [
+        142,
+        144
+      ]
+    },
+    {
+      "tid": 3145189,
+      "role": "emulator",
+      "cpus": [
+        142,
+        144
+      ]
+    },
+    {
+      "tid": 3145191,
+      "role": "emulator",
+      "cpus": [
+        142,
+        144
+      ]
+    },
+    {
+      "tid": 3145193,
+      "role": "emulator",
+      "cpus": [
+        142,
+        144
+      ]
+    },
+    {
+      "tid": 3145194,
+      "role": "vcpu",
+      "cpus": [
+        118
+      ]
+    },
+    {
+      "tid": 3145195,
+      "role": "vcpu",
+      "cpus": [
+        120
+      ]
+    },
+    {
+      "tid": 3145196,
+      "role": "vcpu",
+      "cpus": [
+        122
+      ]
+    },
+    {
+      "tid": 3145197,
+      "role": "vcpu",
+      "cpus": [
+        124
+      ]
+    },
+    {
+      "tid": 3145198,
+      "role": "vcpu",
+      "cpus": [
+        126
+      ]
+    },
+    {
+      "tid": 3145199,
+      "role": "vcpu",
+      "cpus": [
+        128
+      ]
+    },
+    {
+      "tid": 3145200,
+      "role": "vcpu",
+      "cpus": [
+        130
+      ]
+    },
+    {
+      "tid": 3145201,
+      "role": "vcpu",
+      "cpus": [
+        132
+      ]
+    },
+    {
+      "tid": 3145202,
+      "role": "vcpu",
+      "cpus": [
+        134
+      ]
+    },
+    {
+      "tid": 3145203,
+      "role": "vcpu",
+      "cpus": [
+        136
+      ]
+    },
+    {
+      "tid": 3145204,
+      "role": "vcpu",
+      "cpus": [
+        138
+      ]
+    },
+    {
+      "tid": 3145205,
+      "role": "vcpu",
+      "cpus": [
+        140
+      ]
+    }
+  ],
+  "returncode": 0
+}
