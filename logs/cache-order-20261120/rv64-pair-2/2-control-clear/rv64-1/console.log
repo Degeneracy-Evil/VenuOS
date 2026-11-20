@@ -1,0 +1,133 @@
+qemu-pinning: pid=3047020 node=1 vcpus=[110, 112, 114, 116, 118, 120, 122, 124] emulator=[126, 128]
+
+OpenSBI v1.5.1
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name             : riscv-virtio,qemu
+Platform Features         : medeleg
+Platform HART Count       : 8
+Platform IPI Device       : aclint-mswi
+Platform Timer Device     : aclint-mtimer @ 10000000Hz
+Platform Console Device   : uart8250
+Platform HSM Device       : ---
+Platform PMU Device       : ---
+Platform Reboot Device    : syscon-reboot
+Platform Shutdown Device  : syscon-poweroff
+Platform Suspend Device   : ---
+Platform CPPC Device      : ---
+Firmware Base             : 0x80000000
+Firmware Size             : 399 KB
+Firmware RW Offset        : 0x40000
+Firmware RW Size          : 143 KB
+Firmware Heap Offset      : 0x57000
+Firmware Heap Size        : 51 KB (total), 3 KB (reserved), 11 KB (used), 36 KB (free)
+Firmware Scratch Size     : 4096 B (total), 416 B (used), 3680 B (free)
+Runtime SBI Version       : 2.0
+
+Domain0 Name              : root
+Domain0 Boot HART         : 2
+Domain0 HARTs             : 0*,1*,2*,3*,4*,5*,6*,7*
+Domain0 Region00          : 0x0000000000100000-0x0000000000100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region01          : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region02          : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region03          : 0x0000000080000000-0x000000008003ffff M: (R,X) S/U: ()
+Domain0 Region04          : 0x0000000080040000-0x000000008007ffff M: (R,W) S/U: ()
+Domain0 Region05          : 0x000000000c400000-0x000000000c5fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06          : 0x000000000c000000-0x000000000c3fffff M: (I,R,W) S/U: (R,W)
+Domain0 Region07          : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address      : 0x0000000080200000
+Domain0 Next Arg1         : 0x000000027fe00000
+Domain0 Next Mode         : S-mode
+Domain0 SysReset          : yes
+Domain0 SysSuspend        : yes
+
+Boot HART ID              : 2
+Boot HART Domain          : root
+Boot HART Priv Version    : v1.12
+Boot HART Base ISA        : rv64imafdch
+Boot HART ISA Extensions  : sstc,zicntr,zihpm,zicboz,zicbom,sdtrig,svadu
+Boot HART PMP Count       : 16
+Boot HART PMP Granularity : 2 bits
+Boot HART PMP Address Bits: 54
+Boot HART MHPM Info       : 16 (0x0007fff8)
+Boot HART Debug Triggers  : 2 triggers
+Boot HART MIDELEG         : 0x0000000000001666
+Boot HART MEDELEG         : 0x0000000000f0b509
+RISC-V64 SBI kernel entry.
+Boot entropy source: FDT /chosen/rng-seed
+VM Load @PA:0x80200000
+VM Load Offset: 0x100200000
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080080000 (512 KiB)
+  Free   0x00000080080000 - 0x00000080200000 (1.5 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Free   0x00000080c00000 - 0x000000a0200000 (502 MiB)
+  Rsv    0x000000a0200000 - 0x000000a0684000 (4.52 MiB)
+  Free   0x000000a0684000 - 0x00000280000000 (7.49 GiB)
+Initialize RAM allocator: 0x80c00000..0xa0200000
+Reserving CPU-local areas
+CPU-local area stride: 0x41000 bytes
+Total CPU-local allocation: 0x208000 bytes (8 CPUs)
+Flushed RAM used range to memory map: 0x80c00000..0x80c04000, current: 0x80c04000
+Flushed RAM used range to memory map: 0x80c04000..0x80e0c000, current: 0x80e0c000
+CPU-local areas allocated at 0x80c04000 - 0x80e0c000
+Mapping early memory regions...
+Ram                 : [0x0000000080000000, 0x0000000280000000) -> [0x0000000080000000, 0x0000000280000000) (8 GiB)
+Ram                 : [0xffffffc080000000, 0xffffffc280000000) -> [0x0000000080000000, 0x0000000280000000) (8 GiB)
+KImage              : [0xffffffff80000000, 0xffffffff80a00000) -> [0x0000000080200000, 0x0000000080c00000) (10 MiB)
+PerCpu              : [0xffffffe080c04000, 0xffffffe080e0c000) -> [0x0000000080c04000, 0x0000000080e0c000) (2.03 MiB)
+Boot page table at physical address: 0x80e0c000
+MMU Entry point at physical address: 0x80204430
+Enabling MMU...
+MMU enabled, jumping to 0xffffffff80004430, sp=0xffffffe080c45000
+Trap vector at 0xffffffff800040b8
+Memory Map:
+  Rsv    0x00000080000000 - 0x00000080080000 (512 KiB)
+  Free   0x00000080080000 - 0x00000080200000 (1.5 MiB)
+  KImg   0x00000080200000 - 0x00000080c00000 (10 MiB)
+  Rsv    0x00000080c00000 - 0x00000080c04000 (16 KiB)
+  PerCPU 0x00000080c04000 - 0x00000080e0c000 (2.03 MiB)
+  Boot   0x00000080e0c000 - 0x00000082e26000 (32.1 MiB)
+  Free   0x00000082e26000 - 0x000000a0200000 (467.85 MiB)
+  Rsv    0x000000a0200000 - 0x000000a0684000 (4.52 MiB)
+  Free   0x000000a0684000 - 0x00000280000000 (7.49 GiB)
+Jumping to main entry point at 0xffffffff8030e072 with SP 0xffffffe080c45000
+
+       d8888                            .d88888b.   .d8888b.
+      d88888                           d88P" "Y88b d88P  Y88b
+     d88P888                           888     888 Y88b.
+    d88P 888 888d888  .d8888b  .d88b.  888     888  "Y888b.
+   d88P  888 888P"   d88P"    d8P  Y8b 888     888     "Y88b.
+  d88P   888 888     888      88888888 888     888       "888
+ d8888888888 888     Y88b.    Y8b.     Y88b. .d88P Y88b  d88P
+d88P     888 888      "Y8888P  "Y8888   "Y88888P"   "Y8888P"
+
+arch = riscv64
+platform = riscv-virtio,qemu
+target = riscv64gc-unknown-none-elf
+build_mode = 
+log_level = warn
+backtrace = true
+smp = 8
+
+Boot at 2026-11-20 02:42:39.061917200 UTC
+
+[37m[  0.761308 0:4294967296 [37max_gpu:128] [33mNo GPU device found[m[m
+[37m[  0.798653 0:4294967307 [37max_net::service:1099] [33meth0: DHCP acquired address 10.0.2.15/24[m[m
+[37m[  0.800012 0:4294967307 [37max_net::service:1101] [33meth0: DHCP router 10.0.2.2[m[m
+[37m[  0.803534 0:4294967296 [37max_net:720] [33m  No vsock device found![m[m
+Initialized 17 tracepoints
+kmod subsystem initialized
+# /bin/sh /glibc/buildstorm_testcode.sh; echo BUILDSTORM_SCRIPT_EXIT=$?
+#### OS COMP TEST GROUP START buildstorm-glibc ####
+rustc 1.98.0-nightly (57d06900f 2026-05-27)
+cargo 1.98.0-nightly (fbb61be30 2026-05-26)
+BUILDSTORM_TOOLCHAIN ok
+BUILDSTORM_MINIBUILD ok
