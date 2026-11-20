@@ -31,7 +31,9 @@ finally:
         raise RuntimeError('test source changed unexpectedly; preserve it for inspection')
     path.write_text(original)
 text=(OUT/'ktest-disabled-candidate.log').read_text(errors='replace')
-expected=result.returncode!=0 and '# START axtest_kernel::mm::aspace::backend::cow::tests::private_cache_reads_fork_cow_and_truncate_retire_cache_owners' in text and 'aspace.pt.query(start + PAGE_SIZE_4K).is_ok()' in text
+assertion='assert!(aspace.pt.query(start + PAGE_SIZE_4K).is_ok());'
+line=modified[:modified.index(assertion,modified.index(name))].count('\n')+1
+expected=result.returncode!=0 and f'cow.rs:{line}:' in text and 'assertion failed: aspace.pt.query(start + PAGE_SIZE_4K).is_ok()' in text
 (OUT/'disabled-candidate-test.json').write_text(json.dumps(dict(
     expected_failure_observed=expected,exit_code=result.returncode,command=command,host_cpus=cpus,
     source_restored=path.read_text()==original,source_sha256=hashlib.sha256(original.encode()).hexdigest()),indent=2)+'\n')

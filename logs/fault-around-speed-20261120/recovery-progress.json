@@ -1,0 +1,31 @@
+{
+  "states": {
+    "la64-pair-1": {
+      "state": "running",
+      "at": "2026-11-20T21:14:50+0800",
+      "error": "RuntimeError('/home/wzy/Venuos/venuos/logs/fault-around-speed-20261120/la64-pair-1/rootfs.img: 28672 bytes still resident after cache advice')",
+      "cache_precondition_recovered": true,
+      "retry_state_file": "la64-pair-1-retry-status.json"
+    },
+    "la64-pair-2": {
+      "state": "running",
+      "at": "2026-11-20T21:09:05+08:00",
+      "round": 1,
+      "variant": "candidate",
+      "cache": "clear"
+    },
+    "la64-pair-3": {
+      "state": "running",
+      "at": "2026-11-20T21:09:05+08:00",
+      "round": 1,
+      "variant": "control",
+      "cache": "clear"
+    }
+  },
+  "retries": {
+    "la64-pair-1": 3270577
+  },
+  "retry_pids": {
+    "la64-pair-1": 3270577
+  }
+}

@@ -35,6 +35,49 @@ def watch(console,image,stop,samples):
 matrix.watch_phase=watch
 
 
+def clear_quiescent_cache(image):
+    history=[]
+    for attempt in range(20):
+        with image.open('rb') as source:
+            matrix.os.fdatasync(source.fileno())
+            matrix.os.posix_fadvise(source.fileno(),0,0,matrix.os.POSIX_FADV_DONTNEED)
+        remaining=matrix.cached_bytes(image)
+        history.append(dict(attempt=attempt+1,resident_bytes=remaining))
+        if remaining==0:
+            break
+        time.sleep(1)
+    record=image.parent/f'cache-clear-{time.time_ns()}.json'
+    matrix.base.write_json(record,dict(attempts=history,final_resident_bytes=remaining))
+    if remaining>64*1024:
+        raise RuntimeError(f'{image}: {remaining} bytes still resident after quiescent cache advice')
+    return remaining
+
+
+matrix.clear_cache=clear_quiescent_cache
+
+
+def resume_lane(name):
+    folder=OUT/name
+    plan=matrix.read(folder/'plan.json')
+    completed=matrix.read(folder/'rounds.json') if (folder/'rounds.json').exists() else []
+    remaining=plan['rounds'][len(completed):]
+    if not remaining:
+        raise RuntimeError('no unfinished cache-preconditioned round')
+    if (Path(remaining[0]['output'])/'la64-1').exists():
+        raise RuntimeError('unfinished round already launched QEMU; inspect it separately')
+    retry=name+'-retry'
+    retry_folder=OUT/retry
+    retry_folder.mkdir()
+    matrix.base.write_json(folder/'pre-retry-status.json',matrix.read(OUT/f'{name}-status.json'))
+    plan.update(name=retry,rounds=remaining)
+    matrix.base.write_json(retry_folder/'plan.json',plan)
+    matrix.run_lane(retry)
+    completed+=matrix.read(retry_folder/'rounds.json')
+    assert len(completed)==2
+    matrix.base.write_json(folder/'rounds.json',completed)
+    matrix.state(name,'complete',recovered_cache_precondition=True)
+
+
 def fixture(number,cpus):
     lane=dict(name=f'la64-pair-{number}',arch='la64',node=0,cpus=cpus)
     folder=OUT/lane['name'];folder.mkdir()
@@ -123,6 +166,8 @@ if __name__=='__main__':
     try:
         if name=='experiment':
             parent()
+        elif len(sys.argv)>2 and sys.argv[2]=='resume':
+            resume_lane(name)
         else:
             matrix.run_lane(name)
     except BaseException as error:
