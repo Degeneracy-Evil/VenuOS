@@ -1,0 +1,50 @@
+{
+  "clippy": {
+    "kernel": {
+      "passed": 80,
+      "failed": 0,
+      "log": "clippy-kernel.log"
+    },
+    "fs": {
+      "passed": 7,
+      "failed": 0,
+      "log": "clippy-fs-retry.log"
+    },
+    "metrics": {
+      "passed": 1,
+      "failed": 0,
+      "log": "clippy-metrics-committed.log"
+    }
+  },
+  "standard_tests": {
+    "current": {
+      "selected_packages": 17,
+      "passed_packages": 16,
+      "failed_packages": [
+        "ax-fs-ng"
+      ],
+      "cache_mapping_profiles_passed": 4,
+      "failed_case": "root_growth_preserves_other_partitions_and_ext4_contents",
+      "failed_profiles": 2,
+      "actual_bytes": 50331648,
+      "expected_bytes": 100663296,
+      "log": "std-tests-with-tools.log"
+    },
+    "control": {
+      "selected_packages": 17,
+      "passed_packages": 16,
+      "failed_packages": [
+        "ax-fs-ng"
+      ],
+      "cache_mapping_profiles_passed": 4,
+      "failed_case": "root_growth_preserves_other_partitions_and_ext4_contents",
+      "failed_profiles": 2,
+      "actual_bytes": 50331648,
+      "expected_bytes": 100663296,
+      "log": "std-tests-control-full.log"
+    }
+  },
+  "baseline_failure_reproduced": true,
+  "source_probe_commit": "38fc953",
+  "control_commit": "eea41ca"
+}

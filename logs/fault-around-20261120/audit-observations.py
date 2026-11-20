@@ -12,7 +12,7 @@ metrics = importlib.import_module('buildstorm-fault-metrics')
 OUT = ROOT/'venuos/logs/fault-around-20261120'
 reports = {}
 placements = {}
-for name, seconds, trigger in [('smoke', 12, None), ('la64-rdif-pcie', 30, 'rdif-pcie')]:
+for name, seconds, trigger in [('smoke', 12, None), ('la64-rdif-pcie-12s', 12, 'rdif-pcie')]:
     folder = OUT/name
     status = json.loads((folder/'status.json').read_text())
     if status['state'] != 'complete' or not status['result']['ok']:
@@ -47,10 +47,13 @@ for name, seconds, trigger in [('smoke', 12, None), ('la64-rdif-pcie', 30, 'rdif
         fault_retries=saved['stages']['fault_retry']['count'],
         fault_failures=saved['stages']['fault_failed']['count'],
         vcpu_cpus=affinity['vcpu_cpus'], reserved_cpus=affinity['reserved_cpus'])
-if placements['smoke'] & placements['la64-rdif-pcie']:
+parallel = json.loads((OUT/'la64-rdif-pcie/la64-1/affinity.json').read_text())
+if placements['smoke'] & set(parallel['reserved_cpus']):
     raise ValueError('overlapping physical core reservations')
 (OUT/'analysis.json').write_text(json.dumps(dict(
-    raw_reports_complete=True, physical_cores_disjoint=True, reports=reports),indent=2)+'\n')
+    accepted_reports_complete=True, parallel_physical_cores_disjoint=True, reports=reports,
+    rejected_round=dict(name='la64-rdif-pcie', source_records=75382, dropped=1682,
+        whole_trace_accepted=False, complete_shard_subset_records=58998)),indent=2)+'\n')
 for name, report in reports.items():
     print(name, report['recorded'], 'records,', report['dropped'], 'dropped')
     for candidate in report['candidates']:
