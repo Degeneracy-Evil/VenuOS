@@ -1298,3 +1298,49 @@ EOF 排除判定，并继续执行既有 COW、fork、保护变更和 truncate �
 每组两轮的绑定核组、磁盘 snapshot 参数、基础镜像 mtime 和正式编译产物大小由运行器核对。
 数据位于 `venuos/logs/fault-around-speed-20261120/`，缓存准备拒收、恢复及正常运行日志均保留。
 方案的语义参考固定于 [Linux v6.12 do_fault_around](https://github.com/torvalds/linux/blob/v6.12/mm/memory.c)。
+
+
+### 6.47 冷缓存速度结果
+
+六轮正式编译全部成功，产物大小均为 1,714,568 字节。`audit-speed.py` 从原始串口、
+驻留量、运行状态、绑定记录和冻结输入重新核对结果。每组两轮的 vCPU 与模拟器核相同，
+三组预留核集合互不重叠，三份独立基础镜像的运行后哈希与输入一致。
+
+| 配对组与顺序 | 控制耗时 | 8 页候选耗时 | 编译耗时降低 |
+| --- | --- | --- | --- |
+| 1，控制到候选 | 1046.34 s | 1019.60 s | 2.56% |
+| 2，候选到控制 | 1059.07 s | 1001.28 s | 5.46% |
+| 3，控制到候选 | 1063.94 s | 1004.90 s | 5.55% |
+
+控制均值为 `1056.45 s`，候选为 `1008.59 s`，降低 `4.53%`，平均节省 `47.86 s`。
+两版中位数分别为 `1059.07 s` 和 `1004.90 s`，降低 `5.11%`。
+逐组降低比例的均值为 `4.52%`，样本标准差为 `1.70` 个百分点。
+两种运行顺序按对数比等权后的耗时降低为 `4.76%`，宿主计时的配对平均降低为 `4.52%`。
+
+三组方向一致，表明该候选在本轮 LA64 负载上具有实际加速。第 1 组的收益较小，
+本轮三组样本仍存在离散，结果适用于当前硬件、镜像、核组和正式编译配方。
+候选只对只读私有 VMA 的缓存邻页做准备，缓存 pin 批量获取和逐页 PTE/owner 提交
+构成本轮整体改动。默认关闭的 feature 和独立构建配置保留了后续审查与回滚入口。
+
+结果、逐轮原始日志校验值和缓存证据汇总于
+`venuos/logs/fault-around-speed-20261120/analysis.json`。
+候选启用配置是 `venuos/configs/build-loongarch64-qemu-fault-around.toml`。
+
+### 6.48 映射相关系统调用验证范围
+
+本轮取得了 LA64 内核级生命周期、EOF、COW、fork 与正式用户态编译的证据。
+下面记录只读文件映射提前物化所涉及的主要状态衔接。直接系统调用参数与并发组合回归
+仍待补充，表中结论限定于本轮证据，功能维持实验候选状态。
+
+| 系统调用/编号 | Linux 基准与稳定链接 | Linux 可观察语义 | StarryOS 入口与调用链 | 实现结论 | 测试与证据 |
+| --- | --- | --- | --- | --- | --- |
+| mmap/LA64 222 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/mm/memory.c) | 文件缺页可有界映射同 VMA 缓存邻页 | sys_mmap→进程 MM→MmPin 缺页事务→文件缓存 | 无法确认 | 249 项内核测试和六轮编译通过，缺直接 ABI 组合回归 |
+| munmap/LA64 215 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/mm/mmap.c) | 解除映射并完成翻译失效 | sys_munmap→AddrSpace::unmap→映射所有者与 TLB 事务 | 无法确认 | 内核回收测试通过，缺候选直接调用回归 |
+| mprotect/LA64 226 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/mm/mprotect.c) | 变更映射权限并约束后续访问 | sys_mprotect→pin_aspace→VMA/PTE 保护事务 | 无法确认 | 保护与 COW 内核测试通过，缺直接 ABI 组合回归 |
+| mremap/LA64 216 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/mm/mremap.c) | 移动或调整映射并保留内容 | sys_mremap→mremap_move→AddrSpace::mremap_move_from_source | 无法确认 | 移动与回滚内核测试通过，缺候选直接调用回归 |
+| madvise(DONTNEED)/LA64 233 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/mm/madvise.c) | 丢弃后允许重新缺页 | sys_madvise→AddrSpace::discard_range→页所有者 | 无法确认 | 丢弃与发布回滚内核测试通过，缺候选直接调用回归 |
+| mincore/LA64 232 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/mm/mincore.c) | 查询驻留页和文件缓存状态 | sys_mincore→AddrSpace::mincore_probe→进程 MM 与文件缓存 | 无法确认 | 本轮未进行客户机直接 mincore 回归，宿主 mincore 只证明输入预清理 |
+| truncate/LA64 45 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/fs/open.c) | 缩短文件后对应映射与缓存失效 | sys_truncate→OpenOptions→File::set_len→缓存映射端点 | 无法确认 | pin/EOF/truncate 生命周期测试通过，缺直接调用并发回归 |
+| ftruncate(普通缓存文件)/LA64 46 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/fs/open.c) | 通过可写 FD 调整文件长度 | sys_ftruncate→File::from_fd→set_len→inode 缓存端点 | 无法确认 | pin/EOF/truncate 生命周期测试通过，缺直接调用并发回归 |
+| clone/LA64 220 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c) | 根据 CLONE_VM 共享或复制地址空间 | sys_clone→CloneArgs→clone_aspace_user_ref 或 AddrSpace::try_clone | 无法确认 | fork/COW 内核测试及正式编译通过，缺直接 flag 组合回归 |
+| clone3/LA64 435 | [v6.12](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c) | 校验参数后按 clone 标志处理 MM | sys_clone3→do_clone_in_cgroup→共享或复制 MM | 无法确认 | 内核与编译证据通过，缺候选直接 clone3 回归 |
