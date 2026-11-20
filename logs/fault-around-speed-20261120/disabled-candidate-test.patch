@@ -1,0 +1,10 @@
+--- /home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
++++ /home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
+@@ -3712,7 +3712,6 @@
+             unreachable!();
+         };
+         let space_id = parent.lock().id;
+-        #[cfg(feature = "venuos-fault-around")]
+         {
+             parent
+                 .lock()

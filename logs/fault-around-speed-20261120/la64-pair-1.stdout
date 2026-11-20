@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/logs/fault-around-speed-20261120/run-speed.py", line 127, in <module>
+    matrix.run_lane(name)
+    ~~~~~~~~~~~~~~~^^^^^^
+  File "/home/wzy/Venuos/venuos/logs/cache-order-20261120/run-cache-matrix.py", line 190, in run_lane
+    samples["before_qemu"] = clear_cache(image) if step["cache"]=="clear" else cached_bytes(image)
+                             ~~~~~~~~~~~^^^^^^^
+  File "/home/wzy/Venuos/venuos/logs/cache-order-20261120/run-cache-matrix.py", line 67, in clear_cache
+    raise RuntimeError(f"{image}: {remaining} bytes still resident after cache advice")
+RuntimeError: /home/wzy/Venuos/venuos/logs/fault-around-speed-20261120/la64-pair-1/rootfs.img: 28672 bytes still resident after cache advice
