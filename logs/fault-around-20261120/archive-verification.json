@@ -1,0 +1,562 @@
+{
+  "state": "verified",
+  "remote_commit": "eadb0f10353385b1cfd40f72518668beadc42328",
+  "branch": "refs/heads/backup/performance-20261117",
+  "verified_at": "2026-11-20T20:35:07+0800",
+  "files": 110,
+  "distinct_payloads": 70,
+  "inventory_source_commit": "dc59161464097cce820f00050d65421708eed5f7",
+  "evidence": [
+    {
+      "path": "logs/fault-around-20261120/analysis.json",
+      "sha256": "34f037d83f8c5ee277577eba2b1010ce402fec4ffc75f37719d243b8f8100d0a",
+      "bytes": 6398
+    },
+    {
+      "path": "logs/fault-around-20261120/analyze-complete-shards.py",
+      "sha256": "73b8aa56c72bf9b09c2a21d18a47ad387bbfae9ddf9034a0d388d69352543ac6",
+      "bytes": 2785
+    },
+    {
+      "path": "logs/fault-around-20261120/audit-observations.py",
+      "sha256": "4579c0b4d0dd16cfce505cf33e6227ec711a3f56846b7dbb9e5f7d49e5b37557",
+      "bytes": 3200
+    },
+    {
+      "path": "logs/fault-around-20261120/audit.stdout",
+      "sha256": "cb87485fe3172b81aaeeec45250668f07c1c5da523b016cd01e3cdc2ff9c9857",
+      "bytes": 1748
+    },
+    {
+      "path": "logs/fault-around-20261120/checks.json",
+      "sha256": "20ab5e3dda8eaa5aeedac9c56621aa02ff91a33fd588990f540ad0b79bb0430e",
+      "bytes": 1242
+    },
+    {
+      "path": "logs/fault-around-20261120/clippy-fs-retry.log",
+      "sha256": "36df0297d4217e3f4380ab34be029b5b476bf5676c166d2068a6df4de2768e45",
+      "bytes": 4189
+    },
+    {
+      "path": "logs/fault-around-20261120/clippy-fs.log",
+      "sha256": "c9b86acdc6581fe8990dcef1adb30bab0c9fdf923efceff9c732f72feba3e82f",
+      "bytes": 4987
+    },
+    {
+      "path": "logs/fault-around-20261120/clippy-kernel.log",
+      "sha256": "b0ce03be3c95d1f0e38485db0a4d30df2810760de39779383c0a860d4aff0bde",
+      "bytes": 142499
+    },
+    {
+      "path": "logs/fault-around-20261120/clippy-metrics-committed.log",
+      "sha256": "e5586cc733551e77bda54740c0f51d5bb7eed4376a795b5f3234471cc8b816d4",
+      "bytes": 852
+    },
+    {
+      "path": "logs/fault-around-20261120/clippy-metrics-final.log",
+      "sha256": "8e7479206fefb2824f5824577c1efca4055fb454efc1b211ebe6fc76188ec636",
+      "bytes": 889
+    },
+    {
+      "path": "logs/fault-around-20261120/clippy-metrics.log",
+      "sha256": "56d01d4aa2c21de9a04f9b95f4eeb42aa124eaa2d280487eadee2dcb21f01b45",
+      "bytes": 835
+    },
+    {
+      "path": "logs/fault-around-20261120/experiment-status.json",
+      "sha256": "546f7ba916fbbc6cfa1f5f07b70eed00cdc4802a6bbdcac9cdb1e6ff49b1ba9a",
+      "bytes": 248
+    },
+    {
+      "path": "logs/fault-around-20261120/host-lib-download.log",
+      "sha256": "1b98a1d76c107a1b30c70b5110b38949a804fc2000ed6ff17bcf68062772a941",
+      "bytes": 144
+    },
+    {
+      "path": "logs/fault-around-20261120/host-test-dependency.log",
+      "sha256": "669e63b7c3c79fd6188c362f7fda52d604275107633fdf35714ae7aa459c570d",
+      "bytes": 48
+    },
+    {
+      "path": "logs/fault-around-20261120/host-tool-download.log",
+      "sha256": "5cf2d8cb311bf56d165ccd27f7f3bcf4aa2e118bb32ba0361f7472d564e99fb4",
+      "bytes": 141
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "bytes": 4194304
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/starryos",
+      "sha256": "2d352656dead0c51f5fc44be4bea0923ce673fe8710341e90af4993b35130627",
+      "bytes": 259696072
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/starryos.axbt",
+      "sha256": "78de182dbfe759f15e35c772d000af2b32dff6b265487f1c16d52dbc45a3f134",
+      "bytes": 2104771
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/starryos.axks",
+      "sha256": "ae35ab8e74461788477d1333e20fe8c76ce3c0ab62089c3f55181686d6e4f26c",
+      "bytes": 2665162
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/starryos.bin",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/starryos.initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/vars-template.fd",
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/affinity.json",
+      "sha256": "dfdd2b9714af59f5346b8d0205311ca894ff38566be71237af44739132b6239c",
+      "bytes": 5778
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/cmd.txt",
+      "sha256": "9ff2b193cd0e01a9f8b23d94828661133a12901ac1e68379ffe349d03c863362",
+      "bytes": 869
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/console.log",
+      "sha256": "2471d2e23e299ab64b86ef60607de22966395ca517159627c1a5f4464ecdcfdd",
+      "bytes": 4593273
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/guest-command.txt",
+      "sha256": "9cb7bb7c3e2d208b047decb9ae3aaca31bfdaa0e99ff23ad0bd34b198d4864c1",
+      "bytes": 3182
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/host.tsv",
+      "sha256": "325141b606dafd0dc800b97b5760617e14c3e57f664fe8407ca5162f0303677b",
+      "bytes": 122852
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/judge.txt",
+      "sha256": "b3ff96f8369126ca8ab931d9855461b4c522b571939b691c652533066e4b1f8b",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/result.json",
+      "sha256": "aa12455f51294f0479236e13ef953b3024b3aea270022a998adfd04538df614b",
+      "bytes": 348
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/manifest.json",
+      "sha256": "68373e0c904660e7db43c6815c0cc54d3cbc15254ad2c47f4403ea394401ddbe",
+      "bytes": 5424
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/partial-analysis.json",
+      "sha256": "872cb6e0333e61db13a75072458c33b9d39aab0a7182ee8cadf5b9d367f3074d",
+      "bytes": 434658
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie/status.json",
+      "sha256": "4604c4b42c4f9481ca295afa569fee8a6bf2e4650c07554e0abac1f498e5aeb9",
+      "bytes": 70
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "bytes": 4194304
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos",
+      "sha256": "2d352656dead0c51f5fc44be4bea0923ce673fe8710341e90af4993b35130627",
+      "bytes": 259696072
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.axbt",
+      "sha256": "78de182dbfe759f15e35c772d000af2b32dff6b265487f1c16d52dbc45a3f134",
+      "bytes": 2104771
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.axks",
+      "sha256": "ae35ab8e74461788477d1333e20fe8c76ce3c0ab62089c3f55181686d6e4f26c",
+      "bytes": 2665162
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.bin",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos.initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/vars-template.fd",
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/fault-metrics.json",
+      "sha256": "e4b4236c2bbc717d2d7a4016b8dcba795347bc86b0178317921e36fbd816ff72",
+      "bytes": 4261055
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/affinity.json",
+      "sha256": "7bc078b1e65182e4ce3ff21f8914cddefb3a507e424a2da0d355a5cdf6ff73cd",
+      "bytes": 5790
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/cmd.txt",
+      "sha256": "f69e71b1b9300242e9346c60b15b4def47c2a1002759a33fa68f0c2e44061aff",
+      "bytes": 885
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/console.log",
+      "sha256": "883ea52fd677bf85317c9ace530dd3ae46d41ba99ca4cd12129df40b7ff90ee4",
+      "bytes": 1951205
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/guest-command.txt",
+      "sha256": "521ac1e48838d7d99f06893fce5e271d81e9fb37a4219bb33fc7a15b185e40e9",
+      "bytes": 3182
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/host.tsv",
+      "sha256": "27f044c21dc714d7d1a152ca618e271acf780498244449e82b6ccc713b543f55",
+      "bytes": 121126
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/judge.txt",
+      "sha256": "cf265fef00b6f166ee47e3a58438a4176f4d759e9b73cad96ecaaf08464fdf93",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/result.json",
+      "sha256": "c91eb0e6eab611e73865f15b077538a7e7a3da72b67cbae519bc6cee7b264ff0",
+      "bytes": 347
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/manifest.json",
+      "sha256": "5575307b00159cc66255d9a30c9bd72d9ac3a23a037310ec8aa6e34ddd8e5bcf",
+      "bytes": 5424
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s/status.json",
+      "sha256": "0979343ccc20cfa23ec170247d8808da12381ab6210155ab1bc18857f46dd7e1",
+      "bytes": 416
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie-12s.stdout",
+      "sha256": "5897b5662d25270d5691928a3993a490ac8ddddcc33f382cea055792af15b800",
+      "bytes": 82
+    },
+    {
+      "path": "logs/fault-around-20261120/la64-rdif-pcie.stdout",
+      "sha256": "d784032217235391212a6c851d31a234c0f8b66b038829f6c230b515fffcbac1",
+      "bytes": 968
+    },
+    {
+      "path": "logs/fault-around-20261120/prepare.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "bytes": 4194304
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/starryos",
+      "sha256": "2d352656dead0c51f5fc44be4bea0923ce673fe8710341e90af4993b35130627",
+      "bytes": 259696072
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/starryos.axbt",
+      "sha256": "78de182dbfe759f15e35c772d000af2b32dff6b265487f1c16d52dbc45a3f134",
+      "bytes": 2104771
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/starryos.axks",
+      "sha256": "ae35ab8e74461788477d1333e20fe8c76ce3c0ab62089c3f55181686d6e4f26c",
+      "bytes": 2665162
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/starryos.bin",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/starryos.initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/assets/la64/vars-template.fd",
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/build-config.toml",
+      "sha256": "6bf9e00224aeacdaa639510fd370a6c257bc2c1bd6adcb829bdb732c9a83289f",
+      "bytes": 364
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/build.log",
+      "sha256": "9cc5523adfec53a847ec4d266316085ea5f22fc286ff9fd8698170845e31ba95",
+      "bytes": 4206
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/manifest.json",
+      "sha256": "f0c3172faeb5d57955e99b4f7cc8369681b389cb7a9a915365d51c42913ac4f1",
+      "bytes": 2343
+    },
+    {
+      "path": "logs/fault-around-20261120/prepared-la64/status.json",
+      "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
+      "bytes": 26
+    },
+    {
+      "path": "logs/fault-around-20261120/replay-tests-final.log",
+      "sha256": "e610b8453a68fd0d72a36b75268da97d4984cda4e135d2aa550d46516601aeb1",
+      "bytes": 394
+    },
+    {
+      "path": "logs/fault-around-20261120/replay-tests.log",
+      "sha256": "e610b8453a68fd0d72a36b75268da97d4984cda4e135d2aa550d46516601aeb1",
+      "bytes": 394
+    },
+    {
+      "path": "logs/fault-around-20261120/retry-plan.json",
+      "sha256": "ad34c8d7b37ab09677a75837e84fd0a646cc5a99a1d2bbd9bf4fe045abfcdd8b",
+      "bytes": 590
+    },
+    {
+      "path": "logs/fault-around-20261120/run-observations.py",
+      "sha256": "6cc0580e2cf185825f5f62b2c6ee0f03968730ac517755f9f8cdfce209e9beec",
+      "bytes": 1971
+    },
+    {
+      "path": "logs/fault-around-20261120/seams-final.log",
+      "sha256": "60e9fdab10e277cf2504b7b6dba9d8cfc9a03c1c78009355b5f85a9e5de7ff03",
+      "bytes": 3780
+    },
+    {
+      "path": "logs/fault-around-20261120/seams.log",
+      "sha256": "60e9fdab10e277cf2504b7b6dba9d8cfc9a03c1c78009355b5f85a9e5de7ff03",
+      "bytes": 3780
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "bytes": 4194304
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/starryos",
+      "sha256": "2d352656dead0c51f5fc44be4bea0923ce673fe8710341e90af4993b35130627",
+      "bytes": 259696072
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/starryos.axbt",
+      "sha256": "78de182dbfe759f15e35c772d000af2b32dff6b265487f1c16d52dbc45a3f134",
+      "bytes": 2104771
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/starryos.axks",
+      "sha256": "ae35ab8e74461788477d1333e20fe8c76ce3c0ab62089c3f55181686d6e4f26c",
+      "bytes": 2665162
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/starryos.bin",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/starryos.initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/assets/la64/vars-template.fd",
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/fault-metrics.json",
+      "sha256": "14e16fbcd79a8d3dd6c23db20d564ad19e497186f01c07a36154db567245441f",
+      "bytes": 639764
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/affinity.json",
+      "sha256": "8f584274e3e0e2b1b533db8fa4b4989dd2670f2ff9d337e8e05818a1698454fc",
+      "bytes": 5796
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/cmd.txt",
+      "sha256": "a0b4ed55a86295b3bbb63c6cbcd3ff101e8b5aa0fbddbc83453d46949b23d386",
+      "bytes": 833
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/console.log",
+      "sha256": "6ed12824ee5dd3c1ad5e64e0a5fdc7873dc573f1213fc530a014d096bacb34c5",
+      "bytes": 269865
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "09cb4e5df1e75ce3beafe0a3364a94d420234cc7a48ed2018df9402f8a9687b1",
+      "bytes": 23236608
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "89ea475f96b8ef6a01f611285f1342e04d0440db6bb0e413d94f129ce184b139",
+      "bytes": 4770816
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/guest-command.txt",
+      "sha256": "5bd277b42827a707516e612a355b600cc1b2f441d6ec372aa6f863319a91810d",
+      "bytes": 3223
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/host.tsv",
+      "sha256": "ef2cfa60a8ba2981c413db1dfc739b7c4b0351f73f60db55d0aa4dbc9751e093",
+      "bytes": 5204
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/result.json",
+      "sha256": "111f15d2abb72845f88001500c243afa4b0f7b5e4365c607e8771585fdfd6e3c",
+      "bytes": 259
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/manifest.json",
+      "sha256": "e85e452e88257f6a7ad9db8bd747b32a6db27576e8f6a5d2dcdfe67c3e45eb3f",
+      "bytes": 5456
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke/status.json",
+      "sha256": "246162ef330136508251b334dd265c2ac46448e4fe677e7e81a777dec1c7ddf9",
+      "bytes": 322
+    },
+    {
+      "path": "logs/fault-around-20261120/smoke.stdout",
+      "sha256": "59d46bcde8b7d29b620d02a7c5e5ab1b2dcb7d04b9a58858fed5ba18b46988d8",
+      "bytes": 82
+    },
+    {
+      "path": "logs/fault-around-20261120/std-tests-control-full.log",
+      "sha256": "a26b994b0040d93a655160207b533fa1066c24fa83069f043293e6bbcfca33ff",
+      "bytes": 309173
+    },
+    {
+      "path": "logs/fault-around-20261120/std-tests-control.log",
+      "sha256": "67451da8ee611cc796c485ee8a9f4c8403a9d753c6e218b17ad48b84ba091549",
+      "bytes": 1133
+    },
+    {
+      "path": "logs/fault-around-20261120/std-tests-with-tools.log",
+      "sha256": "dbbbc00dc307a62fb2aa88907cc71504c0124e39ffa49be5f61f936611410262",
+      "bytes": 288342
+    },
+    {
+      "path": "logs/fault-around-20261120/std-tests.log",
+      "sha256": "89553401ceb221f5d6bda37f0d6773683502d232df0c379691cc8c29ca558c38",
+      "bytes": 297846
+    },
+    {
+      "path": "logs/fault-around-20261120/supervisor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/fault-around-20261120/tool-tests.log",
+      "sha256": "1241b2d2a0bd8b08d753498bce5f6844dfe5025507a5abe9fe7c8360d7231ea2",
+      "bytes": 1106
+    },
+    {
+      "path": "logs/fault-around-20261120/verify-archive.py",
+      "sha256": "511c3fa861cde64f8d4ac5b827f583982f8816cd15570fd3367497833b2bf7d2",
+      "bytes": 2747
+    }
+  ],
+  "excluded": "Disk images, transient lock files, Python bytecode and this verification receipt. Input image identities are preserved in manifests."
+}
