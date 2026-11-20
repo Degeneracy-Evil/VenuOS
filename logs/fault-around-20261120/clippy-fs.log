@@ -1,0 +1,95 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running `target/debug/tg-xtask clippy --package ax-fs-ng`
+clippy started at: 2026-11-20 19:41:58 +0800
+running clippy for 1 package(s) with 7 check(s) from /home/wzy/Venuos
+[1/7] ax-fs-ng (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling ax-cpu v0.10.3 (/home/wzy/Venuos/components/axcpu)
+    Checking x86_64 v0.15.5
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking cpu-local v0.4.3 (/home/wzy/Venuos/components/cpu-local)
+    Checking ax-percpu v0.4.24 (/home/wzy/Venuos/components/percpu/percpu)
+    Checking scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.46s
+ok: ax-fs-ng (base)
+[2/7] ax-fs-ng (feature: ext4)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features ext4 -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.74s
+ok: ax-fs-ng (feature: ext4)
+[3/7] ax-fs-ng (feature: fat)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features fat -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking chrono v0.4.45
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.88s
+ok: ax-fs-ng (feature: fat)
+[4/7] ax-fs-ng (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features lockdep -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.48s
+ok: ax-fs-ng (feature: lockdep)
+[5/7] ax-fs-ng (feature: venuos-fault-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features venuos-fault-metrics -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+    Checking axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+error: unneeded `return` statement
+   --> fs/ax-fs-ng/src/file/cache/mapping.rs:146:13
+    |
+146 |             return result;
+    |             ^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/main/index.html#needless_return
+    = note: `-D clippy::needless-return` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_return)]`
+help: remove `return`
+    |
+146 -             return result;
+146 +             result
+    |
+
+error: this `if` statement can be collapsed
+   --> fs/ax-fs-ng/src/file/cache/mapping.rs:141:13
+    |
+141 | /             if matches!(&result, Ok(Some(_))) {
+142 | |                 if let Some(observation) = observation {
+143 | |                     observation.finish(number, cached);
+144 | |                 }
+145 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/main/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+141 ~             if matches!(&result, Ok(Some(_)))
+142 ~                 && let Some(observation) = observation {
+143 |                     observation.finish(number, cached);
+144 ~                 }
+    |
+
+error: could not compile `ax-fs-ng` (lib) due to 2 previous errors
+clippy finished at: 2026-11-20 19:42:29 +0800
+clippy elapsed: 30s
+Error: clippy failed for ax-fs-ng (feature: venuos-fault-metrics): aborting (fail-fast, 2 check(s) remaining)

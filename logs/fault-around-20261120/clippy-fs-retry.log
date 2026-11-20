@@ -1,0 +1,66 @@
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.10s
+     Running `target/debug/tg-xtask clippy --package ax-fs-ng`
+clippy started at: 2026-11-20 19:43:14 +0800
+running clippy for 1 package(s) with 7 check(s) from /home/wzy/Venuos
+[1/7] ax-fs-ng (base)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng -- -D warnings
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+ok: ax-fs-ng (base)
+[2/7] ax-fs-ng (feature: ext4)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features ext4 -- -D warnings
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+ok: ax-fs-ng (feature: ext4)
+[3/7] ax-fs-ng (feature: fat)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features fat -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.25s
+ok: ax-fs-ng (feature: fat)
+[4/7] ax-fs-ng (feature: lockdep)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features lockdep -- -D warnings
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+ok: ax-fs-ng (feature: lockdep)
+[5/7] ax-fs-ng (feature: venuos-fault-metrics)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features venuos-fault-metrics -- -D warnings
+    Checking venuos-fault-metrics v0.1.0 (/home/wzy/Venuos/venuos/probes/fault-metrics)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.26s
+ok: ax-fs-ng (feature: venuos-fault-metrics)
+[6/7] ax-fs-ng (feature: vfs)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --no-default-features --features vfs -- -D warnings
+    Blocking waiting for file lock on build directory
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.08s
+ok: ax-fs-ng (feature: vfs)
+[7/7] ax-fs-ng (feature: host-test)
+          cd /home/wzy/Venuos && cargo clippy --no-deps -p ax-fs-ng --tests --no-default-features --features host-test -- -D warnings
+    Blocking waiting for file lock on build directory
+   Compiling ax-runtime v0.13.5 (/home/wzy/Venuos/os/arceos/modules/axruntime)
+    Checking ax-sync v0.6.0 (/home/wzy/Venuos/os/arceos/modules/axsync)
+    Checking ax-task v0.8.4 (/home/wzy/Venuos/components/ax-task)
+    Checking rdrive v0.25.0 (/home/wzy/Venuos/drivers/rdrive)
+    Checking buddy-slab-allocator v0.6.1 (/home/wzy/Venuos/memory/buddy-slab-allocator)
+    Checking axpoll-set v0.1.1 (/home/wzy/Venuos/components/axpoll-set)
+    Checking ax-block v0.1.0 (/home/wzy/Venuos/fs/ax-block)
+    Checking axfs-ng-vfs v0.8.1 (/home/wzy/Venuos/fs/axfs-ng-vfs)
+    Checking scope-local v0.6.5 (/home/wzy/Venuos/components/scope-local)
+    Checking ax-plat v0.15.0 (/home/wzy/Venuos/platforms/ax-plat)
+    Checking somehal v0.11.3 (/home/wzy/Venuos/platforms/somehal)
+    Checking ax-alloc v0.9.2 (/home/wzy/Venuos/memory/ax-alloc)
+    Checking axklib v0.9.1 (/home/wzy/Venuos/components/axklib)
+    Checking ax-driver v0.18.1 (/home/wzy/Venuos/drivers/ax-driver)
+    Checking axplat-dyn v0.10.4 (/home/wzy/Venuos/platforms/axplat-dyn)
+    Checking ax-hal v0.8.4 (/home/wzy/Venuos/os/arceos/modules/axhal)
+    Checking ax-fs-ng v0.11.2 (/home/wzy/Venuos/fs/ax-fs-ng)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.22s
+ok: ax-fs-ng (feature: host-test)
+clippy summary: 1 package(s), 7 check(s), 1 package(s) passed, 0 package(s) failed, 0 package(s) skipped
+passed checks: 7, failed checks: 0, skipped checks: 0
+clippy finished at: 2026-11-20 19:43:39 +0800
+clippy elapsed: 24s
+all clippy checks passed
