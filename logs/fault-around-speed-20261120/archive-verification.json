@@ -1,0 +1,812 @@
+{
+  "state": "verified",
+  "remote_commit": "eb2fd76d4e3f4b11abe92f47a6ad54f1f4211fe0",
+  "branch": "refs/heads/backup/performance-20261117",
+  "verified_at": "2026-11-20T21:59:45+0800",
+  "files": 160,
+  "distinct_payloads": 124,
+  "inventory_source_commit": "559c057edde780975872d76acc9da7edb4b814f1",
+  "evidence": [
+    {
+      "path": "logs/fault-around-speed-20261120/analysis.json",
+      "sha256": "3e2a4d2d4dbdfad084dc05278c1063045eced6c96f05aba260f37dd97972be45",
+      "bytes": 8185
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/audit-speed.py",
+      "sha256": "5a2a36124a5a55a3ff1cf069f8b3f12268a27b34e6c430c1eebc1f0432482c19",
+      "bytes": 6220
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/audit.stdout",
+      "sha256": "2b27c88e2bebd4f08c437de72251bf7471d6f32414224aff3397f805221693ff",
+      "bytes": 2063
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/check-disabled-candidate.py",
+      "sha256": "f19299fb77446a5bdb571d4ac6efc14ed818d6fe04004a9e96a72212c791f166",
+      "bytes": 2273
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/clippy-fs-retry.log",
+      "sha256": "6b5317d9bdb52abc41292e1a358fa48532ba8c2e6a14f57471a722ae431bb0ef",
+      "bytes": 3276
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/clippy-fs.log",
+      "sha256": "c68a8669c51f93756e37cdaf453e9848b9df733e00bee3730159bc3b3513aa5d",
+      "bytes": 1601
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/clippy-kernel-final.log",
+      "sha256": "8a57ad8a04d946da7e87fc6c844091b2c35785cbfcf75bd53d01f77010b2b65f",
+      "bytes": 129612
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/clippy-kernel-retry.log",
+      "sha256": "c22f06b52b6cc5ea5f18aa0f89df79e2b986c5cbdce3d6281836dd2d54441911",
+      "bytes": 39068
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/clippy-kernel.log",
+      "sha256": "8c0edd52b6d0f26979b8ee5dd9f931e8b8721f5d4ccbc3a2334507dbacdfc34e",
+      "bytes": 6108
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/disabled-candidate-first-classification.json",
+      "sha256": "90f8f13ca007e96a3f2bae3cb8d94f8b952b7a6824ba692321232c0df92e5a78",
+      "bytes": 1560
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/disabled-candidate-test.json",
+      "sha256": "b562edb4bb609d4cd656a118a99a9d0cdf06917290ef29056bd3470359f6a71a",
+      "bytes": 1797
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/disabled-candidate-test.patch",
+      "sha256": "8e9c36acdf0e1a4371775132fedeeb1b2c72161f7f681f501fad45a304a99b17",
+      "bytes": 348
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/disabled-test-supervisor.log",
+      "sha256": "07d5725e3649bbb786717b6f6ff0220ebdf6e7c29555d62c88a1660f85d76d2c",
+      "bytes": 333
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/experiment-status.json",
+      "sha256": "c79182a5bf19568c0c4fee8097b1523b0eadcf3a8beb1ca51808ba47d74b0aed",
+      "bytes": 129
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/initial-supervisor-progress.json",
+      "sha256": "cb2ee984dfb38d6ec76f8d5b1be91c7475e120d7128c540227cb2ba5bba14dd9",
+      "bytes": 119
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/ktest-disabled-candidate.log",
+      "sha256": "c0be225e96d560c5e9917dff25f0c564a3f3356f882d6dbe60f253f8ee7bc882",
+      "bytes": 106052
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/ktest-la64-final.log",
+      "sha256": "03754021910737aab035ff5b6991065aff463655ae5e95cec2dbb7779cafdd43",
+      "bytes": 111767
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/ktest-la64-retry.log",
+      "sha256": "4ee7d6c6254928f9563b555c25f6cee363bbc36d6de653373843fc0afe5ab283",
+      "bytes": 2891
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/ktest-la64.log",
+      "sha256": "42900e8d2fdc76e9eabb18e8aafdf9fb016e6c959e2a140b5e681bf2454067e5",
+      "bytes": 9796
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-cold-ab.json",
+      "sha256": "94600f3e3df2cf415b3067a5316360ddc048b7a04905ed5d6a7752b4b7483ec5",
+      "bytes": 855
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/cache-residency.json",
+      "sha256": "61a7848cc56a944495d79ffaeaf8d25c79873094794c98fc95f35532144f9d11",
+      "bytes": 121
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/affinity.json",
+      "sha256": "87ef73b16d52a33434dcaaf5bfd8dd61f662f6f9c97a37ff0979444ea07d8fd2",
+      "bytes": 5749
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/cmd.txt",
+      "sha256": "d9d01a299540363ec828fdfa428adc784d8a548c08f4f731d1d2d5b1329628cd",
+      "bytes": 953
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/console.log",
+      "sha256": "c1ae596fb5115623becd45c3059e6aa8364e02a2a625781d717ba04c062b645b",
+      "bytes": 21305
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "eb5a0ea63ff1bbf128d3929ee4b1dc07942e81073930a1ffe6c754c08b993ab9",
+      "bytes": 12136448
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "0b9c510db551699e1a0f7cda80e573bb367b1d47acfe0bc84575ee201766b4f1",
+      "bytes": 4752384
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/guest-command.txt",
+      "sha256": "f107ce0c538a82783a5da2051ca8dc26c345cdade89e9ab3c235fc46f7084a6a",
+      "bytes": 70
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/host.tsv",
+      "sha256": "8893d648d810689af4e6fdf10fc4c6d3379abc843377f77f87c6e43de7d19d09",
+      "bytes": 120011
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/judge.txt",
+      "sha256": "7f31aa5aaceb8fe9029ab259afb3082b00bd4369b1f885b674174d387054ebd3",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/result.json",
+      "sha256": "71c5d7633ad3901f4e02d7f5073d1535a7b2260096773c1b26a39724d09f1e3b",
+      "bytes": 360
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/manifest.json",
+      "sha256": "a720969a77921a740c47dfe8622e05dca2387e0208cc4dafd4880fb67d9f73d4",
+      "bytes": 2449
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/1-control-clear/status.json",
+      "sha256": "aaed249e99777ead538ba00311a63ef9376e20205d709dc49864e5cbf52a2500",
+      "bytes": 429
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/cache-residency.json",
+      "sha256": "104e09e82a247b572ba38bb4b092f4f8fa4783224a1f2a3b6b8a7975c5161844",
+      "bytes": 125
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/affinity.json",
+      "sha256": "5071e085606ddbd43348fc3efbbacd0cddc4d4cde5415db74037b27fe2369a84",
+      "bytes": 5755
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/cmd.txt",
+      "sha256": "c17bd7054ef523041a7e201b09f8efde1a9780bab2beab0d1394982faacd046f",
+      "bytes": 961
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/console.log",
+      "sha256": "8f9f091a792b7ad83d73a0b9659418a4a67ccb14cd5846f3b281c61b0e39985c",
+      "bytes": 21307
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "a0d0c179d2fd2f4f0cc510d834948a61a87f463859f81275867ba16ce74a5622",
+      "bytes": 12169216
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "cdf2c6c4241af90f61ca6691e28838818e0e511fbab4ce5e6a4202dd9415a831",
+      "bytes": 4753920
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/guest-command.txt",
+      "sha256": "f107ce0c538a82783a5da2051ca8dc26c345cdade89e9ab3c235fc46f7084a6a",
+      "bytes": 70
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/host.tsv",
+      "sha256": "237fd12f0173b9f1066fe7ca046ffea0f6c27437fbe75039ab83c29e5731da94",
+      "bytes": 118067
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/judge.txt",
+      "sha256": "56144c86454557b13fbbb4d5a57127067a6ae3f0728ee29023e2525b42058eef",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/result.json",
+      "sha256": "ee3fadab4382cd98a312a4b977189d5fd82cc54da66e7b49d5d6fed875b4ce2f",
+      "bytes": 361
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/manifest.json",
+      "sha256": "3cc7611cd909baf48031908503251ccfedd78d6638b2cf64418641649e2165e9",
+      "bytes": 2477
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/2-candidate-clear/status.json",
+      "sha256": "5bce1439c05679c4e0e087de4e3b523cf997f500b038b5e823bff23187338be3",
+      "bytes": 430
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/cache-clear-1795180347447248130.json",
+      "sha256": "187a12f212b8f41499f6ed07030ebdb639b8a509962aabc97a2f6fbc2fd6898a",
+      "bytes": 111
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/cache-clear-1795181521971061379.json",
+      "sha256": "187a12f212b8f41499f6ed07030ebdb639b8a509962aabc97a2f6fbc2fd6898a",
+      "bytes": 111
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/plan.json",
+      "sha256": "4a5b4b3cc71ce9c8e7f8184b02def2240215c3102865af05d29c8f3b8cf7d633",
+      "bytes": 954
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/pre-retry-status.json",
+      "sha256": "ea1b044b1f5f27980db450c25d31035f4c89f3b291a780638fda58f0112e0075",
+      "bytes": 218
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1/rounds.json",
+      "sha256": "b504fa9d3fa317ea51145bade42036c03ad0ebab9cae892bb54892b3751ec71b",
+      "bytes": 1372
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1-retry/plan.json",
+      "sha256": "58553bb80957600328b807d6f1aaedf4d3d2e722765d22caecbc859caa7e1f3b",
+      "bytes": 960
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1-retry/rounds.json",
+      "sha256": "b504fa9d3fa317ea51145bade42036c03ad0ebab9cae892bb54892b3751ec71b",
+      "bytes": 1372
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1-retry-status.json",
+      "sha256": "48ef7349694b2b853141d2e5b321ce6b09da0d8f27cf5b7d80ac0c5e16952861",
+      "bytes": 63
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1-retry.stdout",
+      "sha256": "2566809b16ec19527a5ff48831d3d2cf64ea57e770c07a74e95c098cec0acbe8",
+      "bytes": 164
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1-status.json",
+      "sha256": "48516916fd3fb3b1567eccc7c654bae0bbce3426c58abd27d2f1f7f8567dd07b",
+      "bytes": 103
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-1.stdout",
+      "sha256": "3e62ce084ee036960be0c045d4b2e897dcd6a6191d07d6347717e826eefe5715",
+      "bytes": 771
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/cache-residency.json",
+      "sha256": "80a2a0df1fd3d8757799bdd56c17c1b32aa379459698ddc621bd098ce226a7b5",
+      "bytes": 127
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/affinity.json",
+      "sha256": "b3a212c84d546ef0562589c8227f29165ca50d6d40727f8e2f6784b9e527cefb",
+      "bytes": 5792
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/cmd.txt",
+      "sha256": "398ba901da1960983c87b17b0d85baabddc1874841f8e04c7eaea0dd361b2ce9",
+      "bytes": 961
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/console.log",
+      "sha256": "d5b6cfc3c77aa60a1021f38c4f1e6867119b6f04f4c51f93d5a0a3b6bc355c15",
+      "bytes": 21311
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "a0d0c179d2fd2f4f0cc510d834948a61a87f463859f81275867ba16ce74a5622",
+      "bytes": 12169216
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "cdf2c6c4241af90f61ca6691e28838818e0e511fbab4ce5e6a4202dd9415a831",
+      "bytes": 4753920
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/guest-command.txt",
+      "sha256": "f107ce0c538a82783a5da2051ca8dc26c345cdade89e9ab3c235fc46f7084a6a",
+      "bytes": 70
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/host.tsv",
+      "sha256": "5f7a2b45692cf1401305474182e4d00f0992e9c3cbeb1b1a937bcf9c94205856",
+      "bytes": 114402
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/judge.txt",
+      "sha256": "e748b74dcdd80202b5a5feb9134cb4c5a5e763390639ef83212087bfaf21e6ad",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/result.json",
+      "sha256": "cd4674dad51be5c893318e38b3f4071beb960ac217a7f209f9358f0fcf5fbc55",
+      "bytes": 361
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/manifest.json",
+      "sha256": "10a7a0579127dac9c3e9b7592b53df4c891bb87848e9cd8959e709cb0e47e84f",
+      "bytes": 2477
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/1-candidate-clear/status.json",
+      "sha256": "4aec1a9aba86005c7a67ac97600108c3edc9dbfd5ce373a89a87dbd6d885a480",
+      "bytes": 430
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/cache-residency.json",
+      "sha256": "ec76d36592bc490c6cfebaae072093192484785949d461a1f1ead3e4542e0934",
+      "bytes": 125
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/affinity.json",
+      "sha256": "97e77052e8c9e031f6caf855ac40797e6164f1b924cca98d1cd4eb6693fc1b14",
+      "bytes": 5786
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/cmd.txt",
+      "sha256": "5825b110d1f0d00ae6335aeab453dc45aaafefce6c8a2bb90d2739d2f9208f17",
+      "bytes": 953
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/console.log",
+      "sha256": "160f10cd29ecf58a7f25ef37b4fe7b00d5a968e681da02c1850acc3d9794d2f0",
+      "bytes": 21311
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "eb5a0ea63ff1bbf128d3929ee4b1dc07942e81073930a1ffe6c754c08b993ab9",
+      "bytes": 12136448
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "0b9c510db551699e1a0f7cda80e573bb367b1d47acfe0bc84575ee201766b4f1",
+      "bytes": 4752384
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/guest-command.txt",
+      "sha256": "f107ce0c538a82783a5da2051ca8dc26c345cdade89e9ab3c235fc46f7084a6a",
+      "bytes": 70
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/host.tsv",
+      "sha256": "4e2f9e99cc6683dc20f30ae210b7918173af46ffa6602515fa638ab190892051",
+      "bytes": 122222
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/judge.txt",
+      "sha256": "65dfcb5f85759710947818298fe227bde2704d7dd3cdac44e8fae3ca44990558",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/result.json",
+      "sha256": "f63bcb468c650a0d2e4db169b98066518e71a7463697f3261f033d5c4d900f7c",
+      "bytes": 360
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/manifest.json",
+      "sha256": "4cc4b153911aec00ba0ab4c00c57c5a2cf736ba80a612f52118ec09a1a9c10e9",
+      "bytes": 2449
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/2-control-clear/status.json",
+      "sha256": "8c64546fc38db94733aaf45e5b1da880dc9ea4bf8fd48fc24ea4b4d5fe4ea7c3",
+      "bytes": 429
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/plan.json",
+      "sha256": "c792d31fe68225e1ab6fcdb795d51e0eb4e9c7927d3321381afdc0b224a6eb32",
+      "bytes": 962
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2/rounds.json",
+      "sha256": "868e55cd21f3ae88988690478f49d486913cba1f271f8b98672aeae3d6e70232",
+      "bytes": 1378
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2-status.json",
+      "sha256": "6c77b587e8b85c11807f0be1811cc9826adaa37eda907d83ae96c86e3fc83118",
+      "bytes": 63
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-2.stdout",
+      "sha256": "08022270c1ee4ee77197031987feaccbad6bb0b8790bf16525b493000cff968c",
+      "bytes": 164
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/cache-residency.json",
+      "sha256": "e4d9572f54fbd4beb9752e3dca1d271cc4cb174f1bb52d28539f9a252fb6bb36",
+      "bytes": 127
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/affinity.json",
+      "sha256": "e9e258025562f0fb36f944ca923a84a196abf1bd9e8147fb118b11429e2ee082",
+      "bytes": 5786
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/cmd.txt",
+      "sha256": "20ced800a8736df28cf23ec63b15a401721e28c7de62d0d95bbb769fefbaf62b",
+      "bytes": 953
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/console.log",
+      "sha256": "cee35ff16d8ec277f4115c73de8c85a6ab3db1f91fb0bcdd14af0a94e7db2ea8",
+      "bytes": 21311
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "eb5a0ea63ff1bbf128d3929ee4b1dc07942e81073930a1ffe6c754c08b993ab9",
+      "bytes": 12136448
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "0b9c510db551699e1a0f7cda80e573bb367b1d47acfe0bc84575ee201766b4f1",
+      "bytes": 4752384
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/guest-command.txt",
+      "sha256": "f107ce0c538a82783a5da2051ca8dc26c345cdade89e9ab3c235fc46f7084a6a",
+      "bytes": 70
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/host.tsv",
+      "sha256": "14617d1e2d4eb74ca3dc4181b4faeabad51c3bcf547170fb1e01046aef7f491a",
+      "bytes": 121771
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/judge.txt",
+      "sha256": "d29e14879a0a3e24de927adb5ad2f34f5167979dc7b5b86a722fc7832f95e0f8",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/result.json",
+      "sha256": "c492d06e3be6a998a5c1d419dafacf9cf7aff646806045db9b3a34d2d4771880",
+      "bytes": 361
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/manifest.json",
+      "sha256": "e0621c45a577ac03efee746c3fca148ccbb75ebd2aec20721bae33783c1bc941",
+      "bytes": 2449
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/1-control-clear/status.json",
+      "sha256": "645ca61f0b147eac3d61e1c8339f11815d11aa794bf4bac3132e7e523bd79d0b",
+      "bytes": 430
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/cache-residency.json",
+      "sha256": "c98aeebf13cc5fbfb9f1ba6c86f9b5833b569d9e13301a0b609591f064452c66",
+      "bytes": 125
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/affinity.json",
+      "sha256": "e662cd393d47ef8b7a46e0623cfbd372273db0934ad40ebd7cf8955c2ebb460c",
+      "bytes": 5792
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/cmd.txt",
+      "sha256": "8ea06042e6751d5e9587c6450590183485f0dcef9617b81da15d3d7948de54e4",
+      "bytes": 961
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/console.log",
+      "sha256": "31b839e237ce7789da2c5bf751851dd59f1f3a8a6e7b2ba1d1cfaf779dee6501",
+      "bytes": 21309
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "a0d0c179d2fd2f4f0cc510d834948a61a87f463859f81275867ba16ce74a5622",
+      "bytes": 12169216
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "cdf2c6c4241af90f61ca6691e28838818e0e511fbab4ce5e6a4202dd9415a831",
+      "bytes": 4753920
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/guest-command.txt",
+      "sha256": "f107ce0c538a82783a5da2051ca8dc26c345cdade89e9ab3c235fc46f7084a6a",
+      "bytes": 70
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/host.tsv",
+      "sha256": "8c36be64f8cbd6ab01450ea4cabe61bbbd2370caba177b04002a323a99be0854",
+      "bytes": 115961
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/judge.txt",
+      "sha256": "f0164ea7ae80a3c76dc24fe2507d967787f7fb05c301ed9e36c1209606d7f37f",
+      "bytes": 442
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/result.json",
+      "sha256": "9a839dacafcb1db7244416a13fef5bea7b56267350c52e39c7a9943cf195033a",
+      "bytes": 356
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/la64-1/vars.fd",
+      "sha256": "d41421c6ea3739e8a2a14f44dc407ed177e922ac26481f632875d7f99aa9e1ca",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/manifest.json",
+      "sha256": "c3c27a3bf01551cd85aac6a7a6400bcd063addb5903bd891e449126e39934640",
+      "bytes": 2477
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/2-candidate-clear/status.json",
+      "sha256": "4216f2bf4f960729c229b9d81e23c15ddb3e629a54eb4396966472dc91b3c281",
+      "bytes": 425
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/plan.json",
+      "sha256": "af1f41da793c6baf6f404086df679c7f9bf890b28800154e76e936c6e782532f",
+      "bytes": 962
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3/rounds.json",
+      "sha256": "724d01429095705dd7dcd69db21b0345568dacc99ae4f518c25e107d139ea9ff",
+      "bytes": 1374
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3-status.json",
+      "sha256": "4e24a99f7d336557b5bff10d203a8818702efa65adf90672f8f10bdb5f0df576",
+      "bytes": 63
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/la64-pair-3.stdout",
+      "sha256": "f734a08a9a33b0b709e5928a0aaf8fa1d3460dea87ac19afd54dc005c884d105",
+      "bytes": 164
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/plan.json",
+      "sha256": "bfc23788b2b5ce18de23e2cd080147a86b74297b70069cae9e3237a1ee501cc8",
+      "bytes": 3214
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepare-candidate.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepare-control.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "bytes": 4194304
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "a0d0c179d2fd2f4f0cc510d834948a61a87f463859f81275867ba16ce74a5622",
+      "bytes": 12169216
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "cdf2c6c4241af90f61ca6691e28838818e0e511fbab4ce5e6a4202dd9415a831",
+      "bytes": 4753920
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/starryos",
+      "sha256": "1cce8c69c979372c5754974476b49fab28befb9b48687cb1bc64d959f4451dd7",
+      "bytes": 247599272
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/starryos.axbt",
+      "sha256": "7b4b016bcd8c4dfc9e5ebd20bee2dbaae1967775f18a295c4e38a3dc2d2cf0fc",
+      "bytes": 2099302
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/starryos.axks",
+      "sha256": "d4dbd887aecab2fae6a3bf26368ee6a954a952a3e91de40af6ca79a593d144de",
+      "bytes": 2653806
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/starryos.bin",
+      "sha256": "a0d0c179d2fd2f4f0cc510d834948a61a87f463859f81275867ba16ce74a5622",
+      "bytes": 12169216
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/starryos.initramfs.cpio",
+      "sha256": "cdf2c6c4241af90f61ca6691e28838818e0e511fbab4ce5e6a4202dd9415a831",
+      "bytes": 4753920
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/vars-template.fd",
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/build-config.toml",
+      "sha256": "15a54ebff1fc29e771c412ec94264b1a61a83e7e40856a97ebfe58227091a6f3",
+      "bytes": 735
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/build.log",
+      "sha256": "fa6178a51218798ef2bfe228602ca6033a72505a24480adcd6088e776da2f69a",
+      "bytes": 3262
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/manifest.json",
+      "sha256": "268feffe3a21e1ccb53f3466317d48daa5c3965cadd1d04a9f04e30126a14924",
+      "bytes": 2342
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-candidate/status.json",
+      "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
+      "bytes": 26
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "bytes": 4194304
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "eb5a0ea63ff1bbf128d3929ee4b1dc07942e81073930a1ffe6c754c08b993ab9",
+      "bytes": 12136448
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/esp/EFI/BOOT/initramfs.cpio",
+      "sha256": "0b9c510db551699e1a0f7cda80e573bb367b1d47acfe0bc84575ee201766b4f1",
+      "bytes": 4752384
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos",
+      "sha256": "1d8c6478a9686f96cd3253e7a174cf4c1ea9e786700d1b73d05e86e73dba70a8",
+      "bytes": 247123304
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.axbt",
+      "sha256": "b07a8b97c961fd4d5215bcdb2369cf9cc0476c51d18847c4d950b8a19e03a7e5",
+      "bytes": 2098456
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.axks",
+      "sha256": "f1ac18563e9a4114206d0c2b921389781e3485cbc50bbc43153337315f696b01",
+      "bytes": 2652993
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.bin",
+      "sha256": "eb5a0ea63ff1bbf128d3929ee4b1dc07942e81073930a1ffe6c754c08b993ab9",
+      "bytes": 12136448
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos.initramfs.cpio",
+      "sha256": "0b9c510db551699e1a0f7cda80e573bb367b1d47acfe0bc84575ee201766b4f1",
+      "bytes": 4752384
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/assets/la64/vars-template.fd",
+      "sha256": "c438e0fc8cc3b7a91ebd2bff0cb8bbf2b1a81612c6562363696742b300abd5b0",
+      "bytes": 786432
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/build-config.toml",
+      "sha256": "11502b397be32b37a6314a52dcb261cbbb2e0f51d4c235418bdbf7b6acece780",
+      "bytes": 696
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/build.log",
+      "sha256": "ac55b09ecd3200adcde32c2e10b1ab76189fcec6e414db0598ee4863213bac9d",
+      "bytes": 3651
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/manifest.json",
+      "sha256": "9b5dc7014dea970d8dd2b2ce33c3c103bcc632852739064aa2ad39ba2e3502b9",
+      "bytes": 2316
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/prepared-control/status.json",
+      "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
+      "bytes": 26
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/recover-supervisor.py",
+      "sha256": "a0b10a80ed3b6e40ee4cb36aa23c5bf917d5fe20a2caed1a7e4e94b2c565b529",
+      "bytes": 2079
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/recovery-progress.json",
+      "sha256": "40fad048cd2d9c955dcd7b22a083e084fedcfbf22742e9d604942a20d25f0ed4",
+      "bytes": 665
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/recovery-supervisor.json",
+      "sha256": "ea9c3ea60f11c1765465d6047fd886d7abb78074cbd88313a23d43970ac8015d",
+      "bytes": 55
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/recovery-supervisor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/run-speed.py",
+      "sha256": "f275b8abc68b865d74e9499f21480404aa798c2021cef1abf444f5cc48ced381",
+      "bytes": 8022
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/seams-final.log",
+      "sha256": "f32286bdb455604ff671eda32073f848a163cf4130bb154937dfc83811ba1bf0",
+      "bytes": 3871
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/seams.log",
+      "sha256": "f32286bdb455604ff671eda32073f848a163cf4130bb154937dfc83811ba1bf0",
+      "bytes": 3871
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/std-tests-committed.log",
+      "sha256": "16caf5f7efc4d39d6fdae32642c45a8acef0547d1307ba3ad2a4329ac094db86",
+      "bytes": 281808
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/std-tests.log",
+      "sha256": "d794ad3c80fb0644b1a08022552128f5575d6f6f282990bd68745bb341d7eef3",
+      "bytes": 621
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/supervisor-progress.json",
+      "sha256": "cb2ee984dfb38d6ec76f8d5b1be91c7475e120d7128c540227cb2ba5bba14dd9",
+      "bytes": 119
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/supervisor.json",
+      "sha256": "121a9c83895f48042f6cffb96e3add9b53c5b1b125b794fa652b295742de1ed8",
+      "bytes": 206
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/supervisor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/validation-ready.json",
+      "sha256": "014254152cf789680edb468a178904106f99545891cf793729ec94b1a5da137b",
+      "bytes": 373
+    },
+    {
+      "path": "logs/fault-around-speed-20261120/verify-archive.py",
+      "sha256": "6dfb6249973f23da7fc07c61b51cc565bc78923c656e1ee5057db9c3547a7e47",
+      "bytes": 2753
+    }
+  ],
+  "excluded": "Disk images, transient lock files, Python bytecode and this verification receipt. Input image identities are preserved in manifests."
+}
