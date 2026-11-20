@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-20T10:08:23+0800",
+  "captured_at": "2026-11-20T10:13:32+0800",
   "code_commit": "52771bce8e22e378cbe7d17d8713d7013a80b31e",
   "files": {
     "logs/starry-rv-buildstorm-1.log": {
@@ -2543,6 +2543,24 @@
       "bytes": 68,
       "encoding": "plain",
       "file": "logs/idle-pull-repeat-20261119/rv64-timing-3-candidate-supervisor.json"
+    },
+    "logs/cache-order-20261120/run-cache-matrix.py": {
+      "sha256": "a3f8ab07838b2260d766eff5c531062d3368b64f628171e107eba5b0358f95ac",
+      "bytes": 14405,
+      "encoding": "plain",
+      "file": "logs/cache-order-20261120/run-cache-matrix.py"
+    },
+    "logs/cache-order-20261120/supervisor.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "encoding": "plain",
+      "file": "logs/cache-order-20261120/supervisor.log"
+    },
+    "logs/cache-order-20261120/experiment-status.json": {
+      "sha256": "cdbc2b8d1a272366eb06dce797a8cd5ffda40436520eededb5378f11257d2ae3",
+      "bytes": 64,
+      "encoding": "plain",
+      "file": "logs/cache-order-20261120/experiment-status.json"
     },
     "logs/idle-pull-repeat-20261119/prepared-rv64-control-probe/status.json": {
       "sha256": "cf3c4ed15ee728192de9e24ca7e1588f53a966507ba768fe0057aca18cbfe675",
@@ -14453,8 +14471,8 @@
       "file": "validation/venuos-qperf-gated-build.log"
     },
     "validation/venuos-backup.log": {
-      "sha256": "6b15524f6a2f232ecf866c9beb6d3fc5558544a40679d9846a404379576c4de6",
-      "bytes": 400965,
+      "sha256": "355d55435911954b233471a9349967c250dcf8b84d52158a00fcdbb6a76a9b8b",
+      "bytes": 401503,
       "encoding": "plain",
       "file": "validation/venuos-backup.log"
     },
@@ -15682,6 +15700,21 @@
     {
       "path": "logs/probe-riscv64-55y5SX/rootfs.img",
       "bytes": 2881486848,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/cache-order-20261120/la64-pair-1/rootfs.img",
+      "bytes": 15032385536,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/cache-order-20261120/la64-pair-2/rootfs.img",
+      "bytes": 15032385536,
+      "reason": "disk image; see input manifests and reconstruction scripts"
+    },
+    {
+      "path": "logs/cache-order-20261120/la64-pair-3/rootfs.img",
+      "bytes": 15032385536,
       "reason": "disk image; see input manifests and reconstruction scripts"
     },
     {
