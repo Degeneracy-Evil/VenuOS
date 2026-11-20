@@ -51,9 +51,11 @@ def read_lane(plan):
         run=output/f"{plan['arch']}-1"
         raw=(run/"console.log").read_text(errors="replace")
         assert base.EXIT.findall(raw)==["0"]
-        assert base.COMPILE.findall(raw)==[
-            (f"{result['timing']['elapsed_s']:.2f}",str(base.TARGETS[plan["arch"]][1]),str(result["artifact_bytes"]))
-        ]
+        matches=base.COMPILE.findall(raw)
+        assert len(matches)==1
+        elapsed, cores, size = matches[0]
+        assert float(elapsed)==result["timing"]["elapsed_s"]
+        assert int(cores)==base.TARGETS[plan["arch"]][1] and int(size)==result["artifact_bytes"]
         assert result["residency"]==load(output/"cache-residency.json")
         assert load(output/"status.json")["state"]=="complete"
         if step["cache"]=="clear":
@@ -67,17 +69,21 @@ def read_lane(plan):
     return rows
 
 
+def paired_estimate(by_order):
+    return dict(
+        geometric_ratio_by_first={variant:statistics.geometric_mean(values)
+                                  for variant,values in by_order.items()},
+        order_balanced_speedup_percent=100*(1-math.exp(statistics.mean(
+            statistics.mean(map(math.log,values)) for values in by_order.values()))),
+    )
+
+
 def summarize(pairs,key):
     ratios={}
     for pair in pairs:
         by_variant={row["variant"]:row["timing"]["elapsed_s"] if key=="elapsed_s" else row[key] for row in pair}
         ratios.setdefault(pair[0]["variant"],[]).append(by_variant["candidate"]/by_variant["control"])
-    return dict(
-        geometric_ratio_by_first={variant:statistics.geometric_mean(values)
-                                  for variant,values in ratios.items()},
-        order_balanced_speedup_percent=100*(1-math.exp(statistics.mean(
-            statistics.mean(map(math.log,values)) for values in ratios.values()))),
-    )
+    return paired_estimate(ratios)
 
 
 plan=load(folder/"plan.json")
@@ -88,6 +94,13 @@ for arch in ("la64","rv64"):
         key:summarize([cases[f"{arch}-pair-{i}"] for i in (1,2,3)],key)
         for key in ("elapsed_s","timed_host_wall_s","timed_qemu_cpu_s")
     }
+    previous=load(folder.parent/"idle-pull-repeat-20261119"/f"{arch}-timing-comparison.json")
+    if arch=="la64":
+        previous=previous["pooled_same_groups_with_reversed_order"]
+    by_order={}
+    for pair in previous["pairs"]:
+        by_order.setdefault(pair["ran_first"],[]).append(pair["candidate"]/pair["control"])
+    cases[f"{arch}-prior-verified-image-adjusted"]=paired_estimate(by_order)
 if (folder/"la64-repeats.json").exists():
     summaries=load(folder/"la64-repeats.json")
     cases["la64-repetitions"]=[]
