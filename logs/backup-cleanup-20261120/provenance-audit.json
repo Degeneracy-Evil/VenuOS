@@ -1,0 +1,831 @@
+{
+  "kernels": 157,
+  "source_commits": [
+    "0909743079ec9e341df0e6b6641dd79b4df24097",
+    "104883cff53e735360fa454a00e14b71860c6454",
+    "132ef869e2384e1f4332e5b31b02917be0fc08bb",
+    "365a4e37c10327dc4717764aa4b404ac0676d570",
+    "38fc953471dd17f959f7ff69abdef8365bfb66d5",
+    "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+    "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+    "55bedc8104c5e6af8adf71b59b33157417bf718b",
+    "5badccab0a841004eff5d10ccdfb59d7ddab158d",
+    "69d76816170e61967f88e0e3285d80981af085b5",
+    "6ed74990f8ab8e3643c9cf4e4b727b5b3c462042",
+    "858628e32043e61800cb271b99370ce2bd8f8afe",
+    "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+    "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+    "88e28941b2b57893d810f68c6e1682e6542d594e",
+    "94f66bbea10850dfcce3afa65c86047dbea45a84",
+    "a49629290f107072e23b540f725eeb87c86fba78",
+    "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+    "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+    "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+    "ca118bfc72edcec793c120578e74dc13fae36005",
+    "f250ae042dcc50c05fe88b2267cc131ca84bec30",
+    "f33edc2aa3ed5e6011e26a7340f987c997f9045f",
+    "f667287ae45eaa132ad98e0c156a0ea60b95beed"
+  ],
+  "all_source_commits_on_pushed_development_branch": true,
+  "dirty_sources": [
+    {
+      "manifest": "logs/observability-20261118/prepared-scoped-la64/manifest.json",
+      "patch_verified": true,
+      "untracked_files_verified": 0
+    },
+    {
+      "manifest": "logs/observability-20261118/prepared-la64/manifest.json",
+      "patch_verified": true,
+      "untracked_files_verified": 6
+    }
+  ],
+  "kernel_manifests": [
+    {
+      "kernel": "logs/fault-around-speed-20261120/prepared-candidate/assets/la64/starryos",
+      "source_commit": "6ed74990f8ab8e3643c9cf4e4b727b5b3c462042",
+      "manifest": "logs/fault-around-speed-20261120/prepared-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-around-speed-20261120/prepared-control/assets/la64/starryos",
+      "source_commit": "6ed74990f8ab8e3643c9cf4e4b727b5b3c462042",
+      "manifest": "logs/fault-around-speed-20261120/prepared-control/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-around-20261120/la64-rdif-pcie-12s/assets/la64/starryos",
+      "source_commit": "38fc953471dd17f959f7ff69abdef8365bfb66d5",
+      "manifest": "logs/fault-around-20261120/la64-rdif-pcie-12s/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-around-20261120/smoke/assets/la64/starryos",
+      "source_commit": "38fc953471dd17f959f7ff69abdef8365bfb66d5",
+      "manifest": "logs/fault-around-20261120/smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-around-20261120/la64-rdif-pcie/assets/la64/starryos",
+      "source_commit": "38fc953471dd17f959f7ff69abdef8365bfb66d5",
+      "manifest": "logs/fault-around-20261120/la64-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-around-20261120/prepared-la64/assets/la64/starryos",
+      "source_commit": "38fc953471dd17f959f7ff69abdef8365bfb66d5",
+      "manifest": "logs/fault-around-20261120/prepared-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-probe-candidate/assets/rv64/starryos",
+      "source_commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-probe-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-timing-2-control/assets/rv64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-timing-2-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/la64-timing-3-control/assets/la64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/la64-timing-3-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/la64-timing-1-control/assets/la64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/la64-timing-1-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/la64-timing-3-candidate/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-repeat-20261119/la64-timing-3-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/la64-timing-1-candidate/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-repeat-20261119/la64-timing-1-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/la64-timing-2-control/assets/la64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/la64-timing-2-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-timing-2-candidate/assets/rv64/starryos",
+      "source_commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-timing-2-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-timing-1-control/assets/rv64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-timing-1-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-timing-3-control/assets/rv64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-timing-3-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-timing-1-candidate/assets/rv64/starryos",
+      "source_commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-timing-1-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-timing-3-candidate/assets/rv64/starryos",
+      "source_commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-timing-3-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/la64-timing-2-candidate/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-repeat-20261119/la64-timing-2-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-probe-control/assets/rv64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-probe-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/rv64-probe-candidate-smoke/assets/rv64/starryos",
+      "source_commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+      "manifest": "logs/idle-pull-repeat-20261119/rv64-probe-candidate-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/prepared-rv64-control-timing/assets/rv64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/prepared-rv64-control-timing/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/prepared-rv64-candidate-timing/assets/rv64/starryos",
+      "source_commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+      "manifest": "logs/idle-pull-repeat-20261119/prepared-rv64-candidate-timing/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/prepared-rv64-candidate-probe/assets/rv64/starryos",
+      "source_commit": "f667287ae45eaa132ad98e0c156a0ea60b95beed",
+      "manifest": "logs/idle-pull-repeat-20261119/prepared-rv64-candidate-probe/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-repeat-20261119/prepared-rv64-control-probe/assets/rv64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-repeat-20261119/prepared-rv64-control-probe/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/timing-3-candidate/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-20261119/timing-3-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/timing-1-candidate/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-20261119/timing-1-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/timing-2-control/assets/la64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-20261119/timing-2-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/timing-1-control/assets/la64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-20261119/timing-1-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/timing-3-control/assets/la64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-20261119/timing-3-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/timing-2-candidate/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-20261119/timing-2-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/la64-rdif-pcie/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-20261119/la64-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/la64-smoke/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-20261119/la64-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/prepared-candidate-timing/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-20261119/prepared-candidate-timing/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/prepared-control/assets/la64/starryos",
+      "source_commit": "862051d34e7ad74b94ffb69810e2bdbafa5b2267",
+      "manifest": "logs/idle-pull-20261119/prepared-control/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/control-first-attempt/assets/la64/starryos",
+      "source_commit": "69d76816170e61967f88e0e3285d80981af085b5",
+      "manifest": "logs/idle-pull-20261119/control-first-attempt/manifest.json"
+    },
+    {
+      "kernel": "logs/idle-pull-20261119/prepared-candidate-probe/assets/la64/starryos",
+      "source_commit": "551d0e513b77bd56e918f1ef1ee8d7f7c958b49d",
+      "manifest": "logs/idle-pull-20261119/prepared-candidate-probe/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-reasons-20261119/la64-rdif-pcie/assets/la64/starryos",
+      "source_commit": "69d76816170e61967f88e0e3285d80981af085b5",
+      "manifest": "logs/pi-balance-reasons-20261119/la64-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-reasons-20261119/la64-smoke/assets/la64/starryos",
+      "source_commit": "69d76816170e61967f88e0e3285d80981af085b5",
+      "manifest": "logs/pi-balance-reasons-20261119/la64-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-reasons-20261119/prepared-la64/assets/la64/starryos",
+      "source_commit": "69d76816170e61967f88e0e3285d80981af085b5",
+      "manifest": "logs/pi-balance-reasons-20261119/prepared-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-20261119/rv64-rdif-pcie/assets/rv64/starryos",
+      "source_commit": "ca118bfc72edcec793c120578e74dc13fae36005",
+      "manifest": "logs/pi-balance-20261119/rv64-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-20261119/rv64-smoke/assets/rv64/starryos",
+      "source_commit": "ca118bfc72edcec793c120578e74dc13fae36005",
+      "manifest": "logs/pi-balance-20261119/rv64-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-20261119/la64-rdif-pcie/assets/la64/starryos",
+      "source_commit": "ca118bfc72edcec793c120578e74dc13fae36005",
+      "manifest": "logs/pi-balance-20261119/la64-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-20261119/la64-smoke/assets/la64/starryos",
+      "source_commit": "ca118bfc72edcec793c120578e74dc13fae36005",
+      "manifest": "logs/pi-balance-20261119/la64-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-20261119/prepared-la64/assets/la64/starryos",
+      "source_commit": "ca118bfc72edcec793c120578e74dc13fae36005",
+      "manifest": "logs/pi-balance-20261119/prepared-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-balance-20261119/prepared-rv64/assets/rv64/starryos",
+      "source_commit": "ca118bfc72edcec793c120578e74dc13fae36005",
+      "manifest": "logs/pi-balance-20261119/prepared-rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-selection-20261119/la64-rdif-pcie/assets/la64/starryos",
+      "source_commit": "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+      "manifest": "logs/pi-selection-20261119/la64-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-selection-20261119/la64-smoke/assets/la64/starryos",
+      "source_commit": "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+      "manifest": "logs/pi-selection-20261119/la64-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-selection-20261119/rv64-rdif-pcie/assets/rv64/starryos",
+      "source_commit": "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+      "manifest": "logs/pi-selection-20261119/rv64-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-selection-20261119/rv64-smoke/assets/rv64/starryos",
+      "source_commit": "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+      "manifest": "logs/pi-selection-20261119/rv64-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-selection-20261119/prepared-la64/assets/la64/starryos",
+      "source_commit": "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+      "manifest": "logs/pi-selection-20261119/prepared-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-selection-20261119/prepared-rv64/assets/rv64/starryos",
+      "source_commit": "85afe68ae318b70a9e1e4e96eae8da118076bd65",
+      "manifest": "logs/pi-selection-20261119/prepared-rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/post-pin-20261119/rv64-phase-rdif-pcie/assets/rv64/starryos",
+      "source_commit": "a49629290f107072e23b540f725eeb87c86fba78",
+      "manifest": "logs/post-pin-20261119/rv64-phase-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/post-pin-20261119/la64-phase-rdif-pcie/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/post-pin-20261119/la64-phase-rdif-pcie/manifest.json"
+    },
+    {
+      "kernel": "logs/post-pin-20261119/rv64-compile-700/assets/rv64/starryos",
+      "source_commit": "a49629290f107072e23b540f725eeb87c86fba78",
+      "manifest": "logs/post-pin-20261119/rv64-compile-700/manifest.json"
+    },
+    {
+      "kernel": "logs/post-pin-20261119/rv64-smoke/assets/rv64/starryos",
+      "source_commit": "a49629290f107072e23b540f725eeb87c86fba78",
+      "manifest": "logs/post-pin-20261119/rv64-smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/post-pin-20261119/prepared-rv64/assets/rv64/starryos",
+      "source_commit": "a49629290f107072e23b540f725eeb87c86fba78",
+      "manifest": "logs/post-pin-20261119/prepared-rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/post-pin-20261119/prepared-rv64-initial/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/post-pin-20261119/prepared-rv64-initial/manifest.json"
+    },
+    {
+      "kernel": "logs/post-pin-20261119/la64-compile-700/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/post-pin-20261119/la64-compile-700/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/timing/candidate-3/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/pi-dispatch-20261119/timing/candidate-3/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/timing/control-3/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/timing/control-3/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/timing/control-2/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/timing/control-2/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/timing/candidate-2/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/pi-dispatch-20261119/timing/candidate-2/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/timing/candidate-1/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/pi-dispatch-20261119/timing/candidate-1/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/timing/control-1/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/timing/control-1/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/prepared-candidate-timing/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/pi-dispatch-20261119/prepared-candidate-timing/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/prepared-control-timing/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/prepared-control-timing/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/prepared-control-timing-initial/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/pi-dispatch-20261119/prepared-control-timing-initial/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/diagnostic-official/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/diagnostic-official/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/candidate-smoke-2/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/pi-dispatch-20261119/candidate-smoke-2/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/candidate-smoke-1/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/pi-dispatch-20261119/candidate-smoke-1/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/control-smoke-2/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/control-smoke-2/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/prepared-candidate/assets/la64/starryos",
+      "source_commit": "55bedc8104c5e6af8adf71b59b33157417bf718b",
+      "manifest": "logs/pi-dispatch-20261119/prepared-candidate/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/control-smoke-1/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/control-smoke-1/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-dispatch-20261119/prepared-control/assets/la64/starryos",
+      "source_commit": "b11195a6ced65a1c6eb28f0f3efd14b6d7b04b0a",
+      "manifest": "logs/pi-dispatch-20261119/prepared-control/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-delivery-20261119/compile-700/assets/la64/starryos",
+      "source_commit": "94f66bbea10850dfcce3afa65c86047dbea45a84",
+      "manifest": "logs/pi-delivery-20261119/compile-700/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-delivery-20261119/smoke-pinned/assets/la64/starryos",
+      "source_commit": "94f66bbea10850dfcce3afa65c86047dbea45a84",
+      "manifest": "logs/pi-delivery-20261119/smoke-pinned/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-delivery-20261119/smoke/assets/la64/starryos",
+      "source_commit": "94f66bbea10850dfcce3afa65c86047dbea45a84",
+      "manifest": "logs/pi-delivery-20261119/smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-delivery-20261119/prepared/assets/la64/starryos",
+      "source_commit": "94f66bbea10850dfcce3afa65c86047dbea45a84",
+      "manifest": "logs/pi-delivery-20261119/prepared/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-handoff-20261119/compile-700/assets/la64/starryos",
+      "source_commit": "104883cff53e735360fa454a00e14b71860c6454",
+      "manifest": "logs/pi-handoff-20261119/compile-700/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-handoff-20261119/smoke/assets/la64/starryos",
+      "source_commit": "104883cff53e735360fa454a00e14b71860c6454",
+      "manifest": "logs/pi-handoff-20261119/smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/pi-handoff-20261119/prepared/assets/la64/starryos",
+      "source_commit": "104883cff53e735360fa454a00e14b71860c6454",
+      "manifest": "logs/pi-handoff-20261119/prepared/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-holders-20261119/compile-700/assets/la64/starryos",
+      "source_commit": "0909743079ec9e341df0e6b6641dd79b4df24097",
+      "manifest": "logs/fault-holders-20261119/compile-700/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-holders-20261119/smoke-final/assets/la64/starryos",
+      "source_commit": "0909743079ec9e341df0e6b6641dd79b4df24097",
+      "manifest": "logs/fault-holders-20261119/smoke-final/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-holders-20261119/prepared-final/assets/la64/starryos",
+      "source_commit": "0909743079ec9e341df0e6b6641dd79b4df24097",
+      "manifest": "logs/fault-holders-20261119/prepared-final/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-holders-20261119/smoke/assets/la64/starryos",
+      "source_commit": "858628e32043e61800cb271b99370ce2bd8f8afe",
+      "manifest": "logs/fault-holders-20261119/smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-holders-20261119/prepared/assets/la64/starryos",
+      "source_commit": "858628e32043e61800cb271b99370ce2bd8f8afe",
+      "manifest": "logs/fault-holders-20261119/prepared/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-metrics-20261119/compile-700/assets/la64/starryos",
+      "source_commit": "132ef869e2384e1f4332e5b31b02917be0fc08bb",
+      "manifest": "logs/fault-metrics-20261119/compile-700/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-metrics-20261119/smoke/assets/la64/starryos",
+      "source_commit": "132ef869e2384e1f4332e5b31b02917be0fc08bb",
+      "manifest": "logs/fault-metrics-20261119/smoke/manifest.json"
+    },
+    {
+      "kernel": "logs/fault-metrics-20261119/prepared/assets/la64/starryos",
+      "source_commit": "132ef869e2384e1f4332e5b31b02917be0fc08bb",
+      "manifest": "logs/fault-metrics-20261119/prepared/manifest.json"
+    },
+    {
+      "kernel": "logs/allocator-ab-20261118/timing/candidate-3/assets/la64/starryos",
+      "source_commit": "88e28941b2b57893d810f68c6e1682e6542d594e",
+      "manifest": "logs/allocator-ab-20261118/timing/candidate-3/manifest.json"
+    },
+    {
+      "kernel": "logs/allocator-ab-20261118/timing/control-3/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/allocator-ab-20261118/timing/control-3/manifest.json"
+    },
+    {
+      "kernel": "logs/allocator-ab-20261118/timing/control-2/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/allocator-ab-20261118/timing/control-2/manifest.json"
+    },
+    {
+      "kernel": "logs/allocator-ab-20261118/timing/candidate-2/assets/la64/starryos",
+      "source_commit": "88e28941b2b57893d810f68c6e1682e6542d594e",
+      "manifest": "logs/allocator-ab-20261118/timing/candidate-2/manifest.json"
+    },
+    {
+      "kernel": "logs/allocator-ab-20261118/timing/candidate-1/assets/la64/starryos",
+      "source_commit": "88e28941b2b57893d810f68c6e1682e6542d594e",
+      "manifest": "logs/allocator-ab-20261118/timing/candidate-1/manifest.json"
+    },
+    {
+      "kernel": "logs/allocator-ab-20261118/timing/control-1/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/allocator-ab-20261118/timing/control-1/manifest.json"
+    },
+    {
+      "kernel": "logs/allocator-ab-20261118/prepared-tlsf/assets/la64/starryos",
+      "source_commit": "88e28941b2b57893d810f68c6e1682e6542d594e",
+      "manifest": "logs/allocator-ab-20261118/prepared-tlsf/manifest.json"
+    },
+    {
+      "kernel": "logs/windowed-20261118/segments-la64/window-1250/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/windowed-20261118/segments-la64/window-1250/manifest.json"
+    },
+    {
+      "kernel": "logs/windowed-20261118/segments-la64/window-700/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/windowed-20261118/segments-la64/window-700/manifest.json"
+    },
+    {
+      "kernel": "logs/windowed-20261118/segments-la64/window-30/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/windowed-20261118/segments-la64/window-30/manifest.json"
+    },
+    {
+      "kernel": "logs/windowed-20261118/raw-smoke-la64/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/windowed-20261118/raw-smoke-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/windowed-20261118/prepared-la64/assets/la64/starryos",
+      "source_commit": "c3bf61201844b1425dbcbea964cc9dc626a2c9ba",
+      "manifest": "logs/windowed-20261118/prepared-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/formal-cost-la64/control/assets/la64/starryos",
+      "source_commit": "365a4e37c10327dc4717764aa4b404ac0676d570",
+      "manifest": "logs/observability-20261118/formal-cost-la64/control/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/formal-cost-la64/observe/assets/la64/starryos",
+      "source_commit": "365a4e37c10327dc4717764aa4b404ac0676d570",
+      "manifest": "logs/observability-20261118/formal-cost-la64/observe/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/raw-final-la64/assets/la64/starryos",
+      "source_commit": "365a4e37c10327dc4717764aa4b404ac0676d570",
+      "manifest": "logs/observability-20261118/raw-final-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/prepared-final-la64/assets/la64/starryos",
+      "source_commit": "365a4e37c10327dc4717764aa4b404ac0676d570",
+      "manifest": "logs/observability-20261118/prepared-final-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/prepared-scoped-la64/assets/la64/starryos",
+      "source_commit": "f250ae042dcc50c05fe88b2267cc131ca84bec30",
+      "manifest": "logs/observability-20261118/prepared-scoped-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/raw-smoke-la64-2/assets/la64/starryos",
+      "source_commit": "5badccab0a841004eff5d10ccdfb59d7ddab158d",
+      "manifest": "logs/observability-20261118/raw-smoke-la64-2/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/raw-smoke-la64/assets/la64/starryos",
+      "source_commit": "5badccab0a841004eff5d10ccdfb59d7ddab158d",
+      "manifest": "logs/observability-20261118/raw-smoke-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/prepared-la64/assets/la64/starryos",
+      "source_commit": "5badccab0a841004eff5d10ccdfb59d7ddab158d",
+      "manifest": "logs/observability-20261118/prepared-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-single-counter/control-after/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-single-counter/control-after/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-single-counter/leaf-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-single-counter/leaf-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-single-counter/fp-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-single-counter/fp-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-single-counter/control-before/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-single-counter/control-before/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-single-counter/fp-1/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-single-counter/fp-1/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-4096/control-after/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-4096/control-after/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-4096/leaf-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-4096/leaf-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-4096/fp-1/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-4096/fp-1/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-4096/fp-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-4096/fp-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-4096/control-before/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-4096/control-before/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-default/control-after/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-default/control-after/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-default/leaf-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-default/leaf-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-default/fp-1/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-default/fp-1/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-default/fp-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-default/fp-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observability-20261118/qperf-cost-default/control-before/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observability-20261118/qperf-cost-default/control-before/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/latency/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/latency/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/control/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/control/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/qperf-cost/control-after/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/qperf-cost/control-after/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/qperf-cost/leaf-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/qperf-cost/leaf-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/qperf-cost/fp-1/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/qperf-cost/fp-1/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/qperf-cost/fp-19/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/qperf-cost/fp-19/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/qperf-cost/control-before/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/qperf-cost/control-before/manifest.json"
+    },
+    {
+      "kernel": "logs/observer-cost-20261118/prepared/assets/la64/starryos",
+      "source_commit": "bca7a0b7f1e9e9a4e04750a768f8e860fb238226",
+      "manifest": "logs/observer-cost-20261118/prepared/manifest.json"
+    },
+    {
+      "kernel": "logs/runtime-repair-20261118/official-latency-la64/assets/la64/starryos",
+      "source_commit": "f33edc2aa3ed5e6011e26a7340f987c997f9045f",
+      "manifest": "logs/runtime-repair-20261118/official-latency-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/runtime-repair-20261118/official-prepared-la64/assets/la64/starryos",
+      "source_commit": "f33edc2aa3ed5e6011e26a7340f987c997f9045f",
+      "manifest": "logs/runtime-repair-20261118/official-prepared-la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/latency/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/latency/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/latency/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/latency/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/qperf/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/qperf/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/qperf/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/qperf/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/count/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/count/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/count/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/count/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/control/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/control/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/control/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/control/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/smoke/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/smoke/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/smoke/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/smoke/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/smoke-failed-stat-size/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/smoke-failed-stat-size/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/smoke-failed-stat-size/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/smoke-failed-stat-size/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/prepared/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/prepared/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-210219/prepared/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-210219/prepared/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-205441/control/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-205441/control/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-205441/control/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-205441/control/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-205441/prepared/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-205441/prepared/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/profiling-20261117-205441/prepared/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/profiling-20261117-205441/prepared/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/parallel-check-20261117-201233/la64/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/parallel-check-20261117-201233/la64/manifest.json"
+    },
+    {
+      "kernel": "logs/parallel-check-20261117-201233/rv64/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/parallel-check-20261117-201233/rv64/manifest.json"
+    },
+    {
+      "kernel": "logs/baseline-20261117-164320/assets/rv64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/baseline-20261117-164320/manifest.json"
+    },
+    {
+      "kernel": "logs/baseline-20261117-164320/assets/la64/starryos",
+      "source_commit": "4a58aa5ef3f2afdd09d1dcbc0f679a5d5708d2e4",
+      "manifest": "logs/baseline-20261117-164320/manifest.json"
+    }
+  ],
+  "firmware_release": "edk2-stable202508-r1",
+  "firmware_archive_sha256": "e461e2f0a43092ef9d29996ba0f8c05de097223791c33f5ff61a7e1ea12e6dac"
+}

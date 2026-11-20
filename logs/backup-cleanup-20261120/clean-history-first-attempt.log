@@ -1,0 +1,25 @@
+NOTICE: Removing 'origin' remote; see 'Why is my origin removed?'
+        in the manual if you want to push back there.
+        (was /home/wzy/venuos-performance-backup)
+Traceback (most recent call last):
+  File "/home/wzy/Venuos/venuos/logs/backup-cleanup-20261120/clean-history.py", line 176, in <module>
+    prepare()
+    ~~~~~~~^^
+  File "/home/wzy/Venuos/venuos/logs/backup-cleanup-20261120/clean-history.py", line 102, in prepare
+    blob_callback=blob_callback).run()
+                                 ~~~^^
+  File "/tmp/venuos-backup-cleanup-tools/git_filter_repo.py", line 4892, in run
+    self._parser.run(self._input, self._output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venuos-backup-cleanup-tools/git_filter_repo.py", line 1523, in run
+    self._parse_blob()
+    ~~~~~~~~~~~~~~~~^^
+  File "/tmp/venuos-backup-cleanup-tools/git_filter_repo.py", line 1235, in _parse_blob
+    self._blob_callback(blob)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/venuos-backup-cleanup-tools/git_filter_repo.py", line 3829, in _tweak_blob
+    self._blob_callback(blob, self.callback_metadata())
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: prepare.<locals>.blob_callback() takes 1 positional argument but 2 were given
+fatal: stream ends early
+fast-import: dumping crash report to .git/fast_import_crash_3276592
