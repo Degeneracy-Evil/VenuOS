@@ -1,8 +1,9 @@
-Measurement backup; clone this branch independently from the source checkout.
-Plain evidence is under logs/, validation/, supervisors/.
-Binaries and large text logs are deduplicated by uncompressed SHA-256. For each inventory entry,
-concatenate parts in listed order, gzip-decompress, and verify bytes and SHA-256.
-Raw disk images are excluded. Original image hashes and paths are in manifests.
-Recreate prepared disks using the source commit buildstorm-profile.py prepare command.
-Rebuilt disks need not have byte-identical filesystem metadata; freeze new controls.
-Live snapshots are partial, not completed-run evidence. No credentials are included.
+Evidence backup after boot-asset history cleanup.
+Use inventory.json to recover logs, raw samples, symbol maps and source snapshots.
+Concatenate binary parts, gzip-decompress, then check recorded length and SHA-256.
+Disk images, kernel ELF/boot images, EFI, initramfs and firmware are not stored.
+Their hashes and reconstruction inputs remain in manifests and excluded_rebuildable_assets.
+Rebuild from the recorded source commit, source patches and build config using cargo xtask.
+Firmware is available through cargo xtask ovmf; official input identities are in ENVIRONMENT.md.
+Rebuilt files need not be byte-identical. Freeze fresh controls if the hashes differ.
+Old backup commit references are mapped by history-rewrite-map.tsv.
