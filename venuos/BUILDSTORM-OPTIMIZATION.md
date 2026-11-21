@@ -1540,3 +1540,54 @@ MM 锁外取消剩余份额。通用 preimage 回滚会额外替调用者取消�
 生产运行不启用测试钩子；本次没有改变文件页全局身份、另建页面表或引入新的非安全代码。
 源码分别位于 `aspace/lifecycle/fault_around/{batch,batch/apply}.rs`、`backend/{cow,mod}.rs`
 和 `fs/ax-fs-ng/src/file/cache/mapping.rs`，上游接缝已同步登记。
+
+### 6.53 批次功能验证
+
+新增测试先在旧逐页路径上确定性失败：两个邻页使 MM 代际增加三次，而批次要求当前页与邻页
+分别提交一次。实现后，最终相同源码的 `cargo xtask ktest qemu -p starry-kernel --arch
+loongarch64 --features venuos-fault-around-batch` 通过 250/250，RV64 对应命令通过 248/248。
+扩展的 COW/EOF 生命周期证明继续通过；新增取消测试覆盖共同计划过期、部分 PTE、部分 owner、
+最终提交失败，验证当前页保留、邻页撤销、RSS 不增长、无 repair，以及另一个发布者的 pin
+不被消耗。首轮错误回滚的失败记录也保留，未放宽断言。
+
+`cargo xtask clippy --package starry-kernel --package ax-fs-ng` 全部 95 项通过。
+`cargo fmt` 与 include 模块的定向 Rustfmt 已执行。提交后的 `cargo xtask test --since 6d594c5`
+选中 17 个软件包，补齐临时 `sfdisk` 及其共享库后，16 个通过；`ax-fs-ng` 仅在两个 ext4 组合
+保留第 6.43 节已于旧提交复现的根分区扩容失败，实际 48 MiB、期望 96 MiB。本次未修改该
+实现，新增缓存 backing 集合校验在四个组合均通过，不能将本批标准库验证报告为全绿。
+
+直接 ABI 测试位于 `venuos/tests/fault-batch/`，通过 `run.py --arch <la64|rv64> --output ...`
+串行调用项目 external QEMU 入口，使用批量候选和独立官方磁盘副本。两架构均完成
+`FAULT_BATCH_PASSED`，外层任务正常结束；同一 C 程序的 Linux 宿主对照也通过，未触发
+`HOST_CLONE3_FILTERED`。准备阶段曾遇到旧 QEMU 配置字段、未恢复的镜像日志和命令回显
+误匹配，均已修正并重新取得外层成功证据，不把仅客户机打印通过的早期运行记为通过。
+最终日志为 [LA64](logs/fault-batch-20261121/abi-la64-verified.log)、
+[RV64](logs/fault-batch-20261121/abi-rv64-verified.log)、
+[宿主](logs/fault-batch-20261121/abi-host-final.log)、
+[Clippy](logs/fault-batch-20261121/clippy.log) 与
+[标准库](logs/fault-batch-20261121/std-final.log)。各目标 `inputs.json` 保存测试源码、程序和
+运行器哈希及精确命令。
+
+下表结论仅覆盖本次改变的私有缓存只读邻页及测试列描述的生命周期；Linux 基准固定为 v6.12。
+系统调用编号来自两架构使用的
+[asm-generic/unistd.h](https://github.com/torvalds/linux/blob/v6.12/include/uapi/asm-generic/unistd.h)。
+未覆盖的参数、权限优先级、共享 MM 并发及已私有 COW 的越 EOF 截断不在此结论内。
+
+| 系统调用/编号 | Linux 基准与稳定链接 | Linux 可观察语义 | StarryOS 入口与调用链 | 实现结论 | 测试与证据 |
+| --- | --- | --- | --- | --- | --- |
+| mmap/RV64、LA64 222 | [v6.12 memory.c](https://github.com/torvalds/linux/blob/v6.12/mm/memory.c) | 私有只读文件页内容正确，部分 EOF 页尾为零 | sys_mmap→进程 MM→MmPin 缺页→Cow/全局文件缓存→批次发布 | 正确 | 双架构直接 mmap、完整页与零尾判定；内核验证统一提交和部分 EOF 排除 |
+| munmap/RV64、LA64 215 | [v6.12 mmap.c](https://github.com/torvalds/linux/blob/v6.12/mm/mmap.c) | 解除映射、撤销翻译并退休页面所有者 | sys_munmap→进程 MM→AddrSpace::unmap→slot/TLB 事务 | 正确 | 双架构直接解除包含已移动空洞及截断文件的两个范围；内核所有权/回滚证明 |
+| mprotect/RV64、LA64 226 | [v6.12 mprotect.c](https://github.com/torvalds/linux/blob/v6.12/mm/mprotect.c) | 私有文件映射变可写后仍需 COW，恢复只读保留内容 | sys_mprotect→pin_aspace→进程 VMA/PTE 保护事务→Cow 写缺页 | 正确 | 双架构 RO→RW→RO 与父子内容隔离；内核过期计划拒绝 |
+| mremap/RV64、LA64 216 | [v6.12 mremap.c](https://github.com/torvalds/linux/blob/v6.12/mm/mremap.c) | MAYMOVE\|FIXED 移动保持文件内容与失效关系 | sys_mremap→mremap_move→AddrSpace::mremap_move_from_source→进程 MM | 正确 | 双架构固定地址移动后读取、截断与重新增长验证 |
+| madvise(DONTNEED)/RV64、LA64 233 | [v6.12 madvise.c](https://github.com/torvalds/linux/blob/v6.12/mm/madvise.c) | 丢弃私有改写后重新缺页读取原文件 | sys_madvise→AddrSpace::discard_range→进程 slot/Cow 所有者 | 正确 | 双架构直接丢弃后验证原文件字节 |
+| mincore/RV64、LA64 232 | [v6.12 mincore.c](https://github.com/torvalds/linux/blob/v6.12/mm/mincore.c) | 自有文件的已读驻留页返回最低位 1 | sys_mincore→进程 MM::mincore_probe/resident_bytes_from→缓存查询 | 正确 | 双架构直接查询完整三页与部分 EOF 页，逐项核对最低位 |
+| truncate/RV64、LA64 45 | [v6.12 open.c](https://github.com/torvalds/linux/blob/v6.12/fs/open.c) | 按路径缩短可写普通文件，缓存映射越 EOF 访问 SIGBUS | sys_truncate→路径/写权限→File::set_len→全局缓存端点→进程 MM | 正确 | 双架构直接缩至一页，子进程越界收到 SIGBUS，首页面内容保留 |
+| ftruncate/RV64、LA64 46 | [v6.12 open.c](https://github.com/torvalds/linux/blob/v6.12/fs/open.c) | 可写 FD 调整长度，增长为零，缩零后旧缓存映射不可读 | sys_ftruncate→File::from_fd→set_len→全局文件缓存端点→MM | 正确 | 双架构增长后写入和零填充判定，缩零后直接访问收到 SIGBUS |
+| clone(SIGCHLD)/RV64、LA64 220 | [v6.12 fork.c](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c) | 不共享 MM 的子进程写入与父进程隔离 | sys_clone→do_clone_in_cgroup→父 MM::try_clone→子进程 MM/Cow | 正确 | 双架构直接 clone，子进程改写两页，父进程内容保持 |
+| clone3(flags=0)/RV64、LA64 435 | [v6.12 fork.c](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c) | exit_signal=SIGCHLD，独立 MM 保持 COW 隔离 | sys_clone3→CloneArgs 校验→do_clone_in_cgroup→子进程 MM | 正确 | 双架构直接 clone3，同样核对父子改写隔离与退出状态 |
+| execve/RV64、LA64 221 | [v6.12 exec.c](https://github.com/torvalds/linux/blob/v6.12/fs/exec.c) | 新映像替换当前进程 MM，退休旧映射 | sys_execve→do_execve→UserImageBuilder→进程内存替换/retire | 正确 | 双架构直接重新执行同一静态程序，子映像标记及退出码均正确 |
+| execveat(flags=0)/RV64、LA64 281 | [v6.12 exec.c](https://github.com/torvalds/linux/blob/v6.12/fs/exec.c) | AT_FDCWD 加路径执行，替换 MM | sys_execveat→resolve_at→do_execve→进程 MM 替换 | 正确 | 双架构直接 execveat，独立验证子映像标记与退出码 |
+| exit/RV64、LA64 93 | [v6.12 exit.c](https://github.com/torvalds/linux/blob/v6.12/kernel/exit.c) | 单线程进程退出，最后 MM owner 退休 | sys_exit→do_exit(false)→ProcessData::retire_mm_owner→MM | 正确 | 双架构子进程直接 exit，父进程核对退出码并继续访问自身映射 |
+| exit_group/RV64、LA64 94 | [v6.12 exit.c](https://github.com/torvalds/linux/blob/v6.12/kernel/exit.c) | 终止线程组并释放最后 MM owner | sys_exit_group→do_exit(true)→进程 MM owner 退休 | 正确 | 双架构 exec 子映像直接 exit_group，父进程 wait 状态正确；范围限单线程组 |
+
+这些结果证明候选在已测范围内保持语义，并不替代高风险 MM 变更合入前的独立领域审查。
