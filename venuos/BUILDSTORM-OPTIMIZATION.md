@@ -1511,3 +1511,32 @@ owner 登记或取消完成，不能在释放缓存锁时提前归还整个批�
 本轮交付为已完成的测量与待审设计，未实现新的 MM 事务。高风险实现合入前仍需独立领域设计
 审查。后续顺序为邻页批量发布方案、前段块 I/O 排队测量，再按新证据考虑同核调度、分配器或
 更大窗口。原始日志、失败冒烟、冻结资产和复核脚本均保留在本地批次目录，未自动上传备份。
+
+### 6.52 邻页批次实现
+
+本次按第 6.51 节的首选方案实现默认关闭的 `venuos-fault-around-batch`，依赖既有
+`venuos-fault-around`。当前页仍走普通缺页事务；成功后 `MmPin::prepare_read_batch()`
+一次捕获至多七个邻页的共同 MM 代际，锁外复用缓存 pin 准备 deposit、`MappingSlot` 和回滚资源。
+邻页必须属于原映射身份、同一八页对齐窗口，具备可读不可写权限、空 PTE、无 swap，且为完整
+EOF 内的驻留私有缓存页。任何邻页准备失败仅放弃对应可选页，不改变已成功的当前页结果。
+
+`AddrSpace::apply_read_batch()` 持 MM 锁复核全部计划，检查未完成 TLB 请求的重叠后，调用
+`CachedFile::with_current_read_backings()`。该接口接收至多八项、页号严格递增的借用切片，
+在一把缓存索引锁内验证代际、EOF 和每项 backing 身份，全部通过才执行一次有界 PTE 回调。
+回调依次取得结构锁与页锁，消费已准备的 deposit；没有缓存 I/O、owner 分配或任意迭代器。
+随后释放缓存锁，使用既有 `apply_slot_publication()` 登记 owner/rmap，并提交一份包含整个
+邻页批次增量的 `MutationReceipt`。普通 owner/rmap 登记仍可能在 MM 锁内分配，本次没有
+把整个 MM 提交宣称为无分配路径。
+
+资源释放必须区分已经完成的 provider 份额和仍待取消的份额。成功登记 owner 后立即消费
+`PageFaultApplyAttempt`，以后不能再次取消；否则会消耗另一个并发发布者的 pin。部分 PTE、
+owner 或最终提交失败时，批次使用预留的 `MappingMutationContext` 与
+`rollback_live_mapped_pages()` 撤销本批新 PTE，完成同步 TLB 失效后才 detach slot，最后在
+MM 锁外取消剩余份额。通用 preimage 回滚会额外替调用者取消后端份额，不适用于该批次，首轮
+故障注入已确定性暴露重复取消并驱动修正。撤销无法完成时保留隔离所有者并标记 NeedsRepair。
+当前页不进入邻页撤销集合；失效范围可覆盖中间当前页，但不会删除它的映射。
+
+原逐页预映射入口保留为同源 A/B 对照，配置位于 `venuos/configs/build-*-qemu-fault-around*.toml`。
+生产运行不启用测试钩子；本次没有改变文件页全局身份、另建页面表或引入新的非安全代码。
+源码分别位于 `aspace/lifecycle/fault_around/{batch,batch/apply}.rs`、`backend/{cow,mod}.rs`
+和 `fs/ax-fs-ng/src/file/cache/mapping.rs`，上游接缝已同步登记。

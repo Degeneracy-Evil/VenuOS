@@ -442,6 +442,36 @@ impl CowBackend {
         )
     }
 
+    #[cfg(feature = "venuos-fault-around-batch")]
+    pub(super) fn with_current_page_backings<T, E>(
+        &self,
+        pages: &[Arc<PageObject>],
+        publish: impl FnOnce() -> Result<T, E>,
+    ) -> Result<Option<T>, E> {
+        let Some((FileBackend::Cached(cache), ..)) = &self.file else {
+            return Ok(None);
+        };
+        if self.shared || pages.len() > u8::BITS as usize {
+            return Ok(None);
+        }
+        let Some(first) = pages
+            .first()
+            .and_then(|page| page.frame().provider::<CachedFilePage>())
+        else {
+            return Ok(None);
+        };
+        // A fixed, borrowed slice keeps allocation and arbitrary iterator
+        // implementations out of the cache-index critical section.
+        let mut backings = [(first.page_number, &first.backing); u8::BITS as usize];
+        for (destination, page) in backings.iter_mut().zip(pages) {
+            let Some(source) = page.frame().provider::<CachedFilePage>() else {
+                return Ok(None);
+            };
+            *destination = (source.page_number, &source.backing);
+        }
+        cache.with_current_read_backings(cache.mapping_epoch(), &backings[..pages.len()], publish)
+    }
+
     pub(crate) const fn mapping_id(&self) -> MappingId {
         self.mapping_id
     }
@@ -758,9 +788,7 @@ impl CowBackend {
         if size < PAGE_SIZE_4K || !size.is_power_of_two() {
             return Err(StarryError::InvalidInput);
         }
-        let frame = {
-            alloc_frame(zeroed, size)?
-        };
+        let frame = { alloc_frame(zeroed, size)? };
         // SAFETY: alloc_frame returned this unique allocation with the same
         // size, and the lease takes over its only release duty.
         self.index_new_frame(unsafe { FrameLease::owned(frame, size) }, resident_kind)
@@ -838,9 +866,7 @@ impl CowBackend {
         if leaf_size < PAGE_SIZE_4K || !leaf_size.is_power_of_two() {
             return Err(StarryError::InvalidInput);
         }
-        let frame = {
-            alloc_frame(false, leaf_size)?
-        };
+        let frame = { alloc_frame(false, leaf_size)? };
         // SAFETY: this unique allocation is not indexed or mapped. The lease
         // releases it on every error before an initialized PageObject exists.
         let lease = unsafe { FrameLease::owned(frame, leaf_size) };
@@ -3687,10 +3713,10 @@ mod tests {
         let cache =
             CachedFile::get_or_create(Location::new(Mountpoint::new_root(&filesystem), entry))
                 .unwrap();
-        let contents = alloc::vec![0x41; PAGE_SIZE_4K * 2 + 17];
+        let contents = alloc::vec![0x41; PAGE_SIZE_4K * 3 + 17];
         cache.write_at(contents.as_slice(), 0).unwrap();
         let start = VirtAddr::from_usize(0x4a00_0000);
-        let size = PAGE_SIZE_4K * 3;
+        let size = PAGE_SIZE_4K * 4;
         let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
         let parent = Arc::new(Mutex::new(
             AddrSpace::new_empty(start, PAGE_SIZE_4K * 6).unwrap(),
@@ -3718,6 +3744,8 @@ mod tests {
                 .lock()
                 .protect(start, size, flags - MappingFlags::WRITE)
                 .unwrap();
+            #[cfg(feature = "venuos-fault-around-batch")]
+            let before = parent.lock().vm_epoch().get();
             assert!(
                 parent_owner
                     .pin()
@@ -3726,11 +3754,15 @@ mod tests {
             );
             let aspace = parent.lock();
             assert!(aspace.pt.query(start + PAGE_SIZE_4K).is_ok());
+            assert!(aspace.pt.query(start + 2 * PAGE_SIZE_4K).is_ok());
             assert!(matches!(
-                aspace.pt.query(start + 2 * PAGE_SIZE_4K),
+                aspace.pt.query(start + 3 * PAGE_SIZE_4K),
                 Err(PagingError::NotMapped)
             ));
-            assert_eq!(aspace.resident_page_counts().file, 2);
+            assert_eq!(aspace.resident_page_counts().file, 3);
+            // One demanded publication and one coherent neighbour receipt.
+            #[cfg(feature = "venuos-fault-around-batch")]
+            assert_eq!(aspace.vm_epoch().get() - before, 2);
             drop(aspace);
             parent.lock().protect(start, size, flags).unwrap();
         }
@@ -3754,7 +3786,7 @@ mod tests {
             aspace
                 .populate_area(start, size, MappingFlags::READ)
                 .unwrap();
-            for number in 0..2 {
+            for number in 0..3 {
                 let pin = cache.pin_cached_page(number).unwrap();
                 let (physical, pte_flags, _) = aspace
                     .pt
@@ -3763,7 +3795,7 @@ mod tests {
                 assert_eq!(physical.as_usize(), pin.paddr());
                 assert!(!pte_flags.contains(MappingFlags::WRITE));
             }
-            assert_eq!(aspace.resident_page_counts().file, 3);
+            assert_eq!(aspace.resident_page_counts().file, 4);
             // Retained PROT_NONE leaves still own their backing, but already
             // grant no writable access and need no writeback protection.
             aspace

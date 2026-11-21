@@ -69,9 +69,50 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
         assert_eq!(neighbours[0].1.page_number(), 0);
         assert_eq!(neighbours[1].0, 1);
         assert_eq!(neighbours[1].1.page_number(), 2);
+        let retained = [
+            neighbours[0].1.backing(),
+            page.backing(),
+            neighbours[1].1.backing(),
+        ];
+        let batch = [(0, &retained[0]), (1, &retained[1]), (2, &retained[2])];
+        let epoch = cached.mapping_epoch();
+        assert_eq!(
+            cached.with_current_read_backings(epoch, &batch, || Ok::<_, VfsError>(42)),
+            Ok(Some(42))
+        );
+        assert_eq!(
+            cached
+                .with_current_read_backings(epoch, &batch, || Err::<(), _>(VfsError::InvalidInput)),
+            Err(VfsError::InvalidInput)
+        );
+        for rejected in [
+            &[][..],
+            &[(0, &retained[0]), (0, &retained[0])][..],
+            &[(0, &retained[0]), (1, &retained[2])][..],
+            &[(0, &retained[0]), (3, &retained[2])][..],
+        ] {
+            assert_eq!(
+                cached.with_current_read_backings(epoch, rejected, || -> VfsResult<()> {
+                    panic!("an invalid batch published its prefix")
+                }),
+                Ok(None)
+            );
+        }
+        assert_eq!(
+            cached.with_current_read_backings(epoch + 1, &batch, || -> VfsResult<()> {
+                panic!("an obsolete layout epoch published")
+            }),
+            Ok(None)
+        );
         drop(page);
         assert_eq!(cached.set_len(0), Err(VfsError::ResourceBusy));
         drop(neighbours);
         cached.set_len(0).unwrap();
+        assert_eq!(
+            cached.with_current_read_backings(epoch, &batch, || -> VfsResult<()> {
+                panic!("a truncated batch published retained physical backing")
+            }),
+            Ok(None)
+        );
     });
 }

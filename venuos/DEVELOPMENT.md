@@ -59,7 +59,7 @@
 15. `components/ax-task/src/runtime/{interface,switch}.rs` 及 `sched/system/task_system/dispatch/wake/{activation,on_run_queue}.rs`：在已提交的唤醒边界复制原始时刻与身份，不改变队列规则。
 16. `os/arceos/modules/axruntime/src/{clock_event_runtime,diagnostics}.rs` 与 `thread/{mod,runtime_impl}.rs`：注册默认关闭的定时采样与唤醒钩子，沿用现有 IRQ 上下文。
 17. `os/StarryOS/kernel/src/tracepoint/{mod,control,sched,cpu}.rs`、`syscall/mod.rs`、`syscall/task/{clone,execve}.rs`：扩展观测事件、单消费者诊断流及 fork/exec 身份；新增工具留在竞赛目录。
-18. `fs/ax-fs-ng/src/file/cache/{mod,mapping}.rs`、`os/StarryOS/kernel/src/mm/aspace/{lifecycle,mod}.rs` 与 `aspace/backend/{mod,cow}.rs`、`aspace/lifecycle/fault_around.rs`：可选缺页诊断及有界只读预映射在原有锁与事务边界计时，聚合实现留在竞赛目录。
+18. `fs/ax-fs-ng/src/file/cache/{mod,mapping}.rs`、`os/StarryOS/kernel/src/mm/aspace/{lifecycle,mod}.rs` 与 `aspace/backend/{mod,cow}.rs`、`aspace/lifecycle/fault_around.rs`、`aspace/lifecycle/fault_around/{batch,batch/apply}.rs`：可选缺页诊断、有界只读预映射及邻页批次的发布、取消和回滚。批量路径复用既有页面所有权与 TLB 事务，聚合观测实现留在竞赛目录。
 19. `ax-sync` 的互斥锁代际访问器与 `ax-task` 的 PI mutex 慢路径、交接、claim 及 `sched/system/task_system/outcome.rs` 的切换完成边界。缺页诊断 feature 用这些边界和第 15 项的唤醒边界计量选定文件的锁等待。
    `sched/system/task_system/switch/handoff.rs` 在已提交调度决定后记录选中等待者的时间。
    `sched/system/cpu/remote/scheduler.rs` 记录唤醒目标核首次处理调度请求的时间，

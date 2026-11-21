@@ -141,3 +141,15 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 `aspace/backend/{mod,cow}.rs` 消费既有 pin，`aspace/mod.rs` 复用普通 deposit 准备，
 `aspace/lifecycle.rs` 与 `lifecycle/fault_around.rs` 重新规划并逐页提交邻页。
 方案及速度对照口径记录于 `BUILDSTORM-OPTIMIZATION.md` 6.45 节。
+
+邻页批量发布候选通过默认关闭的 `starry-kernel/venuos-fault-around-batch` 启用，
+该 feature 依赖原有 8 页候选，构建配置位于 `venuos/configs/`。
+`fs/ax-fs-ng/src/file/cache/mapping.rs` 在一次缓存索引锁内验证有界 backing 集合，
+`aspace/backend/{mod,cow}.rs` 仅为私有缓存只读页提供批量发布边界。
+`aspace/lifecycle/fault_around/{batch,batch/apply}.rs` 在当前页成功后准备邻页，
+复用 `MappingSlot`、`PageFaultApplyAttempt`、`MutationGate` 和现有 TLB 回滚协议，
+成功的 provider 份额立即解除取消责任，失败份额在 MM 锁外清理。
+`lifecycle/fault_around.rs` 保留原逐页对照入口，`backend/cow.rs` 的生命周期回归验证
+两个邻页共用一次提交，批次模块补充失效、部分发布与并发 pin 的确定性验证；
+缓存集合的 EOF、backing、代际与回调拒绝验证并入 `file/cache/tests/mapping.rs`。
+必要的上游改动均属于 DEVELOPMENT §4.18、§4.21 所列接缝，不复制内核或另建页面登记表。

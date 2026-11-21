@@ -1,10 +1,15 @@
 //! Optional cached read prefaults using the ordinary per-page publication transaction.
 use ax_fs_ng::file::CachedPagePin;
 use ax_memory_addr::{PAGE_SIZE_4K, VirtAddr};
-use ax_runtime::hal::{paging::MappingFlags, trap::PageFaultFlags};
+use ax_runtime::hal::paging::MappingFlags;
+#[cfg(not(feature = "venuos-fault-around-batch"))]
+use ax_runtime::hal::trap::PageFaultFlags;
 
 use super::{AddrSpace, FaultResult, MmPin, PageFaultPlan};
 use crate::mm::aspace::{FaultPteSnapshot, PreparedPageFault};
+
+#[cfg(feature = "venuos-fault-around-batch")]
+mod batch;
 
 impl AddrSpace {
     pub(super) fn fault_around_window(&self, plan: &PageFaultPlan) -> Option<(u8, u8)> {
@@ -85,6 +90,9 @@ impl MmPin {
         if !matches!(result, FaultResult::Handled) {
             return result;
         }
+        #[cfg(feature = "venuos-fault-around-batch")]
+        self.resolve_read_batch(origin, mapping, neighbours);
+        #[cfg(not(feature = "venuos-fault-around-batch"))]
         for (offset, pin) in neighbours {
             let Some(raw) = origin
                 .as_usize()

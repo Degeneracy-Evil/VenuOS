@@ -1246,10 +1246,7 @@ impl MappingOperation {
         access: MappingFlags,
         preimage: FaultPteSnapshot,
         window: (u8, u8),
-    ) -> StarryResult<(
-        FaultMaterialization,
-        ax_fs_ng::file::CachedReadNeighbours,
-    )> {
+    ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
         match &self.kind {
             MappingOperationKind::Cow(cow) => {
                 cow.prepare_fault_read_window(space_id, request, flags, access, preimage, window)
@@ -1294,6 +1291,18 @@ impl MappingOperation {
                 publish,
             ),
             _ => publish().map(Some),
+        }
+    }
+
+    #[cfg(feature = "venuos-fault-around-batch")]
+    pub(super) fn with_current_page_backings<T, E>(
+        &self,
+        pages: &[Arc<super::objects::PageObject>],
+        publish: impl FnOnce() -> Result<T, E>,
+    ) -> Result<Option<T>, E> {
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => cow.with_current_page_backings(pages, publish),
+            _ => Ok(None),
         }
     }
 

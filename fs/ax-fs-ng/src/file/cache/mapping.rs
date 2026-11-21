@@ -120,6 +120,50 @@ impl CachedFile {
         )
     }
 
+    /// Publishes at most eight complete, resident read pages under one index lock.
+    ///
+    /// Page numbers must be strictly increasing. Every backing, the shared
+    /// layout epoch and EOF are validated before `publish` runs once. Empty,
+    /// oversized or stale batches return None without invoking the callback.
+    /// The callback obeys the same exclusion contract as
+    /// [`Self::with_current_read_backing`]; provider completion stays outside it.
+    pub fn with_current_read_backings<T, E>(
+        &self,
+        epoch: u64,
+        pages: &[(u32, &CachedPageBacking)],
+        publish: impl FnOnce() -> Result<T, E>,
+    ) -> Result<Option<T>, E> {
+        if pages.is_empty() || pages.len() > u8::BITS as usize {
+            return Ok(None);
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        let mut cache = self.shared.page_cache.lock_for_publication(&self.inner);
+        #[cfg(not(feature = "venuos-fault-metrics"))]
+        let mut cache = self.shared.page_cache.lock();
+        if self.shared.updating.load(Ordering::Acquire)
+            || self
+                .shared
+                .mapping_update_in_progress
+                .load(Ordering::Acquire)
+            || self.mapping_epoch() != epoch
+        {
+            return Ok(None);
+        }
+        let mut previous = None;
+        for &(number, backing) in pages {
+            if previous.is_some_and(|previous| number <= previous)
+                || (u64::from(number) + 1) * PAGE_SIZE as u64 > self.shared.len()
+                || !cache
+                    .get_mut(&number)
+                    .is_some_and(|page| page.matches_backing(backing))
+            {
+                return Ok(None);
+            }
+            previous = Some(number);
+        }
+        publish().map(Some)
+    }
+
     /// Observes cached neighbours under the existing publication lock.
     /// Records only a successful callback and releases cache exclusion first.
     #[cfg(feature = "venuos-fault-metrics")]
