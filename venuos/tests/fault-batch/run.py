@@ -36,6 +36,11 @@ def main():
     original = Path.home() / f"sdcard-{'la' if args.arch == 'la64' else 'rv'}-pub.img"
     image = output / "rootfs.img"
     checked(["cp", "--reflink=auto", "--sparse=always", "--", original, image])
+    # Replay the official disk's pending journal before offline injection.
+    with (output / "fsck.log").open("w") as log:
+        result = subprocess.run(["e2fsck", "-fy", image], stdout=log, stderr=subprocess.STDOUT)
+    if result.returncode not in (0, 1, 2, 3):
+        raise RuntimeError(f"disposable image fsck failed: {result.returncode}")
     with (output / "inject.log").open("w") as log:
         for command in (f"write {binary} /venuos-fault-batch",
                         "set_inode_field /venuos-fault-batch mode 0100755",
@@ -52,10 +57,11 @@ def main():
     config.write_text("args = " + json.dumps(qemu_args) + "\n" +
                       f"uefi = {'true' if args.arch == 'la64' else 'false'}\n" +
                       "to_bin = true\n" +
-                      "fail_regex = ['FAULT_BATCH_FAILED', '(?i)\\bpanic(?:ked)?\\b']\n" +
+                      "fail_regex = ['(?m)^FAULT_BATCH_FAILED', '(?i)\\bpanic(?:ked)?\\b']\n" +
                       "timeout = 240\n\n[[shell_check_steps]]\n" +
                       'shell_prefix = "#"\n' +
-                      'shell_cmd = "/venuos-fault-batch"\n' +
+                      "shell_cmd = " + json.dumps(
+                          "/venuos-fault-batch; test $? -eq 0 || echo FAULT_BATCH_''FAILED_EXIT") + "\n" +
                       "success_regex = ['(?m)^FAULT_BATCH_PASSED\\s*$']\n")
     command = ["cargo", "xtask", "starry", "test", "qemu", "--build-config",
              ROOT / f"venuos/configs/build-{full}-qemu-fault-around-batch.toml",

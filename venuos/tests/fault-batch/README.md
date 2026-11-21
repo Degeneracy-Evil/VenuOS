@@ -10,7 +10,7 @@
 
 ### 1.2 环境与限制
 
-`run.py` 静态交叉编译程序，复制 `~/sdcard-{la,rv}-pub.img` 为逐次独立文件，使用 `debugfs` 注入并回读校验。随后调用 `cargo xtask starry test qemu --build-config ... --qemu-config ... --rootfs ...`，由任务工具构建批量候选并采用写入丢弃策略启动。客户机使用 LA64 12 核或 RV64 8 核、8 GiB；该运行是功能验证，不能用于性能结论。
+`run.py` 静态交叉编译程序，复制 `~/sdcard-{la,rv}-pub.img` 为逐次独立文件，先运行 `e2fsck` 完成原镜像待恢复的日志，再使用 `debugfs` 注入并回读校验。随后调用 `cargo xtask starry test qemu --build-config ... --qemu-config ... --rootfs ...`，由任务工具构建批量候选并采用写入丢弃策略启动。客户机使用 LA64 12 核或 RV64 8 核、8 GiB；该运行是功能验证，不能用于性能结论。
 
 ## 2. 执行与判定
 
