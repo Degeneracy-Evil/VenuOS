@@ -17,6 +17,12 @@
     fprintf(stderr, "FAULT_BATCH_FAILED line=%d errno=%d %s\n", __LINE__, errno, #condition); \
     exit(1); } } while (0)
 
+static void exit_child(int code)
+{
+    syscall(SYS_exit, code);
+    abort();
+}
+
 static void reap(pid_t child, int signal_number)
 {
     int status = 0;
@@ -45,7 +51,7 @@ static void expect_bus(volatile unsigned char *address)
     if (child == 0) {
         volatile unsigned char value = *address;
         (void)value;
-        _exit(77);
+        exit_child(77);
     }
     reap(child, SIGBUS);
 }
@@ -62,7 +68,9 @@ int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "--exec-child") == 0) {
         puts("FAULT_BATCH_EXEC_PASSED");
-        return 0;
+        CHECK(fflush(stdout) == 0);
+        syscall(SYS_exit_group, 0);
+        return 1;
     }
     char path[] = "/tmp/venuos-fault-batch-XXXXXX";
     int fd = mkstemp(path);
@@ -95,7 +103,7 @@ int main(int argc, char **argv)
             CHECK(mapped[0] == 0x51 && mapped[PAGE] == 0x42);
             mapped[0] = 0x61;
             mapped[PAGE] = 0x62;
-            _exit(0);
+            exit_child(0);
         }
         // Some host containers filter clone3; target runs never pass this option.
         if (child < 0 && use_clone3 && errno == ENOSYS && argc == 2 &&
@@ -120,14 +128,19 @@ int main(int argc, char **argv)
     memset(buffer, 0x71, sizeof(buffer));
     CHECK(pwrite(fd, buffer, PAGE, PAGE) == PAGE);
     CHECK(mapped[PAGE] == 0x71 && mapped[PAGE * 2] == 0);
-    pid_t child = copy_process(0);
-    if (child == 0) {
-        char *arguments[] = { argv[0], "--exec-child", NULL };
-        char *environment[] = { NULL };
-        syscall(SYS_execve, argv[0], arguments, environment);
-        _exit(78);
+    for (int use_execveat = 0; use_execveat < 2; ++use_execveat) {
+        pid_t child = copy_process(0);
+        if (child == 0) {
+            char *arguments[] = { argv[0], "--exec-child", NULL };
+            char *environment[] = { NULL };
+            if (use_execveat)
+                syscall(SYS_execveat, AT_FDCWD, argv[0], arguments, environment, 0);
+            else
+                syscall(SYS_execve, argv[0], arguments, environment);
+            exit_child(78);
+        }
+        reap(child, 0);
     }
-    reap(child, 0);
     CHECK(syscall(SYS_ftruncate, fd, 0) == 0);
     expect_bus(mapped);
     CHECK(syscall(SYS_munmap, reservation, WINDOW * 2) == 0);

@@ -51,14 +51,21 @@ def main():
                  "-device", "virtio-net-pci,netdev=net0", "-netdev", "user,id=net0"]
     config.write_text("args = " + json.dumps(qemu_args) + "\n" +
                       f"uefi = {'true' if args.arch == 'la64' else 'false'}\n" +
-                      "to_bin = true\nshell_prefix = \"#\"\n" +
-                      "shell_init_cmd = \"/venuos-fault-batch\"\n" +
-                      "success_regex = ['(?m)^FAULT_BATCH_PASSED\\s*$']\n" +
+                      "to_bin = true\n" +
                       "fail_regex = ['FAULT_BATCH_FAILED', '(?i)\\bpanic(?:ked)?\\b']\n" +
-                      "timeout = 240\n")
-    checked(["cargo", "xtask", "starry", "test", "qemu", "--build-config",
+                      "timeout = 240\n\n[[shell_check_steps]]\n" +
+                      'shell_prefix = "#"\n' +
+                      'shell_cmd = "/venuos-fault-batch"\n' +
+                      "success_regex = ['(?m)^FAULT_BATCH_PASSED\\s*$']\n")
+    command = ["cargo", "xtask", "starry", "test", "qemu", "--build-config",
              ROOT / f"venuos/configs/build-{full}-qemu-fault-around-batch.toml",
-             "--qemu-config", config, "--rootfs", image], cwd=ROOT)
+             "--qemu-config", config, "--rootfs", image]
+    (output / "inputs.json").write_text(json.dumps(dict(
+        commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        source_sha256=digest(Path(__file__).with_name("main.c")),
+        runner_sha256=digest(Path(__file__)), binary_sha256=digest(binary),
+        command=list(map(str, command))), indent=2) + "\n")
+    checked(command, cwd=ROOT)
 
 
 if __name__ == "__main__":

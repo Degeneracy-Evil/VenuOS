@@ -6,7 +6,7 @@
 
 ### 1.1 可观察行为
 
-`main.c` 将文件映射到八页对齐窗口，检查完整页、部分 EOF 页的零尾、`mincore` 驻留、`mprotect` 权限转换、`clone`/`clone3` 的 COW 隔离、`madvise(MADV_DONTNEED)` 后重新读取文件、固定地址 `mremap`、`truncate`/`ftruncate` 后的 SIGBUS 与重新增长、`execve` 及解除映射。涉及本次 MM 路径的入口使用直接 `syscall()`。子进程的内容和退出状态均由父进程核对，失败输出 `FAULT_BATCH_FAILED` 并非零退出，全部完成才输出 `FAULT_BATCH_PASSED`。
+`main.c` 将文件映射到八页对齐窗口，检查完整页、部分 EOF 页的零尾、`mincore` 驻留、`mprotect` 权限转换、`clone`/`clone3` 的 COW 隔离、`madvise(MADV_DONTNEED)` 后重新读取文件、固定地址 `mremap`、`truncate`/`ftruncate` 后的 SIGBUS 与重新增长、`execve`/`execveat`、两种退出入口及解除映射。涉及本次 MM 路径的入口使用直接 `syscall()`。子进程的内容和退出状态均由父进程核对，失败输出 `FAULT_BATCH_FAILED` 并非零退出，全部完成才输出 `FAULT_BATCH_PASSED`。
 
 ### 1.2 环境与限制
 
