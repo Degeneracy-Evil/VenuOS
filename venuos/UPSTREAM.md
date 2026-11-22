@@ -120,6 +120,20 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 此处仅固定测试夹具，不扩大生产扩容支持范围，不改变正式根镜像；容量、内容保留及
 `e2fsck` 判定继续使用原回归。原因与验证记录见 [BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) 第 6.56 节。
 
+### 1.3 内核分配映射的跨核可见性
+
+`os/arceos/modules/axmm/src/aspace.rs` 属于 `fix`：`AddrSpace::map_alloc(populate=true)`
+成功安装 PTE 后，将整个范围加入现有 `TlbGather`，等待同步失效确认后才返回成功。
+新虚拟页也可能已有无效翻译，LA64 上可由相邻页面的成对 refill 留下。
+确认失败沿用地址空间的隔离重试所有权，并向调用方返回错误，禁止把该映射当作可访问页面。
+不改变延迟分配、填充失败回滚或探针析构顺序。
+
+`os/StarryOS/kernel/src/kprobe.rs` 中已有的工作区回归验证远端先访问邻页，再填充目标页后的
+实际读取；同一断言在旧实现失败，修复后验证结果见
+[BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) 第 6.58 节。
+这修复了探针原指令页所用分配路径中的真实缺陷；历史 panic 未保存 TLB/PTE 现场，仍不声称
+已经证明那一次故障的唯一原因。
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：

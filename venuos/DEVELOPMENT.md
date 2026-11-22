@@ -72,6 +72,7 @@
 22. `components/ax-task/src/sched/system/task_system/balance.rs` 的 Fair 空闲拉取提交及
    `sched/system/cpu/transaction/observation.rs` 的队列计数观察，允许在源队列锁内保留源核可执行的最后一个线程。
 23. `fs/ax-fs-ng/src/root/grow.rs` 的宿主镜像扩容测试：显式禁用扩容预检尚不支持的 `orphan_file`，避免继承宿主格式化默认值。
+24. `os/arceos/modules/axmm/src/aspace.rs` 的 `AddrSpace::map_alloc`：已填充页面返回成功前同步清除跨核旧翻译，覆盖 LA64 成对 TLB 的无效半项；回归复用第 13 项的真实内核测试入口。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

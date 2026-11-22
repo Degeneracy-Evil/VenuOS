@@ -1610,7 +1610,7 @@ loongarch64 --features venuos-fault-around-batch` 通过 250/250，RV64 对应�
 本批正式计时采用未启用诊断 feature 的冻结内核。其双架构内核和直接 ABI 测试通过；
 诊断组合与标准库根分区扩容仍是两项未全绿的验证记录。新批量 feature 继续默认关闭，
 这些限制需要在后续稳定性验收与合入审查中单独处理。
-2026-11-22 的扩容测试修复见第 6.56 节。
+2026-11-22 的扩容测试修复见第 6.56 节，缺页嫌疑范围的后续分析见第 6.57 节。
 
 ### 6.55 双架构无探针对照
 
@@ -1688,3 +1688,83 @@ RV64 从 3.13 GiB 到 3.16 GiB。这是宿主进程高水位，不能直接解�
 两个 ext4 组合均执行并通过原扩容回归。宿主 `sfdisk` 继续使用已有临时工具目录，
 精确命令、源码摘要和验证提交记录在
 [`validation.json`](logs/ext4-root-growth-20261122/validation.json)。
+
+### 6.57 探针卸载缺页的排查方向
+
+2026-11-22 复核第 6.54 节保存的精确 ELF，其 SHA-256 仍为
+`06982d069a05fdab67af741b45777ec91951ba926554258ebdf2474563672938`。
+原始[失败日志](logs/fault-batch-20261121/ktest-la64-with-metrics.log)中，
+PC `0xffffffff804dd8a8` 对应 `ld.bu $a1, $a0, 2`，`a0=0xffff80000064f000`，
+恰好解释故障地址 `0xffff80000064f002`。这是读取保存原指令的页，不是写探针目标地址时失败。
+
+[`LA64ProbePoint::drop`](patches/kprobe/src/arch/loongarch64/mod.rs) 的原指令页来自
+`KernelKprobeOps::alloc_kernel_exec_memory`，由 `allocate_kernel_range(..., populate=true)`
+安装动态内核映射。用例在返回回调中强制迁移，随后卸载探针，经
+`patch_kernel_text_serialized`、`stop_machine` 读取该页。正常所有权路径中，
+`old_instruction_ptr` 的 `ExecMemType::drop` 在 `LA64ProbePoint::drop` 返回后才解除映射，
+尚未发现该路径自身提前释放页面的证据。
+
+当前优先怀疑动态内核新映射的 TLB 可见性：
+[`AddrSpace::map_alloc`](../os/arceos/modules/axmm/src/aspace.rs) 成功安装新页面后，
+`populate_pages` 不向 `TlbGather` 加入失效范围。其“新映射不存在旧翻译”的假设需要按 LA64
+成对 TLB 重新核对。LA64 refill 一次载入相邻奇偶两页；目标 CPU 若先访问偶页
+`0xffff80000064e000`，可能同时缓存当时尚未映射的奇页 `0xffff80000064f000`。
+之后只修改内存中的 PTE，无法保证该 CPU 丢弃旧的无效半项；迁移后的首次读取就可能触发
+页无效异常，而非重新进入 refill。架构的双页及有效位定义见
+[LoongArch Reference Manual](https://loongson.github.io/LoongArch-Documentation/LoongArch-Vol1-EN.html)，
+QEMU 对命中项中 `V=0` 返回 `TLBRET_INVALID` 的实现见
+[v9.2.0 cpu_helper.c](https://github.com/qemu/qemu/blob/v9.2.0/target/loongarch/cpu_helper.c)。
+本地可读取的 QEMU 10.0.2 源码也保留同一处理逻辑；原运行日志未冻结 QEMU 二进制哈希。
+
+此方向与跨核迁移、偶发失败和同 ELF 复跑通过相符，仍属于源码推断。原日志没有故障时的
+`PGDH`、`ASID`、源页 PTE、目标 CPU 的 TLB 半项及分配/解除映射记录，不能据此确认唯一根因，
+也不能排除页表破坏或其他生命周期错误。`stop_machine` 自身不负责补齐源页的翻译可见性；
+指令缓存同步也不能代替 TLB 同步。当前应把它保留为客户机内核映射一致性问题的嫌疑，
+不能因为复跑通过就归档为宿主环境扰动，也没有证据直接归因于邻页批量发布。
+本轮只做历史证据和源码分析，未新增 QEMU 复现、未修改该内核路径。
+后续的确定性回归和分配路径修复见第 6.58 节。
+
+### 6.58 原指令缓冲页的映射同步修复
+
+2026-11-22 继续沿第 6.57 节检查源码，并运行工作区已有的
+`fresh_kernel_mapping_replaces_a_remote_cached_invalid_half` 内核回归。它在两个固定 CPU 上
+控制访问顺序：远端先访问目标页的邻页，源端随后填充目标页，远端读取新页内容。测试使用
+`copy_from_kernel_nofault` 记录读取结果，避免把预期的缺页变成无法继续诊断的内核终止；
+读取成功后的内容断言及范围解除映射仍走真实内核实现。
+
+同一回归在本次修改前再次失败：PTE 查询显示 `READ | WRITE | EXECUTE`，远端读取返回
+缺页标记 `0x100`；远端手动清除本核 TLB 后读到预期的 `0xa5`。
+修复后，手动清除前、后均读到 `0xa5`。日志分别为
+[`red.log`](logs/la64-probe-mapping-20261122/red.log) 和
+[`green-la64.log`](logs/la64-probe-mapping-20261122/green-la64.log)。
+因此可以确认客户机的已填充分配映射存在翻译可见性缺陷，不能将这个已复现的问题归为
+宿主负载或环境扰动；该结论不依赖历史诊断 feature，也不依赖概率性压力运行。
+
+修复位于 [`AddrSpace::map_alloc`](../os/arceos/modules/axmm/src/aspace.rs)：成功填充后把
+完整范围加入 `TlbGather`，通过 `finish_confirmed_tlb_mutation` 等待 TLB-ready CPU 的失效确认，
+再向调用方返回成功。原实现只对填充失败后的回滚记录失效，错误地假设新页不可能有旧翻译。
+LA64 的相邻奇偶页共用一个 TLB 项，使尚未映射的半项也能被提前缓存；增加原子内存屏障
+不能清除这种翻译。现有 HAL 协议负责页表写入发布、跨核通知与确认，LA64 本地原语负责
+成对失效；无需修改 `LA64ProbePoint::drop` 的析构顺序或在 `stop_machine` 内补做等待。
+
+确认失败返回错误，映射及其页帧仍由地址空间保留，失效范围进入原有隔离重试队列。
+这条错误路径不会把尚未确认的映射作为可用缓冲页返回；范围也不会自动释放，调用方需要
+通过地址空间既有重试或解除映射接口处理。延迟分配与填充失败回滚保留原路径。
+本次最小修复针对探针所用的已填充分配入口，不扩大到线性映射或其他分配器。
+
+LA64 默认组合通过 250/250，原诊断组合
+`--features venuos-fault-around-batch,venuos-fault-metrics` 通过 251/251；
+两者均执行并通过原跨核迁移卸载回归和此次映射回归。诊断日志为
+[`green-la64-diagnostic.log`](logs/la64-probe-mapping-20261122/green-la64-diagnostic.log)。
+RV64 默认组合通过 247/247，作为公共代码改动的运行对照；上述两项探针模块回归仅在
+`cfg(all(test, axtest, target_arch = "loongarch64"))` 下执行。RV64 日志为
+[`green-rv64.log`](logs/la64-probe-mapping-20261122/green-rv64.log)。
+`cargo xtask clippy --package ax-mm --package starry-kernel` 通过 90/90；
+`cargo fmt`、遗漏模块的定向 Rustfmt 检查、`git diff --check` 与接缝检查通过。
+完整命令、源码摘要、QEMU 身份及精确 ELF 记录于
+[`validation.json`](logs/la64-probe-mapping-20261122/validation.json)。
+本轮不涉及性能计时，也未用 QEMU 结果替代实体板卡验证。
+
+历史故障的 PC、原指令页来源和跨核卸载位置与这个缺陷相符，修复覆盖该分配路径。
+但原失败运行没有保存源页 PTE、目标 TLB 与分配/释放轨迹，因此“历史 panic 的唯一根因就是
+此缺陷”仍是未完全证实的推断；此次红绿证明确认的是一个足以导致同类内核访问失败的真实缺陷。
