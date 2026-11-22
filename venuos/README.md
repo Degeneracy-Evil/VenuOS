@@ -16,6 +16,7 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [OBSERVABILITY.md](OBSERVABILITY.md) | 定向 CPU 栈、调度、futex、编译进程树及分段窗口的契约与限制 |
 | [QPERF-TUNING.md](QPERF-TUNING.md) | qperf 内联筛选实现、真实回归与短窗口成本 |
 | [PROFILING.md](PROFILING.md) | 后台三轮基线、qperf 与 eBPF 工具、观测基础设施修复 |
+| [FLAMEGRAPHS.md](FLAMEGRAPHS.md) | 全程、计时段与非计时段火焰图，采样容量和分层采集流程 |
 | [CI.md](CI.md) | 私有库 CI、双架构构建与回归、手动完整套件入口 |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 开发规范：目录分层、提交分类、接缝清单、与上游 rebase 的节奏 |
 | [UPSTREAM.md](UPSTREAM.md) | 上游接缝台账：每个被改的上游路径、原因、类别与处理方式 |

@@ -10,6 +10,9 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use object::{Object, ObjectSection, ObjectSymbol};
 use regex::Regex;
 
+mod recording;
+use recording::V3Records;
+
 const MAX_QPERF_RECORD_BYTES: usize = 256 * 1024;
 
 #[derive(Parser)]
@@ -48,6 +51,8 @@ struct Cli {
     /// Inferno flamegraph minimum frame width.
     #[clap(long, value_name = "PERCENT", default_value_t = 0.3)]
     min_percent: f64,
+    #[command(flatten)]
+    recording: RecordingOptions,
 }
 
 #[derive(Subcommand)]
@@ -96,6 +101,24 @@ struct ResolveArgs {
     /// Inferno flamegraph minimum frame width.
     #[clap(long, value_name = "PERCENT", default_value_t = 0.3)]
     min_percent: f64,
+    #[command(flatten)]
+    recording: RecordingOptions,
+}
+
+#[derive(Args)]
+struct RecordingOptions {
+    /// Stream v3 records with strict EOF checking; never fall back to legacy formats.
+    #[clap(long)]
+    strict_v3: bool,
+    /// Select the complement of [start-sec, stop-sec).
+    #[clap(long, requires_all = ["start_sec", "stop_sec"])]
+    outside_window: bool,
+    /// Omit reconstructed inline frames, retaining physical call frames.
+    #[clap(long)]
+    no_inline: bool,
+    /// Maximum cached instruction addresses; eviction does not discard samples.
+    #[clap(long, default_value_t = 65536, value_parser = clap::value_parser!(usize))]
+    symbol_cache_size: usize,
 }
 
 #[derive(Args)]
@@ -141,6 +164,7 @@ fn main() -> anyhow::Result<()> {
                 no_demangle: cli.no_demangle,
                 focus: cli.focus,
                 min_percent: cli.min_percent,
+                recording: cli.recording,
             })
         }
     }
@@ -192,6 +216,7 @@ struct ResolveStats {
     callchain_method: Option<String>,
     samples_excluded_before: u64,
     samples_excluded_after: u64,
+    samples_excluded_inside: u64,
     first_sample_sec: Option<f64>,
     last_sample_sec: Option<f64>,
     start_sec: Option<f64>,
@@ -200,6 +225,16 @@ struct ResolveStats {
 }
 
 fn cmd_resolve(args: ResolveArgs) -> anyhow::Result<()> {
+    if args.recording.symbol_cache_size == 0 {
+        anyhow::bail!("--symbol-cache-size must be positive");
+    }
+    if [args.start_sec, args.stop_sec]
+        .into_iter()
+        .flatten()
+        .any(|value| !value.is_finite() || value < 0.0)
+    {
+        anyhow::bail!("time boundaries must be finite and nonnegative");
+    }
     if let (Some(start), Some(stop)) = (args.start_sec, args.stop_sec)
         && start >= stop
     {
@@ -211,6 +246,7 @@ fn cmd_resolve(args: ResolveArgs) -> anyhow::Result<()> {
         .map_err(|err| anyhow::anyhow!("failed to parse ELF: {err}"))?;
     let loader = addr2line::Loader::new(&args.elf)
         .map_err(|err| anyhow::anyhow!("failed to create addr2line loader: {err}"))?;
+    let symbol_tables = SymbolTables::new(&elf_obj);
     let focus = args
         .focus
         .as_deref()
@@ -227,9 +263,20 @@ fn cmd_resolve(args: ResolveArgs) -> anyhow::Result<()> {
         stop_sec: args.stop_sec,
         ..ResolveStats::default()
     };
-    let records = read_qperf_records(&args.input, &mut stats)?;
+    let records: Box<dyn Iterator<Item = anyhow::Result<DecodedRecord>>> =
+        if args.recording.strict_v3 {
+            stats.format_version = 3;
+            Box::new(V3Records::open(&args.input)?)
+        } else {
+            Box::new(
+                read_qperf_records(&args.input, &mut stats)?
+                    .into_iter()
+                    .map(Ok),
+            )
+        };
 
     for record in records {
+        let record = record?;
         stats.raw_records += 1;
         stats.total_frames += record.trace.len() as u64;
         if let Some(elapsed_ns) = record.elapsed_ns {
@@ -244,15 +291,24 @@ fn cmd_resolve(args: ResolveArgs) -> anyhow::Result<()> {
                     .last_sample_sec
                     .map_or(elapsed_sec, |current| current.max(elapsed_sec)),
             );
-            if args.start_sec.is_some_and(|start| elapsed_sec < start) {
+            let before = args.start_sec.is_some_and(|start| elapsed_sec < start);
+            let after = args.stop_sec.is_some_and(|stop| elapsed_sec >= stop);
+            if args.recording.outside_window {
+                if !before && !after {
+                    stats.samples_excluded_inside += 1;
+                    continue;
+                }
+            } else if before {
                 stats.samples_excluded_before += 1;
                 continue;
-            }
-            if args.stop_sec.is_some_and(|stop| elapsed_sec >= stop) {
+            } else if after {
                 stats.samples_excluded_after += 1;
                 continue;
             }
         } else if args.start_sec.is_some() || args.stop_sec.is_some() {
+            if args.recording.outside_window {
+                anyhow::bail!("outside-window selection requires timestamped records");
+            }
             stats.warning =
                 Some("input has no timestamps; elapsed-time filtering was not applied".to_string());
         }
@@ -290,13 +346,19 @@ fn cmd_resolve(args: ResolveArgs) -> anyhow::Result<()> {
                 continue;
             }
             let lookup_ip = if idx == 0 { ip } else { ip - 1 };
+            if symbol_cache.len() >= args.recording.symbol_cache_size
+                && !symbol_cache.contains_key(&lookup_ip)
+            {
+                symbol_cache.clear();
+            }
             let symbols = symbol_cache.entry(lookup_ip).or_insert_with(|| {
                 resolve_symbols(
                     &loader,
-                    &elf_obj,
+                    &symbol_tables,
                     lookup_ip,
                     !args.no_demangle,
                     args.symbol_style,
+                    args.recording.no_inline,
                 )
             });
             result.extend(symbols.iter().cloned());
@@ -589,6 +651,11 @@ fn write_resolve_stats(path: &Path, stats: &ResolveStats) -> anyhow::Result<()> 
     )?;
     writeln!(
         output,
+        "  \"samples_excluded_inside\": {},",
+        stats.samples_excluded_inside
+    )?;
+    writeln!(
+        output,
         "  \"first_sample_sec\": {},",
         json_optional_f64(stats.first_sample_sec)
     )?;
@@ -748,18 +815,19 @@ fn print_hotspots(hotspots: &HashMap<String, u64>, total: u64, top_n: usize) {
 
 fn resolve_symbols(
     loader: &addr2line::Loader,
-    elf_obj: &object::File<'_>,
+    tables: &SymbolTables<'_>,
     ip: u64,
     demangle: bool,
     style: SymbolStyle,
+    no_inline: bool,
 ) -> Vec<String> {
-    if let Some(symbol) = zero_sized_text_symbol(elf_obj, ip, demangle, style) {
+    if let Some(symbol) = zero_sized_text_symbol(tables, ip, demangle, style) {
         return vec![symbol];
     }
 
     let mut result = Vec::new();
     let Ok(mut frames) = loader.find_frames(ip) else {
-        return symtab_fallback(elf_obj, ip, demangle, style);
+        return symtab_fallback(tables, ip, demangle, style);
     };
     while let Ok(Some(frame)) = frames.next() {
         let func = if demangle {
@@ -776,23 +844,28 @@ fn resolve_symbols(
                 .map(|name| name.into_owned())
         }
         .unwrap_or_else(|| "??".to_string());
-        result.push(format_symbol_style(&func, style));
+        if no_inline {
+            // addr2line returns the innermost inline frame first. The last
+            // frame names the physical function owning this instruction.
+            result.clear();
+        }
+        result.push(format_symbol_style(&func, style).replace(';', "[semicolon]"));
     }
     if result.is_empty() {
-        symtab_fallback(elf_obj, ip, demangle, style)
+        symtab_fallback(tables, ip, demangle, style)
     } else {
         result
     }
 }
 
 fn symtab_fallback(
-    elf_obj: &object::File<'_>,
+    tables: &SymbolTables<'_>,
     ip: u64,
     demangle: bool,
     style: SymbolStyle,
 ) -> Vec<String> {
-    let symbol_map = elf_obj.symbol_map();
-    symbol_map
+    tables
+        .fallback
         .get(ip)
         .filter(|symbol| !should_skip_symbol_name(symbol.name()))
         .map(|symbol| {
@@ -812,36 +885,52 @@ struct TextSymbol {
     name: String,
 }
 
+struct SymbolTables<'data> {
+    text: Vec<TextSymbol>,
+    fallback: object::SymbolMap<object::SymbolMapName<'data>>,
+}
+
+impl<'data> SymbolTables<'data> {
+    fn new(elf_obj: &object::File<'data>) -> Self {
+        // The ELF is immutable. Build both indexes once, including when the
+        // bounded per-address cache forces a previously seen PC to be resolved.
+        let mut text = elf_obj
+            .symbols()
+            .filter_map(|symbol| {
+                let in_text_section = symbol
+                    .section_index()
+                    .and_then(|index| elf_obj.section_by_index(index).ok())
+                    .is_some_and(|section| {
+                        section.kind() == object::SectionKind::Text
+                            || matches!(section.name(), Ok(".head.text" | ".text"))
+                    });
+                if !in_text_section
+                    && !(symbol.is_definition() && symbol.kind() == object::SymbolKind::Text)
+                {
+                    return None;
+                }
+                Some(TextSymbol {
+                    address: symbol.address(),
+                    size: symbol.size(),
+                    name: symbol.name().ok()?.to_string(),
+                })
+            })
+            .collect::<Vec<_>>();
+        text.sort_unstable_by_key(|symbol| symbol.address);
+        Self {
+            text,
+            fallback: elf_obj.symbol_map(),
+        }
+    }
+}
+
 fn zero_sized_text_symbol(
-    elf_obj: &object::File<'_>,
+    tables: &SymbolTables<'_>,
     ip: u64,
     demangle: bool,
     style: SymbolStyle,
 ) -> Option<String> {
-    let mut symbols = elf_obj
-        .symbols()
-        .filter_map(|symbol| {
-            let in_text_section = symbol
-                .section_index()
-                .and_then(|index| elf_obj.section_by_index(index).ok())
-                .is_some_and(|section| {
-                    section.kind() == object::SectionKind::Text
-                        || matches!(section.name(), Ok(".head.text" | ".text"))
-                });
-            if !in_text_section
-                && !(symbol.is_definition() && symbol.kind() == object::SymbolKind::Text)
-            {
-                return None;
-            }
-            Some(TextSymbol {
-                address: symbol.address(),
-                size: symbol.size(),
-                name: symbol.name().ok()?.to_string(),
-            })
-        })
-        .collect::<Vec<_>>();
-    symbols.sort_unstable_by_key(|symbol| symbol.address);
-    let (symbol, offset) = select_zero_sized_text_symbol(&symbols, ip)?;
+    let (symbol, offset) = select_zero_sized_text_symbol(&tables.text, ip)?;
     if should_skip_symbol_name(&symbol.name) {
         return None;
     }

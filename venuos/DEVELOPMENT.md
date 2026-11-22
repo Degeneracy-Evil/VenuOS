@@ -56,6 +56,9 @@
 13. `os/StarryOS/kernel/src/kprobe.rs`：返回回调迁移的真实内核回归。
 14. `tools/qperf/src/{qemu.rs,qemu/ffi.rs,qemu/gate.rs,profiler.rs}`、`tools/qperf/tests/qemu_sample.py` 与
     `tools/qperf/ABI.md`：扩展既有采样器的 QEMU 条件回调、限频及真实采样回归，不在竞赛目录复制工具。
+    `tools/qperf/analyzer/src/{main,recording}.rs` 承担 v3 流式严格解码、有界符号缓存、内联帧展示与区间补集选择；
+    冻结 ELF 的符号索引只建立一次，避免逐个 PC 重建排序表。
+    分段编排、完整性核对及命令行集成回归放在 `venuos/scripts/`。
 15. `components/ax-task/src/runtime/{interface,switch}.rs` 及 `sched/system/task_system/dispatch/wake/{activation,on_run_queue}.rs`：在已提交的唤醒边界复制原始时刻与身份，不改变队列规则。
 16. `os/arceos/modules/axruntime/src/{clock_event_runtime,diagnostics}.rs` 与 `thread/{mod,runtime_impl}.rs`：注册默认关闭的定时采样与唤醒钩子，沿用现有 IRQ 上下文。
 17. `os/StarryOS/kernel/src/tracepoint/{mod,control,sched,cpu}.rs`、`syscall/mod.rs`、`syscall/task/{clone,execve}.rs`：扩展观测事件、单消费者诊断流及 fork/exec 身份；新增工具留在竞赛目录。

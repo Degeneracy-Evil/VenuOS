@@ -60,6 +60,7 @@
 | `tools/qperf/src/profiler.rs` | fix | 显式配置回调门限，原子时间限频与执行/回调次数报告。 | 同上 |
 | `tools/qperf/tests/qemu_sample.py` | test | 在真实 QEMU 中验证筛选前后的精确计数、有效调用栈与零丢失。 | 同上 |
 | `tools/qperf/ABI.md` | docs | 同步新增 ABI、所有权、限频及回归责任。 | 同上 |
+| `tools/qperf/analyzer/src/main.rs`、`tools/qperf/analyzer/src/recording.rs` | fix / seam | 当前 v3 采样链改用逐条严格解码，拒绝残缺尾记录；符号缓存有界且淘汰不丢样本，冻结 ELF 索引只构建一次，增加区间补集和物理帧展示选项，沿用原始记录格式。回归在 `venuos/scripts/test_qperf_exports.py`，旧分析器遇到 250 条有效记录后的残缺记录仍返回 0。 | 全程火焰图工具改进 |
 
 ### 1.1 定向 CPU、调度与等待观测
 

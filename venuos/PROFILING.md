@@ -1,5 +1,7 @@
 # BuildStorm 性能探测
 
+全程、计时段和非计时段的深栈火焰图及分层采集入口见 [FLAMEGRAPHS.md](FLAMEGRAPHS.md)。
+
 ## 1. 无探针基线
 
 `scripts/buildstorm-baseline.py` 冻结两架构 ELF、启动二进制、符号表、initramfs、QEMU 和磁盘镜像哈希，
