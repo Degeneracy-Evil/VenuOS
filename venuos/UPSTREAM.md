@@ -175,3 +175,12 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 两个邻页共用一次提交，批次模块补充失效、部分发布与并发 pin 的确定性验证；
 缓存集合的 EOF、backing、代际与回调拒绝验证并入 `file/cache/tests/mapping.rs`。
 必要的上游改动均属于 DEVELOPMENT §4.18、§4.21 所列接缝，不复制内核或另建页面登记表。
+
+VirtIO 请求粒度实验复用 `drivers/ax-driver/src/virtio/block.rs` 的现有提交与完成边界，
+新增 `SIZE_MAX` 协商、64 KiB 策略上限，以及相互一致的块数和 DMA segment 限制。
+单队列、单请求在途、IRQ 确认、Flush、完成令牌和复位隔离协议继续由原对象维护。
+`test-suit/arceos/rust/src/virtio_block_lifecycle/{mod,fault}.rs` 扩大真实读写长度，
+以非扇区对齐的设备限制核对合法请求与超限拒绝，并保留原有方向、协商与复位验证。
+`test-suit/arceos/rust/cases/virtio-block-lifecycle/README.md` 同步请求大小与设备限制的验证边界。
+这些位置属于 DEVELOPMENT §4.25；设计、替代方案和验证口径见
+[virtio-block-grain.md](experiments/virtio-block-grain.md)。

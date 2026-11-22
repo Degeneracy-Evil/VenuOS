@@ -14,6 +14,9 @@ use virtio_drivers::{
 use zerocopy::{FromBytes, Immutable, IntoBytes};
 
 const REJECTED_BLOCKS: u64 = 32768;
+const SIZE_MAX_FEATURE: u64 = 1 << 1;
+// A non-sector-aligned device limit must be rounded down, never exceeded.
+const SIZE_MAX_BYTES: u32 = super::TRANSFER_BYTES as u32 + 511;
 static REJECTION_CHECKED: AtomicBool = AtomicBool::new(false);
 
 pub fn assert_rejection_checked() {
@@ -101,9 +104,20 @@ impl Transport for ResetFaultTransport {
         self.inner.device_type()
     }
     fn read_device_features(&mut self) -> u64 {
-        self.inner.read_device_features()
+        let features = self.inner.read_device_features();
+        if matches!(self.fault, Fault::None) {
+            features | SIZE_MAX_FEATURE
+        } else {
+            features
+        }
     }
     fn write_driver_features(&mut self, features: u64) {
+        // The wrapper supplies SIZE_MAX; the real QEMU device does not offer it.
+        let features = if matches!(self.fault, Fault::None) {
+            features & !SIZE_MAX_FEATURE
+        } else {
+            features
+        };
         self.inner.write_driver_features(features);
     }
     fn max_queue_size(&mut self, queue: u16) -> u32 {
@@ -195,6 +209,10 @@ impl Transport for ResetFaultTransport {
         &self,
         offset: usize,
     ) -> virtio_drivers::Result<T> {
+        if offset == 8 && matches!(self.fault, Fault::None) {
+            return T::read_from_bytes(&SIZE_MAX_BYTES.to_le_bytes())
+                .map_err(|_| virtio_drivers::Error::InvalidParam);
+        }
         self.inner.read_config_space(offset)
     }
     fn write_config_space<T: IntoBytes + Immutable>(

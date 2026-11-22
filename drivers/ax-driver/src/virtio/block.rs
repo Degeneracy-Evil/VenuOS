@@ -44,6 +44,8 @@ const INTERRUPT_ACK: usize = 0x64;
 pub(super) const QUEUE_INTERRUPT: u32 = 1;
 pub(super) const CONFIGURATION_CHANGE_INTERRUPT: u32 = 2;
 const SECTOR_SIZE: usize = 512;
+// Bound contiguous DMA allocation while amortizing per-request completion costs.
+const MAX_TRANSFER_BYTES: usize = 64 * 1024;
 // An unwritten response must not be mistaken for a successful completion.
 const RESPONSE_UNWRITTEN: u8 = 3;
 const QUEUE_SIZE: usize = 16;
@@ -96,6 +98,7 @@ impl<T: Transport> TransportControl<T> {
 bitflags! {
     #[derive(Clone, Copy, Debug)]
     struct BlockFeatures: u64 {
+        const SIZE_MAX = 1 << 1;
         const READ_ONLY = 1 << 5;
         const FLUSH = 1 << 9;
         const VERSION_1 = 1 << 32;
@@ -107,12 +110,17 @@ struct RawBlock<T: Transport> {
     queue: ManuallyDrop<VirtQueue<VirtIoHalImpl, QUEUE_SIZE>>,
     device: DeviceInfo,
     flush_supported: bool,
+    max_transfer_bytes: usize,
 }
 
 impl<T: Transport> RawBlock<T> {
     fn new(mut transport: T) -> Result<Self, VirtIoError> {
-        let features = transport
-            .begin_init(BlockFeatures::READ_ONLY | BlockFeatures::FLUSH | BlockFeatures::VERSION_1);
+        let features = transport.begin_init(
+            BlockFeatures::SIZE_MAX
+                | BlockFeatures::READ_ONLY
+                | BlockFeatures::FLUSH
+                | BlockFeatures::VERSION_1,
+        );
         // Legacy MMIO has no FEATURES_OK handshake. Modern devices may reject
         // the proposed subset; do not configure queues or publish a controller
         // until the device has accepted it (VirtIO 1.2 section 3.1).
@@ -123,11 +131,24 @@ impl<T: Transport> RawBlock<T> {
                 return Err(VirtIoError::Unsupported);
             }
         }
-        let capacity = transport.read_consistent(|| {
+        let (capacity, max_transfer_bytes) = transport.read_consistent(|| {
             let low: u32 = transport.read_config_space(0)?;
             let high: u32 = transport.read_config_space(4)?;
-            Ok(u64::from(low) | (u64::from(high) << 32))
+            // VirtIO 1.2 section 5.2.4: size_max exists only when negotiated.
+            let max_transfer_bytes = if features.contains(BlockFeatures::SIZE_MAX) {
+                transport.read_config_space::<u32>(8)? as usize
+            } else {
+                MAX_TRANSFER_BYTES
+            };
+            Ok((
+                u64::from(low) | (u64::from(high) << 32),
+                max_transfer_bytes.min(MAX_TRANSFER_BYTES),
+            ))
         })?;
+        if max_transfer_bytes < SECTOR_SIZE {
+            transport.set_status(transport.get_status() | DeviceStatus::FAILED);
+            return Err(VirtIoError::InvalidParam);
+        }
         let queue = VirtQueue::new(&mut transport, 0, false, false)?;
         transport.finish_init();
         let mut device = DeviceInfo::new(capacity, SECTOR_SIZE);
@@ -141,7 +162,30 @@ impl<T: Transport> RawBlock<T> {
             queue: ManuallyDrop::new(queue),
             device,
             flush_supported: features.contains(BlockFeatures::FLUSH),
+            max_transfer_bytes,
         })
+    }
+
+    fn queue_limits(&self, dma: DmaDeviceInfo) -> Result<QueueLimits, BlkError> {
+        let constraints = dma.constraints();
+        let max_bytes = self
+            .max_transfer_bytes
+            .min(constraints.max_segment_size.unwrap_or(usize::MAX));
+        let max_blocks = max_bytes / SECTOR_SIZE;
+        if max_blocks == 0 {
+            return Err(BlkError::InvalidRequest);
+        }
+        let mut limits = QueueLimits::simple(SECTOR_SIZE, dma);
+        // Keep the block and single-segment limits consistent. The planner
+        // still applies the DMA boundary and runtime transfer-size limits.
+        limits.dma = dma.with_constraints(DmaConstraints {
+            align: constraints.align.max(SECTOR_SIZE),
+            max_segment_size: Some(max_blocks * SECTOR_SIZE),
+            ..constraints
+        });
+        limits.max_blocks_per_request = max_blocks as u32;
+        limits.supports_flush = self.flush_supported;
+        Ok(limits)
     }
 
     fn submit(
@@ -346,11 +390,14 @@ impl<T: Transport + Send + 'static> BlockController for VirtioBlockController<T>
         match event {
             ControllerEvent::Start { target_queues } if target_queues > 0 && !self.started => {
                 self.control.lock().ensure_running()?;
+                let limits = self
+                    .raw
+                    .as_ref()
+                    .ok_or(BlkError::InvalidRequest)?
+                    .queue_limits(self.dma)?;
                 let raw = self.raw.take().ok_or(BlkError::InvalidRequest)?;
                 let handler = self.irq.take().ok_or(BlkError::InvalidRequest)?;
                 self.started = true;
-                let mut limits = QueueLimits::simple(SECTOR_SIZE, self.dma);
-                limits.supports_flush = raw.flush_supported;
                 let queue = VirtioBlockQueue {
                     raw: Some(raw),
                     pending: None,

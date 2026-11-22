@@ -73,6 +73,7 @@
    `sched/system/cpu/transaction/observation.rs` 的队列计数观察，允许在源队列锁内保留源核可执行的最后一个线程。
 23. `fs/ax-fs-ng/src/root/grow.rs` 的宿主镜像扩容测试：显式禁用扩容预检尚不支持的 `orphan_file`，避免继承宿主格式化默认值。
 24. `os/arceos/modules/axmm/src/aspace.rs` 的 `AddrSpace::map_alloc`：已填充页面返回成功前同步清除跨核旧翻译，覆盖 LA64 成对 TLB 的无效半项；回归复用第 13 项的真实内核测试入口。
+25. `drivers/ax-driver/src/virtio/block.rs` 的设备能力协商与请求粒度：在既有队列所有权下同步公布有界块数和 DMA segment 上限；功能证明复用 `test-suit/arceos/rust/src/virtio_block_lifecycle/{mod,fault}.rs` 的真实 IRQ、数据读回与复位测试，同步 `test-suit/arceos/rust/cases/virtio-block-lifecycle/README.md` 的说明，不增加另一套驱动或运行时。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

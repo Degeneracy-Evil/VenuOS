@@ -7,10 +7,10 @@ use core::{
     sync::atomic::{AtomicBool, Ordering},
     time::Duration,
 };
-use std::sync::Arc;
+use std::{sync::Arc, vec::Vec};
 
 use ax_driver::block::{PlatformBlockDevice, RdifBlockDevice};
-use dma_api::{CpuDmaBuffer, DmaDirection};
+use dma_api::{CpuDmaBuffer, DmaConstraints, DmaDirection};
 use rdif_block::{
     BatchSubmitDisposition, BlkError, BlockController, CompletedRequest, CompletionSink,
     ControlEvent, ControllerEvent, ControllerState, HardwareQueue, OwnedRequest, OwnedRequestBatch,
@@ -18,6 +18,8 @@ use rdif_block::{
 };
 
 const VIRTIO_CONFIGURATION_CHANGE_INTERRUPT: u64 = 2;
+const TRANSFER_BYTES: usize = 64 * 1024 - 512;
+const TRANSFER_BLOCKS: u32 = (TRANSFER_BYTES / 512) as u32;
 
 #[derive(Default)]
 struct Requests {
@@ -57,10 +59,7 @@ fn request_with_direction(
     direction: Option<DmaDirection>,
 ) -> OwnedRequest {
     let data = direction.map(|direction| {
-        let device = axklib::dma::device(queue.info().limits.dma);
-        let mut buffer =
-            CpuDmaBuffer::new_zero(&device, NonZeroUsize::new(512).unwrap(), 512, direction)
-                .unwrap();
+        let mut buffer = request_buffer(queue, TRANSFER_BYTES, direction);
         if op == RequestOp::Write {
             buffer.copy_from_slice_cpu(&payload());
         }
@@ -70,13 +69,32 @@ fn request_with_direction(
         op,
         // Flush has no addressed blocks; the driver must ignore this LBA.
         lba: 7,
-        block_count: u32::from(data.is_some() || op == RequestOp::WriteZeroes),
+        block_count: if data.is_some() || op == RequestOp::WriteZeroes {
+            TRANSFER_BLOCKS
+        } else {
+            0
+        },
         data,
         flags: RequestFlags::NONE,
     }
 }
 
-fn exercise_rejected_directions(queue: &mut dyn HardwareQueue) {
+fn request_buffer(
+    queue: &dyn HardwareQueue,
+    bytes: usize,
+    direction: DmaDirection,
+) -> CpuDmaBuffer {
+    let dma = queue.info().limits.dma;
+    // Let the production queue, rather than the allocator, reject oversized
+    // requests. Domain, coherency, address mask and alignment remain unchanged.
+    let device = axklib::dma::device(dma.with_constraints(DmaConstraints {
+        max_segment_size: None,
+        ..dma.constraints()
+    }));
+    CpuDmaBuffer::new_zero(&device, NonZeroUsize::new(bytes).unwrap(), 512, direction).unwrap()
+}
+
+fn exercise_rejected_requests(queue: &mut dyn HardwareQueue) {
     for (op, direction) in [
         (RequestOp::Read, DmaDirection::ToDevice),
         (RequestOp::Write, DmaDirection::FromDevice),
@@ -95,6 +113,23 @@ fn exercise_rejected_directions(queue: &mut dyn HardwareQueue) {
         assert_eq!(batch.len(), 1, "rejected DMA backing changed ownership");
         assert!(sink.accepted.is_none());
     }
+    // The fixture advertises SIZE_MAX = TRANSFER_BYTES + 511. One extra
+    // sector must be rejected without taking ownership of the DMA backing.
+    let buffer = request_buffer(queue, TRANSFER_BYTES + 512, DmaDirection::FromDevice);
+    let mut oversized = request(queue, RequestOp::Read);
+    oversized.block_count += 1;
+    oversized.data = Some(buffer.prepare_for_device());
+    let mut batch = OwnedRequestBatch::with_capacity(1);
+    batch.push_back(oversized);
+    let mut sink = Requests::default();
+    let result = queue.submit_batch_owned(&mut batch, &mut sink);
+    assert_eq!(result.accepted(), 0);
+    assert_eq!(
+        result.disposition(),
+        BatchSubmitDisposition::Fatal(BlkError::InvalidBlockIndex(7))
+    );
+    assert_eq!(batch.len(), 1, "oversized request changed ownership");
+    assert!(sink.accepted.is_none());
 }
 
 fn submit(queue: &mut dyn HardwareQueue, request: OwnedRequest) -> Requests {
@@ -110,8 +145,15 @@ fn submit(queue: &mut dyn HardwareQueue, request: OwnedRequest) -> Requests {
     sink
 }
 
-fn payload() -> [u8; 512] {
-    core::array::from_fn(|index| (index as u8).wrapping_mul(37).wrapping_add(11))
+fn payload() -> Vec<u8> {
+    (0..TRANSFER_BYTES)
+        .map(|index| {
+            (index as u8)
+                .wrapping_mul(37)
+                .wrapping_add((index / 512) as u8)
+                .wrapping_add(11)
+        })
+        .collect()
 }
 
 // The callback only acknowledges hardware and publishes a queue-local event.
@@ -219,7 +261,7 @@ fn exercise_stop(
     batch.push_back(OwnedRequest {
         op: RequestOp::Read,
         lba: 7,
-        block_count: 1,
+        block_count: TRANSFER_BLOCKS,
         data: Some(buffer.prepare_for_device()),
         flags: RequestFlags::NONE,
     });
@@ -247,12 +289,12 @@ pub fn run() -> crate::TestResult {
         let mut queue = update.take_queues().pop().expect("block queue");
         let mut endpoints = update.take_irq_endpoints();
         let event = if controller.device_info().num_blocks == 2048 {
-            exercise_rejected_directions(&mut *queue);
             exercise_io(
                 &mut *queue,
                 endpoints.pop().unwrap(),
                 bindings[0].irq.clone(),
             );
+            exercise_rejected_requests(&mut *queue);
             // A live VirtIO configuration change cannot update the runtime's
             // frozen geometry, so the controller must stop without exposing
             // the pending DMA request again before reset completes.
