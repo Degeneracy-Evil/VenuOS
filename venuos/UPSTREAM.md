@@ -112,6 +112,14 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 | `fs/ax-fs-ng/src/file/cache/{mod,mapping,reclaim,resize,fill/mod,writeback/pages}.rs` | perf | 析构 pin 时直接释放份额，所有脱离索引路径在缓存锁下检查页帧是否仍被 pin。 |
 | `fs/ax-fs-ng/src/file/cache/tests/{mapping,writeback_progress,writeback_batches}.rs` | perf | 验证多个瞬态 pin 的独立生命周期和写回取消后的释放。 |
 
+### 1.2 根文件系统扩容测试
+
+`fs/ax-fs-ng/src/root/grow.rs` 属于 `fix`：已有宿主镜像回归的 `mkfs.ext4` 参数增加
+`-O ^orphan_file`。宿主默认启用该特性时，`GrowthLayout::check` 返回 `Unsupported`，
+`growth_capacity_if_supported` 将其转成 `None`，保留原容量，导致 48 MiB 到 96 MiB 的断言失败。
+此处仅固定测试夹具，不扩大生产扩容支持范围，不改变正式根镜像；容量、内容保留及
+`e2fsck` 判定继续使用原回归。原因与验证记录见 [BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) 第 6.56 节。
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：

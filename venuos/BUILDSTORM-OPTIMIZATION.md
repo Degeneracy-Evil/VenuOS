@@ -1610,6 +1610,7 @@ loongarch64 --features venuos-fault-around-batch` 通过 250/250，RV64 对应�
 本批正式计时采用未启用诊断 feature 的冻结内核。其双架构内核和直接 ABI 测试通过；
 诊断组合与标准库根分区扩容仍是两项未全绿的验证记录。新批量 feature 继续默认关闭，
 这些限制需要在后续稳定性验收与合入审查中单独处理。
+2026-11-22 的扩容测试修复见第 6.56 节。
 
 ### 6.55 双架构无探针对照
 
@@ -1660,3 +1661,30 @@ RV64 从 3.13 GiB 到 3.16 GiB。这是宿主进程高水位，不能直接解�
 [RV64](logs/fault-batch-speed-20261121/rv64-cold-ab.json)。精确资源、物理核、镜像 inode、
 执行顺序、冻结内核、串口与缓存记录均保存在同批目录，脚本与输入身份保存在
 [validation-ready.json](logs/fault-batch-speed-20261121/validation-ready.json)。
+
+### 6.56 根文件系统扩容测试的镜像特性
+
+2026-11-22 核对第 6.43、6.54 节的标准库失败后，根因落在宿主镜像的格式化默认值。
+`root_growth_preserves_other_partitions_and_ext4_contents` 在裸镜像由 48 MiB 扩至 96 MiB 的
+容量断言处失败，当时尚未进入 GPT/MBR 分区扩容。失败残留镜像的文件长度为
+100663296 字节，超级块记录 50331648 字节，`e2fsck -fn` 检查通过。
+
+宿主 `/etc/mke2fs.conf` 默认启用 `orphan_file`，而
+[`GrowthLayout::check`](../fs/rsext4/src/ext4/grow/layout.rs) 仅接受 compat 位 `0x3c`。
+镜像实际 compat 位为 `0x103c`，被拒绝的 `0x1000` 即 `EXT4_FEATURE_COMPAT_ORPHAN_FILE`。
+`growth_capacity_if_supported` 按既有策略将 `Unsupported` 转为 `None`，继续挂载原容量；
+测试随后因实际 48 MiB、期望 96 MiB 而失败。
+
+[`grow.rs`](../fs/ax-fs-ng/src/root/grow.rs) 现对主测试夹具显式传入
+`mkfs.ext4 -O ^orphan_file`，仅禁用这项尚不支持的扩容特性，不修改生产扩容门禁或正式根镜像。
+原回归继续验证裸镜像、GPT、MBR、兄弟分区保留、失败恢复、重复执行、文件内容及 `e2fsck`；
+没有放宽断言或跳过用例。修前失败证据保留在第 6.43 节的原始日志，修后验证记录位于
+[`logs/ext4-root-growth-20261122/`](logs/ext4-root-growth-20261122/)。
+
+本轮 `cargo fmt`、`cargo xtask clippy --package ax-fs-ng` 的 7 项检查及接缝检查通过。
+为保持主工作树未提交状态，在临时工作树提交相同的 3 行源码改动后执行
+`cargo xtask test --since HEAD^`，确认选中 `ax-fs-ng`，17 个受影响软件包全部通过。
+该包四个标准库组合分别通过 249、141、223、116 个单元测试，每组另通过 2 个集成测试；
+两个 ext4 组合均执行并通过原扩容回归。宿主 `sfdisk` 继续使用已有临时工具目录，
+精确命令、源码摘要和验证提交记录在
+[`validation.json`](logs/ext4-root-growth-20261122/validation.json)。

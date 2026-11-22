@@ -479,6 +479,7 @@ mod tests {
                 .unwrap()
                 .set_len(48 * 1024 * 1024)
                 .unwrap();
+            // Host defaults may enable orphan_file, which growth does not support.
             command(
                 "mkfs.ext4",
                 &[
@@ -488,6 +489,8 @@ mod tests {
                     "4096",
                     "-g",
                     "1024",
+                    "-O",
+                    "^orphan_file",
                     root_path.to_str().unwrap(),
                 ],
             );
