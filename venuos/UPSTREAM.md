@@ -145,6 +145,16 @@ VMA 查询复用快照测试并覆盖半开区间边界；填充回归验证长�
 这些函数由原内核模块和符号解析直接调用，不能迁至 `venuos/` 或另设覆盖符号；实现保留为最小函数体改动。
 实现边界、其他逐字节路径及双架构局部测量见 [VMA 查询与内核内存填充优化](experiments/vma-memory.md)。
 
+### 1.5 LoongArch 用户复制
+
+`components/axcpu/src/arch/loongarch64/user_copy.S` 属于 DEVELOPMENT §4.27 的性能改动：
+源、目的地址对齐余数相同时，字节前缀之后使用一对对齐 `ld.d`/`st.d`，成功存储后才提交 8 字节进度；
+其他对齐组合和尾部保留字节循环。每条加载与存储继续使用普通 `__ex_table`，保留补页、COW 重试及剩余长度返回。
+`os/StarryOS/kernel/src/mm/access.rs` 增加真实保护页及只读页的复制契约测试，
+`test-suit/starryos/qemu/system/mm-transition-safety/src/main.c` 扩大既有管道 COW 数据量并检查父进程整页。
+修改既有汇编是为了保持原调用方和异常表所有权，未增加符号覆盖或运行时替换路径。
+语义证明、系统调用验证及性能数据见 [LoongArch 用户复制机器字优化](experiments/loongarch-user-copy.md)。
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：

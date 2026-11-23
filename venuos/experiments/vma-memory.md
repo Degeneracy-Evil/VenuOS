@@ -35,7 +35,7 @@
 | [`ax-std` libc 兼容层](../../os/arceos/ulib/axstd/src/os/libc_compat.rs) | `memcpy` 已在两地址对齐余数相同时按机器字复制，其他情况逐字节；`memset`、`memmove` 仍有逐字节实现。本轮 StarryOS 产物没有采用这里的 `memcpy` 强符号。 |
 | [`axlibc` C 字符串函数](../../os/arceos/ulib/axlibc/c/string.c) | 存在逐字节后备实现，属于另一条 libc 构建路径，本轮未修改。 |
 | [`drm-kapi` 复制接口](../../components/drm-kapi/src/primitives.rs) | 普通 `memcpy` 使用 `ptr::copy_nonoverlapping`；`memcpy_fromio` 每字节执行易失读取，不能直接换成普通内存复制。 |
-| [`LA64 user_copy`](../../components/axcpu/src/arch/loongarch64/user_copy.S) | 仍逐字节复制，涉及缺页重试和剩余长度返回，需要单独保留其异常恢复语义。 |
+| [`LA64 user_copy`](../../components/axcpu/src/arch/loongarch64/user_copy.S) | 该轮产物仍逐字节复制；后续同对齐余数的机器字优化及故障语义验证见 [LoongArch 用户复制机器字优化](loongarch-user-copy.md)。 |
 | [`RV64 user_copy`](../../components/axcpu/src/arch/riscv64/user_copy.S) | 已有展开的机器字复制、非对齐源的移位拼接以及字节尾部；不能把尾部代码误判为整个复制都逐字节。 |
 
 客户机复制和 `kernel_copy.S` 中的 nofault 复制也存在逐字节路径，它们额外维护地址域或故障恢复契约。

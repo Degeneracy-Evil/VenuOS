@@ -78,6 +78,7 @@
 24. `os/arceos/modules/axmm/src/aspace.rs` 的 `AddrSpace::map_alloc`：已填充页面返回成功前同步清除跨核旧翻译，覆盖 LA64 成对 TLB 的无效半项；回归复用第 13 项的真实内核测试入口。
 25. `drivers/ax-driver/src/virtio/block.rs` 的设备能力协商与请求粒度：在既有队列所有权下同步公布有界块数和 DMA segment 上限；功能证明复用 `test-suit/arceos/rust/src/virtio_block_lifecycle/{mod,fault}.rs` 的真实 IRQ、数据读回与复位测试，同步 `test-suit/arceos/rust/cases/virtio-block-lifecycle/README.md` 的说明，不增加另一套驱动或运行时。
 26. `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的单地址查询与既有快照测试，以及 `os/StarryOS/kernel/src/kmod/kprint.rs` 的内核 `memset`：查询借用不可变节点、仅克隆返回项；填充在字节前后缀之间使用对齐机器字写入，保持 C ABI、精确写入范围和早期启动对齐要求。
+27. `components/axcpu/src/arch/loongarch64/user_copy.S` 的普通用户复制：同对齐余数时增加对齐机器字路径，全部访问沿用普通异常表，存储成功后才推进指针和剩余长度。`os/StarryOS/kernel/src/mm/access.rs` 的内核测试验证范围和故障进度；`test-suit/starryos/qemu/system/mm-transition-safety/src/main.c` 增强既有 COW 复制与父进程隔离判定。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

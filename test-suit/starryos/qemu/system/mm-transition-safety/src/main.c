@@ -250,7 +250,9 @@ cleanup:
 
 static int cow_kernel_copy_on_cpu(int cpu)
 {
-    static const char payload[] = "MM-COW-OK";
+    char payload[513];
+    for (size_t index = 0; index < sizeof(payload); ++index)
+        payload[index] = (char)(index * 37 + 11);
     int data[2];
     if (pipe(data) != 0)
         return -1;
@@ -259,7 +261,7 @@ static int cow_kernel_copy_on_cpu(int cpu)
                       MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (page == MAP_FAILED)
         return -1;
-    page[0] = 'P';
+    memset(page, 'P', PAGE_SIZE);
 
     pid_t child = fork();
     if (child == 0) {
@@ -268,8 +270,8 @@ static int cow_kernel_copy_on_cpu(int cpu)
             _exit(10);
         size_t received = 0;
         while (received < sizeof(payload)) {
-            ssize_t count = read(data[0], page + received,
-                                 sizeof(payload) - received);
+            ssize_t count = syscall(SYS_read, data[0], page + received,
+                                    sizeof(payload) - received);
             if (count <= 0)
                 _exit(11);
             received += (size_t)count;
@@ -280,13 +282,16 @@ static int cow_kernel_copy_on_cpu(int cpu)
         return -1;
 
     close(data[0]);
-    int write_ok = write(data[1], payload, sizeof(payload)) ==
+    int write_ok = syscall(SYS_write, data[1], payload, sizeof(payload)) ==
                    (ssize_t)sizeof(payload);
     close(data[1]);
     int status = 0;
     int wait_ok = waitpid(child, &status, 0) == child;
+    int parent_unchanged = 1;
+    for (size_t index = 0; index < PAGE_SIZE; ++index)
+        parent_unchanged &= page[index] == 'P';
     int ok = write_ok && wait_ok && WIFEXITED(status) &&
-             WEXITSTATUS(status) == 0 && page[0] == 'P';
+             WEXITSTATUS(status) == 0 && parent_unchanged;
     munmap(page, PAGE_SIZE);
     return ok ? 0 : -1;
 }

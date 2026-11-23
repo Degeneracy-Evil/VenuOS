@@ -1153,6 +1153,154 @@ fn user_access_range_rules_hold_for_test() -> bool {
 mod tests {
     use super::*;
 
+    #[cfg(all(axtest, target_arch = "loongarch64"))]
+    #[axtest::axtest]
+    fn user_copy_preserves_ranges_and_fault_progress() {
+        use ax_runtime::kernel_mapping;
+
+        const CANARY: u8 = 0xa5;
+        let source: Vec<u8> = (0..2 * PAGE_SIZE_4K + 16)
+            .map(|index| (index as u8).wrapping_mul(37))
+            .collect();
+        let mut destination = alloc::vec![CANARY; source.len()];
+        // SAFETY: An empty copy does not access either pointer.
+        assert_eq!(
+            unsafe { user_copy(core::ptr::null_mut(), core::ptr::null(), 0) },
+            0
+        );
+        for length in (0..=17).chain([31, 32, 63, 64, 65, 4096, 4103]) {
+            for src_offset in 0..8 {
+                for dst_offset in 0..8 {
+                    destination.fill(CANARY);
+                    // SAFETY: These nonoverlapping ranges lie within separate
+                    // live buffers. No references alias the writable range.
+                    let remaining = unsafe {
+                        user_copy(
+                            destination.as_mut_ptr().add(dst_offset),
+                            source.as_ptr().add(src_offset),
+                            length,
+                        )
+                    };
+                    assert_eq!(remaining, 0);
+                    assert_eq!(
+                        &destination[dst_offset..dst_offset + length],
+                        &source[src_offset..src_offset + length],
+                    );
+                    assert!(destination[..dst_offset].iter().all(|&byte| byte == CANARY));
+                    assert!(
+                        destination[dst_offset + length..]
+                            .iter()
+                            .all(|&byte| byte == CANARY)
+                    );
+                }
+            }
+        }
+
+        assert!(
+            source
+                .iter()
+                .enumerate()
+                .all(|(index, &byte)| byte == (index as u8).wrapping_mul(37))
+        );
+        let flags = MappingFlags::READ | MappingFlags::WRITE;
+        let hint = ax_hal::mem::virtual_address_space().unwrap().kernel().start + 0x5000_0000usize;
+        let start =
+            kernel_mapping::allocate_kernel_range(hint, 3 * PAGE_SIZE_4K, flags, true).unwrap();
+        let boundary = start + PAGE_SIZE_4K;
+        kernel_mapping::unmap_kernel_range(boundary, PAGE_SIZE_4K).unwrap();
+        let fill_first = |value| {
+            // SAFETY: The first page is populated and exclusively owned by
+            // this fixture. No slice borrow survives across a raw copy.
+            unsafe { core::ptr::write_bytes(start.as_mut_ptr(), value, PAGE_SIZE_4K) };
+        };
+        // SAFETY: The last page is populated and exclusively owned; it remains
+        // a canary beyond the unmapped middle page throughout the copies.
+        unsafe {
+            core::ptr::write_bytes((boundary + PAGE_SIZE_4K).as_mut_ptr(), CANARY, PAGE_SIZE_4K);
+        }
+        for available in [0, 1, 7, 8, 9, 63, 64, 65, PAGE_SIZE_4K] {
+            let address = boundary - available;
+            let length = available + 17;
+            fill_first(0x5a);
+            for offset in 0..8 {
+                destination.fill(CANARY);
+                // SAFETY: The destination is fully writable. The source names
+                // this fixture's valid prefix followed by its unmapped guard;
+                // user_copy's exception-table contract covers that fault.
+                let remaining = unsafe {
+                    user_copy(
+                        destination.as_mut_ptr().add(offset),
+                        address.as_ptr(),
+                        length,
+                    )
+                };
+                assert_eq!(
+                    remaining, 17,
+                    "source fault: prefix={available} offset={offset}"
+                );
+                assert!(destination[..offset].iter().all(|&byte| byte == CANARY));
+                assert!(
+                    destination[offset..offset + available]
+                        .iter()
+                        .all(|&byte| byte == 0x5a)
+                );
+                assert!(
+                    destination[offset + available..]
+                        .iter()
+                        .all(|&byte| byte == CANARY)
+                );
+
+                fill_first(CANARY);
+                // SAFETY: The source is readable for the whole request. The
+                // destination has the same owned prefix and unmapped guard.
+                let remaining =
+                    unsafe { user_copy(address.as_mut_ptr(), source.as_ptr().add(offset), length) };
+                assert_eq!(
+                    remaining, 17,
+                    "destination fault: prefix={available} offset={offset}"
+                );
+                // SAFETY: These read-only checks borrow only the two live
+                // pages, after the raw copy has returned. Their borrows end
+                // before the next write or permission change.
+                let (first, last) = unsafe {
+                    (
+                        core::slice::from_raw_parts(start.as_ptr(), PAGE_SIZE_4K),
+                        core::slice::from_raw_parts(
+                            (boundary + PAGE_SIZE_4K).as_ptr(),
+                            PAGE_SIZE_4K,
+                        ),
+                    )
+                };
+                assert!(
+                    first[..PAGE_SIZE_4K - available]
+                        .iter()
+                        .all(|&byte| byte == CANARY)
+                );
+                assert_eq!(
+                    &first[PAGE_SIZE_4K - available..],
+                    &source[offset..offset + available]
+                );
+                assert!(last.iter().all(|&byte| byte == CANARY));
+                fill_first(0x5a);
+            }
+        }
+        kernel_mapping::protect_kernel_range(start, PAGE_SIZE_4K, MappingFlags::READ).unwrap();
+        // SAFETY: The source is readable. The fixture deliberately presents a
+        // read-only destination to exercise a store fixup with no progress.
+        let remaining = unsafe { user_copy(start.as_mut_ptr(), source.as_ptr(), 64) };
+        // SAFETY: Permission protection kept the first page readable, and
+        // the copy has returned before this short-lived inspection borrow.
+        let unchanged = unsafe { core::slice::from_raw_parts(start.as_ptr(), 64) }
+            .iter()
+            .all(|&byte| byte == 0x5a);
+        kernel_mapping::unmap_kernel_range(start, 3 * PAGE_SIZE_4K).unwrap();
+        assert_eq!(remaining, 64);
+        assert!(
+            unchanged,
+            "a failed store must not alter the read-only page"
+        );
+    }
+
     #[cfg(all(test, not(axtest)))]
     #[test]
     fn user_access_range_rules_hold() {
