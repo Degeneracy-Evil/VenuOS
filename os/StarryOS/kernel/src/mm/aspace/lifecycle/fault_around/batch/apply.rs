@@ -44,7 +44,8 @@ impl AddrSpace {
         let Some(epoch) = mutation.receipt().base_epoch.checked_next() else {
             return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
         };
-        let operation = batch.leaves[0].attempt.prepared().plan.operation.clone();
+        let entry = batch.leaves[0].attempt.prepared().plan.entry.clone();
+        let operation = entry.operation();
         let mut applied = 0;
         #[cfg(all(test, axtest))]
         let failure = batch.failure;
@@ -110,7 +111,7 @@ impl AddrSpace {
                 .take()
                 .expect("read batch consumes each reserved slot once");
             if self
-                .apply_slot_publication(&leaf.attempt.prepared().plan.operation, publication)
+                .apply_slot_publication(leaf.attempt.prepared().plan.operation(), publication)
                 .is_err()
             {
                 return self.rollback_read_batch(batch, applied);

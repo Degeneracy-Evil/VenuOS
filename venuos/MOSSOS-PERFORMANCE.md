@@ -935,3 +935,18 @@ ax-alloc 的宿主 Clippy 和标准库测试不能覆盖 target_os=none 的新�
 ### 43.2 保留条件
 
 构建后核对实际选项和 ELF，不把缺少调试数据或取消帧指针形成的体积变化计入收益。开发筛选保持同核顺序测量，最终保留配置再进行必要运行检查与原盘冷缓存对照；无收益即删除独立配置。此项没有新增 Rust、unsafe、共享状态或用户可见语义。
+
+
+## 44. 缺页计划复用条目的实测
+
+第三十八轮独立应用第 34 节设计，保持第三十五轮 heap-retain 的 O3/内联配置，以便只比较计划所有权。第三十六、三十七轮体积产物已完整冻结并排队，不随本轮源码修改而改变。
+
+### 44.1 克隆与生命周期
+
+`PageFaultPlan` 移入 lookup_entry 已取得的 Arc<VmaEntry>，通过私有 operation() 借用其不可变 MappingOperation，避免再克隆 VmaSnapshot Arc、CowBackend 的 pages/cache_domain/file 引用及 name String。VmaEntry 没有内部可变后端替换，MappingGroup 和 MappingSource 仅含元数据，没有释放页或锁预算的 Drop。原克隆与新借用指向同一可同步的页索引、缓存域和写访问 lease；这些后端 Arc 的 strong_count 不参与 COW 策略。
+
+批量发布先独立克隆第一项 Entry Arc，确保消费或回滚 batch 时 operation 借用仍有效；原实现以完整 operation 克隆承担同一职责。取消、PTE preimage、MM epoch、VMA 权限和 MappingId 重验不变。没有新增分配、unsafe、锁、状态镜像或公共接口，不把条目引用交给用户态或 procfs 元数据读取者。
+
+### 44.2 验证和撤回
+
+继续复用真实 MM stale-plan、文件缓存发布、fork/COW、堆回退和 IRQ 测试，执行 Starry bare 目标的 Clippy 矩阵。构建与测量使用同一原始盘、冻结产物和节点 1；体积候选独立记录，不把其收益归入 VMA 克隆减少。无收益或生命周期验证失败时恢复原按值计划，保留既有事务和公共能力。第 34 节此前暂存说明由本轮实际启用状态取代；Starry 112 项 Clippy 组合已通过，真实 MM 运行与性能仍待执行，合入前需领域审查。

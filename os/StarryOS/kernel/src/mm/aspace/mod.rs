@@ -587,11 +587,17 @@ struct PageFaultPlan {
     range: VirtAddrRange,
     vma_flags: MappingFlags,
     access_flags: MappingFlags,
-    operation: MappingOperation,
+    entry: Arc<VmaEntry>,
     request: PopulateRequest,
     preimage: FaultPteSnapshot,
     map_plans: Option<PageFaultMapPlans>,
     swapped: Option<Arc<swap::SwapPage>>,
+}
+
+impl PageFaultPlan {
+    fn operation(&self) -> &MappingOperation {
+        self.entry.operation()
+    }
 }
 
 struct PageFaultMapPlans {
@@ -639,7 +645,7 @@ impl PreparedPageFault {
 
     fn cancel(self) -> StarryResult {
         self.plan
-            .operation
+            .operation()
             .cancel_prepared_fault_publication(self.materialization)
     }
 }
@@ -6288,12 +6294,11 @@ impl AddrSpace {
         let Some(entry) = self.vma_root.lookup_entry(vaddr) else {
             return Err(FaultResult::Unmapped);
         };
-        let vma = entry.snapshot().clone();
+        let vma = entry.snapshot();
         let flags = vma.rights;
         if !flags.contains(access_flags) {
             return Err(FaultResult::PermissionDenied);
         }
-        let backend = entry.operation_clone();
         let Some(policy_size) = vma
             .group
             .page_policy
@@ -6379,7 +6384,7 @@ impl AddrSpace {
             range,
             vma_flags: flags,
             access_flags,
-            operation: backend,
+            entry,
             request,
             preimage,
             map_plans,
@@ -6418,11 +6423,11 @@ impl AddrSpace {
     ) -> Result<FaultMaterialization, FaultResult> {
         if let Some(page) = &plan.swapped {
             return plan
-                .operation
+                .operation()
                 .prepare_swap_fault(plan.range.start, plan.vma_flags, page)
                 .map_err(|error| Self::classify_fault_error(true, error));
         }
-        match plan.operation.prepare_fault(
+        match plan.operation().prepare_fault(
             plan.space_id,
             request,
             plan.vma_flags,
@@ -6439,12 +6444,12 @@ impl AddrSpace {
                     plan.vma_flags,
                     plan.access_flags,
                     plan.preimage,
-                    plan.operation.vma_descriptor(plan.vaddr),
+                    plan.operation().vma_descriptor(plan.vaddr),
                     plan.base_epoch,
                     ax_alloc::global_allocator().available_bytes(),
                 );
                 Err(Self::classify_fault_error(
-                    plan.operation.is_file_backed(),
+                    plan.operation().is_file_backed(),
                     error,
                 ))
             }
@@ -6455,7 +6460,7 @@ impl AddrSpace {
         plan: &PageFaultPlan,
         materialization: FaultMaterialization,
     ) -> Result<(), FaultResult> {
-        plan.operation
+        plan.operation()
             .cancel_prepared_fault_publication(materialization)
             .map_err(|error| {
                 warn!(
@@ -6604,7 +6609,7 @@ impl AddrSpace {
         self.vma_root.lookup_entry(plan.vaddr).is_some_and(|entry| {
             entry.snapshot().rights == plan.vma_flags
                 && entry.snapshot().range.contains_range(plan.range)
-                && entry.operation().mapping_id() == plan.operation.mapping_id()
+                && entry.operation().mapping_id() == plan.operation().mapping_id()
         })
     }
 
@@ -6620,7 +6625,7 @@ impl AddrSpace {
             let prepared = attempt.prepared();
             (
                 prepared.materialization.satisfied_pages(),
-                prepared.plan.operation.is_file_backed(),
+                prepared.plan.operation().is_file_backed(),
                 prepared.plan.vaddr,
                 prepared.plan.vma_flags,
                 prepared.plan.range,
@@ -6754,14 +6759,14 @@ impl AddrSpace {
             }
             venuos_fault_metrics::around::FaultAround::start(
                 self.id.get(),
-                prepared.plan.operation.mapping_id().get(),
+                prepared.plan.operation().mapping_id().get(),
                 owner_va.as_usize() as u64,
                 missing,
             )
         });
         let apply_result = prepared
             .plan
-            .operation
+            .operation()
             .with_current_page_backing(
                 owner_page,
                 #[cfg(feature = "venuos-fault-metrics")]
@@ -6838,7 +6843,7 @@ impl AddrSpace {
             ..PteDelta::default()
         });
         let publication = match self.publish_prepared_fault_owner(
-            &attempt.prepared().plan.operation,
+            attempt.prepared().plan.operation(),
             range,
             &attempt.prepared().materialization,
         ) {
