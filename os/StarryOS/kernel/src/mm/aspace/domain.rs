@@ -78,6 +78,23 @@ impl PageTableDomain {
         self.lock_ranges(core::slice::from_ref(&range))
     }
 
+    /// Runs a bounded PTE operation with every stripe in `range` held.
+    /// Single-page updates avoid constructing the fixed-capacity lock set.
+    /// The callback must not allocate, block, or access userspace memory.
+    pub(super) fn with_locked_range<R>(
+        &self,
+        range: VirtAddrRange,
+        operation: impl FnOnce() -> R,
+    ) -> R {
+        if Self::stripe_probe_count(range) == 1 {
+            let _stripe = self.stripes[self.stripe_index(range.start)].lock_irqsave();
+            operation()
+        } else {
+            let _stripes = self.lock_range(range);
+            operation()
+        }
+    }
+
     /// Acquires the union of several ranges while deduplicating and sorting
     /// stripe ids.  This is used by move/copy operations that touch source and
     /// destination ranges and must never lock the same stripe twice.
@@ -224,5 +241,18 @@ mod axtests {
             irqs_enabled(),
             "dropping an ordered stripe set must restore the entry IRQ state"
         );
+        for (start, bytes) in [(0, PAGE_SIZE_4K), (PAGE_SIZE_4K - 1, 2), (0, 0)] {
+            let range = VirtAddrRange::from_start_size(VirtAddr::from_usize(start), bytes);
+            domain.with_locked_range(range, || assert_eq!(irqs_enabled(), bytes == 0));
+            assert!(irqs_enabled());
+            let irq = ax_runtime::task::sync::IrqSaveGuard::new();
+            domain.with_locked_range(range, || assert!(!irqs_enabled()));
+            assert!(
+                !irqs_enabled(),
+                "nested stripe must preserve the outer guard"
+            );
+            drop(irq);
+            assert!(irqs_enabled());
+        }
     }
 }

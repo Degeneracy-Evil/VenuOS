@@ -84,6 +84,7 @@
 30. `components/cpu-local/src/thread.rs` 的原始 CPU 基址读取：通过既有稳定绑定代际返回原始地址，避免为读取地址再次构造区域对象；初始化、安装、绑定、解绑和 typed CPU 区域访问仍由既有边界负责。
 31. 第 18、21 项的邻页接口与批量发布数量可以扩到 32 页，内核通过默认关闭的 `venuos-fault-around-wide` 选择 32 页；默认保留 8 页。缓存窗口位图迁移为 u32，既有 EOF、身份、权限和回滚检查继续执行，测试在原缓存生命周期用例中覆盖完整位图和批量发布。
 32. `os/StarryOS/kernel/src/mm/aspace/objects.rs` 与既有 `batch/apply.rs` 可拆分数据侧准备并在批次首个可执行 PTE 之前统一完成指令缓存同步；单页入口不变。增强 `test-suit/starryos/qemu/system/syscall-test-exec-cache/src/main.c` 既有回归，覆盖 32 页共享与私有映射，设计见 `MOSSOS-PERFORMANCE.md` 第 7 节。
+33. `os/StarryOS/kernel/src/mm/aspace/domain.rs` 可提供单页条带闭包临界区，复用同一把 IRQ-save 锁；既有 `mod.rs` 与 `batch/apply.rs` 缺页入口消费它，跨页仍使用按序多条带路径，并增强原有 IRQ 恢复 ktest。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

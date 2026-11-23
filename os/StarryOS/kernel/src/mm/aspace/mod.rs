@@ -6751,47 +6751,47 @@ impl AddrSpace {
                 || {
                     let _structure = (owner_transition == PteOwnerTransition::Installed)
                         .then(|| self.pte_domain.lock_structure());
-                    let _stripe = self.pte_domain.lock_range(range);
-                    let pt = &mut self.pt;
-                    let preimage_matches = fault_preimage.matches(range.start, pt);
-                    let result = if !preimage_matches {
-                        Err(PagingError::stale_map_deposit(owner_va))
-                    } else {
-                        // Linux set_ptes synchronizes executable folios before making
-                        // the PTE visible, including read faults on executable VMAs.
-                        let owner = attempt
-                            .prepared()
-                            .materialization
-                            .owner()
-                            .expect("prepared fault retains its page until PTE publication");
-                        owner.page.prepare_executable_mapping(
-                            owner_paddr,
-                            owner_page_size,
-                            desired_flags,
-                        );
-                        match owner_transition {
-                            PteOwnerTransition::Installed => {
-                                let deposit = map_deposit
-                                    .take()
-                                    .expect("fresh page fault must retain its map deposit");
-                                match pt.try_map_page_with(deposit) {
-                                    Ok(()) => Ok(owner_page_size),
-                                    Err(failure) => {
-                                        let (error, deposit) = failure.into_parts();
-                                        map_deposit = Some(deposit);
-                                        Err(error)
+                    self.pte_domain.with_locked_range(range, || {
+                        let pt = &mut self.pt;
+                        let preimage_matches = fault_preimage.matches(range.start, pt);
+                        let result = if !preimage_matches {
+                            Err(PagingError::stale_map_deposit(owner_va))
+                        } else {
+                            // Linux set_ptes synchronizes executable folios before making
+                            // the PTE visible, including read faults on executable VMAs.
+                            let owner =
+                                attempt.prepared().materialization.owner().expect(
+                                    "prepared fault retains its page until PTE publication",
+                                );
+                            owner.page.prepare_executable_mapping(
+                                owner_paddr,
+                                owner_page_size,
+                                desired_flags,
+                            );
+                            match owner_transition {
+                                PteOwnerTransition::Installed => {
+                                    let deposit = map_deposit
+                                        .take()
+                                        .expect("fresh page fault must retain its map deposit");
+                                    match pt.try_map_page_with(deposit) {
+                                        Ok(()) => Ok(owner_page_size),
+                                        Err(failure) => {
+                                            let (error, deposit) = failure.into_parts();
+                                            map_deposit = Some(deposit);
+                                            Err(error)
+                                        }
                                     }
                                 }
+                                PteOwnerTransition::Replaced | PteOwnerTransition::Updated => {
+                                    pt.remap_page(owner_va, owner_paddr, desired_flags)
+                                }
                             }
-                            PteOwnerTransition::Replaced | PteOwnerTransition::Updated => {
-                                pt.remap_page(owner_va, owner_paddr, desired_flags)
-                            }
-                        }
-                    };
-                    result.and_then(|installed_size| {
-                        (installed_size == owner_page_size)
-                            .then_some(installed_size)
-                            .ok_or(PagingError::NotMapped)
+                        };
+                        result.and_then(|installed_size| {
+                            (installed_size == owner_page_size)
+                                .then_some(installed_size)
+                                .ok_or(PagingError::NotMapped)
+                        })
                     })
                 },
             )

@@ -245,3 +245,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `batch/apply.rs` 在 cache backing 守卫与 structure IRQ-save 锁内先清理全部页面，
 再同步一次指令缓存，最后安装 PTE。既有 `syscall-test-exec-cache/src/main.c` 扩展 32 页及两类映射，
 架构指令和其他映射路径不变；设计及验证范围见 `MOSSOS-PERFORMANCE.md` 第 7 节。
+
+单页条带临界区属于 DEVELOPMENT §4.33：`domain.rs` 的私有闭包入口对单页范围直接取得
+既有条带锁，避免固定容量守卫数组构造；`mod.rs` 与 `batch/apply.rs` 的缺页 PTE 更新复用它。
+跨页路径、结构锁和 IRQ 恢复协议保持，既有真实内核测试覆盖两条路径及嵌套状态。

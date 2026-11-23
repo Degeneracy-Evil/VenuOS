@@ -48,49 +48,53 @@ impl AddrSpace {
         let mut applied = 0;
         #[cfg(all(test, axtest))]
         let failure = batch.failure;
-        let result = operation.with_current_page_backings(&batch.pages, || {
-            let _structure = self.pte_domain.lock_structure();
-            // Retained backing pins and the IRQ-saving structure lock cover
-            // every data clean, the instruction sync, and all PTE publication.
-            let mut needs_instruction_sync = false;
-            for leaf in &batch.leaves {
-                let prepared = leaf.attempt.prepared();
-                let owner = prepared
-                    .materialization
-                    .owner()
-                    .expect("prepared read batch retains each owner");
-                let flags = prepared
-                    .materialization
-                    .pte_flags()
-                    .expect("prepared read batch retains read permissions");
-                needs_instruction_sync |=
-                    owner
-                        .page
-                        .clean_executable_mapping_data(owner.paddr, PAGE_SIZE_4K, flags);
-            }
-            if needs_instruction_sync {
-                ax_cpu::cache::flush_icache_all();
-            }
-            for leaf in &mut batch.leaves {
-                let _stripe = self
-                    .pte_domain
-                    .lock_range(leaf.attempt.prepared().plan.range);
-                let Some(deposit) = leaf.attempt.take_map_deposit() else {
-                    return Err(PagingError::NotMapped);
-                };
-                if let Err(failure) = self.pt.try_map_page_with(deposit) {
-                    let (error, deposit) = failure.into_parts();
-                    leaf.attempt.restore_map_deposit(deposit);
-                    return Err(error);
+        let result: Result<Option<()>, PagingError> =
+            operation.with_current_page_backings(&batch.pages, || {
+                let _structure = self.pte_domain.lock_structure();
+                // Retained backing pins and the IRQ-saving structure lock cover
+                // every data clean, the instruction sync, and all PTE publication.
+                let mut needs_instruction_sync = false;
+                for leaf in &batch.leaves {
+                    let prepared = leaf.attempt.prepared();
+                    let owner = prepared
+                        .materialization
+                        .owner()
+                        .expect("prepared read batch retains each owner");
+                    let flags = prepared
+                        .materialization
+                        .pte_flags()
+                        .expect("prepared read batch retains read permissions");
+                    needs_instruction_sync |=
+                        owner
+                            .page
+                            .clean_executable_mapping_data(owner.paddr, PAGE_SIZE_4K, flags);
                 }
-                applied += 1;
-                #[cfg(all(test, axtest))]
-                if failure == Some(TestFailure::AfterPte) {
-                    return Err(PagingError::NoMemory);
+                if needs_instruction_sync {
+                    ax_cpu::cache::flush_icache_all();
                 }
-            }
-            Ok(())
-        });
+                for leaf in &mut batch.leaves {
+                    self.pte_domain.with_locked_range(
+                        leaf.attempt.prepared().plan.range,
+                        || {
+                            let Some(deposit) = leaf.attempt.take_map_deposit() else {
+                                return Err(PagingError::NotMapped);
+                            };
+                            if let Err(failure) = self.pt.try_map_page_with(deposit) {
+                                let (error, deposit) = failure.into_parts();
+                                leaf.attempt.restore_map_deposit(deposit);
+                                return Err(error);
+                            }
+                            Ok(())
+                        },
+                    )?;
+                    applied += 1;
+                    #[cfg(all(test, axtest))]
+                    if failure == Some(TestFailure::AfterPte) {
+                        return Err(PagingError::NoMemory);
+                    }
+                }
+                Ok(())
+            });
         if !matches!(result, Ok(Some(()))) {
             return if applied == 0 {
                 PageFaultApplyOutcome::Cancel(FaultResult::Retry)
