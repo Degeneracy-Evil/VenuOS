@@ -950,3 +950,18 @@ ax-alloc 的宿主 Clippy 和标准库测试不能覆盖 target_os=none 的新�
 ### 44.2 验证和撤回
 
 继续复用真实 MM stale-plan、文件缓存发布、fork/COW、堆回退和 IRQ 测试，执行 Starry bare 目标的 Clippy 矩阵。构建与测量使用同一原始盘、冻结产物和节点 1；体积候选独立记录，不把其收益归入 VMA 克隆减少。无收益或生命周期验证失败时恢复原按值计划，保留既有事务和公共能力。第 34 节此前暂存说明由本轮实际启用状态取代；Starry 112 项 Clippy 组合已通过；恢复原分配器后的真实 RV64 252 项与 LA64 256 项均通过，完整编译性能仍在测量，合入前需领域审查。
+
+
+## 45. 陷阱入口的零页松弛故障
+
+第三十一轮松弛镜像已完成高地址跳转与内核横幅，但进入中断后停滞。独立只读诊断使用同一冻结 ELF、官方原盘和项目生成的 QEMU 命令，以 HMP 暂停观察三次寄存器；没有修改测量镜像，也不把诊断运行计为性能成绩。
+
+### 45.1 实际故障和最小修复
+
+三次观察都显示 CPU0 在 trap_vector_base 内递归 StorePageFault，sepc=0xffffffff80001174、scause=15、stval=0x10，tp 则是有效高地址。最终机器码在该处为 sd t0,0x10(zero)，源代码却指定 tp。LLD 23 的 [relaxHi20Lo12](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/lld/ELF/Arch/RISCV.cpp) 对带 RELAX 标记的小绝对符号执行零页松弛；--no-relax-gp 只关闭另一种转换，不能保护此访问。
+
+LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。两个汇编文件增加局部 option push/norelax/pop，保护全部这类字段访问；不改变偏移、现场、调用约定、中断来源和返回屏障。原 no-relax 构建输出语义不变，已有远跳 tail 修复继续保留。
+
+### 45.2 红绿证据边界
+
+错误镜像的 ELF SHA256 为 f60755ff5b9590e579549b6c1625bf84360bf516a67b12ac6c00678d0bbf0fa3；原始寄存器、精确命令、机器码与符号解析位于本地 logs/mossos-20261123/diagnostic-relax31-registers。该处源代码与修复前相同，故障早于之后的 tail。修复后须在显式松弛配置下核对真实基址机器码并通过非 TLS 与 TLS IRQ 路径；静态检查或默认 no-relax 测试不能替代此证明。验证尚待执行，不预记通过。

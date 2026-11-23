@@ -343,3 +343,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 13. bare 内核 slab 临界区
 
 第三十五轮的私有 slab raw 分支、目标条件 ax-cpu 依赖及锁文件条目已撤回，原分配器实现恢复。完整官方编译为 840.55 s，没有超过第三十三轮的 835.98 s；RV64 252 项与 LA64 256 项真实 bare 测试均通过，但功能通过不替代性能收益。设计及冻结证据保留于 `MOSSOS-PERFORMANCE.md` 第 41 节。
+
+
+## 14. RISC-V CPU 局部偏移的链接保护
+
+两个陷阱汇编入口使用绝对符号表达 tp/t0 内的字段偏移，不能把它们当作零页地址。用局部 `.option norelax` 保留指定基址，避免启用链接松弛后第一次定时器 IRQ 即写入地址 0x10 并递归异常；现场与返回协议不变，默认 no-relax 策略不变。修复和真实红绿证据见 `MOSSOS-PERFORMANCE.md` 第 45 节，并同步架构调试参考。
