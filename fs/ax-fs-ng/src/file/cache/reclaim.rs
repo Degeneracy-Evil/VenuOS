@@ -19,6 +19,13 @@ use super::{CachedFileShared, InodeCacheIndex, PageCache};
 use crate::os::sync::Mutex;
 
 const MAX_RECLAIM_BATCH: usize = 256;
+// Explicit pruning still releases every eligible closed file. Registration
+// may retain this bounded working set; pressure reclaim can evict its pages.
+const REGISTRATION_RETAINED_FILES: usize = if cfg!(feature = "venuos-cache-retention") {
+    128
+} else {
+    0
+};
 
 struct ReclaimGuard;
 
@@ -56,12 +63,13 @@ impl CachedFileRegistry {
     }
 
     fn prune_with(&self, inode_index: &Mutex<InodeCacheIndex>, after_scan: impl FnOnce()) {
-        self.prune_with_candidate_observer(inode_index, after_scan, |_| {});
+        self.prune_with_candidate_observer(inode_index, 0, after_scan, |_| {});
     }
 
     fn prune_with_candidate_observer(
         &self,
         inode_index: &Mutex<InodeCacheIndex>,
+        retained_files: usize,
         after_scan: impl FnOnce(),
         mut before_claim: impl FnMut(&Arc<CachedFileShared>),
     ) {
@@ -74,7 +82,7 @@ impl CachedFileRegistry {
             let removed = {
                 let mut registry = self.files.write();
                 let mut removed = None;
-                while remaining != 0 {
+                while remaining != 0 && registry.len() > retained_files {
                     let Some(cached) = registry.get(position) else {
                         break;
                     };
@@ -190,7 +198,12 @@ pub fn page_cache_reclaim(num_pages: usize) -> usize {
 }
 
 pub(super) fn register_cached_file(file: &Arc<CachedFileShared>) {
-    prune_cached_files();
+    GLOBAL_CACHED_FILES.prune_with_candidate_observer(
+        &super::CACHED_FILE_BY_INODE,
+        REGISTRATION_RETAINED_FILES,
+        || {},
+        |_| {},
+    );
     let mut registry = GLOBAL_CACHED_FILES.files.write();
     if !registry.iter().any(|cached| Arc::ptr_eq(cached, file)) {
         registry.push(file.clone());
@@ -432,6 +445,44 @@ mod tests {
     }
 
     #[test]
+    fn registration_retention_is_bounded_and_does_not_block_pressure_or_explicit_pruning() {
+        let inode_index = Mutex::new(InodeCacheIndex::new());
+        let registry = CachedFileRegistry::new();
+        let lifetimes: AllocVec<_> = (0..4)
+            .map(|_| {
+                let cached = Arc::new(CachedFileShared::new_unbounded(4096));
+                cached
+                    .page_cache
+                    .lock()
+                    .put(0, PageCache::detached_for_test());
+                let lifetime = Arc::downgrade(&cached);
+                registry.files.write().push(cached);
+                lifetime
+            })
+            .collect();
+
+        registry.prune_with_candidate_observer(&inode_index, 2, || {}, |_| {});
+        assert_eq!(registry.files.read().len(), 2);
+        assert_eq!(
+            lifetimes
+                .iter()
+                .filter(|file| file.strong_count() != 0)
+                .count(),
+            2
+        );
+        for lifetime in &lifetimes {
+            if let Some(cached) = lifetime.upgrade() {
+                assert!(!cached.retired.load(Ordering::Acquire));
+                assert_eq!(cached.try_evict_clean_pages(1), 1);
+                assert!(cached.page_cache.lock().is_empty());
+            }
+        }
+        registry.prune(&inode_index);
+        assert!(registry.files.read().is_empty());
+        assert!(lifetimes.iter().all(|file| file.upgrade().is_none()));
+    }
+
+    #[test]
     fn pruning_keeps_a_cache_reopened_during_ownership_claim() {
         // Unrelated inode publication must not affect this registry's lifetime checks.
         let _unrelated_index = super::super::CACHED_FILE_BY_INODE.lock();
@@ -441,7 +492,12 @@ mod tests {
         let weak = Arc::downgrade(&cached);
         registry.files.write().push(cached);
         let mut reopened = None;
-        registry.prune_with_candidate_observer(&inode_index, || {}, |_| reopened = weak.upgrade());
+        registry.prune_with_candidate_observer(
+            &inode_index,
+            0,
+            || {},
+            |_| reopened = weak.upgrade(),
+        );
         let reopened = reopened.expect("the reopen wins before ownership is claimed");
         assert!(
             registry
@@ -477,6 +533,7 @@ mod tests {
         registry.files.write().push(cached);
         registry.prune_with_candidate_observer(
             &inode_index,
+            0,
             || {},
             |_| {
                 let reopened = weak.upgrade().expect("cache remains registered");

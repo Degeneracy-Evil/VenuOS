@@ -317,3 +317,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `os/arceos/modules/axruntime/src/guard/mod.rs` 仅将既有 PendingPreemption 分支移入冷函数，
 保留消费 token 前的 IRQ-return 断言、原 CAS、pending 深度、baton 声明与恢复顺序。
 不同时修改抢占算法；设计与执行证据见 `MOSSOS-PERFORMANCE.md` 第 32 节。
+
+## 8. 缓存登记保留实验
+
+`fs/ax-fs-ng/src/file/cache/reclaim.rs` 增加登记路径的可选保留目标，仍使用同一 registry、弱 inode 索引、原双检查和锁外释放；严格 prune 与压力回收不变。两个 Cargo 特征默认关闭，实验配置位于 `venuos/`；设计及生命周期约束见 `MOSSOS-PERFORMANCE.md` 第 33 节。

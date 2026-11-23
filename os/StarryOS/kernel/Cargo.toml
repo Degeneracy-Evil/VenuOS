@@ -36,6 +36,7 @@ venuos-fault-around-64 = ["venuos-fault-around-wide"]
 venuos-thp-always = []
 venuos-thp-aligned = ["venuos-thp-always"]
 venuos-heap-prefault = []
+venuos-cache-retention = ["ax-fs-ng/venuos-cache-retention"]
 qperf-metrics = ["ax-runtime/qperf-metrics"]
 venuos-fault-metrics = ["dep:venuos-fault-metrics", "ax-fs-ng/venuos-fault-metrics", "ax-runtime/venuos-fault-metrics"]
 # Exposes a debugfs-only synchronization hook used by the real userspace QEMU

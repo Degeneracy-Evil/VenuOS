@@ -112,6 +112,8 @@
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 
+46. `fs/ax-fs-ng/src/file/cache/reclaim.rs` 的登记前清理可通过默认关闭特征有界延长现有干净缓存所有权；严格清理、压力回收和卸载保持原路径。`fs/ax-fs-ng/Cargo.toml` 与 Starry 特征接线沿用既有接缝，设计见 `MOSSOS-PERFORMANCE.md` 第 33 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
