@@ -305,3 +305,9 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 专用基址观察，保留原发布、解绑、普通稳定观察与架构寄存器所有权。私有默认后端沿用原
 寄存器读取，只有 RV64 LinuxCurrent 复用已经建立的排斥。无新 ABI 字段；设计见
 `MOSSOS-PERFORMANCE.md` 第 29 节，合入前需独立领域审查。
+
+## 6. 六十四页只读窗口
+
+第 18、31、32 项已登记的缓存 mapping、backend 与 fault_around 接缝把窗口位图及批量
+上限扩为 64；页索引仍为 u32，默认窗口仍为 8。同步扩展现有缓存最高位及 exec-cache
+用例，不新增所有权或回滚边界；设计与功能证据见 `MOSSOS-PERFORMANCE.md` 第 30 节。

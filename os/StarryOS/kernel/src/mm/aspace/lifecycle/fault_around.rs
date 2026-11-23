@@ -11,14 +11,16 @@ use crate::mm::aspace::{FaultPteSnapshot, PreparedPageFault};
 #[cfg(feature = "venuos-fault-around-batch")]
 mod batch;
 
-const FAULT_AROUND_PAGES: usize = if cfg!(feature = "venuos-fault-around-wide") {
+const FAULT_AROUND_PAGES: usize = if cfg!(feature = "venuos-fault-around-64") {
+    u64::BITS as usize
+} else if cfg!(feature = "venuos-fault-around-wide") {
     u32::BITS as usize
 } else {
     u8::BITS as usize
 };
 
 impl AddrSpace {
-    pub(super) fn fault_around_window(&self, plan: &PageFaultPlan) -> Option<(u8, u32)> {
+    pub(super) fn fault_around_window(&self, plan: &PageFaultPlan) -> Option<(u8, u64)> {
         if plan.preimage != FaultPteSnapshot::NotMapped
             || plan.swapped.is_some()
             || plan.range.size() != PAGE_SIZE_4K
@@ -32,7 +34,7 @@ impl AddrSpace {
         let entry = self.vma_root.lookup_entry(plan.vaddr)?;
         let block = plan.range.start.as_usize() & !(FAULT_AROUND_PAGES * PAGE_SIZE_4K - 1);
         let slot = ((plan.range.start.as_usize() - block) / PAGE_SIZE_4K) as u8;
-        let mut wanted = 0_u32;
+        let mut wanted = 0_u64;
         for bit in 0..FAULT_AROUND_PAGES {
             let address = VirtAddr::from_usize(block + bit * PAGE_SIZE_4K);
             if entry.snapshot().range.contains(address)
@@ -47,7 +49,7 @@ impl AddrSpace {
 
     fn prepare_around_fault(
         plan: PageFaultPlan,
-        window: (u8, u32),
+        window: (u8, u64),
         neighbours: &mut ax_fs_ng::file::CachedReadNeighbours,
     ) -> Result<PreparedPageFault, FaultResult> {
         let (materialization, pins) = plan
@@ -85,7 +87,7 @@ impl MmPin {
         &self,
         plan: PageFaultPlan,
         vaddr: VirtAddr,
-        window: Option<(u8, u32)>,
+        window: Option<(u8, u64)>,
     ) -> FaultResult {
         let Some(window) = window else {
             return self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault);

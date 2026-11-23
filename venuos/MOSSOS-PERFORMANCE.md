@@ -697,3 +697,29 @@ pinned 与稳定读结果一致；原迁移中断夹具保留。cpu-local 全目
 默认契约，实际 RV64 LinuxCurrent 及 ArceOS TLS 的预占、Fair、SMP4 memtest 覆盖寄存器模式与调度。
 完整 BuildStorm 用默认 LLVM 内联预算单独比较，反汇编核对固定路径屏障消除。
 可还原 cpu-local 四个源文件撤回，不涉及用户或磁盘状态迁移。本轮测试状态单独记录，不能把旧内核通过当作新 CPU 路径已通过。
+
+## 30. 六十四页只读预映射
+
+第二十七轮把已有 resident-only 邻页批次增加一个默认关闭的 64 页选择，与第二十六轮相同
+CPU 路径比较。窗口由 128 KiB 扩至 256 KiB，尝试减少只读编译器映射的陷阱、MM 锁和
+epoch 事务次数；不增加可访问范围、不改 VMA 权限，也不让可选邻页发起 I/O。
+
+### 30.1 所有权与容量
+
+`CachedFile::pin_read_page_window`、COW 准备和 `fault_around_window` 的位图改为 u64，
+默认 8 页及原 wide 32 页选择不变。新增 `venuos-fault-around-64` 选择 64 页。
+`CachedReadNeighbours` 保持 i8 相对偏移，最大距离 63 可表示；后端借用数组与共享缓存
+发布上限同步扩至 64。页号仍为 u32，与位图宽度独立，不改文件页索引格式。
+
+没有新的缓存、页所有者或并发协议：每个 PageObject、MappingSlot、provider share、PTE
+preimage、epoch 及 TLB 取消继续由原准备/发布/回滚边界负责。缓存索引锁内仍禁止分配、
+I/O 与任意回调，所有准备在锁外完成。批次增大使准备内存与 IRQ 关闭时长上限增加，
+完整编译没有足够收益时撤回；不扩到 128 页，先选择原生机器字位图的有界方案。
+
+### 30.2 证据与回滚
+
+增强原缓存映射测试的最高位、完整批次、EOF 与非法 slot 证明，仍检查邻页无额外 I/O
+及 pin 排除 truncate。既有 executable-cache 系统用例扩到 64 页，覆盖旧内容退出后同 VA
+重映射的新代码；原批次取消与所有权测试继续复用，不另建实例清单测试。
+最终候选再执行相关 Clippy、标准库和内核检查；每轮只记录实际完成的状态。
+回滚删除 64 页 feature/config 并恢复原位图边界，无磁盘或用户状态迁移，合入前需领域审查。

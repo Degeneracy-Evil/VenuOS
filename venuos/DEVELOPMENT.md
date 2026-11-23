@@ -105,6 +105,8 @@
 
 43. `components/cpu-local/src/{pin,thread}.rs` 与 `register/{mod,riscv}.rs` 可在已固定当前上下文的 unsafe 范围复用本地绑定；普通代际稳定读与 switch 发布保持原样。RISC-V LinuxCurrent 使用专用基址观察，其他架构与 TLS 沿用原寄存器读取；证明与验证见 `MOSSOS-PERFORMANCE.md` 第 29 节。
 
+44. 第 18、31、32 项的邻页位图和缓存批量发布可扩为 64 页，默认关闭的 `venuos-fault-around-64` 选择新窗口；默认 8 页与 wide 32 页不变。原缓存映射测试与执行缓存系统用例覆盖 64 页，设计见 `MOSSOS-PERFORMANCE.md` 第 30 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 

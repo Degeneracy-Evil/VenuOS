@@ -27,7 +27,7 @@ static int run(int mapping)
     long page_size = sysconf(_SC_PAGESIZE);
     if (page_size <= 0)
         return 1;
-    const size_t pages = 32;
+    const size_t pages = 64;
     const size_t length = (size_t)page_size * pages;
     int fd = memfd_create("executable-refault", MFD_CLOEXEC);
     if (fd < 0 || ftruncate(fd, (off_t)length))

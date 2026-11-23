@@ -118,7 +118,7 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
         for number in 0..3 {
             drop(cached.pin_read_page(number).unwrap().unwrap());
         }
-        let (page, neighbours) = cached.pin_read_page_window(1, 1, u32::MAX).unwrap();
+        let (page, neighbours) = cached.pin_read_page_window(1, 1, u64::MAX).unwrap();
         let page = page.unwrap();
         assert_eq!(page.cache_identity(), cached.identity());
         assert_eq!(page.page_number(), 1);
@@ -176,21 +176,28 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
         // Exercise the full mask width with the demand at the final slot.
         // Ready neighbours must be pinned without new backing I/O, including
         // the low and high mask bits; pins still exclude truncation.
-        let backing = Arc::new(CacheTestFile::new(vec![0x63; PAGE_SIZE * 32 + 9]));
+        let backing = Arc::new(CacheTestFile::new(vec![0x63; PAGE_SIZE * 64 + 9]));
         let cached = reopen_cached_file(backing.clone());
-        for number in 0..32 {
+        for number in 0..64 {
             drop(cached.pin_read_page(number).unwrap().unwrap());
         }
         let mut tail = [0; 9];
         cached
-            .read_at(&mut tail[..], (PAGE_SIZE * 32) as u64)
+            .read_at(&mut tail[..], (PAGE_SIZE * 64) as u64)
             .unwrap();
         let reads = backing.state.lock().unwrap().read_calls;
-        let (page, neighbours) = cached.pin_read_page_window(31, 31, u32::MAX).unwrap();
-        assert_eq!(page.as_ref().unwrap().page_number(), 31);
-        assert_eq!(neighbours.len(), 31);
+        {
+            let (first, forward) = cached.pin_read_page_window(0, 0, u64::MAX).unwrap();
+            assert_eq!(first.as_ref().unwrap().page_number(), 0);
+            assert_eq!(forward.len(), 63);
+            assert_eq!(forward.last().unwrap().0, 63);
+            assert_eq!(forward.last().unwrap().1.page_number(), 63);
+        }
+        let (page, neighbours) = cached.pin_read_page_window(63, 63, u64::MAX).unwrap();
+        assert_eq!(page.as_ref().unwrap().page_number(), 63);
+        assert_eq!(neighbours.len(), 63);
         for (number, (offset, pin)) in neighbours.iter().enumerate() {
-            assert_eq!(*offset, number as i8 - 31);
+            assert_eq!(*offset, number as i8 - 63);
             assert_eq!(pin.page_number(), number as u32);
         }
         assert_eq!(backing.state.lock().unwrap().read_calls, reads);
@@ -212,13 +219,13 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
         );
         assert!(
             cached
-                .pin_read_page_window(32, 0, u32::MAX)
+                .pin_read_page_window(64, 0, u64::MAX)
                 .unwrap()
                 .0
                 .is_none()
         );
         assert!(matches!(
-            cached.pin_read_page_window(31, 32, u32::MAX),
+            cached.pin_read_page_window(63, 64, u64::MAX),
             Err(VfsError::InvalidInput)
         ));
         drop(page);
