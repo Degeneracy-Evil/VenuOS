@@ -348,3 +348,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 14. RISC-V CPU 局部偏移的链接保护
 
 两个陷阱汇编入口使用绝对符号表达 tp/t0 内的字段偏移，不能把它们当作零页地址。用局部 `.option norelax` 保留指定基址，避免启用链接松弛后第一次定时器 IRQ 即写入地址 0x10 并递归异常；现场与返回协议不变，默认 no-relax 策略不变。修复和真实红绿证据见 `MOSSOS-PERFORMANCE.md` 第 45 节，并同步架构调试参考。
+
+
+## 15. CPU 局部 guard 的 IRQ 保存
+
+`os/arceos/modules/axruntime/src/guard/mod.rs` 的两个既有入口使用同一 ax-cpu IRQ 保存能力，删除独立读取后再关闭的组合。LoongArch 私有后端先以带 compiler memory clobber 的 CRMD 读取识别已关闭状态，只有原先开启才执行既有原子交换；交换仍返回其实际旧值。没有新 cookie、所有权状态、CAS 或恢复协议，设计和真实测试记录见 `MOSSOS-PERFORMANCE.md` 第 47 节。

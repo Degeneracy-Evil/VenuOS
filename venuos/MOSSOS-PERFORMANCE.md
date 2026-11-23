@@ -980,3 +980,18 @@ LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。�
 ### 46.2 生产验证
 
 该轮尚未构建或测量。当前真实松弛回归先完成，期间不修改其 Rust 或汇编输入；完整 xtask 退出后才可开始下一次构建。最终保留配置仍须执行关键运行检查和官方原盘冷缓存配对。失败或无净收益时删除独立配置，保留本地冻结证据。
+
+
+## 47. CPU 局部 guard 的 IRQ 保存
+
+第四十一轮仅在 `enter_irq` 和 `with_current_cpu_pin` 中复用第 32 轮已有的 save_and_disable_irqs 能力。前者原来先读再写，后者原来先读再有条件关闭；它们需要的事实都是进入临界区之前的 IRQ enable 位。RV64 的两次 CSR 操作可由一次原生保存覆盖，不改变 IRQ 来源或抢占算法。
+
+### 47.1 所有者和恢复
+
+`enter_irq` 把返回的 bool 交给原 RuntimeGuardState。`with_current_cpu_pin` 保持 IRQ 关闭的完整不逃逸闭包，仍只在保存值为 true 时恢复；CpuPin、状态借用和结果的生命周期不变。RuntimePreemptState、None token、硬中断分类、scheduler baton 和退出顺序沿用原实现，不引入新的共享状态或公共接口。`task_runtime::local_irq_restore(false)` 仍显式关闭中断；私有 CpuPin 闭包仍不得启用 IRQ。
+
+### 47.2 架构成本和验证
+
+LoongArch 不能直接套用 RV64 的成本假设。QEMU 10.0.2 的 [CRMD 定义](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/csr.c) 设置 CSRFL_EXITTB，而 [check_csr_flags](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/tcg/insn_trans/trans_privileged.c.inc) 只在写入时结束翻译块；只读 CRMD 可保留在当前块中。因此其私有保存函数先用带 memory clobber 的 csrrd 观察 IE：已经关闭就返回 false，不写 CRMD；开启时继续原 csrxchg，仅修改 IE 并返回交换当时的实际旧位，允许首次观察后发生 IRQ 或迁移。关闭状态下普通本地 IRQ 不能自行重新开启，新的只读分支仍保留编译器临界区边界。
+
+私有 PLV0 读取是本轮新增的 unsafe 指令，原 mask、其他 CRMD 位和用户返回协议不变；合入前仍需领域审查。先运行 ax-cpu 与 ax-runtime 定向 Clippy，再在冻结生产产物后执行真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest，不能用宿主模型证明硬件 IRQ。完整原盘开发对照使用第三十三轮的 O3/内联配置，避免把第四十轮预算变化归入 guard 收益；无收益即撤回入口改动。ax-cpu 40 项与 ax-runtime 29 项 Clippy 已全部通过；真实运行与完整编译性能仍待验证，不预记通过。

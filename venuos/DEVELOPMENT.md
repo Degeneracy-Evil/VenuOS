@@ -126,6 +126,8 @@
 
 52. `components/axcpu/src/arch/riscv64/{trap,trap_tls}.S` 以成对 option push/norelax/pop 保护 CPU 局部绝对偏移的真实基址，防止 LLD 零页松弛错误地改成 x0；默认构建策略不变。同步维护架构调试参考，实际旧镜像故障与修复验证见 `MOSSOS-PERFORMANCE.md` 第 45 节。
 
+53. `os/arceos/modules/axruntime/src/guard/mod.rs` 的 enter_irq 与 with_current_cpu_pin 可复用既有 IRQ 保存能力；`components/axcpu/src/arch/loongarch64/interrupt.rs` 在 IRQ 已关闭时只读 CRMD 并保留 compiler memory clobber，避免冗余写。原 owner、preemption 与恢复规则不变，设计及关键点验证见 `MOSSOS-PERFORMANCE.md` 第 47 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
