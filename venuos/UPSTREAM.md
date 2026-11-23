@@ -353,3 +353,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 15. CPU 局部 guard 的 IRQ 保存
 
 `os/arceos/modules/axruntime/src/guard/mod.rs` 的两个既有入口使用同一 ax-cpu IRQ 保存能力，删除独立读取后再关闭的组合。LoongArch 私有后端先以带 compiler memory clobber 的 CRMD 读取识别已关闭状态，只有原先开启才执行既有原子交换；交换仍返回其实际旧值。没有新 cookie、所有权状态、CAS 或恢复协议，设计和真实测试记录见 `MOSSOS-PERFORMANCE.md` 第 47 节。
+
+
+## 16. 冷文件映射的可选预读
+
+第 54 项接缝在现有 CachedFile/PendingFills 上准备有界冷窗口，默认关闭的 Starry 特征只对允许预读的未锁定只读私有 VMA 启用。新私有 ReadFaultWindow 承载同一 VMA 快照事实；FS 预取失败后仍调用原需求 pin，原 MM 发布、权限和失效机制不变。功能与资源失败证明位于现有缓存 mapping 测试模块，设计及待执行真实验证见 `MOSSOS-PERFORMANCE.md` 第 48 节。

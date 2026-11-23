@@ -234,3 +234,85 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
         cached.set_len(0).unwrap();
     });
 }
+
+#[test]
+fn cold_mapped_read_window_bounds_io_and_preserves_demand_fallback() {
+    with_test_page_provider(true, |provider| {
+        // A cold mapped read prepares only its bounded half-window. Verify
+        // file offsets through distinct bytes, then publish the usual pins.
+        let mut bytes = vec![0; PAGE_SIZE * 64 + 9];
+        for (number, page) in bytes.chunks_mut(PAGE_SIZE).enumerate() {
+            page.fill(number as u8);
+        }
+        let backing = Arc::new(CacheTestFile::new(bytes));
+        let cached = reopen_cached_file(backing.clone());
+        cached
+            .prefetch_mapped_read_window(47, 47, u64::MAX)
+            .unwrap();
+        let (page, neighbours) = cached.pin_read_page_window(47, 47, u64::MAX).unwrap();
+        let mut bytes = [0; PAGE_SIZE];
+        page.as_ref()
+            .unwrap()
+            .backing()
+            .copy_to(BorrowedBuf::from(&mut bytes[..]).unfilled())
+            .unwrap();
+        assert_eq!(bytes, [47; PAGE_SIZE]);
+        assert_eq!(neighbours.len(), 31);
+        assert_eq!(neighbours.first().unwrap().1.page_number(), 32);
+        assert_eq!(neighbours.last().unwrap().1.page_number(), 63);
+        assert_eq!(backing.state.lock().unwrap().read_calls, 1);
+        cached.prefetch_mapped_read_window(64, 0, u64::MAX).unwrap();
+        assert_eq!(backing.state.lock().unwrap().read_calls, 1);
+        drop((page, neighbours));
+
+        // A failed speculative fill must not become the demanded read's
+        // result. A later resident demand must not start new neighbour I/O.
+        let backing = Arc::new(CacheTestFile::new(vec![0x74; PAGE_SIZE * 32]));
+        let cached = reopen_cached_file(backing.clone());
+        backing.fail_next_read.store(true, Ordering::Release);
+        assert_eq!(
+            cached.prefetch_mapped_read_window(17, 17, u64::MAX),
+            Err(VfsError::Io)
+        );
+        let (page, neighbours) = cached.pin_read_page_window(17, 17, u64::MAX).unwrap();
+        assert!(neighbours.is_empty());
+        page.unwrap()
+            .backing()
+            .copy_to(BorrowedBuf::from(&mut bytes[..]).unfilled())
+            .unwrap();
+        assert_eq!(bytes, [0x74; PAGE_SIZE]);
+        cached
+            .prefetch_mapped_read_window(17, 17, u64::MAX)
+            .unwrap();
+        assert_eq!(backing.state.lock().unwrap().read_calls, 1);
+        assert!(
+            cached
+                .pin_read_page_window(17, 17, u64::MAX)
+                .unwrap()
+                .1
+                .is_empty()
+        );
+
+        // Partial allocation failure releases prepared frames before the
+        // original one-page demand is retried with an available provider.
+        let backing = Arc::new(CacheTestFile::new(vec![0x75; PAGE_SIZE * 32]));
+        let cached = reopen_cached_file(backing);
+        let allocated = provider.alloc_count();
+        let released = provider.dealloc_count();
+        provider.fail_after(1);
+        assert_eq!(
+            cached.prefetch_mapped_read_window(17, 17, u64::MAX),
+            Err(VfsError::NoMemory)
+        );
+        provider.fail_after(usize::MAX);
+        assert_eq!(provider.alloc_count() - allocated, 1);
+        assert_eq!(provider.dealloc_count() - released, 1);
+        let (page, neighbours) = cached.pin_read_page_window(17, 17, u64::MAX).unwrap();
+        assert!(neighbours.is_empty());
+        page.unwrap()
+            .backing()
+            .copy_to(BorrowedBuf::from(&mut bytes[..]).unfilled())
+            .unwrap();
+        assert_eq!(bytes, [0x75; PAGE_SIZE]);
+    });
+}

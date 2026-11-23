@@ -30,6 +30,14 @@ use super::{
     vma::{MappingId, VmaDescriptor},
 };
 
+/// One bounded read-fault window and its VMA-authorized I/O policy.
+#[derive(Clone, Copy)]
+pub(super) struct ReadFaultWindow {
+    pub(super) wanted: u64,
+    pub(super) slot: u8,
+    pub(super) cold_read_ahead: bool,
+}
+
 fn mincore_file_visible(location: &axfs_ng_vfs::Location, cred: &crate::task::Cred) -> bool {
     use axfs_ng_vfs::NodePermission;
 
@@ -1245,7 +1253,7 @@ impl MappingOperation {
         flags: MappingFlags,
         access: MappingFlags,
         preimage: FaultPteSnapshot,
-        window: (u8, u64),
+        window: ReadFaultWindow,
     ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
         match &self.kind {
             MappingOperationKind::Cow(cow) => {

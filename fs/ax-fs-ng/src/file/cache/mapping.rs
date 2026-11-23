@@ -18,6 +18,46 @@ impl CachedFile {
             .map(|(page, _)| page)
     }
 
+    /// Best-effort read-ahead for a cold, complete mapped read page.
+    ///
+    /// `number` is the file-page index; `slot` locates it in `wanted`.
+    /// The requested 64-page mask is bounded to the 32-page half containing
+    /// `slot`. Memory-backed, resident or partial EOF demands skip prefetch. This uses
+    /// speculative fill admission; consumers must ignore its errors and use
+    /// `pin_read_page_window` to determine the demanded page's actual result.
+    /// Call outside MM metadata locks and only when VMA advice allows I/O.
+    pub fn prefetch_mapped_read_window(&self, number: u32, slot: u8, wanted: u64) -> VfsResult<()> {
+        if u32::from(slot) >= u64::BITS {
+            return Err(VfsError::InvalidInput);
+        }
+        let demand = 1_u64 << slot;
+        let half = u32::from(slot) / u32::BITS * u32::BITS;
+        let selected = (wanted | demand) & (u64::from(u32::MAX) << half);
+        if selected == demand {
+            return Ok(());
+        }
+        {
+            let cache = self.shared.page_cache.read();
+            if self.in_memory
+                || self.shared.updating.load(Ordering::Acquire)
+                || self
+                    .shared
+                    .mapping_update_in_progress
+                    .load(Ordering::Acquire)
+                || (u64::from(number) + 1) * PAGE_SIZE as u64 > self.shared.len()
+                || cache.peek(&number).is_some()
+            {
+                return Ok(());
+            }
+        }
+        let first = selected.trailing_zeros() as u8;
+        let last = (u64::BITS - 1 - selected.leading_zeros()) as u8;
+        let before = u32::from(slot - first).min(number);
+        let after = u32::from(last - slot);
+        self.prefetch_page_window(number - before, (before + 1 + after) as usize)
+            .map(|_| ())
+    }
+
     /// Pins the demanded page and ready neighbours in one index critical section.
     ///
     /// `slot` is the demanded page's position in a 64-page window. `wanted`

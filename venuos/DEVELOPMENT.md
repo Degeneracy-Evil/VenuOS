@@ -128,6 +128,8 @@
 
 53. `os/arceos/modules/axruntime/src/guard/mod.rs` 的 enter_irq 与 with_current_cpu_pin 可复用既有 IRQ 保存能力；`components/axcpu/src/arch/loongarch64/interrupt.rs` 在 IRQ 已关闭时只读 CRMD 并保留 compiler memory clobber，避免冗余写。原 owner、preemption 与恢复规则不变，设计及关键点验证见 `MOSSOS-PERFORMANCE.md` 第 47 节。
 
+54. `fs/ax-fs-ng/src/file/cache/mapping.rs` 可复用现有 Prefetch 填充来准备冷文件映射窗口；沿用缓存 mapping 测试模块。Starry 的 `backend/{mod,cow}.rs`、`lifecycle/fault_around.rs`、`vma.rs` 与既有 Cargo 特征接缝承载 MM 窗口和 VMA 政策，不更改原 PTE 发布协议。设计、边界和验证见 `MOSSOS-PERFORMANCE.md` 第 48 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

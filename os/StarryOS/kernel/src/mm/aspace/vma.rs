@@ -336,6 +336,14 @@ impl VmaAdvicePolicy {
         dont_dump: false,
     };
 
+    #[cfg(feature = "venuos-fault-around")]
+    pub const fn allows_mmap_read_ahead(self) -> bool {
+        matches!(
+            self.access_pattern,
+            VmaAccessPattern::Normal | VmaAccessPattern::Sequential
+        )
+    }
+
     pub const fn dont_fork(self) -> bool {
         self.dont_fork
     }
