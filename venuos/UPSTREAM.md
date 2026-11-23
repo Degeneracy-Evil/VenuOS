@@ -240,3 +240,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `backend/{mod,cow}.rs`、`cache/mapping.rs` 将位图和借用 backing 集合扩至 32 位/页，
 `batch/apply.rs` 更新数量说明。`cache/tests/mapping.rs` 增强既有生命周期证明，
 覆盖高位、完整批量发布、EOF、无额外 I/O 和 pin 释放。配置仅新增于 `venuos/configs/`。
+
+批次缓存同步属于 DEVELOPMENT §4.32：`objects.rs` 保留完整单页入口并提供私有数据准备，
+`batch/apply.rs` 在 cache backing 守卫与 structure IRQ-save 锁内先清理全部页面，
+再同步一次指令缓存，最后安装 PTE。既有 `syscall-test-exec-cache/src/main.c` 扩展 32 页及两类映射，
+架构指令和其他映射路径不变；设计及验证范围见 `MOSSOS-PERFORMANCE.md` 第 7 节。

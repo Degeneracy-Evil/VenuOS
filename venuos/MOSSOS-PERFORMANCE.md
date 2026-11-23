@@ -137,3 +137,41 @@ IRQ 上下文和 per-CPU 分配器的重复身份校验；LA64 通过独立锚�
 替代方案是保持 8 页、采用 16 页或重做 folio 分配器。本轮先试验 32 页的既有机制，
 使用相同生命周期回归、包含高位与 EOF 的缓存窗口证明及完整编译筛查；没有收益时可关闭 feature。
 设计和实现作为实验分支保留，合入前仍需内存领域审查。
+## 7. 批次缓存同步
+
+第六轮只合并已有只读批次的指令侧同步。`PageObject::prepare_executable_mapping()`
+仍是单页调用的完整入口；新增私有数据侧准备步骤，供批次逐页完成范围验证与清理，
+再在首个 PTE 发布之前调用一次既有 `ax_cpu::cache::flush_icache_all()`。
+
+### 7.1 共同性与保留差异
+
+| 位置 | 数据侧准备 | 指令侧同步 | 所有权与选择 |
+| --- | --- | --- | --- |
+| `components/axcpu/src/arch/riscv64/cache.rs` | coherent CPU stores，无额外指令 | `asm::flush_icache_all` 的 fence.i | 当前目标静态导出，保留用户返回同步 |
+| `components/axcpu/src/arch/loongarch64/cache.rs` | coherent CPU stores，无额外指令 | `asm::flush_icache_all` 的 ibar 0 | 当前目标静态导出 |
+| `components/axcpu/src/arch/aarch64/cache.rs` | 每范围 dc cvau 与 dsb ish | 原有全局指令侧失效和屏障 | 远端异常返回仍完成上下文同步 |
+| `components/axcpu/src/arch/x86_64/cache.rs` | coherent CPU stores，无额外指令 | CPUID 与编译器屏障 | 其他执行 CPU 仍由既有协议协调 |
+| `mm/aspace/objects.rs` | 验证 EXECUTE、缓存属性及 retained frame 范围 | 单页入口仍自行同步 | 持有帧或有效 provider pin |
+| `lifecycle/fault_around/batch/apply.rs` | 对每个有效 leaf 调用数据准备 | 全批次一次，先于任何新 PTE | cache backing 守卫和 structure IRQ-save 锁覆盖全部步骤 |
+
+共同机制放在 MM 批次事务层；目标指令、缓存几何和静态后端选择仍在 axcpu。
+不新增 trait、架构枚举、运行时分派或另一套同步登记状态。
+
+### 7.2 顺序和回滚
+
+所有页面已经完成可失败的准备，帧由批次及 provider pin 保持；缓存 backing 守卫排除替换，
+结构锁关闭中断，避免数据清理、指令同步和 PTE 安装之间发生迁移。
+先逐页清理，不能用短路 any 跳过后续页面；随后一次指令同步，最后按原顺序安装 PTE。
+条带锁和既有 mutation、发布、回滚协议不变。安装失败前发生的缓存维护没有所有权副作用。
+
+替代方案是保留逐页同步或新增全局惰性 fence 协议。前者作为冻结的第五轮基线，
+后者涉及跨核迁移和所有内核写入路径，不纳入本轮。其他单页、populate、protect 调用不改语义。
+回滚可直接恢复第五轮内核，无持久格式和用户 ABI 迁移。
+
+### 7.3 验证矩阵
+
+复用 `syscall-test-exec-cache`，扩展为共享和私有两种映射、32 页逐页执行校验。
+相同输入先在 Linux 6.12.116 双架构及第五轮 LA64 通过，再检验本轮 RV64/LA64。
+该系统回归证明内核写入后的重新取指，不把 QEMU 的结果当作真实缓存硬件的完整证明。
+目标构建和真实 MM ktest 覆盖竞赛双架构；x86_64、AArch64 通过项目静态检查验证共同机制组合，
+其硬件运行保留为未验证范围。最后用未插桩官方编译决定性能收益。

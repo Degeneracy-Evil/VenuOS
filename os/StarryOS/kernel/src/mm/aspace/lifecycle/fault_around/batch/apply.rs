@@ -50,7 +50,10 @@ impl AddrSpace {
         let failure = batch.failure;
         let result = operation.with_current_page_backings(&batch.pages, || {
             let _structure = self.pte_domain.lock_structure();
-            for leaf in &mut batch.leaves {
+            // Retained backing pins and the IRQ-saving structure lock cover
+            // every data clean, the instruction sync, and all PTE publication.
+            let mut needs_instruction_sync = false;
+            for leaf in &batch.leaves {
                 let prepared = leaf.attempt.prepared();
                 let owner = prepared
                     .materialization
@@ -60,10 +63,18 @@ impl AddrSpace {
                     .materialization
                     .pte_flags()
                     .expect("prepared read batch retains read permissions");
-                let _stripe = self.pte_domain.lock_range(prepared.plan.range);
-                owner
-                    .page
-                    .prepare_executable_mapping(owner.paddr, PAGE_SIZE_4K, flags);
+                needs_instruction_sync |=
+                    owner
+                        .page
+                        .clean_executable_mapping_data(owner.paddr, PAGE_SIZE_4K, flags);
+            }
+            if needs_instruction_sync {
+                ax_cpu::cache::flush_icache_all();
+            }
+            for leaf in &mut batch.leaves {
+                let _stripe = self
+                    .pte_domain
+                    .lock_range(leaf.attempt.prepared().plan.range);
                 let Some(deposit) = leaf.attempt.take_map_deposit() else {
                     return Err(PagingError::NotMapped);
                 };

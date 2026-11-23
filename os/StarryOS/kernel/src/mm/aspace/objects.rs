@@ -503,12 +503,29 @@ impl PageObject {
         size: usize,
         flags: ax_runtime::hal::paging::MappingFlags,
     ) {
+        if self.clean_executable_mapping_data(paddr, size, flags) {
+            // arm64 broadcasts invalidation; remote user exception return provides
+            // context synchronization. RISC-V also executes fence.i on user return.
+            ax_cpu::cache::flush_icache_all();
+        }
+    }
+
+    /// Cleans retained RAM before executable publication. The transaction must
+    /// perform instruction synchronization on this CPU before publishing any
+    /// prepared executable PTE, without dropping its frame/provider exclusion.
+    #[must_use]
+    pub(super) fn clean_executable_mapping_data(
+        &self,
+        paddr: PhysAddr,
+        size: usize,
+        flags: ax_runtime::hal::paging::MappingFlags,
+    ) -> bool {
         use ax_runtime::hal::{mem::phys_to_virt, paging::MappingFlags};
 
         if !flags.contains(MappingFlags::EXECUTE)
             || flags.intersects(MappingFlags::DEVICE | MappingFlags::UNCACHED)
         {
-            return;
+            return false;
         }
         let offset = paddr
             .as_usize()
@@ -526,9 +543,7 @@ impl PageObject {
         // executable PTE yet. Cleaning preserves other CPU data; unlike DMA
         // invalidation it cannot discard dirty bytes.
         unsafe { ax_cpu::cache::clean_dcache_range_to_pou(range) };
-        // arm64 broadcasts invalidation; remote user exception return provides
-        // context synchronization. RISC-V also executes fence.i on user return.
-        ax_cpu::cache::flush_icache_all();
+        true
     }
 
     pub fn resident_kind(&self) -> Option<RssKind> {
