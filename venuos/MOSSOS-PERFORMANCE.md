@@ -440,3 +440,27 @@ Arc::make_mut 与现有 infallible String/Arc 创建采用同样的内核 OOM �
 既有 memtest 恢复分支起点，不把没有收益的 unsafe 发布路径留在交付树中。原实验和验证可从
 `2c114f7`、`f13b464` 及本地冻结日志复核。默认 allocator、inode 容量与第十八轮实际启用路径一致。
 第十五轮仅说明组合可能有收益，20 ms tick 仍需在默认 allocator 下独立筛选。
+
+## 20. 官方 RISC-V 模型代码生成
+
+第十九轮只在独立 QEMU 构建配置中启用 Zba、Zbb、Zbs 的代码生成，保持用户态工具链、
+官方工作负载和 QEMU `-cpu rv64` 参数不变。该配置不能直接用于未确认支持这些扩展的实体板。
+
+### 20.1 能力依据
+
+官方 QEMU 10.0.2 的 QMP `query-cpu-model-expansion` 对 rv64 返回三项均为 true，完整输出
+保存在 `official-rv64-cpu-model.jsonl`。源码依据为
+[QEMU v10.0.2 RISC-V CPU](https://github.com/qemu/qemu/blob/v10.0.2/target/riscv/cpu.c)，
+编译器扩展说明见 [LLVM 22.1 RISC-V Usage](https://releases.llvm.org/22.1.0/docs/RISCVUsage.html)。
+本轮不启用向量或新的浮点状态，不改变现有 ABI、上下文保存、缓存维护或物理内存对齐契约。
+
+### 20.2 参数来源与验证
+
+`build-riscv64-qemu-bitmanip.toml` 通过根级 `BuildInfo.rustflags` 追加 target-feature，
+保留自动栈保护、frame pointer、DWARF 与链接参数。构建后核对实际 rustc 参数及 ELF
+RISC-V attributes，再执行原官方完整编译。默认构建配置不变；没有稳定收益时撤回配置。
+
+第十八轮撤回未启用的 allocator/inode 源码后，已构建的 ELF 因布局不同被 fixed-elf
+一致性门禁拒绝，未运行用例，不计为通过；保留 `mm-transition-round18-source-mismatch.log`。
+当前清理后的内核单独冻结为 `round18-clean-rv64`，三个系统用例按其摘要重新验证，
+不放宽 section 比较，也不把拒绝记录当成功。
