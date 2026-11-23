@@ -254,3 +254,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `aspace/vma.rs` 是唯一策略选择点，仍尊重进程禁用和 VMA 建议；`backend/cow.rs`
 复用并增强既有 PMD 实际发布测试，原 `mm-transition-safety/src/main.c` 检查用户可观察隔离与局部变更。
 分配、拆分、失败回退和物理页所有权沿用既有实现，竞赛启用配置只新增到 `venuos/configs/`。
+
+公平服务请求候选属于 DEVELOPMENT §4.35：ax-task 的 config 和 TaskSystem 构造验证拥有请求值，
+ax-runtime 的 build.rs 与 bootstrap 通过可选环境变量传递，默认不覆盖现有 CPU 缩放策略。
+只调整公平类服务请求；构建清单显式记录环境，保留其他调度类与通知契约。

@@ -128,7 +128,7 @@ def run(args):
     }
     # Old preparation manifests can contain inherited, unrelated provenance.
     # Copy only fields that describe this frozen kernel's declared source.
-    for key in ("build_config", "moss_commit", "moss_patch_sha256", "source_worktree"):
+    for key in ("build_config", "build_environment", "moss_commit", "moss_patch_sha256", "source_worktree"):
         if key in saved:
             manifest[key] = saved[key]
     (output / "assets").symlink_to(source / "assets", target_is_directory=True)

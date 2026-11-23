@@ -44,6 +44,7 @@ fn main() -> Result<()> {
     println!("cargo:rerun-if-env-changed=CARGO_FEATURE_EXT_LD");
     println!("cargo:rerun-if-env-changed=SMP");
     println!("cargo:rerun-if-env-changed=AX_SCHEDULER_TICK_MS");
+    println!("cargo:rerun-if-env-changed=AX_SCHEDULER_FAIR_SLICE_NS");
     println!("cargo:rerun-if-env-changed=DWARF");
     println!("cargo:rerun-if-env-changed=AXTEST_COVERAGE");
     println!("cargo:rerun-if-env-changed=CARGO_FEATURE_HOST_TEST");
@@ -146,6 +147,10 @@ fn build_info_source_from(arch: &str, target: &str, mode: &str, config: RuntimeC
     let cpu_capacity = config.cpu_capacity;
     let task_stack_size = config.task_stack_size;
     let scheduler_tick_interval_nanos = config.scheduler_tick_interval_nanos;
+    let scheduler_fair_slice_nanos = match config.scheduler_fair_slice_nanos {
+        Some(nanos) => quote! { Some(#nanos) },
+        None => quote! { None },
+    };
 
     quote! {
         pub const ARCH: &str = #arch;
@@ -158,6 +163,7 @@ fn build_info_source_from(arch: &str, target: &str, mode: &str, config: RuntimeC
         #[cfg(feature = "fs")]
         pub const TASK_STACK_SIZE: usize = #task_stack_size;
         pub const SCHEDULER_TICK_INTERVAL_NANOS: u64 = #scheduler_tick_interval_nanos;
+        pub const SCHEDULER_FAIR_SLICE_NANOS: Option<u64> = #scheduler_fair_slice_nanos;
     }
     .to_string()
 }
@@ -167,6 +173,7 @@ struct RuntimeConfig {
     cpu_capacity: usize,
     task_stack_size: usize,
     scheduler_tick_interval_nanos: u64,
+    scheduler_fair_slice_nanos: Option<u64>,
 }
 
 impl RuntimeConfig {
@@ -177,6 +184,7 @@ impl RuntimeConfig {
             scheduler_tick_interval_nanos: scheduler_tick_interval_nanos(
                 DEFAULT_SCHEDULER_TICK_MS,
             )?,
+            scheduler_fair_slice_nanos: None,
         };
 
         if let Ok(smp) = env::var("SMP") {
@@ -190,6 +198,17 @@ impl RuntimeConfig {
                 ))
             })?;
             config.scheduler_tick_interval_nanos = scheduler_tick_interval_nanos(milliseconds)?;
+        }
+        if let Ok(nanos) = env::var("AX_SCHEDULER_FAIR_SLICE_NS") {
+            let nanos = parse_u64(&nanos).map_err(|err| {
+                invalid_data(format!("failed to parse AX_SCHEDULER_FAIR_SLICE_NS: {err}"))
+            })?;
+            if nanos == 0 || nanos > i64::MAX as u64 {
+                return Err(invalid_data(
+                    "AX_SCHEDULER_FAIR_SLICE_NS must fit a positive signed monotonic interval",
+                ));
+            }
+            config.scheduler_fair_slice_nanos = Some(nanos);
         }
 
         Ok(config)

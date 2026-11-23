@@ -371,6 +371,8 @@ fn validate_config(config: TaskSystemConfig) -> Result<(), TaskError> {
         || config.rt_period_ns() == 0
         || config.rt_runtime_ns() > config.rt_period_ns()
         || config.balance_interval_ns() == 0
+        || config.fair_slice_ns() == 0
+        || config.fair_slice_ns() > crate::time::KTIME_MAX_NANOS
         || config.thread_capacity() == 0
         || config.thread_capacity() > u32::MAX as usize
         || config.batch_limit() == 0
@@ -439,5 +441,24 @@ fn advance_thread_slot_generation(slot: &mut ThreadSlot) -> bool {
     } else {
         slot.generation = next;
         true
+    }
+}
+
+#[cfg(test)]
+mod configuration_tests {
+    use super::*;
+
+    #[test]
+    fn fair_service_requests_must_fit_the_monotonic_domain() {
+        let config = TaskSystemConfig::new(8);
+        for nanos in [1, 20_000_000, i64::MAX as u64] {
+            assert!(validate_config(config.with_fair_slice_ns(nanos)).is_ok());
+        }
+        for nanos in [0, i64::MAX as u64 + 1, u64::MAX] {
+            assert_eq!(
+                validate_config(config.with_fair_slice_ns(nanos)),
+                Err(TaskError::InvalidConfiguration)
+            );
+        }
     }
 }

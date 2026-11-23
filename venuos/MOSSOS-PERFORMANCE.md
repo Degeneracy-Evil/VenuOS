@@ -292,3 +292,37 @@ python3 venuos/scripts/run-frozen-buildstorm.py \
 ```
 
 此处是可复跑的命令形态，尚未结束的实际复测不记为通过。
+
+## 11. 可选公平调度服务请求
+
+`TaskSystemConfig::new()` 的规范化公平请求为 700000 ns，并按最多八个 CPU 的对数因子缩放；
+竞赛双架构当前均为 2.8 ms。MossOS 默认 100 Hz tick 和较长 RR 量子。
+更频繁的抢占、MM 切换和返回同步可能放大 TCG 转换缓存的成本；这是待测假设，
+内核样本占比不能直接证明全部宿主耗时的来源。Linux 也允许调整此吞吐/延迟取舍，
+固定依据为 [v6.12.116 fair.c 的 sysctl_sched_base_slice](https://github.com/gregkh/linux/blob/v6.12.116/kernel/sched/fair.c)。
+
+### 11.1 配置与所有权
+
+第九轮拟增加 `TaskSystemConfig::with_fair_slice_ns()`，由 TaskSystem 构造边界拒绝零与
+超出有限单调时钟域的取值。ax-runtime 的 build.rs 读取可选
+`AX_SCHEDULER_FAIR_SLICE_NS`，生成 Option 常量，bootstrap 消费它；未设置时保留现有按 CPU 缩放的默认值。
+不新增调度器、全局运行时可变状态或每任务策略镜像；既有 TaskSystem 配置仍是唯一策略所有者。
+
+首个候选为绝对 20000000 ns，只调整 Fair 请求，周期 tick 继续 10 ms。
+RR、Deadline、RT、nice 权重、yield、唤醒和跨核通知路径不变。
+代价是某些公平任务的抢占和尾延迟可能增长，必须同时检查唤醒进展；不声称这是适合全部负载的新默认。
+替代方案是继续默认 2.8 ms、改用已有较长周期 tick 或替换调度算法。
+前者作为冻结第八轮基线，改 tick 会同时影响负载均衡回退，替换算法风险更高，先只调一个请求参数。
+
+### 11.2 验证与回退
+
+新接口无现有调用方需要迁移，默认构建保持原行为。配置拒绝验证复用 TaskSystem 构造检查，
+实际 xtask 构建分别证明非法环境拒绝和 20 ms 可用；按受影响包运行 Clippy 与标准库测试。
+真实调度回归复用 ArceOS 的公平唤醒/空闲拉取/抢占检查和 Starry 多线程 exec、MM 系统用例，
+不新增仅断言常量的测试。固定资产清单必须记录环境值，不把相同 TOML 误写成相同调度策略。
+不使用 profiling 耗时计分，最终仍以官方完整编译判定收益。取消环境变量并重新构建即可回退，无持久状态。
+
+```bash
+AX_SCHEDULER_FAIR_SLICE_NS=20000000 cargo xtask starry build \
+  --config venuos/configs/build-riscv64-qemu-thp-always.toml
+```
