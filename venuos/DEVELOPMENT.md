@@ -87,6 +87,8 @@
 33. `os/StarryOS/kernel/src/mm/aspace/domain.rs` 可提供单页条带闭包临界区，复用同一把 IRQ-save 锁；既有 `mod.rs` 与 `batch/apply.rs` 缺页入口消费它，跨页仍使用按序多条带路径，并增强原有 IRQ 恢复 ktest。
 34. 第 18 项的 VMA 策略可通过默认关闭的 `venuos-thp-always` 对匿名 Default 建议尝试现有透明大页路径，继续服从 Avoid、进程禁用和 ExceptAdvised。`vma.rs` 与 `backend/cow.rs` 增强既有策略和 PMD 证明，原 `mm-transition-safety/src/main.c` 扩展大范围、部分保护/撤销及进程开关；设计见 `MOSSOS-PERFORMANCE.md` 第 9 节。
 
+35. `memory/ax-alloc/src/buddy_slab.rs` 可通过默认关闭的 `venuos-parallel-slab` 将远程释放放入已有 owner slab 锁的完整发布临界区，再允许不同所有者的字节操作并行；`memory/ax-alloc/Cargo.toml` 与 Starry Cargo 特性负责可选装配和专用 Clippy 目标。既有 `test-suit/arceos/rust/src/mem/test.rs` 增强 owner 与远端并行回收，设计与证明边界见 `venuos/SLAB-PARALLEL.md`。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 

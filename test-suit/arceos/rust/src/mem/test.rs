@@ -326,8 +326,14 @@ fn test_cross_cpu_free() {
         thread::yield_now();
     }
 
-    thread::spawn(move || {
+    let phase = Arc::new(AtomicUsize::new(0));
+    let remote_phase = phase.clone();
+    let worker = thread::spawn(move || {
         pin_current_to_cpu(remote_cpu);
+        remote_phase.store(1, Ordering::Release);
+        while remote_phase.load(Ordering::Acquire) < 2 {
+            thread::yield_now();
+        }
         for (index, block) in remote_blocks.into_iter().enumerate() {
             verify_block(&block);
             unsafe { free_block(block) };
@@ -335,9 +341,27 @@ fn test_cross_cpu_free() {
                 thread::yield_now();
             }
         }
-    })
-    .join()
-    .unwrap();
+        remote_phase.store(3, Ordering::Release);
+    });
+    while phase.load(Ordering::Acquire) == 0 {
+        thread::yield_now();
+    }
+    phase.store(2, Ordering::Release);
+    // Exercise owner-side drain/recycling while another CPU is publishing
+    // frees. Retained original objects must not be reused before publication.
+    for round in 0..REMOTE_FREE_ROUNDS {
+        let mut blocks = Vec::with_capacity(SLAB_LAYOUT_CASES.len());
+        for (index, case) in SLAB_LAYOUT_CASES.iter().enumerate() {
+            blocks.push(alloc_and_fill(*case, allocation_pattern(index + 32, round)));
+        }
+        while let Some(block) = blocks.pop() {
+            verify_block(&block);
+            unsafe { free_block(block) };
+        }
+        thread::yield_now();
+    }
+    worker.join().unwrap();
+    assert_eq!(phase.load(Ordering::Acquire), 3);
 
     pin_current_to_cpu(owner_cpu);
     let mut recycled = Vec::with_capacity(SLAB_LAYOUT_CASES.len() * REMOTE_FREE_ROUNDS);

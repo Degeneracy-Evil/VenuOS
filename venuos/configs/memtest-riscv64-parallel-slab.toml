@@ -1,0 +1,8 @@
+features = ["arceos-test-suit/memtest", "ax-alloc/venuos-parallel-slab"]
+log = "Info"
+max_cpu_num = 4
+target = "riscv64gc-unknown-none-elf"
+
+[env]
+BACKTRACE = "y"
+DWARF = "y"

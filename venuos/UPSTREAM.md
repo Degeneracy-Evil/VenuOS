@@ -254,3 +254,13 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `aspace/vma.rs` 是唯一策略选择点，仍尊重进程禁用和 VMA 建议；`backend/cow.rs`
 复用并增强既有 PMD 实际发布测试，原 `mm-transition-safety/src/main.c` 检查用户可观察隔离与局部变更。
 分配、拆分、失败回退和物理页所有权沿用既有实现，竞赛启用配置只新增到 `venuos/configs/`。
+
+### 1.6 Slab 所有者锁实验
+
+默认关闭的并行字节路径保留所有者回收排他，设计见 [SLAB-PARALLEL.md](SLAB-PARALLEL.md)。
+
+| 路径 | 类别 | 原因 |
+| --- | --- | --- |
+| `memory/ax-alloc/Cargo.toml`、`src/buddy_slab.rs` | seam | 可选 owner 序列化的远程发布，字节分配保持上下文排他，增加两目标静态配置。 |
+| `os/StarryOS/kernel/Cargo.toml` | seam | 默认关闭特性转发，竞赛配置放在 venuos。 |
+| `test-suit/arceos/rust/src/mem/test.rs` | test | 在原跨核释放场景中并行执行 owner 分配、模式校验和回收。 |
