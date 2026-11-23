@@ -99,6 +99,8 @@
 
 40. `os/StarryOS/kernel/src/mm/aspace/objects.rs` 的私有 RmapEntries 可内联保存首个键，超出含在途 claim 的容量时在原锁外分配、锁内升级；保留 reservation、旧存储的锁外回收和完整图发布契约。设计见 `MOSSOS-PERFORMANCE.md` 第 22 节。
 
+41. `memory/ax-alloc/src/buddy_slab.rs` 的使用量更新可在原外层 heap/IRQ guard 存活期间取得同一统计 raw 锁，避免重复上下文 guard；保留全部 slab IRQ 锁、跨核统计互斥与原快照。词法安全证明、锁顺序与验证见 `MOSSOS-PERFORMANCE.md` 第 24 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 

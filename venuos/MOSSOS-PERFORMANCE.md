@@ -526,3 +526,34 @@ unsafe、锁顺序或磁盘格式。冻结 ELF 显示旧 PageObject 为 88 B；�
 在第二十一轮的 250 项内核测试及所选 Starry 标准库验证通过后，恢复这两轮之前的
 `backend/{mod,cow,file,linear}.rs`，保留第八轮及以前的有效路径。`MappingOperation` 重新按值
 保存策略；新的有界堆预填充与 rmap 内联独立于此表示，继续单独验证和测量。
+
+## 24. 复用分配器外层排斥范围
+
+第二十二轮保留默认全局 heap gate 与全部 per-CPU slab 锁，只让使用量更新复用已经存活的
+IRQ/preemption 排斥范围，避免每次 alloc/free 额外创建一组执行上下文 guard。
+本轮同时使用撤回无收益策略共享后的来源，结果不用于分别估计两者的贡献。
+
+### 24.1 字节与页分配
+
+字节分配在原 retry 闭包内先取得 heap gate，成功后在 guard 释放前取得同一 `usages` 的
+raw spin guard 并计数；释放按相同顺序完成。页与 DMA32 路径把原 `PreemptIrqSaveGuard`
+保留至计数结束，buddy 元数据锁在 backend 返回时已经释放。失败仍在释放所有 guard 后
+进入原有有界 reclaim，不在 callback 中持有 allocator 或统计锁。
+
+没有移除统计锁、降低计数精度或增加另一份计数；`usages()` 继续在原锁下返回完整快照。
+使用 raw 入口的每个位置都有词法可见的外层 guard，raw guard 先析构，外层 guard 后恢复
+原 IRQ/抢占状态。新增嵌套顺序为 heap gate → usage，统计 getter 不取得 heap gate，
+没有 usage → heap 的反向路径；backend/日志回调结束后才取得 usage guard。
+
+### 24.2 安全边界与验证
+
+没有把 per-CPU slab 的 lock_irqsave 换成 raw：`BuddySlabIf::slab_pool()` 是公开安全接口，
+外部安全调用可以绕过 GlobalAllocator facade；不能只依据本仓库当前调用点假设它总有外层排斥。
+统计锁不同，它是私有字段，raw 操作所在方法持有本地的确切 guard，跨 CPU 互斥仍由原锁负责。
+
+另一个方案是拆分统计所有者，并让 snapshot 同时取得 heap 和统计锁；它增加 getter 的锁依赖，
+还可能改变 backend 日志期间查询统计的可重入性，因此本轮不采用。新增 unsafe 只调用原有
+RawSpinLock::lock_raw，没有新的裸指针、资源生命周期或公共接口。合入前仍须领域人员审查。
+
+关键验证先用原 ArceOS SMP4 memtest 覆盖本地/跨核分配释放与对齐，再做 ax-alloc 定向 Clippy、
+竞赛内核构建和完整 BuildStorm。只有实际结束的测试写为通过；实验配置不开采样探针。

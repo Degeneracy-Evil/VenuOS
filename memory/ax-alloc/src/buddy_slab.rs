@@ -208,28 +208,24 @@ impl GlobalAllocator {
     /// Allocate arbitrary number of bytes. Returns the left bound of the
     /// allocated region.
     pub fn alloc(&self, layout: Layout) -> AllocResult<NonNull<u8>> {
-        let result =
-            crate::retry_after_registered_reclaim(crate::layout_reclaim_pages(layout), || {
-                let _heap = self.heap_gate.lock_irqsave();
-                self.inner.alloc(layout).map_err(crate::AllocError::from)
-            });
-        if result.is_ok() {
-            self.usages
-                .lock_irqsave()
-                .alloc(UsageKind::RustHeap, layout.size());
-        }
-        result
+        crate::retry_after_registered_reclaim(crate::layout_reclaim_pages(layout), || {
+            let _heap = self.heap_gate.lock_irqsave();
+            let ptr = self.inner.alloc(layout).map_err(crate::AllocError::from)?;
+            // SAFETY: the live heap guard disables preemption and local IRQs,
+            // excluding same-CPU re-entry until this raw usage guard drops.
+            // The usage lock still serializes accounting with every CPU.
+            unsafe { self.usages.lock_raw() }.alloc(UsageKind::RustHeap, layout.size());
+            Ok(ptr)
+        })
     }
 
     /// Gives back the allocated region to the byte allocator.
     pub fn dealloc(&self, pos: NonNull<u8>, layout: Layout) {
-        {
-            let _heap = self.heap_gate.lock_irqsave();
-            unsafe { self.inner.dealloc(pos, layout) };
-        }
-        self.usages
-            .lock_irqsave()
-            .dealloc(UsageKind::RustHeap, layout.size());
+        let _heap = self.heap_gate.lock_irqsave();
+        unsafe { self.inner.dealloc(pos, layout) };
+        // SAFETY: the lexical heap guard retains IRQ/preemption exclusion
+        // through this accounting update; all readers/writers use this lock.
+        unsafe { self.usages.lock_raw() }.dealloc(UsageKind::RustHeap, layout.size());
     }
 
     /// Allocates contiguous pages.
@@ -239,18 +235,19 @@ impl GlobalAllocator {
         alignment: usize,
         kind: UsageKind,
     ) -> AllocResult<usize> {
-        let addr = crate::retry_after_registered_reclaim(num_pages, || {
+        crate::retry_after_registered_reclaim(num_pages, || {
             // The backend buddy lock owns page metadata. Local context
             // exclusion prevents IRQ re-entry without serializing slab work.
             let _context = PreemptIrqSaveGuard::new();
-            self.inner
+            let addr = self
+                .inner
                 .alloc_pages(num_pages, alignment)
-                .map_err(crate::AllocError::from)
-        })?;
-        self.usages
-            .lock_irqsave()
-            .alloc(kind, num_pages * PAGE_SIZE);
-        Ok(addr)
+                .map_err(crate::AllocError::from)?;
+            // SAFETY: the live context guard excludes migration and local
+            // IRQ re-entry; the backend has released its buddy lock already.
+            unsafe { self.usages.lock_raw() }.alloc(kind, num_pages * PAGE_SIZE);
+            Ok(addr)
+        })
     }
 
     /// Allocates contiguous low-memory pages (physical address < 4 GiB).
@@ -260,16 +257,17 @@ impl GlobalAllocator {
         alignment: usize,
         kind: UsageKind,
     ) -> AllocResult<usize> {
-        let addr = crate::retry_after_registered_reclaim(num_pages, || {
+        crate::retry_after_registered_reclaim(num_pages, || {
             let _context = PreemptIrqSaveGuard::new();
-            self.inner
+            let addr = self
+                .inner
                 .alloc_pages_lowmem(num_pages, alignment)
-                .map_err(crate::AllocError::from)
-        })?;
-        self.usages
-            .lock_irqsave()
-            .alloc(kind, num_pages * PAGE_SIZE);
-        Ok(addr)
+                .map_err(crate::AllocError::from)?;
+            // SAFETY: this context guard remains live through the raw usage
+            // lock; no backend lock or external callback is held here.
+            unsafe { self.usages.lock_raw() }.alloc(kind, num_pages * PAGE_SIZE);
+            Ok(addr)
+        })
     }
 
     /// Allocates contiguous pages starting from the given address.
@@ -285,13 +283,11 @@ impl GlobalAllocator {
 
     /// Gives back the allocated pages starts from `pos` to the page allocator.
     pub fn dealloc_pages(&self, pos: usize, num_pages: usize, kind: UsageKind) {
-        {
-            let _context = PreemptIrqSaveGuard::new();
-            self.inner.dealloc_pages(pos, num_pages);
-        }
-        self.usages
-            .lock_irqsave()
-            .dealloc(kind, num_pages * PAGE_SIZE);
+        let _context = PreemptIrqSaveGuard::new();
+        self.inner.dealloc_pages(pos, num_pages);
+        // SAFETY: local IRQ/preemption exclusion outlives this raw usage
+        // guard, and the backend has released its buddy lock before return.
+        unsafe { self.usages.lock_raw() }.dealloc(kind, num_pages * PAGE_SIZE);
     }
 
     /// Returns the number of allocated bytes in the allocator backend.
