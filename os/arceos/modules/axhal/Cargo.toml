@@ -43,7 +43,6 @@ host-test = [
 pmu = ["ax-cpu/pmu"]
 default = []
 ipi = []
-riscv-published-icache = ["dep:sbi-rt"]
 
 [dependencies]
 axbacktrace.workspace = true
@@ -66,11 +65,3 @@ thiserror.workspace = true
 
 [build-dependencies]
 quote = { workspace = true }
-
-[target.'cfg(target_arch = "riscv64")'.dependencies]
-sbi-rt = { workspace = true, optional = true }
-
-[[package.metadata.clippy.configurations]]
-name = "riscv-published-instructions"
-target = "riscv64gc-unknown-none-elf"
-features = ["uspace", "smp", "ipi", "riscv-published-icache"]

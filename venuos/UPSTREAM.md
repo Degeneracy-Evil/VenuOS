@@ -254,37 +254,3 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `aspace/vma.rs` 是唯一策略选择点，仍尊重进程禁用和 VMA 建议；`backend/cow.rs`
 复用并增强既有 PMD 实际发布测试，原 `mm-transition-safety/src/main.c` 检查用户可观察隔离与局部变更。
 分配、拆分、失败回退和物理页所有权沿用既有实现，竞赛启用配置只新增到 `venuos/configs/`。
-
-公平服务请求候选属于 DEVELOPMENT §4.35：ax-task 的 config 和 TaskSystem 构造验证拥有请求值，
-ax-runtime 的 build.rs 与 bootstrap 通过可选环境变量传递，默认不覆盖现有 CPU 缩放策略。
-只调整公平类服务请求；构建清单显式记录环境，保留其他调度类与通知契约。
-
-公平配置的无效值拒绝合并到原 `task/fair_wake_idle_sibling.rs` 的真实调度用例，
-消费 ax-task 的公开 TaskSystem 构造接口。ax-task 未在现有宿主允许列表中，
-不把未被正式入口选中的私有单测当作已执行证据。候选参数放在竞赛 build TOML 的既有 env 表。
-
-### 1.6 RISC-V 可执行内容发布实验
-
-默认关闭特性保留原用户态入口；全 hart 同步与任务观察代际由 HAL 所有，设计与限制见 [RISCV-ICACHE.md](RISCV-ICACHE.md)。
-
-| 路径 | 类别 | 原因 |
-| --- | --- | --- |
-| `components/axcpu/src/arch/riscv64/uspace.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/arceos/modules/axhal/Cargo.toml` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/arceos/modules/axhal/src/cache.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/arceos/modules/axhal/src/cache/published_user.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/arceos/modules/axruntime/Cargo.toml` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/arceos/modules/axruntime/src/thread/user_entry.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/StarryOS/kernel/src/mm/mod.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/StarryOS/kernel/src/kmod/mod.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/StarryOS/kernel/src/pseudofs/proc.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/StarryOS/kernel/src/syscall/task/ptrace.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/StarryOS/kernel/src/syscall/sys.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
-| `os/StarryOS/kernel/Cargo.toml`、`src/task/user.rs`、`src/mm/aspace/{mod,objects}.rs`、`src/mm/aspace/lifecycle/fault_around/batch/apply.rs` | seam | 默认关闭开关、OS 绑定与发布前同步，复用既有所有权边界。 |
-| `test-suit/starryos/qemu/system/syscall-test-exec-cache/src/main.c` | test | 在原共享/私有重取指证明中增加远端执行与 LOCAL 后迁移。 |
-
-`AddrSpace::write` 的实验守卫在部分 RWX 写入返回错误时仍完成同步；原进入观察 ktest
-验证真实写入前缀与失效观察。确定性红绿证据及失败后状态见 `RISCV-ICACHE.md` 第 3.3 节。
-
-`os/StarryOS/kernel/src/kprobe.rs` 的用户补丁和用户 out-of-line 指令写入绕过 `AddrSpace::write`，
-在既有本地 text sync 后显式调用实验发布协议，其他架构与默认构建保持原路径。

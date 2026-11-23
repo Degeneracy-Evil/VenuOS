@@ -1651,7 +1651,7 @@ pub fn ptrace_setup_singlestep(
     };
     if orig_insn == LOONGARCH_BREAK_INSN {
         tracee.set_ptrace_ss_saved_insn_for(tid, None);
-        crate::mm::sync_user_icache();
+        ax_cpu::cache::flush_icache_all();
         return;
     }
 
@@ -1660,7 +1660,7 @@ pub fn ptrace_setup_singlestep(
         return;
     }
     tracee.set_ptrace_ss_saved_insn_for(tid, Some((next_insn_addr, orig_insn as usize)));
-    crate::mm::sync_user_icache();
+    ax_cpu::cache::flush_icache_all();
 }
 
 #[cfg(target_arch = "riscv64")]

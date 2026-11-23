@@ -7,11 +7,6 @@ name = "ax-runtime"
 repository = "https://github.com/rcore-os/tgoskits"
 version = "0.13.5"
 
-[[package.metadata.clippy.configurations]]
-name = "riscv-published-instructions"
-target = "riscv64gc-unknown-none-elf"
-features = ["uspace", "smp", "riscv-published-icache"]
-
 [features]
 default = []
 
@@ -28,7 +23,6 @@ host-test = [
 ]
 fault-injection = ["ax-task/fault-injection"]
 irq-time-accounting = []
-riscv-published-icache = ["ax-hal/riscv-published-icache"]
 ipi = ["dep:ax-ipi", "ax-hal/ipi"]
 # Scheduler-only users still share ax-ipi's typed, coalescible physical edge;
 # logical pending state remains in ax-task.

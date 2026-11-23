@@ -72,17 +72,8 @@ pub fn new_user_task(
 ) -> impl FnOnce() + Send + 'static {
     move || {
         let curr = current_user_task();
-        #[cfg(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache"))]
-        let context = unsafe {
-            // SAFETY: executable PTEs, kernel code writes and explicit flushes
-            // use the MM publication boundary. Initial bind and exec refresh
-            // additionally cover loader relocation and initial stack writes.
-            UserExecutionContext::bind_with_published_instructions(uctx)
-        };
-        #[cfg(not(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache")))]
-        let context = UserExecutionContext::bind(uctx);
-        let mut uctx =
-            context.expect("user register image must bind to its current runtime context");
+        let mut uctx = UserExecutionContext::bind(uctx)
+            .expect("user register image must bind to its current runtime context");
         let mut futex_context = FutexContext::new(&curr);
 
         if let Some(tid) = (set_child_tid as *mut u32).nullable() {

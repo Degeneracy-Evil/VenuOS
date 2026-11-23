@@ -132,14 +132,6 @@ impl TaskSystemConfig {
         self
     }
 
-    /// Overrides the absolute Fair service request before weight conversion.
-    /// TaskSystem construction rejects zero or an interval outside the finite
-    /// signed monotonic clock domain. Other scheduling classes are unchanged.
-    pub const fn with_fair_slice_ns(mut self, slice_ns: u64) -> Self {
-        self.fair_slice_ns = slice_ns;
-        self
-    }
-
     /// Enables Linux-style RT group bandwidth with an explicit period and quota.
     pub const fn with_rt_bandwidth(mut self, period_ns: u64, runtime_ns: u64) -> Self {
         self.rt_period_ns = period_ns;

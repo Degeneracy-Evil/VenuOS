@@ -99,7 +99,7 @@ impl SectionMemOps for KmodMemSection {
                 // symbols. DMW translations do not consult the page table, so
                 // there are no PTE permissions to update here.
                 if perms.contains(kmod_loader::SectionPerm::EXECUTE) {
-                    crate::mm::sync_user_icache();
+                    ax_cpu::cache::flush_icache_all();
                 }
                 true
             }
@@ -130,7 +130,7 @@ impl Drop for KmodMemSection {
                     self.num_pages,
                     UsageKind::VirtMem,
                 );
-                crate::mm::sync_user_icache();
+                ax_cpu::cache::flush_icache_all();
             }
         }
     }

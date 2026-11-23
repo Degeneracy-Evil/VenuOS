@@ -505,9 +505,8 @@ impl PageObject {
     ) {
         if self.clean_executable_mapping_data(paddr, size, flags) {
             // arm64 broadcasts invalidation; remote user exception return provides
-            // context synchronization. RISC-V publication also covers remote harts
-            // when the optional published-instruction policy is enabled.
-            crate::mm::sync_user_icache();
+            // context synchronization. RISC-V also executes fence.i on user return.
+            ax_cpu::cache::flush_icache_all();
         }
     }
 

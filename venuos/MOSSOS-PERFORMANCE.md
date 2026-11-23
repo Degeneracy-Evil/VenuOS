@@ -295,59 +295,28 @@ python3 venuos/scripts/run-frozen-buildstorm.py \
 
 此处是可复跑的命令形态，尚未结束的实际复测不记为通过。
 
-## 11. 可选公平调度服务请求
+## 11. 调度参数实验
 
-`TaskSystemConfig::new()` 的规范化公平请求为 700000 ns，并按最多八个 CPU 的对数因子缩放；
-竞赛双架构当前均为 2.8 ms。MossOS 默认 100 Hz tick 和较长 RR 量子。
-更频繁的抢占、MM 切换和返回同步可能放大 TCG 转换缓存的成本；这是待测假设，
-内核样本占比不能直接证明全部宿主耗时的来源。Linux 也允许调整此吞吐/延迟取舍，
-固定依据为 [v6.12.116 fair.c 的 sysctl_sched_base_slice](https://github.com/gregkh/linux/blob/v6.12.116/kernel/sched/fair.c)。
+第九轮尝试 20 ms 公平服务请求，第十轮进一步使用 100 ms 周期维护。
+两轮均未改善第八轮结果，现已撤回配置接口、运行时环境解析和相应候选 TOML，
+最终代码使用原有默认公平服务请求与 10 ms 周期。源代码与设计保留在 `d0eac80`、`5869f37`。
 
-### 11.1 配置与所有权
+| 候选 | RV64 官方编译 | 行为验证 | 结论 |
+| --- | --- | --- | --- |
+| 第九轮 20 ms Fair | 898.25 s | 配置拒绝、真实 Fair 唤醒/Idle/hrticks 通过 | 无收益，撤回 |
+| 第十轮 20 ms Fair + 100 ms tick | 899.31 s | kernel-timer 通过，既有 SCHED_BATCH 唤醒断言失败 | 淘汰，不修改断言 |
 
-第九轮增加 `TaskSystemConfig::with_fair_slice_ns()`，由 TaskSystem 构造边界拒绝零与
-超出有限单调时钟域的取值。ax-runtime 的 build.rs 读取可选
-`AX_SCHEDULER_FAIR_SLICE_NS`，生成 Option 常量，bootstrap 消费它；未设置时保留现有按 CPU 缩放的默认值。
-不新增调度器、全局运行时可变状态或每任务策略镜像；既有 TaskSystem 配置仍是唯一策略所有者。
+证据位于 `fair-contract-round9-rv64.log`、`timer-round10-rv64.log` 与 `fair-round10-rv64.log`。
+当时标准库测试通过的是允许列表中的 17 个依赖方，未包含 ax-task；该事实不用于冒充新接口单测。
 
-首个候选为绝对 20000000 ns，只调整 Fair 请求，周期 tick 继续 10 ms。
-RR、Deadline、RT、nice 权重、yield、唤醒和跨核通知路径不变。
-代价是某些公平任务的抢占和尾延迟可能增长，必须同时检查唤醒进展；不声称这是适合全部负载的新默认。
-替代方案是继续默认 2.8 ms、改用已有较长周期 tick 或替换调度算法。
-前者作为冻结第八轮基线，改 tick 会同时影响负载均衡回退，替换算法风险更高，先只调一个请求参数。
+## 12. RISC-V 指令同步实验
 
-### 11.2 验证与回退
+第十一轮以默认关闭的 SBI RFENCE 全 hart 发布、任务 CPU/代际观察替换重复用户返回同步。
+完整编译为 951.18 s，慢于第八轮 896.48 s，故整组机制撤回；最终用户返回仍保留原 `fence.i`。
+不保留没有收益的新 unsafe 入口、固件依赖或用户绑定接口。
 
-新接口无现有调用方需要迁移，默认构建保持原行为。配置拒绝验证在现有真实公平唤醒用例中调用 TaskSystem 构造边界，
-实际 xtask 构建分别证明非法环境拒绝和 20 ms 可用；按受影响包运行 Clippy 与标准库测试。
-真实调度回归复用 ArceOS 的公平唤醒/空闲拉取/抢占检查和 Starry 多线程 exec、MM 系统用例，
-不新增仅断言常量的测试。固定资产清单必须记录环境值，不把相同 TOML 误写成相同调度策略。
-不使用 profiling 耗时计分，最终仍以官方完整编译判定收益。取消环境变量并重新构建即可回退，无持久状态。
-
-```bash
-cargo xtask starry build \
-  --config venuos/configs/build-riscv64-qemu-throughput.toml
-```
-
-ax-task 不在现有 std 允许列表中，第九轮 `--since` 实际通过的是 17 个已列入的依赖方，
-不包含原先新增的私有边界单测。该未执行单测已移除，拒绝验证合并进现有真实 Fair 用例，
-由公开构造入口证明；20 ms 下原有公平唤醒、Batch hrtick 和 Idle 进展部分已先行通过。
-竞赛 throughput TOML 用既有 env 表显式记录请求值，避免仅依靠外部 shell 状态重建。
-
-### 11.3 降低周期唤醒频率的独立候选
-
-第十轮复用既有 `AX_SCHEDULER_TICK_MS=100`，配合 20 ms Fair 请求，
-把周期维护与负载均衡回退从 10 ms 调为 100 ms。公平 hrtick、独立运行时 timer deadline
-和单调时钟频率保持既有协议，不能把它解释为改变官方计时或降低睡眠时钟精度。
-代价是只依赖周期回退的跨核平衡可能多等至 100 ms；这是 BuildStorm 吞吐配置的显式取舍。
-
-初步采样的完整可解析前缀窗口为 profile 会话 200..900 s，共 13084 条有效内核记录，
-属于完整编译的部分区间，不代表完整负载。timer_irq_handler 含栈样本 1616 条，
-其中叶样本 587 条；该证据只支持继续量取中断相关成本，不用样本比例推算墙钟收益。
-保留默认 tick 作为第九轮控制，单独冻结第十轮资产。
-真实 Fair 唤醒/Idle/hrticks 和 kernel-timer 用例同时检查新参数下的进展及运行时期限，
-没有确定收益或进展退化时回到原周期配置。
-
-第九轮完整官方编译为 898.25 s，相比第八轮 896.48 s 未见收益，最终候选恢复默认 Fair 请求。
-第十轮 kernel-timer 通过，但既有 `fair_wake_idle_sibling.rs` 的 SCHED_BATCH 唤醒断言失败，
-证据为 `fair-round10-rv64.log`。100 ms tick 配置淘汰；不修改该断言，最终候选保持 10 ms。
+实验提交 `23674e7`、`555c7f3`、`d9bec4a`、`b22f98c` 留存设计和代码。
+双模式 32 页执行缓存、远端执行与 LOCAL 后迁移在 Linux 6.12.116 和冻结候选均通过；
+解释器四条 exec 路径及 251 项实际内核测试通过。部分可执行写入的错误路径另有确定性红绿证明。
+4 包 185 项 Clippy 与 HAL/runtime 专用 RISC-V 配置 47 项通过。
+这些证据证明实验执行情况，不能弥补其性能退化，也不能替代实体指令缓存证据。

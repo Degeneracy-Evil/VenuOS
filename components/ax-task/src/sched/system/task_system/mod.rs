@@ -371,8 +371,6 @@ fn validate_config(config: TaskSystemConfig) -> Result<(), TaskError> {
         || config.rt_period_ns() == 0
         || config.rt_runtime_ns() > config.rt_period_ns()
         || config.balance_interval_ns() == 0
-        || config.fair_slice_ns() == 0
-        || config.fair_slice_ns() > crate::time::KTIME_MAX_NANOS
         || config.thread_capacity() == 0
         || config.thread_capacity() > u32::MAX as usize
         || config.batch_limit() == 0

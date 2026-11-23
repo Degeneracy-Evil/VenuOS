@@ -70,7 +70,7 @@ impl AddrSpace {
                             .clean_executable_mapping_data(owner.paddr, PAGE_SIZE_4K, flags);
                 }
                 if needs_instruction_sync {
-                    crate::mm::sync_user_icache();
+                    ax_cpu::cache::flush_icache_all();
                 }
                 for leaf in &mut batch.leaves {
                     self.pte_domain.with_locked_range(

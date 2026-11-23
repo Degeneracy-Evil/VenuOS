@@ -27,24 +27,6 @@ use crate::{
     sync::{LockdepMutexExt, Mutex, RawSpinLock, try_reserve_irq_vec},
 };
 
-#[cfg(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache"))]
-#[derive(Default)]
-struct ExecutableWritePublication {
-    dirty: bool,
-}
-
-#[cfg(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache"))]
-impl Drop for ExecutableWritePublication {
-    fn drop(&mut self) {
-        if self.dirty {
-            // The exclusive MM borrow still owns the written mappings. A
-            // later page may fail after an earlier executable span changed;
-            // that prefix must become visible even when write returns Err.
-            crate::mm::sync_user_icache();
-        }
-    }
-}
-
 fn complete_page_fault_with(
     handled: bool,
     vaddr: VirtAddr,
@@ -5824,8 +5806,6 @@ impl AddrSpace {
         if !self.contains_range(start, buf.len()) {
             return Err(StarryError::InvalidInput);
         }
-        #[cfg(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache"))]
-        let mut publication = ExecutableWritePublication::default();
         let mut written = 0;
         while written < buf.len() {
             let address = start
@@ -5864,10 +5844,6 @@ impl AddrSpace {
                     len,
                 );
             }
-            #[cfg(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache"))]
-            {
-                publication.dirty |= flags.contains(MappingFlags::EXECUTE);
-            }
             written += len;
         }
         Ok(())
@@ -5886,7 +5862,7 @@ impl AddrSpace {
             // for this chunk until the callback completes its cache maintenance.
             unsafe { ax_cpu::cache::clean_dcache_range_to_pou(range) };
         })?;
-        crate::mm::sync_user_icache();
+        ax_cpu::cache::flush_icache_all();
         Ok(())
     }
 

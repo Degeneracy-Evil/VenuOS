@@ -2,12 +2,8 @@
 
 use core::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
-#[cfg(not(all(target_arch = "riscv64", feature = "riscv-published-icache")))]
 use ax_cpu::cache::flush_icache_all;
 pub use ax_memory_addr::VirtAddr;
-
-#[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-pub mod published_user;
 
 static KERNEL_TLB_GENERATION: AtomicU64 = AtomicU64::new(0);
 static KERNEL_TLB_READY_CPUS: AtomicUsize = AtomicUsize::new(0);
@@ -420,14 +416,6 @@ unsafe fn flush_tlb_range_thunk(arg: *mut ()) {
 
 /// Flushes the entire instruction cache on all available CPUs.
 pub fn flush_icache_all_cpus() {
-    #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-    published_user::synchronize();
-    #[cfg(not(all(target_arch = "riscv64", feature = "riscv-published-icache")))]
-    flush_icache_all_cpus_legacy();
-}
-
-#[cfg(not(all(target_arch = "riscv64", feature = "riscv-published-icache")))]
-fn flush_icache_all_cpus_legacy() {
     #[cfg(feature = "ipi")]
     {
         let _guard = ax_sync::PreemptGuard::new();
@@ -453,10 +441,7 @@ fn flush_icache_all_cpus_legacy() {
     }
 }
 
-#[cfg(all(
-    feature = "ipi",
-    not(all(target_arch = "riscv64", feature = "riscv-published-icache"))
-))]
+#[cfg(feature = "ipi")]
 unsafe fn flush_icache_all_thunk(_arg: *mut ()) {
     flush_icache_all();
 }

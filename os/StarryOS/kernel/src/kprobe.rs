@@ -196,8 +196,6 @@ impl KprobeAuxiliaryOps for KernelKprobeOps {
             let kvaddr = ax_runtime::hal::mem::phys_to_virt(paddr);
             action(kvaddr.as_mut_ptr());
             ax_cpu::cache::sync_kernel_text(vaddr.align_down_4k(), PAGE_SIZE_4K);
-            #[cfg(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache"))]
-            crate::mm::sync_user_icache();
             return;
         }
         let addr = VirtAddr::from(address);
@@ -257,8 +255,6 @@ impl KprobeAuxiliaryOps for KernelKprobeOps {
         let kvaddr = ax_runtime::hal::mem::phys_to_virt(paddr);
         action(kvaddr.as_mut_ptr());
         ax_cpu::cache::sync_kernel_text(vaddr, PAGE_SIZE_4K);
-        #[cfg(all(target_arch = "riscv64", feature = "venuos-riscv-published-icache"))]
-        crate::mm::sync_user_icache();
         vaddr.as_mut_ptr()
     }
 

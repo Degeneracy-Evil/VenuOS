@@ -26,8 +26,6 @@ use super::{
 pub struct UserExecutionContext {
     registers: UserContext,
     binding: RuntimeUserBinding,
-    #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-    instruction_cache: Option<ax_hal::cache::published_user::UserInstructionCache>,
     _not_send_or_sync: PhantomData<*mut ()>,
 }
 
@@ -67,31 +65,8 @@ impl UserExecutionContext {
         Ok(Self {
             registers,
             binding,
-            #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-            instruction_cache: None,
             _not_send_or_sync: PhantomData,
         })
-    }
-
-    /// Binds a user image whose OS maintains executable-content publication.
-    ///
-    /// # Safety
-    ///
-    /// Throughout this context's lifetime, all kernel executable-content
-    /// publications, including executable PTEs and debugger writes, must complete the HAL's
-    /// `published_user::synchronize` protocol before user execution can observe
-    /// them. Explicit LOCAL flushes must use `synchronize_local`. Ordinary user
-    /// self-modification and ordinary writes into user buffers retain the Linux
-    /// user-space synchronization contract before executing those bytes.
-    #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-    pub unsafe fn bind_with_published_instructions(
-        registers: UserContext,
-    ) -> Result<Self, TaskError> {
-        let mut context = Self::bind(registers)?;
-        ax_hal::cache::published_user::synchronize();
-        context.instruction_cache =
-            Some(ax_hal::cache::published_user::UserInstructionCache::new());
-        Ok(context)
     }
 
     /// Drains scheduler work, validates the current task/mm/root transaction,
@@ -107,8 +82,6 @@ impl UserExecutionContext {
         self.binding.prepare_user_fp_return();
         Ok(PreparedUserEntry {
             registers: &mut self.registers,
-            #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-            instruction_cache: self.instruction_cache.as_mut(),
             _not_send_or_sync: PhantomData,
         }
         .enter())
@@ -130,12 +103,7 @@ impl UserExecutionContext {
                 )
             })
         }
-        .map_err(runtime_status_error)?;
-        #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-        if self.instruction_cache.is_some() {
-            ax_hal::cache::published_user::synchronize();
-        }
-        Ok(())
+        .map_err(runtime_status_error)
     }
 }
 
@@ -157,27 +125,11 @@ impl DerefMut for UserExecutionContext {
 #[must_use = "prepared user entry must be consumed immediately"]
 struct PreparedUserEntry<'entry> {
     registers: &'entry mut UserContext,
-    #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-    instruction_cache: Option<&'entry mut ax_hal::cache::published_user::UserInstructionCache>,
     _not_send_or_sync: PhantomData<*mut ()>,
 }
 
 impl PreparedUserEntry<'_> {
     fn enter(self) -> ReturnReason {
-        #[cfg(all(target_arch = "riscv64", feature = "riscv-published-icache"))]
-        if let Some(instruction_cache) = self.instruction_cache {
-            // SAFETY: private construction follows the final IRQ-off checks.
-            // The nonescaping CPU pin ends before raw entry, which may later
-            // dispatch an IRQ and resume this continuation on another CPU.
-            unsafe {
-                with_current_cpu_pin(|pin| {
-                    let _ = instruction_cache.prepare(pin);
-                });
-                // The unsafe binding supplies executable publication, and the
-                // observation above covers this task's destination hart.
-                return self.registers.run_unchecked_after_instruction_sync();
-            }
-        }
         // SAFETY: construction is private and immediately follows the complete
         // runtime validation while local IRQs remain disabled. Consuming self
         // prevents replay or code insertion through a public guard API.
