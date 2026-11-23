@@ -966,7 +966,7 @@ LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。�
 
 错误镜像的 ELF SHA256 为 f60755ff5b9590e579549b6c1625bf84360bf516a67b12ac6c00678d0bbf0fa3；原始寄存器、精确命令、机器码与符号解析位于本地 logs/mossos-20261123/diagnostic-relax31-registers。该处源代码与修复前相同，故障早于之后的 tail。修复后须在显式松弛配置下核对真实基址机器码并通过非 TLS 与 TLS IRQ 路径；静态检查或默认 no-relax 测试不能替代此证明。修复后相同配置的真实 RV64 252 项与默认 TLS 的抢占/Fair/定时器全部通过；两种最终 ELF 的真实基址均已保存反汇编与摘要证据于本地 trap-norelax-green，非 TLS 为 tp、TLS 为 t0，分别对应实际运行日志。独立冻结生产镜像已到达用户 shell，三次寄存器分别显示 supervisor timer/software/timer 中断（scause=0x8000000000000005/1/5），不再递归 StorePageFault。首次绿色诊断脚本误等未注入的 guest 命令而超时，修正为实际初始化完成事件后正常退出；失败脚本和成功证据分别保留，诊断不计性能分数。
 
-第三十九轮以独立 `build-riscv64-qemu-heap-call-relax.toml` 重试链接松弛，沿用第三十八轮源码与 O3/内联预算。`+relax` 是当前 rustc 标记为不稳定的代码生成特征，保留工具链警告，不引入新 ISA、不修改共享 target JSON，也不关闭保护选项。先验证实际启动，再并行推进同配置内核测试与冻结原盘开发测量；只有两者均通过才保留候选，无收益则撤回配置，保留可独立复用的汇编修复。ax-cpu 40 项 Clippy 组合已通过，同配置 RV64 252 项以及 TLS 抢占/Fair/定时器均通过，完整原盘编译仍在测量。
+第三十九轮以独立 `build-riscv64-qemu-heap-call-relax.toml` 重试链接松弛，沿用第三十八轮源码与 O3/内联预算。`+relax` 是当前 rustc 标记为不稳定的代码生成特征，保留工具链警告，不引入新 ISA、不修改共享 target JSON，也不关闭保护选项。先验证实际启动，再并行推进同配置内核测试与冻结原盘开发测量；只有两者均通过才保留候选，无收益则撤回配置，保留可独立复用的汇编修复。ax-cpu 40 项 Clippy 组合已通过，同配置 RV64 252 项以及 TLS 抢占/Fair/定时器均通过；完整原盘开发筛选为 846.67 s，慢于同源码第三十八轮 no-relax 的 836.12 s。没有取得独立收益，已删除松弛配置，保留默认 no-relax。冻结源码 855a0ba、三组实际运行及汇编修复证据均保留；局部 norelax 修复不依赖该实验开关，可独立复用。
 
 
 ## 46. 体积模式的扩大内联预算
