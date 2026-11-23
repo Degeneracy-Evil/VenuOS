@@ -290,3 +290,5 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 第二十二轮重新登记 memory/ax-alloc/src/buddy_slab.rs：原外层排斥 guard 保持到同一使用量锁更新完成；保留全局 heap gate 和所有 per-CPU slab IRQ 锁，无并行远程释放策略。安全证明见 MOSSOS-PERFORMANCE.md 第 24 节。
 
 堆预填充验证：backend/cow.rs 增加真实 prefill→fork→shrink→注入提交失败→lazy 回退→零页与子进程内容隔离的内核回归；原直接 brk 用例保持源代码不变。详见性能文档第 25 节。
+
+无收益候选合并清理：恢复 objects.rs 在单键 rmap 之前的实现；保留已验证的堆回退测试和 allocator 统计 guard 复用。位操作配置撤回，LA/RV 堆配置使用原 ISA。详见性能文档第 26 节。

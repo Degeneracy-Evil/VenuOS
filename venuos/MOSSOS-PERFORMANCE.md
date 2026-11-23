@@ -576,3 +576,29 @@ RawSpinLock::lock_raw，没有新的裸指针、资源生命周期或公共接�
 临时去掉 NoMemory 回退而保留原 population 和回滚时，同一输入应在明确的 lazy-growth
 断言失败；恢复后运行完整内核测试。该红绿验证记录单独保存，编译失败或未执行目标用例
 不能作为预期失败。测试仅在候选 feature 的真实 axtest 构建中运行，不用 host fake MM 替代。
+
+## 26. 合并有效候选
+
+有界堆预填充第二十轮为 871.79 s，较第十九轮 896.99 s 缩短约 2.8%。第二十一轮叠加
+单键 rmap 为 879.43 s，没有进一步收益，因此恢复原 rmap 存储。Zba/Zbb/Zbs 代码生成
+也未形成独立收益，删除专用配置；堆配置回到默认 ISA，并新增对应 LA64 堆预填充配置。
+原始参数和冻结产物仍可从各轮日志目录复核，不能用现在的配置内容解释旧冻结内核。
+
+### 26.1 回退与内存证明
+
+第二十二轮冻结内核的 brk 77 项、MM 转换、四条解释器路径及两种 32 页可执行映射通过；
+RV64/LA64 SMP4 memtest 及 ax-alloc 5 项 Clippy 通过。预填充回退新用例在去掉回退时，
+明确报出 optional prefill failure must preserve lazy heap growth 并由 xtask 传播失败；
+恢复源码后完整 251 项内核测试通过，来源摘要恢复记录为 `heap-fallback-source-restored.json`。
+
+### 26.2 Linux 对照限制
+
+原 brk C 用例在 Linux 6.12.116 为 76 pass、1 fail，失败是第 475 行把 RLIMIT_DATA
+增加一字节就应允许增长的断言。Linux 串口同时报告 VmData 16384 超过 limit 9033：
+除精确字节检查外，跨页增长还经 `do_brk_flags` → `may_expand_vm` 检查页级 VMA 预算。
+[Linux v7.1 的 do_brk_flags](https://github.com/torvalds/linux/blob/v7.1/mm/vma.c)
+也保留该检查，不能简单归因为版本不同。
+
+Starry 已有初始堆 VMA 与预算策略并不完全等同于该 Linux 输入，故保留原用例与失败记录，
+不放宽断言或给 Linux 启用 ignore_rlimit_data。本轮不修改既有 RLIMIT_DATA 实现；
+77 项 Starry 通过不能证明完整 Linux 一致性，最终兼容性说明须保留这一限制。

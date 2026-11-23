@@ -4,9 +4,6 @@
 # the published OS competition grader wires the contest disk as
 # `-device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0`, while the
 # checked-in StarryOS config only enables the NVMe driver.
-# The official QEMU 10.0.2 rv64 model advertises these ratified extensions.
-# This profile requires Zba/Zbb/Zbs and is not a generic physical-board image.
-rustflags = ["-Ctarget-feature=+zba,+zbb,+zbs"]
 features = [
   "starry-kernel/venuos-heap-prefault",
   "starry-kernel/venuos-fault-around",

@@ -97,7 +97,7 @@
 
 39. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的小步堆增长可通过默认关闭的 `venuos-heap-prefault` 复用现有有界 populate 事务；NoMemory 且回滚完成时保留原按需增长回退，PublishedPendingTlb 不重试。`backend/cow.rs` 的真实堆回退/fork 内容回归复用此事务；设计、驻留差异与验证口径见 `MOSSOS-PERFORMANCE.md` 第 21、25 节。
 
-40. `os/StarryOS/kernel/src/mm/aspace/objects.rs` 的私有 RmapEntries 可内联保存首个键，超出含在途 claim 的容量时在原锁外分配、锁内升级；保留 reservation、旧存储的锁外回收和完整图发布契约。设计见 `MOSSOS-PERFORMANCE.md` 第 22 节。
+40. 第二十一轮的单键 rmap 内联已在 879.43 s 筛选后撤回；没有超过其前驱 871.79 s，存储与 reservation 实现恢复原表示，设计与证据见 `MOSSOS-PERFORMANCE.md` 第 22 节。
 
 41. `memory/ax-alloc/src/buddy_slab.rs` 的使用量更新可在原外层 heap/IRQ guard 存活期间取得同一统计 raw 锁，避免重复上下文 guard；保留全部 slab IRQ 锁、跨核统计互斥与原快照。词法安全证明、锁顺序与验证见 `MOSSOS-PERFORMANCE.md` 第 24 节。
 
