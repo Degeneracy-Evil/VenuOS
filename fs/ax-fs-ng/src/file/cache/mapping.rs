@@ -20,7 +20,7 @@ impl CachedFile {
 
     /// Pins the demanded page and ready neighbours in one index critical section.
     ///
-    /// `slot` is the demanded page's position in an eight-page window. `wanted`
+    /// `slot` is the demanded page's position in a 32-page window. `wanted`
     /// selects optional neighbours. Returned signed offsets are relative to
     /// `number`. Only the demanded page can initiate I/O. Optional pages must
     /// already be resident and complete, and allocation failure disables them.
@@ -28,9 +28,9 @@ impl CachedFile {
         &self,
         number: u32,
         slot: u8,
-        wanted: u8,
+        wanted: u32,
     ) -> VfsResult<(Option<CachedPagePin>, CachedReadNeighbours)> {
-        if slot >= 8 {
+        if u32::from(slot) >= u32::BITS {
             return Err(VfsError::InvalidInput);
         }
         let mut neighbours = Vec::new();
@@ -61,7 +61,7 @@ impl CachedFile {
                     Some(page) => {
                         let pin = CachedPagePin::new(&self.shared, number, page)?;
                         if wanted != 0 {
-                            for bit in 0..8_u8 {
+                            for bit in 0..u32::BITS as u8 {
                                 let offset = bit as i8 - slot as i8;
                                 if wanted & (1 << bit) == 0 {
                                     continue;
@@ -121,7 +121,7 @@ impl CachedFile {
         )
     }
 
-    /// Publishes at most eight complete, resident read pages under one shared guard.
+    /// Publishes at most 32 complete, resident read pages under one shared guard.
     ///
     /// Page numbers must be strictly increasing. Every backing, the shared
     /// layout epoch and EOF are validated before `publish` runs once. Empty,
@@ -134,7 +134,7 @@ impl CachedFile {
         pages: &[(u32, &CachedPageBacking)],
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
-        if pages.is_empty() || pages.len() > u8::BITS as usize {
+        if pages.is_empty() || pages.len() > u32::BITS as usize {
             return Ok(None);
         }
         #[cfg(feature = "venuos-fault-metrics")]

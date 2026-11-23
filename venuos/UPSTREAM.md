@@ -234,3 +234,9 @@ LRU 淘汰与 memtrack 清缓存不撤销已经开始的装载引用。
 CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接缝。
 `ExecutionContextHeader::cpu_area_base()` 从 `raw_cpu_binding()` 的稳定代际直接取地址；
 `cpu_area()` 的 typed 重建、绑定与解绑的原子发布，以及 CPU 安装校验继续由原实现承担。
+
+32 页邻页实验属于 DEVELOPMENT §4.31：`starry-kernel/Cargo.toml` 注册可选宽窗口，
+`lifecycle/fault_around.rs` 与 `batch.rs` 统一按所选窗口计算几何与批次上限；
+`backend/{mod,cow}.rs`、`cache/mapping.rs` 将位图和借用 backing 集合扩至 32 位/页，
+`batch/apply.rs` 更新数量说明。`cache/tests/mapping.rs` 增强既有生命周期证明，
+覆盖高位、完整批量发布、EOF、无额外 I/O 和 pin 释放。配置仅新增于 `venuos/configs/`。

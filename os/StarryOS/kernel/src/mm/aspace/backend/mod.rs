@@ -1245,7 +1245,7 @@ impl MappingOperation {
         flags: MappingFlags,
         access: MappingFlags,
         preimage: FaultPteSnapshot,
-        window: (u8, u8),
+        window: (u8, u32),
     ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
         match &self.kind {
             MappingOperationKind::Cow(cow) => {

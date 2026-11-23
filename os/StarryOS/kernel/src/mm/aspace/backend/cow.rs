@@ -259,7 +259,7 @@ impl CowBackend {
         vaddr: VirtAddr,
         leaf_size: usize,
         access: MappingFlags,
-        window: Option<(u8, u8)>,
+        window: Option<(u8, u32)>,
     ) -> StarryResult<(
         Option<Arc<PageObject>>,
         ax_fs_ng::file::CachedReadNeighbours,
@@ -321,7 +321,7 @@ impl CowBackend {
         flags: MappingFlags,
         access: MappingFlags,
         preimage: FaultPteSnapshot,
-        window: (u8, u8),
+        window: (u8, u32),
     ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
         if preimage == FaultPteSnapshot::NotMapped {
             let (page, neighbours) = self.prepare_read_cache_page_window(
@@ -451,7 +451,7 @@ impl CowBackend {
         let Some((FileBackend::Cached(cache), ..)) = &self.file else {
             return Ok(None);
         };
-        if self.shared || pages.len() > u8::BITS as usize {
+        if self.shared || pages.len() > u32::BITS as usize {
             return Ok(None);
         }
         let Some(first) = pages
@@ -462,7 +462,7 @@ impl CowBackend {
         };
         // A fixed, borrowed slice keeps allocation and arbitrary iterator
         // implementations out of the cache-index critical section.
-        let mut backings = [(first.page_number, &first.backing); u8::BITS as usize];
+        let mut backings = [(first.page_number, &first.backing); u32::BITS as usize];
         for (destination, page) in backings.iter_mut().zip(pages) {
             let Some(source) = page.frame().provider::<CachedFilePage>() else {
                 return Ok(None);

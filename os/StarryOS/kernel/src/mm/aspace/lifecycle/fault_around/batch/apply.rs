@@ -106,7 +106,7 @@ impl AddrSpace {
                 return self.rollback_read_batch(batch, applied);
             }
         }
-        let count = batch.leaves.len() as u32; // bounded by seven neighbours
+        let count = batch.leaves.len() as u32; // bounded by the aligned window
         mutation.set_pte_delta(PteDelta {
             mapped: count,
             ..PteDelta::default()

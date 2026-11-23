@@ -104,7 +104,7 @@ impl MmPin {
         mapping: MappingId,
         neighbours: CachedReadNeighbours,
     ) -> Option<PreparedReadBatch> {
-        if neighbours.is_empty() || neighbours.len() >= u8::BITS as usize {
+        if neighbours.is_empty() || neighbours.len() >= super::FAULT_AROUND_PAGES {
             return None;
         }
         let count = neighbours.len();
@@ -132,7 +132,7 @@ impl MmPin {
             {
                 return None;
             }
-            let block = origin.as_usize() & !(u8::BITS as usize * PAGE_SIZE_4K - 1);
+            let block = origin.as_usize() & !(super::FAULT_AROUND_PAGES * PAGE_SIZE_4K - 1);
             for (offset, pin) in neighbours {
                 let Some(raw) = origin
                     .as_usize()
@@ -141,7 +141,7 @@ impl MmPin {
                     continue;
                 };
                 if raw == origin.as_usize()
-                    || raw & !(u8::BITS as usize * PAGE_SIZE_4K - 1) != block
+                    || raw & !(super::FAULT_AROUND_PAGES * PAGE_SIZE_4K - 1) != block
                 {
                     continue;
                 }
