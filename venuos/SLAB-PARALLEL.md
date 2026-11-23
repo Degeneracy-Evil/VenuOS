@@ -57,3 +57,7 @@ local free 退出 `inner` 临界区后才向 buddy 交还空 slab。remote free 
 
 竞赛配置位于 `venuos/configs/`，保持官方 CPU、内存和镜像口径。
 取消 `venuos-parallel-slab` 即恢复原全局门，没有持久数据迁移。远程路径不增加日志或分配。
+
+RV64/LA64 的实际 SMP4 memtest 均通过，分别记录在 `memtest-round14-rv64.log` 与
+`memtest-round14-la64.log`；启动日志确认 buddy-slab 后端，实际构建参数包含候选特性。
+`ktest-round14-rv64.log` 的 250 项通过；测试只作为真实装配与完整性证据，不宣称竞态必然复现。

@@ -356,6 +356,8 @@ fn test_cross_cpu_free() {
         }
         while let Some(block) = blocks.pop() {
             verify_block(&block);
+            // SAFETY: this loop exclusively owns the allocation and its
+            // retained layout, and releases it exactly once after validation.
             unsafe { free_block(block) };
         }
         thread::yield_now();

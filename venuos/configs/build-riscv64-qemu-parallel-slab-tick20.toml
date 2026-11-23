@@ -1,6 +1,3 @@
-# Experimental memcpy inlining; keep the target ABI and safety flags.
-rustflags = ["-Cllvm-args=--max-store-memcpy=32"]
-
 # StarryOS build config for the QEMU RISC-V64 competition shape.
 #
 # Same driver set as the generated default config, plus `ax-driver/virtio-blk`:
@@ -12,6 +9,7 @@ features = [
   "starry-kernel/venuos-fault-around-batch",
   "starry-kernel/venuos-fault-around-wide",
   "starry-kernel/venuos-thp-always",
+  "starry-kernel/venuos-parallel-slab",
   "ax-runtime/display",
   "ax-runtime/rtc",
   "ax-driver/serial",
@@ -24,3 +22,6 @@ features = [
 ]
 log = "Warn"
 target = "riscv64gc-unknown-none-elf"
+
+[env]
+AX_SCHEDULER_TICK_MS = "20"

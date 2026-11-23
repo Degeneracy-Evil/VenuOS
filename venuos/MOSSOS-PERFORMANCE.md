@@ -320,3 +320,25 @@ python3 venuos/scripts/run-frozen-buildstorm.py \
 解释器四条 exec 路径及 251 项实际内核测试通过。部分可执行写入的错误路径另有确定性红绿证明。
 4 包 185 项 Clippy 与 HAL/runtime 专用 RISC-V 配置 47 项通过。
 这些证据证明实验执行情况，不能弥补其性能退化，也不能替代实体指令缓存证据。
+
+## 13. 内存复制内联预算实验
+
+第十三轮通过 BuildInfo.rustflags 追加 LLVM `--max-store-memcpy=32`，保持 ABI、目标指令集、
+栈保护和帧指针配置。冻结内核 `.text` 从 7575622 增至 7994112 字节，增加约 5.5%；
+完整官方编译为 898.42 s，相比第八轮 896.48 s 未测出收益。候选 TOML 已撤回，
+复现配置与产物保留在提交 `32b5b43` 及冻结资产中。
+
+## 14. 所有者序列化的 Slab 实验
+
+`venuos-parallel-slab` 将远程释放的 CAS、计数和 hint 发布纳入原 owner slab 锁，
+使不同 owner 的字节操作可以并行，继续排除本地 IRQ/迁移；默认路径保留全局门。
+所有权、锁顺序、回退和验证边界见 [SLAB-PARALLEL.md](SLAB-PARALLEL.md)。
+
+初步验证中，现有 SMP4 memtest 的并行分配和跨 CPU 同时回收在 RV64/LA64 通过，
+ax-alloc 的 8 项 Clippy 通过，包含两架构专用组合。冻结第十四轮 RV64 的 250 项 MM 内核测试、
+扩展 COW/保护/丢弃/撤销及四条解释器路径通过；完整性能计时尚待收集。
+
+ArceOS test CLI 不提供自定义 build-config 或 feature 参数，实验通过已有
+`cargo xtask arceos qemu -p arceos-test-suit` 入口，使用 venuos 构建配置显式选择原 memtest
+及候选 allocator 特性，沿用 suite 的 QEMU 配置、失败匹配和完整成功 marker。
+没有临时修改共享测试构建配置，也没有使用原生 Cargo 入口。

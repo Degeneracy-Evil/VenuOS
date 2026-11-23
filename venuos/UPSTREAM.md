@@ -261,6 +261,6 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 
 | 路径 | 类别 | 原因 |
 | --- | --- | --- |
-| `memory/ax-alloc/Cargo.toml`、`src/buddy_slab.rs` | seam | 可选 owner 序列化的远程发布，字节分配保持上下文排他，增加两目标静态配置。 |
+| `memory/ax-alloc/Cargo.toml`、`memory/ax-alloc/src/buddy_slab.rs` | seam | 可选 owner 序列化的远程发布，字节分配保持上下文排他，增加两目标静态配置。 |
 | `os/StarryOS/kernel/Cargo.toml` | seam | 默认关闭特性转发，竞赛配置放在 venuos。 |
 | `test-suit/arceos/rust/src/mem/test.rs` | test | 在原跨核释放场景中并行执行 owner 分配、模式校验和回收。 |
