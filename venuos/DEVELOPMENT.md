@@ -95,6 +95,8 @@
 
 38. `os/StarryOS/kernel/src/mm/aspace/backend/mod.rs` 的私有策略枚举可由 Arc 保留不可变快照，split/shrink 通过写时复制取得独占策略；`backend/{cow,file,linear}.rs` 既有测试只调整内部借用。第十七轮内层来源共享由此取代，设计见 `MOSSOS-PERFORMANCE.md` 第 18 节。
 
+39. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的小步堆增长可通过默认关闭的 `venuos-heap-prefault` 复用现有有界 populate 事务；NoMemory 且回滚完成时保留原按需增长回退，PublishedPendingTlb 不重试。设计、驻留差异与验证口径见 `MOSSOS-PERFORMANCE.md` 第 21 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 

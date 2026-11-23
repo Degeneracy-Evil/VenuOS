@@ -893,18 +893,36 @@ impl AddrSpace {
             } else {
                 let start = VirtAddr::from(map_start);
                 let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
-                self.map_with_permissions_mode_classified(
-                    start,
-                    map_size,
-                    MappingPermissions {
-                        current: flags,
-                        reported: flags,
-                        maximum: flags,
-                    },
-                    false,
-                    MappingOperation::new_alloc(start, PAGE_SIZE_4K, "[heap]"),
-                    MappingPublication::new(false),
-                )?
+                // Small allocator growth can publish one bounded batch rather
+                // than paying a separate user fault and receipt for each page.
+                const HEAP_PREFAULT_LIMIT: usize = 256 * 1024;
+                let prefault =
+                    cfg!(feature = "venuos-heap-prefault") && map_size <= HEAP_PREFAULT_LIMIT;
+                let map_heap = |aspace: &mut Self, populate| {
+                    aspace.map_with_permissions_mode_classified(
+                        start,
+                        map_size,
+                        MappingPermissions {
+                            current: flags,
+                            reported: flags,
+                            maximum: flags,
+                        },
+                        populate,
+                        MappingOperation::new_alloc(start, PAGE_SIZE_4K, "[heap]"),
+                        MappingPublication::new(false),
+                    )
+                };
+                match map_heap(self, prefault) {
+                    Err(StarryError::NoMemory)
+                        if prefault && !self.mutation_gate.needs_repair() =>
+                    {
+                        // The failed unpublished transaction restored its VMA,
+                        // PTE and ownership preimage. Optional prefetch pressure
+                        // must still permit the original lazy-growth request.
+                        map_heap(self, false)?
+                    }
+                    result => result?,
+                }
             }
         } else if new_aligned < old_aligned {
             let unmap_start = initial_mapping_end.max(new_aligned);

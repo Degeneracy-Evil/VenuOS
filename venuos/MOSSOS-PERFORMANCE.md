@@ -464,3 +464,30 @@ RISC-V attributes，再执行原官方完整编译。默认构建配置不变；
 一致性门禁拒绝，未运行用例，不计为通过；保留 `mm-transition-round18-source-mismatch.log`。
 当前清理后的内核单独冻结为 `round18-clean-rv64`，三个系统用例按其摘要重新验证，
 不放宽 section 比较，也不把拒绝记录当成功。
+
+## 21. 有界堆增长预填充
+
+第二十轮针对小步 `brk` 扩张复用现有整段 populate 事务：最多 256 KiB 的新增区间尝试
+一次准备并发布页面，减少之后逐页用户缺页、策略快照和 mutation receipt 的往返。
+该策略通过默认关闭的 `venuos-heap-prefault` 选择，大增长继续按需映射以保留 THP 机会。
+
+### 21.1 语义与所有权
+
+`sys_brk` 的精确 break、范围和 RLIMIT_DATA 检查不变。`resize_heap_break` 仍只处理
+原始请求覆盖的新页面，没有提前暴露 break 以外的 VMA。原 `map_with_permissions_mode_classified`
+与 `apply_populate_area` 持有该 MM 的独占元数据锁，通过现有匿名分配、零填充、PTE/slot/rmap
+发布、回滚和 TLB receipt 完成映射；不另建堆页缓存或复用已撤销的虚拟地址内容。
+
+来源依据为 [Linux v6.12 sys_brk](https://github.com/torvalds/linux/blob/v6.12/mm/mmap.c)。
+Linux 普通增长保持按需路径，本候选会让新页更早驻留，因此 RSS、mincore 驻留、分配延迟
+与内存压力可能不同；不能将其描述成默认 Linux 驻留策略。返回值、权限与字节内容仍须对照。
+
+### 21.2 失败与验证
+
+预填充遇到 NoMemory 时，只有原事务已回滚且 MM 没有 NeedsRepair 才重新执行原按需映射，
+避免把可选预取的物理内存不足变成普通增长失败。PublishedPendingTlb 不重试，仍由现有
+receipt 和对应 break 接管；其他错误原样返回。最多 64 个基页限制单次持锁工作和多余驻留量。
+
+先构建并用完整 BuildStorm 筛选，再在保留候选前运行已有直接 brk 系统回归、MM/COW/撤销
+回归及确定性的预填充回滚证明。不新增只验证 feature 常量或固定阈值的测试。额外驻留和
+持锁尾延迟是明确代价，无收益时移除该可选路径。
