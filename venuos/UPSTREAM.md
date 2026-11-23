@@ -230,3 +230,7 @@ LRU 淘汰与 memtrack 清缓存不撤销已经开始的装载引用。
 批量页所有者查重复用 DEVELOPMENT §4.29 的 `aspace/mod.rs` 接缝。
 `publish_prepared_pte_owners()` 排序单独收集的键，替代逐项线性 contains；
 原始发布顺序和提交前拒绝重复的边界不变，不增加新的页面登记状态。
+
+CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接缝。
+`ExecutionContextHeader::cpu_area_base()` 从 `raw_cpu_binding()` 的稳定代际直接取地址；
+`cpu_area()` 的 typed 重建、绑定与解绑的原子发布，以及 CPU 安装校验继续由原实现承担。

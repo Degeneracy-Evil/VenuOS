@@ -81,6 +81,7 @@
 27. `components/axcpu/src/arch/loongarch64/user_copy.S` 的普通用户复制：同对齐余数时增加对齐机器字路径，全部访问沿用普通异常表，存储成功后才推进指针和剩余长度。`os/StarryOS/kernel/src/mm/access.rs` 的内核测试验证范围和故障进度；`test-suit/starryos/qemu/system/mm-transition-safety/src/main.c` 增强既有 COW 复制与父进程隔离判定。
 28. `os/StarryOS/kernel/src/mm/loader.rs` 的 ELF 重定位职责与缓存锁范围：动态主程序及解释器按需映射，静态 PIE 保留既有路径；不可变缓存条目可以用稳定引用在 LRU 锁外使用。独立回归新增于 `test-suit/starryos/venuos-elf-interpreter/`，设计与快速迭代证据见 `venuos/MOSSOS-PERFORMANCE.md`。
 29. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的批量 PTE 所有者重复检查：排序独立键数组并检查相邻项，保留原准备和发布顺序、可失败的预分配及回滚边界；复用 fork/COW 和 MM 生命周期回归。
+30. `components/cpu-local/src/thread.rs` 的原始 CPU 基址读取：通过既有稳定绑定代际返回原始地址，避免为读取地址再次构造区域对象；初始化、安装、绑定、解绑和 typed CPU 区域访问仍由既有边界负责。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。

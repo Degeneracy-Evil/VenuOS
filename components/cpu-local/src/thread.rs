@@ -104,7 +104,10 @@ impl ExecutionContextHeader {
 
     /// Returns the raw bound area base used by architecture trap entry.
     pub fn cpu_area_base(&self) -> Option<usize> {
-        self.cpu_binding().map(|binding| binding.area.base())
+        // Installation/binding already validated the immutable area identity.
+        // Observing its raw base needs the stable binding epoch, not another
+        // reconstruction of the shutdown-lifetime prefix on every hot read.
+        self.raw_cpu_binding().map(|(area_base, _)| area_base)
     }
 
     pub(crate) unsafe fn bind_cpu(
