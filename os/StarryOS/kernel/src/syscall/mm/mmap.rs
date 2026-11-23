@@ -373,9 +373,28 @@ pub fn sys_mmap(
             .as_usize()
             .saturating_sub(STACK_GUARD_GAP);
         let limit = VirtAddrRange::new(aspace.base(), VirtAddr::from(upper));
-        find_mapping_start(VirtAddr::from(aligned), aspace.base(), |hint| {
-            aspace.find_free_area(hint, length, limit, align)
-        })?
+        // Prefer a THP-sized hole only for unhinted ordinary private anonymous
+        // mappings. An aligned search is optional: fragmented address spaces
+        // retain the original base-page fallback and exact requested length.
+        let prefer_thp_alignment = cfg!(feature = "venuos-thp-aligned")
+            && anonymous
+            && map_type == MmapFlags::PRIVATE
+            && page_size == PAGE_SIZE_4K
+            && addr == 0
+            && length.is_multiple_of(PAGE_SIZE_2M)
+            && curr_aspace.transparent_huge_page_mode()
+                == crate::mm::TransparentHugePageMode::Enabled;
+        let alignments: &[usize] = if prefer_thp_alignment {
+            &[PAGE_SIZE_2M, PAGE_SIZE_4K]
+        } else {
+            &[align]
+        };
+        find_mapping_start(
+            VirtAddr::from(aligned),
+            aspace.base(),
+            alignments,
+            |hint, align| aspace.find_free_area(hint, length, limit, align),
+        )?
     };
 
     // IonBufferFile 特殊处理：直接线性映射物理地址，跳过通用 file_mmap/device_mmap 路径。
