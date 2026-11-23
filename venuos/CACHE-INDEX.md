@@ -279,7 +279,8 @@ LA64 的 Linux 参考在两批之间明显波动，不能把第一批的 5.76% �
 
 ### 4.7 最终源码复核
 
-最终验证快照为 `19627dae984b14112641c3e382d094d67c64660c`，根工作区保留未提交改动。
+最终验证快照为 `19627dae984b14112641c3e382d094d67c64660c`；根工作区随后提交为
+`9bcd2dfb9e4e23a924c9d23199d812da73bc2708`，提交后复测见第 4.8 节。
 它相对首次计时版本收紧了可变条目及其迭代器的任务约束，补充共享发布契约说明、可移植基页
 夹具和内核测试格式化。`cargo fmt` 未遍历的 `include!` 模块另用固定工具链
 `rustfmt --edition 2024 --check` 核对，未引入范围外的格式化改动。
@@ -302,6 +303,50 @@ LA64 的 Linux 参考在两批之间明显波动，不能把第一批的 5.76% �
 因此复用同一客户机代码已经取得的双架构内核、ABI 和无采样计时证据，不把新类型约束描述成
 额外的运行时提速。最终冻结文件位于 `delivered-<arch>/`，对应源码哈希已与根工作区核对；
 未采用的批次原型仅保留在实验工作树及日志中。
+
+### 4.8 提交后复测
+
+实现已提交为 `9bcd2dfb9e4e23a924c9d23199d812da73bc2708`。从干净的根工作区通过
+`cargo xtask starry build --config venuos/configs/build-<arch>-qemu-fault-around-batch.toml`
+重新构建，两架构客户机 `.bin` 与第 4.7 节的最终验证产物逐字节一致。
+本轮分别使用三组互不重叠的物理核和独立磁盘副本，LA64 固定 12 vCPU、RV64 固定 8 vCPU，
+均为 8 GiB 内存、官方 QEMU 10.0.2。每轮启动前核对镜像页缓存为 0；官方预构建仍会预热
+正式计时的输入。CPU 按 NUMA 节点绑定并预留 SMT 同胞，宿主内存保持默认放置策略。
+
+| 架构 | 三轮正式耗时 / 秒 | 中位数 / 秒 | 范围 / 秒 | 最大宿主 RSS / GiB | 输出字节 |
+| --- | --- | --- | --- | --- | --- |
+| LA64 | 811.91, 815.56, 807.01 | 811.91 | 807.01–815.56 | 2.994 | 1714568 |
+| RV64 | 980.64, 976.72, 986.37 | 980.64 | 976.72–986.37 | 3.175 | 1681000 |
+
+六轮官方脚本及判分均成功；计时未启用 metrics 或 qperf。随后对同一冻结内核分别执行一次
+完整编译采样，使用 QEMU 11.1.1 与 qperf 全局内核 19 Hz、栈深上限 256、队列 4096、
+回调步长 256。`buildstorm-profile.py::analyze_qperf()` 核对运行地址与 ELF，按串口接收时间
+近似划分编译区间；三个区间的折叠栈权重逐项相加相等，无丢失或重复。
+
+| 架构 | 原始 / 编译段样本 | 编译段仅有叶的样本 | 实际最大栈深 | 火焰图 |
+| --- | --- | --- | --- | --- |
+| LA64 | 27,617 / 26,166 | 69 | 37 | [编译段](logs/flamegraph-single-20261123/full-la64/la64-1/timed/flamegraph.svg)、[完整会话](logs/flamegraph-single-20261123/full-la64/la64-1/full/flamegraph.svg)、[非计时](logs/flamegraph-single-20261123/full-la64/la64-1/non-timed/flamegraph.svg) |
+| RV64 | 35,121 / 32,763 | 150 | 36 | [编译段](logs/flamegraph-single-20261123/full-rv64/rv64-1/timed/flamegraph.svg)、[完整会话](logs/flamegraph-single-20261123/full-rv64/rv64-1/full/flamegraph.svg)、[非计时](logs/flamegraph-single-20261123/full-rv64/rv64-1/non-timed/flamegraph.svg) |
+
+两次采样的 `dropped_samples`、`sample_failures`、坏记录和栈深截断样本均为 0。仅有叶的样本
+保留在图中，不能视为成功恢复的完整调用链。额外的 `timed-inline/` 解析保留相同样本集合，
+用来核对索引锁的类型与调用来源。以下比例的分母为编译段内核 CPU 样本，调用链项可相互
+重叠，不能相加，也不代表阻塞墙钟时间或整个编译的耗时比例。
+
+| 样本位置 | LA64 | RV64 |
+| --- | --- | --- |
+| `memcpy` 两个实现的叶样本 | 3,467（13.250%） | 3,240（9.889%） |
+| `MmPin::handle_page_fault_result` 调用链 | 13,970（53.390%） | 12,444（37.982%） |
+| `CachedFile::pin_read_page_window` 调用链 | 346（1.322%） | 407（1.242%） |
+| `MappingOperation::with_current_page_backing` 调用链 | 463（1.769%） | 398（1.215%） |
+| 包含 `CacheIndex` 的 PI 慢路径调用链 | 6（0.023%） | 3（0.009%） |
+
+共享索引 PI 慢路径的 CPU 占比已很低，缺页总路径与内存复制仍有明显开销；本轮没有新的
+Linux 配对运行，不据此更新与 Linux 的性能差距，也不将采样耗时计入正式成绩。
+逐项身份、绑核、缓存前置条件、成功标记与样本分区的核对结果见
+[审计记录](logs/flamegraph-single-20261123/audit.json)，原始逐轮数据见
+[计时汇总](logs/flamegraph-single-20261123/timing-summary.json)，热点计数及其计算脚本位于
+[本轮目录](logs/flamegraph-single-20261123/)。
 
 ## 5. 系统调用兼容性
 
