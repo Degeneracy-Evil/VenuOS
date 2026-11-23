@@ -1798,7 +1798,13 @@ impl AddrSpace {
             // another root is installed and the local TLB is flushed.
             let live_targets =
                 pending_targets & tlb_targets.load(core::sync::atomic::Ordering::Acquire);
-            if request.ranges.is_empty() && live_targets != 0 {
+            // A full hardware invalidation covers a superset of the receipt.
+            // Keep its original targets and acknowledge only after completion.
+            let full_flush = request.ranges.is_empty()
+                || (cfg!(feature = "venuos-tlb-batch-all")
+                    && (request.ranges.len() > 1
+                        || request.ranges.iter().any(|range| range.size > PAGE_SIZE_4K)));
+            if full_flush && live_targets != 0 {
                 ax_runtime::hal::cache::flush_tlb_all_on_cpus(live_targets)
                     .map_err(Self::map_tlb_shootdown_error)?;
             } else if live_targets != 0 {

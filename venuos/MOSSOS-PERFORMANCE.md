@@ -994,7 +994,7 @@ LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。�
 
 LoongArch 不能直接套用 RV64 的成本假设。QEMU 10.0.2 的 [CRMD 定义](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/csr.c) 设置 CSRFL_EXITTB，而 [check_csr_flags](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/tcg/insn_trans/trans_privileged.c.inc) 只在写入时结束翻译块；只读 CRMD 可保留在当前块中。因此其私有保存函数先用带 memory clobber 的 csrrd 观察 IE：已经关闭就返回 false，不写 CRMD；开启时继续原 csrxchg，仅修改 IE 并返回交换当时的实际旧位，允许首次观察后发生 IRQ 或迁移。关闭状态下普通本地 IRQ 不能自行重新开启，新的只读分支仍保留编译器临界区边界。
 
-私有 PLV0 读取是本轮新增的 unsafe 指令，原 mask、其他 CRMD 位和用户返回协议不变；合入前仍需领域审查。先运行 ax-cpu 与 ax-runtime 定向 Clippy，再在冻结生产产物后执行真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest，不能用宿主模型证明硬件 IRQ。完整原盘开发对照使用第三十三轮的 O3/内联配置，避免把第四十轮预算变化归入 guard 收益；无收益即撤回入口改动。ax-cpu 40 项与 ax-runtime 29 项 Clippy 已全部通过；真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest 以及双架构 IPI 已全通过。IPI 用例直接比较开启/关闭状态下远程回调前后的真实 IRQ 位及精确回调次数；完整原盘开发编译为 843.44 s，未超过第三十三轮 835.98 s；已撤回本轮两个 guard 入口及 LA 只读分支，两个源文件逐字恢复实验前版本，保留第 32 轮原生 IRQ 保存能力。恢复后的静态检查随下一候选覆盖，不把八项功能通过当作性能收益。
+私有 PLV0 读取是本轮新增的 unsafe 指令，原 mask、其他 CRMD 位和用户返回协议不变；合入前仍需领域审查。先运行 ax-cpu 与 ax-runtime 定向 Clippy，再在冻结生产产物后执行真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest，不能用宿主模型证明硬件 IRQ。完整原盘开发对照使用第三十三轮的 O3/内联配置，避免把第四十轮预算变化归入 guard 收益；无收益即撤回入口改动。ax-cpu 40 项与 ax-runtime 29 项 Clippy 已全部通过；真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest 以及双架构 IPI 已全通过。IPI 用例直接比较开启/关闭状态下远程回调前后的真实 IRQ 位及精确回调次数；完整原盘开发编译为 843.44 s，未超过第三十三轮 835.98 s；已撤回本轮两个 guard 入口及 LA 只读分支，两个源文件逐字恢复实验前版本，保留第 32 轮原生 IRQ 保存能力。恢复后的静态检查已随下一候选覆盖，不把八项功能通过当作性能收益。
 
 
 ## 48. 冷文件映射的有界预读设计
@@ -1020,3 +1020,18 @@ CowBackend 在原 cache domain 和 MM pin 已取得、但 MM 元数据锁未持�
 在既有 mapping 模块新增一项完整冷读窗口行为测试，验证冷窗口偏移与不同页内容、仅一次合并读取、EOF、失败后的需求页回退、驻留命中不读取冷邻页、部分分配失败释放帧等断言；原身份、EOF 与发布测试保持原判定，不新增字段回读测试。真实 MM 批次取消、stale-plan、fork/COW 与 exec-cache 继续验证原发布机制；保留配置还须通过实际目标上的完整编译与关键系统回归，宿主 FS 测试不能代替这些证据。两份原始 queued patch 与摘要均保留；非连续需求偏移用于确保失败回退的旧窗口确为一页，偏移 0 的旧路径默认四页，不能误判。ax-fs-ng 与 Starry 合计 124 项 Clippy 组合全部通过，包括新增特征的四架构检查；`cargo xtask test --since 160ea3e` 确认选中 ax-fs-ng 及受影响依赖，17 个包全部通过，包括完整冷窗口、一次 I/O 失败回退、部分分配释放及原缓存发布测试。真实 RV64 252 项、两种模式的 64 页可执行映射重缺页、完整 MM 转换/COW/THP 回归均通过，且两项用户回归实际启动冻结第四十二轮 ELF。完整原盘开发编译为 855.62 s，慢于同源码基线第四十一轮 843.44 s；RSS 从 2,924,474,368 增至 3,126,198,272 字节。因此 32 页冷预读不作为保留候选，下一轮先关闭此特征，再比较更小窗口与 TLB 策略，避免继续扩大无效预取。
 
 已知基线缺口 MOSS48.1：pin_read_page_window 的既有 ReadAheadState.plan 与 prefetch_after_read 没有 VMA advice 输入，旧需求预读仍可能在 MADV_RANDOM 后加载邻页。新开关仅禁止新增的冷 read-around，不把原提示兼容性写成完整正确；最终 madvise/233 对照必须保留此部分正确结论及定位，避免把预读政策与驻留 PTE fault-around 混为一谈。高风险 MM/FS 生命周期扩展合入前仍需独立领域审查；当前仅在实验分支准备，未申请合并。
+
+
+## 49. 更宽硬件 TLB 失效的对照
+
+第四十三轮关闭无收益的 32 页冷预读，并恢复第四十一轮 guard 实验之前的实现，再以独立 build-riscv64-qemu-heap-tlb-all.toml 启用默认关闭的 TLB 动作策略。它与第四十二轮有已明确登记的组合差异，不能把全部耗时变化归为 TLB；主要开发基线仍是第三十三轮的 O3/内联配置。
+
+### 49.1 超集动作与原退休协议
+
+flush_tlb_requests 对多于一条范围或任一范围大于 4 KiB 的请求调用既有 flush_tlb_all_on_cpus；单页请求仍用原范围操作。全量硬件失效覆盖原请求的超集，但软件 ranges、MappingId、epoch、pending targets 与 CPU footprint 完全不改。原 live_targets 筛选、PTE 发布屏障、在线检查、同步 IPI、错误返回、ack 和隔离帧退休仍由原所有者执行，不允许以扩大动作代替未完成确认，也不修改 ASID 分配或用户返回 fence.i。没有新增 unsafe、锁、工作线程或公共函数接口。
+
+### 49.2 成本与证据
+
+现有 MAX_INLINE_TLB_RANGES=8 使较大批次本来就扩大到全量，RV64 本地单段阈值为 64 页。本轮针对的是较小的多段批次和 2..64 页保护、丢弃操作，尝试减少重复逐页失效和重复 IPI。没有修改共享 CPU 原生阈值，也没有合并或改写软件退休义务；更宽动作可能增加 TLB 重填开销，须保留完整负载对照。
+
+恢复原 guard 后与本项合计检查 ax-cpu、ax-runtime 和 Starry 的受影响 Clippy 组合，保留原 MM pending、quarantine、stale-plan、fork/COW 与真实用户回归判定。若候选保留，再验证实际硬件行为与完整官方编译；无收益时仅删除该默认关闭特征、分发条件和独立配置。恢复原 guard 与本项合计 189 项 Clippy 已通过，两个 guard 源文件仍逐字等于第四十一轮之前；真实运行与性能尚待完成，不预记通过，合入前仍需领域审查。

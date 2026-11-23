@@ -130,6 +130,8 @@
 
 54. `fs/ax-fs-ng/src/file/cache/mapping.rs` 可复用现有 Prefetch 填充来准备冷文件映射窗口；沿用缓存 mapping 测试模块。Starry 的 `backend/{mod,cow}.rs`、`lifecycle/fault_around.rs`、`vma.rs` 与既有 Cargo 特征接缝承载 MM 窗口和 VMA 政策，不更改原 PTE 发布协议。设计、边界和验证见 `MOSSOS-PERFORMANCE.md` 第 48 节。
 
+55. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的 TLB 请求分发可通过默认关闭特征，把多段或大于一页的实际硬件动作扩大为现有全量失效；请求范围、CPU 目标、发布屏障、同步确认、错误和退休仍走原链。Cargo 特征沿用既有接缝，实验配置在 venuos，见 `MOSSOS-PERFORMANCE.md` 第 49 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

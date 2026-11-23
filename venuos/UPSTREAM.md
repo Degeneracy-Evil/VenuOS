@@ -360,3 +360,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 16. 冷文件映射的可选预读
 
 第 54 项接缝在现有 CachedFile/PendingFills 上准备有界冷窗口，默认关闭的 Starry 特征只对允许预读的未锁定只读私有 VMA 启用。新私有 ReadFaultWindow 承载同一 VMA 快照事实；FS 预取失败后仍调用原需求 pin，原 MM 发布、权限和失效机制不变。功能与资源失败证明位于现有缓存 mapping 测试模块，设计及待执行真实验证见 `MOSSOS-PERFORMANCE.md` 第 48 节。
+
+
+## 17. 有界请求的更宽硬件失效
+
+第 55 项接缝只在 flush_tlb_requests 的硬件动作选择上使用现有 flush_tlb_all_on_cpus，保持同一 live_targets 和所有同步错误传播，不修改 TlbRequest 范围、epoch、确认或隔离帧退休规则。多段或大于 4 KiB 请求的全量失效覆盖原义务的超集；额外 TLB 重填可能使性能变差，必须单独测量。设计及验证见 `MOSSOS-PERFORMANCE.md` 第 49 节。
