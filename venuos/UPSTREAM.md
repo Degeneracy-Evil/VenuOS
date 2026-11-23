@@ -258,3 +258,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 公平服务请求候选属于 DEVELOPMENT §4.35：ax-task 的 config 和 TaskSystem 构造验证拥有请求值，
 ax-runtime 的 build.rs 与 bootstrap 通过可选环境变量传递，默认不覆盖现有 CPU 缩放策略。
 只调整公平类服务请求；构建清单显式记录环境，保留其他调度类与通知契约。
+
+公平配置的无效值拒绝合并到原 `task/fair_wake_idle_sibling.rs` 的真实调度用例，
+消费 ax-task 的公开 TaskSystem 构造接口。ax-task 未在现有宿主允许列表中，
+不把未被正式入口选中的私有单测当作已执行证据。候选参数放在竞赛 build TOML 的既有 env 表。

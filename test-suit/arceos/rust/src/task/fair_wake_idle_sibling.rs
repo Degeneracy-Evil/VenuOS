@@ -15,9 +15,10 @@ use ax_std::os::arceos::{
     },
     modules::ax_hal::percpu::this_cpu_id,
     task::{
+        runtime::{TaskSystem, config::TaskSystemConfig},
         sched::{CpuSet, FairMode, Nice, SchedulePolicy},
         thread::{
-            ThreadState,
+            TaskError, ThreadState,
             current::{current_thread_id, set_current_thread_affinity},
         },
     },
@@ -223,6 +224,12 @@ pub fn run() -> crate::TestResult {
         cpu_count >= 4,
         "task-fair-wake-idle-sibling requires SMP >= 4, got {cpu_count}"
     );
+    for slice_ns in [0, i64::MAX as u64 + 1, u64::MAX] {
+        assert!(matches!(
+            TaskSystem::new(TaskSystemConfig::new(cpu_count).with_fair_slice_ns(slice_ns)),
+            Err(TaskError::InvalidConfiguration)
+        ));
+    }
     READY.store(false, Ordering::Release);
     GO.store(false, Ordering::Release);
     DONE.store(false, Ordering::Release);

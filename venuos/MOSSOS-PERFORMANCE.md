@@ -88,6 +88,8 @@ Venuos 按迭代使用 batch、wide 和 thp-always 配置，并在各轮清单�
 | 第四轮 CPU 基址 | 928.64 | 未计时 |
 | 第五轮 32 页窗口 | 915.85 | 747.88 |
 | 第六轮缓存同步合并 | 918.66 | 755.60 |
+| 第七轮单页条带临界区 | 903.56 | 未单独测量 |
+| 第八轮自动 THP | 896.48 | 589.05 |
 
 截至第五轮，RV64 相对起点缩短约 5.6%，仍未达到目标。
 第五轮宿主窗口测试的高位截断变异稳定失败，恢复后 xtask 所选 17 个包全部通过。
@@ -209,7 +211,7 @@ IRQ 上下文和 per-CPU 分配器的重复身份校验；LA64 通过独立锚�
 
 ## 9. 可选匿名透明大页策略
 
-前五轮仍有明显差距，采样中的匿名页清零和完整缺页事务占用显著。第八轮拟复用已有 THP
+前五轮仍有明显差距，采样中的匿名页清零和完整缺页事务占用显著。第八轮复用已有 THP
 分配、split deposit、COW 与回退协议，增加默认关闭的 `venuos-thp-always`，
 对匿名、非显式大页映射的 Default 建议允许尝试 PMD 叶，摊薄逐页事务成本。
 
@@ -263,7 +265,7 @@ Starry 本次增量宿主测试全部通过，Clippy 的 96 项 Starry 组合通
 此前 cpu-local 与 ax-fs-ng 已在第六轮定向 112 项组合中通过。
 
 第六轮单次筛查相对第五轮没有明确收益，不把同步调用减少直接换算成性能收益。
-第七轮与第八轮仍待计时结果，profile 使用另一次 QEMU 11.1.1 插桩会话，
+第八轮 LA64 暂时快于本机 MossOS 单轮约 12.6%，RV64 仍慢约 20.9%。profile 使用另一次 QEMU 11.1.1 插桩会话，
 其耗时不计入官方 QEMU 10.0.2 的成绩。
 
 ### 10.1 复测协议
@@ -303,7 +305,7 @@ python3 venuos/scripts/run-frozen-buildstorm.py \
 
 ### 11.1 配置与所有权
 
-第九轮拟增加 `TaskSystemConfig::with_fair_slice_ns()`，由 TaskSystem 构造边界拒绝零与
+第九轮增加 `TaskSystemConfig::with_fair_slice_ns()`，由 TaskSystem 构造边界拒绝零与
 超出有限单调时钟域的取值。ax-runtime 的 build.rs 读取可选
 `AX_SCHEDULER_FAIR_SLICE_NS`，生成 Option 常量，bootstrap 消费它；未设置时保留现有按 CPU 缩放的默认值。
 不新增调度器、全局运行时可变状态或每任务策略镜像；既有 TaskSystem 配置仍是唯一策略所有者。
@@ -316,13 +318,18 @@ RR、Deadline、RT、nice 权重、yield、唤醒和跨核通知路径不变。
 
 ### 11.2 验证与回退
 
-新接口无现有调用方需要迁移，默认构建保持原行为。配置拒绝验证复用 TaskSystem 构造检查，
+新接口无现有调用方需要迁移，默认构建保持原行为。配置拒绝验证在现有真实公平唤醒用例中调用 TaskSystem 构造边界，
 实际 xtask 构建分别证明非法环境拒绝和 20 ms 可用；按受影响包运行 Clippy 与标准库测试。
 真实调度回归复用 ArceOS 的公平唤醒/空闲拉取/抢占检查和 Starry 多线程 exec、MM 系统用例，
 不新增仅断言常量的测试。固定资产清单必须记录环境值，不把相同 TOML 误写成相同调度策略。
 不使用 profiling 耗时计分，最终仍以官方完整编译判定收益。取消环境变量并重新构建即可回退，无持久状态。
 
 ```bash
-AX_SCHEDULER_FAIR_SLICE_NS=20000000 cargo xtask starry build \
-  --config venuos/configs/build-riscv64-qemu-thp-always.toml
+cargo xtask starry build \
+  --config venuos/configs/build-riscv64-qemu-throughput.toml
 ```
+
+ax-task 不在现有 std 允许列表中，第九轮 `--since` 实际通过的是 17 个已列入的依赖方，
+不包含原先新增的私有边界单测。该未执行单测已移除，拒绝验证合并进现有真实 Fair 用例，
+由公开构造入口证明；20 ms 下原有公平唤醒、Batch hrtick 和 Idle 进展部分已先行通过。
+竞赛 throughput TOML 用既有 env 表显式记录请求值，避免仅依靠外部 shell 状态重建。
