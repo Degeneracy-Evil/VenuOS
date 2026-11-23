@@ -813,3 +813,31 @@ LLVM [23.1.0 的 RISC-V linker relaxation](https://github.com/llvm/llvm-project/
 [QEMU 10.0.2 的 trans_jalr](https://github.com/qemu/qemu/blob/v10.0.2/target/riscv/insn_trans/trans_rvi.c.inc) 经 lookup_and_goto_ptr；直接跳转也受 [translator_use_goto_tb](https://github.com/qemu/qemu/blob/v10.0.2/accel/tcg/translator.c) 的同客户机页限制。因此不能声称松弛后所有近调用都能直接链接，也不能从宿主 helper_lookup_tb_ptr 样本推算加速。不同页上的 JAL 仍可能需要查找，收益必须以完整编译确认。
 
 先检查产物相对调用、GP/TP 引用、PT_LOAD 和 RELA，再执行真实 SMP 启动、原内核/MM/kprobe 回归及冻结 BuildStorm。无收益或启动/重定位约束失败就删除此独立配置，保留默认 no-relax，不用放宽错误检查维持候选。当前仅完成源码与工具选项核查，未构建、未计时；如保留为推荐配置，须同步平台技能的可选链接契约与验证证据。
+
+## 36. 原始 IRQ 保存的共同能力
+
+后续候选针对 `local_irq_save_and_disable` 的一次状态读取和一次关闭操作。固定 QEMU 10.0.2 `trans_rvi.c.inc` 的 `do_csrr`、`do_csrw` 和 `do_csrrw` 都进入 `do_csr_post` 并退出 TB 主循环；源码由 GitHub Contents API 按 tag 取得，摘要随本地证据保存。宿主完整 CPU 采样中的调度上下文和 allocator 热点支持研究此路径，但不把 CSR 数量直接折算为墙钟收益。
+
+### 36.1 原语与兼容边界
+
+计划新增 `ax_cpu::interrupt::save_and_disable_irqs() -> bool`，只返回之前的全局 IRQ enable 状态并使它关闭，不登记调度器 guard，也不改变 source mask、NMI、preemption word 或 token 布局。当前架构选择仍集中于 `arch::current`；共同入口对 RV64/LA64 使用各自私有原语，对 A64/x86 复用原 read+disable 组合，不引入动态分派或只有形式意义的 trait。
+
+RV64 用读取并清除 SSTATUS.SIE 的单条 CSR 指令，LA64 用 CRMD.IE mask 的 csrxchg。asm 必须保留 compiler memory clobber，不能声明 nomem。[Linux v6.12 RV64 irqflags](https://github.com/torvalds/linux/blob/v6.12/arch/riscv/include/asm/irqflags.h) 与 [LA64 irqflags](https://github.com/torvalds/linux/blob/v6.12/arch/loongarch/include/asm/irqflags.h) 提供固定语义对照。runtime 只把 bool 编成原来的 LocalIrqState 0/1，host-test 分支保持原样。restore(false) 仍明确关闭 IRQ，避免擅自增加“调用方从未临时打开 IRQ”的安全前提。
+
+### 36.2 状态观察与验证
+
+另一个可分离步骤是在 `enter_lock_preempt` 已确认 IRQ 关闭后，使用单个 CpuPin 闭包复制 RuntimeGuardState 并查询 hardirq，保持原短路表达式。该范围禁止分配、阻塞和 IRQ 恢复，IRQ 排斥防止迁移与普通中断重入；只返回 bool，不让借用逃逸。不能同时修改 PreemptionState CAS 或 pending/baton 协议。第一步先独立验证，第二步收益不足时不扩大改动。
+
+实际实现前核对所有架构对应的原始位、错误和恢复语义；实现后对受影响包执行 Clippy 矩阵，并复用真实 RV64/LA64 SMP guard、Fair、memtest 与 timer 证明。原 preempt guard 用例可加入安全嵌套 IRQ-save guard 的硬件状态判定，避免只有纯模型通过。产物反汇编应确认 CSR 合并，但其数量不是功能测试。当前为待实现设计；独立领域审查仍在合入前完成，无磁盘状态或用户 ABI 迁移。
+
+## 37. 原始盘同核校准
+
+关键检查点使用原始官方 RV64 磁盘，各自验证摘要并复制到私有镜像，保持同一 FD/mincore 映射完成两次零驻留检查。停止其他自身构建、测试和采样后，MossOS 与冻结第三十轮按顺序运行；vCPU 均绑定 `[90,92,94,96,98,100,102,104]`，模拟器线程均为 `[106,108]`。运行后内核、QEMU 和私有原盘摘要复核完成。
+
+### 37.1 当前结果
+
+MossOS 为 740.12 s，Venuos 第三十轮为 852.14 s，双方 toolchain、minibuild、完整编译和脚本退出判定均通过。RV64 仍慢约 15.1%，尚未达到目标。这里仅有一组顺序对照，不能宣称三轮稳定性，也不与带采样结果混算。第三十轮同时含冷分支布局、内联与缓存保留，不能把相对早期候选的全部变化归因于缓存保留。
+
+### 37.2 输入追溯
+
+本地证据目录为 `logs/mossos-20261123/paired-official-rv64-{moss,venuos30}-a/`，包含完整 console、host.tsv、affinity、冷驻留检查、官方 judge 和冻结输入清单。Moss 原始盘来源清单已删除历史模板继承的 Venuos build_config，并以独立 Moss 工作树、补丁摘要和实际 kernel-rv 二进制重新校正来源；启动字节没有改变。Venuos 冻结文件逐个等于完整 xtask 退出后的最终 release 产物，复核凭据单独保存。后续继续在此基线之上优化；LA64 原始盘配对尚未完成。
