@@ -324,7 +324,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 
 ## 9. 缺页计划条目所有权
 
-第三十八轮启用此设计并独立验证，保留原 epoch、PTE 与 MappingId 检查。私有 `PageFaultPlan` 持有查询取得的 `VmaEntry` Arc，再借用同一 operation，避免按值克隆整个后端；普通和批量 prepare/apply/cancel 仍使用原 epoch、PTE、VMA 身份及 TLB 事务。涉及文件均在第 18、28 项既有 MM 接缝内，设计与待执行验证见 `MOSSOS-PERFORMANCE.md` 第 34 节。
+第三十八轮启用此设计并独立验证；真实 RV64 252 项、LA64 256 项均通过，但完整编译 836.12 s 未超过第三十三轮 835.98 s，因此已恢复原按值 operation，以下仅保留历史设计。私有 `PageFaultPlan` 持有查询取得的 `VmaEntry` Arc，再借用同一 operation，避免按值克隆整个后端；普通和批量 prepare/apply/cancel 仍使用原 epoch、PTE、VMA 身份及 TLB 事务。涉及文件均在第 18、28 项既有 MM 接缝内，设计与待执行验证见 `MOSSOS-PERFORMANCE.md` 第 34 节。
 
 ## 10. 原始 IRQ 保存能力
 

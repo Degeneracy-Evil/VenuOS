@@ -796,7 +796,7 @@ PreemptionState 的 CAS/RMW 算法，避免混合安全证明。需要原嵌套�
 
 ### 34.2 验证与撤回
 
-复用既有 stale prepared fault、MM pin epoch 重试、fork/COW、THP fallback、批量取消与可执行重映射证明；这些测试检查实际 PTE、内容、所有权计数和回收，不能由类型大小断言替代。不新增只检查 Arc 个数或字段布局的测试。先执行定向 Clippy 和实际内核测试，再用冻结完整编译与第三十轮比较；当前原始官方盘串行对照运行期间不启动构建或测试。补丁暂存于本地证据目录，先独立验证链接优化，未在生产源码启用。若收益不足，恢复计划的按值 operation 即可撤回，无持久状态迁移；合入前需领域审查。
+复用既有 stale prepared fault、MM pin epoch 重试、fork/COW、THP fallback、批量取消与可执行重映射证明；这些测试检查实际 PTE、内容、所有权计数和回收，不能由类型大小断言替代。不新增只检查 Arc 个数或字段布局的测试。先执行定向 Clippy 和实际内核测试，再用冻结完整编译与第三十轮比较；当前原始官方盘串行对照运行期间不启动构建或测试。补丁最初暂存于本地证据目录；第三十八轮实际启用并完成两架构回归后，因无独立性能收益恢复原按值计划，结果见第 44 节。若收益不足，恢复计划的按值 operation 即可撤回，无持久状态迁移；合入前需领域审查。
 
 ## 35. RISC-V 链接松弛候选
 
@@ -812,7 +812,7 @@ LLVM [23.1.0 的 RISC-V linker relaxation](https://github.com/llvm/llvm-project/
 
 [QEMU 10.0.2 的 trans_jalr](https://github.com/qemu/qemu/blob/v10.0.2/target/riscv/insn_trans/trans_rvi.c.inc) 经 lookup_and_goto_ptr；直接跳转也受 [translator_use_goto_tb](https://github.com/qemu/qemu/blob/v10.0.2/accel/tcg/translator.c) 的同客户机页限制。因此不能声称松弛后所有近调用都能直接链接，也不能从宿主 helper_lookup_tb_ptr 样本推算加速。不同页上的 JAL 仍可能需要查找，收益必须以完整编译确认。
 
-先检查产物相对调用、GP/TP 引用、PT_LOAD 和 RELA，再执行真实 SMP 启动、原内核/MM/kprobe 回归及冻结 BuildStorm。无收益或启动/重定位约束失败就删除此独立配置，保留默认 no-relax，不用放宽错误检查维持候选。实际构建完成，Image header 与仅 R_RISCV_RELATIVE 动态重定位检查通过，但 SMP8 启动只到内核 banner，超过 200 秒仍占用单核、没有文件系统读取进展，未进入 BuildStorm。已终止该候选并撤回独立配置；未产生性能分数，根因尚未定位。Rust 对 +relax 还提示后端开关未稳定，未添加任何警告抑制。默认 no-relax 保持不变。
+先检查产物相对调用、GP/TP 引用、PT_LOAD 和 RELA，再执行真实 SMP 启动、原内核/MM/kprobe 回归及冻结 BuildStorm。无收益或启动/重定位约束失败就删除此独立配置，保留默认 no-relax，不用放宽错误检查维持候选。实际构建完成，Image header 与仅 R_RISCV_RELATIVE 动态重定位检查通过，但 SMP8 启动只到内核 banner，超过 200 秒仍占用单核、没有文件系统读取进展，未进入 BuildStorm。已终止该候选并撤回独立配置；未产生性能分数，当时未定位根因；后续真实寄存器与最终机器码已在第 45 节确定为陷阱入口的零页松弛，并给出局部修复。Rust 对 +relax 还提示后端开关未稳定，未添加任何警告抑制。默认 no-relax 保持不变。
 
 ## 36. 原始 IRQ 保存的共同能力
 
@@ -949,7 +949,7 @@ ax-alloc 的宿主 Clippy 和标准库测试不能覆盖 target_os=none 的新�
 
 ### 44.2 验证和撤回
 
-继续复用真实 MM stale-plan、文件缓存发布、fork/COW、堆回退和 IRQ 测试，执行 Starry bare 目标的 Clippy 矩阵。构建与测量使用同一原始盘、冻结产物和节点 1；体积候选独立记录，不把其收益归入 VMA 克隆减少。无收益或生命周期验证失败时恢复原按值计划，保留既有事务和公共能力。第 34 节此前暂存说明由本轮实际启用状态取代；Starry 112 项 Clippy 组合已通过；恢复原分配器后的真实 RV64 252 项与 LA64 256 项均通过，完整编译性能仍在测量，合入前需领域审查。
+继续复用真实 MM stale-plan、文件缓存发布、fork/COW、堆回退和 IRQ 测试，执行 Starry bare 目标的 Clippy 矩阵。构建与测量使用同一原始盘、冻结产物和节点 1；体积候选独立记录，不把其收益归入 VMA 克隆减少。无收益或生命周期验证失败时恢复原按值计划，保留既有事务和公共能力。第 34 节此前暂存说明由本轮实际启用状态取代；Starry 112 项 Clippy 组合已通过；恢复原分配器后的真实 RV64 252 项与 LA64 256 项均通过，完整编译为 836.12 s，与第三十三轮 835.98 s 基本持平，没有独立收益；已恢复按值 operation，保留冻结源码与两架构功能证据；撤回后 112 项 Clippy 组合全部通过，五个 Rust 源文件逐字等于实验前版本。
 
 
 ## 45. 陷阱入口的零页松弛故障
@@ -964,9 +964,9 @@ LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。�
 
 ### 45.2 红绿证据边界
 
-错误镜像的 ELF SHA256 为 f60755ff5b9590e579549b6c1625bf84360bf516a67b12ac6c00678d0bbf0fa3；原始寄存器、精确命令、机器码与符号解析位于本地 logs/mossos-20261123/diagnostic-relax31-registers。该处源代码与修复前相同，故障早于之后的 tail。修复后须在显式松弛配置下核对真实基址机器码并通过非 TLS 与 TLS IRQ 路径；静态检查或默认 no-relax 测试不能替代此证明。验证尚待执行，不预记通过。
+错误镜像的 ELF SHA256 为 f60755ff5b9590e579549b6c1625bf84360bf516a67b12ac6c00678d0bbf0fa3；原始寄存器、精确命令、机器码与符号解析位于本地 logs/mossos-20261123/diagnostic-relax31-registers。该处源代码与修复前相同，故障早于之后的 tail。修复后须在显式松弛配置下核对真实基址机器码并通过非 TLS 与 TLS IRQ 路径；静态检查或默认 no-relax 测试不能替代此证明。修复后相同配置的真实 RV64 252 项与默认 TLS 的抢占/Fair/定时器全部通过；两种最终 ELF 的真实基址均已保存反汇编与摘要证据于本地 trap-norelax-green，非 TLS 为 tp、TLS 为 t0，分别对应实际运行日志。独立冻结生产镜像已到达用户 shell，三次寄存器分别显示 supervisor timer/software/timer 中断（scause=0x8000000000000005/1/5），不再递归 StorePageFault。首次绿色诊断脚本误等未注入的 guest 命令而超时，修正为实际初始化完成事件后正常退出；失败脚本和成功证据分别保留，诊断不计性能分数。
 
-第三十九轮以独立 `build-riscv64-qemu-heap-call-relax.toml` 重试链接松弛，沿用第三十八轮源码与 O3/内联预算。`+relax` 是当前 rustc 标记为不稳定的代码生成特征，保留工具链警告，不引入新 ISA、不修改共享 target JSON，也不关闭保护选项。首次实际启动与同配置内核测试通过后，才测量完整官方编译；无收益则撤回配置，保留可独立复用的汇编修复。ax-cpu 40 项 Clippy 组合已通过，松弛后的运行验证仍待完成。
+第三十九轮以独立 `build-riscv64-qemu-heap-call-relax.toml` 重试链接松弛，沿用第三十八轮源码与 O3/内联预算。`+relax` 是当前 rustc 标记为不稳定的代码生成特征，保留工具链警告，不引入新 ISA、不修改共享 target JSON，也不关闭保护选项。先验证实际启动，再并行推进同配置内核测试与冻结原盘开发测量；只有两者均通过才保留候选，无收益则撤回配置，保留可独立复用的汇编修复。ax-cpu 40 项 Clippy 组合已通过，同配置 RV64 252 项以及 TLS 抢占/Fair/定时器均通过，完整原盘编译仍在测量。
 
 
 ## 46. 体积模式的扩大内联预算
