@@ -10,18 +10,20 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <sched.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/prctl.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
-enum { PAGE_SIZE = 4096 };
+static size_t page_size;
 
 struct shared_mm_probe {
     pthread_barrier_t phase;
@@ -152,7 +154,7 @@ static int shared_mm_permission_transition(int controller_cpu, int worker_cpu)
     int page_is_protected = 0;
     pthread_t worker;
 
-    probe.page = mmap(NULL, PAGE_SIZE, PROT_READ | PROT_WRITE,
+    probe.page = mmap(NULL, page_size, PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (probe.page == MAP_FAILED || pipe(probe.wake_pipe) != 0) {
         perror("shared-mm setup");
@@ -184,7 +186,7 @@ static int shared_mm_permission_transition(int controller_cpu, int worker_cpu)
         perror("shared-mm blocked-state verification");
         failed = 1;
     }
-    if (mprotect(probe.page, PAGE_SIZE, PROT_READ) != 0) {
+    if (mprotect(probe.page, page_size, PROT_READ) != 0) {
         perror("shared-mm protect phase");
         failed = 1;
     } else {
@@ -211,7 +213,7 @@ static int shared_mm_permission_transition(int controller_cpu, int worker_cpu)
     }
 
     if (page_is_protected &&
-        mprotect(probe.page, PAGE_SIZE, PROT_READ | PROT_WRITE) != 0) {
+        mprotect(probe.page, page_size, PROT_READ | PROT_WRITE) != 0) {
         perror("shared-mm restore phase");
         atomic_store_explicit(&probe.abort_write_probe, 1,
                               memory_order_release);
@@ -244,7 +246,7 @@ cleanup:
             close(probe.wake_pipe[1]);
     }
     if (probe.page != MAP_FAILED)
-        munmap(probe.page, PAGE_SIZE);
+        munmap(probe.page, page_size);
     return failed || !completed ? -1 : 0;
 }
 
@@ -257,11 +259,11 @@ static int cow_kernel_copy_on_cpu(int cpu)
     if (pipe(data) != 0)
         return -1;
 
-    char *page = mmap(NULL, PAGE_SIZE, PROT_READ | PROT_WRITE,
+    char *page = mmap(NULL, page_size, PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (page == MAP_FAILED)
         return -1;
-    memset(page, 'P', PAGE_SIZE);
+    memset(page, 'P', page_size);
 
     pid_t child = fork();
     if (child == 0) {
@@ -288,68 +290,86 @@ static int cow_kernel_copy_on_cpu(int cpu)
     int status = 0;
     int wait_ok = waitpid(child, &status, 0) == child;
     int parent_unchanged = 1;
-    for (size_t index = 0; index < PAGE_SIZE; ++index)
+    for (size_t index = 0; index < page_size; ++index)
         parent_unchanged &= page[index] == 'P';
     int ok = write_ok && wait_ok && WIFEXITED(status) &&
              WEXITSTATUS(status) == 0 && parent_unchanged;
-    munmap(page, PAGE_SIZE);
+    munmap(page, page_size);
     return ok ? 0 : -1;
 }
 
 static int fixed_replacement_clears_nonpresent_leaf(void)
 {
-    void *guard = mmap(NULL, 2 * PAGE_SIZE, PROT_NONE,
+    void *guard = mmap(NULL, 2 * page_size, PROT_NONE,
                        MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     if (guard == MAP_FAILED)
         return -1;
 
-    void *target = (char *)guard + PAGE_SIZE;
-    void *replacement = mmap(target, PAGE_SIZE, PROT_NONE,
+    void *target = (char *)guard + page_size;
+    void *replacement = mmap(target, page_size, PROT_NONE,
                              MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
     if (replacement != target) {
-        munmap(guard, 2 * PAGE_SIZE);
+        munmap(guard, 2 * page_size);
         return -1;
     }
-    if (munmap(guard, 2 * PAGE_SIZE) != 0)
+    if (munmap(guard, 2 * page_size) != 0)
         return -1;
 
-    guard = mmap(NULL, 2 * PAGE_SIZE, PROT_NONE,
+    guard = mmap(NULL, 2 * page_size, PROT_NONE,
                  MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (guard == MAP_FAILED)
         return -1;
 
-    target = (char *)guard + PAGE_SIZE;
-    replacement = mmap(target, PAGE_SIZE, PROT_NONE,
+    target = (char *)guard + page_size;
+    replacement = mmap(target, page_size, PROT_NONE,
                        MAP_SHARED | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
     int replaced = replacement == target;
-    int unmapped = munmap(guard, 2 * PAGE_SIZE) == 0;
+    int unmapped = munmap(guard, 2 * page_size) == 0;
     return replaced && unmapped ? 0 : -1;
 }
 
-static int private_discard_refault(void)
+static int private_discard_refault(size_t length)
 {
-    const size_t length = 64 * PAGE_SIZE;
-    unsigned char *pages = (void *)syscall(SYS_mmap, NULL, length,
+    const size_t pmd_size = 2 * 1024 * 1024;
+    size_t reserved = length + pmd_size;
+    unsigned char *allocation = (void *)syscall(SYS_mmap, NULL, reserved,
         PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    if (pages == MAP_FAILED)
+    if (allocation == MAP_FAILED)
+        return -1;
+    unsigned char *pages = (void *)(((uintptr_t)allocation + pmd_size - 1) & ~(pmd_size - 1));
+    size_t prefix = (size_t)(pages - allocation);
+    size_t suffix = reserved - prefix - length;
+    if ((prefix && munmap(allocation, prefix)) ||
+        (suffix && munmap(pages + length, suffix)))
         return -1;
 
     int result = -1;
-    for (size_t offset = 0; offset < length; offset += PAGE_SIZE)
+    for (size_t offset = 0; offset < length; offset += page_size)
         pages[offset] = 0x5a;
     pid_t child = fork();
     if (child == 0) {
+        // A partial protection change must split a huge leaf without losing
+        // neighboring bytes or the parent's private ownership.
+        if (mprotect(pages + page_size, page_size, PROT_READ) ||
+            pages[page_size] != 0x5a ||
+            mprotect(pages + page_size, page_size, PROT_READ | PROT_WRITE))
+            _exit(3);
         // Repeated retirement/refault reuses physical frames in the same COW
         // source while the parent retains its original private pages.
         for (int pass = 0; pass < 8; ++pass) {
             if (syscall(SYS_madvise, pages, length, MADV_DONTNEED) != 0)
                 _exit(1);
-            for (size_t offset = 0; offset < length; offset += PAGE_SIZE) {
+            for (size_t offset = 0; offset < length; offset += page_size) {
                 if (pages[offset] != 0)
                     _exit(2);
                 pages[offset] = 0xa5;
             }
         }
+        if (munmap(pages + page_size, page_size))
+            _exit(4);
+        for (size_t offset = 0; offset < length; offset += page_size)
+            if (offset != page_size && pages[offset] != 0xa5)
+                _exit(5);
         _exit(0);
     }
     if (child > 0) {
@@ -357,7 +377,7 @@ static int private_discard_refault(void)
         if (waitpid(child, &status, 0) == child && WIFEXITED(status) &&
             WEXITSTATUS(status) == 0) {
             result = 0;
-            for (size_t offset = 0; offset < length; offset += PAGE_SIZE)
+            for (size_t offset = 0; offset < length; offset += page_size)
                 if (pages[offset] != 0x5a)
                     result = -1;
         }
@@ -378,14 +398,14 @@ static int exited_file_mapping_sync(int controller_cpu, const cpu_set_t *allowed
     if (fd < 0)
         return -1;
     int result = -1;
-    if (ftruncate(fd, PAGE_SIZE) != 0 || pin_to_cpu(controller_cpu) != 0)
+    if (ftruncate(fd, page_size) != 0 || pin_to_cpu(controller_cpu) != 0)
         goto cleanup;
 
     pid_t child = fork();
     if (child == 0) {
         if (pwrite(fd, "R", 1, 0) != 1)
             _exit(11);
-        const volatile char *page = mmap(NULL, PAGE_SIZE, PROT_READ,
+        const volatile char *page = mmap(NULL, page_size, PROT_READ,
                                         MAP_PRIVATE, fd, 0);
         if (page == MAP_FAILED)
             _exit(12);
@@ -423,6 +443,10 @@ cleanup:
 
 int main(void)
 {
+    long detected_page_size = sysconf(_SC_PAGESIZE);
+    if (detected_page_size <= 0)
+        return 1;
+    page_size = (size_t)detected_page_size;
     cpu_set_t allowed;
     if (sched_getaffinity(0, sizeof(allowed), &allowed) != 0) {
         perror("sched_getaffinity");
@@ -469,11 +493,23 @@ int main(void)
         printf("PASS: COW kernel-copy on CPU %d\n", cpus[index]);
     }
 
-    if (private_discard_refault() != 0) {
-        fprintf(stderr, "FAIL: private COW discard and refault\n");
+    long previous_thp_mode = syscall(SYS_prctl, PR_GET_THP_DISABLE, 0, 0, 0, 0);
+    if (previous_thp_mode < 0)
         return 1;
+    for (int disabled = 0; disabled <= 1; ++disabled) {
+        if (syscall(SYS_prctl, PR_SET_THP_DISABLE, disabled, 0, 0, 0) ||
+            syscall(SYS_prctl, PR_GET_THP_DISABLE, 0, 0, 0, 0) != disabled ||
+            private_discard_refault(64 * page_size) ||
+            private_discard_refault(2 * 1024 * 1024)) {
+            fprintf(stderr, "FAIL: private COW discard and refault thp_disabled=%d\n", disabled);
+            return 1;
+        }
+        printf("PASS: private COW protect/discard/unmap thp_disabled=%d\n", disabled);
     }
-    printf("PASS: private COW discard and refault\n");
+    /* Mode 3 is the existing disabled-except-advised extension. */
+    if (syscall(SYS_prctl, PR_SET_THP_DISABLE, previous_thp_mode != 0,
+                previous_thp_mode == 3 ? 2 : 0, 0, 0))
+        return 1;
     printf("ALL TESTS PASSED\n");
     return 0;
 }

@@ -2848,6 +2848,25 @@ fn huge_mapping_publishes_a_bound_split_deposit_for_test() -> bool {
 
 #[cfg(all(test, axtest))]
 fn transparent_huge_advice_faults_one_pmd_for_test() -> bool {
+    let default_size = if cfg!(feature = "venuos-thp-always") {
+        PAGE_SIZE_2M
+    } else {
+        PAGE_SIZE_4K
+    };
+    [
+        (HugePageAdvice::Prefer, PAGE_SIZE_2M),
+        (HugePageAdvice::Default, default_size),
+        (HugePageAdvice::Avoid, PAGE_SIZE_4K),
+    ]
+    .into_iter()
+    .all(|(advice, size)| transparent_huge_advice_materializes_expected_leaf_for_test(advice, size))
+}
+
+#[cfg(all(test, axtest))]
+fn transparent_huge_advice_materializes_expected_leaf_for_test(
+    advice: HugePageAdvice,
+    expected_size: usize,
+) -> bool {
     let start = VirtAddr::from(0x7800_0000);
     let fault = start + PAGE_SIZE_4K;
     let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
@@ -2864,7 +2883,7 @@ fn transparent_huge_advice_faults_one_pmd_for_test() -> bool {
         )
         .is_err()
         || aspace
-            .advise_huge_pages(start, PAGE_SIZE_2M, HugePageAdvice::Prefer)
+            .advise_huge_pages(start, PAGE_SIZE_2M, advice)
             .is_err()
     {
         let _ = aspace.reset_uninstalled_for_loader();
@@ -2879,22 +2898,24 @@ fn transparent_huge_advice_faults_one_pmd_for_test() -> bool {
         ),
         super::super::FaultResult::Handled
     );
-    let materialized_as_pmd = aspace
+    let expected_start = fault.align_down(expected_size);
+    let expected_order = PageOrder::new(if expected_size == PAGE_SIZE_2M { 9 } else { 0 });
+    let materialized_as_expected = aspace
         .pt
         .query(fault)
-        .is_ok_and(|(_, _, leaf_size)| leaf_size == PAGE_SIZE_2M)
+        .is_ok_and(|(_, _, leaf_size)| leaf_size == expected_size)
         && aspace.mapping_slots.values().any(|slot| {
-            slot.va == start
-                && slot.page_order == PageOrder::new(9)
-                && slot.has_huge_split_deposit()
+            slot.va == expected_start
+                && slot.page_order == expected_order
+                && slot.has_huge_split_deposit() == (expected_size == PAGE_SIZE_2M)
         });
     let subpage_range = VirtAddrRange::from_start_size(fault, PAGE_SIZE_4K);
     let predecessor_is_visible = aspace
         .mapping_slots_overlapping(subpage_range)
         .next()
-        .is_some_and(|(_, slot)| slot.va == start && slot.page_order == PageOrder::new(9));
+        .is_some_and(|(_, slot)| slot.va == expected_start && slot.page_order == expected_order);
     let cleared = aspace.reset_uninstalled_for_loader().is_ok();
-    handled && materialized_as_pmd && predecessor_is_visible && cleared
+    handled && materialized_as_expected && predecessor_is_visible && cleared
 }
 
 #[cfg(all(test, axtest))]

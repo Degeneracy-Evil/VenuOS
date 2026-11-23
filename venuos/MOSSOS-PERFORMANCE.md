@@ -205,3 +205,49 @@ IRQ 上下文和 per-CPU 分配器的重复身份校验；LA64 通过独立锚�
 当前扩展只避免常见单页路径构造完整数组。普通缺页和只读批次共同使用，其他调用方保持原路径。
 增强既有 IRQ 恢复 ktest，覆盖单页、多页、空范围和入口已关中断的嵌套情况；
 宿主范围测试与真实双架构 MM 回归复用。以冻结第六轮内核比较独立收益。
+
+## 9. 可选匿名透明大页策略
+
+前五轮仍有明显差距，采样中的匿名页清零和完整缺页事务占用显著。第八轮拟复用已有 THP
+分配、split deposit、COW 与回退协议，增加默认关闭的 `venuos-thp-always`，
+对匿名、非显式大页映射的 Default 建议允许尝试 PMD 叶，摊薄逐页事务成本。
+
+### 9.1 语义与替代方案
+
+Linux 的全局 always 策略允许未显式建议的匿名 VMA 使用 THP，仍受 NOHUGEPAGE 和进程禁用限制，
+见固定 [Linux v6.16 huge_mm.h](https://github.com/torvalds/linux/blob/v6.16/include/linux/huge_mm.h#L258-L300)。
+本地 Linux 6.12.116 的 LA64 配置启用 THP_ALWAYS，RV64 配置未启用 THP；
+后者只能核对普通 mmap、fork、protect、discard 的可观察数据语义，不能证明 PMD 分配。
+现有 ExceptAdvised 状态仍要求 Prefer，本轮不扩大该参数的版本兼容声明。
+
+仓库已有 CowBackend 匿名描述符的 TRANSPARENT_2M、实际 PTE 大小选择、
+独占/共享拆分、申请失败回退和直接内核回归，不新增分配器或页所有者。
+当前分支历史与开放 PR/issue 检索未发现等价自动策略；相关 #2578 仅收敛 VMA 访问，
+不提供 THP 策略。保持 madvise、扩大只读邻页和增加匿名批次也是候选；
+前两者不能减少大段匿名内存的需求页事务，后者需另造批量所有权，先复用成熟大页边界。
+
+### 9.2 约束、所有权和回滚
+
+`PageSizePolicy::fault_leaf_size()` 是唯一策略选择点。Disabled、Avoid 强制 base，
+ExceptAdvised 仅允许 Prefer；显式 Huge 和普通 Base 的既有语义保持。
+`fault_transaction_page_size()` 继续要求完整 PMD 在当前 VMA 内、无交换条目或已占用兄弟叶，
+分配失败按既有协议缩到需求 base page，已有页面不做后台合并或重分配。
+物理帧、split deposit、rmap、RSS 由已有事务拥有，失败和退出不引入新释放责任。
+
+代价是稀疏映射可能多占内存，并增加部分撤销时的拆分工作。用官方固定 8 GiB 配置
+检查完整编译、峰值宿主 RSS 和是否出现回收/失败；收益不足或不稳定就关闭 feature。
+配置与代码均可独立回退，无磁盘格式或用户态工具修改，合入前需要 MM 领域设计与代码审查。
+
+### 9.3 验证边界
+
+增强现有 VMA 策略测试覆盖建议与进程状态组合，增强现有 THP fault ktest 同时验证
+Prefer、Default、Avoid 的实际 PTE、页所有者和拆分资源，复用既有分配回退及部分 mprotect、
+munmap、mremap、fork/COW 回归。先在 RV64 真实执行，再在 LA64 关键点复核。
+系统层扩展现有 mm-transition-safety 的匿名 COW/discard 场景到一个完整对齐 PMD，
+核对父子隔离、部分保护及撤销后的保留页面；Linux 双架构使用同一 C 输入。
+性能用独立冻结资产和未插桩官方编译，不能用测试耗时代替 BuildStorm。
+
+Linux LA64 参考内核使用 16 KiB base page，旧 MM 用例硬编码 4 KiB 导致固定映射参数被 EINVAL 拒绝，
+记录于 `linux-mm-transition-la64.log`。用例现改用 sysconf(_SC_PAGESIZE)，继续执行相同断言，
+没有跳过失败路径。2 MiB 场景在 Starry 的 4 KiB 配置覆盖完整 PMD；Linux LA64 上只证明数据语义，
+不将其当作同大小 PMD 的证据。

@@ -135,20 +135,22 @@ impl PageSizePolicy {
     }
 
     /// Selects the preferred leaf for one fault after applying Linux's VMA and
-    /// process-wide THP controls. Starry runs anonymous THP in `madvise` mode:
-    /// default and `MADV_NOHUGEPAGE` use base pages, while `MADV_HUGEPAGE` may
-    /// use the group's PMD order unless the MM is completely disabled.
+    /// process-wide THP controls. Anonymous THP defaults to `madvise` mode;
+    /// the optional always policy also accepts default advice when the MM is
+    /// enabled. `MADV_NOHUGEPAGE` and process disable still force base pages.
     pub fn fault_leaf_size(
         self,
         advice: HugePageAdvice,
         mode: TransparentHugePageMode,
     ) -> Option<usize> {
+        let transparent_allowed = mode != TransparentHugePageMode::Disabled
+            && (advice == HugePageAdvice::Prefer
+                || (cfg!(feature = "venuos-thp-always")
+                    && advice == HugePageAdvice::Default
+                    && mode == TransparentHugePageMode::Enabled));
         let order = match self {
             Self::Base => return Some(ax_memory_addr::PAGE_SIZE_4K),
-            Self::Transparent { .. }
-                if advice != HugePageAdvice::Prefer
-                    || mode == TransparentHugePageMode::Disabled =>
-            {
+            Self::Transparent { .. } if !transparent_allowed => {
                 return Some(ax_memory_addr::PAGE_SIZE_4K);
             }
             Self::Transparent { order } | Self::ExplicitHuge { order } => order,
@@ -2528,18 +2530,40 @@ mod tests {
     }
 
     fn process_thp_disable_overrides_vma_preference_for_test() {
-        assert_eq!(
-            PageSizePolicy::TRANSPARENT_2M
-                .fault_leaf_size(HugePageAdvice::Prefer, TransparentHugePageMode::Disabled,),
-            Some(ax_memory_addr::PAGE_SIZE_4K)
-        );
-        assert_eq!(
-            PageSizePolicy::TRANSPARENT_2M.fault_leaf_size(
-                HugePageAdvice::Prefer,
-                TransparentHugePageMode::ExceptAdvised,
-            ),
-            Some(ax_memory_addr::PAGE_SIZE_2M)
-        );
+        use HugePageAdvice::{Avoid, Default, Prefer};
+        use TransparentHugePageMode::{Disabled, Enabled, ExceptAdvised};
+
+        let base = ax_memory_addr::PAGE_SIZE_4K;
+        let huge = ax_memory_addr::PAGE_SIZE_2M;
+        let default_size = if cfg!(feature = "venuos-thp-always") {
+            huge
+        } else {
+            base
+        };
+        for (mode, advice, expected) in [
+            (Enabled, Default, default_size),
+            (Enabled, Prefer, huge),
+            (Enabled, Avoid, base),
+            (Disabled, Default, base),
+            (Disabled, Prefer, base),
+            (Disabled, Avoid, base),
+            (ExceptAdvised, Default, base),
+            (ExceptAdvised, Prefer, huge),
+            (ExceptAdvised, Avoid, base),
+        ] {
+            assert_eq!(
+                PageSizePolicy::TRANSPARENT_2M.fault_leaf_size(advice, mode),
+                Some(expected)
+            );
+            assert_eq!(
+                PageSizePolicy::Base.fault_leaf_size(advice, mode),
+                Some(base)
+            );
+            assert_eq!(
+                PageSizePolicy::for_size(huge).fault_leaf_size(advice, mode),
+                Some(huge)
+            );
+        }
     }
 
     #[cfg(all(test, not(axtest)))]

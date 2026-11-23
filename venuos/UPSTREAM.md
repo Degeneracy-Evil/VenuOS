@@ -249,3 +249,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 单页条带临界区属于 DEVELOPMENT §4.33：`domain.rs` 的私有闭包入口对单页范围直接取得
 既有条带锁，避免固定容量守卫数组构造；`mod.rs` 与 `batch/apply.rs` 的缺页 PTE 更新复用它。
 跨页路径、结构锁和 IRQ 恢复协议保持，既有真实内核测试覆盖两条路径及嵌套状态。
+
+匿名自动 THP 试验属于 DEVELOPMENT §4.34：`starry-kernel/Cargo.toml` 提供默认关闭 feature，
+`aspace/vma.rs` 是唯一策略选择点，仍尊重进程禁用和 VMA 建议；`backend/cow.rs`
+复用并增强既有 PMD 实际发布测试，原 `mm-transition-safety/src/main.c` 检查用户可观察隔离与局部变更。
+分配、拆分、失败回退和物理页所有权沿用既有实现，竞赛启用配置只新增到 `venuos/configs/`。
