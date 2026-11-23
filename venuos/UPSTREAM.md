@@ -264,3 +264,12 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 | `memory/ax-alloc/Cargo.toml`、`memory/ax-alloc/src/buddy_slab.rs` | seam | 可选 owner 序列化的远程发布，字节分配保持上下文排他，增加两目标静态配置。 |
 | `os/StarryOS/kernel/Cargo.toml` | seam | 默认关闭特性转发，竞赛配置放在 venuos。 |
 | `test-suit/arceos/rust/src/mem/test.rs` | test | 在原跨核释放场景中并行执行 owner 分配、模式校验和回收。 |
+
+### 1.7 Inode 缓存容量实验
+
+新开关只调整现有有界缓存的容量，canonical bytes、失效和写回所有者不变。
+
+| 路径 | 类别 | 原因 |
+| --- | --- | --- |
+| `fs/rsext4/Cargo.toml`、`fs/rsext4/src/config.rs` | seam | 默认 128 条，可选 4096 条 inode-table entries。 |
+| `fs/ax-fs-ng/Cargo.toml`、`os/StarryOS/kernel/Cargo.toml` | seam | 沿现有依赖方向转发可选容量，配置仅放在 venuos。 |

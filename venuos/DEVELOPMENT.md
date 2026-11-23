@@ -89,6 +89,8 @@
 
 35. `memory/ax-alloc/src/buddy_slab.rs` 可通过默认关闭的 `venuos-parallel-slab` 将远程释放放入已有 owner slab 锁的完整发布临界区，再允许不同所有者的字节操作并行；`memory/ax-alloc/Cargo.toml` 与 Starry Cargo 特性负责可选装配和专用 Clippy 目标。既有 `test-suit/arceos/rust/src/mem/test.rs` 增强 owner 与远端并行回收，设计与证明边界见 `venuos/SLAB-PARALLEL.md`。
 
+36. `fs/rsext4/src/config.rs` 可用默认关闭的 `large-inode-cache` 提高现有 inode-table cache 容量；`fs/rsext4/Cargo.toml`、`fs/ax-fs-ng/Cargo.toml` 与 Starry Cargo 特性转发选择，不改 canonical inode、代际、dirty、写回及失效协议。实验口径见 `MOSSOS-PERFORMANCE.md` 第 16 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 

@@ -11,6 +11,7 @@ license.workspace = true
 host-test = ["ax-block/host-test", "ax-sync/host-test", "axfs-ng-vfs/host-test"]
 fat = ["dep:fatfs", "dep:chrono", "ax-block/cache"]
 ext4 = ["dep:rsext4", "ax-block/cache", "ax-block/write-zeroes"]
+ext4-large-inode-cache = ["ext4", "rsext4/large-inode-cache"]
 vfs = ["ax-sync/sleep", "ax-block/reclaim"]
 lockdep = ["axfs-ng-vfs/lockdep"]
 venuos-fault-metrics = ["dep:venuos-fault-metrics", "ax-sync/venuos-fault-metrics"]

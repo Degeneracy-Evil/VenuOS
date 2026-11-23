@@ -342,3 +342,31 @@ ArceOS test CLI 不提供自定义 build-config 或 feature 参数，实验通�
 `cargo xtask arceos qemu -p arceos-test-suit` 入口，使用 venuos 构建配置显式选择原 memtest
 及候选 allocator 特性，沿用 suite 的 QEMU 配置、失败匹配和完整成功 marker。
 没有临时修改共享测试构建配置，也没有使用原生 Cargo 入口。
+
+## 15. 默认 Fair 请求下的周期实验
+
+保留原 Fair 服务请求，单独检查现有周期参数：100 ms 仍触发原 SCHED_BATCH 进展断言，
+未进行该配置的新性能运行。20 ms 下原 Fair 唤醒、Idle 和 hrtick 用例通过，kernel-timer
+也通过，证据为 `fair-default-tick20-rv64.log` 与 `timer-default-tick20-rv64.log`。
+第十五轮组合并行 slab 与 20 ms 周期，未改变硬件计数器频率或官方编译计时。
+周期平衡回退可能增加等待，吞吐与尾延迟须分别理解，不作为系统新默认。
+
+## 16. 有界 Inode 缓存容量
+
+完整采样的 metadata 调用链可见 `InodeCache::publish_load` 的淘汰和 BTreeMap 移动。
+现有 inode-table cache 只有 128 条；第十六轮通过默认关闭的 `large-inode-cache` 选择
+4096 条，分别经 ax-fs-ng 与 Starry 特性转发。先用第八轮调度与 allocator 作独立对照。
+
+### 16.1 Canonical 状态与写回
+
+`InodeCache` 继续持有唯一 `SharedInodes`；reader、load version、generation、dirty 标记、
+失效和 inode-table block 写回完全沿用原实现。`publish_load` 在全 dirty 时仍拒绝新增缓存，
+`make_room` 仍先完成所需写回再移除 victim。mount 与 reset 的构造点都消费同一个容量常量。
+不添加第二份 metadata cache，不删除同步、不降低 journal 或 fsync 保证。
+
+### 16.2 验证与代价
+
+不增加固定容量断言；复用既有小容量驱逐、脏页、失效、生命周期与一致性测试，
+通过受影响包 Clippy、标准库入口和完整 BuildStorm 判断是否保留。
+缓存元数据内存随条目数和 inode_size 增长，满缓存 miss 的 LRU 扫描上限也从 128 增至 4096，
+因此更多条目不保证更快；没有完整负载收益时撤回配置与转发。取消特性即回到原容量。
