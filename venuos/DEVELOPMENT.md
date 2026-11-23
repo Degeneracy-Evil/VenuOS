@@ -93,6 +93,8 @@
 
 37. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 的只读文件来源 tuple 和匿名名字可使用 Arc 共享，减少 fault-plan/VMA clone 的搬运与名字分配；坐标、fork 层、写入 token、rmap 和回滚所有权不变，设计见 `MOSSOS-PERFORMANCE.md` 第 17 节。
 
+38. `os/StarryOS/kernel/src/mm/aspace/backend/mod.rs` 的私有策略枚举可由 Arc 保留不可变快照，split/shrink 通过写时复制取得独占策略；`backend/{cow,file,linear}.rs` 既有测试只调整内部借用。第十七轮内层来源共享由此取代，设计见 `MOSSOS-PERFORMANCE.md` 第 18 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 

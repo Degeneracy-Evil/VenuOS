@@ -276,3 +276,5 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 
 `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 共享不可变 file tuple 和名字；热克隆不复制
 完整文件描述或分配名字，映射修改仍操作独立 backend 的 start 等字段。见性能记录第 17 节。
+
+第十八轮在既有 backend 接缝共享私有策略枚举，split/shrink 先复制，替代第十七轮内层描述共享；内部 cow/file/linear 回归保留原断言。详见 MOSSOS-PERFORMANCE.md 第 18 节。

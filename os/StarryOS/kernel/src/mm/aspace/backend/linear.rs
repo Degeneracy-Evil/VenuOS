@@ -11,8 +11,9 @@ use super::{
             allocate_mapping_id,
         },
     },
-    MappingExecution, MappingOperation, PreparedPteOwner, ProviderPublication, PteMaterialization,
-    MappingMutationContext, occupied_leaf_ranges, pages_in, rollback_live_mapped_pages,
+    MappingExecution, MappingMutationContext, MappingOperation, PreparedPteOwner,
+    ProviderPublication, PteMaterialization, occupied_leaf_ranges, pages_in,
+    rollback_live_mapped_pages,
 };
 use crate::{StarryError, StarryResult, sync::Mutex};
 
@@ -278,7 +279,7 @@ mod tests {
         let pa = PhysAddr::from_usize(0x8200_0000);
         let (provider, weak) = weak_provider();
         let backend = MappingOperation::new_linear_anchored(va, pa, true, provider);
-        let MappingOperationKind::Linear(linear) = &backend.kind else {
+        let MappingOperationKind::Linear(linear) = backend.kind.as_ref() else {
             panic!("linear constructor returned another backend kind");
         };
         let page = linear

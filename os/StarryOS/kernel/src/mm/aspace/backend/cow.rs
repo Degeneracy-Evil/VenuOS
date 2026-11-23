@@ -1,5 +1,5 @@
 use alloc::{
-    string::ToString,
+    string::{String, ToString},
     sync::{Arc, Weak},
     vec::Vec,
 };
@@ -184,9 +184,6 @@ fn private_mmap_eof_check_for_test() -> bool {
         )
 }
 
-/// Immutable file authority, virtual origin, file start and optional ELF bound.
-type CowFileSource = (FileBackend, VirtAddr, u64, Option<u64>);
-
 /// Copy-on-write mapping backend.
 ///
 /// This corresponds to the `MAP_PRIVATE` flag.
@@ -207,10 +204,8 @@ pub struct CowBackend {
     /// Lazily registered only for address spaces reachable by the rmap endpoint.
     /// Forks and VMA fragments retain the same file-cache ownership domain.
     cache_domain: Arc<Mutex<Option<Arc<FilePageDomain>>>>,
-    // Backing and coordinates are immutable across fault-plan and VMA clones.
-    // Keep one file/cache authority until the last source reference is gone.
-    file: Option<Arc<CowFileSource>>,
-    name: Option<Arc<str>>,
+    file: Option<(FileBackend, VirtAddr, u64, Option<u64>)>,
+    name: Option<String>,
     shared: bool,
 }
 
@@ -238,7 +233,7 @@ impl CowBackend {
     }
 
     fn cache_epoch(&self) -> StarryResult<u64> {
-        match self.file.as_deref() {
+        match &self.file {
             Some((FileBackend::Cached(cache), ..)) => Ok(cache.mapping_epoch()),
             _ => Err(StarryError::BadState),
         }
@@ -272,7 +267,7 @@ impl CowBackend {
         if self.shared || leaf_size != PAGE_SIZE_4K || access.contains(MappingFlags::WRITE) {
             return Ok((None, Vec::new()));
         }
-        let Some((FileBackend::Cached(cache), base, start, end)) = self.file.as_deref() else {
+        let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
             return Ok((None, Vec::new()));
         };
         let Some(relative) = vaddr.as_usize().checked_sub(base.as_usize()) else {
@@ -364,7 +359,7 @@ impl CowBackend {
         flags: MappingFlags,
         pin: ax_fs_ng::file::CachedPagePin,
     ) -> StarryResult<FaultMaterialization> {
-        let Some((FileBackend::Cached(cache), base, start, end)) = self.file.as_deref() else {
+        let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
             return Err(StarryError::ResourceBusy);
         };
         let address = request.range().start;
@@ -425,7 +420,7 @@ impl CowBackend {
         let Some(source) = page.frame().provider::<CachedFilePage>() else {
             return publish().map(Some);
         };
-        let Some((FileBackend::Cached(cache), _base, _start, _end)) = self.file.as_deref() else {
+        let Some((FileBackend::Cached(cache), _base, _start, _end)) = &self.file else {
             return Ok(None);
         };
         #[cfg(feature = "venuos-fault-metrics")]
@@ -453,7 +448,7 @@ impl CowBackend {
         pages: &[Arc<PageObject>],
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
-        let Some((FileBackend::Cached(cache), ..)) = self.file.as_deref() else {
+        let Some((FileBackend::Cached(cache), ..)) = &self.file else {
             return Ok(None);
         };
         if self.shared || pages.len() > u32::BITS as usize {
@@ -571,12 +566,11 @@ impl CowBackend {
     }
 
     pub(super) fn mincore_location(&self) -> Option<&axfs_ng_vfs::Location> {
-        self.file.as_deref().map(|(file, ..)| file.location())
+        self.file.as_ref().map(|(file, ..)| file.location())
     }
 
     pub(crate) fn page_cache_resident(&self, va: VirtAddr) -> bool {
-        let Some((FileBackend::Cached(cache), file_vaddr_base, file_start, file_end)) =
-            self.file.as_deref()
+        let Some((FileBackend::Cached(cache), file_vaddr_base, file_start, file_end)) = &self.file
         else {
             return false;
         };
@@ -595,18 +589,13 @@ impl CowBackend {
 
     pub fn with_start(&self, new_start: VirtAddr) -> StarryResult<Self> {
         let mut relocated = self.clone();
-        if let Some((file, virtual_base, file_start, file_end)) = self.file.as_deref() {
+        if let Some((_, virtual_base, ..)) = &mut relocated.file {
             // Move immutable file coordinates by the same signed displacement
             // as this fragment, preserving both split offsets and ELF prefixes.
             let delta = new_start.as_usize() as i128 - self.start.as_usize() as i128;
             let base = usize::try_from(virtual_base.as_usize() as i128 + delta)
                 .map_err(|_| StarryError::InvalidInput)?;
-            relocated.file = Some(Arc::new((
-                file.clone(),
-                VirtAddr::from(base),
-                *file_start,
-                *file_end,
-            )));
+            *virtual_base = VirtAddr::from(base);
         }
         relocated.start = new_start;
         Ok(relocated)
@@ -865,7 +854,7 @@ impl CowBackend {
         access_flags: MappingFlags,
     ) -> StarryResult<Arc<PageObject>> {
         let kind = self.rss_kind_for_fault(access_flags);
-        let Some((file, file_vaddr_base, file_start, file_end)) = self.file.as_deref() else {
+        let Some((file, file_vaddr_base, file_start, file_end)) = &self.file else {
             if !self.shared
                 && leaf_size == PAGE_SIZE_4K
                 && !access_flags.contains(MappingFlags::WRITE)
@@ -978,7 +967,7 @@ impl CowBackend {
         let cache_read_run = if !self.shared
             && self.page_size == PAGE_SIZE_4K
             && !access_flags.contains(MappingFlags::WRITE)
-            && self.file.as_deref().is_some_and(|(file, base, start, _)| {
+            && self.file.as_ref().is_some_and(|(file, base, start, _)| {
                 matches!(file, FileBackend::Cached(_))
                     && run[0]
                         .checked_sub_addr(*base)
@@ -1080,7 +1069,7 @@ impl CowBackend {
             materialization.set_satisfied_pages(run.len());
             return Ok(materialization);
         }
-        let Some((file, file_vaddr_base, file_start, file_end)) = self.file.as_deref() else {
+        let Some((file, file_vaddr_base, file_start, file_end)) = &self.file else {
             let mut mapped = Vec::new();
             mapped
                 .try_reserve(run.len())
@@ -1365,7 +1354,7 @@ impl CowBackend {
     pub fn file_info(&self) -> StarryResult<MappingFileInfo> {
         let source = self
             .file
-            .as_deref()
+            .as_ref()
             .map(|(file, file_vaddr_base, file_start, ..)| (file, *file_vaddr_base, *file_start));
         if let Some((file, file_vaddr_base, file_start)) = source {
             // Same invariant as `alloc_new_at`: a virtual address maps to
@@ -1385,7 +1374,7 @@ impl CowBackend {
         }
         if let Some(name) = &self.name {
             return Ok(MappingFileInfo {
-                path: name.as_ref().to_string(),
+                path: name.clone(),
                 offset: None,
                 inode: None,
                 dev: None,
@@ -1513,28 +1502,27 @@ impl MappingExecution for CowBackend {
     }
 
     fn vma_descriptor(&self, area_start: VirtAddr) -> VmaDescriptor {
-        let (source, source_offset) =
-            if let Some((file, base, file_start, _)) = self.file.as_deref() {
-                let relative = area_start.as_usize().saturating_sub(base.as_usize());
-                let offset = file_start.checked_add(relative as u64).unwrap_or(u64::MAX);
-                // `inode` is a stable VFS identity and, unlike an `Arc` address,
-                // remains meaningful after a mapping is cloned or relocated.  A
-                // mount-specific epoch can be added by the filesystem adapter
-                // without changing this VMA-facing contract.
-                let file_id = file.location().inode();
-                (
-                    MappingSource::File(FileSource {
-                        file_id,
-                        epoch: 0,
-                        shared: false,
-                    }),
-                    PageOffset::new(
-                        usize::try_from(offset).unwrap_or(usize::MAX) & !(PAGE_SIZE_4K - 1),
-                    ),
-                )
-            } else {
-                (MappingSource::Anonymous(AnonymousSource), PageOffset::ZERO)
-            };
+        let (source, source_offset) = if let Some((file, base, file_start, _)) = &self.file {
+            let relative = area_start.as_usize().saturating_sub(base.as_usize());
+            let offset = file_start.checked_add(relative as u64).unwrap_or(u64::MAX);
+            // `inode` is a stable VFS identity and, unlike an `Arc` address,
+            // remains meaningful after a mapping is cloned or relocated.  A
+            // mount-specific epoch can be added by the filesystem adapter
+            // without changing this VMA-facing contract.
+            let file_id = file.location().inode();
+            (
+                MappingSource::File(FileSource {
+                    file_id,
+                    epoch: 0,
+                    shared: false,
+                }),
+                PageOffset::new(
+                    usize::try_from(offset).unwrap_or(usize::MAX) & !(PAGE_SIZE_4K - 1),
+                ),
+            )
+        } else {
+            (MappingSource::Anonymous(AnonymousSource), PageOffset::ZERO)
+        };
         VmaDescriptor {
             mapping: self.mapping_id,
             source,
@@ -1941,7 +1929,7 @@ impl MappingOperation {
             mapping_id: allocate_mapping_id(),
             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
             cache_domain: Arc::new(Mutex::new(None)),
-            file: Some(Arc::new((file, start, file_start, file_end))),
+            file: Some((file, start, file_start, file_end)),
             name: None,
             shared,
         })
@@ -1955,7 +1943,7 @@ impl MappingOperation {
             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
             cache_domain: Arc::new(Mutex::new(None)),
             file: None,
-            name: Some(Arc::from(name)),
+            name: Some(name.to_string()),
             shared: false,
         })
     }
@@ -1999,7 +1987,7 @@ fn cow_clone_map_failure_restores_resources() -> bool {
         pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
         cache_domain: Arc::new(Mutex::new(None)),
         file: None,
-        name: Some(Arc::from("[cow-clone-rollback-test]")),
+        name: Some("[cow-clone-rollback-test]".to_string()),
         shared: false,
     };
 
@@ -3834,7 +3822,7 @@ mod tests {
             .lock()
             .map(start, size, flags, false, operation.clone())
             .unwrap();
-        let super::super::MappingOperationKind::Cow(backend) = &operation.kind else {
+        let super::super::MappingOperationKind::Cow(backend) = operation.kind.as_ref() else {
             unreachable!();
         };
         let space_id = parent.lock().id;
@@ -4027,7 +4015,7 @@ mod tests {
                 end,
                 false,
             );
-            let super::super::MappingOperationKind::Cow(backend) = &operation.kind else {
+            let super::super::MappingOperationKind::Cow(backend) = operation.kind.as_ref() else {
                 unreachable!();
             };
             let prepared = backend.prepare_new_at_sized(base, PAGE_SIZE_4K, MappingFlags::READ);

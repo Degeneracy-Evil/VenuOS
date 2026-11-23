@@ -404,3 +404,32 @@ source clone 消失；cache prune 的“仅 registry 引用”条件不能在这
 复用真实文件/匿名缺页、fork、split/shrink、COW、写入排他及回滚 ktest、MM 系统用例与解释器回归，
 不添加只回读私有字段或大小的测试。候选先使用第八轮 allocator、tick 与 inode 容量，
 以独立完整 BuildStorm 比较收益；失败实验的可选参数不混入该对照。
+
+## 18. 缺页策略快照共享
+
+第十七轮已冻结并独立计时，MM 转换、四条 ELF 入口及两种可执行缓存重映射均通过。
+其 Clippy 已通过 64 项组合，第 65 项运行时主动停止，以便下一候选编译；不记为完整通过。
+
+### 18.1 策略的单一不可变所有者
+
+第十八轮把 MappingOperation 私有 dispatch enum 放入一个 Arc，fault plan、VMA 和回滚
+快照只复制该引用及既有 write-access token。split/shrink 通过 Arc::make_mut 在修改前
+复制独占策略，保留所有旧快照。没有把 mutable VMA 坐标放进共享锁，也没有新增 page/cache
+索引。fork 仍调用各 backend 的 clone_map 并建立独立的 MM write-access token；PTE、
+MappingId、页 owner、cache epoch、写回及 TLB receipt 沿用原协议。
+
+第十七轮仅共享 Cow 文件描述仍需要复制整个 enum，Linear/Cow 的其余字段继续撑大计划值。
+本轮用策略边界的一次共享取代第十七轮内层 Arc，恢复原 Cow 文件 tuple/String，避免每个
+来源额外分配两个共享对象。FileBackend 原本已共享其内层对象，继续沿用其 canonical domain。
+保持现状会继续复制完整策略；Box 虽缩小移动却不能廉价 clone，因此采用 immutable Arc。
+
+### 18.2 失败、验证与取舍
+
+策略新建、fork、元数据分裂可能多一次 Arc 分配；fault plan clone 不分配。元数据修改前的
+Arc::make_mut 与现有 infallible String/Arc 创建采用同样的内核 OOM 处理，未伪造成功或放宽错误。
+拆分失败时原 published VMA、回滚快照和页所有权不受影响。保持现有大模块只修改其私有表示，
+让四类 dispatch 和原生命周期测试处于同一边界，不在本轮同时拆分源码。
+
+复用原 split/relocation、fork、file invalidation、write-exclusion、取消和 MM 发布回归；
+现有内部测试只调整对私有 Arc 的借用，全部断言保持原样。先真实执行 ktest 与系统回归，
+再按完整编译耗时决定保留。该实验不改变公共签名、syscall 参数或持久磁盘格式。
