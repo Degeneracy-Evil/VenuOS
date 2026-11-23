@@ -2568,13 +2568,11 @@ impl AddrSpace {
             return None;
         }
         let mut fragment = None;
-        self.vma_root.for_each_overlapping_entry(
-            VirtAddrRange::new(cursor, end),
-            |entry| {
+        self.vma_root
+            .for_each_overlapping_entry(VirtAddrRange::new(cursor, end), |entry| {
                 fragment = entry.advice_fragment(cursor, end);
                 false
-            },
-        );
+            });
         fragment
     }
 
@@ -2625,10 +2623,7 @@ impl AddrSpace {
     }
 
     /// Collects only shared-file records intersecting a mutation range.
-    pub(crate) fn shared_file_vmas_in(
-        &self,
-        range: VirtAddrRange,
-    ) -> Vec<SharedFileVmaRecord> {
+    pub(crate) fn shared_file_vmas_in(&self, range: VirtAddrRange) -> Vec<SharedFileVmaRecord> {
         let mut records = Vec::new();
         self.vma_root.for_each_overlapping_entry(range, |entry| {
             if let Some(record) = entry.shared_file_record() {
@@ -2917,9 +2912,6 @@ impl AddrSpace {
         // complete inverse operation.
         for owner in owners {
             let publication = self.prepare_slot_publication(operation, range, owner)?;
-            if seen.contains(&publication.key) {
-                return Err(StarryError::BadState);
-            }
             seen.push(publication.key);
             mapping_delta.attached = mapping_delta
                 .attached
@@ -2931,6 +2923,14 @@ impl AddrSpace {
                 .ok_or(StarryError::BadState)?;
             resident_delta.checked_add_assign(publication.resident_delta)?;
             publications.push(publication);
+        }
+
+        // Fork can return every resident leaf in a large VMA. Check the
+        // separately collected keys in O(n log n), retaining the backend's
+        // publication order and rejecting duplicates before any commit.
+        seen.sort_unstable();
+        if seen.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Err(StarryError::BadState);
         }
 
         for publication in publications {

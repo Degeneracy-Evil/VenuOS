@@ -224,3 +224,7 @@ ELF 装载优化复用 DEVELOPMENT §4.28 的 `mm/loader.rs` 接缝。
 动态主程序及解释器的重定位责任由用户态解释器承担，静态 PIE 保留既有内核路径；
 独立职责回归位于 `test-suit/starryos/venuos-elf-interpreter/`，经真实 `execve` 与 `execveat`
 验证解释器入口可达。设计、缓存锁候选与测量证据见 [MOSSOS-PERFORMANCE.md](MOSSOS-PERFORMANCE.md)。
+
+批量页所有者查重复用 DEVELOPMENT §4.29 的 `aspace/mod.rs` 接缝。
+`publish_prepared_pte_owners()` 排序单独收集的键，替代逐项线性 contains；
+原始发布顺序和提交前拒绝重复的边界不变，不增加新的页面登记状态。
