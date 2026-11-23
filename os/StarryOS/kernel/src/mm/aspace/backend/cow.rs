@@ -4239,3 +4239,71 @@ mod tests {
         assert!(super::unpublished_loader_abort_is_not_a_published_mutation_for_test());
     }
 }
+
+#[cfg(all(test, axtest, feature = "venuos-heap-prefault"))]
+#[axtest::axtest]
+fn heap_prefault_rollback_preserves_lazy_growth_and_child_contents() {
+    use ax_runtime::hal::trap::PageFaultFlags;
+
+    use super::super::{AddressSpaceMutationOutcome, FaultResult, HeapState};
+
+    let start = VirtAddr::from_usize(0x6a00_0000);
+    let initial_end = start.as_usize();
+    let requested = initial_end + 3 * PAGE_SIZE_4K + 17;
+    let mut parent = AddrSpace::new_empty(start, PAGE_SIZE_2M).unwrap();
+    parent.heap = HeapState::new(initial_end);
+    assert!(matches!(
+        parent.resize_heap_break(requested, initial_end).unwrap(),
+        AddressSpaceMutationOutcome::Complete
+    ));
+    for offset in (0..4 * PAGE_SIZE_4K).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        let (_, flags, _) = parent.pt.query(address).unwrap();
+        assert!(flags.contains(MappingFlags::WRITE | MappingFlags::USER));
+        let mut bytes = [0x55; 64];
+        parent.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+        parent.write(address, &[0xa5; 64]).unwrap();
+    }
+    let child = parent.try_clone().unwrap();
+    assert!(matches!(
+        parent.resize_heap_break(initial_end, initial_end).unwrap(),
+        AddressSpaceMutationOutcome::Complete
+    ));
+    let before = parent.vm_epoch();
+    parent.mutation_gate.fail_next_commit_before_publish();
+    assert!(matches!(
+        parent
+            .resize_heap_break(requested, initial_end)
+            .expect("optional prefill failure must preserve lazy heap growth"),
+        AddressSpaceMutationOutcome::Complete
+    ));
+    assert_eq!(parent.heap_break(), requested);
+    assert_eq!(parent.vm_epoch(), before.next());
+    assert!(!parent.mutation_gate.needs_repair());
+    assert!(parent.mapping_slots.is_empty());
+    assert_eq!(
+        parent.vma_root.lookup(start).unwrap().range.end,
+        start + 4 * PAGE_SIZE_4K
+    );
+    for offset in (0..4 * PAGE_SIZE_4K).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        assert!(matches!(
+            parent.pt.query(address),
+            Err(PagingError::NotMapped)
+        ));
+        assert!(matches!(
+            parent.handle_page_fault_result(address, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+        let mut bytes = [0x55; 64];
+        parent.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+        parent.write(address, &[0x3c; 64]).unwrap();
+        child.lock().read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0xa5; 64]);
+    }
+    assert_eq!(child.lock().heap_break(), requested);
+    child.lock().reset_uninstalled_for_loader().unwrap();
+    parent.reset_uninstalled_for_loader().unwrap();
+}

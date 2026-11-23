@@ -557,3 +557,22 @@ RawSpinLock::lock_raw，没有新的裸指针、资源生命周期或公共接�
 
 关键验证先用原 ArceOS SMP4 memtest 覆盖本地/跨核分配释放与对齐，再做 ax-alloc 定向 Clippy、
 竞赛内核构建和完整 BuildStorm。只有实际结束的测试写为通过；实验配置不开采样探针。
+
+## 25. 堆预填充回退证明
+
+复用原 brk 系统用例在第二十二轮冻结内核上运行，77 项检查通过，扩展 MM、四条解释器
+入口和两种 32 页可执行映射也通过。原始 C 代码经原 CMake 项目编译，注入后逐字节比较
+实际镜像中的二进制；成功同时要求程序退出为零，测试失败 marker 传播到 xtask。
+
+### 25.1 事务故障与内容隔离
+
+内核测试 `heap_prefault_rollback_preserves_lazy_growth_and_child_contents` 先让真实小堆增长
+完成预填充并写入内容，fork 后缩小父堆，再利用已有 `fail_next_commit_before_publish`
+让下一次预填充事务确定性失败。它要求回退完成 lazy VMA 与精确 break 发布，只推进一个 epoch，
+且没有遗留 PTE 或 MappingSlot；随后首次写缺页必须得到零内容，子进程保留原字节。
+
+### 25.2 缺陷敏感度
+
+临时去掉 NoMemory 回退而保留原 population 和回滚时，同一输入应在明确的 lazy-growth
+断言失败；恢复后运行完整内核测试。该红绿验证记录单独保存，编译失败或未执行目标用例
+不能作为预期失败。测试仅在候选 feature 的真实 axtest 构建中运行，不用 host fake MM 替代。

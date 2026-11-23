@@ -95,7 +95,7 @@
 
 38. 第十八轮映射策略 Arc 实验已撤回；898.34 s 未超过第八轮，原策略按值表示与内部回归均恢复。历史设计见 `MOSSOS-PERFORMANCE.md` 第 18 节。
 
-39. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的小步堆增长可通过默认关闭的 `venuos-heap-prefault` 复用现有有界 populate 事务；NoMemory 且回滚完成时保留原按需增长回退，PublishedPendingTlb 不重试。设计、驻留差异与验证口径见 `MOSSOS-PERFORMANCE.md` 第 21 节。
+39. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的小步堆增长可通过默认关闭的 `venuos-heap-prefault` 复用现有有界 populate 事务；NoMemory 且回滚完成时保留原按需增长回退，PublishedPendingTlb 不重试。`backend/cow.rs` 的真实堆回退/fork 内容回归复用此事务；设计、驻留差异与验证口径见 `MOSSOS-PERFORMANCE.md` 第 21、25 节。
 
 40. `os/StarryOS/kernel/src/mm/aspace/objects.rs` 的私有 RmapEntries 可内联保存首个键，超出含在途 claim 的容量时在原锁外分配、锁内升级；保留 reservation、旧存储的锁外回收和完整图发布契约。设计见 `MOSSOS-PERFORMANCE.md` 第 22 节。
 
