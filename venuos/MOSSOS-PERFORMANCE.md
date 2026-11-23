@@ -491,3 +491,31 @@ receipt 和对应 break 接管；其他错误原样返回。最多 64 个基页�
 先构建并用完整 BuildStorm 筛选，再在保留候选前运行已有直接 brk 系统回归、MM/COW/撤销
 回归及确定性的预填充回滚证明。不新增只验证 feature 常量或固定阈值的测试。额外驻留和
 持锁尾延迟是明确代价，无收益时移除该可选路径。
+
+## 22. 单映射页的内联反向映射
+
+第二十一轮减少常见私有页的 rmap 存储分配。重新去掉 ELF 的 `$x` 和 `.L` 标签解析全部
+27971 条 timed 叶 PC 后，allocator alloc/dealloc 分别出现 1328、1223 条样本，原符号输出中的
+458、418 条遗漏了同一函数内映射标签覆盖的位置。重新解码严格核对 30061 条原始记录、
+trace 首项、时间窗口与 EOF，证据为 `resolve-asm-leaves.py` 和 `asm-inclusive-leaves.json`。
+这仍是有 TB 机会偏差的内核采样，不表示墙钟占比；user_copy 只出现 27 条，不据此改复制汇编。
+
+### 22.1 单一键集合与升级
+
+`RmapEntries.keys` 由私有 `RmapKeys` 表示：初始 `Inline(None)` 可直接保存首个
+MappingSlotKey；多个映射或并发预留超出容量时，在现有锁外准备 Vec，锁内复制当前键后升级为
+Heap。已有键、未消费 reservation、graph lock、mapping_refs 计数和 slot 状态转换均不变。
+不是增加第二份 rmap，也不从 PTE 反推另一个 owner；fork 和 COW 继续消费同一图发布协议。
+
+### 22.2 容量与回收
+
+`prepare_replace` 仍把全部在途 claim 算入 required，禁止后来的 fork 消耗前一个 claim。
+升级时的旧 heap storage 交给原 MappingGraphReservation.displaced，在调用者释放 PTE/graph
+守卫后回收；Inline 只含 Copy 键，无需释放。Heap 不在缩小后自动退回 Inline，避免锁内析构
+和已有容量被撤回。新类型保持在现有 objects 模块内，与 reservation 生命周期共同维护，
+不在这次性能实验中拆分整个 PageObject/MappingSlot 协议。
+
+替代方案为继续给每个页分配 Vec，或引入通用 small-vector 依赖与可失败增长接口。
+本轮只需要一个键和已有 Vec，因此使用三项私有操作表达这个存储边界，不增加公共 API、
+unsafe、锁顺序或磁盘格式。冻结 ELF 显示旧 PageObject 为 88 B；构建后检查新布局及 slab
+档位，结合原并发预留、共享、fork、COW、lazy-free 和回滚测试以及完整编译决定是否保留。

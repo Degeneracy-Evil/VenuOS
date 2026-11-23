@@ -266,7 +266,7 @@ pub struct RmapSet {
 
 #[derive(Debug, Default)]
 struct RmapEntries {
-    keys: Vec<MappingSlotKey>,
+    keys: RmapKeys,
     /// Capacity owned by prepared transactions, not yet installed mappings.
     reserved: usize,
 }
@@ -275,6 +275,59 @@ struct RmapEntries {
 pub struct MappingSlotKey {
     pub space_id: AddressSpaceId,
     pub va: VirtAddr,
+}
+
+/// One installed mapping is common for private pages; sharing promotes the
+/// same key set to preallocated heap storage under the existing rmap lock.
+#[derive(Debug)]
+enum RmapKeys {
+    Inline(Option<MappingSlotKey>),
+    Heap(Vec<MappingSlotKey>),
+}
+
+impl Default for RmapKeys {
+    fn default() -> Self {
+        Self::Inline(None)
+    }
+}
+
+impl RmapKeys {
+    fn as_slice(&self) -> &[MappingSlotKey] {
+        match self {
+            Self::Inline(key) => key.as_slice(),
+            Self::Heap(keys) => keys,
+        }
+    }
+
+    fn capacity(&self) -> usize {
+        match self {
+            Self::Inline(_) => 1,
+            Self::Heap(keys) => keys.capacity(),
+        }
+    }
+
+    fn swap_remove(&mut self, index: usize) {
+        match self {
+            Self::Inline(key) => {
+                assert_eq!(index, 0);
+                key.take().expect("installed inline rmap key");
+            }
+            Self::Heap(keys) => {
+                keys.swap_remove(index);
+            }
+        }
+    }
+
+    fn extend_from_slice(&mut self, added: &[MappingSlotKey]) {
+        match self {
+            Self::Inline(slot) => match added {
+                [] => {}
+                [key] if slot.is_none() => *slot = Some(*key),
+                _ => panic!("inline rmap publication exceeds its reserved capacity"),
+            },
+            Self::Heap(keys) => keys.extend_from_slice(added),
+        }
+    }
 }
 
 /// An exclusive claim on rmap capacity prepared outside IRQ-saving locks.
@@ -321,6 +374,7 @@ impl RmapSet {
                 .ok_or(MappingGraphError::ResourceExhausted)?;
             let required = entries
                 .keys
+                .as_slice()
                 .len()
                 .checked_add(reserved)
                 .ok_or(MappingGraphError::ResourceExhausted)?;
@@ -332,8 +386,12 @@ impl RmapSet {
                         .map_err(|_| MappingGraphError::ResourceExhausted)?;
                     continue;
                 }
-                replacement.extend_from_slice(&entries.keys);
-                core::mem::swap(&mut entries.keys, &mut replacement);
+                replacement.extend_from_slice(entries.keys.as_slice());
+                let retired = core::mem::replace(&mut entries.keys, RmapKeys::Heap(replacement));
+                replacement = match retired {
+                    RmapKeys::Heap(keys) => keys,
+                    RmapKeys::Inline(_) => Vec::new(),
+                };
             }
             entries.reserved = reserved;
             return Ok(MappingGraphReservation {
@@ -360,18 +418,21 @@ impl RmapSet {
         }
         let mut entries = self.entries.lock_irqsave();
         for (index, key) in old.iter().enumerate() {
-            if old[..index].contains(key) || !entries.keys.contains(key) {
+            if old[..index].contains(key) || !entries.keys.as_slice().contains(key) {
                 return Err(MappingGraphError::MissingOldSlot);
             }
         }
         for (index, key) in new.iter().enumerate() {
-            if new[..index].contains(key) || (entries.keys.contains(key) && !old.contains(key)) {
+            if new[..index].contains(key)
+                || (entries.keys.as_slice().contains(key) && !old.contains(key))
+            {
                 return Err(MappingGraphError::DuplicateNewSlot);
             }
         }
         for key in old {
             let index = entries
                 .keys
+                .as_slice()
                 .iter()
                 .position(|entry| entry == key)
                 .ok_or(MappingGraphError::MissingOldSlot)?;
@@ -386,19 +447,19 @@ impl RmapSet {
     pub fn try_snapshot(&self) -> Result<Vec<MappingSlotKey>, MappingGraphError> {
         let mut snapshot = Vec::new();
         loop {
-            let required = self.entries.lock_irqsave().keys.len();
+            let required = self.entries.lock_irqsave().keys.as_slice().len();
             if snapshot.capacity() < required {
                 snapshot
                     .try_reserve_exact(required.saturating_sub(snapshot.len()))
                     .map_err(|_| MappingGraphError::ResourceExhausted)?;
             }
             let entries = self.entries.lock_irqsave();
-            if entries.keys.len() > snapshot.capacity() {
+            if entries.keys.as_slice().len() > snapshot.capacity() {
                 drop(entries);
                 continue;
             }
             snapshot.clear();
-            snapshot.extend_from_slice(&entries.keys);
+            snapshot.extend_from_slice(entries.keys.as_slice());
             return Ok(snapshot);
         }
     }
@@ -411,12 +472,16 @@ impl RmapSet {
 
     fn all_mappings_belong_to(&self, mm_id: AddressSpaceId, expected: u32) -> bool {
         let entries = self.entries.lock_irqsave();
-        usize::try_from(expected).is_ok_and(|expected| entries.keys.len() == expected)
-            && entries.keys.iter().all(|entry| entry.space_id == mm_id)
+        usize::try_from(expected).is_ok_and(|expected| entries.keys.as_slice().len() == expected)
+            && entries
+                .keys
+                .as_slice()
+                .iter()
+                .all(|entry| entry.space_id == mm_id)
     }
 
     pub fn is_empty(&self) -> bool {
-        self.entries.lock_irqsave().keys.is_empty()
+        self.entries.lock_irqsave().keys.as_slice().is_empty()
     }
 }
 
