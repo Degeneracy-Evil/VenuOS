@@ -334,7 +334,7 @@ python3 venuos/scripts/run-frozen-buildstorm.py \
 
 `venuos-parallel-slab` 将远程释放的 CAS、计数和 hint 发布纳入原 owner slab 锁，
 使不同 owner 的字节操作可以并行，继续排除本地 IRQ/迁移；默认路径保留全局门。
-所有权、锁顺序、回退和验证边界见 [SLAB-PARALLEL.md](SLAB-PARALLEL.md)。
+所有权、锁顺序、回退和验证边界保留在提交 `2c114f7` 的 `venuos/SLAB-PARALLEL.md`。
 
 初步验证中，现有 SMP4 memtest 的并行分配和跨 CPU 同时回收在 RV64/LA64 通过，
 ax-alloc 的 8 项 Clippy 通过，包含两架构专用组合。冻结第十四轮 RV64 的 250 项 MM 内核测试、
@@ -433,3 +433,10 @@ Arc::make_mut 与现有 infallible String/Arc 创建采用同样的内核 OOM �
 复用原 split/relocation、fork、file invalidation、write-exclusion、取消和 MM 发布回归；
 现有内部测试只调整对私有 Arc 的借用，全部断言保持原样。先真实执行 ktest 与系统回归，
 再按完整编译耗时决定保留。该实验不改变公共签名、syscall 参数或持久磁盘格式。
+
+## 19. 撤回无独立收益的可选路径
+
+第十八轮冻结后移除并行 slab 与扩大 inode cache 的实现、Cargo 转发、专用配置和 slab 设计副本，
+既有 memtest 恢复分支起点，不把没有收益的 unsafe 发布路径留在交付树中。原实验和验证可从
+`2c114f7`、`f13b464` 及本地冻结日志复核。默认 allocator、inode 容量与第十八轮实际启用路径一致。
+第十五轮仅说明组合可能有收益，20 ms tick 仍需在默认 allocator 下独立筛选。

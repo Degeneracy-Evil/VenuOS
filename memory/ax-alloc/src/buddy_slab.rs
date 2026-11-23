@@ -11,8 +11,6 @@ use buddy_slab_allocator::{
     GlobalAllocator as InnerAllocator, RemoteFreeHint, SizeClass, SlabAllocResult, SlabAllocator,
     SlabDeallocResult, SlabPoolTrait, SlabTrait, interface::BuddySlabIf,
 };
-#[cfg(feature = "venuos-parallel-slab")]
-use buddy_slab_allocator::{SlabPoolDeallocResult, slab::SlabPageHeader};
 
 use super::{AllocResult, AllocatorOps, UsageKind, Usages};
 
@@ -96,7 +94,7 @@ impl<const PAGE_SIZE: usize> SlabTrait for PercpuSlab<PAGE_SIZE> {
 }
 
 fn current_percpu_slab() -> NonNull<PercpuSlab<PAGE_SIZE>> {
-    // SAFETY: the byte-operation scope disables local IRQs/preemption before
+    // SAFETY: the heap gate disables local IRQs/preemption before
     // upstream buddy-slab-allocator calls this hook. CPU areas live until
     // shutdown and PercpuSlab serializes all later interior mutation.
     unsafe { ax_percpu::with_cpu_pin(|pin| PERCPU_SLAB.current_ptr(pin)) }
@@ -116,7 +114,7 @@ struct SlabPool;
 impl SlabPoolTrait for SlabPool {
     fn current_slab(&self) -> &dyn SlabTrait {
         // SAFETY: CPU areas outlive the global pool, and the allocator's outer
-        // byte-operation context pins this CPU while the trait borrow is used.
+        // heap gate pins the current CPU while the returned trait borrow is used.
         unsafe { current_percpu_slab().as_ref() }
     }
 
@@ -124,37 +122,6 @@ impl SlabPoolTrait for SlabPool {
         // SAFETY: the selected area is permanent and PercpuSlab serializes all
         // local and remote interior mutation through its IRQ-safe lock.
         unsafe { remote_percpu_slab(cpu_idx).as_ref() }
-    }
-
-    #[cfg(feature = "venuos-parallel-slab")]
-    fn dealloc(&self, ptr: NonNull<u8>, layout: Layout, owner_cpu: usize) -> SlabPoolDeallocResult {
-        if owner_cpu == self.current_cpu_id() {
-            return match self.current_slab().dealloc_local(ptr, layout) {
-                SlabDeallocResult::Done => SlabPoolDeallocResult::Done,
-                SlabDeallocResult::FreeSlab { base, pages } => {
-                    SlabPoolDeallocResult::FreeSlab { base, pages }
-                }
-            };
-        }
-        // SAFETY: the live allocation was issued by this pool. Its immutable
-        // owner index names a slab initialized before it could allocate, and
-        // CPU areas remain allocated until shutdown.
-        let owner = unsafe { remote_percpu_slab(owner_cpu).as_ref() };
-        let _owner_lock = owner.inner.lock_irqsave();
-        let size_class = SizeClass::from_layout(layout).expect("layout exceeds slab");
-        let slab_bytes = size_class.slab_pages(PAGE_SIZE) * PAGE_SIZE;
-        let base =
-            SlabPageHeader::base_from_obj_addr::<PAGE_SIZE>(ptr.as_ptr() as usize, slab_bytes);
-        // SAFETY: the caller owns a live object with this exact layout. Its
-        // allocated bitmap bit prevents reclamation before the owner lock is
-        // acquired. The lock then excludes drain/reclamation through the CAS,
-        // remote count update and hint publication, including post-CAS reads.
-        let header = unsafe { &*(base as *const SlabPageHeader) };
-        // SAFETY: the same owner lock retains the initialized header and the
-        // live object's writable next-pointer word through publication.
-        unsafe { header.remote_free(ptr.as_ptr() as usize) };
-        owner.remote_hint.mark(size_class);
-        SlabPoolDeallocResult::RemoteQueued
     }
 }
 
@@ -173,9 +140,8 @@ impl BuddySlabIf for BuddySlabIfImpl {
 
 /// The global allocator used by ArceOS when `buddy-slab` is enabled.
 pub struct GlobalAllocator {
-    // The default byte path retains a common gate. The optional parallel path
-    // serializes remote publication with its owner instead. Region registration
-    // still uses this gate, while the backend buddy lock owns page metadata.
+    // Byte operations retain their common gate: remote slab publication must
+    // finish before an owner drains and returns the slab to the buddy.
     heap_gate: RawSpinLock<()>,
     inner: InnerAllocator<PAGE_SIZE>,
     usages: RawSpinLock<Usages>,
@@ -244,10 +210,7 @@ impl GlobalAllocator {
     pub fn alloc(&self, layout: Layout) -> AllocResult<NonNull<u8>> {
         let result =
             crate::retry_after_registered_reclaim(crate::layout_reclaim_pages(layout), || {
-                #[cfg(not(feature = "venuos-parallel-slab"))]
                 let _heap = self.heap_gate.lock_irqsave();
-                #[cfg(feature = "venuos-parallel-slab")]
-                let _context = PreemptIrqSaveGuard::new();
                 self.inner.alloc(layout).map_err(crate::AllocError::from)
             });
         if result.is_ok() {
@@ -261,10 +224,7 @@ impl GlobalAllocator {
     /// Gives back the allocated region to the byte allocator.
     pub fn dealloc(&self, pos: NonNull<u8>, layout: Layout) {
         {
-            #[cfg(not(feature = "venuos-parallel-slab"))]
             let _heap = self.heap_gate.lock_irqsave();
-            #[cfg(feature = "venuos-parallel-slab")]
-            let _context = PreemptIrqSaveGuard::new();
             unsafe { self.inner.dealloc(pos, layout) };
         }
         self.usages

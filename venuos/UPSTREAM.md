@@ -278,3 +278,5 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 完整文件描述或分配名字，映射修改仍操作独立 backend 的 start 等字段。见性能记录第 17 节。
 
 第十八轮在既有 backend 接缝共享私有策略枚举，split/shrink 先复制，替代第十七轮内层描述共享；内部 cow/file/linear 回归保留原断言。详见 MOSSOS-PERFORMANCE.md 第 18 节。
+
+撤回记录：并行 slab 和 inode 容量实验没有独立负载收益，相关实现、特性与专用 memtest 改动恢复分支起点；保留历史提交及 MOSSOS-PERFORMANCE.md 中的实验记录。

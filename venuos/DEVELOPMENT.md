@@ -87,9 +87,9 @@
 33. `os/StarryOS/kernel/src/mm/aspace/domain.rs` 可提供单页条带闭包临界区，复用同一把 IRQ-save 锁；既有 `mod.rs` 与 `batch/apply.rs` 缺页入口消费它，跨页仍使用按序多条带路径，并增强原有 IRQ 恢复 ktest。
 34. 第 18 项的 VMA 策略可通过默认关闭的 `venuos-thp-always` 对匿名 Default 建议尝试现有透明大页路径，继续服从 Avoid、进程禁用和 ExceptAdvised。`vma.rs` 与 `backend/cow.rs` 增强既有策略和 PMD 证明，原 `mm-transition-safety/src/main.c` 扩展大范围、部分保护/撤销及进程开关；设计见 `MOSSOS-PERFORMANCE.md` 第 9 节。
 
-35. `memory/ax-alloc/src/buddy_slab.rs` 可通过默认关闭的 `venuos-parallel-slab` 将远程释放放入已有 owner slab 锁的完整发布临界区，再允许不同所有者的字节操作并行；`memory/ax-alloc/Cargo.toml` 与 Starry Cargo 特性负责可选装配和专用 Clippy 目标。既有 `test-suit/arceos/rust/src/mem/test.rs` 增强 owner 与远端并行回收，设计与证明边界见 `venuos/SLAB-PARALLEL.md`。
+35. 并行 slab 已在第十四、十五轮测量后撤回；设计与 SMP 证据保留于提交 `2c114f7` 和 `MOSSOS-PERFORMANCE.md` 第 14 节。
 
-36. `fs/rsext4/src/config.rs` 可用默认关闭的 `large-inode-cache` 提高现有 inode-table cache 容量；`fs/rsext4/Cargo.toml`、`fs/ax-fs-ng/Cargo.toml` 与 Starry Cargo 特性转发选择，不改 canonical inode、代际、dirty、写回及失效协议。实验口径见 `MOSSOS-PERFORMANCE.md` 第 16 节。
+36. 扩大 inode cache 已在第十六轮无显著收益后撤回，实验与宿主环境证据保留于 `MOSSOS-PERFORMANCE.md` 第 16 节。
 
 37. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 的只读文件来源 tuple 和匿名名字可使用 Arc 共享，减少 fault-plan/VMA clone 的搬运与名字分配；坐标、fork 层、写入 token、rmap 和回滚所有权不变，设计见 `MOSSOS-PERFORMANCE.md` 第 17 节。
 
