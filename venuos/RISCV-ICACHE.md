@@ -16,7 +16,7 @@ Linux 以 MM stale mask、活动 CPU 和迁移检查完成此职责。本实验�
 [SBI RFENCE](https://docs.riscv.org/reference/sbi/ext-rfence.html) 提供固件侧远端指令同步；
 [hart mask 编码](https://docs.riscv.org/reference/sbi/binary-encoding.html) 的 base=-1
 表示固件域中全部可用 hart，不能将逻辑 CPU 编号直接当作 hart ID。
-OpenSBI v1.6 的 [TLB 同步实现](https://github.com/riscv-software-src/opensbi/blob/v1.6/lib/sbi/sbi_tlb.c)
+OpenSBI v1.5.1 的 [TLB 同步实现](https://github.com/riscv-software-src/opensbi/blob/v1.5.1/lib/sbi/sbi_tlb.c)
 在本地处理后递减发送者完成计数，等待时处理本 hart 队列以避免交错等待死锁。
 发布前执行 `fence w,o`，本地执行 `fence.i`，检查 SBI 返回，再发布同步代际。
 固件远端处理不依赖被屏蔽的 S-mode 软件中断，允许持有现有 IRQ-save PTE 锁。
@@ -78,3 +78,12 @@ QEMU 可以证明装配、SBI 调用返回和功能进展，不能证明实体�
 Linux 参考内核已通过同一增强 C 用例：共享/私有各 32 页、远端执行、LOCAL 后迁移及非法 flags 拒绝，
 证据 `linux-exec-cache-round11-rv64/proof.json`。既有 Starry 对 end<start 的额外拒绝与 Linux
 6.12.116 忽略范围的行为不同，本实验保留该历史差异，未宣称完全修复 flush syscall 兼容性。
+
+### 3.3 部分写入失败
+
+`AddrSpace::write` 可以先修改一个可执行页，再因下一页不存在而返回错误。
+`ExecutableWritePublication` 在独占 MM 借用结束之前同步已写入前缀，避免成功路径之外遗漏发布。
+既有进入观察 ktest 增加真实两页范围、首个 resident RWX 页与缺失第二页，先确认返回错误和首四字节
+确实变化，再检查先前同步观察必须失效。`partial-code-write-red.log` 在加入守卫前明确命中
+`partial executable writes must synchronize on error`；`partial-code-write-green.log` 的同一用例
+及全部 251 项通过。没有改判定或依赖分配失败概率。默认构建不生成该实验守卫。

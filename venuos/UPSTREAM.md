@@ -282,3 +282,6 @@ ax-runtime 的 build.rs 与 bootstrap 通过可选环境变量传递，默认不
 | `os/StarryOS/kernel/src/syscall/sys.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
 | `os/StarryOS/kernel/Cargo.toml`、`src/task/user.rs`、`src/mm/aspace/{mod,objects}.rs`、`src/mm/aspace/lifecycle/fault_around/batch/apply.rs` | seam | 默认关闭开关、OS 绑定与发布前同步，复用既有所有权边界。 |
 | `test-suit/starryos/qemu/system/syscall-test-exec-cache/src/main.c` | test | 在原共享/私有重取指证明中增加远端执行与 LOCAL 后迁移。 |
+
+`AddrSpace::write` 的实验守卫在部分 RWX 写入返回错误时仍完成同步；原进入观察 ktest
+验证真实写入前缀与失效观察。确定性红绿证据及失败后状态见 `RISCV-ICACHE.md` 第 3.3 节。

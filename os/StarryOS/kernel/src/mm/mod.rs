@@ -28,6 +28,25 @@ pub(crate) fn sync_user_icache() {
 fn published_user_entry_reuses_only_a_current_instruction_image() {
     use ax_runtime::hal::{cache::published_user, percpu};
 
+    let start = ax_memory_addr::VirtAddr::from_usize(0x7600_0000);
+    let mut aspace = AddrSpace::new_empty(start, ax_memory_addr::PAGE_SIZE_4K * 2).unwrap();
+    let flags = ax_runtime::hal::paging::MappingFlags::READ
+        | ax_runtime::hal::paging::MappingFlags::WRITE
+        | ax_runtime::hal::paging::MappingFlags::EXECUTE
+        | ax_runtime::hal::paging::MappingFlags::USER;
+    aspace
+        .map(
+            start,
+            ax_memory_addr::PAGE_SIZE_4K,
+            flags,
+            true,
+            MappingOperation::new_alloc(
+                start,
+                ax_memory_addr::PAGE_SIZE_4K,
+                "[partial-code-write]",
+            ),
+        )
+        .unwrap();
     let _irq = ax_runtime::task::sync::IrqSaveGuard::new();
     let mut context = published_user::UserInstructionCache::new();
     // SAFETY: IRQ exclusion prevents migration for the complete pin callback;
@@ -54,6 +73,23 @@ fn published_user_entry_reuses_only_a_current_instruction_image() {
             assert!(
                 child.prepare(pin),
                 "a child cannot inherit a parent's observation"
+            );
+            let address = start + ax_memory_addr::PAGE_SIZE_4K - 4;
+            let bytes = [0x13, 0, 0, 0, 0x67, 0x80, 0, 0];
+            assert!(
+                aspace.write(address, &bytes).is_err(),
+                "second page is absent"
+            );
+            let mut actual = [0; 4];
+            aspace.read(address, &mut actual).unwrap();
+            assert_eq!(
+                actual,
+                bytes[..4],
+                "the failing write changed executable bytes"
+            );
+            assert!(
+                context.prepare(pin),
+                "partial executable writes must synchronize on error"
             );
         })
     }
