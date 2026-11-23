@@ -866,3 +866,16 @@ MossOS 为 740.12 s，Venuos 第三十轮为 852.14 s，双方 toolchain、minib
 ### 38.2 验证和撤回
 
 以冻结第三十二轮为基准，继续使用相同原始官方盘与 heap-retain 配置，独立测量本步。复用原嵌套 IRQ/PTE stripe、抢占、Fair 唤醒、定时器和 SMP memtest；第三十二轮通过不自动算本轮通过。runtime 29 项 Clippy 组合已通过，实际运行与性能仍待完成。`in_hard_irq_on` 最终只通过 CpuPin 对 `IRQ_CONTEXT_DEPTH` 做 Relaxed 观察，不进入 dispatcher、阻塞或恢复 IRQ。继续完成真实运行检查，再评估完整编译耗时；没有足够收益或边界失败就恢复原分支。合入前需独立领域审查，无用户或磁盘状态迁移。
+
+
+## 39. 既有分配器对照
+
+第三十四轮通过独立 `build-riscv64-qemu-heap-retain-tlsf.toml` 在第三十三轮组合上选择已有 TLSF，不修改分配器实现。完整宿主采样中 GlobalAlloc、PercpuSlab 和上下文 guard 都是内核热点，先比较既有后端，避免未经测量就引入另一套分配缓存。
+
+### 39.1 选择与所有权
+
+`starry-kernel/tlsf` 转发到 `ax-alloc/tlsf`，`memory/ax-alloc/build.rs` 在同时启用默认 buddy-slab 时优先选择 TLSF；此规则已经存在。`tlsf_impl::GlobalAllocator` 仍用原 inner 锁管理页和字节分配，保留精确 used_bytes、Usages、NoMemory 回收重试及所有释放路径。没有新接口、unsafe、锁顺序或持久状态；不同时修改 accounting 锁或内联预算。
+
+### 39.2 证据边界
+
+先以完整官方原始盘编译检查吞吐、内存峰值与资源耗尽；开发筛选使用冻结产物，宿主缓存可能温热，不代替最终冷盘同核比较。若候选有效，再在该后端执行真实 SMP memtest、内核 MM/堆回退和 fork 回归。无收益或功能失败就删除独立配置，保持原默认 buddy-slab。
