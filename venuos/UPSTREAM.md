@@ -285,3 +285,6 @@ ax-runtime 的 build.rs 与 bootstrap 通过可选环境变量传递，默认不
 
 `AddrSpace::write` 的实验守卫在部分 RWX 写入返回错误时仍完成同步；原进入观察 ktest
 验证真实写入前缀与失效观察。确定性红绿证据及失败后状态见 `RISCV-ICACHE.md` 第 3.3 节。
+
+`os/StarryOS/kernel/src/kprobe.rs` 的用户补丁和用户 out-of-line 指令写入绕过 `AddrSpace::write`，
+在既有本地 text sync 后显式调用实验发布协议，其他架构与默认构建保持原路径。

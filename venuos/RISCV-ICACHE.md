@@ -41,7 +41,7 @@ RFENCE 缺失或执行失败时停止发布并给出明确内核错误，不发�
 
 Starry 的 `sync_user_icache` 在特性开启时路由到该协议，默认仍调用原本地原语。
 所有显式内容同步点一并迁移：单页与批量可执行 PTE、地址空间写入、proc mem、ptrace
-软件断点和内核模块装载。`riscv_flush_icache` 的 LOCAL 路径本地同步并发布代际，GLOBAL
+软件断点、uprobe arm/disarm 与用户 out-of-line 指令复制，以及内核模块装载。`riscv_flush_icache` 的 LOCAL 路径本地同步并发布代际，GLOBAL
 路径同步全域。exec 初始绑定和 MM 刷新再做一次全域同步，覆盖最后的重定位和栈写入。
 
 ### 2.2 用户态进入

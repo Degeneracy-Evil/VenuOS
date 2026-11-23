@@ -88,7 +88,7 @@
 34. 第 18 项的 VMA 策略可通过默认关闭的 `venuos-thp-always` 对匿名 Default 建议尝试现有透明大页路径，继续服从 Avoid、进程禁用和 ExceptAdvised。`vma.rs` 与 `backend/cow.rs` 增强既有策略和 PMD 证明，原 `mm-transition-safety/src/main.c` 扩展大范围、部分保护/撤销及进程开关；设计见 `MOSSOS-PERFORMANCE.md` 第 9 节。
 35. `components/ax-task/src/runtime/config.rs` 与 `sched/system/task_system/mod.rs` 可增加可验证的公平服务请求配置；`os/arceos/modules/axruntime/build.rs` 与 `src/thread/bootstrap.rs` 可通过可选构建环境消费该配置。`test-suit/arceos/rust/src/task/fair_wake_idle_sibling.rs` 复用真实公平调度用例验证新配置拒绝契约。默认保持原策略，候选及尾延迟取舍见 `MOSSOS-PERFORMANCE.md` 第 11 节。
 
-36. `components/axcpu/src/arch/riscv64/uspace.rs` 可拆出已同步指令的原始进入边界；`os/arceos/modules/axhal/src/cache.rs` 与 `cache/published_user.rs` 实现默认关闭的 SBI RFENCE 发布协议，HAL 与 runtime 的 Cargo 特性负责转发。`axruntime/src/thread/user_entry.rs` 的显式 unsafe 绑定保留现有调度/MM/IRQ 检查，Starry `task/user.rs` 选择它。Starry `mm/mod.rs` 汇总同步策略，既有 MM、kmod、proc、ptrace 与 RISC-V flush syscall 的同步点消费它；MM 写入守卫覆盖部分写入后的错误返回；exec-cache 原 C 用例与真实 ktest 验证。协议、固件要求与审查边界见 `venuos/RISCV-ICACHE.md`。
+36. `components/axcpu/src/arch/riscv64/uspace.rs` 可拆出已同步指令的原始进入边界；`os/arceos/modules/axhal/src/cache.rs` 与 `cache/published_user.rs` 实现默认关闭的 SBI RFENCE 发布协议，HAL 与 runtime 的 Cargo 特性负责转发。`axruntime/src/thread/user_entry.rs` 的显式 unsafe 绑定保留现有调度/MM/IRQ 检查，Starry `task/user.rs` 选择它。Starry `kprobe.rs` 的用户补丁及 out-of-line 指令复制完成后同步；`mm/mod.rs` 汇总同步策略，既有 MM、kmod、proc、ptrace 与 RISC-V flush syscall 的同步点消费它；MM 写入守卫覆盖部分写入后的错误返回；exec-cache 原 C 用例与真实 ktest 验证。协议、固件要求与审查边界见 `venuos/RISCV-ICACHE.md`。
 
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
