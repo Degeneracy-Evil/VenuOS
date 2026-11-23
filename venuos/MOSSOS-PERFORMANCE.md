@@ -892,3 +892,20 @@ MossOS 为 740.12 s，Venuos 第三十轮为 852.14 s，双方 toolchain、minib
 ### 40.2 红绿验证
 
 以同一失败配置重新执行 `cargo xtask ktest qemu -p starry-kernel --arch riscv64 --profile release --config venuos/configs/build-riscv64-qemu-heap-retain.toml`，要求链接和实际内核测试同时通过；默认 TLS 模式使用真实 ArceOS 抢占、Fair、定时器验证。最终 ELF 还需核对保存 ra 后的 AUIPC/JALR，不能仅把汇编解析或静态检查算成运行证明。同一配置现已通过真实 RV64 SMP4 的 252/252 项；RV64 默认 TLS 的抢占/Fair/定时器和 LA64 SMP4 memtest 均通过，ax-cpu 40 项 Clippy 组合通过。两个最终 ELF 均确认 AUIPC/JALR 使用已保存的 t1，保留 ra；非 TLS 测试镜像 vector 到 handler 仍相距 1,189,062 字节。修复保持为独立 fix 提交，便于上游复用。
+
+
+## 41. slab 元数据临界区复用 IRQ 排斥
+
+第三十五轮在 buddy-slab 原配置上，只让私有 `PercpuSlab::with_inner` 在实际硬件 IRQ 已关闭时使用同一 inner raw lock。外层 heap gate、buddy、remote hint、精确 Usages 与所有页释放责任不变。第三十四轮 TLSF 产物已完整冻结，避免修改其测量输入。
+
+### 41.1 私有闭包的排斥证明
+
+`SlabTrait` 是公开安全入口，不能假定调用者总持有 GlobalAllocator 的 heap gate。因此每次先观察真实 IRQ 状态：已关闭时才进入 raw 分支，开启时继续原 `lock_irqsave`；外部直接调用也遵守同一规则。只对 bare 内核 `target_os = none` 使用硬件观察，其他目标保持原路径；`ax-cpu` 作为 buddy-slab 的目标条件可选依赖，不创建另一套 IRQ 接口。
+
+raw guard 仍串行化全部 CPU 对同一 slab 的修改。闭包是私有且不逃逸的同步调用，当前三个调用点只执行 SlabAllocator 的 alloc_hinted、add_slab 和 dealloc，内部仅更新页头、链表、位图与原子 remote hint。没有阻塞、IRQ 恢复、全局分配或未知回调；NeedsSlab 和 FreeSlab 返回后才由上层处理 buddy 页，所以期间不会调度、迁移或同 CPU 重入。不会借用外层可被提前 drop 的 guard，也不把 raw guard 或内部借用返回给调用方。
+
+### 41.2 替代方案和验证边界
+
+不实现会保留嵌套 context/IRQ 保存成本；先比较已有 TLSF；给公共 SlabTrait 新增 owner token 会扩大所有调用者契约，故采用有界私有临界区与实际状态观察。没有新锁、状态登记、ABI 或持久内容；收益不足时同时撤回私有 helper、依赖和锁文件条目。
+
+ax-alloc 的宿主 Clippy 和标准库测试不能覆盖 target_os=none 的新分支，需用 Starry 的 bare 目标静态检查和真实 SMP 内核/MM/堆回退测试。默认 ArceOS memtest 为 musl 内核，也不能冒充该分支的运行证明。ax-alloc 与 Starry 合计 117 项 Clippy 组合已通过，包含 bare 目标；完整生产构建仍在运行。先冻结并独立测量完整原始盘编译，再在关键点执行同一 Starry 内核回归；合入前仍需领域审查。

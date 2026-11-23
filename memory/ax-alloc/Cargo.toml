@@ -12,6 +12,7 @@ default = []
 global-allocator = []
 tlsf = []
 buddy-slab = [
+  "dep:ax-cpu",
   "dep:ax-crate-interface",
   "dep:buddy-slab-allocator",
   "dep:ax-percpu",
@@ -36,3 +37,6 @@ cfg-if.workspace = true
 log.workspace = true
 strum = { version = "0.27.2", default-features = false, features = ["derive"] }
 thiserror.workspace = true
+
+[target.'cfg(target_os = "none")'.dependencies]
+ax-cpu = { workspace = true, optional = true }

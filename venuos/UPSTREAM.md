@@ -338,3 +338,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 12. RISC-V 陷阱处理器距离
 
 `components/axcpu/src/arch/riscv64/trap.S` 与 `trap_tls.S` 仅将保存现场后的 `j riscv_trap_handler` 换成 tail，使用已经保存的 caller-saved 临时寄存器，保留原 ra 与返回路径。修复内联后实际出现的 JAL 重定位越界；复用同一失败的 Starry 内核测试进行红绿验证，并用 ArceOS 默认 TLS IRQ/抢占路径覆盖第二种入口。同步维护 `.agents/skills/arch-platform-porting/references/boot-debugging.md`，不改变全局链接策略。
+
+
+## 13. bare 内核 slab 临界区
+
+`memory/ax-alloc/src/buddy_slab.rs` 的三个私有 slab 操作通过不逃逸闭包，在实际 IRQ 已关闭时复用同一 raw inner lock；IRQ 开启及非 bare 目标保持原 IRQ-save 路径，不假定安全公共 SlabTrait 调用者持有 heap gate。`memory/ax-alloc/Cargo.toml` 与 `Cargo.lock` 登记目标条件 ax-cpu 可选依赖；没有新状态或公共接口。完整证明及不能以宿主/musl 用例替代 bare 运行的限制见 `MOSSOS-PERFORMANCE.md` 第 41 节。

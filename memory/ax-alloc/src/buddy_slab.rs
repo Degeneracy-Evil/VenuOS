@@ -61,6 +61,19 @@ impl<const PAGE_SIZE: usize> PercpuSlab<PAGE_SIZE> {
         self.cpu_id
             .expect("per-CPU slab is not initialized on this CPU")
     }
+
+    fn with_inner<R>(&self, operation: impl FnOnce(&mut SlabAllocator<PAGE_SIZE>) -> R) -> R {
+        #[cfg(target_os = "none")]
+        if !ax_cpu::interrupt::irqs_enabled() {
+            // SAFETY: hardware IRQ exclusion pins this CPU and prevents local
+            // re-entry until the raw guard drops. Every private caller only
+            // updates slab metadata: no blocking, allocation or IRQ changes,
+            // and no inner borrow escapes. The lock still excludes other CPUs.
+            let mut inner = unsafe { self.inner.lock_raw() };
+            return operation(&mut inner);
+        }
+        operation(&mut self.inner.lock_irqsave())
+    }
 }
 
 impl<const PAGE_SIZE: usize> SlabTrait for PercpuSlab<PAGE_SIZE> {
@@ -73,19 +86,17 @@ impl<const PAGE_SIZE: usize> SlabTrait for PercpuSlab<PAGE_SIZE> {
     }
 
     fn alloc(&self, layout: Layout) -> buddy_slab_allocator::AllocResult<SlabAllocResult> {
-        self.inner
-            .lock_irqsave()
-            .alloc_hinted(layout, Some(&self.remote_hint))
+        self.with_inner(|inner| inner.alloc_hinted(layout, Some(&self.remote_hint)))
     }
 
     fn add_slab(&self, size_class: SizeClass, base: usize, bytes: usize) {
-        self.inner
-            .lock_irqsave()
-            .add_slab(size_class, base, bytes, self.cpu_id_checked());
+        self.with_inner(|inner| {
+            inner.add_slab(size_class, base, bytes, self.cpu_id_checked());
+        });
     }
 
     fn dealloc_local(&self, ptr: NonNull<u8>, layout: Layout) -> SlabDeallocResult {
-        self.inner.lock_irqsave().dealloc(ptr, layout)
+        self.with_inner(|inner| inner.dealloc(ptr, layout))
     }
 
     fn remote_free_hint(&self) -> Option<&RemoteFreeHint> {
