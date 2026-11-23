@@ -783,3 +783,33 @@ PreemptionState 的 CAS/RMW 算法，避免混合安全证明。需要原嵌套�
 不实现为第二十八轮；扩大 rsext4 inode metadata cache 已在第十六轮无收益撤回，不能替代这里的页缓存生命周期。新建常驻文件表会重复所有权，因此仅扩展现有清理目标。进程内真实缓存测试证明保留上限、压力逐页回收和严格清理最终释放；原重开竞争、写后关闭、unlink 与卸载测试保持原判定。完整 BuildStorm 使用第二十八轮的内联和 32 页配置，并包含第二十九轮冷分支布局，再开启本特征；组合差异不能全部归为缓存收益，无收益则撤回。原始官方盘串行对照另行记录，合入前仍需领域审查。
 
 第三十轮启用保留特征的 RV64 qemu-user 组件测试 252/252 通过，涵盖真实文件系统镜像、重开竞争、脏页、unlink、卸载及新增有界清理证明；x86_64 尝试缺少 qemu-user，原失败记录保留。Clippy 受影响两个软件包的任务矩阵全部通过。第二十九轮完整编译为 868.29 s，较第二十六轮约快 0.9%，单轮不能视为稳定收益。
+
+## 34. 缺页计划复用不可变 VMA 条目
+
+后续候选准备缩小 `PageFaultPlan` 的按值载荷。当前计划先取得 `Arc<VmaEntry>`，再克隆 snapshot 与整个 `MappingOperation`，然后丢弃原条目；后端包含文件来源与多个引用，计划跨 prepare/apply/cancel 返回时也会复制这些字段。已有两次增加 Arc 层的实验没有稳定收益，因此本轮复用已经存在的条目所有权，不分配新的共享对象。
+
+### 34.1 计划生命周期
+
+计划持有原查询返回的 `Arc<VmaEntry>`，通过私有 `operation()` 借用同一个不可变 operation。prepare 与取消仍可在 MM 锁外使用稳定后端；apply 仍逐项核对 epoch、PTE preimage、当前 VMA 权限、包含范围及 mapping identity，不以旧条目仍存活作为发布依据。成功发布时当前 VMA root 保留该条目或等价后端，原计划被消费；过期计划和准备失败按原外层取消路径释放。快照额外存活到计划结束，但无新可变状态、锁、回调协议或用户可见权限。
+
+批量 apply 需要跨可变 leaves 访问稳定 operation 时，仅复制首条计划已持有的 entry Arc，避免重新按值复制 operation。所有页、pin、provider、map deposit、retired owner 与 TLB 义务继续由原对象负责，不把 VMA 引用当成页框所有权。
+
+### 34.2 验证与撤回
+
+复用既有 stale prepared fault、MM pin epoch 重试、fork/COW、THP fallback、批量取消与可执行重映射证明；这些测试检查实际 PTE、内容、所有权计数和回收，不能由类型大小断言替代。不新增只检查 Arc 个数或字段布局的测试。先执行定向 Clippy 和实际内核测试，再用冻结完整编译与第三十轮比较；当前原始官方盘串行对照运行期间不启动构建或测试。补丁暂存于本地证据目录，先独立验证链接优化，未在生产源码启用。若收益不足，恢复计划的按值 operation 即可撤回，无持久状态迁移；合入前需领域审查。
+
+## 35. RISC-V 链接松弛候选
+
+第三十一轮先独立试验链接策略，缺页计划补丁暂存以免混合因果。当前 `BareKernelLinkMode::Pie` 固定 `--no-relax`。对冻结第三十轮可执行节的静态指令解码发现 194424 对 AUIPC/JALR，其中 40957 对在 JAL 距离范围内；这是静态机会数，不是动态调用频率或耗时预测。
+
+### 35.1 代码生成与启动边界
+
+独立 `build-riscv64-qemu-heap-relax.toml` 在第三十轮组合上添加 LLVM `+relax` 和最终链接 `--relax --no-relax-gp`，明确不启用全局指针松弛；nightly 附带 rust-lld 帮助确认后者默认关闭。原 PIE、lp64d、RV64GC、强栈保护、DWARF 和帧指针保留。`someboot::arch::riscv64::entry`、`trap.S` 与 `trap_tls.S` 的 GP 初始化已有局部 `.option norelax`，不改入口、用户 TP/sscratch 或加载器重定位算法。第三十轮 ELF 无 PT_TLS，实际产物还须检查动态重定位类型与 Image header，不能只凭配置断言启动契约成立。
+
+LLVM [23.1.0 的 RISC-V linker relaxation](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/lld/ELF/Arch/RISCV.cpp) 只在相应 relocation 与距离条件满足时缩短调用；`BuildInfo` 的 extra rustflags 在默认参数之后追加，但最终命令和反汇编仍需核对。选用工具链既有能力，不修改默认 target JSON 或全局链接策略。
+
+### 35.2 QEMU 限制与验证
+
+[QEMU 10.0.2 的 trans_jalr](https://github.com/qemu/qemu/blob/v10.0.2/target/riscv/insn_trans/trans_rvi.c.inc) 经 lookup_and_goto_ptr；直接跳转也受 [translator_use_goto_tb](https://github.com/qemu/qemu/blob/v10.0.2/accel/tcg/translator.c) 的同客户机页限制。因此不能声称松弛后所有近调用都能直接链接，也不能从宿主 helper_lookup_tb_ptr 样本推算加速。不同页上的 JAL 仍可能需要查找，收益必须以完整编译确认。
+
+先检查产物相对调用、GP/TP 引用、PT_LOAD 和 RELA，再执行真实 SMP 启动、原内核/MM/kprobe 回归及冻结 BuildStorm。无收益或启动/重定位约束失败就删除此独立配置，保留默认 no-relax，不用放宽错误检查维持候选。当前仅完成源码与工具选项核查，未构建、未计时；如保留为推荐配置，须同步平台技能的可选链接契约与验证证据。

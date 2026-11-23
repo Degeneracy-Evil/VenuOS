@@ -321,3 +321,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 8. 缓存登记保留实验
 
 `fs/ax-fs-ng/src/file/cache/reclaim.rs` 增加登记路径的可选保留目标，仍使用同一 registry、弱 inode 索引、原双检查和锁外释放；严格 prune 与压力回收不变。两个 Cargo 特征默认关闭，实验配置位于 `venuos/`；设计及生命周期约束见 `MOSSOS-PERFORMANCE.md` 第 33 节。
+
+## 9. 缺页计划条目所有权
+
+此项为待验证设计，补丁暂存，当前生产源码尚未启用。私有 `PageFaultPlan` 持有查询取得的 `VmaEntry` Arc，再借用同一 operation，避免按值克隆整个后端；普通和批量 prepare/apply/cancel 仍使用原 epoch、PTE、VMA 身份及 TLB 事务。涉及文件均在第 18、28 项既有 MM 接缝内，设计与待执行验证见 `MOSSOS-PERFORMANCE.md` 第 34 节。

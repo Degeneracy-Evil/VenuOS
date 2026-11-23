@@ -114,6 +114,8 @@
 
 46. `fs/ax-fs-ng/src/file/cache/reclaim.rs` 的登记前清理可通过默认关闭特征有界延长现有干净缓存所有权；严格清理、压力回收和卸载保持原路径。`fs/ax-fs-ng/Cargo.toml` 与 Starry 特征接线沿用既有接缝，设计见 `MOSSOS-PERFORMANCE.md` 第 33 节。
 
+47. `os/StarryOS/kernel/src/mm/aspace/{mod,lifecycle}.rs` 及已登记 `fault_around` 批量路径可让私有缺页计划复用现有不可变 `VmaEntry` Arc，删除 operation 按值副本，保留所有 epoch/PTE/VMA 重验与取消协议；设计见 `MOSSOS-PERFORMANCE.md` 第 34 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
