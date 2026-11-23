@@ -122,7 +122,7 @@
 
 50. `components/axcpu/src/arch/riscv64/{trap,trap_tls}.S` 的 Rust 陷阱处理器远跳使用 tail，保留已设置的返回地址和原寄存器现场，解除 JAL 距离限制；对应调试契约同步到 `.agents/skills/arch-platform-porting/references/boot-debugging.md`，红绿证据见 `MOSSOS-PERFORMANCE.md` 第 40 节。
 
-51. `memory/ax-alloc/Cargo.toml`、`src/buddy_slab.rs` 及 `Cargo.lock` 可为 bare 内核私有 slab 临界区复用已确认的 IRQ 排斥；公开 SlabTrait 的 IRQ-on 调用保持原锁路径，所有修改仍通过同一 inner lock。设计与实际验证边界见 `MOSSOS-PERFORMANCE.md` 第 41 节。
+51. 第三十五轮 bare slab 内层锁复用已在 840.55 s 筛选后撤回；未超过第三十三轮的 835.98 s。目标条件依赖和私有 raw 分支不保留，设计及两架构功能证据见 `MOSSOS-PERFORMANCE.md` 第 41 节。
 
 ## 5. 登记与检查
 

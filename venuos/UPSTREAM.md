@@ -342,4 +342,4 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 
 ## 13. bare 内核 slab 临界区
 
-`memory/ax-alloc/src/buddy_slab.rs` 的三个私有 slab 操作通过不逃逸闭包，在实际 IRQ 已关闭时复用同一 raw inner lock；IRQ 开启及非 bare 目标保持原 IRQ-save 路径，不假定安全公共 SlabTrait 调用者持有 heap gate。`memory/ax-alloc/Cargo.toml` 与 `Cargo.lock` 登记目标条件 ax-cpu 可选依赖；没有新状态或公共接口。完整证明及不能以宿主/musl 用例替代 bare 运行的限制见 `MOSSOS-PERFORMANCE.md` 第 41 节。
+第三十五轮的私有 slab raw 分支、目标条件 ax-cpu 依赖及锁文件条目已撤回，原分配器实现恢复。完整官方编译为 840.55 s，没有超过第三十三轮的 835.98 s；RV64 252 项与 LA64 256 项真实 bare 测试均通过，但功能通过不替代性能收益。设计及冻结证据保留于 `MOSSOS-PERFORMANCE.md` 第 41 节。

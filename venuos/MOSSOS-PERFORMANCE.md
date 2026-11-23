@@ -896,7 +896,7 @@ MossOS 为 740.12 s，Venuos 第三十轮为 852.14 s，双方 toolchain、minib
 
 ## 41. slab 元数据临界区复用 IRQ 排斥
 
-第三十五轮在 buddy-slab 原配置上，只让私有 `PercpuSlab::with_inner` 在实际硬件 IRQ 已关闭时使用同一 inner raw lock。外层 heap gate、buddy、remote hint、精确 Usages 与所有页释放责任不变。第三十四轮 TLSF 产物已完整冻结，避免修改其测量输入。
+第三十五轮曾在 buddy-slab 原配置上试验，只让私有 `PercpuSlab::with_inner` 在实际硬件 IRQ 已关闭时使用同一 inner raw lock。外层 heap gate、buddy、remote hint、精确 Usages 与所有页释放责任不变。第三十四轮 TLSF 产物已完整冻结，避免修改其测量输入。
 
 ### 41.1 私有闭包的排斥证明
 
@@ -908,7 +908,7 @@ raw guard 仍串行化全部 CPU 对同一 slab 的修改。闭包是私有且�
 
 不实现会保留嵌套 context/IRQ 保存成本；先比较已有 TLSF；给公共 SlabTrait 新增 owner token 会扩大所有调用者契约，故采用有界私有临界区与实际状态观察。没有新锁、状态登记、ABI 或持久内容；收益不足时同时撤回私有 helper、依赖和锁文件条目。
 
-ax-alloc 的宿主 Clippy 和标准库测试不能覆盖 target_os=none 的新分支，需用 Starry 的 bare 目标静态检查和真实 SMP 内核/MM/堆回退测试。默认 ArceOS memtest 为 musl 内核，也不能冒充该分支的运行证明。ax-alloc 与 Starry 合计 117 项 Clippy 组合已通过，包含 bare 目标；完整生产构建仍在运行。先冻结并独立测量完整原始盘编译，再在关键点执行同一 Starry 内核回归；合入前仍需领域审查。
+ax-alloc 的宿主 Clippy 和标准库测试不能覆盖 target_os=none 的新分支，需用 Starry 的 bare 目标静态检查和真实 SMP 内核/MM/堆回退测试。默认 ArceOS memtest 为 musl 内核，也不能冒充该分支的运行证明。ax-alloc 与 Starry 合计 117 项 Clippy 组合通过，完整生产构建、RV64 252 项和 LA64 256 项真实 bare 测试均通过。原始盘同核开发筛选为 840.55 s，没有超过第三十三轮的 835.98 s；约 0.5% 差异不足以支持新增 unsafe 与依赖。因此撤回私有 helper、目标条件依赖和锁文件条目，恢复原 per-CPU slab IRQ-save 路径。冻结源码 e79933c、完整日志和证明保留，不把此实验计为正向收益。
 
 
 ## 42. 内核代码体积对照
@@ -939,7 +939,7 @@ ax-alloc 的宿主 Clippy 和标准库测试不能覆盖 target_os=none 的新�
 
 ## 44. 缺页计划复用条目的实测
 
-第三十八轮独立应用第 34 节设计，保持第三十五轮 heap-retain 的 O3/内联配置，以便只比较计划所有权。第三十六、三十七轮体积产物已完整冻结并排队，不随本轮源码修改而改变。
+第三十八轮应用第 34 节设计，并在第三十五轮无净收益后恢复原分配器；保持 heap-retain 的 O3/内联配置，以第三十三轮为主要开发基线。第三十六、三十七轮仍是含第三十五轮 slab 实验的冻结源码，用于其内部代码生成对照，不随本轮源码修改而改变。
 
 ### 44.1 克隆与生命周期
 
