@@ -284,3 +284,5 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 第二十轮在既有 aspace/mod.rs 与 Cargo 特性接缝尝试有界堆增长预填充；仅 NoMemory 且回滚健康时重试原 lazy 路径，设计及 Linux 驻留差异见 MOSSOS-PERFORMANCE.md 第 21 节。
 
 第二十一轮在已有 objects.rs 接缝为单映射页内联首个 rmap 键，沿用锁外预分配、并发 reservation 和锁外旧存储回收；不增加新的页所有权来源。设计见 MOSSOS-PERFORMANCE.md 第 22 节。
+
+策略共享撤回：恢复第十七轮之前的四个 backend 文件，移除仅用于 Arc 表示的内部测试借用；未形成有效 BuildStorm 收益，证据保留于性能文档第 23 节及历史提交。

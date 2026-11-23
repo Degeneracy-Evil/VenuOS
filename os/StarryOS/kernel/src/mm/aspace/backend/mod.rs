@@ -841,9 +841,7 @@ pub(super) trait MappingExecution {
 /// materialize or retire PTEs.
 #[derive(Clone)]
 pub struct MappingOperation {
-    // Fault plans share immutable policy. Metadata edits path-copy before
-    // changing a fragment, preserving every published VMA and rollback image.
-    kind: Arc<MappingOperationKind>,
+    kind: MappingOperationKind,
     /// A mapping keeps its writable open description busy after close(fd).
     write_access: Option<Arc<MappingWriteAccess>>,
 }
@@ -986,28 +984,28 @@ impl MappingOperation {
 
     fn from_linear(backend: linear::LinearBackend) -> Self {
         Self {
-            kind: Arc::new(MappingOperationKind::Linear(backend)),
+            kind: MappingOperationKind::Linear(backend),
             write_access: None,
         }
     }
 
     fn from_cow(backend: cow::CowBackend) -> Self {
         Self {
-            kind: Arc::new(MappingOperationKind::Cow(backend)),
+            kind: MappingOperationKind::Cow(backend),
             write_access: None,
         }
     }
 
     fn from_shared(backend: shared::SharedBackend) -> Self {
         Self {
-            kind: Arc::new(MappingOperationKind::Shared(backend)),
+            kind: MappingOperationKind::Shared(backend),
             write_access: None,
         }
     }
 
     fn from_file(backend: file::FileBackend) -> Self {
         Self {
-            kind: Arc::new(MappingOperationKind::File(backend)),
+            kind: MappingOperationKind::File(backend),
             write_access: None,
         }
     }
@@ -1041,7 +1039,7 @@ impl MappingOperation {
         pt: &mut PageTable,
     ) -> StarryResult {
         MappingExecution::on_protect(self, range, new_flags, pt)?;
-        let pte_flags = match self.kind.as_ref() {
+        let pte_flags = match &self.kind {
             MappingOperationKind::Cow(cow) => cow.pte_flags_for_protect(new_flags),
             _ => new_flags,
         };
@@ -1095,7 +1093,7 @@ impl MappingOperation {
     /// VMA. Private file mappings execute through COW and intentionally do not
     /// expose shared writeback or hole-punch operations.
     pub(crate) fn shared_file_lease(&self) -> Option<SharedFileMappingLease> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::File(backend) if backend.is_shared_file_map() => {
                 Some(SharedFileMappingLease {
                     backend: backend.clone(),
@@ -1106,14 +1104,14 @@ impl MappingOperation {
     }
 
     pub(crate) fn shared_memory_object(&self) -> Option<Arc<SharedMemoryObject>> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Shared(backend) => Some(backend.object().clone()),
             _ => None,
         }
     }
 
     pub(crate) fn mremap_alignment(&self) -> usize {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Shared(shared) => shared.mapping_alignment(),
             MappingOperationKind::Linear(_)
             | MappingOperationKind::Cow(_)
@@ -1122,16 +1120,16 @@ impl MappingOperation {
     }
 
     pub(crate) fn supports_mremap_dontunmap(&self) -> bool {
-        matches!(self.kind.as_ref(), MappingOperationKind::Cow(cow) if cow.is_anonymous())
+        matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_anonymous())
     }
 
     pub(crate) fn is_linear(&self) -> bool {
-        matches!(self.kind.as_ref(), MappingOperationKind::Linear(_))
+        matches!(&self.kind, MappingOperationKind::Linear(_))
     }
 
     /// Creates an independent lazy anonymous source for a wiped fork VMA.
     pub(super) fn fork_zeroed(&self, start: VirtAddr) -> StarryResult<Self> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) if cow.is_anonymous() => Ok(cow.fork_zeroed(start)),
             _ => Err(StarryError::InvalidInput),
         }
@@ -1143,7 +1141,7 @@ impl MappingOperation {
 
     pub(super) fn is_unnamed_base_anonymous(&self) -> bool {
         self.write_access.is_none()
-            && matches!(self.kind.as_ref(), MappingOperationKind::Cow(cow) if cow.is_unnamed_base_anonymous())
+            && matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_unnamed_base_anonymous())
     }
 
     /// Derive the Linux `VM_MAY*`-equivalent permission envelope from the
@@ -1152,7 +1150,7 @@ impl MappingOperation {
         let permission_bits =
             MappingFlags::READ | MappingFlags::WRITE | MappingFlags::EXECUTE | MappingFlags::USER;
         let attributes = current - permission_bits;
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(_) | MappingOperationKind::Shared(_) => {
                 attributes | permission_bits
             }
@@ -1169,14 +1167,14 @@ impl MappingOperation {
     }
 
     pub(crate) fn check_mprotect_flags(&self, flags: MappingFlags) -> StarryResult {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::File(file) => file.check_flags(flags),
             _ => Ok(()),
         }
     }
 
     pub(crate) fn validate_discard_fragment(&self, range: VirtAddrRange) -> StarryResult {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(_) => Err(StarryError::InvalidInput),
             MappingOperationKind::Shared(_)
                 if !range.start.is_aligned(self.page_size())
@@ -1195,7 +1193,7 @@ impl MappingOperation {
         address: VirtAddr,
         paddr: PhysAddr,
     ) -> StarryResult<Option<ax_fs_ng::file::CachedPagePin>> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::File(file) => {
                 file.pin_cache_owner_for_mapping(address, paddr).map(Some)
             }
@@ -1220,7 +1218,7 @@ impl MappingOperation {
         flags: MappingFlags,
         stored: &super::swap::SwapPage,
     ) -> StarryResult<FaultMaterialization> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(backend) => {
                 backend.prepare_swap_fault(address, flags, stored)
             }
@@ -1249,7 +1247,7 @@ impl MappingOperation {
         preimage: FaultPteSnapshot,
         window: (u8, u32),
     ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => {
                 cow.prepare_fault_read_window(space_id, request, flags, access, preimage, window)
             }
@@ -1267,7 +1265,7 @@ impl MappingOperation {
         flags: MappingFlags,
         pin: ax_fs_ng::file::CachedPagePin,
     ) -> StarryResult<FaultMaterialization> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => cow.prepare_fault_cached_pin(mm, request, flags, pin),
             _ => Err(StarryError::ResourceBusy),
         }
@@ -1283,7 +1281,7 @@ impl MappingOperation {
         >,
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => cow.with_current_page_backing(
                 page,
                 #[cfg(feature = "venuos-fault-metrics")]
@@ -1300,7 +1298,7 @@ impl MappingOperation {
         pages: &[Arc<super::objects::PageObject>],
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => cow.with_current_page_backings(pages, publish),
             _ => Ok(None),
         }
@@ -1332,7 +1330,7 @@ impl MappingOperation {
     /// Resolve a process-shared futex against its backing object rather than
     /// against the current VMA fragment.
     pub(crate) fn shared_futex_identity(&self, address: VirtAddr) -> Option<SharedFutexIdentity> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Shared(shared) => shared.shared_futex_identity(address),
             MappingOperationKind::File(file) => file.shared_futex_identity(address),
             MappingOperationKind::Linear(_) | MappingOperationKind::Cow(_) => None,
@@ -1341,12 +1339,12 @@ impl MappingOperation {
 
     /// Returns whether fork must remove write permission from resident parent
     /// PTEs before the child address space can be published.
-    pub(crate) fn requires_fork_write_protect(&self) -> bool {
-        matches!(self.kind.as_ref(), MappingOperationKind::Cow(_))
+    pub(crate) const fn requires_fork_write_protect(&self) -> bool {
+        matches!(&self.kind, MappingOperationKind::Cow(_))
     }
 
     pub(crate) fn mapping_id(&self) -> super::vma::MappingId {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => backend.mapping_id(),
             MappingOperationKind::Cow(backend) => backend.mapping_id(),
             MappingOperationKind::Shared(backend) => backend.object().mapping_id(),
@@ -1361,7 +1359,7 @@ impl MappingOperation {
         va: VirtAddr,
         page: &Arc<super::objects::PageObject>,
     ) -> StarryResult {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => cow.publish_page_object(page),
             MappingOperationKind::File(file) => file.finish_page_publication(va, page),
             MappingOperationKind::Linear(_) | MappingOperationKind::Shared(_) => Ok(()),
@@ -1380,7 +1378,7 @@ impl MappingOperation {
         if owner.provider_publication != ProviderPublication::Pending {
             return Ok(());
         }
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => cow.cancel_page_publication(&owner.page),
             MappingOperationKind::File(file) => file.cancel_page_publication(owner.va, &owner.page),
             MappingOperationKind::Linear(_) | MappingOperationKind::Shared(_) => Ok(()),
@@ -1403,7 +1401,7 @@ impl MappingOperation {
             flags,
             page,
         } = leaf;
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => {
                 let page = page.ok_or(StarryError::BadState)?;
                 cow.restore_page_identity(page)?;
@@ -1424,7 +1422,7 @@ impl MappingOperation {
     /// Returns whether a fault may report an object/address SIGBUS when no
     /// page can be supplied (for example a file mapping beyond EOF).
     pub fn is_file_backed(&self) -> bool {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(backend) => !backend.is_anonymous(),
             MappingOperationKind::File(_) => true,
             MappingOperationKind::Linear(_) | MappingOperationKind::Shared(_) => false,
@@ -1436,7 +1434,7 @@ impl MappingOperation {
     /// unavailable precise information is represented as resident, as Linux
     /// can_do_mincore specifies.
     pub(crate) fn mincore_resident(&self, va: VirtAddr, cred: &crate::task::Cred) -> bool {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(cow) => {
                 cow.mincore_location()
                     .is_some_and(|location| !mincore_file_visible(location, cred))
@@ -1459,7 +1457,7 @@ impl MappingOperation {
     ///
     /// The returned tuple contains the file name, offset, inode and whether the mapping is shared.
     pub fn file_info(&self) -> StarryResult<MappingFileInfo> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Cow(b) => b.file_info(),
             MappingOperationKind::Linear(b) => Ok(MappingFileInfo {
                 path: "".to_string(),
@@ -1488,7 +1486,7 @@ impl MappingOperation {
             .checked_sub(src_offset)
             .map(VirtAddr::from)
             .ok_or(StarryError::InvalidInput)?;
-        let mut operation = match self.kind.as_ref() {
+        let mut operation = match &self.kind {
             MappingOperationKind::Cow(cb) => Self::from_cow(cb.with_start(adjusted)?),
             MappingOperationKind::Shared(sb) => Self::from_shared(sb.with_start(adjusted)),
             MappingOperationKind::Linear(_) => return Err(StarryError::OperationNotSupported),
@@ -1506,7 +1504,7 @@ impl MappingOperation {
         if size == 0 {
             return Err(StarryError::InvalidInput);
         }
-        let mut operation = match self.kind.as_ref() {
+        let mut operation = match &self.kind {
             MappingOperationKind::Cow(cow) => Self::from_cow(cow.for_extent(size)?),
             MappingOperationKind::Shared(shared) => Self::from_shared(shared.with_size(size)?),
             MappingOperationKind::Linear(_) => return Err(StarryError::OperationNotSupported),
@@ -1519,7 +1517,7 @@ impl MappingOperation {
 
 impl MappingExecution for MappingOperation {
     fn page_size(&self) -> usize {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => MappingExecution::page_size(backend),
             MappingOperationKind::Cow(backend) => MappingExecution::page_size(backend),
             MappingOperationKind::Shared(backend) => MappingExecution::page_size(backend),
@@ -1528,7 +1526,7 @@ impl MappingExecution for MappingOperation {
     }
 
     fn vma_descriptor(&self, area_start: VirtAddr) -> VmaDescriptor {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::vma_descriptor(backend, area_start)
             }
@@ -1550,7 +1548,7 @@ impl MappingExecution for MappingOperation {
         flags: MappingFlags,
         pt: &mut PageTable,
     ) -> StarryResult<PteMaterialization> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::map(backend, range, flags, pt)
             }
@@ -1563,7 +1561,7 @@ impl MappingExecution for MappingOperation {
     }
 
     fn validate_map(&self, range: VirtAddrRange, pt: &PageTable) -> bool {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::validate_map(backend, range, pt)
             }
@@ -1585,7 +1583,7 @@ impl MappingExecution for MappingOperation {
         context: &mut MappingMutationContext,
         pt: &mut PageTable,
     ) -> StarryResult {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::unmap(backend, range, context, pt)
             }
@@ -1602,7 +1600,7 @@ impl MappingExecution for MappingOperation {
     }
 
     fn validate_unmap(&self, range: VirtAddrRange, pt: &PageTable) -> bool {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::validate_unmap(backend, range, pt)
             }
@@ -1619,7 +1617,7 @@ impl MappingExecution for MappingOperation {
     }
 
     fn validate_protect(&self, range: VirtAddrRange, pt: &PageTable) -> bool {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::validate_protect(backend, range, pt)
             }
@@ -1641,7 +1639,7 @@ impl MappingExecution for MappingOperation {
         new_flags: MappingFlags,
         pt: &mut PageTable,
     ) -> StarryResult {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::on_protect(backend, range, new_flags, pt)
             }
@@ -1665,7 +1663,7 @@ impl MappingExecution for MappingOperation {
         access_flags: MappingFlags,
         pt: &mut PageTable,
     ) -> StarryResult<PteMaterialization> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::populate(backend, space_id, request, flags, access_flags, pt)
             }
@@ -1689,7 +1687,7 @@ impl MappingExecution for MappingOperation {
         access_flags: MappingFlags,
         preimage: FaultPteSnapshot,
     ) -> StarryResult<FaultMaterialization> {
-        match self.kind.as_ref() {
+        match &self.kind {
             MappingOperationKind::Linear(backend) => MappingExecution::prepare_fault(
                 backend,
                 space_id,
@@ -1732,7 +1730,7 @@ impl MappingExecution for MappingOperation {
         old_pt: &mut PageTable,
         new_pt: &mut PageTable,
     ) -> StarryResult<(MappingOperation, PteMaterialization)> {
-        let (operation, materialization) = match self.kind.as_ref() {
+        let (operation, materialization) = match &self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::clone_map(backend, range, flags, old_pt, new_pt)
             }
@@ -1754,7 +1752,7 @@ impl MappingExecution for MappingOperation {
     }
 
     fn split(&mut self, align_diff: usize) -> Option<MappingOperation> {
-        let mut operation = match Arc::make_mut(&mut self.kind) {
+        let mut operation = match &mut self.kind {
             MappingOperationKind::Linear(backend) => MappingExecution::split(backend, align_diff),
             MappingOperationKind::Cow(backend) => MappingExecution::split(backend, align_diff),
             MappingOperationKind::Shared(backend) => MappingExecution::split(backend, align_diff),
@@ -1765,7 +1763,7 @@ impl MappingExecution for MappingOperation {
     }
 
     fn shrink_left(&mut self, shrink_size: usize) -> bool {
-        match Arc::make_mut(&mut self.kind) {
+        match &mut self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::shrink_left(backend, shrink_size)
             }
@@ -1782,7 +1780,7 @@ impl MappingExecution for MappingOperation {
     }
 
     fn shrink_right(&mut self, shrink_size: usize) -> bool {
-        match Arc::make_mut(&mut self.kind) {
+        match &mut self.kind {
             MappingOperationKind::Linear(backend) => {
                 MappingExecution::shrink_right(backend, shrink_size)
             }
@@ -1889,7 +1887,7 @@ impl MappingBackend for MappingOperation {
             warn!("Failed to protect area: {:?}", err);
             return false;
         }
-        let pte_flags = match self.kind.as_ref() {
+        let pte_flags = match &self.kind {
             MappingOperationKind::Cow(c) => c.pte_flags_for_protect(new_flags),
             _ => new_flags,
         };

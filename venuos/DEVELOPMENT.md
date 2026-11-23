@@ -91,9 +91,9 @@
 
 36. 扩大 inode cache 已在第十六轮无显著收益后撤回，实验与宿主环境证据保留于 `MOSSOS-PERFORMANCE.md` 第 16 节。
 
-37. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 的只读文件来源 tuple 和匿名名字可使用 Arc 共享，减少 fault-plan/VMA clone 的搬运与名字分配；坐标、fork 层、写入 token、rmap 和回滚所有权不变，设计见 `MOSSOS-PERFORMANCE.md` 第 17 节。
+37. 第十七轮不可变 COW 来源共享已撤回；888.58 s 未形成稳定独立收益，设计与功能证据保留在 `MOSSOS-PERFORMANCE.md` 第 17 节。
 
-38. `os/StarryOS/kernel/src/mm/aspace/backend/mod.rs` 的私有策略枚举可由 Arc 保留不可变快照，split/shrink 通过写时复制取得独占策略；`backend/{cow,file,linear}.rs` 既有测试只调整内部借用。第十七轮内层来源共享由此取代，设计见 `MOSSOS-PERFORMANCE.md` 第 18 节。
+38. 第十八轮映射策略 Arc 实验已撤回；898.34 s 未超过第八轮，原策略按值表示与内部回归均恢复。历史设计见 `MOSSOS-PERFORMANCE.md` 第 18 节。
 
 39. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的小步堆增长可通过默认关闭的 `venuos-heap-prefault` 复用现有有界 populate 事务；NoMemory 且回滚完成时保留原按需增长回退，PublishedPendingTlb 不重试。设计、驻留差异与验证口径见 `MOSSOS-PERFORMANCE.md` 第 21 节。
 

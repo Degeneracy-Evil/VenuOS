@@ -1317,10 +1317,10 @@ fn independent_file_backends_share_page_object_for_test() -> bool {
         MappingOperation::new_file(first_start, cache.clone(), FileFlags::READ, 0, false).unwrap();
     let second_operation =
         MappingOperation::new_file(second_start, cache.clone(), FileFlags::READ, 0, false).unwrap();
-    let super::MappingOperationKind::File(first) = first_operation.kind.as_ref() else {
+    let super::MappingOperationKind::File(first) = &first_operation.kind else {
         unreachable!();
     };
-    let super::MappingOperationKind::File(second) = second_operation.kind.as_ref() else {
+    let super::MappingOperationKind::File(second) = &second_operation.kind else {
         unreachable!();
     };
     let first_pin = cache.pin_page_or_insert(0).unwrap();
@@ -1398,7 +1398,7 @@ fn evicting_file_page_rejects_publication_as_retry_for_test() -> bool {
         false,
     )
     .unwrap();
-    let super::MappingOperationKind::File(file) = operation.kind.as_ref() else {
+    let super::MappingOperationKind::File(file) = &operation.kind else {
         unreachable!();
     };
     let initial_pin = cache.pin_page_or_insert(0).unwrap();

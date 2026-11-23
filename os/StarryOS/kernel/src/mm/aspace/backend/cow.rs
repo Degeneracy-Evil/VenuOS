@@ -3822,7 +3822,7 @@ mod tests {
             .lock()
             .map(start, size, flags, false, operation.clone())
             .unwrap();
-        let super::super::MappingOperationKind::Cow(backend) = operation.kind.as_ref() else {
+        let super::super::MappingOperationKind::Cow(backend) = &operation.kind else {
             unreachable!();
         };
         let space_id = parent.lock().id;
@@ -4015,7 +4015,7 @@ mod tests {
                 end,
                 false,
             );
-            let super::super::MappingOperationKind::Cow(backend) = operation.kind.as_ref() else {
+            let super::super::MappingOperationKind::Cow(backend) = &operation.kind else {
                 unreachable!();
             };
             let prepared = backend.prepare_new_at_sized(base, PAGE_SIZE_4K, MappingFlags::READ);

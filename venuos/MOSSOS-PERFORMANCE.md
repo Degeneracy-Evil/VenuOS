@@ -516,6 +516,13 @@ Heap。已有键、未消费 reservation、graph lock、mapping_refs 计数和 s
 不在这次性能实验中拆分整个 PageObject/MappingSlot 协议。
 
 替代方案为继续给每个页分配 Vec，或引入通用 small-vector 依赖与可失败增长接口。
-本轮只需要一个键和已有 Vec，因此使用三项私有操作表达这个存储边界，不增加公共 API、
+本轮只需要一个键和已有 Vec，因此使用少量私有操作表达这个存储边界，不增加公共 API、
 unsafe、锁顺序或磁盘格式。冻结 ELF 显示旧 PageObject 为 88 B；构建后检查新布局及 slab
 档位，结合原并发预留、共享、fork、COW、lazy-free 和回滚测试以及完整编译决定是否保留。
+
+## 23. 撤回策略快照共享
+
+第十七轮为 888.58 s，第十八轮为 898.34 s，均未形成足以支持新共享表示的独立收益。
+在第二十一轮的 250 项内核测试及所选 Starry 标准库验证通过后，恢复这两轮之前的
+`backend/{mod,cow,file,linear}.rs`，保留第八轮及以前的有效路径。`MappingOperation` 重新按值
+保存策略；新的有界堆预填充与 rmap 内联独立于此表示，继续单独验证和测量。
