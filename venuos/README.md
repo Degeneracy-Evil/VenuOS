@@ -14,6 +14,7 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [BUILDSTORM.md](BUILDSTORM.md) | 官方测例（`final-2026`）的计分细则、脚本实际行为、与官方评测环境的差异对照 |
 | [BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) | BuildStorm 运行特征、参考项目经验、潜在瓶颈与优化验证清单 |
 | [CACHE-INDEX.md](CACHE-INDEX.md) | 共享缓存索引的同步设计、并发生命周期验证与 Linux 配对性能比较 |
+| [MM-REGISTRY.md](MM-REGISTRY.md) | 可选缺页邻页复用 MM 身份，减少全局注册表查询及其配对验证 |
 | [OBSERVABILITY.md](OBSERVABILITY.md) | 定向 CPU 栈、调度、futex、编译进程树及分段窗口的契约与限制 |
 | [QPERF-TUNING.md](QPERF-TUNING.md) | qperf 内联筛选实现、真实回归与短窗口成本 |
 | [PROFILING.md](PROFILING.md) | 后台三轮基线、qperf 与 eBPF 工具、观测基础设施修复 |
