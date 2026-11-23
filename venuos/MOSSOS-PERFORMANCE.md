@@ -43,7 +43,7 @@ Venuos 使用 `build-*-qemu-fault-around-batch.toml`；MossOS 来自本地参考
 
 ### 2.2 缓存锁范围
 
-后续候选用 `Arc<ElfCacheEntry>` 为不可变 ELF 头部提供跨缓存淘汰的稳定所有权，
+第三轮候选用 `Arc<ElfCacheEntry>` 为不可变 ELF 头部提供跨缓存淘汰的稳定所有权，
 缓存锁只保护 LRU 查找和填充，私有地址空间的 reset、映射和辅助向量构造在锁外进行。
 不引入另一份缓存或全局登记表；缓存 miss 暂时仍在原锁内读取文件，避免另造并发填充协议。
 
