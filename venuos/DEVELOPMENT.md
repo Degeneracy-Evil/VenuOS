@@ -71,7 +71,7 @@
    唤醒路径读取已发布的空闲选核状态。`sched/system/task_system/balance.rs` 在现有负载均衡
    交付边界记录迁移原因、队列摘要和发送时间。
 20. 驱动探测本身**不需要**接缝：新模块里 `model_register!` + `ProbeKind::Pci/Fdt` 自注册。
-21. `fs/ax-fs-ng/src/file/{page,mod}.rs` 与 `file/cache/` 中的 pin、写回、回收和 resize 路径及对应测试。页帧自行释放瞬态 pin，缓存索引锁继续串行化新增 pin 和脱离索引。
+21. `fs/ax-fs-ng/src/file/{page,mod}.rs` 与 `file/cache/` 中的 pin、写回、回收和 resize 路径及对应测试。页帧自行释放瞬态 pin；缓存索引允许共享查找与新增 pin，脱离索引必须取得独占权限并检查 pin。
 22. `components/ax-task/src/sched/system/task_system/balance.rs` 的 Fair 空闲拉取提交及
    `sched/system/cpu/transaction/observation.rs` 的队列计数观察，允许在源队列锁内保留源核可执行的最后一个线程。
 23. `fs/ax-fs-ng/src/root/grow.rs` 的宿主镜像扩容测试：显式禁用扩容预检尚不支持的 `orphan_file`，避免继承宿主格式化默认值。

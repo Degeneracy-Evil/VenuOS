@@ -3715,6 +3715,73 @@ mod tests {
                 .unwrap();
         let contents = alloc::vec![0x41; PAGE_SIZE_4K * 3 + 17];
         cache.write_at(contents.as_slice(), 0).unwrap();
+        // Model a preempted publication while another task faults the same
+        // inode. Both retain shared index ownership, so the second fault must
+        // finish before the first publisher is allowed to resume.
+        {
+            use core::sync::atomic::{AtomicBool, Ordering};
+
+            use ax_std::{
+                thread,
+                time::{Duration, Instant},
+            };
+            let entered = Arc::new(AtomicBool::new(false));
+            let release = Arc::new(AtomicBool::new(false));
+            let completed = Arc::new(AtomicBool::new(false));
+            let first_cache = cache.clone();
+            let first_entered = entered.clone();
+            let first_release = release.clone();
+            let first = thread::spawn(move || {
+                let pin = first_cache.pin_read_page(0).unwrap().unwrap();
+                first_cache
+                    .with_current_read_backing(
+                        0,
+                        first_cache.mapping_epoch(),
+                        &pin.backing(),
+                        || {
+                            first_entered.store(true, Ordering::Release);
+                            while !first_release.load(Ordering::Acquire) {
+                                thread::yield_now();
+                            }
+                            Ok::<_, axfs_ng_vfs::VfsError>(())
+                        },
+                    )
+                    .unwrap()
+                    .unwrap();
+            });
+            let began = Instant::now();
+            while !entered.load(Ordering::Acquire) && began.elapsed() < Duration::from_secs(5) {
+                thread::yield_now();
+            }
+            let second_cache = cache.clone();
+            let second_completed = completed.clone();
+            let second = thread::spawn(move || {
+                let pin = second_cache.pin_read_page(1).unwrap().unwrap();
+                second_cache
+                    .with_current_read_backing(
+                        1,
+                        second_cache.mapping_epoch(),
+                        &pin.backing(),
+                        || Ok::<_, axfs_ng_vfs::VfsError>(()),
+                    )
+                    .unwrap()
+                    .unwrap();
+                second_completed.store(true, Ordering::Release);
+            });
+            while !completed.load(Ordering::Acquire) && began.elapsed() < Duration::from_secs(5) {
+                thread::yield_now();
+            }
+            let overlapped = completed.load(Ordering::Acquire);
+            release.store(true, Ordering::Release);
+            first.join().unwrap();
+            second.join().unwrap();
+            assert!(entered.load(Ordering::Acquire));
+            assert!(
+                overlapped,
+                "cache publications serialized independent readers"
+            );
+        }
+
         let start = VirtAddr::from_usize(0x4a00_0000);
         let size = PAGE_SIZE_4K * 4;
         let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;

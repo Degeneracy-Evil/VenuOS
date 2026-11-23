@@ -2,7 +2,7 @@ use alloc::sync::Arc;
 use core::{
     fmt,
     io::BorrowedCursor,
-    ops::{Deref, DerefMut},
+    ops::{Deref, DerefMut, Range},
     sync::atomic::{AtomicUsize, Ordering},
 };
 
@@ -131,6 +131,11 @@ impl PageCache {
     /// Locks bytes against all retained physical backing readers.
     pub fn data(&mut self) -> CachedPageBytes<'_> {
         self.frame.lock_bytes()
+    }
+
+    pub(super) fn copy_range_to(&self, source: Range<usize>, mut dst: BorrowedCursor<'_, u8>) {
+        let bytes = self.frame.lock_bytes();
+        dst.append(&bytes[source]);
     }
 
     pub(super) fn backing(&self) -> CachedPageBacking {

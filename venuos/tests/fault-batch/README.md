@@ -8,6 +8,15 @@
 
 `main.c` 将文件映射到八页对齐窗口，检查完整页、部分 EOF 页的零尾、`mincore` 驻留、`mprotect` 权限转换、`clone`/`clone3` 的 COW 隔离、`madvise(MADV_DONTNEED)` 后重新读取文件、固定地址 `mremap`、`truncate`/`ftruncate` 后的 SIGBUS 与重新增长、`execve`/`execveat`、两种退出入口及解除映射。涉及本次 MM 路径的入口使用直接 `syscall()`。子进程的内容和退出状态均由父进程核对，失败输出 `FAULT_BATCH_FAILED` 并非零退出，全部完成才输出 `FAULT_BATCH_PASSED`。
 
+共享缓存索引候选复用同一文件生命周期，在映射前直接调用 `fsync` 和 `fdatasync`，
+随后核对 `pread64` 的整页内容，以及 `read`、`readv`、`preadv`、`preadv2(flags=0)` 的跨页字节。
+相邻页使用不同内容，错误偏移或遗漏第二页复制会使相同判定失败；这部分补充缓存命中读取与
+写回后的内容证明，不扩展为各入口所有 flags、权限或错误优先级的兼容保证。
+
+页长度取自 `sysconf(_SC_PAGESIZE)`，窗口、文件偏移和 `mincore` 位图按实际基页计算。
+StarryOS 的 4 KiB 与 Linux LA64 的 16 KiB 都使用同一判定，不能把四个 4 KiB 偏移
+误当作 Linux LA64 的四个独立驻留位；部分 EOF、跨页复制与截断后 SIGBUS 的检查保持不变。
+
 ### 1.2 环境与限制
 
 `run.py` 静态交叉编译程序，复制 `~/sdcard-{la,rv}-pub.img` 为逐次独立文件，先运行 `e2fsck` 完成原镜像待恢复的日志，再使用 `debugfs` 注入并回读校验。随后调用 `cargo xtask starry test qemu --build-config ... --qemu-config ... --rootfs ...`，由任务工具构建批量候选并采用写入丢弃策略启动。客户机使用 LA64 12 核或 RV64 8 核、8 GiB；该运行是功能验证，不能用于性能结论。

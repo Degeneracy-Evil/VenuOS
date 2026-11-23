@@ -8,10 +8,12 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/syscall.h>
+#include <sys/uio.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
-#define PAGE 4096UL
+static size_t page_size;
+#define PAGE page_size
 #define WINDOW (8 * PAGE)
 #define CHECK(condition) do { if (!(condition)) { \
     fprintf(stderr, "FAULT_BATCH_FAILED line=%d errno=%d %s\n", __LINE__, errno, #condition); \
@@ -66,6 +68,10 @@ static unsigned char *reserve_window(void **reservation)
 
 int main(int argc, char **argv)
 {
+    long page_bytes = sysconf(_SC_PAGESIZE);
+    CHECK(page_bytes > 0);
+    page_size = (size_t)page_bytes;
+    CHECK(page_size <= SIZE_MAX / 16 && (page_size & (page_size - 1)) == 0);
     if (argc == 2 && strcmp(argv[1], "--exec-child") == 0) {
         puts("FAULT_BATCH_EXEC_PASSED");
         CHECK(fflush(stdout) == 0);
@@ -82,6 +88,26 @@ int main(int argc, char **argv)
         size_t length = page == 3 ? 17 : PAGE;
         CHECK(pwrite(fd, buffer, length, PAGE * page) == (ssize_t)length);
     }
+    CHECK(syscall(SYS_fsync, fd) == 0);
+    CHECK(syscall(SYS_fdatasync, fd) == 0);
+    CHECK(syscall(SYS_pread64, fd, buffer, PAGE, PAGE * 2) == (long)PAGE);
+    for (size_t index = 0; index < PAGE; ++index)
+        CHECK(buffer[index] == 0x43);
+    CHECK(syscall(SYS_lseek, fd, PAGE * 2 - 8, SEEK_SET) == (long)(PAGE * 2 - 8));
+    CHECK(syscall(SYS_read, fd, buffer, 16) == 16);
+    for (size_t index = 0; index < 16; ++index)
+        CHECK(buffer[index] == (index < 8 ? 0x42 : 0x43));
+    struct iovec vectors[] = {{buffer, 8}, {buffer + 8, 9}};
+    CHECK(syscall(SYS_lseek, fd, PAGE * 3 - 8, SEEK_SET) == (long)(PAGE * 3 - 8));
+    CHECK(syscall(SYS_readv, fd, vectors, 2) == 17);
+    for (size_t index = 0; index < 17; ++index)
+        CHECK(buffer[index] == (index < 8 ? 0x43 : 0x44));
+    CHECK(syscall(SYS_preadv, fd, vectors, 2, PAGE * 2 - 8, 0) == 17);
+    for (size_t index = 0; index < 17; ++index)
+        CHECK(buffer[index] == (index < 8 ? 0x42 : 0x43));
+    CHECK(syscall(SYS_preadv2, fd, vectors, 2, PAGE * 3 - 8, 0, 0) == 17);
+    for (size_t index = 0; index < 17; ++index)
+        CHECK(buffer[index] == (index < 8 ? 0x43 : 0x44));
     void *reservation, *destination_reservation;
     unsigned char *mapped = reserve_window(&reservation);
     unsigned char *destination = reserve_window(&destination_reservation);
@@ -126,7 +152,7 @@ int main(int argc, char **argv)
     CHECK(mapped[0] == 0x41);
     CHECK(syscall(SYS_ftruncate, fd, PAGE * 3) == 0);
     memset(buffer, 0x71, sizeof(buffer));
-    CHECK(pwrite(fd, buffer, PAGE, PAGE) == PAGE);
+    CHECK(pwrite(fd, buffer, PAGE, PAGE) == (ssize_t)PAGE);
     CHECK(mapped[PAGE] == 0x71 && mapped[PAGE * 2] == 0);
     for (int use_execveat = 0; use_execveat < 2; ++use_execveat) {
         pid_t child = copy_process(0);

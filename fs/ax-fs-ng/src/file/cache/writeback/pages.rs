@@ -33,6 +33,9 @@ impl<'a> WritebackPages<'a> {
                         .as_ref()
                         .is_none_or(|numbers| numbers.binary_search(&number).is_ok())
             };
+            if shared.page_cache.read().dirty_count() == 0 {
+                return Ok(());
+            }
             let count = shared
                 .page_cache
                 .lock()
@@ -100,6 +103,9 @@ impl<'a> WritebackPages<'a> {
 
 impl Drop for WritebackPages<'_> {
     fn drop(&mut self) {
+        if self.pages.is_empty() {
+            return;
+        }
         let mut cache = self.shared.page_cache.lock();
         for tracked in &self.pages {
             if let Some(mut page) = cache.peek_mut(&tracked.number)

@@ -3,6 +3,64 @@ use core::io::BorrowedBuf;
 use super::*;
 
 #[test]
+fn independent_read_publications_and_cache_hits_share_the_index() {
+    use std::{sync::mpsc, thread};
+
+    with_test_page_provider(true, |_| {
+        crate::os::task::install_test_runtime_ops();
+        let backing = Arc::new(CacheTestFile::new(vec![0x41; PAGE_SIZE * 2]));
+        let cached = reopen_cached_file(backing);
+        let pin = cached.pin_read_page(0).unwrap().unwrap();
+        let second = cached.pin_read_page(1).unwrap().unwrap();
+        let epoch = cached.mapping_epoch();
+        thread::scope(|scope| {
+            let (entered_tx, entered_rx) = mpsc::channel();
+            let (release_tx, release_rx) = mpsc::channel();
+            let (done_tx, done_rx) = mpsc::channel();
+            let publisher = &cached;
+            let source = pin.backing();
+            scope.spawn(move || {
+                assert_eq!(
+                    publisher.with_current_read_backing(0, epoch, &source, || {
+                        entered_tx.send(()).unwrap();
+                        release_rx.recv().unwrap();
+                        Ok::<_, VfsError>(())
+                    }),
+                    Ok(Some(()))
+                );
+            });
+            entered_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+            let reader = &cached;
+            scope.spawn(move || {
+                let pin = reader.pin_read_page(1).unwrap().unwrap();
+                assert_eq!(pin.paddr(), second.paddr());
+                let mut bytes = [0; 16];
+                assert_eq!(
+                    reader.read_at(&mut bytes[..], PAGE_SIZE as u64).unwrap(),
+                    16
+                );
+                assert_eq!(bytes, [0x41; 16]);
+                assert_eq!(
+                    reader.with_current_read_backing(1, epoch, &pin.backing(), || {
+                        Ok::<_, VfsError>(())
+                    }),
+                    Ok(Some(()))
+                );
+                done_tx.send(()).unwrap();
+            });
+            let overlapped = done_rx.recv_timeout(Duration::from_secs(2)).is_ok();
+            // Release the first publisher even on a serial implementation so
+            // failure does not strand either scoped thread.
+            release_tx.send(()).unwrap();
+            assert!(
+                overlapped,
+                "independent readers serialized on the cache index"
+            );
+        });
+    });
+}
+
+#[test]
 fn complete_read_backing_requires_current_cache_identity_and_eof() {
     with_test_page_provider(true, |_| {
         let backing = Arc::new(CacheTestFile::new(vec![0x41; PAGE_SIZE + 9]));

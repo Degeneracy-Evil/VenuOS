@@ -185,3 +185,11 @@ VirtIO 请求粒度实验复用 `drivers/ax-driver/src/virtio/block.rs` 的现�
 `test-suit/arceos/rust/cases/virtio-block-lifecycle/README.md` 同步请求大小与设备限制的验证边界。
 这些位置属于 DEVELOPMENT §4.25；设计、替代方案和验证口径见
 [virtio-block-grain.md](experiments/virtio-block-grain.md)。
+
+共享缓存索引候选复用 DEVELOPMENT §4.18、§4.21 的缓存与映射接缝。
+`file/cache/index.rs` 为既有权威索引提供可睡眠的共享读取，`mod.rs` 保留诊断包装；
+`pages.rs` 保持独占脏状态记账与可变条目守卫的任务约束，允许共享查找时不修改 LRU。
+`mapping.rs` 的 pin 与 PTE 校验、`update.rs` 的缓存命中复制改用共享守卫；
+`page.rs` 保留每帧字节锁，`writeback/{mod,pages}.rs` 在干净缓存上跳过完整扫描。
+`file/cache/tests/mapping.rs` 与 Starry `backend/cow.rs` 验证读发布重叠和既有生命周期。
+设计、所有权与验证边界见 [CACHE-INDEX.md](CACHE-INDEX.md)，不新增页面镜像或持久格式。

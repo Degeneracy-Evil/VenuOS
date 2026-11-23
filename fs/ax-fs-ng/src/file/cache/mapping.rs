@@ -45,7 +45,7 @@ impl CachedFile {
         let window = self.readahead.lock().plan(start, end).window_pages;
         loop {
             let pin = {
-                let mut cache = self.shared.page_cache.lock();
+                let cache = self.shared.page_cache.read();
                 if self.shared.updating.load(Ordering::Acquire)
                     || self
                         .shared
@@ -57,7 +57,7 @@ impl CachedFile {
                 if end > self.shared.len() {
                     return Ok((None, neighbours));
                 }
-                match cache.get(&number) {
+                match cache.peek(&number) {
                     Some(page) => {
                         let pin = CachedPagePin::new(&self.shared, number, page)?;
                         if wanted != 0 {
@@ -74,7 +74,7 @@ impl CachedFile {
                                 {
                                     continue;
                                 }
-                                if let Some(page) = cache.get(&neighbour)
+                                if let Some(page) = cache.peek(&neighbour)
                                     && let Ok(pin) =
                                         CachedPagePin::new(&self.shared, neighbour, page)
                                 {
@@ -98,9 +98,10 @@ impl CachedFile {
 
     /// Applies a mapping mutation only while backing and epoch are current.
     ///
-    /// The caller already owns MM metadata. `publish` runs under cache-index
-    /// exclusion and must not allocate, enter cached I/O, invoke callbacks,
-    /// acquire MM metadata, or access faultable memory. The operation grants
+    /// The caller already owns MM metadata. Shared index access excludes
+    /// cache mutations while allowing other read publications. `publish` must
+    /// not allocate, enter cached I/O, invoke callbacks, acquire MM metadata,
+    /// or access faultable memory. The operation grants
     /// no writable alias; the mapping retains physical backing through TLB
     /// retirement. None leaves the callback unexecuted and requests retry.
     pub fn with_current_read_backing<T, E>(
@@ -120,7 +121,7 @@ impl CachedFile {
         )
     }
 
-    /// Publishes at most eight complete, resident read pages under one index lock.
+    /// Publishes at most eight complete, resident read pages under one shared guard.
     ///
     /// Page numbers must be strictly increasing. Every backing, the shared
     /// layout epoch and EOF are validated before `publish` runs once. Empty,
@@ -137,9 +138,9 @@ impl CachedFile {
             return Ok(None);
         }
         #[cfg(feature = "venuos-fault-metrics")]
-        let mut cache = self.shared.page_cache.lock_for_publication(&self.inner);
+        let cache = self.shared.page_cache.read_for_publication(&self.inner);
         #[cfg(not(feature = "venuos-fault-metrics"))]
-        let mut cache = self.shared.page_cache.lock();
+        let cache = self.shared.page_cache.read();
         if self.shared.updating.load(Ordering::Acquire)
             || self
                 .shared
@@ -154,7 +155,7 @@ impl CachedFile {
             if previous.is_some_and(|previous| number <= previous)
                 || (u64::from(number) + 1) * PAGE_SIZE as u64 > self.shared.len()
                 || !cache
-                    .get_mut(&number)
+                    .peek(&number)
                     .is_some_and(|page| page.matches_backing(backing))
             {
                 return Ok(None);
@@ -195,7 +196,7 @@ impl CachedFile {
         });
         #[cfg(feature = "venuos-fault-metrics")]
         let mut cached = 0_u16;
-        let publish_current = |cache: &mut super::CachedPages| {
+        let publish_current = |cache: &super::CachedPages| {
             let end = (u64::from(number) + 1) * PAGE_SIZE as u64;
             if self.shared.updating.load(Ordering::Acquire)
                 || self
@@ -205,7 +206,7 @@ impl CachedFile {
                 || self.mapping_epoch() != epoch
                 || end > self.shared.len()
                 || !cache
-                    .get_mut(&number)
+                    .peek(&number)
                     .is_some_and(|page| page.matches_backing(backing))
             {
                 return Ok(None);
@@ -221,7 +222,7 @@ impl CachedFile {
                         .and_then(|n| n.checked_sub(observation.slot()));
                     if neighbour.is_some_and(|n| {
                         (u64::from(n) + 1) * PAGE_SIZE as u64 <= self.shared.len()
-                            && cache.get(&n).is_some_and(|page| page.paddr().is_ok())
+                            && cache.peek(&n).is_some_and(|page| page.paddr().is_ok())
                     }) {
                         cached |= 1 << bit;
                     }
@@ -231,8 +232,7 @@ impl CachedFile {
         };
         #[cfg(feature = "venuos-fault-metrics")]
         {
-            let result =
-                publish_current(&mut self.shared.page_cache.lock_for_publication(&self.inner));
+            let result = publish_current(&self.shared.page_cache.read_for_publication(&self.inner));
             if matches!(&result, Ok(Some(_)))
                 && let Some(observation) = observation
             {
@@ -241,6 +241,6 @@ impl CachedFile {
             result
         }
         #[cfg(not(feature = "venuos-fault-metrics"))]
-        publish_current(&mut self.shared.page_cache.lock())
+        publish_current(&self.shared.page_cache.read())
     }
 }
