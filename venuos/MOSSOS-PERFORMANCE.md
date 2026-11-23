@@ -965,3 +965,5 @@ LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。�
 ### 45.2 红绿证据边界
 
 错误镜像的 ELF SHA256 为 f60755ff5b9590e579549b6c1625bf84360bf516a67b12ac6c00678d0bbf0fa3；原始寄存器、精确命令、机器码与符号解析位于本地 logs/mossos-20261123/diagnostic-relax31-registers。该处源代码与修复前相同，故障早于之后的 tail。修复后须在显式松弛配置下核对真实基址机器码并通过非 TLS 与 TLS IRQ 路径；静态检查或默认 no-relax 测试不能替代此证明。验证尚待执行，不预记通过。
+
+第三十九轮以独立 `build-riscv64-qemu-heap-call-relax.toml` 重试链接松弛，沿用第三十八轮源码与 O3/内联预算。`+relax` 是当前 rustc 标记为不稳定的代码生成特征，保留工具链警告，不引入新 ISA、不修改共享 target JSON，也不关闭保护选项。首次实际启动与同配置内核测试通过后，才测量完整官方编译；无收益则撤回配置，保留可独立复用的汇编修复。ax-cpu 40 项 Clippy 组合已通过，松弛后的运行验证仍待完成。
