@@ -994,7 +994,7 @@ LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。�
 
 LoongArch 不能直接套用 RV64 的成本假设。QEMU 10.0.2 的 [CRMD 定义](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/csr.c) 设置 CSRFL_EXITTB，而 [check_csr_flags](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/tcg/insn_trans/trans_privileged.c.inc) 只在写入时结束翻译块；只读 CRMD 可保留在当前块中。因此其私有保存函数先用带 memory clobber 的 csrrd 观察 IE：已经关闭就返回 false，不写 CRMD；开启时继续原 csrxchg，仅修改 IE 并返回交换当时的实际旧位，允许首次观察后发生 IRQ 或迁移。关闭状态下普通本地 IRQ 不能自行重新开启，新的只读分支仍保留编译器临界区边界。
 
-私有 PLV0 读取是本轮新增的 unsafe 指令，原 mask、其他 CRMD 位和用户返回协议不变；合入前仍需领域审查。先运行 ax-cpu 与 ax-runtime 定向 Clippy，再在冻结生产产物后执行真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest，不能用宿主模型证明硬件 IRQ。完整原盘开发对照使用第三十三轮的 O3/内联配置，避免把第四十轮预算变化归入 guard 收益；无收益即撤回入口改动。ax-cpu 40 项与 ax-runtime 29 项 Clippy 已全部通过；真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest 以及双架构 IPI 已全通过。IPI 用例直接比较开启/关闭状态下远程回调前后的真实 IRQ 位及精确回调次数；完整编译性能仍待测量。
+私有 PLV0 读取是本轮新增的 unsafe 指令，原 mask、其他 CRMD 位和用户返回协议不变；合入前仍需领域审查。先运行 ax-cpu 与 ax-runtime 定向 Clippy，再在冻结生产产物后执行真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest，不能用宿主模型证明硬件 IRQ。完整原盘开发对照使用第三十三轮的 O3/内联配置，避免把第四十轮预算变化归入 guard 收益；无收益即撤回入口改动。ax-cpu 40 项与 ax-runtime 29 项 Clippy 已全部通过；真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest 以及双架构 IPI 已全通过。IPI 用例直接比较开启/关闭状态下远程回调前后的真实 IRQ 位及精确回调次数；完整原盘开发编译为 843.44 s，未超过第三十三轮 835.98 s；已撤回本轮两个 guard 入口及 LA 只读分支，两个源文件逐字恢复实验前版本，保留第 32 轮原生 IRQ 保存能力。恢复后的静态检查随下一候选覆盖，不把八项功能通过当作性能收益。
 
 
 ## 48. 冷文件映射的有界预读设计
@@ -1017,6 +1017,6 @@ CowBackend 在原 cache domain 和 MM pin 已取得、但 MM 元数据锁未持�
 
 ### 48.3 功能证明和兼容边界
 
-在既有 mapping 模块新增一项完整冷读窗口行为测试，验证冷窗口偏移与不同页内容、仅一次合并读取、EOF、失败后的需求页回退、驻留命中不读取冷邻页、部分分配失败释放帧等断言；原身份、EOF 与发布测试保持原判定，不新增字段回读测试。真实 MM 批次取消、stale-plan、fork/COW 与 exec-cache 继续验证原发布机制；保留配置还须通过实际目标上的完整编译与关键系统回归，宿主 FS 测试不能代替这些证据。两份原始 queued patch 与摘要均保留；非连续需求偏移用于确保失败回退的旧窗口确为一页，偏移 0 的旧路径默认四页，不能误判。ax-fs-ng 与 Starry 合计 124 项 Clippy 组合全部通过，包括新增特征的四架构检查；`cargo xtask test --since 160ea3e` 确认选中 ax-fs-ng 及受影响依赖，17 个包全部通过，包括完整冷窗口、一次 I/O 失败回退、部分分配释放及原缓存发布测试。真实目标与性能仍待完成。
+在既有 mapping 模块新增一项完整冷读窗口行为测试，验证冷窗口偏移与不同页内容、仅一次合并读取、EOF、失败后的需求页回退、驻留命中不读取冷邻页、部分分配失败释放帧等断言；原身份、EOF 与发布测试保持原判定，不新增字段回读测试。真实 MM 批次取消、stale-plan、fork/COW 与 exec-cache 继续验证原发布机制；保留配置还须通过实际目标上的完整编译与关键系统回归，宿主 FS 测试不能代替这些证据。两份原始 queued patch 与摘要均保留；非连续需求偏移用于确保失败回退的旧窗口确为一页，偏移 0 的旧路径默认四页，不能误判。ax-fs-ng 与 Starry 合计 124 项 Clippy 组合全部通过，包括新增特征的四架构检查；`cargo xtask test --since 160ea3e` 确认选中 ax-fs-ng 及受影响依赖，17 个包全部通过，包括完整冷窗口、一次 I/O 失败回退、部分分配释放及原缓存发布测试。真实 RV64 252 项、两种模式的 64 页可执行映射重缺页、完整 MM 转换/COW/THP 回归均通过，且两项用户回归实际启动冻结第四十二轮 ELF。完整原盘开发编译为 855.62 s，慢于同源码基线第四十一轮 843.44 s；RSS 从 2,924,474,368 增至 3,126,198,272 字节。因此 32 页冷预读不作为保留候选，下一轮先关闭此特征，再比较更小窗口与 TLB 策略，避免继续扩大无效预取。
 
 已知基线缺口 MOSS48.1：pin_read_page_window 的既有 ReadAheadState.plan 与 prefetch_after_read 没有 VMA advice 输入，旧需求预读仍可能在 MADV_RANDOM 后加载邻页。新开关仅禁止新增的冷 read-around，不把原提示兼容性写成完整正确；最终 madvise/233 对照必须保留此部分正确结论及定位，避免把预读政策与驻留 PTE fault-around 混为一谈。高风险 MM/FS 生命周期扩展合入前仍需独立领域审查；当前仅在实验分支准备，未申请合并。

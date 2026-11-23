@@ -189,7 +189,8 @@ pub(crate) fn in_atomic_context() -> bool {
 }
 #[cfg(not(any(test, feature = "host-test")))]
 pub(crate) fn enter_irq() {
-    let outer_irqs_enabled = ax_cpu::interrupt::save_and_disable_irqs();
+    let outer_irqs_enabled = ax_cpu::interrupt::irqs_enabled();
+    ax_cpu::interrupt::disable_irqs();
 
     with_guard_state_mut(|state| state.enter_irq(outer_irqs_enabled));
 }
@@ -665,7 +666,10 @@ fn publish_preemption_pending_pinned(pin: &cpu_local::CpuPin<'_>, pending: bool)
 fn with_current_cpu_pin<R>(
     operation: impl for<'scope> FnOnce(&cpu_local::CpuPin<'scope>) -> R,
 ) -> R {
-    let restore_irqs = ax_cpu::interrupt::save_and_disable_irqs();
+    let restore_irqs = ax_cpu::interrupt::irqs_enabled();
+    if restore_irqs {
+        ax_cpu::interrupt::disable_irqs();
+    }
     // SAFETY: local IRQ exclusion prevents migration for the complete
     // non-escaping CPU-local operation.
     let result = unsafe { cpu_local::with_cpu_pin(operation) }

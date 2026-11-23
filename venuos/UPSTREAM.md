@@ -352,6 +352,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 
 ## 15. CPU 局部 guard 的 IRQ 保存
 
+第四十一轮功能验证全部通过，但编译 843.44 s 没有独立收益，两个实现文件已逐字恢复到实验前；以下保留历史设计。
+
 `os/arceos/modules/axruntime/src/guard/mod.rs` 的两个既有入口使用同一 ax-cpu IRQ 保存能力，删除独立读取后再关闭的组合。LoongArch 私有后端先以带 compiler memory clobber 的 CRMD 读取识别已关闭状态，只有原先开启才执行既有原子交换；交换仍返回其实际旧值。没有新 cookie、所有权状态、CAS 或恢复协议，设计和真实测试记录见 `MOSSOS-PERFORMANCE.md` 第 47 节。
 
 
