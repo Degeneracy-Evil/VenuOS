@@ -347,3 +347,7 @@ ax-task 不在现有 std 允许列表中，第九轮 `--since` 实际通过的�
 保留默认 tick 作为第九轮控制，单独冻结第十轮资产。
 真实 Fair 唤醒/Idle/hrticks 和 kernel-timer 用例同时检查新参数下的进展及运行时期限，
 没有确定收益或进展退化时回到原周期配置。
+
+第九轮完整官方编译为 898.25 s，相比第八轮 896.48 s 未见收益，最终候选恢复默认 Fair 请求。
+第十轮 kernel-timer 通过，但既有 `fair_wake_idle_sibling.rs` 的 SCHED_BATCH 唤醒断言失败，
+证据为 `fair-round10-rv64.log`。100 ms tick 配置淘汰；不修改该断言，最终候选保持 10 ms。
