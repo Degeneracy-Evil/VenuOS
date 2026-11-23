@@ -7,6 +7,11 @@ name = "ax-runtime"
 repository = "https://github.com/rcore-os/tgoskits"
 version = "0.13.5"
 
+[[package.metadata.clippy.configurations]]
+name = "riscv-published-instructions"
+target = "riscv64gc-unknown-none-elf"
+features = ["uspace", "smp", "riscv-published-icache"]
+
 [features]
 default = []
 
