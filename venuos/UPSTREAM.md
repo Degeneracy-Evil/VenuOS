@@ -325,3 +325,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 9. 缺页计划条目所有权
 
 此项为待验证设计，补丁暂存，当前生产源码尚未启用。私有 `PageFaultPlan` 持有查询取得的 `VmaEntry` Arc，再借用同一 operation，避免按值克隆整个后端；普通和批量 prepare/apply/cancel 仍使用原 epoch、PTE、VMA 身份及 TLB 事务。涉及文件均在第 18、28 项既有 MM 接缝内，设计与待执行验证见 `MOSSOS-PERFORMANCE.md` 第 34 节。
+
+## 10. 原始 IRQ 保存能力
+
+`components/axcpu/src/interrupt.rs` 在当前架构边界组合统一的 bool 保存结果；RV64/LA64 私有原语分别只改变 SIE/IE，保留 compiler memory clobber。`os/arceos/modules/axruntime/src/thread/runtime_impl.rs` 继续使用同一 0/1 cookie 与原恢复分支，不修改调度 guard、preemption CAS 或硬中断来源。对应架构差异与真实测试计划见 `MOSSOS-PERFORMANCE.md` 第 36 节。

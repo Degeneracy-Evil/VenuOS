@@ -227,8 +227,7 @@ impl_task_runtime! {
             }
             #[cfg(not(any(test, feature = "host-test")))]
             {
-                let was_enabled = ax_cpu::interrupt::irqs_enabled();
-                ax_cpu::interrupt::disable_irqs();
+                let was_enabled = ax_cpu::interrupt::save_and_disable_irqs();
                 // SAFETY: the matching restore operation interprets only this
                 // boolean state while the caller retains the same CPU.
                 unsafe { LocalIrqState::from_raw(usize::from(was_enabled)) }

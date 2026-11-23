@@ -116,6 +116,8 @@
 
 47. `os/StarryOS/kernel/src/mm/aspace/{mod,lifecycle}.rs` 及已登记 `fault_around` 批量路径可让私有缺页计划复用现有不可变 `VmaEntry` Arc，删除 operation 按值副本，保留所有 epoch/PTE/VMA 重验与取消协议；设计见 `MOSSOS-PERFORMANCE.md` 第 34 节。
 
+48. `components/axcpu/src/interrupt.rs` 与 RV64/LA64 的 `arch/*/interrupt.rs` 可提供保存并关闭全局 IRQ 的共同能力，前两者用原生交换，A64/x86 保留原组合；`axruntime/src/thread/runtime_impl.rs` 仅接入此能力，恢复 cookie、host-test、调度和计数不变。设计与现有嵌套 IRQ 回归见 `MOSSOS-PERFORMANCE.md` 第 36 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
