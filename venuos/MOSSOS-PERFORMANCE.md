@@ -995,3 +995,26 @@ LinuxCurrent 的 tp 与 UnikernelTls 的 t0 都承载真实 CPU 局部基址。�
 LoongArch 不能直接套用 RV64 的成本假设。QEMU 10.0.2 的 [CRMD 定义](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/csr.c) 设置 CSRFL_EXITTB，而 [check_csr_flags](https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/tcg/insn_trans/trans_privileged.c.inc) 只在写入时结束翻译块；只读 CRMD 可保留在当前块中。因此其私有保存函数先用带 memory clobber 的 csrrd 观察 IE：已经关闭就返回 false，不写 CRMD；开启时继续原 csrxchg，仅修改 IE 并返回交换当时的实际旧位，允许首次观察后发生 IRQ 或迁移。关闭状态下普通本地 IRQ 不能自行重新开启，新的只读分支仍保留编译器临界区边界。
 
 私有 PLV0 读取是本轮新增的 unsafe 指令，原 mask、其他 CRMD 位和用户返回协议不变；合入前仍需领域审查。先运行 ax-cpu 与 ax-runtime 定向 Clippy，再在冻结生产产物后执行真实 RV64 抢占/Fair/定时器、LA64 嵌套抢占/定时器/SMP memtest，不能用宿主模型证明硬件 IRQ。完整原盘开发对照使用第三十三轮的 O3/内联配置，避免把第四十轮预算变化归入 guard 收益；无收益即撤回入口改动。ax-cpu 40 项与 ax-runtime 29 项 Clippy 已全部通过；真实运行与完整编译性能仍待验证，不预记通过。
+
+
+## 48. 冷文件映射的有界预读设计
+
+后续候选拟复用 CachedFile 的 Prefetch 填充通路，在只读私有文件首次缺页时为现有 fault-around 准备邻页。目前 pin_read_page_window 只让需求页启动 I/O，其余页必须已经驻留；ReadAheadState 从较小窗口增长，冷文件的首批邻页经常不能一次发布。本设计补丁暂存于本地日志，尚未应用、构建或测量。
+
+### 48.1 政策与现有能力
+
+[Linux v6.12 do_sync_mmap_readahead](https://github.com/torvalds/linux/blob/v6.12/mm/filemap.c) 在普通文件映射缺页上发起 read-around，并以 VM_RAND_READ 禁止常规预读；[do_read_fault](https://github.com/torvalds/linux/blob/v6.12/mm/memory.c) 的驻留页 fault-around 是另一层能力。先检索本地页缓存、MM 实现与提交历史，并于 2026-11-24 检索上游开放 PR/议题的 readahead、prefetch，没有找到等价冷缺页入口；已有后台顺序预取与同步 Prefetch 填充可复用，不新增工作队列或 folio 状态机。保持现状会继续逐步预热；重写整个缓存或物理页分配器会扩大所有权边界，先采用默认关闭的局部扩展。
+
+MM 私有 ReadFaultWindow 在同一 VMA 快照下保存 wanted、slot 与 cold_read_ahead。新 I/O 只用于当前已经允许 fault-around 的只读、私有、完整 4 KiB 文件页；Normal/Sequential 允许，Random 禁止。驻留邻页的既有发布仍保留。CachedFile.prefetch_mapped_read_window 把 64 位窗口约束到包含需求页的 32 页半窗口，并按文件页号及 EOF 截断；内存文件、已驻留需求页、部分 EOF 需求页和正在更新的缓存不启动该预读。
+
+### 48.2 生命周期与失败
+
+CowBackend 在原 cache domain 和 MM pin 已取得、但 MM 元数据锁未持有的 prepare 阶段调用预读，随后无条件执行原 pin_read_page_window。新方法使用现有 PendingFills 的 Prefetch admission；竞争或容量不足时放弃可选工作，准备失败按已有 owner 回滚、释放帧并唤醒等待者重试。可选 I/O、NoMemory 或陈旧 epoch 不直接决定需求页结果。页面只先进入同一文件缓存，PTE 权限、preimage、MappingId、MM epoch、发布取消、TLB 退休和 PageObject 生命周期仍归原事务；不新增 unsafe、后台线程、页登记表或第二套资源所有者。
+
+新公开 FS 方法只提供有界预读，不改变既有 pin API 的驻留邻页契约；ReadFaultWindow 仅在 MM 内部使用，预计布局仍为 16 字节，不把 VMA 政策下放到 FS。所有开关和实测配置留在 venuos，功能特征默认关闭，无持久状态迁移；无收益时撤回方法、类型、接线和相关测试增强，不保留未使用接口。
+
+### 48.3 功能证明和兼容边界
+
+复用完整 read-backing 测试，增强冷窗口偏移与不同页内容、仅一次合并读取、EOF、失败后的需求页回退、驻留命中不读取冷邻页、部分分配失败释放帧等断言；不新增字段回读测试。真实 MM 批次取消、stale-plan、fork/COW 与 exec-cache 继续验证原发布机制；保留配置还须通过实际目标上的完整编译与关键系统回归，宿主 FS 测试不能代替这些证据。两份 queued patch 已检查可应用，但目前无新实现的通过记录。
+
+已知基线缺口 MOSS48.1：pin_read_page_window 的既有 ReadAheadState.plan 与 prefetch_after_read 没有 VMA advice 输入，旧需求预读仍可能在 MADV_RANDOM 后加载邻页。新开关仅禁止新增的冷 read-around，不把原提示兼容性写成完整正确；最终 madvise/233 对照必须保留此部分正确结论及定位，避免把预读政策与驻留 PTE fault-around 混为一谈。高风险 MM/FS 生命周期扩展合入前仍需独立领域审查；当前仅在实验分支准备，未申请合并。
