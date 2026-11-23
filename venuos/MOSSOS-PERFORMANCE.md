@@ -1005,6 +1005,8 @@ LoongArch 不能直接套用 RV64 的成本假设。QEMU 10.0.2 的 [CRMD 定义
 
 [Linux v6.12 do_sync_mmap_readahead](https://github.com/torvalds/linux/blob/v6.12/mm/filemap.c) 在普通文件映射缺页上发起 read-around，并以 VM_RAND_READ 禁止常规预读；[do_read_fault](https://github.com/torvalds/linux/blob/v6.12/mm/memory.c) 的驻留页 fault-around 是另一层能力。先检索本地页缓存、MM 实现与提交历史，并于 2026-11-24 检索上游开放 PR/议题的 readahead、prefetch，没有找到等价冷缺页入口；已有后台顺序预取与同步 Prefetch 填充可复用，不新增工作队列或 folio 状态机。保持现状会继续逐步预热；重写整个缓存或物理页分配器会扩大所有权边界，先采用默认关闭的局部扩展。
 
+源码还显示一条可重复推演的交互：ReadAheadState.plan 只按需求页更新 next_offset；例如偏移 0 的需求读入 0..3 页，fault-around 预映射其余页后，下次需求为第 4 页，却不等于状态中的第 1 页，于是被判为非连续并使用小窗口。后续需求可在单页与四页之间重复，不能把理想的逐页增长当作实际 mmap 行为。固定冷窗口避免依赖这条消费游标；它是否构成显著墙钟瓶颈仍由本轮实测判断。
+
 MM 私有 ReadFaultWindow 在同一 VMA 快照下保存 wanted、slot 与 cold_read_ahead。新 I/O 只用于当前已经允许 fault-around 的未锁定、只读、私有、完整 4 KiB 文件页；Normal/Sequential 允许，Random 禁止。驻留邻页的既有发布仍保留。CachedFile.prefetch_mapped_read_window 把 64 位窗口约束到包含需求页的 32 页半窗口，并按文件页号及 EOF 截断；内存文件、已驻留需求页、部分 EOF 需求页和正在更新的缓存不启动该预读。
 
 ### 48.2 生命周期与失败
