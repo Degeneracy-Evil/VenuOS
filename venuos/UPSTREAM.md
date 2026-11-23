@@ -273,3 +273,6 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 | --- | --- | --- |
 | `fs/rsext4/Cargo.toml`、`fs/rsext4/src/config.rs` | seam | 默认 128 条，可选 4096 条 inode-table entries。 |
 | `fs/ax-fs-ng/Cargo.toml`、`os/StarryOS/kernel/Cargo.toml` | seam | 沿现有依赖方向转发可选容量，配置仅放在 venuos。 |
+
+`os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 共享不可变 file tuple 和名字；热克隆不复制
+完整文件描述或分配名字，映射修改仍操作独立 backend 的 start 等字段。见性能记录第 17 节。

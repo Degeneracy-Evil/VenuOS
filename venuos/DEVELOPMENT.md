@@ -91,6 +91,8 @@
 
 36. `fs/rsext4/src/config.rs` 可用默认关闭的 `large-inode-cache` 提高现有 inode-table cache 容量；`fs/rsext4/Cargo.toml`、`fs/ax-fs-ng/Cargo.toml` 与 Starry Cargo 特性转发选择，不改 canonical inode、代际、dirty、写回及失效协议。实验口径见 `MOSSOS-PERFORMANCE.md` 第 16 节。
 
+37. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 的只读文件来源 tuple 和匿名名字可使用 Arc 共享，减少 fault-plan/VMA clone 的搬运与名字分配；坐标、fork 层、写入 token、rmap 和回滚所有权不变，设计见 `MOSSOS-PERFORMANCE.md` 第 17 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 

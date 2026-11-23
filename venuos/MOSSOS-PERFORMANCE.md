@@ -314,6 +314,8 @@ python3 venuos/scripts/run-frozen-buildstorm.py \
 第十一轮以默认关闭的 SBI RFENCE 全 hart 发布、任务 CPU/代际观察替换重复用户返回同步。
 完整编译为 951.18 s，慢于第八轮 896.48 s，故整组机制撤回；最终用户返回仍保留原 `fence.i`。
 不保留没有收益的新 unsafe 入口、固件依赖或用户绑定接口。
+进一步核对 [QEMU 10.0.2 的 RISC-V 翻译器](https://github.com/qemu/qemu/blob/v10.0.2/target/riscv/insn_trans/trans_rvi.c.inc#L891-L904)，
+该版本的 fence.i 仅结束当前 TB，不清空翻译缓存；不再以“避免全 TB 失效”为收益前提扩展该方向。
 
 实验提交 `23674e7`、`555c7f3`、`d9bec4a`、`b22f98c` 留存设计和代码。
 双模式 32 页执行缓存、远端执行与 LOCAL 后迁移在 Linux 6.12.116 和冻结候选均通过；
@@ -336,7 +338,7 @@ python3 venuos/scripts/run-frozen-buildstorm.py \
 
 初步验证中，现有 SMP4 memtest 的并行分配和跨 CPU 同时回收在 RV64/LA64 通过，
 ax-alloc 的 8 项 Clippy 通过，包含两架构专用组合。冻结第十四轮 RV64 的 250 项 MM 内核测试、
-扩展 COW/保护/丢弃/撤销及四条解释器路径通过；完整性能计时尚待收集。
+扩展 COW/保护/丢弃/撤销及四条解释器路径通过。完整编译为 902.74 s，未超过第八轮 896.48 s。
 
 ArceOS test CLI 不提供自定义 build-config 或 feature 参数，实验通过已有
 `cargo xtask arceos qemu -p arceos-test-suit` 入口，使用 venuos 构建配置显式选择原 memtest
@@ -350,6 +352,7 @@ ArceOS test CLI 不提供自定义 build-config 或 feature 参数，实验通�
 也通过，证据为 `fair-default-tick20-rv64.log` 与 `timer-default-tick20-rv64.log`。
 第十五轮组合并行 slab 与 20 ms 周期，未改变硬件计数器频率或官方编译计时。
 周期平衡回退可能增加等待，吞吐与尾延迟须分别理解，不作为系统新默认。
+该组合完整编译为 885.60 s；并行筛选约 1.2% 的差异仍需去掉 slab 变量后独立复核。
 
 ## 16. 有界 Inode 缓存容量
 
@@ -370,3 +373,34 @@ ArceOS test CLI 不提供自定义 build-config 或 feature 参数，实验通�
 通过受影响包 Clippy、标准库入口和完整 BuildStorm 判断是否保留。
 缓存元数据内存随条目数和 inode_size 增长，满缓存 miss 的 LRU 扫描上限也从 128 增至 4096，
 因此更多条目不保证更快；没有完整负载收益时撤回配置与转发。取消特性即回到原容量。
+第十六轮完整编译为 895.03 s，与第八轮接近，未形成有用的独立收益。
+受影响 12 项 Clippy 通过。标准库入口首轮因宿主 mke2fs 默认 orphan_file
+导致原有 filesystem_growth 两项预检失败，不能算通过；不修改系统配置与测试判定，
+使用进程局部 MKE2FS_CONFIG 去掉该不支持的默认 feature 后，所选 18 个包全部通过，
+证据为 std-round16-supported-mkfs.log 与 mke2fs-environment-proof.json。
+
+## 17. 不可变 COW 来源共享
+
+完整 timed 采样中的 memcpy 叶样本有 528 条来自 `MmPin::handle_page_fault_result`，
+282 条来自 `MappingOperation::clone`，242 条来自 mutation publication，217 条来自 deposit preparation。
+这些是内核样本的父调用分组，不是完整墙钟占比；它们支持先缩小经常移动的缺页计划值。
+
+### 17.1 来源生命周期
+
+`CowBackend` 的 file、原始虚拟坐标与文件偏移在现有实现中只读，split/shrink 改变 backend.start，
+保留原文件坐标；`with_start` 重定位会创建新描述并按同样的有符号位移移动文件虚拟基址，
+保持原快照不变。第十七轮以 Arc 保留该不可变 tuple 及匿名名字，避免每次 fault-plan/VMA clone
+复制完整 CachedFile、重复增加其多个内部引用或分配名字 String。仅在创建来源时分配共享描述，
+fault clone 不增加分配。`file_info` 仍返回原有 String；页索引、rmap、fork COW 层、MappingId、
+写入排他 token、cache epoch 与发布/回滚边界不变，不新增公共接口或 unsafe。
+
+CachedFile 本来已经共享缓存和 readahead。包装层保留至少一个底层强引用，直到最后一个
+source clone 消失；cache prune 的“仅 registry 引用”条件不能在这些 clone 存活时成立。
+名字不可变，proc maps 输出仍复制相同 UTF-8 字节。来源创建多一个 Arc 控制对象，
+空名字也需要共享描述，是否值得保留由实际负载判断。
+
+### 17.2 验证与取舍
+
+复用真实文件/匿名缺页、fork、split/shrink、COW、写入排他及回滚 ktest、MM 系统用例与解释器回归，
+不添加只回读私有字段或大小的测试。候选先使用第八轮 allocator、tick 与 inode 容量，
+以独立完整 BuildStorm 比较收益；失败实验的可选参数不混入该对照。
