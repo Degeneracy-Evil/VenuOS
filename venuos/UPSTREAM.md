@@ -193,3 +193,9 @@ VirtIO 请求粒度实验复用 `drivers/ax-driver/src/virtio/block.rs` 的现�
 `page.rs` 保留每帧字节锁，`writeback/{mod,pages}.rs` 在干净缓存上跳过完整扫描。
 `file/cache/tests/mapping.rs` 与 Starry `backend/cow.rs` 验证读发布重叠和既有生命周期。
 设计、所有权与验证边界见 [CACHE-INDEX.md](CACHE-INDEX.md)，不新增页面镜像或持久格式。
+
+`os/StarryOS/kernel/src/mm/aspace/lifecycle.rs`、`lifecycle/fault_around.rs`、
+`lifecycle/fault_around/batch.rs` 与 `backend/{mod,cow}.rs` 属于既有缺页接缝的性能改动：
+可选缓存邻页从调用方已有 `MmPin` 重新申请准备期 pin，免除逐页全局注册表查询。
+`MmInner::try_pin()` 继续在生命周期门内拒绝退役与计数溢出，普通按 ID 解析端点不变。
+设计与实验记录见 [MM-REGISTRY.md](MM-REGISTRY.md)，回归增强既有取消及退役续执行用例。

@@ -354,7 +354,7 @@ impl CowBackend {
     #[cfg(feature = "venuos-fault-around")]
     pub(super) fn prepare_fault_cached_pin(
         &self,
-        space_id: AddressSpaceId,
+        mm: &super::super::MmPin,
         request: PopulateRequest,
         flags: MappingFlags,
         pin: ax_fs_ng::file::CachedPagePin,
@@ -385,7 +385,7 @@ impl CowBackend {
         {
             return Err(StarryError::ResourceBusy);
         }
-        let _mm_pin = pin_mm_for_rmap(space_id).map_err(|_| StarryError::ResourceBusy)?;
+        let _mm_pin = mm.repin_for_rmap().map_err(|_| StarryError::ResourceBusy)?;
         let domain = self
             .cache_domain
             .lock()

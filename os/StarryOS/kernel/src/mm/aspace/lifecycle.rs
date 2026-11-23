@@ -992,6 +992,15 @@ impl MmPin {
         self.0.id
     }
 
+    /// Reuses this MM identity while retaining ordinary rmap pin admission.
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn repin_for_rmap(&self) -> Result<Self, RmapMmLookupError> {
+        // This pin keeps the registered MM alive, but retirement may already
+        // have started. Re-enter the lifecycle gate instead of cloning the
+        // pin or treating an old successful lookup as new admission.
+        MmInner::try_pin(&self.0).map_err(|_| RmapMmLookupError::Busy)
+    }
+
     /// Returns the lifecycle state of the pinned process address space.
     ///
     /// LinuxKPI's current-mm adapter uses this to stop user copies as soon as
@@ -2419,8 +2428,16 @@ mod tests {
         let handle = MmHandle::from_arc(aspace).unwrap();
         let pin = handle.pin().unwrap();
 
+        #[cfg(feature = "venuos-fault-around")]
+        drop(
+            pin.repin_for_rmap()
+                .expect("a live MM permits another rmap pin"),
+        );
+
         assert!(handle.release_user_ref().is_none());
         assert_eq!(handle.state(), MmState::Retiring);
+        #[cfg(feature = "venuos-fault-around")]
+        assert!(matches!(pin.repin_for_rmap(), Err(RmapMmLookupError::Busy)));
         // Invalidation must not wait on this continuation: its fault may need
         // the same cache layout update that the invalidator currently owns.
         assert!(matches!(

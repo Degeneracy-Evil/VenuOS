@@ -1260,15 +1260,13 @@ impl MappingOperation {
     #[cfg(feature = "venuos-fault-around")]
     pub(super) fn prepare_fault_cached_pin(
         &self,
-        space_id: AddressSpaceId,
+        mm: &super::MmPin,
         request: PopulateRequest,
         flags: MappingFlags,
         pin: ax_fs_ng::file::CachedPagePin,
     ) -> StarryResult<FaultMaterialization> {
         match &self.kind {
-            MappingOperationKind::Cow(cow) => {
-                cow.prepare_fault_cached_pin(space_id, request, flags, pin)
-            }
+            MappingOperationKind::Cow(cow) => cow.prepare_fault_cached_pin(mm, request, flags, pin),
             _ => Err(StarryError::ResourceBusy),
         }
     }

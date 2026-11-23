@@ -58,20 +58,23 @@ impl AddrSpace {
         *neighbours = pins;
         Self::prepare_fault_deposit(plan, materialization)
     }
-
-    fn prepare_pinned_fault(
-        plan: PageFaultPlan,
-        pin: CachedPagePin,
-    ) -> Result<PreparedPageFault, FaultResult> {
-        let materialization = plan
-            .operation
-            .prepare_fault_cached_pin(plan.space_id, plan.request, plan.vma_flags, pin)
-            .map_err(|error| Self::classify_fault_error(true, error))?;
-        Self::prepare_fault_deposit(plan, materialization)
-    }
 }
 
 impl MmPin {
+    fn prepare_pinned_fault(
+        &self,
+        plan: PageFaultPlan,
+        pin: CachedPagePin,
+    ) -> Result<PreparedPageFault, FaultResult> {
+        if plan.space_id != self.id() {
+            return Err(FaultResult::Retry);
+        }
+        let materialization = plan
+            .operation
+            .prepare_fault_cached_pin(self, plan.request, plan.vma_flags, pin)
+            .map_err(|error| AddrSpace::classify_fault_error(true, error))?;
+        AddrSpace::prepare_fault_deposit(plan, materialization)
+    }
     pub(super) fn resolve_page_fault_around(
         &self,
         plan: PageFaultPlan,
@@ -125,7 +128,7 @@ impl MmPin {
                 continue;
             }
             let _ = self.resolve_page_fault_plan_with(plan, address, |plan| {
-                AddrSpace::prepare_pinned_fault(plan, pin)
+                self.prepare_pinned_fault(plan, pin)
             });
         }
         result

@@ -173,7 +173,7 @@ impl MmPin {
             }
         }
         for (plan, pin) in plans {
-            let Ok(prepared) = AddrSpace::prepare_pinned_fault(plan, pin) else {
+            let Ok(prepared) = self.prepare_pinned_fault(plan, pin) else {
                 continue;
             };
             let publication = match PreparedReadLeaf::reserve_slot(&prepared) {
@@ -269,7 +269,10 @@ mod tests {
     use axfs_ng_vfs::{Location, Mountpoint, NodePermission, VfsError};
 
     use super::*;
-    use crate::{mm::aspace::lifecycle::MmHandle, sync::Mutex};
+    use crate::{
+        mm::aspace::lifecycle::{MM_REGISTRY, MmHandle},
+        sync::Mutex,
+    };
 
     #[axtest::axtest]
     fn optional_read_batch_cancellation_preserves_other_publishers() {
@@ -329,6 +332,9 @@ mod tests {
                 pin.resolve_page_fault_plan(plan, start),
                 FaultResult::Handled
             ));
+            // The existing MM pin must make neighbour preparation independent
+            // of registry availability, including cancellation-only batches.
+            let registry = MM_REGISTRY.lock();
             let mut batch = pin
                 .prepare_read_batch(
                     start,
@@ -339,6 +345,7 @@ mod tests {
                     ],
                 )
                 .unwrap();
+            drop(registry);
             // A second independently owned publication share for the first
             // neighbour must survive every cancellation point of this batch.
             let other_plan = space
@@ -349,11 +356,9 @@ mod tests {
                     pin.0.transparent_huge_page_mode(),
                 )
                 .unwrap_or_else(|_| panic!("competing plan failed"));
-            let other = AddrSpace::prepare_pinned_fault(
-                other_plan,
-                cache.pin_read_page(1).unwrap().unwrap(),
-            )
-            .unwrap_or_else(|_| panic!("competing preparation failed"));
+            let other = pin
+                .prepare_pinned_fault(other_plan, cache.pin_read_page(1).unwrap().unwrap())
+                .unwrap_or_else(|_| panic!("competing preparation failed"));
             {
                 let mut aspace = space.lock();
                 match failure {
