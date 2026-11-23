@@ -800,7 +800,7 @@ PreemptionState 的 CAS/RMW 算法，避免混合安全证明。需要原嵌套�
 
 ## 35. RISC-V 链接松弛候选
 
-第三十一轮先独立试验链接策略，缺页计划补丁暂存以免混合因果。当前 `BareKernelLinkMode::Pie` 固定 `--no-relax`。对冻结第三十轮可执行节的静态指令解码发现 194424 对 AUIPC/JALR，其中 40957 对在 JAL 距离范围内；这是静态机会数，不是动态调用频率或耗时预测。
+第三十一轮先独立试验链接策略，缺页计划补丁暂存以免混合因果。当前 `BareKernelLinkMode::Pie` 固定 `--no-relax`。初版按字节统计未区分 Image header 中的数据，已不作为完整指令数量证明；最终改用 LLVM 反汇编核查调用形态，静态机会仍不能当作动态调用频率或耗时预测。
 
 ### 35.1 代码生成与启动边界
 
@@ -812,7 +812,7 @@ LLVM [23.1.0 的 RISC-V linker relaxation](https://github.com/llvm/llvm-project/
 
 [QEMU 10.0.2 的 trans_jalr](https://github.com/qemu/qemu/blob/v10.0.2/target/riscv/insn_trans/trans_rvi.c.inc) 经 lookup_and_goto_ptr；直接跳转也受 [translator_use_goto_tb](https://github.com/qemu/qemu/blob/v10.0.2/accel/tcg/translator.c) 的同客户机页限制。因此不能声称松弛后所有近调用都能直接链接，也不能从宿主 helper_lookup_tb_ptr 样本推算加速。不同页上的 JAL 仍可能需要查找，收益必须以完整编译确认。
 
-先检查产物相对调用、GP/TP 引用、PT_LOAD 和 RELA，再执行真实 SMP 启动、原内核/MM/kprobe 回归及冻结 BuildStorm。无收益或启动/重定位约束失败就删除此独立配置，保留默认 no-relax，不用放宽错误检查维持候选。当前仅完成源码与工具选项核查，未构建、未计时；如保留为推荐配置，须同步平台技能的可选链接契约与验证证据。
+先检查产物相对调用、GP/TP 引用、PT_LOAD 和 RELA，再执行真实 SMP 启动、原内核/MM/kprobe 回归及冻结 BuildStorm。无收益或启动/重定位约束失败就删除此独立配置，保留默认 no-relax，不用放宽错误检查维持候选。实际构建完成，Image header 与仅 R_RISCV_RELATIVE 动态重定位检查通过，但 SMP8 启动只到内核 banner，超过 200 秒仍占用单核、没有文件系统读取进展，未进入 BuildStorm。已终止该候选并撤回独立配置；未产生性能分数，根因尚未定位。Rust 对 +relax 还提示后端开关未稳定，未添加任何警告抑制。默认 no-relax 保持不变。
 
 ## 36. 原始 IRQ 保存的共同能力
 
