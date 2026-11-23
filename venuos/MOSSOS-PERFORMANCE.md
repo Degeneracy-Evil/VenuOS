@@ -839,7 +839,7 @@ RV64 用读取并清除 SSTATUS.SIE 的单条 CSR 指令，LA64 用 CRMD.IE mask
 
 另一个可分离步骤是在 `enter_lock_preempt` 已确认 IRQ 关闭后，使用单个 CpuPin 闭包复制 RuntimeGuardState 并查询 hardirq，保持原短路表达式。该范围禁止分配、阻塞和 IRQ 恢复，IRQ 排斥防止迁移与普通中断重入；只返回 bool，不让借用逃逸。不能同时修改 PreemptionState CAS 或 pending/baton 协议。第一步先独立验证，第二步收益不足时不扩大改动。
 
-实际实现前核对所有架构对应的原始位、错误和恢复语义；实现后对受影响包执行 Clippy 矩阵，并复用真实 RV64/LA64 SMP guard、Fair、memtest 与 timer 证明。既有 `dropping_multiple_pte_stripes_restores_irq_state` 已在真实内核中检查外层开启、嵌套关闭、零长度与最终恢复，直接复用，不重复新增状态实例测试。产物反汇编应确认 CSR 合并，但其数量不是功能测试。第一步现已实现，ax-cpu 与 ax-runtime 合计 69 项 Clippy 组合通过；实际 SMP/IRQ 回归及完整性能结果待执行。第二步尚未实现。独立领域审查仍在合入前完成，无磁盘状态或用户 ABI 迁移。
+实际实现前核对所有架构对应的原始位、错误和恢复语义；实现后对受影响包执行 Clippy 矩阵，并复用真实 RV64/LA64 SMP guard、Fair、memtest 与 timer 证明。既有 `dropping_multiple_pte_stripes_restores_irq_state` 已在真实内核中检查外层开启、嵌套关闭、零长度与最终恢复，直接复用，不重复新增状态实例测试。产物反汇编应确认 CSR 合并，但其数量不是功能测试。第一步 ax-cpu 与 ax-runtime 合计 69 项 Clippy 组合通过，RV64 真实 SMP4 内核 252 项、ArceOS RV64 抢占/Fair/定时器及 LA64 SMP4 memtest 全通过。最终 ELF 的 LocalIrqState 保存入口由原 csrrs+csrrc 缩成 csrrci，帧指针前后缀仍在；完整性能结果仍在运行。第二步另作为第三十三轮验证。独立领域审查仍在合入前完成，无磁盘状态或用户 ABI 迁移。
 
 ## 37. 原始盘同核校准
 
@@ -852,3 +852,17 @@ MossOS 为 740.12 s，Venuos 第三十轮为 852.14 s，双方 toolchain、minib
 ### 37.2 输入追溯
 
 本地证据目录为 `logs/mossos-20261123/paired-official-rv64-{moss,venuos30}-a/`，包含完整 console、host.tsv、affinity、冷驻留检查、官方 judge 和冻结输入清单。Moss 原始盘来源清单已删除历史模板继承的 Venuos build_config，并以独立 Moss 工作树、补丁摘要和实际 kernel-rv 二进制重新校正来源；启动字节没有改变。Venuos 冻结文件逐个等于完整 xtask 退出后的最终 release 产物，复核凭据单独保存。后续继续在此基线之上优化；LA64 原始盘配对尚未完成。
+
+## 38. 既有 IRQ 排斥中的 guard 观察
+
+第三十三轮仅修改 `enter_lock_preempt` 的 IRQ 已关闭分支。原实现的初次 IRQ 检查之后，`read_state` 与 `with_current_cpu_pin(in_hard_irq_on)` 又各自观察中断状态；这些内部函数仍须保护其他调用者，本轮不修改它们的通用行为。
+
+### 38.1 稳定事实的局部复用
+
+在初次确认 IRQ 关闭后，一个不逃逸的 CpuPin 闭包复制当前 RuntimeGuardState，并按原短路表达式判断普通 owner 或 hardirq owner。闭包不分配、不阻塞、不恢复 IRQ，硬件排斥保持 CPU 与 guard 写者排斥；pin 及借用均不逃逸，只返回 bool。当前绑定仍由原 cpu-local 校验，不把未知状态当成 owner。既有强 owner 仍返回 None token，其余情况仍调用同一 enter_preemption。
+
+没有新的可变状态或同步顺序；preemption 原子算法、计数、pending、scheduler baton、退出与中断恢复完全不变。该局部 unsafe 使用与既有 with_current_cpu_pin 同样的 IRQ 排斥前提，不能推广为可在 IRQ 开启时调用的入口。
+
+### 38.2 验证和撤回
+
+以冻结第三十二轮为基准，继续使用相同原始官方盘与 heap-retain 配置，独立测量本步。复用原嵌套 IRQ/PTE stripe、抢占、Fair 唤醒、定时器和 SMP memtest；第三十二轮通过不自动算本轮通过。runtime 29 项 Clippy 组合已通过，实际运行与性能仍待完成。`in_hard_irq_on` 最终只通过 CpuPin 对 `IRQ_CONTEXT_DEPTH` 做 Relaxed 观察，不进入 dispatcher、阻塞或恢复 IRQ。继续完成真实运行检查，再评估完整编译耗时；没有足够收益或边界失败就恢复原分支。合入前需独立领域审查，无用户或磁盘状态迁移。

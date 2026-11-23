@@ -329,3 +329,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 10. 原始 IRQ 保存能力
 
 `components/axcpu/src/interrupt.rs` 在当前架构边界组合统一的 bool 保存结果；RV64/LA64 私有原语分别只改变 SIE/IE，保留 compiler memory clobber。`os/arceos/modules/axruntime/src/thread/runtime_impl.rs` 继续使用同一 0/1 cookie 与原恢复分支，不修改调度 guard、preemption CAS 或硬中断来源。对应架构差异与真实测试计划见 `MOSSOS-PERFORMANCE.md` 第 36 节。
+
+## 11. IRQ 排斥下的 guard 观察
+
+`os/arceos/modules/axruntime/src/guard/mod.rs` 在 enter_lock_preempt 已确认硬件 IRQ 关闭后复用一个 CpuPin，只复制 guard 状态并查询同一 CPU 的 hardirq。原短路逻辑、token 归属与计数算法均保持，局部 unsafe 的无阻塞、无恢复、借用不逃逸证明见 `MOSSOS-PERFORMANCE.md` 第 38 节。

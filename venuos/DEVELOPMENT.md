@@ -118,6 +118,8 @@
 
 48. `components/axcpu/src/interrupt.rs` 与 RV64/LA64 的 `arch/*/interrupt.rs` 可提供保存并关闭全局 IRQ 的共同能力，前两者用原生交换，A64/x86 保留原组合；`axruntime/src/thread/runtime_impl.rs` 仅接入此能力，恢复 cookie、host-test、调度和计数不变。设计与现有嵌套 IRQ 回归见 `MOSSOS-PERFORMANCE.md` 第 36 节。
 
+49. `os/arceos/modules/axruntime/src/guard/mod.rs` 的既有 IRQ-off 入口可在同一 CpuPin 闭包观察 guard 与 hardirq，复用已成立的硬件排斥；不改变 None token 条件、preemption 算法或任何恢复路径。设计见 `MOSSOS-PERFORMANCE.md` 第 38 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

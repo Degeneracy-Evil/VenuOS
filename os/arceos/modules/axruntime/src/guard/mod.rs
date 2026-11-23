@@ -383,12 +383,18 @@ fn claim_preempt_exit_scheduler(origin: PreemptExitOrigin, irqs_were_enabled: bo
 #[inline(always)]
 pub(crate) fn enter_lock_preempt() -> Option<cpu_local::PreemptionToken> {
     if !ax_cpu::interrupt::irqs_enabled() {
-        let state = read_state();
-        if state.owns_cpu_context()
-            || (state.irq.is_clear()
-                && state.preempt.is_clear()
-                && with_current_cpu_pin(in_hard_irq_on))
-        {
+        // SAFETY: local IRQs stay disabled throughout this non-escaping
+        // observation. It cannot block or enable IRQs, so it retains this CPU
+        // and excludes ordinary guard-state writers for the complete read.
+        let already_owned = unsafe {
+            cpu_local::with_cpu_pin(|pin| {
+                let state = RUNTIME_GUARD_STATE.with_current(pin, |state| *state);
+                state.owns_cpu_context()
+                    || (state.irq.is_clear() && state.preempt.is_clear() && in_hard_irq_on(pin))
+            })
+        }
+        .unwrap_or_else(|error| panic!("runtime CPU-local state is invalid: {error}"));
+        if already_owned {
             return None;
         }
     }
