@@ -646,3 +646,54 @@ unsafe、锁或持久格式，原 MM mutex 保持查找与发布间排斥，失�
 真实 THP 页表、fork、部分保护/撤销和失败回退由原内核及 mm-transition 用例验证。
 本轮先单独与第二十三轮比较，不叠加内联参数；只有完整编译收益足够才保留，并补关键系统检查。
 可通过切回 heap-prefault 配置完全关闭该偏好；合入前仍需内存领域人员审查。
+
+## 29. 固定 CPU 范围的基址读取
+
+冻结第二十三轮 `context_preempt_enter` 汇编包含多次 `fence r,rw`，来源为 RISC-V LinuxCurrent
+读取 TP 的 ExecutionContextHeader 后，经 `raw_cpu_binding` 对绑定代际执行两次 Acquire。
+普通无锁观察者需要该协议，但 `with_cpu_pin` 和 `with_current_cpu_area` 的 unsafe 调用方已经
+用 IRQ/抢占范围阻止迁移；不得在它们的回调中显式切换执行上下文。
+
+### 29.1 独立同步与生存期
+
+CPU 区在 install_cpu_area 前完成初始化，终身固定；绑定由当前 CPU 的 switch prepare 设置，
+先写 cpu_area 并发布 Bound，再由 commit 写架构 current 来源。入队/调度同步保护 incoming 对象，
+本地 IRQ/抢占范围阻止正在执行的 current 在读取之间解绑。当前固定 CPU 观察只读已有两个
+原子字段，Relaxed 不发布其他数据；不允许据此减少 bind/unbind 的 Release/Acquire 协议。
+
+普通 public cpu_area_base、raw_cpu_binding、未固定 current 的迁移重试以及 switch epoch 验证
+完全保留。新的私有 unsafe accessor 只在当前上下文被固定，或测试独占 header 时使用。
+不缓存第二个 CPU base，不增加可变副本，不改变 header/汇编偏移、sscratch 或 TP 所有权。
+
+### 29.2 真实架构差异
+
+| 目标 | 当前 CPU 来源 | 固定范围实现 |
+| --- | --- | --- |
+| RV64 LinuxCurrent | TP header 的 cpu_area | 已固定 header 的 Relaxed phase/base 观察 |
+| RV64 kernel TLS | sscratch | 复用原寄存器读取 |
+| LA64 | r21 与 KS3 一致性检查 | 复用原读取及失配终止 |
+| ARM64 | EL1/EL2 对应 TPIDR | 复用原异常级检查与读取 |
+| x86_64 | GS 相关运行期布局 | 复用原实现 |
+| host-test | 线程局部模型 | 复用原模型，不冒充 RISC-V 硬件证明 |
+
+### 29.3 最小实现
+
+既有私有 ArchitectureRegisterBackend 增加固定范围 base 读取的默认方法，调用已有 imp 读取；
+只有 RISC-V 覆盖，不在上层 pin 调用者散布架构判断。register 提供私有 unsafe current_area_pinned，
+用同一 base 非零/对齐检查构造原 CpuAreaRef。with_cpu_pin 与 current_cpu_area_base 通过该入口；
+原未固定 current_area 不变。停止上提到寄存器读取能力，不新增 trait、泛型状态或运行期 dispatch。
+
+### 29.4 替代方案与风险
+
+维持旧协议作为性能对照；全局削弱绑定协议会影响迁移观察者，故不采用；再保存每核 current
+或 base 副本会创建第二个事实来源，故不采用。风险是一个错误的调用方没有实际阻止迁移，
+或 accessor 被复用于正在被远程改绑的任意 header；用私有 unsafe 入口、局部证明和现有迁移
+测试约束。现有 unsafe CPU-pin 契约仍必须审计，测试不能替代合入前领域审查。
+
+### 29.5 验证与回滚
+
+增强现有 stable_binding_matches_only_the_published_area，证明独占 header 在绑定/解绑前后的
+pinned 与稳定读结果一致；原迁移中断夹具保留。cpu-local 全目标 Clippy 与 std 测试覆盖公共
+默认契约，实际 RV64 LinuxCurrent 及 ArceOS TLS 的预占、Fair、SMP4 memtest 覆盖寄存器模式与调度。
+完整 BuildStorm 用默认 LLVM 内联预算单独比较，反汇编核对固定路径屏障消除。
+可还原 cpu-local 四个源文件撤回，不涉及用户或磁盘状态迁移。本轮测试状态单独记录，不能把旧内核通过当作新 CPU 路径已通过。

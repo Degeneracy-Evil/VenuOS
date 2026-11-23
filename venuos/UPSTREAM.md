@@ -298,3 +298,10 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `os/StarryOS/kernel/src/syscall/mm/{mmap,placement}.rs` 复用原空洞搜索，增加可选 THP 对齐
 及原基页回退；`kernel/Cargo.toml` 新 feature 默认关闭。固定地址、hint、长度、后端和权限
 仍由原 mmap 入口负责；设计、Linux 基准及验证见 `MOSSOS-PERFORMANCE.md` 第 28 节。
+
+## 5. 固定 CPU 的绑定观察
+
+`cpu-local` 的 `pin.rs`、`thread.rs` 与 `register/{mod,riscv}.rs` 在既有不可迁移范围选择
+专用基址观察，保留原发布、解绑、普通稳定观察与架构寄存器所有权。私有默认后端沿用原
+寄存器读取，只有 RV64 LinuxCurrent 复用已经建立的排斥。无新 ABI 字段；设计见
+`MOSSOS-PERFORMANCE.md` 第 29 节，合入前需独立领域审查。

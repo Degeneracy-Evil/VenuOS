@@ -110,6 +110,24 @@ impl ExecutionContextHeader {
         self.raw_cpu_binding().map(|(area_base, _)| area_base)
     }
 
+    /// Reads an independently excluded binding without a sequence retry.
+    ///
+    /// # Safety
+    ///
+    /// The caller must own this header exclusively, or it must be the current
+    /// header under migration/context-switch exclusion. Its binding and area
+    /// initialization must already be visible through that ownership; this
+    /// observation does not acquire another CPU's binding publication.
+    #[cfg(any(test, all(target_arch = "riscv64", not(feature = "host-test"))))]
+    #[inline(always)]
+    pub(crate) unsafe fn cpu_area_base_pinned(&self) -> Option<usize> {
+        // Binding is immutable in the caller's independently owned scope.
+        // Keep the phase check, but do not synchronize unrelated readers or
+        // weaken the ordinary sequence-validated cpu_area_base observation.
+        (self.binding_epoch.load(Ordering::Relaxed) & CPU_PHASE_MASK == CPU_BOUND)
+            .then(|| self.cpu_area.load(Ordering::Relaxed))
+    }
+
     pub(crate) unsafe fn bind_cpu(
         self: Pin<&Self>,
         area: CpuAreaRef,
@@ -244,14 +262,22 @@ mod tests {
         let first = modeled_area(0);
         let second = modeled_area(1);
         let header = Box::pin(ExecutionContextHeader::new());
+        // SAFETY: this test exclusively owns the unpublished fixture.
+        assert_eq!(unsafe { header.cpu_area_base_pinned() }, None);
 
         // SAFETY: the pinned fixture is unbound and this test owns it.
         let epoch = unsafe { header.as_ref().bind_cpu(first) }.unwrap();
         assert!(header.is_bound_to(first));
         assert!(!header.is_bound_to(second));
+        // SAFETY: the same test owns both the header and its live binding.
+        assert_eq!(unsafe { header.cpu_area_base_pinned() }, Some(first.base()));
+        assert_eq!(header.cpu_area_base(), Some(first.base()));
 
         // SAFETY: the test owns the same live binding epoch.
         unsafe { header.as_ref().unbind_cpu(epoch) }.unwrap();
         assert!(!header.is_bound_to(first));
+        // SAFETY: no concurrent access exists after this test's unbind.
+        assert_eq!(unsafe { header.cpu_area_base_pinned() }, None);
+        assert_eq!(header.cpu_area_base(), None);
     }
 }

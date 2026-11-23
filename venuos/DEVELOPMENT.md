@@ -103,6 +103,8 @@
 
 42. `os/StarryOS/kernel/src/syscall/mm/{mmap,placement}.rs` 的非固定映射可由默认关闭的 `venuos-thp-aligned` 偏好 2 MiB 对齐；只覆盖无提示且长度为 2 MiB 整倍数的私有匿名映射，保留 4 KiB 空洞回退、权限及进程禁用。设计与放置回归见 `MOSSOS-PERFORMANCE.md` 第 28 节。
 
+43. `components/cpu-local/src/{pin,thread}.rs` 与 `register/{mod,riscv}.rs` 可在已固定当前上下文的 unsafe 范围复用本地绑定；普通代际稳定读与 switch 发布保持原样。RISC-V LinuxCurrent 使用专用基址观察，其他架构与 TLS 沿用原寄存器读取；证明与验证见 `MOSSOS-PERFORMANCE.md` 第 29 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 
