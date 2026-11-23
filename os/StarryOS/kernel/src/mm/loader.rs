@@ -262,6 +262,7 @@ fn map_elf<'a>(
     uspace: &mut AddrSpace,
     base: usize,
     entry: &'a ElfCacheEntry,
+    kernel_relocations: bool,
 ) -> StarryResult<ELFParser<'a>> {
     let elf_parser =
         ELFParser::new(entry.borrow_elf(), base).map_err(|_| StarryError::InvalidData)?;
@@ -360,7 +361,7 @@ fn map_elf<'a>(
     if elf_parser.headers().header.pt1.class() == xmas_elf::header::Class::SixtyFour {
         let is_pie = elf_parser.headers().header.pt2.type_().as_type()
             == xmas_elf::header::Type::SharedObject;
-        if is_pie {
+        if is_pie && kernel_relocations {
             #[cfg(target_arch = "riscv64")]
             {
                 // Populate PT_LOAD segments so relocation writes can access pages
@@ -776,7 +777,10 @@ impl ElfLoader {
             (entry, None)
         };
 
-        let elf = map_elf(uspace, uspace.base().as_usize(), elf)?;
+        // An interpreter owns dynamic relocations, including its own. Only
+        // the existing interpreter-free static PIE path needs kernel writes
+        // and eager population of its relocation targets.
+        let elf = map_elf(uspace, uspace.base().as_usize(), elf, ldso.is_none())?;
         let (start_data, end_data) = executable_data_layout(&elf)?;
         uspace.set_executable_data_layout(start_data, end_data)?;
         let ldso = if ldso.is_some() {
@@ -785,7 +789,7 @@ impl ElfLoader {
                 .map(VirtAddr::as_usize)
                 .unwrap_or_else(|| uspace.base().as_usize());
             let interp_base = (max_end + 0x100000 - 1) & !(0x100000 - 1);
-            ldso.map(|elf| map_elf(uspace, interp_base, elf))
+            ldso.map(|elf| map_elf(uspace, interp_base, elf, false))
                 .transpose()?
         } else {
             None

@@ -219,3 +219,8 @@ VirtIO 请求粒度实验复用 `drivers/ax-driver/src/virtio/block.rs` 的现�
 可选缓存邻页从调用方已有 `MmPin` 重新申请准备期 pin，免除逐页全局注册表查询。
 `MmInner::try_pin()` 继续在生命周期门内拒绝退役与计数溢出，普通按 ID 解析端点不变。
 设计与实验记录见 [MM-REGISTRY.md](MM-REGISTRY.md)，回归增强既有取消及退役续执行用例。
+
+ELF 装载优化复用 DEVELOPMENT §4.28 的 `mm/loader.rs` 接缝。
+动态主程序及解释器的重定位责任由用户态解释器承担，静态 PIE 保留既有内核路径；
+独立职责回归位于 `test-suit/starryos/venuos-elf-interpreter/`，经真实 `execve` 与 `execveat`
+验证解释器入口可达。设计、缓存锁候选与测量证据见 [MOSSOS-PERFORMANCE.md](MOSSOS-PERFORMANCE.md)。

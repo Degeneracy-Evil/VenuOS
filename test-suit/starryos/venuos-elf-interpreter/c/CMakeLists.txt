@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(venuos-elf-interpreter C ASM)
+add_executable(venuos-elf-interpreter main.c interpreter.S)
+target_compile_options(venuos-elf-interpreter PRIVATE -Wall -Wextra -Werror)
+install(TARGETS venuos-elf-interpreter RUNTIME DESTINATION usr/bin)
