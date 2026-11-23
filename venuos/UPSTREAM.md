@@ -135,6 +135,16 @@ PI 交接诊断延伸现有缺页测量，匹配的是已分配的锁代际。
 这修复了探针原指令页所用分配路径中的真实缺陷；历史 panic 未保存 TLB/PTE 现场，仍不声称
 已经证明那一次故障的唯一原因。
 
+### 1.4 VMA 查询与内核填充
+
+`os/StarryOS/kernel/src/mm/aspace/vma.rs` 与 `os/StarryOS/kernel/src/kmod/kprint.rs`
+属于 DEVELOPMENT §4.26 的性能改动。`VmaMap::lookup_entry()` 借用树节点下降，命中即返回，
+只克隆返回的 entry；旧根及返回项的生命周期不变。内核实际导出的 `memset()` 在对齐前缀后
+按机器字填充，尾部仍逐字节处理，不越界访问、不要求调用方增加对齐，也不使用 SIMD。
+VMA 查询复用快照测试并覆盖半开区间边界；填充回归验证长度、非对齐、字节截断、返回指针及范围外哨兵。
+这些函数由原内核模块和符号解析直接调用，不能迁至 `venuos/` 或另设覆盖符号；实现保留为最小函数体改动。
+实现边界、其他逐字节路径及双架构局部测量见 [VMA 查询与内核内存填充优化](experiments/vma-memory.md)。
+
 ## 2. 允许列表的使用
 
 `upstream-touched.txt` 每行一个路径：

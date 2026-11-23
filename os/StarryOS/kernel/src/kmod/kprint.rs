@@ -43,6 +43,12 @@ const LOG_LEVELS: &[&[u8; 2]] = &[
 
 /// `memset` shim. C ABI; some modules call this directly rather than
 /// through the compiler's intrinsic.
+///
+/// # Safety
+/// For nonzero `n`, `s` must designate a live range writable for `n` bytes,
+/// with no conflicting accesses. No alignment beyond byte alignment is
+/// required. This operates on normal memory, not MMIO. Zero length does not
+/// access the pointer.
 #[cfg(not(target_env = "musl"))]
 #[capi_fn]
 pub unsafe extern "C" fn memset(
@@ -52,9 +58,29 @@ pub unsafe extern "C" fn memset(
 ) -> *mut core::ffi::c_void {
     let xs = s as *mut u8;
     let byte = c as u8;
-    for i in 0..n {
-        // SAFETY: caller-guaranteed validity of `s` for `n` bytes (C contract).
+    let word_size = core::mem::size_of::<usize>();
+    let prefix = (xs.addr().wrapping_neg() & (word_size - 1)).min(n);
+    let mut i = 0;
+    while i < prefix {
+        // SAFETY: i < n bounds this byte write within the caller's writable
+        // range; byte stores require no stronger alignment.
         unsafe { *xs.add(i) = byte };
+        i += 1;
+    }
+    let word = usize::from_ne_bytes([byte; core::mem::size_of::<usize>()]);
+    while n - i >= word_size {
+        // SAFETY: The byte prefix aligned xs + i to a machine word. The
+        // remaining-length check bounds the entire store inside the writable
+        // range, and word-sized steps preserve alignment. No reference or
+        // read of the previous, possibly uninitialized storage is formed.
+        unsafe { xs.add(i).cast::<usize>().write(word) };
+        i += word_size;
+    }
+    while i < n {
+        // SAFETY: The remaining bytes are still within the caller's writable
+        // range; no word store crosses its end.
+        unsafe { *xs.add(i) = byte };
+        i += 1;
     }
     s
 }
@@ -138,4 +164,49 @@ unsafe extern "C" fn snprintf(
 unsafe extern "C" fn sprintf(buf: *mut c_char, fmt: *const c_char, args: ...) -> c_int {
     // SAFETY: same as `snprintf`.
     unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, SIZE_MAX as _, fmt, args) }
+}
+
+#[cfg(all(test, not(target_env = "musl")))]
+mod tests {
+    use core::{
+        ffi::{c_int, c_void},
+        hint::black_box,
+        mem::size_of,
+        ptr,
+    };
+
+    use super::memset;
+
+    #[cfg_attr(axtest, axtest::axtest)]
+    #[cfg_attr(not(axtest), test)]
+    fn memset_preserves_bytes_outside_the_requested_range() {
+        const WORD: usize = size_of::<usize>();
+        const CAPACITY: usize = 4096 + 3 * WORD;
+        const CANARY: u8 = 0xa5;
+        let fill =
+            black_box(memset as unsafe extern "C" fn(*mut c_void, c_int, usize) -> *mut c_void);
+        // SAFETY: Zero length performs no pointer access, including for null.
+        assert!(unsafe { fill(ptr::null_mut(), 0, black_box(0)) }.is_null());
+        for len in (0..=2 * WORD + 1).chain([40, 64, 257, 4096]) {
+            for offset in WORD..2 * WORD {
+                for value in [0, -1, 0x1234] {
+                    let mut bytes = [CANARY; CAPACITY];
+                    // SAFETY: offset + len is within this live array, which
+                    // remains exclusively writable for the entire call.
+                    let (destination, returned) = unsafe {
+                        let destination = bytes.as_mut_ptr().add(offset).cast();
+                        (destination, fill(destination, value, black_box(len)))
+                    };
+                    assert_eq!(returned, destination);
+                    assert!(bytes[..offset].iter().all(|&byte| byte == CANARY));
+                    assert!(
+                        bytes[offset..offset + len]
+                            .iter()
+                            .all(|&byte| byte == value as u8)
+                    );
+                    assert!(bytes[offset + len..].iter().all(|&byte| byte == CANARY));
+                }
+            }
+        }
+    }
 }

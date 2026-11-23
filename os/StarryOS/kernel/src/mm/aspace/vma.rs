@@ -1137,17 +1137,21 @@ impl VmaMap {
     }
 
     pub(super) fn lookup_entry(&self, address: VirtAddr) -> Option<Arc<VmaEntry>> {
-        let mut node = self.root.clone();
-        let mut candidate = None;
+        // Disjoint half-open VMAs make a containing node the unique match,
+        // so the descent can return immediately instead of finding a predecessor.
+        // Borrow the immutable tree through self; only the returned entry needs
+        // an owned reference to outlive this lookup.
+        let mut node = self.root.as_deref();
         while let Some(current) = node {
             if address < current.entry.snapshot.range.start {
-                node = current.left.clone();
+                node = current.left.as_deref();
+            } else if address < current.entry.snapshot.range.end {
+                return Some(current.entry.clone());
             } else {
-                candidate = Some(current.entry.clone());
-                node = current.right.clone();
+                node = current.right.as_deref();
             }
         }
-        candidate.filter(|entry| entry.snapshot.contains(address))
+        None
     }
 
     /// Visits every VMA intersecting `range` in ascending order, stopping as
@@ -1555,13 +1559,10 @@ impl VmaMap {
             first = previous;
         }
         let mut ordered = Vec::new();
-        self.for_each_overlapping_entry(
-            VirtAddrRange::new(first.start(), changed.end),
-            |entry| {
-                ordered.push(entry.clone());
-                true
-            },
-        );
+        self.for_each_overlapping_entry(VirtAddrRange::new(first.start(), changed.end), |entry| {
+            ordered.push(entry.clone());
+            true
+        });
         while let Some(last) = ordered.last() {
             let Some(next) = self.lookup_entry(last.end()) else {
                 break;
@@ -2054,13 +2055,25 @@ mod tests {
         let map = insert(&map_of(64), base, 0x4000).unwrap();
 
         // Left edge, right edge, middle, and the whole VMA.
-        for (offset, size) in [(0usize, 0x1000usize), (0x3000, 0x1000), (0x1000, 0x2000), (0, 0x4000)] {
-            let changed =
-                VirtAddrRange::from_start_size(VirtAddr::from_usize(base + offset), size);
-            let split = map.with_lock_mode(changed, VmaLockMode::LockOnFault).unwrap();
-            let restored = split.with_lock_mode(changed, VmaLockMode::Unlocked).unwrap();
+        for (offset, size) in [
+            (0usize, 0x1000usize),
+            (0x3000, 0x1000),
+            (0x1000, 0x2000),
+            (0, 0x4000),
+        ] {
+            let changed = VirtAddrRange::from_start_size(VirtAddr::from_usize(base + offset), size);
+            let split = map
+                .with_lock_mode(changed, VmaLockMode::LockOnFault)
+                .unwrap();
+            let restored = split
+                .with_lock_mode(changed, VmaLockMode::Unlocked)
+                .unwrap();
 
-            assert_eq!(restored.len(), map.len(), "offset {offset:#x} size {size:#x}");
+            assert_eq!(
+                restored.len(),
+                map.len(),
+                "offset {offset:#x} size {size:#x}"
+            );
             assert_eq!(
                 restored.lookup(VirtAddr::from_usize(base)).unwrap().range,
                 VirtAddrRange::from_start_size(VirtAddr::from_usize(base), 0x4000),
@@ -2074,7 +2087,9 @@ mod tests {
         let split = neighboured
             .with_lock_mode(changed, VmaLockMode::LockOnFault)
             .unwrap();
-        let restored = split.with_lock_mode(changed, VmaLockMode::Unlocked).unwrap();
+        let restored = split
+            .with_lock_mode(changed, VmaLockMode::Unlocked)
+            .unwrap();
         assert_eq!(restored.len(), neighboured.len());
         assert_eq!(
             restored
@@ -2289,12 +2304,31 @@ mod tests {
         );
     }
 
-    #[test]
+    #[cfg_attr(axtest, axtest::axtest)]
+    #[cfg_attr(not(axtest), test)]
     fn snapshots_are_not_mutated_by_path_copy() {
         let first = insert(&VmaMap::default(), 0x1000, 0x1000).unwrap();
         let second = insert(&first, 0x3000, 0x1000).unwrap();
         assert!(first.lookup(VirtAddr::from_usize(0x3000)).is_none());
         assert!(second.lookup(VirtAddr::from_usize(0x3000)).is_some());
+        for (address, expected) in [
+            (0x0fff, None),
+            (0x1000, Some(0x1000)),
+            (0x1fff, Some(0x1000)),
+            (0x2000, None),
+            (0x2fff, None),
+            (0x3000, Some(0x3000)),
+            (0x3fff, Some(0x3000)),
+            (0x4000, None),
+            (usize::MAX, None),
+        ] {
+            assert_eq!(
+                second
+                    .lookup(VirtAddr::from_usize(address))
+                    .map(|vma| vma.range.start.as_usize()),
+                expected,
+            );
+        }
     }
 
     #[test]
