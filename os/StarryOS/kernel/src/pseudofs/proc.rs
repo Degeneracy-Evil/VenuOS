@@ -1479,7 +1479,7 @@ impl DirectRwFsFileOps for ProcMemFile {
         let mut aspace = aspace.lock();
         aspace.write(VirtAddr::from_usize(addr), buf)?;
         drop(aspace);
-        ax_cpu::cache::flush_icache_all();
+        crate::mm::sync_user_icache();
         Ok(buf.len())
     }
 }

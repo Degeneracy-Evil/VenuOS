@@ -5,6 +5,12 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#if defined(__riscv)
+#include <sched.h>
+#include <stdatomic.h>
+#include <sys/syscall.h>
+#include <sys/wait.h>
+#endif
 
 #if defined(__aarch64__)
 static const uint32_t code42[] = {0x52800540, 0xd65f03c0};
@@ -79,12 +85,83 @@ static int run(int mapping)
     return failed;
 }
 
+#if defined(__riscv)
+/* Exercise global publication with a remote executor and LOCAL migration. */
+static int run_remote_publication(void)
+{
+    cpu_set_t original, one;
+    if (sched_getaffinity(0, sizeof(original), &original))
+        return 1;
+    int cpus[2], count = 0;
+    for (int cpu = 0; cpu < CPU_SETSIZE && count < 2; cpu++)
+        if (CPU_ISSET(cpu, &original))
+            cpus[count++] = cpu;
+    if (count != 2)
+        return 1;
+    long page_size = sysconf(_SC_PAGESIZE);
+    if (page_size <= 0)
+        return 1;
+    unsigned char *text = mmap(NULL, (size_t)page_size, PROT_READ | PROT_WRITE | PROT_EXEC,
+                               MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    atomic_int *phase = mmap(NULL, (size_t)page_size, PROT_READ | PROT_WRITE,
+                            MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    if (text == MAP_FAILED || phase == MAP_FAILED)
+        return 1;
+    atomic_init(phase, 0);
+    memcpy(text, code42, sizeof(code42));
+    if (syscall(SYS_riscv_flush_icache, text, text + sizeof(code42), 0))
+        return 1;
+    CPU_ZERO(&one);
+    CPU_SET(cpus[0], &one);
+    if (sched_setaffinity(0, sizeof(one), &one))
+        return 1;
+    pid_t child = fork();
+    if (child < 0)
+        return 1;
+    if (child == 0) {
+        CPU_ZERO(&one);
+        CPU_SET(cpus[1], &one);
+        if (sched_setaffinity(0, sizeof(one), &one) || ((int (*)(void))text)() != 42)
+            _exit(1);
+        atomic_store_explicit(phase, 1, memory_order_release);
+        while (atomic_load_explicit(phase, memory_order_acquire) != 2) {}
+        _exit(((int (*)(void))text)() != 99);
+    }
+    while (atomic_load_explicit(phase, memory_order_acquire) != 1) {}
+    memcpy(text, code99, sizeof(code99));
+    int failed = syscall(SYS_riscv_flush_icache, text, text + sizeof(code99), 0) != 0;
+    atomic_store_explicit(phase, 2, memory_order_release);
+    int status = 0;
+    if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status))
+        failed = 1;
+    memcpy(text, code42, sizeof(code42));
+    if (syscall(SYS_riscv_flush_icache, text, text + sizeof(code42), 1) ||
+        ((int (*)(void))text)() != 42)
+        failed = 1;
+    CPU_ZERO(&one);
+    CPU_SET(cpus[1], &one);
+    if (sched_setaffinity(0, sizeof(one), &one) || ((int (*)(void))text)() != 42)
+        failed = 1;
+    errno = 0;
+    if (syscall(SYS_riscv_flush_icache, text, text + 8, 2) != -1 || errno != EINVAL)
+        failed = 1;
+    if (sched_setaffinity(0, sizeof(original), &original) ||
+        munmap(text, (size_t)page_size) || munmap(phase, (size_t)page_size))
+        failed = 1;
+    printf("riscv executable publication remote+local-migration ok=%d\n", !failed);
+    return failed;
+}
+#endif
+
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
     alarm(30);
     int failed = run(MAP_SHARED);
     failed |= run(MAP_PRIVATE);
+#if defined(__riscv)
+    failed |= run_remote_publication();
+#endif
     printf("STARRY_EXEC_CACHE_%s errno=%d\n", failed ? "FAILED" : "OK", errno);
     return failed;
 }

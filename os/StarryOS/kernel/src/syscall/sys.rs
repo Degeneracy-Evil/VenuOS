@@ -1191,6 +1191,9 @@ pub fn sys_riscv_flush_icache(start: usize, end: usize, flags: usize) -> StarryR
     }
 
     if flags & SYS_RISCV_FLUSH_ICACHE_LOCAL != 0 {
+        #[cfg(feature = "venuos-riscv-published-icache")]
+        ax_runtime::hal::cache::published_user::synchronize_local();
+        #[cfg(not(feature = "venuos-riscv-published-icache"))]
         ax_cpu::cache::flush_icache_all();
     } else {
         ax_runtime::hal::cache::flush_icache_all_cpus();

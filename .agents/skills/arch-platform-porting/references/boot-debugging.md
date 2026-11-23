@@ -692,6 +692,12 @@ Starry 的可执行文件页、COW 拷贝及预填充由 `PageObject::prepare_ex
 
 对照 Linux `8cd9520d35a6c38db6567e97dd93b1f11f185dc6` 的 `__set_ptes_anysz -> __sync_cache_and_tags -> __sync_icache_dcache`。用 `cargo xtask starry test board --board orangepi-5-plus --test-case exec-cache` 验证文件页内核写入后的重新取指；QEMU 只作为执行路径检查，不作为 I-cache/D-cache 实机红绿证明。完整所有权与证据见 `docs/design/user-executable-cache-coherence.md`。
 
+RISC-V 实验特性 `venuos-riscv-published-icache` 要求可用的 SBI RFENCE；可执行内容先经过
+`ax_hal::cache::published_user::synchronize` 再发布 PTE。任务观察值只在 IRQ-off 准备进入时
+使用有作用域 CpuPin 检查，pin 在用户执行前结束；迁移和代际变化强制本地刷新。
+普通安全绑定仍保留每次返回刷新。协议、故障封闭与实体板卡证据缺口见
+[竞赛实验设计](../../../../venuos/RISCV-ICACHE.md)，不得仅移除 `run_unchecked` 中的 fence.i。
+
 ## SG2002 SD 临时启动
 
 LicheeRV Nano SG2002 已验证可以由 U-Boot 从 SD 第二分区加载 `cargo xtask`

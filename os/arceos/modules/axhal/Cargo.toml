@@ -43,6 +43,7 @@ host-test = [
 pmu = ["ax-cpu/pmu"]
 default = []
 ipi = []
+riscv-published-icache = []
 
 [dependencies]
 axbacktrace.workspace = true
@@ -65,3 +66,6 @@ thiserror.workspace = true
 
 [build-dependencies]
 quote = { workspace = true }
+
+[target.'cfg(target_arch = "riscv64")'.dependencies]
+sbi-rt.workspace = true

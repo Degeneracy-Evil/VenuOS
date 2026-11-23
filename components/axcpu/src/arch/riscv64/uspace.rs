@@ -115,12 +115,24 @@ impl UserContext {
     /// must describe an interruptible user-mode return. No code may run between
     /// those validations and this call.
     pub unsafe fn run_unchecked(&mut self) -> ReturnReason {
+        riscv::asm::fence_i();
+        // SAFETY: the caller supplies the prepared-entry invariants, and the
+        // local instruction fence above covers this hart's instruction fetch.
+        unsafe { self.run_unchecked_after_instruction_sync() }
+    }
+
+    /// Enters userspace after the runtime completed instruction synchronization.
+    ///
+    /// # Safety
+    ///
+    /// All requirements of [`Self::run_unchecked`] apply. In addition, the OS
+    /// must synchronize every kernel executable-content publication with all
+    /// active harts and synchronize this hart after migration, before this
+    /// call. No migration or untracked code publication may intervene.
+    pub unsafe fn run_unchecked_after_instruction_sync(&mut self) -> ReturnReason {
         unsafe extern "C" {
             fn enter_user(uctx: &mut UserContext);
         }
-
-        // Refresh all instruction caches before entering the user program space to resolve user program errors
-        riscv::asm::fence_i();
 
         assert!(
             !crate::asm::irqs_enabled(),

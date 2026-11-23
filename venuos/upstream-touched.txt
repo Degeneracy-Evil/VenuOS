@@ -110,3 +110,16 @@ components/ax-task/src/sched/system/task_system/mod.rs
 os/arceos/modules/axruntime/build.rs
 os/arceos/modules/axruntime/src/thread/bootstrap.rs
 test-suit/arceos/rust/src/task/fair_wake_idle_sibling.rs
+
+# Optional RISC-V executable publication protocol
+components/axcpu/src/arch/riscv64/uspace.rs
+os/arceos/modules/axhal/Cargo.toml
+os/arceos/modules/axhal/src/cache.rs
+os/arceos/modules/axhal/src/cache/published_user.rs
+os/arceos/modules/axruntime/src/thread/user_entry.rs
+os/StarryOS/kernel/src/mm/mod.rs
+os/StarryOS/kernel/src/kmod/mod.rs
+os/StarryOS/kernel/src/pseudofs/proc.rs
+os/StarryOS/kernel/src/syscall/task/ptrace.rs
+os/StarryOS/kernel/src/syscall/sys.rs
+.agents/skills/arch-platform-porting/references/boot-debugging.md

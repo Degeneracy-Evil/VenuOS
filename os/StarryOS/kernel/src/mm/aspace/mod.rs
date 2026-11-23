@@ -5862,7 +5862,7 @@ impl AddrSpace {
             // for this chunk until the callback completes its cache maintenance.
             unsafe { ax_cpu::cache::clean_dcache_range_to_pou(range) };
         })?;
-        ax_cpu::cache::flush_icache_all();
+        crate::mm::sync_user_icache();
         Ok(())
     }
 

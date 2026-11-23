@@ -262,3 +262,23 @@ ax-runtime 的 build.rs 与 bootstrap 通过可选环境变量传递，默认不
 公平配置的无效值拒绝合并到原 `task/fair_wake_idle_sibling.rs` 的真实调度用例，
 消费 ax-task 的公开 TaskSystem 构造接口。ax-task 未在现有宿主允许列表中，
 不把未被正式入口选中的私有单测当作已执行证据。候选参数放在竞赛 build TOML 的既有 env 表。
+
+### 1.9 RISC-V 可执行内容发布实验
+
+默认关闭特性保留原用户态入口；全 hart 同步与任务观察代际由 HAL 所有，设计与限制见 [RISCV-ICACHE.md](RISCV-ICACHE.md)。
+
+| 路径 | 类别 | 原因 |
+| --- | --- | --- |
+| `components/axcpu/src/arch/riscv64/uspace.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/arceos/modules/axhal/Cargo.toml` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/arceos/modules/axhal/src/cache.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/arceos/modules/axhal/src/cache/published_user.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/arceos/modules/axruntime/Cargo.toml` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/arceos/modules/axruntime/src/thread/user_entry.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/StarryOS/kernel/src/mm/mod.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/StarryOS/kernel/src/kmod/mod.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/StarryOS/kernel/src/pseudofs/proc.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/StarryOS/kernel/src/syscall/task/ptrace.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/StarryOS/kernel/src/syscall/sys.rs` | seam | 显式指令同步发布、进入或已有写入同步点迁移。 |
+| `os/StarryOS/kernel/Cargo.toml`、`src/task/user.rs`、`src/mm/aspace/{mod,objects}.rs`、`src/mm/aspace/lifecycle/fault_around/batch/apply.rs` | seam | 默认关闭开关、OS 绑定与发布前同步，复用既有所有权边界。 |
+| `test-suit/starryos/qemu/system/syscall-test-exec-cache/src/main.c` | test | 在原共享/私有重取指证明中增加远端执行与 LOCAL 后迁移。 |
