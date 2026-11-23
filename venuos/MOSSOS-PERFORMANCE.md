@@ -8,7 +8,7 @@
 
 ### 1.1 输入与计时
 
-Venuos 使用 `build-*-qemu-fault-around-batch.toml`；MossOS 来自本地参考仓库的独立工作树，
+Venuos 按迭代使用 batch、wide 和 thp-always 配置，并在各轮清单记录配置摘要；MossOS 来自本地参考仓库的独立工作树，
 保留原检出的用户改动。客户机负载保持 `/glibc/buildstorm_testcode.sh`，不修改工具链、
 编译对象、作业数和判定标准。RV64 为 8 vCPU、LA64 为 12 vCPU，两者内存均为 8 GiB，
 使用官方 QEMU 10.0.2 与磁盘快照，计分轮不开性能探针。
@@ -87,6 +87,7 @@ Venuos 使用 `build-*-qemu-fault-around-batch.toml`；MossOS 来自本地参考
 | 第三轮 ELF 锁范围 | 935.47 | 仅构建 |
 | 第四轮 CPU 基址 | 928.64 | 未计时 |
 | 第五轮 32 页窗口 | 915.85 | 747.88 |
+| 第六轮缓存同步合并 | 918.66 | 755.60 |
 
 截至第五轮，RV64 相对起点缩短约 5.6%，仍未达到目标。
 第五轮宿主窗口测试的高位截断变异稳定失败，恢复后 xtask 所选 17 个包全部通过。
@@ -251,3 +252,43 @@ Linux LA64 参考内核使用 16 KiB base page，旧 MM 用例硬编码 4 KiB �
 记录于 `linux-mm-transition-la64.log`。用例现改用 sysconf(_SC_PAGESIZE)，继续执行相同断言，
 没有跳过失败路径。2 MiB 场景在 Starry 的 4 KiB 配置覆盖完整 PMD；Linux LA64 上只证明数据语义，
 不将其当作同大小 PMD 的证据。
+
+## 10. 关键点结果与串行复测入口
+
+第八轮固定资产已通过 RV64 250 项、LA64 254 项真实 ktest，含 THP 建议策略、
+实际 PMD、分配失败回退、拆分、fork/COW，以及条带锁 IRQ 恢复。
+扩大后的 MM 系统用例在候选与 Linux 6.12.116 双架构都通过，
+候选进程禁用和启用 THP 时均完成保护、丢弃、重取及部分撤销，父进程数据保持。
+Starry 本次增量宿主测试全部通过，Clippy 的 96 项 Starry 组合通过；
+此前 cpu-local 与 ax-fs-ng 已在第六轮定向 112 项组合中通过。
+
+第六轮单次筛查相对第五轮没有明确收益，不把同步调用减少直接换算成性能收益。
+第七轮与第八轮仍待计时结果，profile 使用另一次 QEMU 11.1.1 插桩会话，
+其耗时不计入官方 QEMU 10.0.2 的成绩。
+
+### 10.1 复测协议
+
+新增 [run-frozen-buildstorm.py](scripts/run-frozen-buildstorm.py)，复用
+[buildstorm-baseline.py 的 run_round](scripts/buildstorm-baseline.py) 的官方判定、计时和物理核绑定。
+`run_round` 的可选直接启动参数只改变参考内核的启动方式，其他消费者保持既有路径。
+输入清单必须声明 `kernel_kind=starry|moss`、完整资产哈希和官方 CPU/内存配置；
+MossOS 的 `starryos.bin` 保存其可直接启动的 kernel-rv/kernel-la，沿用对应 VirtIO 接线。
+
+每轮从相同输入复制独立根盘，校验内核、QEMU 和磁盘摘要；通过 fdatasync、fadvise、
+PROT_NONE 映射和 mincore 证明冷盘。FD 与观测映射保留到运行结束，
+避免本机重新打开或重建映射后出现头部页重新驻留。宿主验证从 7602176 驻留字节降到零，
+后续五次检查仍为零，文件摘要保持；早期观察方式造成的重新驻留未被当成有效冷盘。
+
+两个内核逐个执行，复核同架构两次的 vCPU/emulator 物理核列表相同，
+且输入镜像、QEMU 哈希一致，期间不开构建或 profiling。输出目录必须是新目录，示例：
+
+```bash
+python3 venuos/scripts/run-frozen-buildstorm.py \
+  venuos/logs/mossos-20261123/moss-rv64 \
+  venuos/logs/mossos-20261123/serial-moss-rv64 --arch rv64 --node 1
+python3 venuos/scripts/run-frozen-buildstorm.py \
+  venuos/logs/mossos-20261123/round8-rv64 \
+  venuos/logs/mossos-20261123/serial-candidate-rv64 --arch rv64 --node 1
+```
+
+此处是可复跑的命令形态，尚未结束的实际复测不记为通过。

@@ -124,20 +124,24 @@ def sample(pid, start, previous):
     return row, (now, ticks)
 
 
-def run_round(output, manifest, arch, number, timeout):
+def run_round(output, manifest, arch, number, timeout, *, qemu_command=None):
+    """Run one judged workload, optionally using a caller's direct boot command."""
     directory = output / f"{arch}-{number}"
     directory.mkdir()
     frozen = output / "assets" / arch
     env = os.environ.copy()
-    if arch == "la64":
+    if arch == "la64" and qemu_command is None:
         shutil.copy2(frozen / "vars-template.fd", directory / "vars.fd")
         shutil.copytree(frozen / "esp", directory / "esp")
         env.update(STARRY_ESP=str(directory / "esp"), STARRY_VARS=str(directory / "vars.fd"),
                    OVMF_CODE=str(frozen / "code.fd"))
-    command = [str(ROOT / "venuos/scripts/run-qemu.sh"), "--arch", arch,
-               "--image", manifest["assets"][arch]["image"], "--kernel-bin", str(frozen / "starryos.bin"),
-               "--initrd", str(frozen / "starryos.initramfs.cpio"), "--dry-run"]
-    qemu = shlex.split(subprocess.check_output(command, cwd=ROOT, env=env, text=True))
+    if qemu_command is None:
+        command = [str(ROOT / "venuos/scripts/run-qemu.sh"), "--arch", arch,
+                   "--image", manifest["assets"][arch]["image"], "--kernel-bin", str(frozen / "starryos.bin"),
+                   "--initrd", str(frozen / "starryos.initramfs.cpio"), "--dry-run"]
+        qemu = shlex.split(subprocess.check_output(command, cwd=ROOT, env=env, text=True))
+    else:
+        qemu = list(qemu_command)
     qemu[0] = manifest["assets"][arch]["qemu"]
     qemu.extend(manifest.get("qemu_extra_args", []))
     pinned = manifest.get("affinity_mode") == "qmp-vcpu"
