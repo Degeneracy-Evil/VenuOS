@@ -66,7 +66,8 @@ trap_vector_base:
 
     mv      a0, sp
     la      ra, .Ltrap_return
-    j       riscv_trap_handler
+    // All temporaries are saved; preserve ra while reaching beyond JAL range.
+    tail    riscv_trap_handler
 
 .Lexit_user:
     // Return from UserContext::run on the saved kernel continuation. Access

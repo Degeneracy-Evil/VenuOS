@@ -802,3 +802,8 @@ x86_64 httpboot 用例）可以只含 selector；axbuild 不向板卡环境
 先核对实际宿主 cmdline、builtin catalog 的 VM ID 与测试 case 的 shell/HTTP 启动
 步骤，再检查客户机内核或 initrd；不要恢复已删除的自动启动 feature 或
 `/guest/vm_default` 启动覆盖路径。
+
+
+## RISC-V 运行期陷阱远跳
+
+`axcpu/src/arch/riscv64/trap.S` 和 `trap_tls.S` 在保存完整通用寄存器、设置 a0 和 `.Ltrap_return` 的 ra 后，以 `tail riscv_trap_handler` 进入 Rust。不能使用只有 ±1 MiB 的 `j`：扩大内联预算后，Starry 内核测试镜像已实际触发 R_RISCV_JAL 越界。tail 在 RV64GC 下使用已保存的 t1 生成 PC-relative AUIPC/JALR，保留原 ra；不重新调用、调整栈或改写 tp/sscratch。检查最终反汇编，并分别通过 Starry 非 TLS 内核测试及 ArceOS 默认 TLS 的真实 IRQ/抢占验证。不得通过启用全局 linker relax、降低测试范围或抑制链接错误绕过。

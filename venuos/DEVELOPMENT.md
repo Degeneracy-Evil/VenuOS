@@ -120,6 +120,8 @@
 
 49. `os/arceos/modules/axruntime/src/guard/mod.rs` 的既有 IRQ-off 入口可在同一 CpuPin 闭包观察 guard 与 hardirq，复用已成立的硬件排斥；不改变 None token 条件、preemption 算法或任何恢复路径。设计见 `MOSSOS-PERFORMANCE.md` 第 38 节。
 
+50. `components/axcpu/src/arch/riscv64/{trap,trap_tls}.S` 的 Rust 陷阱处理器远跳使用 tail，保留已设置的返回地址和原寄存器现场，解除 JAL 距离限制；对应调试契约同步到 `.agents/skills/arch-platform-porting/references/boot-debugging.md`，红绿证据见 `MOSSOS-PERFORMANCE.md` 第 40 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

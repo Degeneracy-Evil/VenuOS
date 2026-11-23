@@ -865,12 +865,12 @@ MossOS 为 740.12 s，Venuos 第三十轮为 852.14 s，双方 toolchain、minib
 
 ### 38.2 验证和撤回
 
-以冻结第三十二轮为基准，继续使用相同原始官方盘与 heap-retain 配置，独立测量本步。复用原嵌套 IRQ/PTE stripe、抢占、Fair 唤醒、定时器和 SMP memtest；第三十二轮通过不自动算本轮通过。runtime 29 项 Clippy 组合已通过，实际运行与性能仍待完成。`in_hard_irq_on` 最终只通过 CpuPin 对 `IRQ_CONTEXT_DEPTH` 做 Relaxed 观察，不进入 dispatcher、阻塞或恢复 IRQ。继续完成真实运行检查，再评估完整编译耗时；没有足够收益或边界失败就恢复原分支。合入前需独立领域审查，无用户或磁盘状态迁移。
+以冻结第三十二轮为基准，继续使用相同原始官方盘与 heap-retain 配置，独立测量本步。复用原嵌套 IRQ/PTE stripe、抢占、Fair 唤醒、定时器和 SMP memtest；第三十二轮通过不自动算本轮通过。runtime 29 项 Clippy 组合已通过；相同配置首次 ktest 出现第 40 节的 JAL 链接越界，修复后真实 RV64 252 项、RV64 抢占/Fair/定时器和 LA64 SMP4 memtest 全通过。性能仍待完成。`in_hard_irq_on` 最终只通过 CpuPin 对 `IRQ_CONTEXT_DEPTH` 做 Relaxed 观察，不进入 dispatcher、阻塞或恢复 IRQ。继续完成真实运行检查，再评估完整编译耗时；没有足够收益或边界失败就恢复原分支。合入前需独立领域审查，无用户或磁盘状态迁移。
 
 
 ## 39. 既有分配器对照
 
-第三十四轮通过独立 `build-riscv64-qemu-heap-retain-tlsf.toml` 在第三十三轮组合上选择已有 TLSF，不修改分配器实现。完整宿主采样中 GlobalAlloc、PercpuSlab 和上下文 guard 都是内核热点，先比较既有后端，避免未经测量就引入另一套分配缓存。
+第三十四轮通过独立 `build-riscv64-qemu-heap-retain-tlsf.toml` 在第三十三轮组合并应用第 40 节陷阱远跳修复后选择已有 TLSF，不修改分配器实现。完整宿主采样中 GlobalAlloc、PercpuSlab 和上下文 guard 都是内核热点，先比较既有后端，避免未经测量就引入另一套分配缓存。
 
 ### 39.1 选择与所有权
 
@@ -879,3 +879,16 @@ MossOS 为 740.12 s，Venuos 第三十轮为 852.14 s，双方 toolchain、minib
 ### 39.2 证据边界
 
 先以完整官方原始盘编译检查吞吐、内存峰值与资源耗尽；开发筛选使用冻结产物，宿主缓存可能温热，不代替最终冷盘同核比较。若候选有效，再在该后端执行真实 SMP memtest、内核 MM/堆回退和 fork 回归。无收益或功能失败就删除独立配置，保持原默认 buddy-slab。
+
+
+## 40. 陷阱远跳的链接回归
+
+第三十三轮生产镜像完整构建并启动，但相同 heap-retain 内联配置的内核测试链接失败：`riscv_trap_handler` 距离为 1,188,804 字节，超过 R_RISCV_JAL 的 ±1 MiB。原始失败记录保留在 `logs/mossos-20261123/ktest-round33-rv64.log`；不能将尚未运行的测试写成通过，也不能降低内联预算来掩盖此配置的缺陷。
+
+### 40.1 最小修复
+
+两个运行期 `trap.S`/`trap_tls.S` 的内核分支都已保存全部 GPR，并把 `.Ltrap_return` 写入 ra；改用标准 tail 的 AUIPC/JALR 组合，可跨越 JAL 距离且不覆盖 ra。RV64GC 的 t1 已保存在 trap frame，Rust 调用约定也允许修改它；返回仍由原恢复片段还原。只修改这两个跳转，不改变用户返回、scratch 所有权、现场布局、指令缓存屏障或全局 no-relax 策略。原始语义依据为 [RISC-V 汇编手册 Function Calls](https://github.com/riscv-non-isa/riscv-asm-manual/blob/27d6e9e67e6d713327e8bed43ab4fede1d00fb32/src/asm-manual.adoc#function-calls)。
+
+### 40.2 红绿验证
+
+以同一失败配置重新执行 `cargo xtask ktest qemu -p starry-kernel --arch riscv64 --profile release --config venuos/configs/build-riscv64-qemu-heap-retain.toml`，要求链接和实际内核测试同时通过；默认 TLS 模式使用真实 ArceOS 抢占、Fair、定时器验证。最终 ELF 还需核对保存 ra 后的 AUIPC/JALR，不能仅把汇编解析或静态检查算成运行证明。同一配置现已通过真实 RV64 SMP4 的 252/252 项；RV64 默认 TLS 的抢占/Fair/定时器和 LA64 SMP4 memtest 均通过，ax-cpu 40 项 Clippy 组合通过。两个最终 ELF 均确认 AUIPC/JALR 使用已保存的 t1，保留 ra；非 TLS 测试镜像 vector 到 handler 仍相距 1,189,062 字节。修复保持为独立 fix 提交，便于上游复用。

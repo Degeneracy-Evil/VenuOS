@@ -333,3 +333,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 11. IRQ 排斥下的 guard 观察
 
 `os/arceos/modules/axruntime/src/guard/mod.rs` 在 enter_lock_preempt 已确认硬件 IRQ 关闭后复用一个 CpuPin，只复制 guard 状态并查询同一 CPU 的 hardirq。原短路逻辑、token 归属与计数算法均保持，局部 unsafe 的无阻塞、无恢复、借用不逃逸证明见 `MOSSOS-PERFORMANCE.md` 第 38 节。
+
+
+## 12. RISC-V 陷阱处理器距离
+
+`components/axcpu/src/arch/riscv64/trap.S` 与 `trap_tls.S` 仅将保存现场后的 `j riscv_trap_handler` 换成 tail，使用已经保存的 caller-saved 临时寄存器，保留原 ra 与返回路径。修复内联后实际出现的 JAL 重定位越界；复用同一失败的 Starry 内核测试进行红绿验证，并用 ArceOS 默认 TLS IRQ/抢占路径覆盖第二种入口。同步维护 `.agents/skills/arch-platform-porting/references/boot-debugging.md`，不改变全局链接策略。
