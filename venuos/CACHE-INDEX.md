@@ -341,12 +341,60 @@ LA64 的 Linux 参考在两批之间明显波动，不能把第一批的 5.76% �
 | `MappingOperation::with_current_page_backing` 调用链 | 463（1.769%） | 398（1.215%） |
 | 包含 `CacheIndex` 的 PI 慢路径调用链 | 6（0.023%） | 3（0.009%） |
 
-共享索引 PI 慢路径的 CPU 占比已很低，缺页总路径与内存复制仍有明显开销；本轮没有新的
-Linux 配对运行，不据此更新与 Linux 的性能差距，也不将采样耗时计入正式成绩。
+共享索引 PI 慢路径的 CPU 占比已很低，缺页总路径与内存复制仍有明显开销。本节先完成
+StarryOS 独立复测，后续同输入的 Linux 参考批次见第 4.9 节；采样耗时不计入正式成绩。
 逐项身份、绑核、缓存前置条件、成功标记与样本分区的核对结果见
 [审计记录](logs/flamegraph-single-20261123/audit.json)，原始逐轮数据见
 [计时汇总](logs/flamegraph-single-20261123/timing-summary.json)，热点计数及其计算脚本位于
 [本轮目录](logs/flamegraph-single-20261123/)。
+
+### 4.9 Linux 参考复测
+
+Linux 6.12.116 使用第 4.8 节完全相同的镜像字节、官方 BuildStorm 脚本、物理 CPU 组与
+QEMU 10.0.2，LA64 固定 12 vCPU、RV64 固定 8 vCPU，均为 8 GiB。两系统分批运行，
+没有交错配对；三组独立磁盘副本在启动前清空宿主页缓存，预构建仍会预热正式编译的输入。
+Linux 的原始内核、配置和 ELF 分别冻结于 `linux-reference-20261123/prepared-<arch>/`，
+三轮均使用原始内核，未加载 qperf 或新增内核计数器。
+
+| 架构 | Linux 三轮 / 秒 | Linux 中位数 / 秒 | StarryOS 中位数 / 秒 | StarryOS 耗时增加 | Linux 最大宿主 RSS / GiB |
+| --- | --- | --- | --- | --- | --- |
+| LA64 | 739.55, 745.26, 740.99 | 740.99 | 811.91 | 9.57% | 3.863 |
+| RV64 | 603.89, 591.74, 588.22 | 591.74 | 980.64 | 65.72% | 2.943 |
+
+六轮官方脚本与判分均成功，输出大小与 StarryOS 相同：LA64 为 1,714,568 字节，RV64 为
+1,681,000 字节。LA64 的参考 Linux 为 16 KiB 基页，StarryOS 为 4 KiB；RV64 两者均为
+4 KiB。这是现有基线的配置差异，独立批次的中位数差距不能归因为某一个内核机制的收益。
+逐轮结果和差距公式见 [计时汇总](logs/linux-reference-20261123/timing-summary.json)。
+
+完整任务的火焰图另外采集，使用 QEMU 11.1.1、同一 qperf 插件、全局内核 19 Hz、
+256 帧上限、队列 4096 与回调步长 256。原始 Linux ELF 没有 `.debug_info`，LA64 也未保留帧指针，
+因此从副本构建 `6.12.116-qperf` 采样内核，开启 DWARF4，并通过
+`KCFLAGS=-fno-omit-frame-pointer -fno-optimize-sibling-calls` 保留 C 帧链。驱动与基页配置
+保持原基线；配置差异和完整构建命令分别保存于
+[LA64](logs/linux-reference-20261123/prepared-profile-la64/manifest.json) 与
+[RV64](logs/linux-reference-20261123/prepared-profile-rv64/manifest.json)。采样内核的耗时不纳入上表。
+
+`profile-linux.py::address_proof()` 将客户机 `/proc/kallsyms` 的 `_stext`、`start_kernel` 和
+`handle_mm_fault` 与正在运行的 ELF 逐项对照，两架构装载偏移均为 0。LA64 用 `nokaslr`，
+RV64 沿用原配置关闭内核地址随机化。编译命令及实际
+`handle_mm_fault` 汇编同时核对帧指针与返回地址布局，双架构短采样通过后才运行完整任务。
+
+| 架构 | 原始 / 编译段内核样本 | 编译段仅有叶的样本 | 实际最大栈深 | Linux 火焰图 |
+| --- | --- | --- | --- | --- |
+| LA64 | 10,588 / 10,150 | 982（9.67%） | 27 | [编译段](logs/linux-reference-20261123/full-la64/la64-1/timed/flamegraph.svg)、[完整会话](logs/linux-reference-20261123/full-la64/la64-1/full/flamegraph.svg)、[非计时](logs/linux-reference-20261123/full-la64/la64-1/non-timed/flamegraph.svg) |
+| RV64 | 12,694 / 12,264 | 2233（18.21%） | 28 | [编译段](logs/linux-reference-20261123/full-rv64/rv64-1/timed/flamegraph.svg)、[完整会话](logs/linux-reference-20261123/full-rv64/rv64-1/full/flamegraph.svg)、[非计时](logs/linux-reference-20261123/full-rv64/rv64-1/non-timed/flamegraph.svg) |
+
+两次完整编译采样均成功，丢样、采样失败、坏记录和栈深截断均为 0。完整会话、编译与
+非计时区间的折叠栈权重逐项互补；边界由串口接收时间近似确定。仅有叶的样本仍保留在图中。
+两系统仅有叶的样本比例不同，比较祖先调用链宽度时须结合该覆盖差异。
+火焰图覆盖地址筛选后的常驻内核 text，不含用户态 CPU 栈；图宽表示各自区间的样本占比，
+不能直接当作整个编译的耗时或锁阻塞时间。
+
+[双栏对照页](logs/linux-reference-20261123/comparison.html) 可切换架构与采样区间，并分别缩放、
+搜索两系统的火焰图。页面的响应式 SVG 副本只开启 Inferno 的 `fluiddrawing` 开关，原始样本
+与图形数据保持不变。实际启动命令、绑核、内核及镜像身份、运行地址、官方成功标记与样本
+分区的核对结果见 [审计记录](logs/linux-reference-20261123/audit.json)，原始证据及重现脚本
+保留在 [本轮目录](logs/linux-reference-20261123/)。
 
 ## 5. 系统调用兼容性
 
