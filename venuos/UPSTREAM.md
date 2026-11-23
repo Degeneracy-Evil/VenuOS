@@ -311,3 +311,9 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 第 18、31、32 项已登记的缓存 mapping、backend 与 fault_around 接缝把窗口位图及批量
 上限扩为 64；页索引仍为 u32，默认窗口仍为 8。同步扩展现有缓存最高位及 exec-cache
 用例，不新增所有权或回滚边界；设计与功能证据见 `MOSSOS-PERFORMANCE.md` 第 30 节。
+
+## 7. 抢占退出代码布局
+
+`os/arceos/modules/axruntime/src/guard/mod.rs` 仅将既有 PendingPreemption 分支移入冷函数，
+保留消费 token 前的 IRQ-return 断言、原 CAS、pending 深度、baton 声明与恢复顺序。
+不同时修改抢占算法；设计与执行证据见 `MOSSOS-PERFORMANCE.md` 第 32 节。

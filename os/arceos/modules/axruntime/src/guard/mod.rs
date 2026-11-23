@@ -290,6 +290,7 @@ impl PreemptExitOrigin {
 }
 
 #[cfg(not(test))]
+#[inline]
 fn exit_lock_preempt(origin: PreemptExitOrigin, token: cpu_local::PreemptionToken) {
     let irq_return = origin.is_irq_return();
     assert!(
@@ -299,7 +300,13 @@ fn exit_lock_preempt(origin: PreemptExitOrigin, token: cpu_local::PreemptionToke
     let cpu_local::PreemptionExit::Pending(pending) = cpu_local::finish_preemption(token) else {
         return;
     };
+    finish_pending_preempt_exit(origin, pending);
+}
 
+#[cfg(not(test))]
+#[cold]
+fn finish_pending_preempt_exit(origin: PreemptExitOrigin, pending: cpu_local::PendingPreemption) {
+    let irq_return = origin.is_irq_return();
     // Like Linux's preempt_count_dec_and_test(), only the final pending exit
     // enters the IRQ-excluded scheduling path. The retained depth pins this
     // execution until the scheduler baton or pending.release() consumes it.

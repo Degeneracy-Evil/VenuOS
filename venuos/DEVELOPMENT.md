@@ -107,6 +107,8 @@
 
 44. 第 18、31、32 项的邻页位图和缓存批量发布可扩为 64 页，默认关闭的 `venuos-fault-around-64` 选择新窗口；默认 8 页与 wide 32 页不变。原缓存映射测试与执行缓存系统用例覆盖 64 页，设计见 `MOSSOS-PERFORMANCE.md` 第 30 节。
 
+45. `os/arceos/modules/axruntime/src/guard/mod.rs` 可把原最终 pending 退出代码移入私有冷函数，保持普通退出内联；不改 token、计数、调度决定或 IRQ 恢复顺序。设计与验证见 `MOSSOS-PERFORMANCE.md` 第 32 节。
+
 构建期 feature 组合一律走 `venuos/configs/*.toml`，不要改动
 `scripts/axbuild` 生成的默认配置，也不要改 `os/StarryOS/configs/qemu/*.toml`。
 
