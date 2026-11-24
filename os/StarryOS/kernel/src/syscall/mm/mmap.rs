@@ -401,7 +401,12 @@ pub fn sys_mmap(
             VirtAddr::from(aligned),
             aspace.base(),
             alignments,
-            |hint, align| aspace.find_free_area(hint, length, limit, align),
+            |hint, align| {
+                // The gap search requires an aligned span. Reserve padding
+                // only in this query; the published VMA keeps its exact length.
+                let search_size = checked_align_up(length, align).ok()?;
+                aspace.find_free_area(hint, search_size, limit, align)
+            },
         )?
     };
 

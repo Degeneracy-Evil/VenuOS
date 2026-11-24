@@ -435,3 +435,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 31. 匿名映射带尾页对齐
 
 第 42 项接缝增加默认关闭的 aligned-tail，依赖原对齐特征，仅放宽该政策的长度门禁到至少 2 MiB；旧整数倍策略保持。现有空洞搜索、精确长度、边界和缺页所有权不改，设计与验证见 `MOSSOS-PERFORMANCE.md` 第 67 节。
+
+
+## 32. 对齐查询跨度
+
+第 42 项接缝的 mmap 放置回调只把传给 find_free_area 的搜索跨度向上取整，以满足底层 size/alignment 契约；实际映射仍为原长度。取整失败和较大空洞不可用保留 4 KiB 回退，不扩大 VMA/PTE/RSS。设计与前序未生效观测见 `MOSSOS-PERFORMANCE.md` 第 68 节。
