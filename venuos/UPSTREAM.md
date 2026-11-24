@@ -573,3 +573,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 61. 单页发布与填充回执复用
 
 `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的单owner批次与原fault共用完整prepare/apply，省去不需要的批次Vec；严格fresh保护用实际 `PteOwnerPublication` 增量形成原receipt，保留完整所有者preimage和回滚。`backend/cow.rs` 原可选填充用例增强receipt与真实slot/RSS的一致性断言；沿用已登记MM接缝，92配对落后和93设计见`MOSSOS-PERFORMANCE.md`第100节。
+
+## 62. 原条目与空所有者前像复用
+
+`os/StarryOS/kernel/src/mm/aspace/mod.rs` 的populate借用已有独立entry Arc中的operation；严格fresh保护按已有空叶/slot/swap/无拆分证明构造原完整MappingPreimage，分别保留NONE和RW根/统计，并省去必为空的memfd查询。非fresh capture、页所有者及全部回滚/失效边界不变，沿用原接缝；93开发筛查取舍与94证明见`MOSSOS-PERFORMANCE.md`第101节。

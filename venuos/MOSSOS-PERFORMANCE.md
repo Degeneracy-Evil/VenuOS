@@ -1812,3 +1812,25 @@ body id仍在原head之后、tail之前取得。源offset为零且body从源star
 ### 100.3 现有功能证明
 
 增强原可选填充用例，在原fresh目标0/普通resident目标1、NONE失败回滚、实际零内容与slot数量断言外，核对receipt实际attached/detached和anon/file/shmem增量及映射页数。它证明提交事实与真实图一致，不新增私有调用计数测试；原253用例及固定双架构MM、RV文件/arena输入继续执行。93尚未验证，不预记功能通过、局部收益或完整达标。
+
+## 101. 填充复用条目所有权与精确空前像
+
+93 已通过164项Clippy、253 native、双架构真实生产冻结/MM及RV文件两项和arena三项。独立arena为1616.28/305.19/299.70 ms，相比92未显示明确收益；官方原盘冷缓存Venuos完整编译737.41 s，与92的737.78 s基本持平。为快速迭代，受控停止刚开始的Moss重复运行，保存 `CANCELLED-FLAT-CANDIDATE.json`、候选完整结果和中断日志，确认QEMU清理后才编辑源码。93没有完整Moss配对结果，不宣称已证明达标或未达标；这是开发筛查取舍，非内核失败。
+
+### 101.1 原拥有型条目保活后端
+
+`apply_populate_area_with_publication` 已通过lookup_entry取得独立 `Arc<VmaEntry>`，现在在该Arc的块内生命周期中借用operation，省去额外的MappingOperation/CowBackend字段、String和Arc克隆。backend的populate及发布准备都只借用operation；原entry继续保活同一pages、cache_domain、文件和写访问lease，不借用self的树跨越可变调用。原Clone没有fork或登记副作用，本次不改变页所有者、域、标识符或回收边界。
+
+87/88曾对单源protect引入另一种持有方式，局部没有收益且已撤回；这里使用populate原本就已经取得的拥有型entry，不增加该Arc查询或克隆。保留原逐段范围、backend、slot发布、增量、错误与提交顺序，完整收益仍需实测。
+
+### 101.2 空内容仍是完整前像
+
+`capture_fresh_anonymous_mapping_preimage` 只在既有fresh_anonymous完整门禁成立后使用：无旧slot/swap、完整保护叶前像为空、无拆分，且MM锁持续持有。它构造原MappingPreimage的全部四字段，保留当前VMA根与真实vm_stat快照，并精确记录空leaves/swapped；省去已重复证明为空的PTE/slot/swap扫描，不把保护叶列表代替映射所有者前像。父级在保护前取得原NONE根，局部helper在仅VMA元数据改变后取得新RW根；两者分别满足mandatory失败与可选population失败的原回滚职责。
+
+fresh元数据apply不改变PTE，Cow on_protect为空；独占写恢复仅在保护叶非空时运行，与此分支互斥，因此第二次构造前空内容证明仍成立。所有非fresh路径保留原完整capture及错误分类，populate之后仍由原restore、同步失效、NeedsRepair和mandatory失败传播维护资源。没有删除前像字段或引用；无新unsafe、公开接口、依赖、特征、epoch或TLB协议。
+
+### 101.3 匿名区间的空副作用查询
+
+fresh门禁已确认base匿名后端，`memfd_collect_metas_touching_mprotect_range` 的原shared-file记录遍历必返回空且不修改状态；直接保留空结果，最终原resync(empty)仍调用。该遍历本来在push前过滤，因此本项只声称省去查询，不声称省去必然存在的Vec分配。文件、共享、封印、普通resident保护和所有非fresh路径完整保留，MOSS80.1的既有差异不由此修复。
+
+本轮是上述小组合，性能只按组合评价；原253 native包含完整NONE/epoch/slot的mandatory失败回滚、fresh目标0/普通resident目标1、真实零内容、slot/RSS/receipt一致性及COW/THP/pending/repair断言，不复制私有构造测试。随后验证实际生产的双架构MM及RV文件/arena，再串行同核冷缓存比较。只需恢复本轮源码即可回退，无状态迁移；独立MM领域审查继续作为上游合入前置。94尚未执行验证，不预记绿色或收益。

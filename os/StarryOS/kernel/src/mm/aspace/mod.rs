@@ -2209,6 +2209,19 @@ impl AddrSpace {
         self.capture_mapping_preimage_ranges(&[range])
     }
 
+    /// Captures the complete preimage for a proven fresh anonymous range.
+    /// The caller retains the MM lock after proving no occupied PTE, slot,
+    /// swap entry or huge split. Only VMA metadata may change before a second
+    /// capture, so its current root and statistics remain the exact preimage.
+    fn capture_fresh_anonymous_mapping_preimage(&self) -> MappingPreimage {
+        MappingPreimage {
+            vma_root: self.vma_root.clone(),
+            vm_stat: self.vm_stat.snapshot(),
+            leaves: Vec::new(),
+            swapped: Vec::new(),
+        }
+    }
+
     /// Retains one coherent metadata and resident-leaf preimage for several
     /// disjoint ranges.  `mremap` uses this before publishing its destination
     /// so a later PTE or metadata failure can restore both the source and a
@@ -4452,7 +4465,9 @@ impl AddrSpace {
                 let entry_end = entry.end();
                 let range = VirtAddrRange::new(start, entry_end.min(end));
                 let flags = entry.rights();
-                let backend = entry.operation_clone();
+                // The independent entry Arc retains every backend owner
+                // throughout population and slot publication.
+                let backend = entry.operation();
                 let request = if let Some(leaf_size) = resident_leaf_size {
                     PopulateRequest::fault(range, leaf_size, start, FaultFallback::BasePage)?
                 } else {
@@ -4461,7 +4476,7 @@ impl AddrSpace {
                 let materialization =
                     backend.populate(self.id, request, flags, access_flags, &mut self.pt)?;
                 let publication =
-                    self.publish_prepared_pte_owners(&backend, range, &materialization)?;
+                    self.publish_prepared_pte_owners(backend, range, &materialization)?;
                 populated.checked_add_assign(publication)?;
                 entry_end
             };
@@ -6186,17 +6201,21 @@ impl AddrSpace {
         // leaf preimage is insufficient if the final receipt is rejected.
         let population_preimage =
             if optional_prefault && cfg!(feature = "venuos-mprotect-prefault-batch") {
-                match self.capture_mapping_preimage(range) {
-                    Ok(preimage) => Some(preimage),
-                    Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => None,
-                    Err(error) => {
-                        return self.abort_unpublished_protection(
-                            vma_preimage,
-                            vm_stat_preimage,
-                            &protection_preimage,
-                            splits,
-                            error,
-                        );
+                if fresh_anonymous {
+                    Some(self.capture_fresh_anonymous_mapping_preimage())
+                } else {
+                    match self.capture_mapping_preimage(range) {
+                        Ok(preimage) => Some(preimage),
+                        Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => None,
+                        Err(error) => {
+                            return self.abort_unpublished_protection(
+                                vma_preimage,
+                                vm_stat_preimage,
+                                &protection_preimage,
+                                splits,
+                                error,
+                            );
+                        }
                     }
                 }
             } else {
@@ -6216,8 +6235,12 @@ impl AddrSpace {
             attached: u32::try_from(split_slots).unwrap_or(u32::MAX),
             ..MappingDelta::default()
         });
-        let touched_memfds =
-            crate::syscall::memfd_collect_metas_touching_mprotect_range(self, start, size);
+        let touched_memfds = if fresh_anonymous {
+            // A base anonymous operation cannot yield a shared-file record.
+            Vec::new()
+        } else {
+            crate::syscall::memfd_collect_metas_touching_mprotect_range(self, start, size)
+        };
         if flags.contains(MappingFlags::EXECUTE) {
             for leaf in &protection_preimage {
                 let key = MappingSlotKey {
@@ -6265,7 +6288,8 @@ impl AddrSpace {
             );
         }
         if batch_prefault
-            && let Err(error) = self.apply_optional_protection_population(range, &mut mutation)
+            && let Err(error) =
+                self.apply_optional_protection_population(range, &mut mutation, fresh_anonymous)
         {
             return self.abort_unpublished_mapping_mutation(
                 range,
@@ -6328,11 +6352,18 @@ impl AddrSpace {
         &mut self,
         range: VirtAddrRange,
         mutation: &mut PreparedMutation,
+        fresh_anonymous: bool,
     ) -> StarryResult {
-        let preimage = match self.capture_mapping_preimage(range) {
-            Ok(preimage) => preimage,
-            Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => return Ok(()),
-            Err(error) => return Err(error),
+        let preimage = if fresh_anonymous {
+            // Protection changed metadata only. The fresh-owner proof still
+            // holds, while this root now records the new RW permissions.
+            self.capture_fresh_anonymous_mapping_preimage()
+        } else {
+            match self.capture_mapping_preimage(range) {
+                Ok(preimage) => preimage,
+                Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => return Ok(()),
+                Err(error) => return Err(error),
+            }
         };
         let populated = self.apply_populate_area_with_publication(
             range.start,
