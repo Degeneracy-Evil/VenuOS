@@ -577,3 +577,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 62. 原条目与空所有者前像复用
 
 `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的populate借用已有独立entry Arc中的operation；严格fresh保护按已有空叶/slot/swap/无拆分证明构造原完整MappingPreimage，分别保留NONE和RW根/统计，并省去必为空的memfd查询。非fresh capture、页所有者及全部回滚/失效边界不变，沿用原接缝；93开发筛查取舍与94证明见`MOSSOS-PERFORMANCE.md`第101节。
+
+## 63. 撤回未获完整收益的发布试验
+
+`os/StarryOS/kernel/src/mm/aspace/mod.rs` 逐字恢复b03b67f，撤回第61、62节生产试验；`backend/cow.rs` 的六条receipt一致性断言保留。其余生产源码和配置与选定92冻结来源相同，不给旧产物另标来源。局部收益与完整筛查分歧、全部不利样本保留和进一步配对的判定口径见 `MOSSOS-PERFORMANCE.md` 第102节。

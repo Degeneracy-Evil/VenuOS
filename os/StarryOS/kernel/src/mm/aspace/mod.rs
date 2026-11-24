@@ -244,26 +244,6 @@ struct PteOwnerPublication {
     resident_delta: ResidentDelta,
 }
 
-impl PteOwnerPublication {
-    fn checked_add_assign(&mut self, other: Self) -> StarryResult {
-        self.satisfied_pages = self
-            .satisfied_pages
-            .checked_add(other.satisfied_pages)
-            .ok_or(StarryError::NoMemory)?;
-        self.mapping_delta.attached = self
-            .mapping_delta
-            .attached
-            .checked_add(other.mapping_delta.attached)
-            .ok_or(StarryError::BadState)?;
-        self.mapping_delta.detached = self
-            .mapping_delta
-            .detached
-            .checked_add(other.mapping_delta.detached)
-            .ok_or(StarryError::BadState)?;
-        self.resident_delta.checked_add_assign(other.resident_delta)
-    }
-}
-
 struct PreparedSlotPublication {
     key: MappingSlotKey,
     previous: Option<Arc<MappingSlot>>,
@@ -2209,19 +2189,6 @@ impl AddrSpace {
         self.capture_mapping_preimage_ranges(&[range])
     }
 
-    /// Captures the complete preimage for a proven fresh anonymous range.
-    /// The caller retains the MM lock after proving no occupied PTE, slot,
-    /// swap entry or huge split. Only VMA metadata may change before a second
-    /// capture, so its current root and statistics remain the exact preimage.
-    fn capture_fresh_anonymous_mapping_preimage(&self) -> MappingPreimage {
-        MappingPreimage {
-            vma_root: self.vma_root.clone(),
-            vm_stat: self.vm_stat.snapshot(),
-            leaves: Vec::new(),
-            swapped: Vec::new(),
-        }
-    }
-
     /// Retains one coherent metadata and resident-leaf preimage for several
     /// disjoint ranges.  `mremap` uses this before publishing its destination
     /// so a later PTE or metadata failure can restore both the source and a
@@ -2983,14 +2950,6 @@ impl AddrSpace {
         materialization: &PteMaterialization,
     ) -> StarryResult<PteOwnerPublication> {
         let owners = materialization.owners();
-        if let [owner] = owners {
-            return self.publish_single_prepared_pte_owner(
-                operation,
-                range,
-                owner,
-                materialization.satisfied_pages(),
-            );
-        }
         let mut publications = Vec::new();
         publications
             .try_reserve(owners.len())
@@ -3049,30 +3008,14 @@ impl AddrSpace {
                 ..PteOwnerPublication::default()
             });
         };
-        self.publish_single_prepared_pte_owner(
-            operation,
-            range,
-            owner,
-            materialization.satisfied_pages(),
-        )
-    }
-
-    #[inline(always)]
-    fn publish_single_prepared_pte_owner(
-        &mut self,
-        operation: &MappingOperation,
-        range: VirtAddrRange,
-        owner: &PreparedPteOwner,
-        satisfied_pages: usize,
-    ) -> StarryResult<PteOwnerPublication> {
-        // One key cannot conflict with another key in the same batch. Keep
-        // the complete fallible preparation before this single publication.
+        // A hardware fault carries one owner inline, so neither preparation
+        // nor publication needs a temporary Vec.
         let publication = self.prepare_slot_publication(operation, range, owner)?;
         let mapping_delta = publication.mapping_delta;
         let resident_delta = publication.resident_delta;
         self.apply_slot_publication(operation, publication)?;
         Ok(PteOwnerPublication {
-            satisfied_pages,
+            satisfied_pages: materialization.satisfied_pages(),
             mapping_delta,
             resident_delta,
         })
@@ -4437,25 +4380,14 @@ impl AddrSpace {
     /// mapping preimage until the surrounding mutation commits.
     fn apply_populate_area(
         &mut self,
-        start: VirtAddr,
-        size: usize,
-        access_flags: MappingFlags,
-        resident_leaf_size: Option<usize>,
-    ) -> StarryResult<usize> {
-        self.apply_populate_area_with_publication(start, size, access_flags, resident_leaf_size)
-            .map(|publication| publication.satisfied_pages)
-    }
-
-    fn apply_populate_area_with_publication(
-        &mut self,
         mut start: VirtAddr,
         size: usize,
         access_flags: MappingFlags,
         resident_leaf_size: Option<usize>,
-    ) -> StarryResult<PteOwnerPublication> {
+    ) -> StarryResult<usize> {
         self.validate_region(start, size)?;
         let end = start.checked_add(size).ok_or(StarryError::InvalidInput)?;
-        let mut populated = PteOwnerPublication::default();
+        let mut populated = 0usize;
 
         loop {
             let area_end = {
@@ -4465,9 +4397,7 @@ impl AddrSpace {
                 let entry_end = entry.end();
                 let range = VirtAddrRange::new(start, entry_end.min(end));
                 let flags = entry.rights();
-                // The independent entry Arc retains every backend owner
-                // throughout population and slot publication.
-                let backend = entry.operation();
+                let backend = entry.operation_clone();
                 let request = if let Some(leaf_size) = resident_leaf_size {
                     PopulateRequest::fault(range, leaf_size, start, FaultFallback::BasePage)?
                 } else {
@@ -4476,8 +4406,10 @@ impl AddrSpace {
                 let materialization =
                     backend.populate(self.id, request, flags, access_flags, &mut self.pt)?;
                 let publication =
-                    self.publish_prepared_pte_owners(backend, range, &materialization)?;
-                populated.checked_add_assign(publication)?;
+                    self.publish_prepared_pte_owners(&backend, range, &materialization)?;
+                populated = populated
+                    .checked_add(publication.satisfied_pages)
+                    .ok_or(StarryError::NoMemory)?;
                 entry_end
             };
             start = area_end;
@@ -6201,21 +6133,17 @@ impl AddrSpace {
         // leaf preimage is insufficient if the final receipt is rejected.
         let population_preimage =
             if optional_prefault && cfg!(feature = "venuos-mprotect-prefault-batch") {
-                if fresh_anonymous {
-                    Some(self.capture_fresh_anonymous_mapping_preimage())
-                } else {
-                    match self.capture_mapping_preimage(range) {
-                        Ok(preimage) => Some(preimage),
-                        Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => None,
-                        Err(error) => {
-                            return self.abort_unpublished_protection(
-                                vma_preimage,
-                                vm_stat_preimage,
-                                &protection_preimage,
-                                splits,
-                                error,
-                            );
-                        }
+                match self.capture_mapping_preimage(range) {
+                    Ok(preimage) => Some(preimage),
+                    Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => None,
+                    Err(error) => {
+                        return self.abort_unpublished_protection(
+                            vma_preimage,
+                            vm_stat_preimage,
+                            &protection_preimage,
+                            splits,
+                            error,
+                        );
                     }
                 }
             } else {
@@ -6235,12 +6163,8 @@ impl AddrSpace {
             attached: u32::try_from(split_slots).unwrap_or(u32::MAX),
             ..MappingDelta::default()
         });
-        let touched_memfds = if fresh_anonymous {
-            // A base anonymous operation cannot yield a shared-file record.
-            Vec::new()
-        } else {
-            crate::syscall::memfd_collect_metas_touching_mprotect_range(self, start, size)
-        };
+        let touched_memfds =
+            crate::syscall::memfd_collect_metas_touching_mprotect_range(self, start, size);
         if flags.contains(MappingFlags::EXECUTE) {
             for leaf in &protection_preimage {
                 let key = MappingSlotKey {
@@ -6288,8 +6212,7 @@ impl AddrSpace {
             );
         }
         if batch_prefault
-            && let Err(error) =
-                self.apply_optional_protection_population(range, &mut mutation, fresh_anonymous)
+            && let Err(error) = self.apply_optional_protection_population(range, &mut mutation)
         {
             return self.abort_unpublished_mapping_mutation(
                 range,
@@ -6352,34 +6275,27 @@ impl AddrSpace {
         &mut self,
         range: VirtAddrRange,
         mutation: &mut PreparedMutation,
-        fresh_anonymous: bool,
     ) -> StarryResult {
-        let preimage = if fresh_anonymous {
-            // Protection changed metadata only. The fresh-owner proof still
-            // holds, while this root now records the new RW permissions.
-            self.capture_fresh_anonymous_mapping_preimage()
-        } else {
-            match self.capture_mapping_preimage(range) {
-                Ok(preimage) => preimage,
-                Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => return Ok(()),
-                Err(error) => return Err(error),
-            }
+        let snapshots = (|| {
+            let preimage = self.capture_mapping_preimage(range)?;
+            let graph = self.capture_mapping_graph_snapshot(&[range])?;
+            Ok((preimage, graph))
+        })();
+        let (preimage, graph) = match snapshots {
+            Ok(snapshots) => snapshots,
+            Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => return Ok(()),
+            Err(error) => return Err(error),
         };
-        let populated = self.apply_populate_area_with_publication(
-            range.start,
-            range.size(),
-            MappingFlags::WRITE,
-            None,
-        );
+        let populated = (|| {
+            let populated =
+                self.apply_populate_area(range.start, range.size(), MappingFlags::WRITE, None)?;
+            self.set_mapping_graph_receipt_delta(mutation, &graph, &[range])?;
+            Ok(populated)
+        })();
         match populated {
-            Ok(publication) => {
-                // Eligibility proved there were no old slots in this range.
-                // Use the deltas of the owners actually published above;
-                // the full mapping preimage still owns the rollback state.
-                mutation.set_mapping_delta(publication.mapping_delta);
-                mutation.set_resident_delta(publication.resident_delta);
+            Ok(populated) => {
                 mutation.set_pte_delta(PteDelta {
-                    mapped: u32::try_from(publication.satisfied_pages).unwrap_or(u32::MAX),
+                    mapped: u32::try_from(populated).unwrap_or(u32::MAX),
                     ..PteDelta::default()
                 });
                 Ok(())
