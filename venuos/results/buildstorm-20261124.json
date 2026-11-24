@@ -1,0 +1,717 @@
+{
+  "created": "2026-11-24T21:53:32.066286+08:00",
+  "source_commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+  "branch_validation_commit": "2f1cf6362fea36a1c529516b05c0138c7a5d23fa",
+  "production_equivalence": {
+    "selected_production_commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+    "branch_validation_commit": "2f1cf6362fea36a1c529516b05c0138c7a5d23fa",
+    "different_paths": [
+      "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs",
+      "venuos/MOSSOS-PERFORMANCE.md",
+      "venuos/UPSTREAM.md"
+    ],
+    "production_differences": "none; cow.rs differs only by six assertions in an all(test,axtest,feature) function",
+    "retained_test_assertions": [
+      "            assert_eq!(receipt.mapping_delta.attached, (size / PAGE_SIZE_4K) as u32);",
+      "            assert_eq!(receipt.mapping_delta.detached, 0);",
+      "            assert_eq!(receipt.resident_delta.anon, (size / PAGE_SIZE_4K) as i64);",
+      "            assert_eq!(receipt.resident_delta.file, 0);",
+      "            assert_eq!(receipt.resident_delta.shmem, 0);",
+      "            assert_eq!(receipt.pte_delta.mapped, (size / PAGE_SIZE_4K) as u32);"
+    ],
+    "file_sha256": "11de184767a0061c03e4a53f2b3a9fa9099ce2f1fea99e84e0a82100a9e1043f"
+  },
+  "excluded_failed_runs": [
+    {
+      "time": "2026-11-24T20:44:18.981636",
+      "kernel": "MossOS unchanged frozen reference",
+      "run_directory": "venuos/logs/mossos-20261123/formal92-rv64-selected-pair2-node1/pair1-rv64-moss",
+      "failure": "proc_macro rlib archive: failed to map object file: memory map must have a non-zero length",
+      "outer_script_exit": 0,
+      "official_compile_ok": false,
+      "included_in_performance_statistics": false,
+      "retry_policy": "one unchanged-input retry using a new private official disk; retain failed evidence"
+    }
+  ],
+  "branch": "perf/mossos-20261123",
+  "workload": "official BuildStorm",
+  "summary": {
+    "source_commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+    "branch_validation_commit": "2f1cf6362fea36a1c529516b05c0138c7a5d23fa",
+    "production_equivalence": {
+      "selected_production_commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+      "branch_validation_commit": "2f1cf6362fea36a1c529516b05c0138c7a5d23fa",
+      "different_paths": [
+        "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs",
+        "venuos/MOSSOS-PERFORMANCE.md",
+        "venuos/UPSTREAM.md"
+      ],
+      "production_differences": "none; cow.rs differs only by six assertions in an all(test,axtest,feature) function",
+      "retained_test_assertions": [
+        "            assert_eq!(receipt.mapping_delta.attached, (size / PAGE_SIZE_4K) as u32);",
+        "            assert_eq!(receipt.mapping_delta.detached, 0);",
+        "            assert_eq!(receipt.resident_delta.anon, (size / PAGE_SIZE_4K) as i64);",
+        "            assert_eq!(receipt.resident_delta.file, 0);",
+        "            assert_eq!(receipt.resident_delta.shmem, 0);",
+        "            assert_eq!(receipt.pte_delta.mapped, (size / PAGE_SIZE_4K) as u32);"
+      ],
+      "file_sha256": "11de184767a0061c03e4a53f2b3a9fa9099ce2f1fea99e84e0a82100a9e1043f"
+    },
+    "goal_met": true,
+    "rv64": {
+      "complete_samples_s": {
+        "moss": [
+          731.78,
+          750.87,
+          754.85
+        ],
+        "venuos": [
+          737.78,
+          741.44
+        ]
+      },
+      "sample_count_per_kernel": {
+        "venuos": 2,
+        "moss": 3
+      },
+      "median_s": {
+        "moss": 750.87,
+        "venuos": 739.61
+      },
+      "reduction_percent": 1.499593804520094,
+      "median_upper_bound_proof": {
+        "time": "2026-11-24T21:26:33.912122+08:00",
+        "source_commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+        "branch_validation_commit": "2f1cf6362fea36a1c529516b05c0138c7a5d23fa",
+        "venuos_complete_samples_s": [
+          737.78,
+          741.44
+        ],
+        "moss_complete_samples_s": [
+          731.78,
+          750.87,
+          754.85
+        ],
+        "moss_three_sample_median_s": 750.87,
+        "venuos_three_sample_median_upper_bound_s": 741.44,
+        "reason": "For any x, median(v1,v2,x) <= max(v1,v2) <= median(m1,m2,m3).",
+        "third_venuos_started": true,
+        "third_venuos_complete": false,
+        "third_venuos_counted_as_sample": false,
+        "action": "Cancel only the unnecessary incomplete third Venuos run, then finish LA comparison.",
+        "parent_handover": "Old parent may exit 1 after controlled helper termination; this is not a kernel failure."
+      },
+      "goal_met": true
+    },
+    "updated": "2026-11-24T21:50:24.694396+08:00",
+    "la64": {
+      "complete_samples_s": {
+        "moss": [
+          676.6
+        ],
+        "venuos": [
+          567.3
+        ]
+      },
+      "sample_count_per_kernel": 1,
+      "median_s": {
+        "moss": 676.6,
+        "venuos": 567.3
+      },
+      "reduction_percent": 16.154300916346443,
+      "goal_met": true
+    }
+  },
+  "completed_pairs": [
+    {
+      "arch": "rv64",
+      "order": [
+        "venuos",
+        "moss"
+      ],
+      "elapsed_s": {
+        "venuos": 737.78,
+        "moss": 731.78
+      }
+    },
+    {
+      "arch": "rv64",
+      "order": [
+        "moss",
+        "venuos"
+      ],
+      "elapsed_s": {
+        "moss": 750.87,
+        "venuos": 741.44
+      }
+    },
+    {
+      "arch": "la64",
+      "order": [
+        "moss",
+        "venuos"
+      ],
+      "elapsed_s": {
+        "moss": 676.6,
+        "venuos": 567.3
+      }
+    }
+  ],
+  "reference_only_groups": [
+    {
+      "arch": "rv64",
+      "order": [
+        "moss"
+      ],
+      "elapsed_s": {
+        "moss": 754.85
+      }
+    }
+  ],
+  "intentionally_cancelled_runs": [
+    {
+      "time": "2026-11-24T21:26:33.912122+08:00",
+      "source_commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+      "branch_validation_commit": "2f1cf6362fea36a1c529516b05c0138c7a5d23fa",
+      "venuos_complete_samples_s": [
+        737.78,
+        741.44
+      ],
+      "moss_complete_samples_s": [
+        731.78,
+        750.87,
+        754.85
+      ],
+      "moss_three_sample_median_s": 750.87,
+      "venuos_three_sample_median_upper_bound_s": 741.44,
+      "reason": "For any x, median(v1,v2,x) <= max(v1,v2) <= median(m1,m2,m3).",
+      "third_venuos_started": true,
+      "third_venuos_complete": false,
+      "third_venuos_counted_as_sample": false,
+      "action": "Cancel only the unnecessary incomplete third Venuos run, then finish LA comparison.",
+      "parent_handover": "Old parent may exit 1 after controlled helper termination; this is not a kernel failure."
+    }
+  ],
+  "runs": [
+    {
+      "arch": "rv64",
+      "kind": "venuos",
+      "elapsed_s": 737.78,
+      "host_qemu_rss_peak_bytes": 2978803712,
+      "host_mean_cpu_percent_full_run": 307.2648106445908,
+      "result_wall_s": 797.7516773790121,
+      "host_phase_timestamps_s": {
+        "compile_begin_s": 58.098079616203904,
+        "compile_end_s": 797.6171610597521
+      },
+      "official_judging_all_passed": true,
+      "cold_history_bytes": [
+        0,
+        0
+      ],
+      "directory": "venuos/logs/mossos-20261123/cold92-rv64-screen-pair1-node1/pair1-rv64-venuos"
+    },
+    {
+      "arch": "rv64",
+      "kind": "moss",
+      "elapsed_s": 731.78,
+      "host_qemu_rss_peak_bytes": 3454001152,
+      "host_mean_cpu_percent_full_run": 284.9381627975102,
+      "result_wall_s": 768.3869361225516,
+      "host_phase_timestamps_s": {
+        "compile_begin_s": 35.07065935432911,
+        "compile_end_s": 767.8821949511766
+      },
+      "official_judging_all_passed": true,
+      "cold_history_bytes": [
+        0,
+        0
+      ],
+      "directory": "venuos/logs/mossos-20261123/cold92-rv64-screen-pair1-node1/pair1-rv64-moss"
+    },
+    {
+      "arch": "rv64",
+      "kind": "moss",
+      "elapsed_s": 750.87,
+      "host_qemu_rss_peak_bytes": 3460886528,
+      "host_mean_cpu_percent_full_run": 281.9156836169362,
+      "result_wall_s": 787.381550649181,
+      "host_phase_timestamps_s": {
+        "compile_begin_s": 34.70395396091044,
+        "compile_end_s": 786.5628186091781
+      },
+      "official_judging_all_passed": true,
+      "cold_history_bytes": [
+        0,
+        0
+      ],
+      "directory": "venuos/logs/mossos-20261123/formal92-rv64-selected-pair2-retry1-node1/pair1-rv64-moss"
+    },
+    {
+      "arch": "rv64",
+      "kind": "venuos",
+      "elapsed_s": 741.44,
+      "host_qemu_rss_peak_bytes": 2936684544,
+      "host_mean_cpu_percent_full_run": 310.65059589924334,
+      "result_wall_s": 800.9963929913938,
+      "host_phase_timestamps_s": {
+        "compile_begin_s": 57.76724930666387,
+        "compile_end_s": 800.8347455710173
+      },
+      "official_judging_all_passed": true,
+      "cold_history_bytes": [
+        40960,
+        0,
+        0
+      ],
+      "directory": "venuos/logs/mossos-20261123/formal92-rv64-selected-pair2-retry1-node1/pair1-rv64-venuos"
+    },
+    {
+      "arch": "rv64",
+      "kind": "moss",
+      "elapsed_s": 754.85,
+      "host_qemu_rss_peak_bytes": 3499323392,
+      "host_mean_cpu_percent_full_run": 277.00763821217595,
+      "result_wall_s": 791.2825639564544,
+      "host_phase_timestamps_s": {
+        "compile_begin_s": 34.828813284635544,
+        "compile_end_s": 790.7563898283988
+      },
+      "official_judging_all_passed": true,
+      "cold_history_bytes": [
+        0,
+        0
+      ],
+      "directory": "venuos/logs/mossos-20261123/formal92-rv64-selected-pair3-node1/pair1-rv64-moss"
+    },
+    {
+      "arch": "la64",
+      "kind": "moss",
+      "elapsed_s": 676.6,
+      "host_qemu_rss_peak_bytes": 3759923200,
+      "host_mean_cpu_percent_full_run": 369.84129129819985,
+      "result_wall_s": 716.3437305241823,
+      "host_phase_timestamps_s": {
+        "compile_begin_s": 38.04431605152786,
+        "compile_end_s": 715.6594839282334
+      },
+      "official_judging_all_passed": true,
+      "cold_history_bytes": [
+        0,
+        0
+      ],
+      "directory": "venuos/logs/mossos-20261123/formal92-la64-bound-pair1-node1/pair1-la64-moss"
+    },
+    {
+      "arch": "la64",
+      "kind": "venuos",
+      "elapsed_s": 567.3,
+      "host_qemu_rss_peak_bytes": 3638456320,
+      "host_mean_cpu_percent_full_run": 358.58899121363396,
+      "result_wall_s": 621.0984842833132,
+      "host_phase_timestamps_s": {
+        "compile_begin_s": 52.27351250499487,
+        "compile_end_s": 620.9712320901453
+      },
+      "official_judging_all_passed": true,
+      "cold_history_bytes": [
+        8192,
+        0,
+        0
+      ],
+      "directory": "venuos/logs/mossos-20261123/formal92-la64-bound-pair1-node1/pair1-la64-venuos"
+    }
+  ],
+  "kernels": {
+    "rv64": {
+      "venuos": {
+        "commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+        "build_config": {
+          "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+          "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+        },
+        "frozen_directory": "venuos/logs/mossos-20261123/frozen92-original-rv64",
+        "kernel_sha256": {
+          "starryos": "2b4c320a015c3dbbf23f873413c98277e4cc56fff22ce2780e140185cefce1d8",
+          "starryos.bin": "d695260a0b5281ad1685be44bd5030a5c34e8e1917984d164ca5c2cd6eea6952",
+          "starryos.axbt": "7c91e09838e76ca55f92d48b52d3d5aff458f635d1ddaddaf8336f0c42395c9b",
+          "starryos.axks": "fd466230c3c4d34669a563c36b7a404dcff1abdca3e8b8821182ebd6fa15aef3",
+          "starryos.initramfs.cpio": "7bbc9e82c242fc45b4b75aeae8a6426c75154f6fb24f91829bf7cb8b65948d10"
+        }
+      },
+      "moss": {
+        "commit": "2d1889c8efc05c424dda36a55b12b692234161fb",
+        "patch_sha256": "5f52fbd2c3416966dfcfb6ddf47eda2f5464c7fb197a1e47a31351edf6181236",
+        "boot_bin_sha256": "e69e0516a9a06d1da14ba8fe12916230a69a9f771c78fcc01715c31e6dad7058",
+        "symbol_note": "Only starryos.bin is a Moss boot input; inherited template ELF is not Moss symbols."
+      },
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "official_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 8,
+      "memory": "8G"
+    },
+    "la64": {
+      "venuos": {
+        "commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+        "build_config": {
+          "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+          "sha256": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a"
+        },
+        "frozen_directory": "venuos/logs/mossos-20261123/frozen92-original-la64",
+        "kernel_sha256": {
+          "starryos": "9e05017ca2377cccf7b93901052e799ab226bf58cb1ce3e5b299d1960b32928c",
+          "starryos.bin": "a05243cbf49b85e5dc8373111bd3d035061d3fed459b557855539dc7cbc4882f",
+          "starryos.axbt": "f38250725529619a9e5a75cded759310590f25719da52b129434b52e818009a8",
+          "starryos.axks": "fd579b0deb43aa6fd8c603cc26ae4847c7ffec84a0bc2d71d8183dfac5fadf15",
+          "starryos.initramfs.cpio": "1786f3122f3a13758ab6c3fae5af14cb6245a0a6294a24fa1a86a9c7e7cb597e",
+          "vars-template.fd": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+          "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+          "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "a05243cbf49b85e5dc8373111bd3d035061d3fed459b557855539dc7cbc4882f"
+        }
+      },
+      "moss": {
+        "commit": "2d1889c8efc05c424dda36a55b12b692234161fb",
+        "patch_sha256": "5f52fbd2c3416966dfcfb6ddf47eda2f5464c7fb197a1e47a31351edf6181236",
+        "boot_bin_sha256": "5e66a71e43dfaa7b5281f37f8dfcc644472566564a33786bed5cdf6896ba6f67",
+        "symbol_note": "Only starryos.bin is a Moss boot input; inherited template ELF is not Moss symbols."
+      },
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "official_image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "placement": {
+    "rv64": {
+      "node": 1,
+      "vcpu_cpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ],
+      "reserved_cpus": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "cores": [
+        {
+          "socket": 1,
+          "core": 0,
+          "node": 1,
+          "siblings": [
+            90,
+            91
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 1,
+          "node": 1,
+          "siblings": [
+            92,
+            93
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 2,
+          "node": 1,
+          "siblings": [
+            94,
+            95
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 3,
+          "node": 1,
+          "siblings": [
+            96,
+            97
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 4,
+          "node": 1,
+          "siblings": [
+            98,
+            99
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 5,
+          "node": 1,
+          "siblings": [
+            100,
+            101
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 6,
+          "node": 1,
+          "siblings": [
+            102,
+            103
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 7,
+          "node": 1,
+          "siblings": [
+            104,
+            105
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 8,
+          "node": 1,
+          "siblings": [
+            106,
+            107
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 9,
+          "node": 1,
+          "siblings": [
+            108,
+            109
+          ]
+        }
+      ],
+      "memory_policy": "host default; NUMA memory binding not enforced"
+    },
+    "la64": {
+      "node": 1,
+      "vcpu_cpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112
+      ],
+      "emulator_cpus": [
+        114,
+        116
+      ],
+      "reserved_cpus": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117
+      ],
+      "cores": [
+        {
+          "socket": 1,
+          "core": 0,
+          "node": 1,
+          "siblings": [
+            90,
+            91
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 1,
+          "node": 1,
+          "siblings": [
+            92,
+            93
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 2,
+          "node": 1,
+          "siblings": [
+            94,
+            95
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 3,
+          "node": 1,
+          "siblings": [
+            96,
+            97
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 4,
+          "node": 1,
+          "siblings": [
+            98,
+            99
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 5,
+          "node": 1,
+          "siblings": [
+            100,
+            101
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 6,
+          "node": 1,
+          "siblings": [
+            102,
+            103
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 7,
+          "node": 1,
+          "siblings": [
+            104,
+            105
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 8,
+          "node": 1,
+          "siblings": [
+            106,
+            107
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 9,
+          "node": 1,
+          "siblings": [
+            108,
+            109
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 10,
+          "node": 1,
+          "siblings": [
+            110,
+            111
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 11,
+          "node": 1,
+          "siblings": [
+            112,
+            113
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 12,
+          "node": 1,
+          "siblings": [
+            114,
+            115
+          ]
+        },
+        {
+          "socket": 1,
+          "core": 13,
+          "node": 1,
+          "siblings": [
+            116,
+            117
+          ]
+        }
+      ],
+      "memory_policy": "host default; NUMA memory binding not enforced"
+    }
+  },
+  "validation": {
+    "kernel_qemu_tests_passed": 253,
+    "kernel_qemu_test_arch": "rv64",
+    "kernel_clippy_checks_passed": 164,
+    "system_mm_arches": [
+      "rv64",
+      "la64"
+    ],
+    "rv_file_capability_cases": 2,
+    "rv_arena_cases": 3
+  },
+  "limitations": [
+    "Host default NUMA memory policy; no enforced memory binding.",
+    "Moss DWARF disabled after its SHN_XINDEX build failure; Venuos retains strong SSP, full DWARF, frame pointers and PIE.",
+    "QEMU BuildStorm results only; CAgent deferred.",
+    "Independent MM review is required before upstream merge."
+  ]
+}

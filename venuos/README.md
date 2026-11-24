@@ -1,8 +1,8 @@
 # Venuos
 
 Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 TGOSKits / StarryOS 竞赛分支。
-仓库其余目录保持 TGOSKits 原样，本目录只保存竞赛侧基线、环境与目标记录，便于之后按需从
-上游 `rcore-os/tgoskits` 摘取修复而不必处理大面积冲突。
+竞赛配置、脚本和记录集中在本目录；上游改动限定在 [DEVELOPMENT.md](DEVELOPMENT.md) 登记的接缝，
+并由 [UPSTREAM.md](UPSTREAM.md) 记录，便于继续跟进上游。
 
 ## 文档
 
@@ -13,6 +13,8 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [GOALS.md](GOALS.md) | 赛题目标、里程碑、已知起点能力、度量规范与风险 |
 | [BUILDSTORM.md](BUILDSTORM.md) | 官方测例（`final-2026`）的计分细则、脚本实际行为、与官方评测环境的差异对照 |
 | [BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) | BuildStorm 运行特征、参考项目经验、潜在瓶颈与优化验证清单 |
+| [BUILDSTORM-RESULT-20261124.md](BUILDSTORM-RESULT-20261124.md) | 当前选定源码、双架构 MossOS 配对结果、配置与冻结内核 |
+| [MOSSOS-PERFORMANCE.md](MOSSOS-PERFORMANCE.md) | 连续优化、功能证明、负结果与撤回记录 |
 | [CACHE-INDEX.md](CACHE-INDEX.md) | 共享缓存索引的同步设计、并发生命周期验证与 Linux 配对性能比较 |
 | [MM-REGISTRY.md](MM-REGISTRY.md) | 可选缺页邻页复用 MM 身份，减少全局注册表查询及其配对验证 |
 | [OBSERVABILITY.md](OBSERVABILITY.md) | 定向 CPU 栈、调度、futex、编译进程树及分段窗口的契约与限制 |
@@ -34,31 +36,38 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 venuos/scripts/check-seams.sh
 ```
 
-## 当前状态（2026-11-10）
+## 当前状态（2026-11-24）
+
+BuildStorm 的选定源码为 `b03b67f`，正式结果使用同核串行冷缓存比较，完整输入及验证见 [验收报告](BUILDSTORM-RESULT-20261124.md)。
 
 | 项 | RISC-V64 | LoongArch64 |
 | --- | --- | --- |
-| 赛题口径启动（8/12 核 8 GiB，官方 QEMU 10.0.2） | 通过 | 仅 `nvme`；官方 `virtio-blk-pci` 接线不通 |
-| 官方镜像 + 官方脚本 | `TOOLCHAIN ok`、`MINIBUILD ok`、`elapsed_s=2294.82` | 未跑（等 PCI 驱动） |
-| Linux 6.12.116 同口径基线 | `elapsed_s=594.78` | 内核可启动，测例未跑 |
+| 官方QEMU配置 | 8核/8GiB | 12核/8GiB |
+| Venuos 完整编译/s | 739.61 | 567.30 |
+| MossOS 对照/s | 750.87 | 676.60 |
+| 耗时减少 | 1.50% | 16.15% |
+| 完整样本数 V/M | V2 / M3 | V1 / M1 |
 
-下一步按 [BUILDSTORM.md](BUILDSTORM.md) §6：先补 LoongArch 的 virtio-blk PCI 通路，再确认判分口径
-（磁盘类型、是否传 `init=`），然后做三轮中位数与热点定位。
+两架构均通过官方工具链、小构建与完整编译判定。CAgent 按本次约定后续处理。
+
+RV实际Venuos两次/Moss三次；任意第三Venuos有效耗时都使三次中位数不高于 741.44 s，仍不超过参考中位数。第三候选因此受控取消且未计样本，上界证明和全部实测值见验收报告。
 
 ## 快速开始
+
+以下使用选定RV64构建配置进行常规启动；官方性能复测使用验收报告中的冻结内核、官方镜像和固定8/12核参数。
 
 ```sh
 cd ~/Venuos
 . venuos/env.sh
 
-# 构建 StarryOS（RISC-V64）
-cargo xtask starry build --arch riscv64
+# 构建选定性能配置（RISC-V64）
+cargo xtask starry build --config venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml
 
 # 准备 Alpine 根文件系统（已预置镜像缓存）
 cargo xtask starry rootfs --arch riscv64
 
 # 运行（需要 qemu-system-riscv64，见 ENVIRONMENT.md）
-cargo xtask starry qemu --arch riscv64
+cargo xtask starry qemu --config venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml
 ```
 
 ## 与上游的关系

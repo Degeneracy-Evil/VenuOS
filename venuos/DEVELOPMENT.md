@@ -178,6 +178,8 @@
 
 第八十五轮在原保护事务接缝中复用已有 fresh-PTE 发布，局限于严格无旧页表叶/slot/swap/拆分的候选；本地刷新、原 footprint 和旧远程义务不变，设计见 `MOSSOS-PERFORMANCE.md` 第 91 节。
 
+72. `os/StarryOS/kernel/src/pseudofs/dev/tty/terminal/job_axtest.rs` 的既有前台锁上下文回归可用有界观察任务和持锁者真实停放，强制PI mutex进入睡眠等待；保留全部IRQ、前台组、阻塞与完成断言，不改变生产TTY或锁实现。旧用例允许合法owner spinning却强求Blocked的红绿证据见`MOSSOS-PERFORMANCE.md`第97节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
@@ -232,6 +234,3 @@ BuildStorm 计时的固定口径见 `venuos/BUILDSTORM.md` §6。
 3. Rust 改动跑了 `cargo fmt` + 对应 `cargo xtask clippy`；bug 修复有回归测试且证明过"修前失败、修后通过"。
 4. 文档引用的路径/命令真实存在，命令是实际执行过的。
 5. 提交标题符合第 3 节的分类，正文写清问题、改动与证据。
-
-
-72. `os/StarryOS/kernel/src/pseudofs/dev/tty/terminal/job_axtest.rs` 的既有前台锁上下文回归可用有界观察任务和持锁者真实停放，强制PI mutex进入睡眠等待；保留全部IRQ、前台组、阻塞与完成断言，不改变生产TTY或锁实现。旧用例允许合法owner spinning却强求Blocked的红绿证据见`MOSSOS-PERFORMANCE.md`第97节。
