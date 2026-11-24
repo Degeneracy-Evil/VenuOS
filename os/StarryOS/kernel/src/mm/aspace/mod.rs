@@ -6280,7 +6280,6 @@ impl AddrSpace {
             || flags & access != (MappingFlags::READ | MappingFlags::WRITE)
             || reported_flags & access != (MappingFlags::READ | MappingFlags::WRITE)
             || self.mutation_gate.needs_repair()
-            || self.mutation_gate.pending_count() != 0
             || self.mapping_slots_overlapping(range).next().is_some()
             || self
                 .swapped_pages
@@ -6301,6 +6300,7 @@ impl AddrSpace {
             && snapshot.huge_page_advice == HugePageAdvice::Default
             && snapshot.lock_mode == VmaLockMode::Unlocked
             && snapshot.advice_policy == VmaAdvicePolicy::DEFAULT
+            && self.mutation_gate.pending_count() == 0
     }
 
     /// Only an unpublished, completely rolled-back allocation failure may

@@ -174,6 +174,8 @@
 
 第八十三轮在已登记 VMA 树与保护接缝中增加默认关闭的 consuming 临时根复用；共享旧节点仍由安全 Arc 路径复制，原 AVL 旋转与单一聚合公式不变，设计见 `MOSSOS-PERFORMANCE.md` 第 89 节。
 
+第八十四轮继续在原 VMA/保护接缝中消耗尚未发布的邻近合并输入，并复用片段坐标检查先构造最终权限 body；共享快照、原旋转和所有失败协议不变，设计见 `MOSSOS-PERFORMANCE.md` 第 90 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

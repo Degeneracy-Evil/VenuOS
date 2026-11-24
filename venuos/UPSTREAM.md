@@ -519,3 +519,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 50. VMA 私有 successor 节点复用
 
 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的权限与邻近合并使用私有 consuming 接口，在默认关闭策略下由安全 Arc 按需复制共享节点、复用独占中间节点；原旋转与聚合公式保持单一来源。`aspace/mod.rs` 仅延后无实际用途的 pending 查询并跳过空叶写恢复。默认开关、旧根通用证明与测量见 `MOSSOS-PERFORMANCE.md` 第 89 节。
+
+## 51. 邻近合并的输入所有权
+
+`os/StarryOS/kernel/src/mm/aspace/vma.rs` 直接消耗合并输入的未发布 map，省去其额外根克隆；片段 components 先准备最终 body 再分配 Arc。`aspace/mod.rs` 只把候选 pending 查询延后到有效 VMA 条件成立之后。原快照、页所有权、AVL 和 receipt 不变，设计与复用证明见 `MOSSOS-PERFORMANCE.md` 第 90 节。

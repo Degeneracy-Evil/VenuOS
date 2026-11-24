@@ -1638,3 +1638,17 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 增强原 first-fit 通用用例，在保留旧根时消费 successor 删除全部真实 entries，再逆序插回，并比较完整 id/区间和独立穷举 first-fit；原权限、旧快照、源坐标、锁定页数、gap 和所有 253 项证明继续执行。另把 same-flags 的 pending 检查移到已证明权限相同的返回门禁，且空保护叶不再进入必为空的独占写恢复 helper；旧 pending/repair 回归不放宽。此举避免 changed/fresh 请求无意义地获取 pending 列表 IRQ 锁，不省略任何实际发布或 TLB 义务。完整计时决定是否保留，当前无通过或收益预记。
 
 83 的首次生产构建与 Clippy 因旧 `insert_with_operation` 已只剩单元测试调用而在 dead_code 门禁失败，原日志保存为 `*-unused-helper-failure.log`。将该便捷函数限定 `cfg(test)`，没有新增 allow 或修改测试内容。正在 Secondary 运行的 native 仍是 `9cb959b`，其 test 配置下该函数本来就在，新增 cfg(test) 不改变任何被执行的代码；修正后的生产与定向 Clippy 将独立运行。
+
+## 90. 邻近合并保留私有临时根
+
+第八十二轮完整 RV 为 769.50 s，LA 为 571.45 s；同机 Moss RV/LA 开发对照分别为 745.20/667.54 s。RV 仍差约 24 s，不能声明整体达标。83 已通过 160 项 Clippy 和 253 项 native，正在生产 MM/文件/arena 与完整计时。84 继续减少同一权限事务中与实际页面内容无关的临时分配，不改变页或 TLB 所有权。
+
+### 90.1 消耗邻近合并的输入
+
+`coalesce_compatible_near` 的全部调用方都交入尚未发布的 owned successor。改为消耗该 map，收集原完整有序条目之后直接把输入移交给 consuming remove/insert；不再额外克隆根，让83机制能在第一次合并删除时就复用私有节点。新旧共享节点仍由安全 Arc 自动复制，旧 root/snapshot/operation 保持可读；原邻接、坐标、权限、锁与 advice 规则、AVL 旋转和聚合公式不变。无可合并项时直接返回原值。
+
+### 90.2 片段构造与局部门禁
+
+`VmaEntry::fragment_components` 集中原 snapshot 和 operation 的片段坐标检查；权限 body 在分配最终 Arc 之前修改普通 snapshot 值，省去马上丢弃的临时 VmaEntry/Arc 和 operation 克隆。第七十轮曾与完整区间替换一起尝试类似的片段拆分，组合未见收益并已撤回；本轮不恢复完整区间替换，在已改变的400K保护/预填充工作负载中重新实测这个较小组合，依旧以完整结果决定保留。另将预填充的 pending 锁检查放到全部 fresh/VMA 条件已成立之后，保留返回 true 时的同一门禁与原 MM 锁。
+
+84 不新增配置、依赖或测试实例，复用83强化的 first-fit/旧根、全部253 native及真实MM/文件/arena输入；关闭transient特征仍保留原AVL路径复制。合入上游前继续独立MM审查。当前仅实现，尚无验证或性能结论。

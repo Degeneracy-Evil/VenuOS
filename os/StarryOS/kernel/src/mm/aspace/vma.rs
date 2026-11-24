@@ -764,10 +764,20 @@ impl VmaEntry {
         })
     }
 
-    fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
+    fn fragment_components(
+        &self,
+        start: VirtAddr,
+        end: VirtAddr,
+        id: VmaId,
+    ) -> Option<(VmaSnapshot, MappingOperation)> {
         let range = VirtAddrRange::new(start, end);
         let snapshot = self.snapshot.fragment(start, end, id)?;
         let operation = self.operation.fragment(self.snapshot.range, range).ok()?;
+        Some((snapshot, operation))
+    }
+
+    fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
+        let (snapshot, operation) = self.fragment_components(start, end, id)?;
         Some(Self::new(snapshot, operation))
     }
 
@@ -1503,16 +1513,14 @@ impl VmaMap {
                 updated = updated.insert_entry_owned(head)?;
             }
 
-            let body = source.fragment(
+            let (mut body_snapshot, body_operation) = source.fragment_components(
                 intersection.start,
                 intersection.end,
                 retained_id.take().unwrap_or_else(allocate_vma_id),
             )?;
-            let mut body_snapshot = (*body.snapshot).clone();
             body_snapshot.rights = rights;
             body_snapshot.reported_rights = reported_rights;
-            updated =
-                updated.insert_entry_owned(VmaEntry::new(body_snapshot, body.operation.clone()))?;
+            updated = updated.insert_entry_owned(VmaEntry::new(body_snapshot, body_operation))?;
 
             if intersection.end < source.snapshot.range.end {
                 let tail = source.fragment(
@@ -1650,7 +1658,7 @@ impl VmaMap {
     /// permissions, policy, advice and source coordinates all agree.  The
     /// first fragment's operation starts at the merged range and therefore
     /// remains the executable owner for the combined VMA.
-    fn coalesce_compatible_near(&self, changed: VirtAddrRange) -> Option<Self> {
+    fn coalesce_compatible_near(self, changed: VirtAddrRange) -> Option<Self> {
         let mut first = self.lookup_entry(changed.start)?;
         // Only compatible neighbors can join a run changed by this update.
         // Look them up by address instead of scanning unrelated mappings.
@@ -1668,7 +1676,7 @@ impl VmaMap {
                 .lookup_entry(first.end())
                 .is_none_or(|next| !first.snapshot.can_merge_with(&next.snapshot))
         {
-            return Some(self.clone());
+            return Some(self);
         }
         let mut ordered = Vec::new();
         self.for_each_overlapping_entry(VirtAddrRange::new(first.start(), changed.end), |entry| {
@@ -1684,7 +1692,7 @@ impl VmaMap {
             }
             ordered.push(next);
         }
-        let mut updated = self.clone();
+        let mut updated = self;
         let mut index = 0;
         while index < ordered.len() {
             let first = index;
