@@ -1065,3 +1065,20 @@ flush_tlb_requests 对多于一条范围或任一范围大于 4 KiB 的请求调
 私有页面统计辅助函数借用仍存活的 PreemptIrqSaveGuard，把非 RustHeap raw 锁的 IRQ/抢占前置条件锚定到类型；不提供可在无排斥状态下调用的安全 raw 锁捷径。分配失败、压力回收及重试仍只在实际成功后计数，释放顺序、页缓存记账、远程 slab 发布与退出调度完全不变。没有新 worker、缓存、依赖、公共函数或持久状态。按 Rust 并发和 unsafe 规则，合入前仍需领域审查。
 
 复用 ax-alloc 的既有有界回收和错误传播标准库测试，并在真实 RV64、LA64 SMP memtest 上验证分配、对齐、跨核释放及耗尽后的恢复；这些测试不冒充对每个统计元组的并发观察证明。定向 Clippy、受影响标准库测试、生产构建、完整原盘编译均尚待执行；只有计时有收益才保留，否则逐字恢复 buddy_slab.rs 到本轮之前并删除专用配置，不保留第二份统计事实。
+
+
+## 52. 同步入口的原生配对获取
+
+第四十六轮在独立工作树中准备 native ax-sync 配对获取，先通过 ax-task 与 ax-runtime 36 项静态检查，再进行标准库协议验证和真实目标运行。前期完整采样把 context_enter、堆分配和 preempt exit 列为热点；既有 IRQ 保存已是原生交换，但普通同步入口仍先读取 IRQ 状态判断 preemption owner，再独立保存并关闭 IRQ。本轮复用保存返回的同一旧位，减少一次硬件状态读取，不改变锁算法。第四十五轮统计变更作为本轮基线；完整计时必须单独对比，不能把组合耗时全归于此项。
+
+### 52.1 令牌和部分获取
+
+`ContextOperations::preempt_irqsave_enter` 是可选的原有配对事务入口，返回同一 provider 的 ContextState。None 保留原 preempt-then-IRQ 获取，纯 preempt、纯 IRQ 和 raw 路径不变。仅 ArceOS native provider 使用 Some，host-test/test 保持旧路径；通用 ax-task 后端不解释任何 IRQ cookie。检索工作区、历史及上游开放 PR 的 ContextOperations，没有等价配对接口；选择扩展原 bridge，避免另造锁 facade 或平台后端。
+
+native `combined_context::enter` 先取得 LocalIrqState，私有 PendingLocalIrq 在部分获取失败时恢复原状态，且不可跨线程移动。只有拥有该 0/1 表示的 runtime provider 解码旧位：旧位开启时必须建立原 preemption token；关闭时才按原 runtime owner/hardirq 条件决定是否继承 None。`enter_lock_preempt_after_irq_save` 的 unsafe 契约要求 IRQ 在整个调用期间保持关闭并使用精确旧位，普通旧入口也复用同一谓词，避免两套规则。CAS、计数、owner 指针和所有退出操作不改；仍先恢复 IRQ，再退出 preemption 并处理 pending work。没有新增 CPU 指令、锁、后台状态、资源缓存或持久迁移。
+
+### 52.2 验证和撤回
+
+把原两个 bridge 协议测试迁入 ax-runtime 的 sync_context_bridge 集成测试，链接既有 host-test TaskRuntime provider，并用公开接口分别执行 None 的旧事务和 Some 的配对事务，检查精确令牌传递与相同 IRQ-before-preempt 退出顺序；这是 opaque token 协议验证，不冒充真实硬件 IRQ。原 raw 事务测试保留，不增加同义用例。独立 ax-task cross-test 实测因缺少 TaskRuntime 的符号而链接失败，因此不把该次调用记为通过，也不为此引入假的运行时 provider。ax-task/ax-runtime 共 36 项定向 Clippy 已在独立工作树全部通过，标准库测试、生产构建、真实 RV64 抢占/Fair/timer/IPI/SMP memtest、LA64 抢占/IPI/SMP memtest 以及原盘完整编译仍待执行。前后源码和产物工作树必须分别冻结，不能把不同来源的 ELF 与映射文件混用。
+
+不能简单把原获取顺序反转后仍读取当前已关闭的 IRQ 位，否则会错过原先开启时必须取得的抢占所有权；这里保留精确旧位作为唯一依据。若墙钟没有收益，恢复三个实现文件到本轮之前，删除新回调字段和 native 配对模块，保留现有功能证明。此项涉及运行时和 unsafe 的共享契约，仅在实验分支推进，合入上游前仍需领域审查。

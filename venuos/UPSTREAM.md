@@ -375,3 +375,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 19. Rust 堆统计原子化
 
 第 41 项接缝只把 RustHeap 统计从每次 raw 锁更新改为一个原子权威，包括公开页面入口传入 RustHeap 的情况；其他种类仍在原锁下更新。usages 快照保留其他种类的锁直到原子读取完成，页面更新借用已有 context guard，heap gate、slab IRQ 锁和后端所有权完全不变，设计与待执行验证见 `MOSSOS-PERFORMANCE.md` 第 51 节。
+
+
+## 20. 同步上下文配对入口
+
+第 56 项接缝在原 ContextOperations 增加可选配对获取，迁移 native provider 与已有协议测试的两处初始化；两个协议测试迁入 ax-runtime 集成测试，链接现有 host-test provider，不新造 TaskRuntime。ArceOS 用原生 IRQ 保存的旧位消除重复读取，PendingLocalIrq 负责部分获取回滚；旧位开启仍须取得 preemption token，关闭时复用原 owner/hardirq 谓词，退出及锁算法不变。原 fallback 和 host-test/test 路径保留，设计与待执行真实证明见 `MOSSOS-PERFORMANCE.md` 第 52 节。
