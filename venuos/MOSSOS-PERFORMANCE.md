@@ -1313,3 +1313,16 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 69.2 验证与保留
 
 使用 ax-task/ax-runtime 定向 Clippy、已有可执行 opaque 协议与实际调度/中断回归，纯属性变化不新增镜像源码的测试。该轮完整冻结后再计时，没有独立收益则撤回八处属性；不把代码尺寸变化作为成功。前序 MM 参数策略的取舍另由自身完整结果决定。
+
+
+## 70. 大页候选恢复较小堆预填充
+
+第六十三轮配置保留第六十二轮原协议内联、大页尾部对齐及 1 MiB mmap 预填充，把堆预填充恢复到 256 KiB。第五十九轮独立扩大堆阈值后完整 BuildStorm 为 852.86 s，第五十八轮为 833.59 s，未观察到收益；继续扩大堆驻留缺少实测依据。该候选只变配置，不增加另一份内存实现。
+
+### 70.1 单一变量与所有权
+
+`build-riscv64-qemu-thp-mmap-prefault.toml` 相对第六十二轮配置仅将 `venuos-heap-prefault-wide` 改为 `venuos-heap-prefault`。`AddrSpace` 的既有堆增长事务继续决定回滚、发布和精确 break，默认较小阈值不影响 mmap 的 `ANONYMOUS_PREFAULT_LIMIT`，也不改变 `MappingPublication` 的 NoMemory 回退。
+
+### 70.2 完整测量与边界
+
+使用独立冻结产物，与第六十二轮沿用同一官方镜像、QEMU 及 CPU 绑核串行筛选。功能路径已经有真实堆增长回滚与 fork/COW 回归；配置数值选择不另写回读测试。该轮尚无完整编译结果，不能以第五十八轮成绩替代当前组合的证明。
