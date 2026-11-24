@@ -140,6 +140,8 @@
 
 59. `os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs` 可原位替换同起点、同大小区间的失效所有者，沿用 reservation 外部退休与原 prune 规则；扩大区间继续原重叠检查，设计与验证见 `MOSSOS-PERFORMANCE.md` 第 59 节。
 
+60. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的 MappingPublication 可携带可选预填充意图，复用分类事务的未发布 NoMemory 回退；mmap 入口以默认关闭特征只对有界普通私有匿名映射选择该政策。既有 cow.rs 承载完整失败回归；设计与验证见 `MOSSOS-PERFORMANCE.md` 第 61 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

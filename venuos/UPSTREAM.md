@@ -405,3 +405,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 25. 同步候选恢复
 
 第 56、57 项接缝在第五十三轮恢复原生产协议和内联边界，删除新增可选配对字段及 native provider 路径；原 opaque token 测试保留在现有 provider 所属集成测试中。改动边界和开发计时依据见 `MOSSOS-PERFORMANCE.md` 第 60 节。
+
+
+## 26. 小块匿名 mmap 可选预填充
+
+第 60 项接缝复用 MappingPublication 和分类映射事务，在默认关闭特征下尝试小块匿名 RW 预填充；只对完整回滚的未发布 NoMemory 恢复原 lazy 请求。显式 population、固定/共享/栈/文件策略和已发布 TLB 结果保留。使用原 cow.rs 中真实 axtest 验证回退和强制请求失败，设计见 `MOSSOS-PERFORMANCE.md` 第 61 节。

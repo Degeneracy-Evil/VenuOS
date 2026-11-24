@@ -795,6 +795,20 @@ pub fn sys_mmap(
     let populate = map_flags.intersects(MmapFlags::POPULATE | MmapFlags::LOCKED);
     let replace_existing =
         map_flags.contains(MmapFlags::FIXED) && !map_flags.contains(MmapFlags::FIXED_NOREPLACE);
+    // Bound speculative physical residency without changing the requested
+    // range, explicit population, fixed placement, or stack policy.
+    let optional_prefault = cfg!(feature = "venuos-mmap-prefault")
+        && anonymous
+        && map_type == MmapFlags::PRIVATE
+        && page_size == PAGE_SIZE_4K
+        && addr == 0
+        && length <= 128 * 1024
+        && !populate
+        && !map_flags.intersects(
+            MmapFlags::FIXED | MmapFlags::FIXED_NOREPLACE | MmapFlags::STACK | MmapFlags::NORESERVE,
+        )
+        && reported_mapping_flags.contains(MappingFlags::READ | MappingFlags::WRITE)
+        && !reported_mapping_flags.contains(MappingFlags::EXECUTE);
     let maximum_mapping_flags = maximum_mapping_flags_for_backend(&backend, mapping_flags);
     let permissions = crate::mm::MappingPermissions {
         current: mapping_flags,
@@ -806,15 +820,21 @@ pub fn sys_mmap(
         && page_size == PAGE_SIZE_4K
         && !replace_existing
         && !populate
+        && !optional_prefault
         && aspace.try_append_anonymous_mapping(start, length, permissions)?;
     if !appended {
+        let mut publication =
+            MappingPublication::mmap(replace_existing, lock_mode, mapping_memlock_limit);
+        if optional_prefault {
+            publication = publication.with_optional_prefault();
+        }
         aspace.map_with_permissions_publication(
             start,
             length,
             permissions,
             populate,
             backend,
-            MappingPublication::mmap(replace_existing, lock_mode, mapping_memlock_limit),
+            publication,
         )?;
     }
     drop(aspace);

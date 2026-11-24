@@ -1208,4 +1208,4 @@ Linux v6.12.116 的 [do_mmap](https://github.com/gregkh/linux/blob/v6.12.116/mm/
 
 MappingPublication 只携带可选预填充意图；真正决定重试的是 AddrSpace 的已分类事务结果。仅在 Err(NoMemory) 且 mutation_gate 不需修复时，说明未发布事务已恢复 VMA/PTE/所有权前像，才用保留的 backend 重试原 lazy 请求。PublishedPendingTlb 必须原样返回，不能作为未发布失败重试；显式 MAP_POPULATE/MAP_LOCKED 不能因候选而变成可选。没有新 unsafe、后台工作或全局计数。
 
-实现后通过既有 fail_next_commit_before_publish 真实失败注入，验证可选预填充失败后仅提交一次 lazy VMA、无 PTE/映射图残留，随后普通缺页仍给出零页；显式强制 population 失败则保持原错误。复用 MM 的 COW、取消、失效和真实系统用例，不为参数回读新增独立测试；使用 axtest 确认真正编译执行。最终所选冻结内核再跑原直接 mmap/MM 状态转换回归，并做独立开发计时。当前仅为设计，尚未实施或取得收益。
+实现后通过既有 fail_next_commit_before_publish 真实失败注入，验证可选预填充失败后仅提交一次 lazy VMA、无 PTE/映射图残留，随后普通缺页仍给出零页；显式强制 population 失败则保持原错误。复用 MM 的 COW、取消、失效和真实系统用例，不为参数回读新增独立测试；使用 axtest 确认真正编译执行。最终所选冻结内核再跑原直接 mmap/MM 状态转换回归，并做独立开发计时。第五十四轮按此设计实施，特征为 venuos-mmap-prefault，独立配置为 build-riscv64-qemu-mmap-prefault.toml。另排除 MAP_NORESERVE；源码、静态与实际运行验证正在执行，尚无收益结论。

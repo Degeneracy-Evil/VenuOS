@@ -321,6 +321,7 @@ pub struct MappingPermissions {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct MappingPublication {
     replace: bool,
+    optional_prefault: bool,
     huge_page_advice: HugePageAdvice,
     lock_mode: VmaLockMode,
     advice_policy: VmaAdvicePolicy,
@@ -384,6 +385,7 @@ impl MappingPublication {
     const fn new(replace: bool) -> Self {
         Self {
             replace,
+            optional_prefault: false,
             huge_page_advice: HugePageAdvice::Default,
             lock_mode: VmaLockMode::Unlocked,
             advice_policy: VmaAdvicePolicy::DEFAULT,
@@ -398,11 +400,19 @@ impl MappingPublication {
     ) -> Self {
         Self {
             replace,
+            optional_prefault: false,
             huge_page_advice: HugePageAdvice::Default,
             lock_mode,
             advice_policy: VmaAdvicePolicy::DEFAULT,
             memlock_limit,
         }
+    }
+
+    /// Tries eager allocation before the original lazy mapping transaction.
+    /// Only an unpublished, fully rolled-back NoMemory failure can fall back.
+    pub(crate) const fn with_optional_prefault(mut self) -> Self {
+        self.optional_prefault = true;
+        self
     }
 
     const fn mremap(
@@ -414,6 +424,7 @@ impl MappingPublication {
     ) -> Self {
         Self {
             replace,
+            optional_prefault: false,
             huge_page_advice,
             lock_mode,
             advice_policy,
@@ -4080,6 +4091,34 @@ impl AddrSpace {
         backend: MappingOperation,
         publication: MappingPublication,
     ) -> StarryResult {
+        if !populate && publication.optional_prefault {
+            let lazy_backend = backend.clone();
+            let outcome = self.map_with_permissions_mode_classified(
+                start,
+                size,
+                permissions,
+                true,
+                backend,
+                publication,
+            );
+            return match outcome {
+                Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => {
+                    // The failed unpublished transaction restored its complete
+                    // preimage. A published TLB obligation is an Ok outcome and
+                    // must never enter this retry branch.
+                    self.map_with_permissions_mode_classified(
+                        start,
+                        size,
+                        permissions,
+                        false,
+                        lazy_backend,
+                        publication,
+                    )?
+                    .into_result()
+                }
+                result => result?.into_result(),
+            };
+        }
         self.map_with_permissions_mode_classified(
             start,
             size,
@@ -4102,6 +4141,7 @@ impl AddrSpace {
     ) -> StarryResult<AddressSpaceMutationOutcome> {
         let MappingPublication {
             replace,
+            optional_prefault: _,
             huge_page_advice,
             lock_mode,
             advice_policy,

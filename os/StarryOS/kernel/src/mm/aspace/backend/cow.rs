@@ -4307,3 +4307,92 @@ fn heap_prefault_rollback_preserves_lazy_growth_and_child_contents() {
     child.lock().reset_uninstalled_for_loader().unwrap();
     parent.reset_uninstalled_for_loader().unwrap();
 }
+
+#[cfg(all(test, axtest, feature = "venuos-mmap-prefault"))]
+#[axtest::axtest]
+fn optional_mapping_population_falls_back_only_before_publication() {
+    use super::super::{MappingPermissions, MappingPublication, VmaLockMode};
+    let start = VirtAddr::from_usize(0x6b00_0000);
+    let size = 4 * PAGE_SIZE_4K;
+    let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
+    let permissions = MappingPermissions {
+        current: flags,
+        reported: flags,
+        maximum: flags,
+    };
+    let publication =
+        MappingPublication::mmap(false, VmaLockMode::Unlocked, None).with_optional_prefault();
+    let mut aspace = AddrSpace::new_empty(start, PAGE_SIZE_2M).unwrap();
+    let before = aspace.vm_epoch();
+    aspace.mutation_gate.fail_next_commit_before_publish();
+    aspace
+        .map_with_permissions_publication(
+            start,
+            size,
+            permissions,
+            false,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            publication,
+        )
+        .unwrap();
+    assert_eq!(aspace.vm_epoch(), before.next());
+    assert!(!aspace.mutation_gate.needs_repair());
+    assert!(aspace.mapping_slots.is_empty());
+    assert_eq!(
+        aspace.vma_root.lookup(start).unwrap().range,
+        VirtAddrRange::from_start_size(start, size)
+    );
+    for offset in (0..size).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        assert!(matches!(
+            aspace.pt.query(address),
+            Err(PagingError::NotMapped)
+        ));
+        assert!(matches!(
+            aspace.handle_page_fault_result(
+                address,
+                ax_runtime::hal::trap::PageFaultFlags::WRITE
+                    | ax_runtime::hal::trap::PageFaultFlags::USER
+            ),
+            super::super::FaultResult::Handled
+        ));
+        let mut bytes = [0x55; 64];
+        aspace.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+    }
+    aspace.reset_uninstalled_for_loader().unwrap();
+    let before = aspace.vm_epoch();
+    aspace.mutation_gate.fail_next_commit_before_publish();
+    assert!(matches!(
+        aspace.map_with_permissions_publication(
+            start,
+            size,
+            permissions,
+            true,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            publication
+        ),
+        Err(StarryError::NoMemory)
+    ));
+    assert_eq!(aspace.vm_epoch(), before);
+    assert!(aspace.vma_root.lookup(start).is_none());
+    assert!(aspace.mapping_slots.is_empty());
+    aspace
+        .map_with_permissions_publication(
+            start,
+            size,
+            permissions,
+            false,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            publication,
+        )
+        .unwrap();
+    for offset in (0..size).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        assert!(aspace.pt.query(address).unwrap().1.contains(flags));
+        let mut bytes = [0x55; 64];
+        aspace.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+    }
+    aspace.reset_uninstalled_for_loader().unwrap();
+}
