@@ -499,3 +499,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 45. 撤回未获收益的 VMA 建树实验
 
 第七十七轮恢复 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 中第 39、40 节实验前的 fragment/完整保护更新和 AVL 构造路径，保留第 41 节短期借用与无合并检查及通用保护回归。两项生产优化的完整测量未证明收益，历史说明仅作为实验记录，实际恢复与验证见 `MOSSOS-PERFORMANCE.md` 第 84 节。
+
+## 46. 恢复原 IRQ 入口
+
+第七十八轮恢复 `os/arceos/modules/axruntime/src/guard/mod.rs::enter_irq` 在第 43 节实验前的全部原实现。真实双架构功能曾通过，但完整开发筛选没有支持保留条件写入，不将功能通过当成性能收益。当前组合及验证见 `MOSSOS-PERFORMANCE.md` 第 85 节。

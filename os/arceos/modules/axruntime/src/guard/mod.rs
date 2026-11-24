@@ -190,13 +190,7 @@ pub(crate) fn in_atomic_context() -> bool {
 #[cfg(not(any(test, feature = "host-test")))]
 pub(crate) fn enter_irq() {
     let outer_irqs_enabled = ax_cpu::interrupt::irqs_enabled();
-    if outer_irqs_enabled {
-        ax_cpu::interrupt::disable_irqs();
-    } else {
-        // Local IRQ exclusion already holds. Preserve the compiler boundary
-        // of the IRQ primitive without another privileged status write.
-        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-    }
+    ax_cpu::interrupt::disable_irqs();
 
     with_guard_state_mut(|state| state.enter_irq(outer_irqs_enabled));
 }
