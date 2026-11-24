@@ -1636,3 +1636,5 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 89.3 证明与附带空路径
 
 增强原 first-fit 通用用例，在保留旧根时消费 successor 删除全部真实 entries，再逆序插回，并比较完整 id/区间和独立穷举 first-fit；原权限、旧快照、源坐标、锁定页数、gap 和所有 253 项证明继续执行。另把 same-flags 的 pending 检查移到已证明权限相同的返回门禁，且空保护叶不再进入必为空的独占写恢复 helper；旧 pending/repair 回归不放宽。此举避免 changed/fresh 请求无意义地获取 pending 列表 IRQ 锁，不省略任何实际发布或 TLB 义务。完整计时决定是否保留，当前无通过或收益预记。
+
+83 的首次生产构建与 Clippy 因旧 `insert_with_operation` 已只剩单元测试调用而在 dead_code 门禁失败，原日志保存为 `*-unused-helper-failure.log`。将该便捷函数限定 `cfg(test)`，没有新增 allow 或修改测试内容。正在 Secondary 运行的 native 仍是 `9cb959b`，其 test 配置下该函数本来就在，新增 cfg(test) 不改变任何被执行的代码；修正后的生产与定向 Clippy 将独立运行。

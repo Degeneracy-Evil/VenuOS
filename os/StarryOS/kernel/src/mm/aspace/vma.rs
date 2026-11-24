@@ -1902,6 +1902,7 @@ impl VmaMap {
             .coalesce_compatible_near(grown)
     }
 
+    #[cfg(test)]
     pub(super) fn insert_with_operation(
         &self,
         vma: VmaSnapshot,
