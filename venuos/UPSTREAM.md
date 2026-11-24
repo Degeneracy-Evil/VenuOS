@@ -479,3 +479,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 40. AVL 平衡最终节点构造
 
 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的私有 `rebalance` 消费准备好的 entry/左右子树，直接构造与原算法相同的最终单旋或双旋树，省去旋转前临时 Arc 节点。所有最终节点仍由原构造器计算 gap、长度、锁定页数和 MappingId 聚合。旧根不可变、事务和公开接口不变，设计及实际验证记录见 `MOSSOS-PERFORMANCE.md` 第 78 节。
+
+## 41. 短期 VMA 借用与无合并区间
+
+`os/StarryOS/kernel/src/mm/aspace/{vma,mod}.rs` 把原查找下降集中为私有借用入口，拥有型接口保持不变；缺页计划只在原 MM 锁内借用快照，跨阶段仍复制原 operation 所有者。相邻合并仅在原列表必然为单项且无可合并后项时提前返回，其他情况继续旧流程。设计、验证取舍与边界见 `MOSSOS-PERFORMANCE.md` 第 79 节。

@@ -154,6 +154,8 @@
 
 66. `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的私有 AVL 平衡可直接从准备好的 entry/左右子树构造最终单旋或双旋结果，避免临时根分配；共享旧节点、聚合量及事务边界不变，见 `MOSSOS-PERFORMANCE.md` 第 78 节。
 
+67. `os/StarryOS/kernel/src/mm/aspace/{vma,mod}.rs` 可在原不可变根内借用短期 entry/snapshot，并在单项且无可合并邻居时省去收集向量；原拥有型查找、缺页跨阶段所有者和合并规则不变，见 `MOSSOS-PERFORMANCE.md` 第 79 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

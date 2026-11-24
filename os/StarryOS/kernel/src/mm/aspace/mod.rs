@@ -6391,10 +6391,10 @@ impl AddrSpace {
             return Err(FaultResult::Unmapped);
         }
         let access_flags = MappingFlags::from(access_flags);
-        let Some(entry) = self.vma_root.lookup_entry(vaddr) else {
+        let Some(entry) = self.vma_root.lookup_entry_ref(vaddr) else {
             return Err(FaultResult::Unmapped);
         };
-        let vma = entry.snapshot().clone();
+        let vma = entry.snapshot();
         let flags = vma.rights;
         if !flags.contains(access_flags) {
             return Err(FaultResult::PermissionDenied);

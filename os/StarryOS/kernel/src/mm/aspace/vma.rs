@@ -1158,21 +1158,25 @@ impl VmaMap {
     }
 
     pub fn lookup(&self, address: VirtAddr) -> Option<Arc<VmaSnapshot>> {
-        self.lookup_entry(address)
+        self.lookup_entry_ref(address)
             .map(|entry| entry.snapshot.clone())
     }
 
     pub(super) fn lookup_entry(&self, address: VirtAddr) -> Option<Arc<VmaEntry>> {
+        self.lookup_entry_ref(address).cloned()
+    }
+
+    pub(super) fn lookup_entry_ref(&self, address: VirtAddr) -> Option<&Arc<VmaEntry>> {
         // Disjoint half-open VMAs make a containing node the unique match,
         // so the descent can return immediately instead of finding a predecessor.
-        // Borrow the immutable tree through self; only the returned entry needs
-        // an owned reference to outlive this lookup.
+        // The borrow cannot outlive this immutable root; callers retaining a
+        // plan beyond its guard must clone the required owned references.
         let mut node = self.root.as_deref();
         while let Some(current) = node {
             if address < current.entry.snapshot.range.start {
                 node = current.left.as_deref();
             } else if address < current.entry.snapshot.range.end {
-                return Some(current.entry.clone());
+                return Some(&current.entry);
             } else {
                 node = current.right.as_deref();
             }
@@ -1593,6 +1597,13 @@ impl VmaMap {
                 break;
             }
             first = previous;
+        }
+        if first.end() >= changed.end
+            && self
+                .lookup_entry(first.end())
+                .is_none_or(|next| !first.snapshot.can_merge_with(&next.snapshot))
+        {
+            return Some(self.clone());
         }
         let mut ordered = Vec::new();
         self.for_each_overlapping_entry(VirtAddrRange::new(first.start(), changed.end), |entry| {
