@@ -1915,6 +1915,23 @@ impl MappingExecution for CowBackend {
 }
 
 impl MappingOperation {
+    /// Tests the same ownership condition as an in-place anonymous write fault.
+    /// The MM owner must retain its metadata guard and matching Present slot
+    /// until the PTE update, excluding fork and anonymous reclaim publication.
+    pub(in crate::mm::aspace) fn can_restore_anonymous_write(
+        &self,
+        page: &PageObject,
+        space_id: AddressSpaceId,
+    ) -> bool {
+        matches!(&self.kind, super::MappingOperationKind::Cow(cow)
+            if cow.file.is_none() && !cow.shared)
+            && page.state() == super::super::objects::PageState::Present
+            && page.resident_kind() == Some(RssKind::Anon)
+            && !ZeroPage::owns(page)
+            && page.frame().provider::<CachedFilePage>().is_none()
+            && page.exclusively_mapped_by(space_id)
+    }
+
     pub fn new_cow(
         start: VirtAddr,
         size: usize,

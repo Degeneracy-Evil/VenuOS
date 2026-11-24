@@ -1576,3 +1576,9 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 86.3 确定性证明
 
 增强原保护回滚用例，先证明独占匿名 R→RW 不换帧/slot/RSS 且直接可写，再故障注入证明新增 WRITE 回滚为原只读，随后证明 LazyFree 必须继续写缺页并恢复 Present。原 fork/COW 部分增加真实权限往返仍保持父子只读共享；原零页用例增加同样往返且全局零页仍不记 RSS。原 pending/repair 及失败回滚断言完整保留。先用仅开特征但无实现的旧路径观察新独占断言失败，保存原 ELF/BIN/日志，再实现并运行同一组 253 项与系统 MM/文件回归，最后才测性能。独立 MM 领域审查仍是合入上游前置，当前仅进行实验分支验证。
+
+### 86.4 旧实现失败与生产接入
+
+仅启用特征和增强测试的 `9c610cf` 在真实 QEMU 中于 `cow.rs:2318` 的独占可写断言失败，xtask 外层返回 1；原始 ELF/BIN、源代码和日志已冻结到本地 `native79-red-failure`，没有把编译错误当作红色证明。随后接入 `MappingOperation::can_restore_anonymous_write` 与 `AddrSpace::grant_exclusive_anonymous_write`，保持原 PTE/VMA 保护过程，且只在原 receipt 提交前补写符合严格条件的叶。该检查不分配、不改变 slot、rmap、RSS 或 PageObject 状态；任何失败仍进入原全 preimage 回滚。
+
+原同权限 no-op 仍先返回，旧 pending/repair 状态明确不进入补写，因此原测试的 COW 和待确认 TLB 行为不放宽。当前实现已经接入，但绿色 253 项与新配置的生产/MM/完整测量尚待执行，不能预记通过。

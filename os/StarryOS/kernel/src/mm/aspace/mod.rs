@@ -6115,6 +6115,20 @@ impl AddrSpace {
                 error,
             );
         }
+        if cfg!(feature = "venuos-mprotect-exclusive")
+            && flags.contains(MappingFlags::WRITE)
+            && !self.mutation_gate.needs_repair()
+            && self.mutation_gate.pending_count() == 0
+            && let Err(error) = self.grant_exclusive_anonymous_write(&protection_preimage, flags)
+        {
+            return self.abort_unpublished_protection(
+                vma_preimage,
+                vm_stat_preimage,
+                &protection_preimage,
+                splits,
+                error,
+            );
+        }
         let after_vmas = self.vma_root.len();
         mutation.set_vma_delta(VmaDelta {
             split: u32::try_from(after_vmas.saturating_sub(before_vmas)).unwrap_or(u32::MAX),
@@ -6148,6 +6162,58 @@ impl AddrSpace {
                 error,
             ),
         }
+    }
+
+    /// Reuses the write-fault ownership proof while retaining this MM's lock.
+    fn grant_exclusive_anonymous_write(
+        &mut self,
+        leaves: &[ProtectionLeafPreimage],
+        flags: MappingFlags,
+    ) -> StarryResult {
+        for leaf in leaves {
+            // Preserve write-fault handling for PROT_NONE and non-readable leaves.
+            if !leaf.flags.contains(MappingFlags::READ) {
+                continue;
+            }
+            let entry = self
+                .vma_root
+                .lookup_entry_ref(leaf.va)
+                .ok_or(StarryError::BadState)?;
+            if !entry.operation().is_private_anonymous() {
+                continue;
+            }
+            let key = MappingSlotKey {
+                space_id: self.id,
+                va: leaf.va,
+            };
+            let slot = self.mapping_slots.get(&key).ok_or(StarryError::BadState)?;
+            if slot.mm_id != self.id
+                || slot.va != leaf.va
+                || slot.mapping != entry.operation().mapping_id()
+                || slot.state() != SlotState::Present
+                || slot.mapped_paddr() != Some(leaf.paddr)
+                || PAGE_SIZE_4K.checked_shl(slot.page_order.get().into()) != Some(leaf.page_size)
+            {
+                return Err(StarryError::BadState);
+            }
+            if slot.resident_kind() != Some(RssKind::Anon)
+                || !entry
+                    .operation()
+                    .can_restore_anonymous_write(&slot.page, self.id)
+            {
+                continue;
+            }
+            let (paddr, current_flags, size) = self.pt.query(leaf.va)?;
+            if paddr != leaf.paddr || size != leaf.page_size {
+                return Err(StarryError::BadState);
+            }
+            if !current_flags.contains(MappingFlags::WRITE)
+                && self.pt.protect_page(leaf.va, flags)? != leaf.page_size
+            {
+                return Err(StarryError::BadState);
+            }
+        }
+        Ok(())
     }
 
     fn ensure_quiescent_for_content_clear(&self) -> StarryResult {
