@@ -1192,3 +1192,20 @@ context、native sync_provider 和 guard 生产源码恢复到配对实验之前
 ### 60.2 可执行协议证明
 
 原 opaque callback 协议仍保留在链接真实 host-test provider 的 ax-runtime 集成测试，移除已撤回的 Some 分支，继续证明抢占进入、IRQ 保存和先恢复 IRQ 后退出抢占，以及 raw 模式不调用回调。不恢复曾因缺少 TaskRuntime 无法独立链接的 ax-task 测试位置。静态检查、标准库协议运行、生产冻结和关键实际调度证明仍按恢复后的源码执行。
+
+
+## 61. 小块匿名映射的可选预填充设计
+
+下一候选针对小块匿名映射的逐页缺页事务开销，复用现有 map_with_permissions_mode_classified 与 heap prefault 的失败分类。完整同探针采样中用户地址域约 20 万条，双方接近；Venuos 内核地址域约 9.3 万条，Moss 约 3.3 万条，分配与缺页发布是主要自身热点。该采样含探针成本，只作定位。设计在本实验分支实施前记录，后续合入仍需 MM 领域独立审查。
+
+### 61.1 政策和替代方案
+
+使用默认关闭特征，仅对无地址提示、普通私有匿名、可读写、不可执行、4 KiB 基本页且长度不超过 128 KiB 的新 mmap 尝试一次有界预填充。固定映射、文件/共享/设备、栈、显式锁定和已有强制 populate 继续原行为。相比不实现、逐页软件 fault loop 与新建 fault-around 发布机制，本方案复用完整映射事务，不增加新的页、反向映射或失效所有者。小映射不走原 append 快路，避免把已经发布的区间当成可整体撤销的新映射；VMA 增多的成本必须由全编译计时衡量。
+
+Linux v6.12.116 的 [do_mmap](https://github.com/gregkh/linux/blob/v6.12.116/mm/mmap.c) 与 [__mm_populate](https://github.com/gregkh/linux/blob/v6.12.116/mm/gup.c) 提供显式预填充参照。本实验为内核的提前驻留政策，不声称是 Linux 默认按需驻留顺序；mincore/RSS 可更早观察到页驻留，精确字节范围、权限、零页内容、COW 和资源限制应保持原约定。若提前驻留造成资源或吞吐退化，则删除特征、配置和接线。
+
+### 61.2 事务与验证
+
+MappingPublication 只携带可选预填充意图；真正决定重试的是 AddrSpace 的已分类事务结果。仅在 Err(NoMemory) 且 mutation_gate 不需修复时，说明未发布事务已恢复 VMA/PTE/所有权前像，才用保留的 backend 重试原 lazy 请求。PublishedPendingTlb 必须原样返回，不能作为未发布失败重试；显式 MAP_POPULATE/MAP_LOCKED 不能因候选而变成可选。没有新 unsafe、后台工作或全局计数。
+
+实现后通过既有 fail_next_commit_before_publish 真实失败注入，验证可选预填充失败后仅提交一次 lazy VMA、无 PTE/映射图残留，随后普通缺页仍给出零页；显式强制 population 失败则保持原错误。复用 MM 的 COW、取消、失效和真实系统用例，不为参数回读新增独立测试；使用 axtest 确认真正编译执行。最终所选冻结内核再跑原直接 mmap/MM 状态转换回归，并做独立开发计时。当前仅为设计，尚未实施或取得收益。
