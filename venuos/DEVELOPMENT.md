@@ -150,6 +150,8 @@
 
 64. `os/StarryOS/kernel/src/file/mod.rs` 与 `syscall/fs/{lock,mod}.rs`、`syscall/mod.rs` 可复用现有 flock StatePin，将有界状态查询放在关闭路径的全局 FD 扫描之前；新增入口仅 crate-private，公共释放签名及原清理/唤醒顺序不变。默认关闭政策和真实锁生命周期验证见 `MOSSOS-PERFORMANCE.md` 第 75 节。
 
+65. `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的保护更新可在边界完全不变时沿原位置复制更新 payload，并复用原坐标变换减少临时片段；原持久快照、聚合量和邻接合并保持，既有保护 successor 与 MM 回归验证，见 `MOSSOS-PERFORMANCE.md` 第 77 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

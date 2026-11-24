@@ -764,10 +764,20 @@ impl VmaEntry {
         })
     }
 
-    fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
+    fn fragment_components(
+        &self,
+        start: VirtAddr,
+        end: VirtAddr,
+        id: VmaId,
+    ) -> Option<(VmaSnapshot, MappingOperation)> {
         let range = VirtAddrRange::new(start, end);
         let snapshot = self.snapshot.fragment(start, end, id)?;
         let operation = self.operation.fragment(self.snapshot.range, range).ok()?;
+        Some((snapshot, operation))
+    }
+
+    fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
+        let (snapshot, operation) = self.fragment_components(start, end, id)?;
         Some(Self::new(snapshot, operation))
     }
 
@@ -1052,6 +1062,35 @@ fn insert_node(node: Option<Arc<VmaNode>>, entry: Arc<VmaEntry>) -> Result<Arc<V
         )));
     }
     Err(())
+}
+
+/// Copies an existing search path without changing any interval or tree shape.
+fn replace_entry_node(node: &Arc<VmaNode>, entry: Arc<VmaEntry>) -> Option<Arc<VmaNode>> {
+    let start = entry.start();
+    if start < node.entry.start() {
+        let left = replace_entry_node(node.left.as_ref()?, entry)?;
+        return Some(VmaNode::with_children(
+            node.entry.clone(),
+            Some(left),
+            node.right.clone(),
+        ));
+    }
+    if start > node.entry.start() {
+        let right = replace_entry_node(node.right.as_ref()?, entry)?;
+        return Some(VmaNode::with_children(
+            node.entry.clone(),
+            node.left.clone(),
+            Some(right),
+        ));
+    }
+    if entry.range() != node.entry.range() {
+        return None;
+    }
+    Some(VmaNode::with_children(
+        entry,
+        node.left.clone(),
+        node.right.clone(),
+    ))
 }
 
 fn remove_min(node: Arc<VmaNode>) -> (Option<Arc<VmaNode>>, Arc<VmaNode>) {
@@ -1374,6 +1413,17 @@ impl VmaMap {
             return None;
         }
 
+        if let Some(source) = self.lookup_entry(range.start)
+            && source.range() == range
+        {
+            let (mut snapshot, operation) =
+                source.fragment_components(range.start, range.end, source.snapshot.id)?;
+            snapshot.rights = rights;
+            snapshot.reported_rights = reported_rights;
+            let root = replace_entry_node(self.root.as_ref()?, VmaEntry::new(snapshot, operation))?;
+            return Self { root: Some(root) }.coalesce_compatible_near(range);
+        }
+
         let mut affected = Vec::new();
         self.for_each_overlapping_entry(range, |entry| {
             affected.push(entry.clone());
@@ -1401,15 +1451,14 @@ impl VmaMap {
                 updated = updated.insert_entry(head)?;
             }
 
-            let body = source.fragment(
+            let (mut body_snapshot, body_operation) = source.fragment_components(
                 intersection.start,
                 intersection.end,
                 retained_id.take().unwrap_or_else(allocate_vma_id),
             )?;
-            let mut body_snapshot = (*body.snapshot).clone();
             body_snapshot.rights = rights;
             body_snapshot.reported_rights = reported_rights;
-            updated = updated.insert_entry(VmaEntry::new(body_snapshot, body.operation.clone()))?;
+            updated = updated.insert_entry(VmaEntry::new(body_snapshot, body_operation))?;
 
             if intersection.end < source.snapshot.range.end {
                 let tail = source.fragment(
@@ -2433,6 +2482,27 @@ mod tests {
     #[cfg_attr(not(axtest), test)]
     fn protection_successor_changes_only_the_intersection() {
         let original = insert(&VmaMap::default(), 0x1000, 0x4000).unwrap();
+        let before = original.lookup(VirtAddr::from_usize(0x1000)).unwrap();
+        let whole = original
+            .with_permissions(
+                before.range,
+                MappingFlags::READ | MappingFlags::WRITE,
+                MappingFlags::READ,
+            )
+            .unwrap();
+        let replaced = whole.lookup(VirtAddr::from_usize(0x2000)).unwrap();
+        assert_eq!(whole.len(), 1);
+        assert_eq!(replaced.id, before.id);
+        assert_eq!(replaced.range, before.range);
+        assert_eq!(replaced.source_offset, before.source_offset);
+        assert_eq!(replaced.max_rights, before.max_rights);
+        assert_eq!(replaced.huge_page_advice, before.huge_page_advice);
+        assert_eq!(replaced.rights, MappingFlags::READ | MappingFlags::WRITE);
+        assert_eq!(replaced.reported_rights, MappingFlags::READ);
+        assert_eq!(
+            original.lookup(before.range.start).unwrap().rights,
+            MappingFlags::READ
+        );
         let successor = original
             .with_permissions(
                 VirtAddrRange::from_start_size(VirtAddr::from_usize(0x2000), 0x1000),

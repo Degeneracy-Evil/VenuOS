@@ -470,3 +470,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 38. 无 flock 状态时省去关闭扫描
 
 `kernel/src/file/mod.rs` 在默认关闭特征下，把原全局最后 FD 检查交给 `kernel/src/syscall/fs/lock.rs` 的 StatePin 边界延后求值；状态不存在时直接完成原空操作，有状态时仍执行原判断和释放。`syscall/fs/mod.rs` 与 `syscall/mod.rs` 仅作 crate-private 重新导出，公共释放签名、POSIX 清理、实际 drop 和唤醒顺序不变。设计、并发边界和真实测试选择见 `MOSSOS-PERFORMANCE.md` 第 75 节。
+
+
+## 39. VMA 完整保护更新的路径复制
+
+`kernel/src/mm/aspace/vma.rs` 为同边界 entry 提供私有 payload 路径替换，节点聚合量仍由原构造器重算并保留原邻接合并；复用片段坐标准备减少保护 body 的临时 Arc 和克隆。增强既有保护 successor 的完整范围与旧快照证明，设计及验证见 `MOSSOS-PERFORMANCE.md` 第 77 节。

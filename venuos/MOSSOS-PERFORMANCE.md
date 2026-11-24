@@ -1425,3 +1425,20 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 76.2 快速对照顺序
 
 把第六十六轮 COW 去重及第六十七轮内联合并在 Node 0 第六十七轮基准中筛选，第六十八轮在相同 Node 0 随后运行；Node 1 在第六十五轮之后优先筛选第六十九轮。两条开发队列的 CPU 不重叠，均标记开发测量；最终同机冷缓存对照仍须停止所有自己的构建、诊断和其他虚拟机后串行执行。
+
+
+## 77. 保护更新复用原 VMA 树位置
+
+第七十轮针对完整分配诊断中的持久 VMA 树成本。第六十一轮保守编译窗口的系统性 1/64 分配入口样本中，`vma::insert_node` 为 154,094，`remove_node` 为 102,175，常见原始 Layout 参数为 8/104；样本只用于定位，不作为精确分配量或运行时间。`with_permissions` 即使修改一个完整 VMA，也先删除再插入，并为中间 body 建立一份随即丢弃的 Arc 片段。
+
+### 77.1 保留持久快照与树形
+
+对范围恰好等于一个已有 VMA 的请求，构造一次新 entry 并沿原搜索路径替换 payload，边界和 key 完全相同，左右子树及高度不变，因此不需要删除、重新插入或旋转。每个新路径节点仍通过原 `VmaNode::with_children` 重算 gap、len、locked_pages 和 max_mapping_id；旧根及读者保留的旧节点不修改。完成后继续原 `coalesce_compatible_near`，不取消邻接合并。非完整 VMA 范围继续原拆分流程。
+
+### 77.2 坐标、身份与临时分配
+
+把 `VmaEntry::fragment` 原有快照 fragment 与 `MappingOperation::fragment` 坐标变换集中为私有 components 准备，再由原 fragment 包装创建 entry。保护 body 直接调整准备出的 snapshot 权限后创建最终 entry，省去临时 Arc snapshot/entry 及第二次 operation 克隆；MappingId、VmaId、源偏移、最大权限、建议和锁定策略仍由原变换保留。没有 inplace 修改、新 unsafe、全局状态或所有权模型。
+
+### 77.3 行为与筛选
+
+增强已有保护 successor 用例中的完整范围变更，验证旧根、id/源偏移/最大权限和新当前/报告权限；原部分更新、合并、随机确定性模型及 MM 回滚继续执行。使用定向 Clippy、真实 253 项内核测试和固定生产 MM 回归后再进入完整官方编译筛选，不把减少节点构造本身作为性能达标。源码变更保持私有实现，合入上游仍按既有 MM 审查边界处理。
