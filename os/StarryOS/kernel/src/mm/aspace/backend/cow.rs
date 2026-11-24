@@ -1925,6 +1925,10 @@ impl MappingOperation {
     ) -> bool {
         matches!(&self.kind, super::MappingOperationKind::Cow(cow)
             if cow.file.is_none() && !cow.shared)
+            // Split THPs retain hundreds of aliases to the same frame. Keep
+            // their existing write-fault path instead of repeating a whole
+            // reverse-map ownership scan for each protected subpage.
+            && page.frame().size() == PAGE_SIZE_4K
             && page.state() == super::super::objects::PageState::Present
             && page.resident_kind() == Some(RssKind::Anon)
             && !ZeroPage::owns(page)

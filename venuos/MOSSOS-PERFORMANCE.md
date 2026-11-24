@@ -1582,3 +1582,7 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 仅启用特征和增强测试的 `9c610cf` 在真实 QEMU 中于 `cow.rs:2318` 的独占可写断言失败，xtask 外层返回 1；原始 ELF/BIN、源代码和日志已冻结到本地 `native79-red-failure`，没有把编译错误当作红色证明。随后接入 `MappingOperation::can_restore_anonymous_write` 与 `AddrSpace::grant_exclusive_anonymous_write`，保持原 PTE/VMA 保护过程，且只在原 receipt 提交前补写符合严格条件的叶。该检查不分配、不改变 slot、rmap、RSS 或 PageObject 状态；任何失败仍进入原全 preimage 回滚。
 
 原同权限 no-op 仍先返回，旧 pending/repair 状态明确不进入补写，因此原测试的 COW 和待确认 TLB 行为不放宽。当前实现已经接入，但绿色 253 项与新配置的生产/MM/完整测量尚待执行，不能预记通过。
+
+第七十九轮的 148 项 Clippy 通过，但完整 native 在既有 `split_exclusive_thp_write_reuses_subpage_without_copy` 中失败：该用例明确证明拆分大页保持只读，随后真实写缺页复用原子页。前面的独占普通页、零页、LazyFree 与共享回归已执行通过，不能把整套验证写成通过。失败日志及 exact ELF/BIN 已保存，79 产物不进入计时。
+
+第八十轮进一步限制候选为原始 frame 大小恰为 4 KiB；拆分透明大页仍走原写缺页路径。这也避免一次保护多个子页时，对同一个拥有 512 个 rmap 的大页反复执行独占扫描。没有放宽原测试断言；保持第七十九轮全部新增回归，再真实执行同一完整 native。原始实现已经在同一新增普通页断言上确定性失败（先行红证明）；本轮需同时证明普通页新行为和原拆分大页行为。
