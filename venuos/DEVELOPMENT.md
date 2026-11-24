@@ -232,3 +232,6 @@ BuildStorm 计时的固定口径见 `venuos/BUILDSTORM.md` §6。
 3. Rust 改动跑了 `cargo fmt` + 对应 `cargo xtask clippy`；bug 修复有回归测试且证明过"修前失败、修后通过"。
 4. 文档引用的路径/命令真实存在，命令是实际执行过的。
 5. 提交标题符合第 3 节的分类，正文写清问题、改动与证据。
+
+
+72. `os/StarryOS/kernel/src/pseudofs/dev/tty/terminal/job_axtest.rs` 的既有前台锁上下文回归可用有界观察任务和持锁者真实停放，强制PI mutex进入睡眠等待；保留全部IRQ、前台组、阻塞与完成断言，不改变生产TTY或锁实现。旧用例允许合法owner spinning却强求Blocked的红绿证据见`MOSSOS-PERFORMANCE.md`第97节。

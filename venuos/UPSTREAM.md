@@ -554,3 +554,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 57. 已证明空匿名保护的元数据路径
 
 `os/StarryOS/kernel/src/mm/aspace/mod.rs` 仅在原fresh-PTE完整门禁和空叶/无拆分证明下直接复用原VMA successor准备与替换；省去Cow空on_protect及重复空叶扫描。原所有者、population、完整rollback和fresh发布协议不变，默认策略及一般保护路径保持；沿用原接缝，证明与真实性能淘汰记录见`MOSSOS-PERFORMANCE.md`第96节。
+
+
+## 58. 前台锁回归强制持锁者停放
+
+`os/StarryOS/kernel/src/pseudofs/dev/tty/terminal/job_axtest.rs` 只调整已有axtest的争用驱动：持锁者join有界观察任务而真实停放，观察到原读取者Blocked才打开组锁。原所有断言、原两秒故障界限与生产实现保持；源码模块仅在`cfg(all(test, axtest))`编译。原用例两次同一二进制失败及复现原理见`MOSSOS-PERFORMANCE.md`第97节。

@@ -1747,3 +1747,16 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 96.3 复用行为证明
 
 继续复用253 native：fresh目标0且CPU footprint仍1、普通resident保护目标1、旧NONE/无slot/epoch的mandatory NoMemory回滚，以及zero/LazyFree/fork/THP/pending/repair全部原断言。性能重构不新增复制实现的计数测试；生产冻结后执行原双架构MM及RV文件两项/arena三项，再按正式同核冷缓存比较。当前只是候选，不预记通过或收益。
+
+
+## 97. 前台锁回归的合法自旋状态
+
+89 已通过164项Clippy、双架构真实生产/全部冻结产物/MM及RV文件能力两项、arena三项，独立arena为1826.66/288.40/287.27 ms。但native是252通过、1失败，失败在既有TTY前台锁测试的“读取者从未Blocked”；全部MM断言通过。同一源码、同一编译产物再次执行仍为该失败，原日志和精确ELF/BIN/AXBT/AXKS/源码已先保存在`native89-tty-failure`，未把重跑当作绿色。
+
+### 97.1 错误的测试前置条件
+
+`PiMutex::wait_for_handoff` 在owner仍on-CPU、当前waiter仍最紧急且没有重调度请求时允许 `spin_on_owner`。原用例持组锁并循环yield；yield可立即再次选择同一owner，合法自旋不保证读取者进入Blocked，故“争用必定park”的测试前提不成立。TTY生产实现与89的fresh空保护没有这条调用关系，不能通过改动生产mutex或放宽原Blocked断言处理该失败。
+
+### 97.2 强制睡眠的原行为证明
+
+用原用例内一个有界观察任务监测读取者状态，持锁者在仍持组锁时join观察者。join使owner真正离开CPU，读取者不能继续对运行中owner自旋而必须进入原sleeping锁等待；观察者仅在确认Blocked或原两秒deadline到期后返回。持锁者随后打开组锁并保留原Blocked、join成功、前台身份、实际组锁访问和IRQ开启全部断言；不增加重复测试、任意sleep或无限重试。该文件仅在test+axtest编译，不改变生产TTY或PI实现，已登记独立接缝；绿色仍待实际运行。
