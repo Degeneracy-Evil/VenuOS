@@ -495,3 +495,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 44. 原缓存工作集参数扩展
 
 `fs/ax-fs-ng/src/file/cache/reclaim.rs` 在默认关闭 wide 特征下选择 512 的登记前清理保留目标，原 128 和零目标不变。`fs/ax-fs-ng/Cargo.toml` 与 `os/StarryOS/kernel/Cargo.toml` 单调接线，复用原登记表和全部回收/持久性流程，不引入新的状态所有者。设计、通用证明与实际筛选见 `MOSSOS-PERFORMANCE.md` 第 83 节。
+
+## 45. 撤回未获收益的 VMA 建树实验
+
+第七十七轮恢复 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 中第 39、40 节实验前的 fragment/完整保护更新和 AVL 构造路径，保留第 41 节短期借用与无合并检查及通用保护回归。两项生产优化的完整测量未证明收益，历史说明仅作为实验记录，实际恢复与验证见 `MOSSOS-PERFORMANCE.md` 第 84 节。
