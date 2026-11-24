@@ -166,6 +166,8 @@
 
 第七十八轮撤回第 69 项条件 IRQ 写入，原入口逐字恢复；代码生成与缓存组合及完整结果见 `MOSSOS-PERFORMANCE.md` 第 85 节。
 
+71. `os/StarryOS/kernel/src/mm/aspace/{mod,backend/cow}.rs` 的保护事务可按默认关闭策略复用既有 rmap 独占证明，对严格匹配的 Present 私有匿名 slot 恢复写权限；零页、文件、LazyFree、共享和旧 TLB 义务保留原写缺页，红绿证明及完整约束见 `MOSSOS-PERFORMANCE.md` 第 86 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

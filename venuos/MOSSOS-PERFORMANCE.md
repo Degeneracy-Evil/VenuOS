@@ -1558,3 +1558,21 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 独立八路径诊断使用相同静态 C 程序和私有镜像，固定官方 8 核/8 GiB/QEMU，在 NUMA0 的 60–79 CPU 与完整测量错开物理核运行。第七十七轮 getpid、打开读取关闭、同权限 mprotect 快于 MossOS，普通匿名/文件映射接近；4,000 次真实权限切换为 633.81 ms 对 MossOS 214.71 ms，200 次 fork/exit 为 657.41/427.94 ms，100 次 vfork/exec 为 894.34/353.92 ms。全部八项完成且镜像校验不变；这些数值仅定位路径，不构成 BuildStorm 成绩或可加总的耗时归因。原始代码、fixture 和输出在本地 `logs/mossos-20261123/path-bench`。
 
 先用恢复后的 ax-runtime 定向 Clippy 与双架构实际抢占/IPI 证明原协议，再冻结本轮完整产物、运行已有 MM/文件能力回归和完整官方编译。第七十七轮的 253 项内核和缓存通用证明已通过；本轮不重复同一恢复实现的内核全组。新的独占匿名页写权限或保护叶快照复用仍只是待验证的后续方向，没有在本轮实现。
+
+## 86. 独占匿名页增加写权限的候选
+
+第七十九轮针对独立诊断中真实权限切换较慢的路径。原私有 COW 策略在 `mprotect(+W)` 后无条件去除 PTE WRITE，独占匿名页随后也必须再次缺页；[Linux v6.12 can_change_pte_writable](https://github.com/torvalds/linux/blob/v6.12/mm/mprotect.c) 允许在匿名独占等门禁满足时直接赋予写权限。本轮选择其保守子集，默认关闭 `venuos-mprotect-exclusive`，先增强真实测试证明旧实现失败，再接入生产代码。
+
+### 86.1 原事务内的严格子集
+
+拟在原保护过程、原回滚 preimage 与 receipt 内，只对当前 MM 拥有一致 Present MappingSlot、物理地址/页大小/MappingId 均匹配、原 PTE 可读、来源为私有匿名、PageObject 为 Present/Anon 且由同一 MM 独占的页恢复 WRITE。复用已有写缺页的 `exclusively_mapped_by` 证明，明确排除全局零页、文件/缓存页、共享映射、LazyFree、待确认 TLB 和 NeedsRepair。最大权限、memfd 检查、同权限 no-op 与所有退出/TLB 路径不变，没有另建页所有者或绕过 COW。
+
+当前 MM 元数据锁覆盖检查和 PTE 更新；fork 在同一锁内把子 slot/rmap 发布完成，因此独占检查后不能并发产生另一个 MM 的映射。文件缓存外部发布不适用于私有匿名来源，匿名回收和 LazyFree 也先取得同一 MM 锁。未来若增加 softdirty 或 userfaultfd 写保护，必须把对应阻挡门禁接入该候选，不能复用本次有限范围作支持声明。
+
+### 86.2 替代方案与失败
+
+保留旧写缺页最保守但继续重复完整缺页事务；根据 Arc strong_count 或单独 mapcount 推断独占不足以证明 rmap 所有者，因此不采用。整体改写 backend 保护接口会扩大迁移，本候选只在原 AddrSpace 事务中消费已验证 slot 和已有页面身份。新增 PTE 更新若失败，仍由原 `abort_unpublished_protection` 恢复全部 preimage、VMA、统计与大页拆分；发布待确认则继续原 receipt 接管。关闭特征恢复原保守策略，无持久迁移。
+
+### 86.3 确定性证明
+
+增强原保护回滚用例，先证明独占匿名 R→RW 不换帧/slot/RSS 且直接可写，再故障注入证明新增 WRITE 回滚为原只读，随后证明 LazyFree 必须继续写缺页并恢复 Present。原 fork/COW 部分增加真实权限往返仍保持父子只读共享；原零页用例增加同样往返且全局零页仍不记 RSS。原 pending/repair 及失败回滚断言完整保留。先用仅开特征但无实现的旧路径观察新独占断言失败，保存原 ELF/BIN/日志，再实现并运行同一组 253 项与系统 MM/文件回归，最后才测性能。独立 MM 领域审查仍是合入上游前置，当前仅进行实验分支验证。

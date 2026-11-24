@@ -2289,6 +2289,79 @@ fn mprotect_unpublished_commit_restores_pte_and_vma_for_test() -> bool {
     {
         return false;
     }
+    #[cfg(feature = "venuos-mprotect-exclusive")]
+    {
+        use ax_runtime::hal::trap::PageFaultFlags;
+
+        use super::super::{FaultResult, MappingSlotKey, PageState};
+
+        let original = aspace.pt.query(start).unwrap();
+        let key = MappingSlotKey {
+            space_id: aspace.id,
+            va: start,
+        };
+        let slot = aspace.mapping_slots.get(&key).unwrap().clone();
+        let resident = aspace.resident_page_counts().anon;
+        aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+        assert!(
+            !aspace
+                .pt
+                .query(start)
+                .unwrap()
+                .1
+                .contains(MappingFlags::WRITE)
+        );
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        let restored = aspace.pt.query(start).unwrap();
+        assert_eq!(restored.0, original.0);
+        assert_eq!(restored.2, original.2);
+        assert!(
+            restored.1.contains(MappingFlags::WRITE),
+            "exclusive anonymous protection must restore write without a fault"
+        );
+        assert!(Arc::ptr_eq(aspace.mapping_slots.get(&key).unwrap(), &slot));
+        assert_eq!(aspace.resident_page_counts().anon, resident);
+
+        aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+        let epoch = aspace.vm_epoch();
+        aspace.mutation_gate.fail_next_commit_before_publish();
+        assert!(aspace.protect(start, PAGE_SIZE_4K, writable).is_err());
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(
+            aspace.pt.query(start).unwrap(),
+            (original.0, readonly, original.2)
+        );
+        assert_eq!(aspace.vma_root.lookup(start).unwrap().rights, readonly);
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert!(
+            aspace
+                .pt
+                .query(start)
+                .unwrap()
+                .1
+                .contains(MappingFlags::WRITE)
+        );
+
+        aspace.mark_lazy_free(start, PAGE_SIZE_4K).unwrap();
+        assert_eq!(slot.page.state(), PageState::LazyFree);
+        aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert!(
+            !aspace
+                .pt
+                .query(start)
+                .unwrap()
+                .1
+                .contains(MappingFlags::WRITE)
+        );
+        assert_eq!(slot.page.state(), PageState::LazyFree);
+        assert!(matches!(
+            aspace.handle_page_fault_result(start, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+        assert_eq!(slot.page.state(), PageState::Present);
+        assert_eq!(aspace.pt.query(start).unwrap().0, original.0);
+    }
     #[cfg(feature = "venuos-mprotect-unchanged")]
     {
         use ax_runtime::hal::trap::PageFaultFlags;
@@ -2303,6 +2376,17 @@ fn mprotect_unpublished_commit_restores_pte_and_vma_for_test() -> bool {
         let child = aspace.try_clone().unwrap();
         let cow = aspace.pt.query(start).unwrap();
         assert!(!cow.1.contains(MappingFlags::WRITE));
+        #[cfg(feature = "venuos-mprotect-exclusive")]
+        {
+            aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+            aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+            assert_eq!(
+                aspace.pt.query(start).unwrap(),
+                cow,
+                "a fork-shared anonymous page must remain write-protected"
+            );
+            assert_eq!(child.lock().pt.query(start).unwrap(), cow);
+        }
         let epoch = aspace.vm_epoch();
         aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
         assert_eq!(aspace.vm_epoch(), epoch);
@@ -3740,6 +3824,17 @@ mod tests {
                 .values()
                 .all(|slot| ZeroPage::owns(&slot.page))
         );
+
+        #[cfg(feature = "venuos-mprotect-exclusive")]
+        {
+            parent
+                .protect(start, PAGE_SIZE_4K * 2, flags - MappingFlags::WRITE)
+                .unwrap();
+            parent.protect(start, PAGE_SIZE_4K * 2, flags).unwrap();
+            assert_eq!(parent.pt.query(start).unwrap(), first);
+            assert_eq!(parent.pt.query(start + PAGE_SIZE_4K).unwrap(), second);
+            assert_eq!(parent.resident_page_counts().total(), 0);
+        }
 
         let child = parent.try_clone().unwrap();
         let mut child = child.lock();

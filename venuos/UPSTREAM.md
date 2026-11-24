@@ -503,3 +503,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 46. 恢复原 IRQ 入口
 
 第七十八轮恢复 `os/arceos/modules/axruntime/src/guard/mod.rs::enter_irq` 在第 43 节实验前的全部原实现。真实双架构功能曾通过，但完整开发筛选没有支持保留条件写入，不将功能通过当成性能收益。当前组合及验证见 `MOSSOS-PERFORMANCE.md` 第 85 节。
+
+## 47. 独占匿名保护候选与先行证明
+
+`os/StarryOS/kernel/Cargo.toml` 声明默认关闭保护候选，`backend/cow.rs` 增强既有真实 COW/零页/回滚用例；生产接入限制在 `aspace/mod.rs` 的原保护事务和 `backend/cow.rs` 已有页面身份查询边界，不引入新所有者。先观察旧实现的新断言失败，候选约束与后续实现/验证见 `MOSSOS-PERFORMANCE.md` 第 86 节。
