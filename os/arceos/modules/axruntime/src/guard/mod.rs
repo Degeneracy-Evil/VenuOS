@@ -383,23 +383,6 @@ fn claim_preempt_exit_scheduler(origin: PreemptExitOrigin, irqs_were_enabled: bo
 #[inline(always)]
 pub(crate) fn enter_lock_preempt() -> Option<cpu_local::PreemptionToken> {
     if !ax_cpu::interrupt::irqs_enabled() {
-        // SAFETY: this observation retains IRQ exclusion through the call.
-        return unsafe { enter_lock_preempt_after_irq_save(false) };
-    }
-    Some(cpu_local::enter_preemption())
-}
-
-/// Enters lock preemption using the IRQ state captured by a native save.
-///
-/// # Safety
-/// Local IRQs must be disabled throughout this call, and `was_enabled` must
-/// be the exact state returned by the caller's matching save operation.
-#[cfg(not(any(test, feature = "host-test")))]
-#[inline(always)]
-pub(crate) unsafe fn enter_lock_preempt_after_irq_save(
-    was_enabled: bool,
-) -> Option<cpu_local::PreemptionToken> {
-    if !was_enabled {
         // SAFETY: local IRQs stay disabled throughout this non-escaping
         // observation. It cannot block or enable IRQs, so it retains this CPU
         // and excludes ordinary guard-state writers for the complete read.

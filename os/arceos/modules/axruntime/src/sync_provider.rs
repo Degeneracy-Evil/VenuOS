@@ -11,52 +11,6 @@ use ax_task::runtime::{cpu::LocalIrqState, task_runtime};
 #[cfg(all(feature = "host-test", not(target_os = "none")))]
 mod host_mutex;
 
-// This native provider owns the 0/1 IRQ representation used by runtime_impl.
-// The generic bridge never interprets or manufactures that representation.
-#[cfg(not(any(test, feature = "host-test")))]
-mod combined_context {
-    use core::marker::PhantomData;
-
-    use ax_task::runtime::sync::ContextState;
-
-    use super::{LocalIrqState, task_runtime};
-
-    struct PendingLocalIrq {
-        state: Option<LocalIrqState>,
-        _not_send_or_sync: PhantomData<*mut ()>,
-    }
-
-    impl PendingLocalIrq {
-        fn into_state(mut self) -> LocalIrqState {
-            self.state.take().expect("pending IRQ state must be owned")
-        }
-    }
-
-    impl Drop for PendingLocalIrq {
-        fn drop(&mut self) {
-            if let Some(state) = self.state.take() {
-                // SAFETY: this exact save belongs to the same still-pinned CPU;
-                // failed preemption entry has not published either token.
-                unsafe { task_runtime::local_irq_restore(state) };
-            }
-        }
-    }
-
-    pub(super) fn enter() -> ContextState {
-        let irq = task_runtime::local_irq_save_and_disable();
-        let pending = PendingLocalIrq {
-            state: Some(irq),
-            _not_send_or_sync: PhantomData,
-        };
-        // SAFETY: the live pending save keeps IRQs disabled, and this native
-        // runtime's matching save owns exactly the 0/1 enabled-state cookie.
-        let preempt =
-            unsafe { crate::guard::enter_lock_preempt_after_irq_save(irq.into_raw() != 0) }
-                .map_or(0, cpu_local::PreemptionToken::into_raw);
-        ContextState::new(preempt, pending.into_state().into_raw())
-    }
-}
-
 fn context_preempt_enter() -> usize {
     crate::guard::enter_lock_preempt().map_or(0, cpu_local::PreemptionToken::into_raw)
 }
@@ -103,10 +57,6 @@ fn context_hardirq_exit() {
 
 static CONTEXT_OPERATIONS: ax_task::runtime::sync::ContextOperations =
     ax_task::runtime::sync::ContextOperations {
-        #[cfg(not(any(test, feature = "host-test")))]
-        preempt_irqsave_enter: Some(combined_context::enter),
-        #[cfg(any(test, feature = "host-test"))]
-        preempt_irqsave_enter: None,
         preempt_enter: context_preempt_enter,
         preempt_exit: context_preempt_exit,
         preempt_exit_irq_return: context_preempt_exit_irq_return,

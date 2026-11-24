@@ -50,7 +50,6 @@ fn no_op() {}
 
 fn operations() -> ContextOperations {
     ContextOperations {
-        preempt_irqsave_enter: None,
         preempt_enter,
         preempt_exit,
         preempt_exit_irq_return,
@@ -70,34 +69,18 @@ fn combined_bridge_preserves_tokens_and_restores_irq_before_preempt() {
     let _serial = TEST_LOCK.lock().unwrap();
     take_events();
 
-    fn paired_enter() -> ContextState {
-        let irq = irq_save_and_disable();
-        ContextState::new(preempt_enter(), irq)
-    }
-
-    for paired in [false, true] {
-        let mut provider = operations();
-        if paired {
-            provider.preempt_irqsave_enter = Some(paired_enter);
-        }
-        let state = context_enter(CONTEXT_PREEMPT_IRQSAVE, &provider);
-        assert_eq!(state, ContextState::new(PREEMPT_TOKEN, IRQ_TOKEN));
-        let expected = if paired {
-            [Event::IrqDisable, Event::PreemptEnter]
-        } else {
-            [Event::PreemptEnter, Event::IrqDisable]
-        };
-        assert_eq!(take_events(), expected);
-
-        context_exit(CONTEXT_PREEMPT_IRQSAVE, state, &provider);
-        assert_eq!(
-            take_events(),
-            [
-                Event::IrqRestore(IRQ_TOKEN),
-                Event::PreemptExit(PREEMPT_TOKEN)
-            ]
-        );
-    }
+    let provider = operations();
+    let state = context_enter(CONTEXT_PREEMPT_IRQSAVE, &provider);
+    assert_eq!(state, ContextState::new(PREEMPT_TOKEN, IRQ_TOKEN));
+    assert_eq!(take_events(), [Event::PreemptEnter, Event::IrqDisable]);
+    context_exit(CONTEXT_PREEMPT_IRQSAVE, state, &provider);
+    assert_eq!(
+        take_events(),
+        [
+            Event::IrqRestore(IRQ_TOKEN),
+            Event::PreemptExit(PREEMPT_TOKEN)
+        ]
+    );
 }
 
 #[test]

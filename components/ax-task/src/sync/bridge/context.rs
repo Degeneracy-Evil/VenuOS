@@ -8,11 +8,6 @@ pub(super) const CONTEXT_PREEMPT_IRQSAVE: u8 = 3;
 /// Runtime callbacks used by the external synchronization provider.
 #[derive(Clone, Copy)]
 pub struct ContextOperations {
-    /// Optional paired acquire using this provider's same preemption/IRQ tokens.
-    /// The provider may save IRQs before entering preemption exclusion, but must
-    /// unwind partial acquisition itself. Release always restores IRQs first.
-    /// `None` retains the separate preemption-then-IRQ acquire protocol.
-    pub preempt_irqsave_enter: Option<fn() -> ContextState>,
     pub preempt_enter: fn() -> usize,
     pub preempt_exit: unsafe fn(usize),
     pub preempt_exit_irq_return: unsafe fn(usize),
@@ -74,7 +69,6 @@ impl ContextState {
     }
 }
 
-#[inline(always)]
 pub fn context_enter(context: u8, operations: &ContextOperations) -> ContextState {
     let backend = ExternalContext(operations);
     match context {
@@ -82,9 +76,6 @@ pub fn context_enter(context: u8, operations: &ContextOperations) -> ContextStat
         CONTEXT_PREEMPT => ContextState::new(backend.preempt_enter(), 0),
         CONTEXT_IRQSAVE => ContextState::new(0, backend.irq_save_and_disable()),
         CONTEXT_PREEMPT_IRQSAVE => {
-            if let Some(enter) = operations.preempt_irqsave_enter {
-                return enter();
-            }
             let (preempt, irq) = enter_preempt_irqsave(&backend);
             ContextState::new(preempt, irq)
         }
@@ -92,7 +83,6 @@ pub fn context_enter(context: u8, operations: &ContextOperations) -> ContextStat
     }
 }
 
-#[inline(always)]
 pub fn context_exit(context: u8, state: ContextState, operations: &ContextOperations) {
     let backend = ExternalContext(operations);
     match context {

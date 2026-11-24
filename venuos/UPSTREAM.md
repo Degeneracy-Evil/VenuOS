@@ -400,3 +400,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 24. COW 索引相同区间复用
 
 第 59 项接缝在同大小区间的失效节点中原位换 owner，避免 delete/insert 两次 AVL 重平衡；节点范围和树结构不变，旧 owner 保留在 reservation 到锁外销毁。不同大小区间仍走完整重叠验证和原回收，保留 stale reservation 与 live owner 拒绝，见 `MOSSOS-PERFORMANCE.md` 第 59 节。
+
+
+## 25. 同步候选恢复
+
+第 56、57 项接缝在第五十三轮恢复原生产协议和内联边界，删除新增可选配对字段及 native provider 路径；原 opaque token 测试保留在现有 provider 所属集成测试中。改动边界和开发计时依据见 `MOSSOS-PERFORMANCE.md` 第 60 节。
