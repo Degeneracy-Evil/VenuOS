@@ -185,6 +185,13 @@ bitflags::bitflags! {
     }
 }
 
+// Keep speculative residency below the smallest anonymous huge-page size.
+const ANONYMOUS_PREFAULT_LIMIT: usize = if cfg!(feature = "venuos-mmap-prefault-wide") {
+    1024 * 1024
+} else {
+    128 * 1024
+};
+
 pub fn sys_mmap(
     current: &crate::task::UserTaskRef,
     addr: usize,
@@ -802,7 +809,7 @@ pub fn sys_mmap(
         && map_type == MmapFlags::PRIVATE
         && page_size == PAGE_SIZE_4K
         && addr == 0
-        && length <= 128 * 1024
+        && length <= ANONYMOUS_PREFAULT_LIMIT
         && !populate
         && !map_flags.intersects(
             MmapFlags::FIXED | MmapFlags::FIXED_NOREPLACE | MmapFlags::STACK | MmapFlags::NORESERVE,
