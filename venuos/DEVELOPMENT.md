@@ -158,6 +158,8 @@
 
 68. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的写权限能力检查可在完整单 VMA 覆盖时借用原 operation，并仅收集实际共享文件 lease；原能力、seal、最大权限与逐片段提交不变，既有 Linux 对照缺口和验证见 `MOSSOS-PERFORMANCE.md` 第 80 节。
 
+69. `os/arceos/modules/axruntime/src/guard/mod.rs` 的 IRQ 入口可在硬件已关闭时保留 compiler fence 而省去重复状态写入；原 bool、状态计数、所有者和退出顺序保持，关键双架构验证及设计见 `MOSSOS-PERFORMANCE.md` 第 81 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

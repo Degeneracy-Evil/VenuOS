@@ -1484,3 +1484,17 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 复用未修改的 `test-mprotect-maywrite` 和 `test-memfd-write-busy`，通过原 system/CMake 工程和每程序独立命名空间 runner 构建运行。冻结第七十一轮旧实现的两个程序全部通过，fixture 镜像中实际二进制逐字节校验；本轮冻结内核再执行相同镜像，覆盖私有只读文件加写/COW、执行段恢复、共享文件写能力、写密封和部分保护/解除映射。沿用定向 Clippy 和 MM 回归，在该关键点完成后进行完整官方编译。按用户快速迭代授权，不为单个临时分配变化重复内核全组。
 
 已确认的既有差异 MOSS80.1：相同输入在 Linux 6.12.116 为 1/2。私有 COW 程序通过；memfd 程序中“已有只读 MAP_SHARED 映射时 F_SEAL_WRITE 成功”的检查失败，随后所谓 sealed mprotect 检查也失败。Starry 的 `file/memfd.rs::memfd_from_shared_writable_area` 仅按当前 WRITE 计数，与 Linux `mm/memfd.c::memfd_add_seals` 经 `mapping_deny_writable` 的写能力限制不同。该基线差异在本轮实现前已复现，当前性能改动保留原能力和计数语义，没有修改旧测试、放宽 matcher 或把其通过描述成完整 Linux 兼容；最终 fcntl/mprotect 对照须明确此限制。
+
+## 81. 已关 IRQ 的嵌套 guard 省去重复状态写入
+
+第七十四轮检查字节分配器内外两层 guard 的架构成本。全局 heap gate 保持原互斥，公开 SlabTrait 仍使用 IRQ 安全锁；即使嵌套进入时硬件 IRQ 已关闭，原 `enter_irq` 仍写状态寄存器关闭一次。与第四十一轮“总是交换保存 IRQ”的实验不同，本轮保留原先读状态的入口，仅对已经关闭的情况省去写入，不改变抢占获取协议。
+
+### 81.1 关闭状态与编译器边界
+
+原入口观察 IRQ 开启时继续原 `disable_irqs`，允许观察后发生正常中断或迁移；原观察关闭时，普通本地 IRQ 不可能在后续非逃逸路径自行开启，CPU 局部所有者仍由该排斥范围固定。省去的原语带有 compiler memory clobber，因此该分支显式执行 SeqCst `compiler_fence`，只保持原编译器临界区边界，不增加硬件内存屏障。随后仍以原 bool 调用同一个 `RuntimeGuardState::enter_irq`，嵌套计数、原始 IRQ 恢复、None token、调度决定和析构顺序完全沿用原实现。没有新的 unsafe、原子共享状态或平台接口。
+
+### 81.2 独立筛选与关键验证
+
+`build-riscv64-qemu-irq-nested.toml` 沿用第七十三轮其余配置，关闭没有独立收益的文件关闭开关。同节点第六十七/六十八轮为 837.38/837.84 s，Node 1 第六十五/六十九轮为 822.53/823.93 s，尚不能支持保留该开关；后两轮另有堆和局部内联差异，不把组合差值解释成单项收益。原文件锁源码先保留为未选实验，最终清理按所选产物处理。
+
+本轮复用真实双架构 `task-preempt-guard` 与 `task-ipi`，后者明确比较 IRQ 开启/关闭调用的前后状态和远程回调次数，验证嵌套关闭路径不提前启用 IRQ；定向 ax-runtime Clippy 与正式生产冻结随后执行。纯 compiler fence 或 CSR 条数不作为性能成功依据，完整官方编译决定保留，最终时仍用串行冷缓存比较。高风险 runtime 合入前继续需要独立领域审查，当前只进行已授权实验分支迭代。

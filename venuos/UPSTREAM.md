@@ -487,3 +487,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 42. 单 VMA 写能力检查临时分配
 
 `os/StarryOS/kernel/src/mm/aspace/mod.rs` 对已证明完整单 VMA 覆盖的非空区间借用原 operation 执行能力检查，仅为实际共享文件 lease 准备输出列表。跨 VMA/空洞/空范围继续原流程；seal、最大权限和 protect 事务不变。真实私有 COW/共享 memfd 输入及 Linux 基线差异在实现前保存，设计和验证见 `MOSSOS-PERFORMANCE.md` 第 80 节。
+
+## 43. 已关闭 IRQ 的重复写入
+
+`os/arceos/modules/axruntime/src/guard/mod.rs::enter_irq` 在原状态读取已证明关闭 IRQ 时用 compiler fence 保持原编译器边界，省去重复的硬件状态写入；开启时仍调用原 disable，原 guard 状态与恢复协议不变。没有新增 unsafe 或共享状态，设计和真实双架构验证见 `MOSSOS-PERFORMANCE.md` 第 81 节。
