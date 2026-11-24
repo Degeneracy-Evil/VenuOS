@@ -69,6 +69,7 @@ impl ContextState {
     }
 }
 
+#[inline(always)]
 pub fn context_enter(context: u8, operations: &ContextOperations) -> ContextState {
     let backend = ExternalContext(operations);
     match context {
@@ -83,6 +84,7 @@ pub fn context_enter(context: u8, operations: &ContextOperations) -> ContextStat
     }
 }
 
+#[inline(always)]
 pub fn context_exit(context: u8, state: ContextState, operations: &ContextOperations) {
     let backend = ExternalContext(operations);
     match context {

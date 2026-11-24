@@ -440,3 +440,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 32. 对齐查询跨度
 
 第 42 项接缝的 mmap 放置回调只把传给 find_free_area 的搜索跨度向上取整，以满足底层 size/alignment 契约；实际映射仍为原长度。取整失败和较大空洞不可用保留 4 KiB 回退，不扩大 VMA/PTE/RSS。设计与前序未生效观测见 `MOSSOS-PERFORMANCE.md` 第 68 节。
+
+
+## 33. 原协议同步内联对照
+
+第 57 项接缝仅在恢复的原上下文协议上再次对照八个完整事务的编译属性，不恢复配对操作表或新 provider。源代码语义与退出次序不变，独立对照和验证见 `MOSSOS-PERFORMANCE.md` 第 69 节。

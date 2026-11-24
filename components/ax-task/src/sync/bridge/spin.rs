@@ -41,6 +41,7 @@ pub struct RwLockAcquireRequest<'lock> {
 }
 
 /// Acquires an external exclusive spin lock through the native state machine.
+#[inline(always)]
 pub fn spin_acquire(
     request: SpinAcquireRequest<'_>,
     operations: &ContextOperations,
@@ -52,6 +53,7 @@ pub fn spin_acquire(
 }
 
 /// Attempts an external exclusive spin acquisition through the native state machine.
+#[inline(always)]
 pub fn spin_try_acquire(
     request: SpinAcquireRequest<'_>,
     operations: &ContextOperations,
@@ -68,6 +70,7 @@ pub fn spin_try_acquire(
 }
 
 /// Releases an external exclusive spin lock and its execution context.
+#[inline(always)]
 pub fn spin_release(
     locked: &AtomicBool,
     lock_addr: usize,
@@ -99,6 +102,7 @@ pub fn spin_is_locked(locked: &AtomicBool) -> bool {
 }
 
 /// Acquires an external spin read-write lock through the native state machine.
+#[inline(always)]
 pub fn rwlock_acquire(
     request: RwLockAcquireRequest<'_>,
     operations: &ContextOperations,
@@ -111,6 +115,7 @@ pub fn rwlock_acquire(
 }
 
 /// Attempts an external spin read-write acquisition through the native state machine.
+#[inline(always)]
 pub fn rwlock_try_acquire(
     request: RwLockAcquireRequest<'_>,
     operations: &ContextOperations,
@@ -128,6 +133,7 @@ pub fn rwlock_try_acquire(
 }
 
 /// Releases an external spin read-write acquisition and its context.
+#[inline(always)]
 pub fn rwlock_release(
     state: &AtomicUsize,
     lock_addr: usize,
