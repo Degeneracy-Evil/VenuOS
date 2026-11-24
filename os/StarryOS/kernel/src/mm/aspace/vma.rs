@@ -790,6 +790,31 @@ impl VmaEntry {
         Some(Self::new(snapshot, operation))
     }
 
+    /// Validates the ordinary fragment before choosing its final owner.
+    /// Returns only a thin entry pointer and whether the predecessor joined;
+    /// no unpublished body entry or snapshot Arc is needed on that path.
+    fn fragment_with_permissions_merging_left(
+        &self,
+        start: VirtAddr,
+        end: VirtAddr,
+        id: VmaId,
+        rights: MappingRights,
+        reported_rights: MappingRights,
+        previous: &Self,
+    ) -> Option<(Arc<Self>, bool)> {
+        let range = VirtAddrRange::new(start, end);
+        let mut snapshot = self.snapshot.fragment(start, end, id)?;
+        let operation = self.operation.fragment(self.snapshot.range, range).ok()?;
+        snapshot.rights = rights;
+        snapshot.reported_rights = reported_rights;
+        if previous.snapshot.can_merge_with(&snapshot) {
+            let merged = previous.snapshot.merge_through(&snapshot)?;
+            Some((Self::new(merged, previous.operation.clone()), true))
+        } else {
+            Some((Self::new(snapshot, operation), false))
+        }
+    }
+
     fn extended_right(&self, additional_size: usize) -> Option<Arc<Self>> {
         if additional_size == 0 {
             return Some(Arc::new(self.clone()));
@@ -1545,14 +1570,47 @@ impl VmaMap {
             updated = updated.insert_entry_owned(head)?;
         }
 
-        let body = source.fragment_with_permissions(
-            intersection.start,
-            intersection.end,
-            retained_id.take().unwrap_or_else(allocate_vma_id),
-            rights,
-            reported_rights,
-        )?;
-        updated = updated.insert_entry_merging_left_owned(body)?;
+        let body_id = retained_id.take().unwrap_or_else(allocate_vma_id);
+        // A nonempty predecessor cannot end at source offset zero.
+        let previous =
+            if source.snapshot.source_offset.get() == 0 && intersection.start == source.start() {
+                None
+            } else {
+                intersection
+                    .start
+                    .checked_sub(1)
+                    .and_then(|address| updated.lookup_entry(address))
+            };
+        let (body, merged_left) = if let Some(previous) = previous.as_deref() {
+            source.fragment_with_permissions_merging_left(
+                intersection.start,
+                intersection.end,
+                body_id,
+                rights,
+                reported_rights,
+                previous,
+            )?
+        } else {
+            (
+                source.fragment_with_permissions(
+                    intersection.start,
+                    intersection.end,
+                    body_id,
+                    rights,
+                    reported_rights,
+                )?,
+                false,
+            )
+        };
+        if merged_left {
+            let previous = previous?;
+            let (next, removed) = updated.remove_entry_owned(previous.start())?;
+            if removed.snapshot.id != previous.snapshot.id {
+                return None;
+            }
+            updated = next;
+        }
+        updated = updated.insert_entry_owned(body)?;
 
         if intersection.end < source.snapshot.range.end {
             let tail = source.fragment(
@@ -1800,27 +1858,6 @@ impl VmaMap {
         insert_node(self.root.clone(), entry)
             .ok()
             .map(|root| Self { root: Some(root) })
-    }
-
-    /// Inserts a prepared permission fragment after joining its compatible
-    /// predecessor, avoiding insertion and removal of a temporary tree entry.
-    /// The ordinary coalescer still handles any longer run or right neighbor.
-    fn insert_entry_merging_left_owned(self, entry: Arc<VmaEntry>) -> Option<Self> {
-        let previous = entry
-            .start()
-            .checked_sub(1)
-            .and_then(|address| self.lookup_entry(address));
-        let Some(previous) =
-            previous.filter(|previous| previous.snapshot.can_merge_with(&entry.snapshot))
-        else {
-            return self.insert_entry_owned(entry);
-        };
-        let (updated, removed) = self.remove_entry_owned(previous.start())?;
-        if removed.snapshot.id != previous.snapshot.id {
-            return None;
-        }
-        let merged = previous.snapshot.merge_through(&entry.snapshot)?;
-        updated.insert_entry_owned(VmaEntry::new(merged, previous.operation.clone()))
     }
 
     fn insert_entry_owned(self, entry: Arc<VmaEntry>) -> Option<Self> {

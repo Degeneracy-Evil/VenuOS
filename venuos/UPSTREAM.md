@@ -564,3 +564,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 59. 保护片段在插入前合并左邻
 
 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的私有权限successor在原兼容谓词成立时，使用原merge_through及左operation先合并再插入，避免新增body树entry后马上删除。原VmaId次序、普通最终coalescer、AVL和共享旧根保持，沿用已登记VMA接缝；设计与通用证明见`MOSSOS-PERFORMANCE.md`第98节。
+
+
+## 60. 合并保护片段直接形成最终所有者
+
+`os/StarryOS/kernel/src/mm/aspace/vma.rs` 以原snapshot/operation片段验证和原合并规则直接构造最终薄Arc，返回小型合并状态；无前驱候选保持原helper，零源偏移跳过数学上不可能的合并查询。旧root、VmaId/字段、最终coalescer和AVL不变，沿用原接缝；91局部淘汰与92证明见`MOSSOS-PERFORMANCE.md`第99节。

@@ -1777,3 +1777,20 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 98.3 证明与选择
 
 复用已增强的VMA权限、旧根、完整id/区间、逆序插回和独立穷举first-fit，以及253 native的其他权限/COW/THP/pending/rollback证明。随后冻结实际生产并运行原MM/文件/arena，以同一局部输入淘汰退化后再做正式完整比较。原列表、原coalescer和原backend事务可直接回退，没有状态迁移；合入上游前仍需独立MM审查。当前只实现候选，不预记绿色或收益。
+
+
+## 99. 合并片段直接构造最终Arc
+
+91 通过164项Clippy、253 native、双架构真实生产冻结/MM及RV原文件两项和arena三项，但独立arena为1961.43/329.58/326.50 ms，相比90的1826.79/286.84/283.31 ms退化，因此未启动91完整计时。先合并的实现仍构造并马上丢弃body的entry/snapshot Arc，零源偏移的新前缀也做了必不能成功的左邻查询，92进一步去除这两项工作，完整收益仍待实际测量。
+
+### 99.1 薄返回与原验证
+
+新私有 `VmaEntry::fragment_with_permissions_merging_left` 完整调用原snapshot.fragment和operation.fragment并设置原权限，保持验证次序。仅当原can_merge_with成立时，使用原merge_through与左operation一次分配最终entry/snapshot Arc；否则仍构造原body。仅返回薄Arc和是否合并的bool，不返回大型snapshot/operation tuple。非body的原fragment与无左候选路径继续原薄Arc helper，避免扩大所有片段的准备路径。
+
+### 99.2 坐标与唯一所有者
+
+body id仍在原head之后、tail之前取得。源offset为零且body从源start开始时，非空左项的受检offset加长度不可能等于零，故可省去必败查找；其余情况沿原lookup。caller只有在helper明确返回合并时才按原左start移除并核对id，随后插入最终Arc，普通最终coalescer不变。未发布body从未进入可见root，去掉临时Arc不省略任何发布或页所有者；原source/previous root仍持有实际operation/lease，原operation片段验证即使合并也完整执行。
+
+### 99.3 保持范围与证明
+
+保留全部VMA身份/源坐标/权限/advice/锁字段、原AVL与聚合构造及旧快照；89的完整PTE/slot/rollback/TLB协议不改，无新unsafe、依赖、公开接口或特征。复用253 native的完整VMA/first-fit/旧根与MM事务及固定生产系统回归，再做同输入局部与正式完整对比；未测结果不预记绿色或收益。可直接恢复90片段实现，无状态迁移，独立MM审查仍为合入上游前置。
