@@ -1510,3 +1510,19 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 82.2 关键行为与完整负载
 
 第七十四轮 ax-runtime 定向 Clippy 与 RV64/LA64 的抢占 guard、IPI 四项真实用例均已结束且全部通过。本轮不增加 Rust 机制，不重复同一源码的每一层验证；生产构建完整退出后先冻结实际 ELF/BIN/CPIO/AXBT/AXKS，再在冻结内核上运行 MM 和私有/共享文件权限回归，随后按相同官方负载筛选。没有完整编译成绩前不保留收益结论，最终所选源码及参数仍需关键点验证和双架构冷缓存对比。
+
+## 83. 扩大原有关闭文件缓存工作集
+
+第七十六轮通过默认关闭的 `venuos-cache-retention-wide` 把登记前清理保留目标从 128 扩为 512。沿用第七十四轮 IRQ 配置与原代码生成单元设置，未叠加第七十五轮尚未取得完整结果的 CGU 参数。第三十三轮已证明原保留政策值得继续筛选，本轮仅评估较大工作集；不把先前扩大 inode 元数据缓存的失败实验当作相同机制。
+
+### 83.1 同一登记表与回收责任
+
+仍由 `GLOBAL_CACHED_FILES` 和原 inode index 持有唯一文件缓存身份，`register_cached_file` 调用同一个 `prune_with_candidate_observer`。512 是登记前清理停止目标：登记后可再加入一项，外部拥有或脏文件本来就可超过目标，不把它描述成硬上限。原 128 开关和未开启时的零保留策略不变，新 wide 特征单调包含原特征，无新的表、计数、后台任务、unsafe 或数据格式。
+
+`page_cache_reclaim` 仍在压力下按原规则逐页回收干净且未映射的缓存；`prune_cached_files`、显式同步、ext4 orphan 清理和卸载继续严格零目标，持久性与最后 inode 释放不依赖扩大后的登记目标。较大的关闭缓存可能增加驻留或查找扫描成本，必须同时检查完整运行成功、RSS 与耗时，负收益即撤回配置和特征。
+
+### 83.2 通用证明与筛选
+
+复用已有 `registration_retention_is_bounded_and_does_not_block_pressure_or_explicit_pruning`、并发重开/写后关闭与压力回收测试；这些用例验证同一个参数化清理算法，不为新的数值再增加参数回读或常量锁定测试。本轮按关键点执行受影响 ax-fs-ng/Starry 定向 Clippy 与已有标准库证明，再冻结自身完整生产产物，通过 MM 和权限/共享文件回归后运行官方编译。保持官方镜像、QEMU、核数、内存及全部保护选项，不以文件保留数量替代性能达标。
+
+地址空间研究另已核对官方 QEMU 10.0.2 的 `target/riscv/csr.c::legalize_xatp`：MODE/ASID/PPN 改变会执行 `tlb_flush`。现有内核已有 ASID 与同 MM 复用，因此当前不引入新的保留 ASID 状态，也没有修改这一硬件契约。

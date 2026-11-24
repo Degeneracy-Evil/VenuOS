@@ -491,3 +491,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 43. 已关闭 IRQ 的重复写入
 
 `os/arceos/modules/axruntime/src/guard/mod.rs::enter_irq` 在原状态读取已证明关闭 IRQ 时用 compiler fence 保持原编译器边界，省去重复的硬件状态写入；开启时仍调用原 disable，原 guard 状态与恢复协议不变。没有新增 unsafe 或共享状态，设计和真实双架构验证见 `MOSSOS-PERFORMANCE.md` 第 81 节。
+
+## 44. 原缓存工作集参数扩展
+
+`fs/ax-fs-ng/src/file/cache/reclaim.rs` 在默认关闭 wide 特征下选择 512 的登记前清理保留目标，原 128 和零目标不变。`fs/ax-fs-ng/Cargo.toml` 与 `os/StarryOS/kernel/Cargo.toml` 单调接线，复用原登记表和全部回收/持久性流程，不引入新的状态所有者。设计、通用证明与实际筛选见 `MOSSOS-PERFORMANCE.md` 第 83 节。

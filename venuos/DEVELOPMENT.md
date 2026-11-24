@@ -160,6 +160,8 @@
 
 69. `os/arceos/modules/axruntime/src/guard/mod.rs` 的 IRQ 入口可在硬件已关闭时保留 compiler fence 而省去重复状态写入；原 bool、状态计数、所有者和退出顺序保持，关键双架构验证及设计见 `MOSSOS-PERFORMANCE.md` 第 81 节。
 
+70. 第 46 项原缓存登记清理的保留目标可用单调 wide 特征从 128 扩为 512；复用原登记表、压力回收、严格清理及既有通用证明，设计与资源代价见 `MOSSOS-PERFORMANCE.md` 第 83 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

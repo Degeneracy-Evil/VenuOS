@@ -21,7 +21,9 @@ use crate::os::sync::Mutex;
 const MAX_RECLAIM_BATCH: usize = 256;
 // Explicit pruning still releases every eligible closed file. Registration
 // may retain this bounded working set; pressure reclaim can evict its pages.
-const REGISTRATION_RETAINED_FILES: usize = if cfg!(feature = "venuos-cache-retention") {
+const REGISTRATION_RETAINED_FILES: usize = if cfg!(feature = "venuos-cache-retention-wide") {
+    512
+} else if cfg!(feature = "venuos-cache-retention") {
     128
 } else {
     0

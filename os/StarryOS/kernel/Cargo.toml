@@ -44,6 +44,7 @@ venuos-heap-prefault-wide = ["venuos-heap-prefault"]
 venuos-mmap-prefault = []
 venuos-mmap-prefault-wide = ["venuos-mmap-prefault"]
 venuos-cache-retention = ["ax-fs-ng/venuos-cache-retention"]
+venuos-cache-retention-wide = ["venuos-cache-retention", "ax-fs-ng/venuos-cache-retention-wide"]
 qperf-metrics = ["ax-runtime/qperf-metrics"]
 venuos-fault-metrics = ["dep:venuos-fault-metrics", "ax-fs-ng/venuos-fault-metrics", "ax-runtime/venuos-fault-metrics"]
 # Exposes a debugfs-only synchronization hook used by the real userspace QEMU

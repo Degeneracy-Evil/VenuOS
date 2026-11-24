@@ -15,6 +15,7 @@ vfs = ["ax-sync/sleep", "ax-block/reclaim"]
 lockdep = ["axfs-ng-vfs/lockdep"]
 venuos-fault-metrics = ["dep:venuos-fault-metrics", "ax-sync/venuos-fault-metrics"]
 venuos-cache-retention = []
+venuos-cache-retention-wide = ["venuos-cache-retention"]
 
 [dependencies]
 venuos-fault-metrics = { path = "../../venuos/probes/fault-metrics", optional = true }
