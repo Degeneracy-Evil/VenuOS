@@ -1689,3 +1689,16 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 92.2 最终权限片段
 
 `VmaEntry::fragment_with_permissions` 在原snapshot/operation边界验证之后，先设置普通snapshot的最终权限，再返回最终薄Arc。原fragment委托并传原权限；省去权限body马上丢弃的临时entry及snapshot Arc。与84撤回的较大components tuple不同，这次helper返回原本就需要的Arc。没有新增unsafe、锁、页所有者、公开接口或特征；TLB、回滚、最大权限、source offset、advice与锁定字段保持。复用253项native及生产MM/文件/arena证明，不增加重复实例；计时失败即撤回，不预记收益。合入上游前仍需独立MM审查。
+
+
+## 93. 单源保护的操作列表
+
+86 通过164项Clippy、253项native、双架构真实生产/冻结/MM，以及RV原文件能力两项与arena三项。初次编排在cap真实2/2通过后误用MM成功标记而中止，修正编排检查后仅继续未执行的arena，失败日志保留，测例与判定不改。独立同一arena为1857.11/283.98/280.47 ms。严格RV正式配对为MossOS763.84 s、Venuos760.53 s，所有官方判定、连续两次零缓存与实际物理集合一致检查通过；领先0.43%，尚无正式LA与重复样本，不作最终达标结论。
+
+### 93.1 单个拥有型操作
+
+`AddrSpace::apply_protection_unpublished` 仍先准备原VMA successor。随后对非空且完整位于同一旧entry的范围，复制原 `operation_clone` 的拥有型operation，执行原 `validate_protect_range`、`protect_range`，全部成功才发布successor；避免 `mapping_operation_fragments` 的临时Vec和计数/收集两次遍历。跨VMA和空范围保留原列表与先完整验证后apply的次序。持有原MM锁，backend调用前不保留树entry借用；页、frame、snapshot、rollback与receipt不变。
+
+### 93.2 失败与证明
+
+不实现则保留每次单entry保护的无必要集合分配；直接借用entry跨backend虽可表达，却扩大树借用边界，因此继续使用原拥有型operation。无unsafe、依赖、公开接口或新特征，保持同一保护事务的不变量；复用253 native、164静态组合和生产MM/文件/arena，不新增低价值实例。源码可单独撤回，无状态迁移。完整计时未完成前不记收益，合入上游前仍需独立MM领域审查。

@@ -534,3 +534,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 53. 单源保护的片段构造
 
 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 对已证明单entry覆盖的保护省去临时列表，跨entry仍复用原coverage与收集；原body片段直接分配最终权限Arc。沿用已登记VMA接缝，不增加路径、公开接口或页所有者，失败与旧root边界见`MOSSOS-PERFORMANCE.md`第92节。
+
+
+## 54. 单源保护操作的拥有型快路
+
+`os/StarryOS/kernel/src/mm/aspace/mod.rs` 仅在已证明非空单entry覆盖时使用原拥有型operation，省去保护操作列表及其两次遍历；原验证、backend、successor发布和跨entry流程不变。沿用已登记保护接缝，设计与必要证明见`MOSSOS-PERFORMANCE.md`第93节。
