@@ -2322,8 +2322,11 @@ fn mprotect_unpublished_commit_restores_pte_and_vma_for_test() -> bool {
             aspace.mutation_gate.commit(pending).unwrap_err(),
             MutationError::TlbPending
         );
+        let pending_epoch = aspace.vm_epoch();
         let result = aspace.protect(start, PAGE_SIZE_4K, writable);
-        assert!(result.is_err() || aspace.pending_tlb_obligations() == 0);
+        // Older receipts have independent acknowledgements. This call may
+        // finish a fresh transaction while their ownership stays retained.
+        assert!(result.is_err() || aspace.vm_epoch() != pending_epoch);
         for request in aspace.pending_tlb_requests().unwrap() {
             for cpu in 0..usize::BITS as usize {
                 if request.pending() & (1usize << cpu) != 0 {
