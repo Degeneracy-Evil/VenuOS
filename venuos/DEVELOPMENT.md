@@ -152,6 +152,8 @@
 
 65. `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的保护更新可在边界完全不变时沿原位置复制更新 payload，并复用原坐标变换减少临时片段；原持久快照、聚合量和邻接合并保持，既有保护 successor 与 MM 回归验证，见 `MOSSOS-PERFORMANCE.md` 第 77 节。
 
+66. `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的私有 AVL 平衡可直接从准备好的 entry/左右子树构造最终单旋或双旋结果，避免临时根分配；共享旧节点、聚合量及事务边界不变，见 `MOSSOS-PERFORMANCE.md` 第 78 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

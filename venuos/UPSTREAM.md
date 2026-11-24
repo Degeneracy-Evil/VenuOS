@@ -475,3 +475,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 39. VMA 完整保护更新的路径复制
 
 `kernel/src/mm/aspace/vma.rs` 为同边界 entry 提供私有 payload 路径替换，节点聚合量仍由原构造器重算并保留原邻接合并；复用片段坐标准备减少保护 body 的临时 Arc 和克隆。增强既有保护 successor 的完整范围与旧快照证明，设计及验证见 `MOSSOS-PERFORMANCE.md` 第 77 节。
+
+## 40. AVL 平衡最终节点构造
+
+`os/StarryOS/kernel/src/mm/aspace/vma.rs` 的私有 `rebalance` 消费准备好的 entry/左右子树，直接构造与原算法相同的最终单旋或双旋树，省去旋转前临时 Arc 节点。所有最终节点仍由原构造器计算 gap、长度、锁定页数和 MappingId 聚合。旧根不可变、事务和公开接口不变，设计及实际验证记录见 `MOSSOS-PERFORMANCE.md` 第 78 节。

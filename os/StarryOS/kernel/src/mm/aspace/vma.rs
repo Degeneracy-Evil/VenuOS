@@ -988,57 +988,50 @@ fn balance_factor(node: &VmaNode) -> i16 {
     i16::from(node_height(&node.left)) - i16::from(node_height(&node.right))
 }
 
-fn rotate_right(node: Arc<VmaNode>) -> Arc<VmaNode> {
-    let Some(pivot) = node.left.clone() else {
-        return node;
-    };
-    let new_right =
-        VmaNode::with_children(node.entry.clone(), pivot.right.clone(), node.right.clone());
-    VmaNode::with_children(pivot.entry.clone(), pivot.left.clone(), Some(new_right))
-}
-
-fn rotate_left(node: Arc<VmaNode>) -> Arc<VmaNode> {
-    let Some(pivot) = node.right.clone() else {
-        return node;
-    };
-    let new_left =
-        VmaNode::with_children(node.entry.clone(), node.left.clone(), pivot.left.clone());
-    VmaNode::with_children(pivot.entry.clone(), Some(new_left), pivot.right.clone())
-}
-
-fn rebalance(node: Arc<VmaNode>) -> Arc<VmaNode> {
-    let balance = balance_factor(&node);
+/// Balances a prepared path node before allocating its immutable storage.
+fn rebalance(
+    entry: Arc<VmaEntry>,
+    left: Option<Arc<VmaNode>>,
+    right: Option<Arc<VmaNode>>,
+) -> Arc<VmaNode> {
+    let balance = i16::from(node_height(&left)) - i16::from(node_height(&right));
     if balance > 1 {
-        if node
-            .left
-            .as_ref()
-            .is_some_and(|left| balance_factor(left) < 0)
-        {
-            let left = node.left.as_ref().map(|left| rotate_left(left.clone()));
-            return rotate_right(VmaNode::with_children(
-                node.entry.clone(),
-                left,
-                node.right.clone(),
-            ));
+        let pivot = left.as_ref().expect("left-heavy node has a left child");
+        if balance_factor(pivot) < 0 {
+            let center = pivot
+                .right
+                .as_ref()
+                .expect("right-heavy left child has a right child");
+            let new_left = VmaNode::with_children(
+                pivot.entry.clone(),
+                pivot.left.clone(),
+                center.left.clone(),
+            );
+            let new_right = VmaNode::with_children(entry, center.right.clone(), right);
+            return VmaNode::with_children(center.entry.clone(), Some(new_left), Some(new_right));
         }
-        return rotate_right(node);
+        let new_right = VmaNode::with_children(entry, pivot.right.clone(), right);
+        return VmaNode::with_children(pivot.entry.clone(), pivot.left.clone(), Some(new_right));
     }
     if balance < -1 {
-        if node
-            .right
-            .as_ref()
-            .is_some_and(|right| balance_factor(right) > 0)
-        {
-            let right = node.right.as_ref().map(|right| rotate_right(right.clone()));
-            return rotate_left(VmaNode::with_children(
-                node.entry.clone(),
-                node.left.clone(),
-                right,
-            ));
+        let pivot = right.as_ref().expect("right-heavy node has a right child");
+        if balance_factor(pivot) > 0 {
+            let center = pivot
+                .left
+                .as_ref()
+                .expect("left-heavy right child has a left child");
+            let new_left = VmaNode::with_children(entry, left, center.left.clone());
+            let new_right = VmaNode::with_children(
+                pivot.entry.clone(),
+                center.right.clone(),
+                pivot.right.clone(),
+            );
+            return VmaNode::with_children(center.entry.clone(), Some(new_left), Some(new_right));
         }
-        return rotate_left(node);
+        let new_left = VmaNode::with_children(entry, left, pivot.left.clone());
+        return VmaNode::with_children(pivot.entry.clone(), Some(new_left), pivot.right.clone());
     }
-    node
+    VmaNode::with_children(entry, left, right)
 }
 
 fn insert_node(node: Option<Arc<VmaNode>>, entry: Arc<VmaEntry>) -> Result<Arc<VmaNode>, ()> {
@@ -1047,19 +1040,19 @@ fn insert_node(node: Option<Arc<VmaNode>>, entry: Arc<VmaEntry>) -> Result<Arc<V
     };
     if entry.snapshot.range.end <= current.entry.snapshot.range.start {
         let left = insert_node(current.left.clone(), entry)?;
-        return Ok(rebalance(VmaNode::with_children(
+        return Ok(rebalance(
             current.entry.clone(),
             Some(left),
             current.right.clone(),
-        )));
+        ));
     }
     if entry.snapshot.range.start >= current.entry.snapshot.range.end {
         let right = insert_node(current.right.clone(), entry)?;
-        return Ok(rebalance(VmaNode::with_children(
+        return Ok(rebalance(
             current.entry.clone(),
             current.left.clone(),
             Some(right),
-        )));
+        ));
     }
     Err(())
 }
@@ -1099,11 +1092,7 @@ fn remove_min(node: Arc<VmaNode>) -> (Option<Arc<VmaNode>>, Arc<VmaNode>) {
     };
     let (new_left, minimum) = remove_min(left);
     (
-        Some(rebalance(VmaNode::with_children(
-            node.entry.clone(),
-            new_left,
-            node.right.clone(),
-        ))),
+        Some(rebalance(node.entry.clone(), new_left, node.right.clone())),
         minimum,
     )
 }
@@ -1118,22 +1107,22 @@ fn remove_node(
     if start < current.entry.snapshot.range.start {
         let (left, removed) = remove_node(current.left.clone(), start);
         return (
-            Some(rebalance(VmaNode::with_children(
+            Some(rebalance(
                 current.entry.clone(),
                 left,
                 current.right.clone(),
-            ))),
+            )),
             removed,
         );
     }
     if start > current.entry.snapshot.range.start {
         let (right, removed) = remove_node(current.right.clone(), start);
         return (
-            Some(rebalance(VmaNode::with_children(
+            Some(rebalance(
                 current.entry.clone(),
                 current.left.clone(),
                 right,
-            ))),
+            )),
             removed,
         );
     }
@@ -1144,11 +1133,7 @@ fn remove_node(
         (Some(left), Some(right)) => {
             let (new_right, successor) = remove_min(right);
             (
-                Some(rebalance(VmaNode::with_children(
-                    successor.entry.clone(),
-                    Some(left),
-                    new_right,
-                ))),
+                Some(rebalance(successor.entry.clone(), Some(left), new_right)),
                 removed,
             )
         }
