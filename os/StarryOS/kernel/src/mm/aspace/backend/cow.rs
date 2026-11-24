@@ -4604,6 +4604,46 @@ fn optional_mapping_population_falls_back_only_before_publication() {
         assert_eq!(aspace.mapping_slots.len(), size / PAGE_SIZE_4K);
         assert!(!aspace.mutation_gate.needs_repair());
         aspace.reset_uninstalled_for_loader().unwrap();
+        // The mandatory protection has already succeeded in this state.
+        // A failed optional population must preserve its lazy writable VMA.
+        aspace
+            .map(
+                start,
+                size,
+                writable,
+                false,
+                MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            )
+            .unwrap();
+        let before = aspace.vm_epoch();
+        aspace.mutation_gate.fail_next_commit_before_publish();
+        aspace
+            .populate_protection_optionally(VirtAddrRange::from_start_size(start, size))
+            .unwrap();
+        assert_eq!(aspace.vm_epoch(), before);
+        assert_eq!(aspace.vma_root.lookup(start).unwrap().rights, writable);
+        assert!(aspace.mapping_slots.is_empty());
+        assert_eq!(aspace.resident_page_counts().anon, 0);
+        assert!(!aspace.mutation_gate.needs_repair());
+        for offset in (0..size).step_by(PAGE_SIZE_4K) {
+            assert!(matches!(
+                aspace.pt.query(start + offset),
+                Err(PagingError::NotMapped)
+            ));
+        }
+        aspace
+            .populate_protection_optionally(VirtAddrRange::from_start_size(start, size))
+            .unwrap();
+        assert_eq!(aspace.vm_epoch(), before.next());
+        assert_eq!(aspace.mapping_slots.len(), size / PAGE_SIZE_4K);
+        for offset in (0..size).step_by(PAGE_SIZE_4K) {
+            let address = start + offset;
+            assert!(aspace.pt.query(address).unwrap().1.contains(writable));
+            let mut bytes = [0x55; 64];
+            aspace.read(address, &mut bytes).unwrap();
+            assert_eq!(bytes, [0; 64]);
+        }
+        aspace.reset_uninstalled_for_loader().unwrap();
     }
     let start = VirtAddr::from_usize(0x6b00_0000);
     let size = 4 * PAGE_SIZE_4K;

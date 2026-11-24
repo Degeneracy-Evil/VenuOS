@@ -4460,6 +4460,17 @@ impl AddrSpace {
         access_flags: MappingFlags,
         resident_leaf_size: Option<usize>,
     ) -> StarryResult {
+        self.populate_area_for_access_classified(start, size, access_flags, resident_leaf_size)?
+            .into_result()
+    }
+
+    fn populate_area_for_access_classified(
+        &mut self,
+        start: VirtAddr,
+        size: usize,
+        access_flags: MappingFlags,
+        resident_leaf_size: Option<usize>,
+    ) -> StarryResult<AddressSpaceMutationOutcome> {
         let range =
             VirtAddrRange::try_from_start_size(start, size).ok_or(StarryError::InvalidInput)?;
         self.validate_region(start, size)?;
@@ -4467,7 +4478,7 @@ impl AddrSpace {
         if (resident_leaf_size.is_some() || self.can_access_range(start, size, access_flags))
             && self.materialized_range_satisfies_access(range, access_flags)
         {
-            return Ok(());
+            return Ok(AddressSpaceMutationOutcome::Complete);
         }
         let preimage = self.capture_mapping_preimage(range)?;
         let graph_preimage = self.capture_mapping_graph_snapshot(&[range])?;
@@ -4498,7 +4509,9 @@ impl AddrSpace {
         if let Err(error) =
             self.set_mapping_graph_receipt_delta(&mut mutation, &graph_preimage, &[range])
         {
-            return self.abort_unpublished_mapping_mutation(range, preimage, error);
+            return self
+                .abort_unpublished_mapping_mutation(range, preimage, error)
+                .map(|()| AddressSpaceMutationOutcome::Complete);
         }
         if let Some(owners) = retired_owners {
             self.park_retired_mapping_owners(retire_epoch, owners);
@@ -4506,16 +4519,19 @@ impl AddrSpace {
         match self.commit_mutation_classified(mutation) {
             Ok(()) => {
                 self.release_retired_mapping_owners(retire_epoch);
-                Ok(())
+                Ok(AddressSpaceMutationOutcome::Complete)
             }
-            Err(CommitMutationError::PublishedPendingTlb(error)) => Err(error),
+            Err(CommitMutationError::PublishedPendingTlb(error)) => {
+                Ok(AddressSpaceMutationOutcome::PublishedPendingTlb(error))
+            }
             Err(CommitMutationError::Unpublished(error)) => self
                 .abort_unpublished_parked_mapping_mutation(
                     range,
                     preimage,
                     Some(retire_epoch),
                     error,
-                ),
+                )
+                .map(|()| AddressSpaceMutationOutcome::Complete),
         }
     }
 
@@ -6040,6 +6056,8 @@ impl AddrSpace {
             return Ok(());
         }
 
+        let optional_prefault = cfg!(feature = "venuos-mprotect-prefault")
+            && self.can_prefault_protection(range, flags, reported_flags);
         let vma_preimage = self.vma_root.clone();
         let vm_stat_preimage = self.vm_stat.snapshot();
         let before_vmas = self.vma_root.len();
@@ -6074,6 +6092,7 @@ impl AddrSpace {
                 );
             }
         };
+        let optional_prefault = optional_prefault && protection_preimage.is_empty();
         let protected_leaves = protection_preimage.len();
         mutation.set_pte_delta(PteDelta {
             protected: u32::try_from(protected_leaves).unwrap_or(u32::MAX),
@@ -6142,7 +6161,11 @@ impl AddrSpace {
                     self,
                     &touched_memfds,
                 );
-                Ok(())
+                if optional_prefault {
+                    self.populate_protection_optionally(range)
+                } else {
+                    Ok(())
+                }
             }
             Err(CommitMutationError::PublishedPendingTlb(error)) => {
                 // Publication is already externally visible; side-band
@@ -6161,6 +6184,56 @@ impl AddrSpace {
                 splits,
                 error,
             ),
+        }
+    }
+
+    /// Limits optional residency to a fresh, ordinary private anonymous VMA.
+    fn can_prefault_protection(
+        &self,
+        range: VirtAddrRange,
+        flags: MappingFlags,
+        reported_flags: MappingFlags,
+    ) -> bool {
+        let access = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::EXECUTE;
+        if range.is_empty()
+            || range.size() > 1024 * 1024
+            || flags & access != (MappingFlags::READ | MappingFlags::WRITE)
+            || reported_flags & access != (MappingFlags::READ | MappingFlags::WRITE)
+            || self.mutation_gate.needs_repair()
+            || self.mutation_gate.pending_count() != 0
+            || self.mapping_slots_overlapping(range).next().is_some()
+            || self
+                .swapped_pages
+                .range(range.start..range.end)
+                .next()
+                .is_some()
+        {
+            return false;
+        }
+        let Some(entry) = self.vma_root.lookup_entry_ref(range.start) else {
+            return false;
+        };
+        let snapshot = entry.snapshot();
+        entry.end() >= range.end
+            && snapshot.rights & access == MappingFlags::empty()
+            && snapshot.reported_rights & access == MappingFlags::empty()
+            && entry.operation().is_base_anonymous_named("")
+            && snapshot.huge_page_advice == HugePageAdvice::Default
+            && snapshot.lock_mode == VmaLockMode::Unlocked
+            && snapshot.advice_policy == VmaAdvicePolicy::DEFAULT
+    }
+
+    /// Only an unpublished, completely rolled-back allocation failure may
+    /// retain the already committed lazy protection change as success.
+    fn populate_protection_optionally(&mut self, range: VirtAddrRange) -> StarryResult {
+        match self.populate_area_for_access_classified(
+            range.start,
+            range.size(),
+            MappingFlags::WRITE,
+            None,
+        ) {
+            Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => Ok(()),
+            result => result?.into_result(),
         }
     }
 

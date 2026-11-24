@@ -1598,3 +1598,9 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 87.2 失败与替代方案
 
 不实现则保留每页首次写缺页；在原保护提交前直接填充会超出其只保存保护叶的回滚能力，因此不采用。计划为原 population 提供 typed outcome 私有入口，保持原公开行为；仅 unpublished、完整回滚且非 NeedsRepair 的 NoMemory 可以保留已经成功的 lazy 保护结果。PublishedPendingTlb 必须保留既有 receipt 并传播其错误，其他错误不得吞掉。早期 RSS/mincore 与驻留时机是策略差异，类似已用 mmap/brk 预填充，不声称 Linux 驻留时间一致。关闭特征即可回退，无持久迁移；合入上游前仍需 MM 领域独立审查。
+
+### 87.3 红证明与原事务复用
+
+先行 `ae5a50a` 的真实 native 在 `cow.rs:4597` 因 `fresh anonymous protection must prefill its writable pages: NotMapped` 失败，外层退出 1，全部 exact ELF/BIN/AXBT/AXKS、源代码与日志保存在 `native81-red-failure`。运行器最后已刷新的上下文恰为另一个测试，不替代实际 panic 源码与消息。之后为 `populate_area_for_access` 抽取保持原 Result 边界行为的 classified 私有入口，PublishedPendingTlb 仍携带原错误；保护成功后仅对门禁候选执行该入口。增强同一既有测试覆盖失败保护仍原无权限、成功预填充的全部零内容，以及额外填充在未发布 NoMemory 时恢复 lazy RW/无 slot/无 RSS，再成功重试。所有原断言保留，完整绿色与性能仍待执行。
+
+第八十轮普通页独占候选已通过 148 项 Clippy、253 项 native、生产冻结后的 MM 通用系统回归及原两项文件能力程序。独立八路径诊断全部通过，但权限切换 602.73 ms 未相对 78 的 589.41 ms 显示收益，不能据此保留；完整 BuildStorm 正在执行。第七十八轮 RV 完整开发计时 822.22 s，第七十七轮 LA 为 603.55 s，均通过官方判定，仍非最终串行冷缓存比较。
