@@ -3475,7 +3475,10 @@ impl AddrSpace {
         let mut resident = ResidentPageCounts::default();
         for range in ranges {
             for (key, slot) in self.mapping_slots_overlapping(*range) {
-                if slot.state() != SlotState::Present || !seen.insert(*key) {
+                // One ordered range yields unique keys: its predecessor is
+                // strictly before its inside range. Only multiple ranges can
+                // encounter the same slot more than once.
+                if slot.state() != SlotState::Present || (ranges.len() > 1 && !seen.insert(*key)) {
                     continue;
                 }
                 slots.push(MappingSlotFingerprint {

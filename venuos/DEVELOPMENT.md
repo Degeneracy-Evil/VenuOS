@@ -142,6 +142,8 @@
 
 60. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的 MappingPublication 可携带可选预填充意图，复用分类事务的未发布 NoMemory 回退；mmap 入口以默认关闭特征只对有界普通私有匿名映射选择该政策。既有 cow.rs 承载完整失败回归；设计与验证见 `MOSSOS-PERFORMANCE.md` 第 61 节。
 
+61. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的单区间映射图快照可依赖既有有序唯一迭代，避免为相同键再分配去重树；多区间仍走原 BTreeSet。协议与验证见 `MOSSOS-PERFORMANCE.md` 第 63 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

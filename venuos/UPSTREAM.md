@@ -410,3 +410,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 26. 小块匿名 mmap 可选预填充
 
 第 60 项接缝复用 MappingPublication 和分类映射事务，在默认关闭特征下尝试小块匿名 RW 预填充；只对完整回滚的未发布 NoMemory 恢复原 lazy 请求。显式 population、固定/共享/栈/文件策略和已发布 TLB 结果保留。使用原 cow.rs 中真实 axtest 验证回退和强制请求失败，设计见 `MOSSOS-PERFORMANCE.md` 第 61 节。
+
+
+## 27. 单区间快照临时分配
+
+第 61 项接缝只在多个 range 时更新原 seen BTreeSet；单区间迭代的前驱和内部范围键严格不相交，输出 fingerprints、resident 及排序不变。既有多区间路径完整保留，见 `MOSSOS-PERFORMANCE.md` 第 63 节。
