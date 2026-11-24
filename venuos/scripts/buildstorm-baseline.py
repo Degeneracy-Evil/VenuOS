@@ -12,6 +12,7 @@ import shlex
 import shutil
 import statistics
 import subprocess
+import tempfile
 import time
 
 
@@ -61,6 +62,55 @@ def verify_kernel_files(directory, asset):
     for name, expected in asset["kernel_sha256"].items():
         if sha256(directory / name) != expected:
             raise ValueError(f"frozen artifact checksum mismatch: {directory / name}")
+    if asset.get("symbol_archive_verified"):
+        verify_symbol_archive(directory)
+
+
+def verify_symbol_archive(directory):
+    """Check actual newc payloads, including concatenated legacy archives."""
+    archive = (directory / "starryos.initramfs.cpio").read_bytes()
+    offset, symbols, finished = 0, {}, False
+    while offset < len(archive):
+        while offset < len(archive) and archive[offset] == 0:
+            offset += 1
+        if offset == len(archive):
+            break
+        header = archive[offset:offset + 110]
+        if len(header) != 110 or header[:6] != b"070701":
+            raise ValueError("invalid uncompressed newc symbol archive")
+        size, name_size = int(header[54:62], 16), int(header[94:102], 16)
+        name_end = offset + 110 + name_size
+        body = (name_end + 3) & ~3
+        end = body + size
+        if name_size < 1 or end > len(archive) or archive[name_end - 1] != 0:
+            raise ValueError("truncated newc symbol archive")
+        name = archive[offset + 110:name_end - 1].decode("utf-8")
+        finished = name == "TRAILER!!!"
+        if name not in (".", "symbols", "TRAILER!!!"):
+            if name not in ("symbols/kernel.axbt", "symbols/kernel.axks") or name in symbols:
+                raise ValueError(f"unexpected or repeated symbol archive entry: {name}")
+            symbols[name] = hashlib.sha256(archive[body:end]).hexdigest()
+        offset = (end + 3) & ~3
+    expected = {f"symbols/kernel.{suffix}": sha256(directory / f"starryos.{suffix}")
+                for suffix in ("axbt", "axks")}
+    if not finished or symbols != expected:
+        raise ValueError("initramfs symbols do not match the frozen AXBT/AXKS sidecars")
+
+
+def pack_symbol_archive(directory):
+    # `starry build` refreshes sidecars, but only runners refresh the old cpio.
+    # Always derive this boot input from the four just-frozen kernel artifacts.
+    directory = directory.resolve()
+    with tempfile.TemporaryDirectory(prefix="buildstorm-symbols-") as temporary:
+        stage = Path(temporary)
+        (stage / "symbols").mkdir()
+        for suffix in ("axbt", "axks"):
+            shutil.copy2(directory / f"starryos.{suffix}", stage / f"symbols/kernel.{suffix}")
+        subprocess.run([
+            "bash", "-c", '. ./venuos/env.sh; cargo xtask image pack-initramfs "$@"',
+            "buildstorm-symbols", str(stage), str(directory / "starryos.initramfs.cpio"),
+        ], cwd=ROOT, check=True)
+    verify_symbol_archive(directory)
 
 
 def freeze(output, arches, pin_vcpus=False, node=None, frozen_from=None):
@@ -91,8 +141,9 @@ def freeze(output, arches, pin_vcpus=False, node=None, frozen_from=None):
         frozen = output / "assets" / arch
         frozen.mkdir(parents=True)
         release = ROOT / "target" / target / "release"
-        for name in ("starryos", "starryos.bin", "starryos.axbt", "starryos.axks", "starryos.initramfs.cpio"):
+        for name in ("starryos", "starryos.bin", "starryos.axbt", "starryos.axks"):
             shutil.copy2(release / name, frozen / name)
+        pack_symbol_archive(frozen)
         qemu = Path.home() / "opt/qemu-10.0.2/bin" / f"qemu-system-{qemu_arch}"
         image = Path.home() / f"sdcard-{'rv' if arch == 'rv64' else 'la'}-pub.img"
         if arch == "la64":
@@ -103,6 +154,7 @@ def freeze(output, arches, pin_vcpus=False, node=None, frozen_from=None):
             shutil.copy2("/tmp/ostool/ovmf/loongarch64/code.fd", frozen / "code.fd")
         files = {str(p.relative_to(frozen)): sha256(p) for p in frozen.rglob("*") if p.is_file()}
         manifest["assets"][arch] = {
+            "symbol_archive_verified": True,
             "kernel_sha256": files, "qemu": str(qemu), "qemu_sha256": sha256(qemu),
             "qemu_version": subprocess.check_output([str(qemu), "--version"], text=True).splitlines()[0],
             "image": str(image), "image_sha256": sha256(image), "smp": smp, "memory": "8G",

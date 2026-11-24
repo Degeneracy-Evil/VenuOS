@@ -104,6 +104,8 @@ def run(args):
     kind = saved.get("kernel_kind")
     if kind not in ("starry", "moss"):
         raise ValueError("source manifest must declare kernel_kind as starry or moss")
+    if kind == "starry" and not asset.get("symbol_archive_verified"):
+        raise ValueError("formal StarryOS runs require a verified current symbol archive")
     if asset["smp"] != base.TARGETS[arch][1] or asset["memory"] != "8G":
         raise ValueError("frozen source does not match the competition CPU/memory shape")
     base.verify_kernel_files(source / "assets" / arch, asset)

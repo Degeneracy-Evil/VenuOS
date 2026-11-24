@@ -1095,3 +1095,20 @@ native `combined_context::enter` 先取得 LocalIrqState，私有 PendingLocalIr
 ### 53.2 保留条件
 
 当前 Rust 变化已在第四十五轮通过两架构 SMP 分配回归，配对入口的标准库协议已通过；真实配对入口回归在独立工作树继续执行，并且该工作树源码在构建及测试期间保持不变。第四十七轮完整生产构建、冻结全部五件产物、官方原盘完整负载仍待执行；若最终选择该配置，再在相应冻结 ELF 上执行必要 MM/执行映射验证。源码同步只采用本地已验证实验提交，不推送或创建 PR。
+
+
+## 54. 冻结符号归档的一致性
+
+独立工作树首次冻结第四十六轮时没有 starryos.initramfs.cpio，进一步检查发现该文件只承载运行时 AXBT/AXKS 符号表。生产 build 会刷新独立 sidecar，cpio 却由 run/test 入口刷新；原 freeze 直接复制目标目录 cpio，可能把前一次运行的符号表和当前 ELF 一起归档。真实已冻结第 43/44/45/47 轮的内嵌表均与各自 sidecar 不符，因此这些旧输入不能证明当前符号归档一致性；性能脚本的成功输出和原始输入仍保留，不改写正在运行的第四十五轮。
+
+### 54.1 从当前产物派生
+
+`buildstorm-baseline.py::freeze` 在完整 xtask build 成功后先复制 ELF、BIN、AXBT、AXKS，再由 `pack_symbol_archive` 通过项目 `cargo xtask image pack-initramfs` 入口生成新的 symbols/kernel.axbt 和 symbols/kernel.axks 归档。没有引入第二套 cpio 打包器，也不依赖目标目录遗留的归档。`verify_symbol_archive` 解析实际 newc 内容，检查完整边界、结束标记、预期文件、重复条目及其 SHA256；`verify_kernel_files` 对带验证标记的新输入重新核验内容。
+
+`run-frozen-buildstorm.py` 对正式 StarryOS 运行要求 symbol_archive_verified 标记，并在磁盘复制和 QEMU 启动之前拒绝旧清单。MossOS 的直接 BIN 启动不使用这些 Venuos 符号数据，保留原路径，不把参考目录内的 Venuos ELF 模板当作 MossOS 符号证据。
+
+### 54.2 真实反例与修正
+
+使用原第四十七轮归档调用新校验，实际因符号摘要不同而失败；正式入口对该旧清单在创建输出目录之前拒绝。把原归档完整移存 frozen47-stale-symbols-preserved，复制完全相同的四件编译产物并通过项目入口重新打包后，内容和五件产物摘要全部通过校验。等待队列尚未启动第四十七轮，后续读取修正清单；第四十六轮首个不完整冻结单独保留 INVALID-FREEZE 标记，随后从独立工作树自己的四件当前产物生成匹配归档再冻结。证据为 symbol-archive-regression.json，未放宽测试或重写已测输入。
+
+修正只影响竞赛侧归档与正式运行门禁，Rust 源码及已通过的定向运行证明不变。最终冷盘比较只使用通过内容校验的新归档；历史 warm-host 开发数据继续按原输入留档，不能替代最终完整证据。
