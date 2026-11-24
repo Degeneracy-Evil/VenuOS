@@ -172,6 +172,8 @@
 
 第八十二轮在同一第 71 项接缝内增加默认关闭的保护/预填充合并发布候选；只允许 fresh 无旧 occupied leaf 区间，完整 mapping 回滚和 mandatory 失败传播见 `MOSSOS-PERFORMANCE.md` 第 88 节。
 
+第八十三轮在已登记 VMA 树与保护接缝中增加默认关闭的 consuming 临时根复用；共享旧节点仍由安全 Arc 路径复制，原 AVL 旋转与单一聚合公式不变，设计见 `MOSSOS-PERFORMANCE.md` 第 89 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

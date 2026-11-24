@@ -6030,10 +6030,7 @@ impl AddrSpace {
         // whole map and breaking out of it saved nothing: `iter_entries` builds
         // the entire vector before the loop gets to look at the first entry.
         let mut denied = false;
-        let mut unchanged = cfg!(feature = "venuos-mprotect-unchanged")
-            && !range.is_empty()
-            && !self.mutation_gate.needs_repair()
-            && self.mutation_gate.pending_count() == 0;
+        let mut unchanged = cfg!(feature = "venuos-mprotect-unchanged") && !range.is_empty();
         let mut covered = range.start;
         self.vma_root.for_each_overlapping_entry(range, |entry| {
             let snapshot = entry.snapshot();
@@ -6050,7 +6047,11 @@ impl AddrSpace {
         if denied {
             return Err(StarryError::PermissionDenied);
         }
-        if unchanged && covered == range.end {
+        if unchanged
+            && covered == range.end
+            && !self.mutation_gate.needs_repair()
+            && self.mutation_gate.pending_count() == 0
+        {
             // Matching VMA rights do not imply writable COW PTEs. Preserve
             // those PTEs, and never bypass repair or old TLB obligations.
             return Ok(());
@@ -6156,6 +6157,7 @@ impl AddrSpace {
             );
         }
         if cfg!(feature = "venuos-mprotect-exclusive")
+            && !protection_preimage.is_empty()
             && flags.contains(MappingFlags::WRITE)
             && !self.mutation_gate.needs_repair()
             && self.mutation_gate.pending_count() == 0

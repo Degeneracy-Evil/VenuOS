@@ -817,7 +817,7 @@ pub struct VmaMap {
     root: Option<Arc<VmaNode>>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct VmaNode {
     entry: Arc<VmaEntry>,
     left: Option<Arc<VmaNode>>,
@@ -841,6 +841,14 @@ impl VmaNode {
         left: Option<Arc<VmaNode>>,
         right: Option<Arc<VmaNode>>,
     ) -> Arc<Self> {
+        Arc::new(Self::from_children(entry, left, right))
+    }
+
+    fn from_children(
+        entry: Arc<VmaEntry>,
+        left: Option<Arc<VmaNode>>,
+        right: Option<Arc<VmaNode>>,
+    ) -> Self {
         let range = entry.snapshot.range;
         let first_start = left.as_ref().map_or(range.start, |node| node.first_start);
         let last_end = right.as_ref().map_or(range.end, |node| node.last_end);
@@ -871,7 +879,7 @@ impl VmaNode {
             .fold(entry.snapshot.group.id, |maximum, child| {
                 maximum.max(child.max_mapping_id)
             });
-        Arc::new(Self {
+        Self {
             entry,
             height: 1 + node_height(&left).max(node_height(&right)),
             left,
@@ -882,7 +890,13 @@ impl VmaNode {
             subtree_len,
             locked_pages,
             max_mapping_id,
-        })
+        }
+    }
+
+    fn recompute_subtree(&mut self) {
+        let left = self.left.take();
+        let right = self.right.take();
+        *self = Self::from_children(self.entry.clone(), left, right);
     }
 }
 
@@ -1114,6 +1128,90 @@ fn remove_node(
             )
         }
     }
+}
+
+// Consuming a private successor allows uniquely owned intermediate nodes
+// to be reused. Arc::make_mut still path-copies every node visible through a
+// retained root; the existing AVL rotations and summary constructor stay sole
+// owners of balancing and aggregation rules.
+fn insert_node_owned(node: Option<Arc<VmaNode>>, entry: Arc<VmaEntry>) -> Result<Arc<VmaNode>, ()> {
+    let Some(mut current) = node else {
+        return Ok(VmaNode::new(entry));
+    };
+    if entry.snapshot.range.end <= current.entry.snapshot.range.start {
+        let left = Arc::make_mut(&mut current).left.take();
+        let left = insert_node_owned(left, entry)?;
+        let node = Arc::make_mut(&mut current);
+        node.left = Some(left);
+        node.recompute_subtree();
+        return Ok(rebalance(current));
+    }
+    if entry.snapshot.range.start >= current.entry.snapshot.range.end {
+        let right = Arc::make_mut(&mut current).right.take();
+        let right = insert_node_owned(right, entry)?;
+        let node = Arc::make_mut(&mut current);
+        node.right = Some(right);
+        node.recompute_subtree();
+        return Ok(rebalance(current));
+    }
+    Err(())
+}
+
+fn remove_min_owned(mut node: Arc<VmaNode>) -> (Option<Arc<VmaNode>>, Arc<VmaEntry>) {
+    if node.left.is_none() {
+        return (node.right.clone(), node.entry.clone());
+    }
+    let left = Arc::make_mut(&mut node)
+        .left
+        .take()
+        .expect("nonempty left subtree was checked before consuming it");
+    let (left, minimum) = remove_min_owned(left);
+    let root = Arc::make_mut(&mut node);
+    root.left = left;
+    root.recompute_subtree();
+    (Some(rebalance(node)), minimum)
+}
+
+fn remove_node_owned(
+    node: Option<Arc<VmaNode>>,
+    start: VirtAddr,
+) -> (Option<Arc<VmaNode>>, Option<Arc<VmaEntry>>) {
+    let Some(mut current) = node else {
+        return (None, None);
+    };
+    if start < current.entry.snapshot.range.start {
+        let left = Arc::make_mut(&mut current).left.take();
+        let (left, removed) = remove_node_owned(left, start);
+        let node = Arc::make_mut(&mut current);
+        node.left = left;
+        node.recompute_subtree();
+        return (Some(rebalance(current)), removed);
+    }
+    if start > current.entry.snapshot.range.start {
+        let right = Arc::make_mut(&mut current).right.take();
+        let (right, removed) = remove_node_owned(right, start);
+        let node = Arc::make_mut(&mut current);
+        node.right = right;
+        node.recompute_subtree();
+        return (Some(rebalance(current)), removed);
+    }
+    let removed = Some(current.entry.clone());
+    if current.left.is_none() {
+        return (current.right.clone(), removed);
+    }
+    if current.right.is_none() {
+        return (current.left.clone(), removed);
+    }
+    let right = Arc::make_mut(&mut current)
+        .right
+        .take()
+        .expect("both children were checked before consuming the successor");
+    let (right, successor) = remove_min_owned(right);
+    let node = Arc::make_mut(&mut current);
+    node.entry = successor;
+    node.right = right;
+    node.recompute_subtree();
+    (Some(rebalance(current)), removed)
 }
 
 impl VmaMap {
@@ -1385,7 +1483,7 @@ impl VmaMap {
         });
         let mut updated = self.clone();
         for source in affected {
-            let (next, removed) = updated.remove_entry(source.snapshot.range.start)?;
+            let (next, removed) = updated.remove_entry_owned(source.snapshot.range.start)?;
             if removed.snapshot.id != source.snapshot.id {
                 return None;
             }
@@ -1402,7 +1500,7 @@ impl VmaMap {
                     intersection.start,
                     retained_id.take().unwrap_or_else(allocate_vma_id),
                 )?;
-                updated = updated.insert_entry(head)?;
+                updated = updated.insert_entry_owned(head)?;
             }
 
             let body = source.fragment(
@@ -1413,7 +1511,8 @@ impl VmaMap {
             let mut body_snapshot = (*body.snapshot).clone();
             body_snapshot.rights = rights;
             body_snapshot.reported_rights = reported_rights;
-            updated = updated.insert_entry(VmaEntry::new(body_snapshot, body.operation.clone()))?;
+            updated =
+                updated.insert_entry_owned(VmaEntry::new(body_snapshot, body.operation.clone()))?;
 
             if intersection.end < source.snapshot.range.end {
                 let tail = source.fragment(
@@ -1421,7 +1520,7 @@ impl VmaMap {
                     source.snapshot.range.end,
                     retained_id.take().unwrap_or_else(allocate_vma_id),
                 )?;
-                updated = updated.insert_entry(tail)?;
+                updated = updated.insert_entry_owned(tail)?;
             }
         }
         updated.coalesce_compatible_near(range)
@@ -1598,7 +1697,7 @@ impl VmaMap {
             }
             if index > first {
                 for entry in &ordered[first..=index] {
-                    let (next, removed) = updated.remove_entry(entry.snapshot.range.start)?;
+                    let (next, removed) = updated.remove_entry_owned(entry.snapshot.range.start)?;
                     if removed.snapshot.id != entry.snapshot.id {
                         return None;
                     }
@@ -1607,8 +1706,8 @@ impl VmaMap {
                 let merged = ordered[first]
                     .snapshot
                     .merge_through(ordered[index].snapshot.as_ref())?;
-                updated =
-                    updated.insert_with_operation(merged, ordered[first].operation.clone())?;
+                updated = updated
+                    .insert_entry_owned(VmaEntry::new(merged, ordered[first].operation.clone()))?;
             }
             index += 1;
         }
@@ -1662,6 +1761,25 @@ impl VmaMap {
         insert_node(self.root.clone(), entry)
             .ok()
             .map(|root| Self { root: Some(root) })
+    }
+
+    fn insert_entry_owned(self, entry: Arc<VmaEntry>) -> Option<Self> {
+        if cfg!(feature = "venuos-vma-transient") {
+            insert_node_owned(self.root, entry)
+                .ok()
+                .map(|root| Self { root: Some(root) })
+        } else {
+            self.insert_entry(entry)
+        }
+    }
+
+    fn remove_entry_owned(self, start: VirtAddr) -> Option<(Self, Arc<VmaEntry>)> {
+        if cfg!(feature = "venuos-vma-transient") {
+            let (root, removed) = remove_node_owned(self.root, start);
+            removed.map(|removed| (Self { root }, removed))
+        } else {
+            self.remove_entry(start)
+        }
     }
 
     fn group_for_descriptor(&self, descriptor: VmaDescriptor) -> Arc<MappingGroup> {
@@ -2185,8 +2303,32 @@ mod tests {
                 MappingFlags::empty(),
             )
             .unwrap();
+        // Retain the original root while consuming and rebuilding a private
+        // successor. Reverse insertion exercises the ordinary AVL rotations;
+        // independent first-fit checks below cover its rebuilt summaries.
+        let entries: Vec<_> = original.iter_entries().collect();
+        let mut owned = original.clone();
+        for entry in &entries {
+            let (next, removed) = owned.remove_entry_owned(entry.start()).unwrap();
+            assert_eq!(removed.snapshot.id, entry.snapshot.id);
+            owned = next;
+        }
+        assert!(owned.is_empty());
+        for entry in entries.into_iter().rev() {
+            owned = owned.insert_entry_owned(entry).unwrap();
+        }
+        assert_eq!(
+            owned
+                .iter()
+                .map(|vma| (vma.id, vma.range))
+                .collect::<Vec<_>>(),
+            original
+                .iter()
+                .map(|vma| (vma.id, vma.range))
+                .collect::<Vec<_>>()
+        );
         let limit = VirtAddrRange::new(VirtAddr::from_usize(0x800), VirtAddr::from_usize(0x27800));
-        for map in [&original, &removed, &carved, &split] {
+        for map in [&original, &removed, &carved, &split, &owned] {
             for align in [0x800, 0x1000, 0x4000] {
                 for size in [align, align * 2, align * 4] {
                     for hint in (0..0x29000).step_by(0x800) {

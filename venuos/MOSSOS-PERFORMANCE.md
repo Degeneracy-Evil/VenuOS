@@ -1620,3 +1620,19 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 88.3 必要证明
 
 复用 81 的全部 253 项 native：原先首次 injected mandatory commit 在填充前发生，现在发生在填充后，仍必须返回 NoMemory、旧 NONE、无 slots/RSS 和原 epoch，故能检出误用保护叶回滚的实现；原完整内容、零页、LazyFree、fork、大页、pending/repair 检查保留。随后冻结本轮生产产物并执行原 MM 和两项文件能力系统程序，再用原 arena 和官方 BuildStorm 比较。当前仅实现候选，尚无绿色或性能结论。
+
+## 89. 私有 VMA 中间根的节点复用
+
+81 完整编译为 781.57 s，比 80 的 819.52 s 减少约 38 s，仍未达到 Moss RV 745.20 s。82 已通过 156 项 Clippy、253 项 native、MM/原文件能力程序和经 xtask 执行的同一 fresh-arena C 程序；独立 arena 单页为 2626.90 ms，仍显著慢于 Moss 的 888.71 ms。现有 `with_permissions` 连续 remove/insert/coalesce 的临时 successor 节点即使尚未共享，也反复分配路径节点，故83尝试默认关闭的 `venuos-vma-transient`。
+
+### 89.1 共享旧根与独占中间节点
+
+保留旧的全部 AVL 旋转和 `rebalance`，不重复第 71 轮旋转改写。`VmaNode::from_children` 是原聚合字段的单一构造源；`recompute_subtree` 复用它，避免另维护 gap/高度/计数/锁页数/MappingId 公式。私有 consuming insert/remove 接口只接入权限 successor 与邻近合并，借助安全的 `Arc::make_mut`：旧根仍引用的节点先复制，唯有当前 successor 独占的中间节点原位置重算和复用。VmaSnapshot、operation、MappingId、页所有者、MM 锁、receipt 与全部失败回滚不变。
+
+### 89.2 替代与边界
+
+原路径作为关闭特征的回退保留。整体换树会扩大 gap 索引与调用契约，不采用；直接修改共享节点会破坏 procfs/fault/rollback 快照，明确禁止。新方法仅消耗未发布的 map 值，不暴露可变节点或 unsafe；共享性由 Rust Arc 所有权判定，不把引用计数当作物理页 COW 独占证明。节点构造的单一公式同时供新旧路径使用；暂保持同一 `vma.rs`，以便与原 AVL 旋转、gap 聚合和不可变快照整体核对，避免顺便拆模块。合入上游前仍需 MM 领域独立审查。
+
+### 89.3 证明与附带空路径
+
+增强原 first-fit 通用用例，在保留旧根时消费 successor 删除全部真实 entries，再逆序插回，并比较完整 id/区间和独立穷举 first-fit；原权限、旧快照、源坐标、锁定页数、gap 和所有 253 项证明继续执行。另把 same-flags 的 pending 检查移到已证明权限相同的返回门禁，且空保护叶不再进入必为空的独占写恢复 helper；旧 pending/repair 回归不放宽。此举避免 changed/fresh 请求无意义地获取 pending 列表 IRQ 锁，不省略任何实际发布或 TLB 义务。完整计时决定是否保留，当前无通过或收益预记。

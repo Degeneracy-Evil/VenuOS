@@ -515,3 +515,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 49. 新开放匿名区间共用保护发布
 
 `os/StarryOS/kernel/Cargo.toml` 为默认关闭的 batch 策略接线，`mm/aspace/mod.rs` 仅对已验证 fresh 范围复用原 population materialization 和完整 mapping 回滚，将其图 delta 交给原保护 receipt；原独立 population 配置保留。门禁、失败、复用证明与性能筛选见 `MOSSOS-PERFORMANCE.md` 第 88 节。
+
+## 50. VMA 私有 successor 节点复用
+
+`os/StarryOS/kernel/src/mm/aspace/vma.rs` 的权限与邻近合并使用私有 consuming 接口，在默认关闭策略下由安全 Arc 按需复制共享节点、复用独占中间节点；原旋转与聚合公式保持单一来源。`aspace/mod.rs` 仅延后无实际用途的 pending 查询并跳过空叶写恢复。默认开关、旧根通用证明与测量见 `MOSSOS-PERFORMANCE.md` 第 89 节。
