@@ -380,3 +380,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 20. 同步上下文配对入口
 
 第 56 项接缝在原 ContextOperations 增加可选配对获取，迁移 native provider 与已有协议测试的两处初始化；两个协议测试迁入 ax-runtime 集成测试，链接现有 host-test provider，不新造 TaskRuntime。ArceOS 用原生 IRQ 保存的旧位消除重复读取，PendingLocalIrq 负责部分获取回滚；旧位开启仍须取得 preemption token，关闭时复用原 owner/hardirq 谓词，退出及锁算法不变。原 fallback 和 host-test/test 路径保留，设计与待执行真实证明见 `MOSSOS-PERFORMANCE.md` 第 52 节。
+
+
+## 21. 无收益候选的撤回
+
+第 41、54、55 项接缝在第四十九轮精确恢复统计原子、冷预读和更宽 TLB 实验之前的源码，删除只服务这些候选的配置和专属用例，保留原有全部发布、失败及资源断言。配对上下文与已有性能路径不在恢复范围，引用和逐文件摘要见 `MOSSOS-PERFORMANCE.md` 第 56 节。

@@ -30,8 +30,7 @@ use super::{
     },
     FaultFallback, FaultMaterialization, FaultPteSnapshot, MappingExecution, MappingFileInfo,
     MappingMutationContext, MappingOperation, PopulateRequest, PreparedPteOwner,
-    ProviderPublication, PteMaterialization, ReadFaultWindow, RssKind, alloc_frame,
-    collect_occupied_leaves,
+    ProviderPublication, PteMaterialization, RssKind, alloc_frame, collect_occupied_leaves,
     file::{CachedFilePage, FilePageDomain},
     occupied_leaf_ranges, pages_in, rollback_live_mapped_pages, validate_occupied_leaf_range,
     zero::ZeroPage,
@@ -260,7 +259,7 @@ impl CowBackend {
         vaddr: VirtAddr,
         leaf_size: usize,
         access: MappingFlags,
-        window: Option<ReadFaultWindow>,
+        window: Option<(u8, u64)>,
     ) -> StarryResult<(
         Option<Arc<PageObject>>,
         ax_fs_ng::file::CachedReadNeighbours,
@@ -300,14 +299,7 @@ impl CowBackend {
         };
         let epoch = cache.mapping_epoch();
         let (pin, neighbours) = match window {
-            Some(window) => {
-                if window.cold_read_ahead {
-                    // This preparation runs outside MM metadata locks. A
-                    // speculative failure must not become the demand result.
-                    let _ = cache.prefetch_mapped_read_window(number, window.slot, window.wanted);
-                }
-                cache.pin_read_page_window(number, window.slot, window.wanted)?
-            }
+            Some((slot, wanted)) => cache.pin_read_page_window(number, slot, wanted)?,
             None => (cache.pin_read_page(number)?, Vec::new()),
         };
         let Some(pin) = pin else {
@@ -329,7 +321,7 @@ impl CowBackend {
         flags: MappingFlags,
         access: MappingFlags,
         preimage: FaultPteSnapshot,
-        window: ReadFaultWindow,
+        window: (u8, u64),
     ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
         if preimage == FaultPteSnapshot::NotMapped {
             let (page, neighbours) = self.prepare_read_cache_page_window(

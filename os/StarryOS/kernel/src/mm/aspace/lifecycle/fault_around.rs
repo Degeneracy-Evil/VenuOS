@@ -6,9 +6,7 @@ use ax_runtime::hal::paging::MappingFlags;
 use ax_runtime::hal::trap::PageFaultFlags;
 
 use super::{AddrSpace, FaultResult, MmPin, PageFaultPlan};
-use crate::mm::aspace::{
-    FaultPteSnapshot, PreparedPageFault, backend::ReadFaultWindow, vma::VmaLockMode,
-};
+use crate::mm::aspace::{FaultPteSnapshot, PreparedPageFault};
 
 #[cfg(feature = "venuos-fault-around-batch")]
 mod batch;
@@ -22,7 +20,7 @@ const FAULT_AROUND_PAGES: usize = if cfg!(feature = "venuos-fault-around-64") {
 };
 
 impl AddrSpace {
-    pub(super) fn fault_around_window(&self, plan: &PageFaultPlan) -> Option<ReadFaultWindow> {
+    pub(super) fn fault_around_window(&self, plan: &PageFaultPlan) -> Option<(u8, u64)> {
         if plan.preimage != FaultPteSnapshot::NotMapped
             || plan.swapped.is_some()
             || plan.range.size() != PAGE_SIZE_4K
@@ -46,18 +44,12 @@ impl AddrSpace {
                 wanted |= 1 << bit;
             }
         }
-        (wanted & !(1 << slot) != 0).then_some(ReadFaultWindow {
-            wanted,
-            slot,
-            cold_read_ahead: cfg!(feature = "venuos-mmap-readaround")
-                && entry.snapshot().advice_policy.allows_mmap_read_ahead()
-                && entry.snapshot().lock_mode == VmaLockMode::Unlocked,
-        })
+        (wanted & !(1 << slot) != 0).then_some((slot, wanted))
     }
 
     fn prepare_around_fault(
         plan: PageFaultPlan,
-        window: ReadFaultWindow,
+        window: (u8, u64),
         neighbours: &mut ax_fs_ng::file::CachedReadNeighbours,
     ) -> Result<PreparedPageFault, FaultResult> {
         let (materialization, pins) = plan
@@ -95,7 +87,7 @@ impl MmPin {
         &self,
         plan: PageFaultPlan,
         vaddr: VirtAddr,
-        window: Option<ReadFaultWindow>,
+        window: Option<(u8, u64)>,
     ) -> FaultResult {
         let Some(window) = window else {
             return self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault);

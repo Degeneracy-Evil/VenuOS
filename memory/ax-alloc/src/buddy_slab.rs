@@ -4,7 +4,6 @@ use core::{
     alloc::{GlobalAlloc, Layout},
     ptr::NonNull,
     slice,
-    sync::atomic::{AtomicUsize, Ordering},
 };
 
 use ax_sync::{PreemptIrqSaveGuard, RawSpinLock};
@@ -145,8 +144,6 @@ pub struct GlobalAllocator {
     // finish before an owner drains and returns the slab to the buddy.
     heap_gate: RawSpinLock<()>,
     inner: InnerAllocator<PAGE_SIZE>,
-    // RustHeap has one atomic authority; its slot in usages remains zero.
-    rust_heap_bytes: AtomicUsize,
     usages: RawSpinLock<Usages>,
 }
 
@@ -162,7 +159,6 @@ impl GlobalAllocator {
         Self {
             heap_gate: RawSpinLock::new(()),
             inner: InnerAllocator::<PAGE_SIZE>::new(),
-            rust_heap_bytes: AtomicUsize::new(0),
             usages: RawSpinLock::new(Usages::new()),
         }
     }
@@ -215,9 +211,10 @@ impl GlobalAllocator {
         crate::retry_after_registered_reclaim(crate::layout_reclaim_pages(layout), || {
             let _heap = self.heap_gate.lock_irqsave();
             let ptr = self.inner.alloc(layout).map_err(crate::AllocError::from)?;
-            // Pure statistics: heap ownership is published by the unchanged gate.
-            self.rust_heap_bytes
-                .fetch_add(layout.size(), Ordering::Relaxed);
+            // SAFETY: the live heap guard disables preemption and local IRQs,
+            // excluding same-CPU re-entry until this raw usage guard drops.
+            // The usage lock still serializes accounting with every CPU.
+            unsafe { self.usages.lock_raw() }.alloc(UsageKind::RustHeap, layout.size());
             Ok(ptr)
         })
     }
@@ -226,8 +223,9 @@ impl GlobalAllocator {
     pub fn dealloc(&self, pos: NonNull<u8>, layout: Layout) {
         let _heap = self.heap_gate.lock_irqsave();
         unsafe { self.inner.dealloc(pos, layout) };
-        self.rust_heap_bytes
-            .fetch_sub(layout.size(), Ordering::Relaxed);
+        // SAFETY: the lexical heap guard retains IRQ/preemption exclusion
+        // through this accounting update; all readers/writers use this lock.
+        unsafe { self.usages.lock_raw() }.dealloc(UsageKind::RustHeap, layout.size());
     }
 
     /// Allocates contiguous pages.
@@ -245,8 +243,9 @@ impl GlobalAllocator {
                 .inner
                 .alloc_pages(num_pages, alignment)
                 .map_err(crate::AllocError::from)?;
-            // Borrow context exclusion through accounting after the backend unlocks.
-            self.record_page_allocation(kind, num_pages * PAGE_SIZE, &_context);
+            // SAFETY: the live context guard excludes migration and local
+            // IRQ re-entry; the backend has released its buddy lock already.
+            unsafe { self.usages.lock_raw() }.alloc(kind, num_pages * PAGE_SIZE);
             Ok(addr)
         })
     }
@@ -264,8 +263,9 @@ impl GlobalAllocator {
                 .inner
                 .alloc_pages_lowmem(num_pages, alignment)
                 .map_err(crate::AllocError::from)?;
-            // No backend lock or external callback is held during accounting.
-            self.record_page_allocation(kind, num_pages * PAGE_SIZE, &_context);
+            // SAFETY: this context guard remains live through the raw usage
+            // lock; no backend lock or external callback is held here.
+            unsafe { self.usages.lock_raw() }.alloc(kind, num_pages * PAGE_SIZE);
             Ok(addr)
         })
     }
@@ -285,8 +285,9 @@ impl GlobalAllocator {
     pub fn dealloc_pages(&self, pos: usize, num_pages: usize, kind: UsageKind) {
         let _context = PreemptIrqSaveGuard::new();
         self.inner.dealloc_pages(pos, num_pages);
-        // Keep context exclusion until the accounting update finishes.
-        self.record_page_deallocation(kind, num_pages * PAGE_SIZE, &_context);
+        // SAFETY: local IRQ/preemption exclusion outlives this raw usage
+        // guard, and the backend has released its buddy lock before return.
+        unsafe { self.usages.lock_raw() }.dealloc(kind, num_pages * PAGE_SIZE);
     }
 
     /// Returns the number of allocated bytes in the allocator backend.
@@ -311,42 +312,9 @@ impl GlobalAllocator {
         self.available_bytes() / PAGE_SIZE
     }
 
-    fn record_page_allocation(
-        &self,
-        kind: UsageKind,
-        bytes: usize,
-        _context: &PreemptIrqSaveGuard,
-    ) {
-        if kind == UsageKind::RustHeap {
-            self.rust_heap_bytes.fetch_add(bytes, Ordering::Relaxed);
-        } else {
-            // SAFETY: the borrowed guard retains local IRQ/preemption exclusion.
-            unsafe { self.usages.lock_raw() }.alloc(kind, bytes);
-        }
-    }
-
-    fn record_page_deallocation(
-        &self,
-        kind: UsageKind,
-        bytes: usize,
-        _context: &PreemptIrqSaveGuard,
-    ) {
-        if kind == UsageKind::RustHeap {
-            self.rust_heap_bytes.fetch_sub(bytes, Ordering::Relaxed);
-        } else {
-            // SAFETY: the borrowed guard retains local IRQ/preemption exclusion.
-            unsafe { self.usages.lock_raw() }.dealloc(kind, bytes);
-        }
-    }
-
     /// Returns the usage statistics of the allocator.
     pub fn usages(&self) -> Usages {
-        // Hold all other kinds fixed through the atomic load: the complete
-        // snapshot is coherent at that load, not a collection of torn counters.
-        let usages = self.usages.lock_irqsave();
-        let mut snapshot = *usages;
-        snapshot.0[UsageKind::RustHeap as usize] = self.rust_heap_bytes.load(Ordering::Relaxed);
-        snapshot
+        *self.usages.lock_irqsave()
     }
 }
 

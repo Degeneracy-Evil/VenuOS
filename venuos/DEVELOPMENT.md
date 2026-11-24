@@ -99,7 +99,7 @@
 
 40. 第二十一轮的单键 rmap 内联已在 879.43 s 筛选后撤回；没有超过其前驱 871.79 s，存储与 reservation 实现恢复原表示，设计与证据见 `MOSSOS-PERFORMANCE.md` 第 22 节。
 
-41. `memory/ax-alloc/src/buddy_slab.rs` 的使用量更新可在原外层 heap/IRQ guard 存活期间取得同一统计 raw 锁，避免重复上下文 guard；保留全部 slab IRQ 锁、跨核统计互斥与原快照。词法安全证明、锁顺序与验证见 `MOSSOS-PERFORMANCE.md` 第 24 节。 第四十五轮可把 RustHeap 改为单一统计原子，其他种类仍锁定，完整快照持锁至原子读取，私有更新借用原 context guard，见第 51 节。
+41. `memory/ax-alloc/src/buddy_slab.rs` 的使用量更新可在原外层 heap/IRQ guard 存活期间取得同一统计 raw 锁，避免重复上下文 guard；保留全部 slab IRQ 锁、跨核统计互斥与原快照。词法安全证明、锁顺序与验证见 `MOSSOS-PERFORMANCE.md` 第 24 节。 第四十五轮统计原子没有独立收益，第四十九轮已逐字恢复原统计实现，实验记录见第 51、56 节。
 
 42. `os/StarryOS/kernel/src/syscall/mm/{mmap,placement}.rs` 的非固定映射可由默认关闭的 `venuos-thp-aligned` 偏好 2 MiB 对齐；只覆盖无提示且长度为 2 MiB 整倍数的私有匿名映射，保留 4 KiB 空洞回退、权限及进程禁用。设计与放置回归见 `MOSSOS-PERFORMANCE.md` 第 28 节。
 
@@ -128,9 +128,9 @@
 
 53. `os/arceos/modules/axruntime/src/guard/mod.rs` 的 enter_irq 与 with_current_cpu_pin 可复用既有 IRQ 保存能力；`components/axcpu/src/arch/loongarch64/interrupt.rs` 在 IRQ 已关闭时只读 CRMD 并保留 compiler memory clobber，避免冗余写。原 owner、preemption 与恢复规则不变，设计及关键点验证见 `MOSSOS-PERFORMANCE.md` 第 47 节；第四十一轮无独立收益后已恢复原实现。
 
-54. `fs/ax-fs-ng/src/file/cache/mapping.rs` 可复用现有 Prefetch 填充来准备冷文件映射窗口；沿用缓存 mapping 测试模块。Starry 的 `backend/{mod,cow}.rs`、`lifecycle/fault_around.rs`、`vma.rs` 与既有 Cargo 特征接缝承载 MM 窗口和 VMA 政策，不更改原 PTE 发布协议。设计、边界和验证见 `MOSSOS-PERFORMANCE.md` 第 48 节；第四十四轮把可选 I/O 子窗口缩为 8 页，保留完整 64 位驻留掩码和原失败回退，见第 50 节。
+54. `fs/ax-fs-ng/src/file/cache/mapping.rs` 可复用现有 Prefetch 填充来准备冷文件映射窗口；沿用缓存 mapping 测试模块。Starry 的 `backend/{mod,cow}.rs`、`lifecycle/fault_around.rs`、`vma.rs` 与既有 Cargo 特征接缝承载 MM 窗口和 VMA 政策，不更改原 PTE 发布协议。设计、边界和验证见 `MOSSOS-PERFORMANCE.md` 第 48 节；第四十四轮把可选 I/O 子窗口缩为 8 页；两种冷窗口均无收益，第四十九轮已撤回本项接口与接线，见第 50、56 节。
 
-55. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的 TLB 请求分发可通过默认关闭特征，把多段或大于一页的实际硬件动作扩大为现有全量失效；请求范围、CPU 目标、发布屏障、同步确认、错误和退休仍走原链。Cargo 特征沿用既有接缝，实验配置在 venuos，见 `MOSSOS-PERFORMANCE.md` 第 49 节。
+55. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的 TLB 请求分发可通过默认关闭特征，把多段或大于一页的实际硬件动作扩大为现有全量失效；请求范围、CPU 目标、发布屏障、同步确认、错误和退休仍走原链。Cargo 特征沿用既有接缝；该实验无独立收益，第四十九轮已撤回特征、分支与专用配置，见 `MOSSOS-PERFORMANCE.md` 第 49、56 节。
 
 56. `components/ax-task/src/sync/bridge/context.rs` 与 `os/arceos/modules/axruntime/src/{sync_provider.rs,guard/mod.rs}` 可在原 ContextOperations 上扩展配对获取，用 native IRQ 保存返回的精确旧位判定原抢占所有权；通用 fallback、全部退出顺序、锁算法与 owner 规则保持原义。原协议测试迁入提供既有 TaskRuntime 的 `os/arceos/modules/axruntime/tests/sync_context_bridge.rs`，使用公开 bridge 和 ax-sync 的上下文常量，避免独立 ax-task 缺少 provider 的链接问题；协议、失败回滚与真实验证见 `MOSSOS-PERFORMANCE.md` 第 52 节。
 
