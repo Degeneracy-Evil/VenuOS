@@ -136,6 +136,8 @@
 
 57. `components/ax-task/src/sync/bridge/{context,spin}.rs` 的既有完整同步事务可定向内联以暴露固定 provider 操作表；不改变协议、原子操作或析构路径，保留 IRQ 指令边界，见 `MOSSOS-PERFORMANCE.md` 第 57 节。
 
+58. 架构启动调试参考中的冻结产物流程同步说明当前 AXBT/AXKS 的符号归档生成与实际内容校验，避免单独 build 后沿用旧 cpio；实现及回归见 `MOSSOS-PERFORMANCE.md` 第 54 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

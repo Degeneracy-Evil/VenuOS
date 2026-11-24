@@ -390,3 +390,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 22. 同步 bridge 定向内联
 
 第 57 项接缝只给既有 context、spin 和 rwlock 完整事务添加编译属性，保留同一操作表、RAII 回滚、锁字和退出路径，不更换运行时或增加平台实现，设计与待执行对照见 `MOSSOS-PERFORMANCE.md` 第 57 节。
+
+
+## 23. 符号归档调试契约
+
+第 58 项接缝同步维护 boot-debugging.md：单独 starry build 不保证刷新 cpio，竞赛 freeze 通过稳定项目 image pack-initramfs 从冻结符号重建并校验实际内容。该修改只记录已经完成的工具修复与回归证据，不改变平台或内核运行路径，见 `MOSSOS-PERFORMANCE.md` 第 54 节。
