@@ -6093,6 +6093,27 @@ impl AddrSpace {
             }
         };
         let optional_prefault = optional_prefault && protection_preimage.is_empty();
+        // A fresh population acquires frame owners, so the protection-only
+        // leaf preimage is insufficient if the final receipt is rejected.
+        let population_preimage =
+            if optional_prefault && cfg!(feature = "venuos-mprotect-prefault-batch") {
+                match self.capture_mapping_preimage(range) {
+                    Ok(preimage) => Some(preimage),
+                    Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => None,
+                    Err(error) => {
+                        return self.abort_unpublished_protection(
+                            vma_preimage,
+                            vm_stat_preimage,
+                            &protection_preimage,
+                            splits,
+                            error,
+                        );
+                    }
+                }
+            } else {
+                None
+            };
+        let batch_prefault = population_preimage.is_some();
         let protected_leaves = protection_preimage.len();
         mutation.set_pte_delta(PteDelta {
             protected: u32::try_from(protected_leaves).unwrap_or(u32::MAX),
@@ -6148,6 +6169,15 @@ impl AddrSpace {
                 error,
             );
         }
+        if batch_prefault
+            && let Err(error) = self.apply_optional_protection_population(range, &mut mutation)
+        {
+            return self.abort_unpublished_mapping_mutation(
+                range,
+                population_preimage.expect("batch population retained its complete preimage"),
+                error,
+            );
+        }
         let after_vmas = self.vma_root.len();
         mutation.set_vma_delta(VmaDelta {
             split: u32::try_from(after_vmas.saturating_sub(before_vmas)).unwrap_or(u32::MAX),
@@ -6161,7 +6191,7 @@ impl AddrSpace {
                     self,
                     &touched_memfds,
                 );
-                if optional_prefault {
+                if optional_prefault && !batch_prefault {
                     self.populate_protection_optionally(range)
                 } else {
                     Ok(())
@@ -6177,13 +6207,61 @@ impl AddrSpace {
                 );
                 Err(error)
             }
-            Err(CommitMutationError::Unpublished(error)) => self.abort_unpublished_protection(
-                vma_preimage,
-                vm_stat_preimage,
-                &protection_preimage,
-                splits,
-                error,
-            ),
+            Err(CommitMutationError::Unpublished(error)) => {
+                if let Some(preimage) = population_preimage {
+                    // Eligibility proved that the range had no slots or
+                    // occupied leaves, hence no partial huge split to undo.
+                    self.abort_unpublished_mapping_mutation(range, preimage, error)
+                } else {
+                    self.abort_unpublished_protection(
+                        vma_preimage,
+                        vm_stat_preimage,
+                        &protection_preimage,
+                        splits,
+                        error,
+                    )
+                }
+            }
+        }
+    }
+
+    /// Populates a fresh range inside its protection receipt. A complete
+    /// local rollback retains the new VMA permissions when optional frame
+    /// preparation runs out of memory; failure of the final mandatory receipt
+    /// is still propagated by the caller using the original full preimage.
+    fn apply_optional_protection_population(
+        &mut self,
+        range: VirtAddrRange,
+        mutation: &mut PreparedMutation,
+    ) -> StarryResult {
+        let snapshots = (|| {
+            let preimage = self.capture_mapping_preimage(range)?;
+            let graph = self.capture_mapping_graph_snapshot(&[range])?;
+            Ok((preimage, graph))
+        })();
+        let (preimage, graph) = match snapshots {
+            Ok(snapshots) => snapshots,
+            Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => return Ok(()),
+            Err(error) => return Err(error),
+        };
+        let populated = (|| {
+            let populated =
+                self.apply_populate_area(range.start, range.size(), MappingFlags::WRITE, None)?;
+            self.set_mapping_graph_receipt_delta(mutation, &graph, &[range])?;
+            Ok(populated)
+        })();
+        match populated {
+            Ok(populated) => {
+                mutation.set_pte_delta(PteDelta {
+                    mapped: u32::try_from(populated).unwrap_or(u32::MAX),
+                    ..PteDelta::default()
+                });
+                Ok(())
+            }
+            Err(error) => match self.abort_unpublished_mapping_mutation(range, preimage, error) {
+                Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => Ok(()),
+                result => result,
+            },
         }
     }
 

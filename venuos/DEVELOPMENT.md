@@ -170,6 +170,8 @@
 
 第八十一轮新增保护后可选预填充候选，仍限定在第 71 项原映射/保护事务边界，默认关闭且必须保留发布与回滚分类；设计见 `MOSSOS-PERFORMANCE.md` 第 87 节。
 
+第八十二轮在同一第 71 项接缝内增加默认关闭的保护/预填充合并发布候选；只允许 fresh 无旧 occupied leaf 区间，完整 mapping 回滚和 mandatory 失败传播见 `MOSSOS-PERFORMANCE.md` 第 88 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

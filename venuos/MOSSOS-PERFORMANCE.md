@@ -1604,3 +1604,19 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 先行 `ae5a50a` 的真实 native 在 `cow.rs:4597` 因 `fresh anonymous protection must prefill its writable pages: NotMapped` 失败，外层退出 1，全部 exact ELF/BIN/AXBT/AXKS、源代码与日志保存在 `native81-red-failure`。运行器最后已刷新的上下文恰为另一个测试，不替代实际 panic 源码与消息。之后为 `populate_area_for_access` 抽取保持原 Result 边界行为的 classified 私有入口，PublishedPendingTlb 仍携带原错误；保护成功后仅对门禁候选执行该入口。增强同一既有测试覆盖失败保护仍原无权限、成功预填充的全部零内容，以及额外填充在未发布 NoMemory 时恢复 lazy RW/无 slot/无 RSS，再成功重试。所有原断言保留，完整绿色与性能仍待执行。
 
 第八十轮普通页独占候选已通过 148 项 Clippy、253 项 native、生产冻结后的 MM 通用系统回归及原两项文件能力程序。独立八路径诊断全部通过，但权限切换 602.73 ms 未相对 78 的 589.41 ms 显示收益，不能据此保留；完整 BuildStorm 正在执行。第七十八轮 RV 完整开发计时 822.22 s，第七十七轮 LA 为 603.55 s，均通过官方判定，仍非最终串行冷缓存比较。
+
+## 88. 新开放匿名区间共用保护发布
+
+同一 immutable arena 程序的 12800 次逐页开放在 MossOS/80/81 中分别为 888.71/6192.28/2946.35 ms，33 页批量为 348.24/1759.03/316.73 ms，256 页批量为 376.99/2051.89/279.51 ms。81 已显著缩小差距，但逐页仍经过保护、population 两个完整 receipt。402806 次正式编译区间请求中 298988 次为 4 KiB RW 请求；记录不包含返回值或旧 VMA 状态，只作为进一步候选的依据。
+
+### 88.1 原所有者与完整回滚
+
+默认关闭 `venuos-mprotect-prefault-batch` 单调依赖原 prefill 特征，门禁完全沿用 81：单个 fresh 旧 NONE 普通私有匿名区间，无 slot、swap 或任何旧 occupied PTE，无大页拆分。先保存原 NONE 的完整 `MappingPreimage`，原权限与能力验证和 VMA 保护流程不变，再由 `apply_optional_protection_population` 复用原 backend 填充及 slot/rmap/RSS 所有者，把 materialization 的完整图 delta 写入同一个保护 receipt。
+
+### 88.2 部分失败与替代
+
+保留 81 的两个事务可作为独立回退配置；只用旧保护叶回滚不足以释放新增 frames，明确不采用。局部填充先保存新 RW VMA 的完整 preimage，只有其 NoMemory 已完整回滚且非 NeedsRepair 时继续提交原 lazy 保护。非 NoMemory 的填充失败或最后 mandatory commit 失败必须用原 NONE 全 mapping preimage 回滚，绝不把 mandatory 失败当作可选成功；PublishedPendingTlb 继续原分支保留已发布状态和错误。无新 unsafe、rmap、锁或所有者，关闭 batch 特征恢复 81 的独立 population receipt。合入上游前仍需独立 MM 审查。
+
+### 88.3 必要证明
+
+复用 81 的全部 253 项 native：原先首次 injected mandatory commit 在填充前发生，现在发生在填充后，仍必须返回 NoMemory、旧 NONE、无 slots/RSS 和原 epoch，故能检出误用保护叶回滚的实现；原完整内容、零页、LazyFree、fork、大页、pending/repair 检查保留。随后冻结本轮生产产物并执行原 MM 和两项文件能力系统程序，再用原 arena 和官方 BuildStorm 比较。当前仅实现候选，尚无绿色或性能结论。

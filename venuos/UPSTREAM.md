@@ -511,3 +511,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 48. 新开放匿名区间的可选驻留
 
 `os/StarryOS/kernel/Cargo.toml` 声明默认关闭的保护后预填充候选，复用 `mm/aspace/mod.rs` 的原 population 与保护事务，`backend/cow.rs` 在既有可选填充用例内先证明旧实现缺口。默认不改变行为，设计与红绿证据见 `MOSSOS-PERFORMANCE.md` 第 87 节。
+
+## 49. 新开放匿名区间共用保护发布
+
+`os/StarryOS/kernel/Cargo.toml` 为默认关闭的 batch 策略接线，`mm/aspace/mod.rs` 仅对已验证 fresh 范围复用原 population materialization 和完整 mapping 回滚，将其图 delta 交给原保护 receipt；原独立 population 配置保留。门禁、失败、复用证明与性能筛选见 `MOSSOS-PERFORMANCE.md` 第 88 节。
