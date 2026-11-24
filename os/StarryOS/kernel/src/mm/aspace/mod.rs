@@ -6375,6 +6375,7 @@ impl AddrSpace {
         Ok(policy_size)
     }
 
+    #[inline(always)]
     fn plan_page_fault(
         &self,
         vaddr: VirtAddr,
@@ -6571,11 +6572,13 @@ impl AddrSpace {
             })
     }
 
+    #[inline(always)]
     fn prepare_page_fault(plan: PageFaultPlan) -> Result<PreparedPageFault, FaultResult> {
         let materialization = Self::prepare_fault_materialization(&plan, plan.request)?;
         Self::prepare_fault_deposit(plan, materialization)
     }
 
+    #[inline(always)]
     fn prepare_fault_deposit(
         mut plan: PageFaultPlan,
         mut materialization: FaultMaterialization,

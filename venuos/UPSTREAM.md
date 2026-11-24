@@ -460,3 +460,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 36. COW 新区间免重复树查询
 
 `aspace/backend/cow/page_index.rs` 在索引锁内保留首次是否重叠的结果，仅对无重叠的新区间跳过必空的 exact 与重复 overlap 查询；原验证、错误顺序、插入、prune 和锁外退休均不变。沿用既有 COW 索引真实内核回归，设计及不变量见 `MOSSOS-PERFORMANCE.md` 第 73 节。
+
+
+## 37. 缺页计划的定向内联
+
+`aspace/{mod,lifecycle}.rs` 的五个既有计划、准备及解析私有函数标记 `inline(always)`，仅为编译器提供消除实际诊断中大型结构传递的机会；函数体、所有权和失败协议不变。沿用现有内核与真实系统回归，动机、尺寸风险和保留条件见 `MOSSOS-PERFORMANCE.md` 第 74 节。

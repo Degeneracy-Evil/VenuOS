@@ -1035,6 +1035,7 @@ impl MmPin {
         )
     }
 
+    #[inline(always)]
     fn handle_page_fault_with_available_memory(
         &self,
         vaddr: VirtAddr,
@@ -1102,6 +1103,7 @@ impl MmPin {
         self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault)
     }
 
+    #[inline(always)]
     fn resolve_page_fault_plan_with(
         &self,
         plan: PageFaultPlan,
