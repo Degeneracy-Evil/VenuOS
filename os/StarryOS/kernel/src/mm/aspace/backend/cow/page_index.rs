@@ -224,30 +224,6 @@ impl CowPageIndex {
                 entry,
             ));
         };
-        // An identical interval cannot overlap any other indexed interval.
-        // Keep the node's key, links and height intact when only its expired
-        // owner changes; retirement still belongs to the caller's reservation.
-        if let Some(node) = self.exact_mut(start)
-            && node.entry().size == entry.size
-        {
-            if node.entry().is_live() {
-                return Err((
-                    CowPageIndexInsertError::Invalid(StarryError::BadState),
-                    entry,
-                ));
-            }
-            if reservation.retired_owner.is_some() {
-                return Err((CowPageIndexInsertError::StaleReservation, entry));
-            }
-            let previous = node
-                .entry
-                .replace(entry)
-                .expect("indexed COW node owns an entry");
-            reservation.retired_owner = Some(previous.owner);
-            self.prune_one(reservation);
-            self.prune_one(reservation);
-            return Ok(());
-        }
         // Validate all overlaps before touching the tree. Dead Weak owners
         // cannot become live again while the index guard excludes replacement.
         let mut overlap = self.first_overlap(start, end);
@@ -267,7 +243,23 @@ impl CowPageIndex {
         if reservation.retired_owner.is_some() {
             return Err((CowPageIndexInsertError::StaleReservation, entry));
         }
-        let mut node = if self.exact(start).is_some() {
+        // Reuse the original exact-key lookup rather than adding a probe to
+        // every fresh insertion. Overlaps and stale retirement are validated.
+        let exact_exists = match self.exact_mut(start) {
+            Some(node) if node.entry().size == entry.size => {
+                let previous = node
+                    .entry
+                    .replace(entry)
+                    .expect("indexed COW node owns an entry");
+                reservation.retired_owner = Some(previous.owner);
+                self.prune_one(reservation);
+                self.prune_one(reservation);
+                return Ok(());
+            }
+            Some(_) => true,
+            None => false,
+        };
+        let mut node = if exact_exists {
             self.remove(start)
                 .expect("expired exact node was validated")
         } else if let Some(node) = reservation.prepared.take() {

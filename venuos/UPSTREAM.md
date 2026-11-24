@@ -415,3 +415,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 27. 单区间快照临时分配
 
 第 61 项接缝只在多个 range 时更新原 seen BTreeSet；单区间迭代的前驱和内部范围键严格不相交，输出 fingerprints、resident 及排序不变。既有多区间路径完整保留，见 `MOSSOS-PERFORMANCE.md` 第 63 节。
+
+
+## 28. COW 复用原查找
+
+第 59 项接缝把同区间复用移动到原重叠/stale 验证后的精确键查找处，避免新插入额外遍历。拒绝顺序与树所有权保持原义；完整行为回归留到同批候选验证，见 `MOSSOS-PERFORMANCE.md` 第 64 节。
