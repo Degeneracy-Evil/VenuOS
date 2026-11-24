@@ -450,3 +450,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 34. 连续堆扩展的既有事务复用
 
 `aspace/mod.rs` 分出原扩展分类结果，既有调用包装保持原返回；默认关闭政策只扩展兼容 `[heap]` 后缀。`backend/{mod,cow}.rs` 将既有基本页匿名命名判断推广为显式 name 参数，原 mmap 继续传空名；真实堆回归增加连续增长、未发布失败、收缩和 COW 观察。设计见 `MOSSOS-PERFORMANCE.md` 第 71 节。
+
+
+## 35. 同权限 mprotect 的受保护返回
+
+`aspace/mod.rs` 在既有最大权限检查中核对覆盖和当前/报告权限；默认关闭特征只允许无 pending TLB、无修复状态的完整同权限范围直接返回。`backend/cow.rs` 增强原保护事务回滚与 COW 行为证明。Cargo 接线沿用既有接缝，设计、Linux 依据与失败边界见 `MOSSOS-PERFORMANCE.md` 第 72 节。

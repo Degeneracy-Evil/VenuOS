@@ -1343,3 +1343,20 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 71.3 验证与保留
 
 增强已有真实堆回退与 fork/COW 用例，连续增长后检查零内容、父子隔离、精确 break、部分收缩及未发布失败后的状态。原 MM 事务用例继续覆盖 pending TLB 和回滚，定向 Clippy 和实际内核测试证明共用扩展包装不回归。生产完整冻结后以同一官方脚本计时，无收益则撤回政策。独立领域审查仍是合入上游的前置条件，当前只在实验分支迭代。
+
+
+## 72. 权限未变的保护请求
+
+第六十五轮检查同权限 `mprotect` 的重复工作。第六十四轮的连续堆回归 253 项及直接 brk 系统回归 77 项均通过；其完整计时仍在队列中。旧采样包含 `apply_protection_unpublished`、`sys_mprotect` 和 TLB 提交成本，当前 `protect_with_reported_flags` 即使权限未变也准备拆分、快照、发布和 shootdown。MossOS 自带实现说明提示了此类 fast path，语义依据独立采用 [Linux v6.12 mprotect_fixup](https://github.com/torvalds/linux/blob/v6.12/mm/mprotect.c)：`newflags == oldflags` 时不重写 PTE。
+
+### 72.1 门禁与替代方案
+
+默认关闭的 `venuos-mprotect-unchanged` 复用现有最大权限验证遍历，顺带证明整个非空请求无空洞且当前硬件权限与报告权限均等于请求。仅在 MM 无 NeedsRepair 且没有 pending TLB 时提前返回；待确认的旧翻译仍走原事务，不能因 VMA 已显示新权限就报告成功。系统调用入口的参数、按 VMA 的前缀提交、文件能力和 memfd seal 检查不变。
+
+### 72.2 页面与所有权
+
+快路径只读 MM 锁下的不可变 VMA，不修改 epoch、PTE、slot、rmap、RSS 或页所有权；已有只读 COW PTE继续触发写缺页。真实权限变化、空洞、报告权限差异、修复状态和 pending receipt 保留原保护过程。相比先展开 PTE 再判断，本方案无需页面分配或遍历；相比入口单看 PROT 参数，它保留内部状态所有者的判断和全部前置门禁。关闭 feature 恢复原流程，无持久数据迁移。
+
+### 72.3 功能与性能证据
+
+增强既有保护回滚用例，检查同权限请求保留 PTE 身份及 epoch、fork 后不擅自升级 COW 权限，随后真实权限变化仍触发既有确定性回滚。通过现有真实 MM 保护/COW/丢弃系统用例验证，再以完整冻结内核运行官方编译。此项尚无完整性能结果；不以省去事务次数宣称整体达标。合入上游仍需独立 MM 领域审查。

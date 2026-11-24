@@ -2289,6 +2289,56 @@ fn mprotect_unpublished_commit_restores_pte_and_vma_for_test() -> bool {
     {
         return false;
     }
+    #[cfg(feature = "venuos-mprotect-unchanged")]
+    {
+        use ax_runtime::hal::trap::PageFaultFlags;
+
+        use super::super::{FaultResult, MutationError, TlbRange};
+
+        let original = aspace.pt.query(start).unwrap();
+        let epoch = aspace.vm_epoch();
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(aspace.pt.query(start).unwrap(), original);
+        let child = aspace.try_clone().unwrap();
+        let cow = aspace.pt.query(start).unwrap();
+        assert!(!cow.1.contains(MappingFlags::WRITE));
+        let epoch = aspace.vm_epoch();
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(aspace.pt.query(start).unwrap(), cow);
+        assert_eq!(child.lock().pt.query(start).unwrap(), cow);
+        child.lock().reset_uninstalled_for_loader().unwrap();
+        assert!(matches!(
+            aspace.handle_page_fault_result(start, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+
+        // This root was never installed: the receipt represents only a
+        // synthetic test obligation, not a live CPU translation.
+        let mut pending = aspace.mutation_gate.begin(aspace.id, 1);
+        pending.add_tlb_range(TlbRange::new(start, PAGE_SIZE_4K).unwrap());
+        assert_eq!(
+            aspace.mutation_gate.commit(pending).unwrap_err(),
+            MutationError::TlbPending
+        );
+        let result = aspace.protect(start, PAGE_SIZE_4K, writable);
+        assert!(result.is_err() || aspace.pending_tlb_obligations() == 0);
+        for request in aspace.pending_tlb_requests().unwrap() {
+            for cpu in 0..usize::BITS as usize {
+                if request.pending() & (1usize << cpu) != 0 {
+                    aspace
+                        .acknowledge_tlb(aspace.id, request.epoch, cpu)
+                        .unwrap();
+                }
+            }
+        }
+        assert_eq!(aspace.pending_tlb_obligations(), 0);
+        aspace.mutation_gate.mark_needs_repair();
+        assert!(aspace.protect(start, PAGE_SIZE_4K, writable).is_err());
+        // The injected repair flag did not corrupt a PTE or publish a root.
+        aspace.mutation_gate.clear_repair();
+    }
     let epoch = aspace.vm_epoch();
     aspace.mutation_gate.fail_next_commit_before_publish();
     let rejected = aspace.protect(start, PAGE_SIZE_4K, readonly).is_err();
@@ -3017,6 +3067,20 @@ fn partial_huge_mprotect_splits_slots_without_copying_the_page_for_test() -> boo
         return false;
     }
 
+    #[cfg(feature = "venuos-mprotect-unchanged")]
+    {
+        let original = aspace.pt.query(protected).unwrap();
+        let epoch = aspace.vm_epoch();
+        let slot = aspace.mapping_slots.values().next().unwrap().clone();
+        aspace.protect(protected, PAGE_SIZE_4K, flags).unwrap();
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(aspace.pt.query(protected).unwrap(), original);
+        assert_eq!(aspace.mapping_slots.len(), 1);
+        assert!(Arc::ptr_eq(
+            aspace.mapping_slots.values().next().unwrap(),
+            &slot
+        ));
+    }
     let changed = aspace.protect(protected, PAGE_SIZE_4K, read_only).is_ok();
     let protected_query = aspace.pt.query(protected);
     let neighbor_query = aspace.pt.query(start);

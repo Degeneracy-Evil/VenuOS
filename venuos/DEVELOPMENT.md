@@ -146,6 +146,8 @@
 
 62. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的连续堆增长可通过默认关闭政策消费现有扩展事务的分类结果；`backend/{mod,cow}.rs` 的私有命名判定复用于堆与匿名 mmap，既有堆回归覆盖连续增长和失败。设计及所有权见 `MOSSOS-PERFORMANCE.md` 第 71 节。
 
+63. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的保护验证可顺带判断完整同权限覆盖，默认关闭政策仅在无待确认 TLB 和无修复状态时保留原 PTE；原保护回滚用例覆盖 fork/COW 语义，设计见 `MOSSOS-PERFORMANCE.md` 第 72 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
