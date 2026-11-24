@@ -569,3 +569,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 60. 合并保护片段直接形成最终所有者
 
 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 以原snapshot/operation片段验证和原合并规则直接构造最终薄Arc，返回小型合并状态；无前驱候选保持原helper，零源偏移跳过数学上不可能的合并查询。旧root、VmaId/字段、最终coalescer和AVL不变，沿用原接缝；91局部淘汰与92证明见`MOSSOS-PERFORMANCE.md`第99节。
+
+## 61. 单页发布与填充回执复用
+
+`os/StarryOS/kernel/src/mm/aspace/mod.rs` 的单owner批次与原fault共用完整prepare/apply，省去不需要的批次Vec；严格fresh保护用实际 `PteOwnerPublication` 增量形成原receipt，保留完整所有者preimage和回滚。`backend/cow.rs` 原可选填充用例增强receipt与真实slot/RSS的一致性断言；沿用已登记MM接缝，92配对落后和93设计见`MOSSOS-PERFORMANCE.md`第100节。

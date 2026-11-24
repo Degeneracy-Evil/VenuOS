@@ -244,6 +244,26 @@ struct PteOwnerPublication {
     resident_delta: ResidentDelta,
 }
 
+impl PteOwnerPublication {
+    fn checked_add_assign(&mut self, other: Self) -> StarryResult {
+        self.satisfied_pages = self
+            .satisfied_pages
+            .checked_add(other.satisfied_pages)
+            .ok_or(StarryError::NoMemory)?;
+        self.mapping_delta.attached = self
+            .mapping_delta
+            .attached
+            .checked_add(other.mapping_delta.attached)
+            .ok_or(StarryError::BadState)?;
+        self.mapping_delta.detached = self
+            .mapping_delta
+            .detached
+            .checked_add(other.mapping_delta.detached)
+            .ok_or(StarryError::BadState)?;
+        self.resident_delta.checked_add_assign(other.resident_delta)
+    }
+}
+
 struct PreparedSlotPublication {
     key: MappingSlotKey,
     previous: Option<Arc<MappingSlot>>,
@@ -2950,6 +2970,14 @@ impl AddrSpace {
         materialization: &PteMaterialization,
     ) -> StarryResult<PteOwnerPublication> {
         let owners = materialization.owners();
+        if let [owner] = owners {
+            return self.publish_single_prepared_pte_owner(
+                operation,
+                range,
+                owner,
+                materialization.satisfied_pages(),
+            );
+        }
         let mut publications = Vec::new();
         publications
             .try_reserve(owners.len())
@@ -3008,14 +3036,30 @@ impl AddrSpace {
                 ..PteOwnerPublication::default()
             });
         };
-        // A hardware fault carries one owner inline, so neither preparation
-        // nor publication needs a temporary Vec.
+        self.publish_single_prepared_pte_owner(
+            operation,
+            range,
+            owner,
+            materialization.satisfied_pages(),
+        )
+    }
+
+    #[inline(always)]
+    fn publish_single_prepared_pte_owner(
+        &mut self,
+        operation: &MappingOperation,
+        range: VirtAddrRange,
+        owner: &PreparedPteOwner,
+        satisfied_pages: usize,
+    ) -> StarryResult<PteOwnerPublication> {
+        // One key cannot conflict with another key in the same batch. Keep
+        // the complete fallible preparation before this single publication.
         let publication = self.prepare_slot_publication(operation, range, owner)?;
         let mapping_delta = publication.mapping_delta;
         let resident_delta = publication.resident_delta;
         self.apply_slot_publication(operation, publication)?;
         Ok(PteOwnerPublication {
-            satisfied_pages: materialization.satisfied_pages(),
+            satisfied_pages,
             mapping_delta,
             resident_delta,
         })
@@ -4380,14 +4424,25 @@ impl AddrSpace {
     /// mapping preimage until the surrounding mutation commits.
     fn apply_populate_area(
         &mut self,
-        mut start: VirtAddr,
+        start: VirtAddr,
         size: usize,
         access_flags: MappingFlags,
         resident_leaf_size: Option<usize>,
     ) -> StarryResult<usize> {
+        self.apply_populate_area_with_publication(start, size, access_flags, resident_leaf_size)
+            .map(|publication| publication.satisfied_pages)
+    }
+
+    fn apply_populate_area_with_publication(
+        &mut self,
+        mut start: VirtAddr,
+        size: usize,
+        access_flags: MappingFlags,
+        resident_leaf_size: Option<usize>,
+    ) -> StarryResult<PteOwnerPublication> {
         self.validate_region(start, size)?;
         let end = start.checked_add(size).ok_or(StarryError::InvalidInput)?;
-        let mut populated = 0usize;
+        let mut populated = PteOwnerPublication::default();
 
         loop {
             let area_end = {
@@ -4407,9 +4462,7 @@ impl AddrSpace {
                     backend.populate(self.id, request, flags, access_flags, &mut self.pt)?;
                 let publication =
                     self.publish_prepared_pte_owners(&backend, range, &materialization)?;
-                populated = populated
-                    .checked_add(publication.satisfied_pages)
-                    .ok_or(StarryError::NoMemory)?;
+                populated.checked_add_assign(publication)?;
                 entry_end
             };
             start = area_end;
@@ -6276,26 +6329,26 @@ impl AddrSpace {
         range: VirtAddrRange,
         mutation: &mut PreparedMutation,
     ) -> StarryResult {
-        let snapshots = (|| {
-            let preimage = self.capture_mapping_preimage(range)?;
-            let graph = self.capture_mapping_graph_snapshot(&[range])?;
-            Ok((preimage, graph))
-        })();
-        let (preimage, graph) = match snapshots {
-            Ok(snapshots) => snapshots,
+        let preimage = match self.capture_mapping_preimage(range) {
+            Ok(preimage) => preimage,
             Err(StarryError::NoMemory) if !self.mutation_gate.needs_repair() => return Ok(()),
             Err(error) => return Err(error),
         };
-        let populated = (|| {
-            let populated =
-                self.apply_populate_area(range.start, range.size(), MappingFlags::WRITE, None)?;
-            self.set_mapping_graph_receipt_delta(mutation, &graph, &[range])?;
-            Ok(populated)
-        })();
+        let populated = self.apply_populate_area_with_publication(
+            range.start,
+            range.size(),
+            MappingFlags::WRITE,
+            None,
+        );
         match populated {
-            Ok(populated) => {
+            Ok(publication) => {
+                // Eligibility proved there were no old slots in this range.
+                // Use the deltas of the owners actually published above;
+                // the full mapping preimage still owns the rollback state.
+                mutation.set_mapping_delta(publication.mapping_delta);
+                mutation.set_resident_delta(publication.resident_delta);
                 mutation.set_pte_delta(PteDelta {
-                    mapped: u32::try_from(populated).unwrap_or(u32::MAX),
+                    mapped: u32::try_from(publication.satisfied_pages).unwrap_or(u32::MAX),
                     ..PteDelta::default()
                 });
                 Ok(())

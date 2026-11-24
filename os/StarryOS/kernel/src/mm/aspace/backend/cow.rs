@@ -4603,6 +4603,12 @@ fn optional_mapping_population_falls_back_only_before_publication() {
             assert_eq!(receipt.tlb_obligation.ranges.len(), 1);
             assert_eq!(receipt.tlb_obligation.ranges[0].start, start);
             assert_eq!(receipt.tlb_obligation.ranges[0].size, size);
+            assert_eq!(receipt.mapping_delta.attached, (size / PAGE_SIZE_4K) as u32);
+            assert_eq!(receipt.mapping_delta.detached, 0);
+            assert_eq!(receipt.resident_delta.anon, (size / PAGE_SIZE_4K) as i64);
+            assert_eq!(receipt.resident_delta.file, 0);
+            assert_eq!(receipt.resident_delta.shmem, 0);
+            assert_eq!(receipt.pte_delta.mapped, (size / PAGE_SIZE_4K) as u32);
             assert_eq!(
                 aspace
                     .tlb_targets

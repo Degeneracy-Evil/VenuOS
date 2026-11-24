@@ -1794,3 +1794,21 @@ body id仍在原head之后、tail之前取得。源offset为零且body从源star
 ### 99.3 保持范围与证明
 
 保留全部VMA身份/源坐标/权限/advice/锁字段、原AVL与聚合构造及旧快照；89的完整PTE/slot/rollback/TLB协议不改，无新unsafe、依赖、公开接口或特征。复用253 native的完整VMA/first-fit/旧根与MM事务及固定生产系统回归，再做同输入局部与正式完整对比；未测结果不预记绿色或收益。可直接恢复90片段实现，无状态迁移，独立MM审查仍为合入上游前置。
+
+## 100. 复用实际页所有者发布增量
+
+92 已通过164项Clippy、253 native、双架构真实生产冻结/MM及RV文件能力两项和arena三项，独立arena为1613.07/285.94/291.86 ms。正式同核串行冷缓存配对却为Venuos737.78 s、MossOS731.78 s，仍慢0.82%；两侧官方判定、两次零缓存和实际CPU集合一致检查全部通过。因此不启动92的最终验收序列，继续优化，不能把737.78与更早、更慢的Moss样本拼成达标结果。
+
+### 100.1 单所有者无需临时批次
+
+`publish_prepared_pte_owners` 对恰好一个owner复用原故障路径的完整prepare/apply逻辑，集中为私有 `publish_single_prepared_pte_owner`；一个key不存在批内重复，省去publications与seen两个Vec，原多owner先全部准备、排序查重、再逐项发布的次序保持。旧硬件fault的None路径和Some路径语义不变，不根据原始PFN寻找所有者，不改变rmap、provider完成或frame生命周期。没有另建发布器、登记表或缓存。
+
+### 100.2 填充事实形成保护回执
+
+`apply_populate_area_with_publication` 保留原VMA逐段访问和backend调用，受检累计已经由实际slot发布产生的 `PteOwnerPublication`；原 `apply_populate_area` 仍返回页数。仅严格fresh保护的可选population使用完整发布结果，直接设置原receipt的mapping/resident/PTE增量，省去前后图快照及重复slot扫描。门禁已证明本MM该区间原来无slot；分段区间不重叠，因此实际新owner的增量和最终图差相同。大页仍按真实owner的页数与slot数分别记账，不用“页数等于slot数”的推测。
+
+普通映射、fork、已有页、文件、共享、zero/LazyFree、THP与其他generic事务仍保留原协议及图差计算。原完整NONE preimage、局部RW MappingPreimage、MM锁、NoPending前置/提交检查、local flush、footprint与mandatory失败回滚保持。累计溢出沿原错误类别传播并回滚；只有完整回滚且无需repair的NoMemory可以保留原可选回退。无新unsafe、公开接口、特征或依赖，回退本段源码即可，无状态迁移；独立MM审查仍是上游合入前置。
+
+### 100.3 现有功能证明
+
+增强原可选填充用例，在原fresh目标0/普通resident目标1、NONE失败回滚、实际零内容与slot数量断言外，核对receipt实际attached/detached和anon/file/shmem增量及映射页数。它证明提交事实与真实图一致，不新增私有调用计数测试；原253用例及固定双架构MM、RV文件/arena输入继续执行。93尚未验证，不预记功能通过、局部收益或完整达标。
