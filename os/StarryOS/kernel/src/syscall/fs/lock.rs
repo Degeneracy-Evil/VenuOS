@@ -1337,11 +1337,25 @@ fn try_flock_once(
 /// POSIX fcntl locks are handled by [`release_inode_posix_locks`] (pid-scoped,
 /// not OFD-scoped).
 pub fn release_flock_lock(key: InodeKey, file: &Arc<dyn FileLike>) {
+    release_flock_after_last_descriptor(key, file, || true);
+}
+
+/// Checks the last descriptor only when this inode has an existing lock state.
+/// The predicate runs without the index or entries lock; the pin retains the
+/// same indexed state throughout that check and the subsequent removal.
+pub(crate) fn release_flock_after_last_descriptor(
+    key: InodeKey,
+    file: &Arc<dyn FileLike>,
+    last_descriptor: impl FnOnce() -> bool,
+) {
     let addr = ofd_addr(file);
     let mutated = {
         let Some(state) = existing_flock_state(key) else {
             return;
         };
+        if !last_descriptor() {
+            return;
+        }
         let mut entries = state.write();
         let before = entries.len();
         entries.retain(|e| e.addr != addr);

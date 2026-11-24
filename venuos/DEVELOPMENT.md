@@ -148,6 +148,8 @@
 
 63. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的保护验证可顺带判断完整同权限覆盖，默认关闭政策仅在无待确认 TLB 和无修复状态时保留原 PTE；原保护回滚用例覆盖 fork/COW 语义，设计见 `MOSSOS-PERFORMANCE.md` 第 72 节。
 
+64. `os/StarryOS/kernel/src/file/mod.rs` 与 `syscall/fs/{lock,mod}.rs`、`syscall/mod.rs` 可复用现有 flock StatePin，将有界状态查询放在关闭路径的全局 FD 扫描之前；新增入口仅 crate-private，公共释放签名及原清理/唤醒顺序不变。默认关闭政策和真实锁生命周期验证见 `MOSSOS-PERFORMANCE.md` 第 75 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

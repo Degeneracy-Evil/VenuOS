@@ -1391,3 +1391,20 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 74.2 验证与约束
 
 沿用第六十五轮配置与第六十六轮 COW 插入实现，构建命令继续保留强栈保护、帧指针、完整 DWARF、PIE、RV64GC 及无条件用户返回 fence.i。现有真实缺页、COW、pending TLB、回滚、执行缓存与保护系统回归验证语义，纯内联不新增重复的字段或源码镜像测试。冻结完整产物后单独测量；当前没有该轮性能结果，代码尺寸变化与复制次数减少均不代替目标达标证明。
+
+
+## 75. 无 flock 状态的关闭路径免全局扫描
+
+第六十八轮从完整复制诊断定位 `release_locks_on_close` 的重复任务快照：保守编译窗口内该调用者有 337,374 个 128 字节 memcpy 样本。实际代码在每次关闭有 inode 的文件时先调用 `fd_tables_contain_file`，扫描所有未退出任务的 FD 表，然后 `release_flock_lock` 才发现该 inode 没有 flock 状态。大量普通编译输入文件也支付了全局快照、引用计数和表锁成本。这里的系统性 1/64 样本用于定位，不能当精确调用总数或耗时。
+
+### 75.1 先核对状态，再判断最后描述符
+
+默认关闭的 `venuos-close-flock-scan` 让关闭路径通过 crate-private `release_flock_after_last_descriptor` 延后求值现有的最后 FD 判定闭包。辅助函数先沿原 `existing_flock_state` 取得 StatePin；状态不存在时按原释放函数已有的条件返回，整个 FD 表扫描不再发生。状态存在时，保留 StatePin 身份再执行原扫描与释放体，避免在扫描期间把相同 key 的状态移除并换成另一个状态。原公共 `release_flock_lock` 保留签名和无条件释放行为，通过恒真判定复用相同实现。
+
+### 75.2 同步、关闭与并发
+
+判定闭包执行时既不持有 flock 索引锁，也不持有 entries 锁；StatePin 只保留生命周期，不改变原 FD 表及 entries 锁顺序。缺失状态的判断是本次清理的观察点，之后并发创建的状态继续由原文件引用和锁获取路径拥有；没有新增无锁标记、缓存或第二份状态。POSIX close-eats-locks、on_close、inotify、描述符实际 drop 及 drop 后唤醒保留原顺序。有状态的 dup/fork/共享 FD 最后关闭仍执行原全局判断，不改为猜测 Arc 强引用数。Linux 固定依据为 [v6.12 locks_remove_file/locks_remove_flock](https://github.com/torvalds/linux/blob/v6.12/fs/locks.c)，其中同样先确认 inode 锁上下文及相应锁表存在。
+
+### 75.3 验证与回滚
+
+复用现有 `test-dup-fcntl`、`test-fcntl-lock-lifecycle` 与 `test-flock-cloexec` 的真实系统用例，覆盖重复描述符、父子继承、阻塞唤醒、关闭、退出和 exec。必要时与相同 Linux 测试输入对照，不另加状态回读或源码镜像测试。定向 Clippy、冻结实际内核及完整官方编译决定保留；默认配置与关闭 feature 的路径沿用原扫描顺序。独立文件锁领域审查是合入上游前置，当前仅在实验分支迭代。

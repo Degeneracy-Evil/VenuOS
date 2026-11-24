@@ -1,3 +1,4 @@
+pub(crate) use self::fs::release_flock_after_last_descriptor;
 mod fs;
 mod io_mpx;
 mod ipc;

@@ -465,3 +465,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 37. 缺页计划的定向内联
 
 `aspace/{mod,lifecycle}.rs` 的五个既有计划、准备及解析私有函数标记 `inline(always)`，仅为编译器提供消除实际诊断中大型结构传递的机会；函数体、所有权和失败协议不变。沿用现有内核与真实系统回归，动机、尺寸风险和保留条件见 `MOSSOS-PERFORMANCE.md` 第 74 节。
+
+
+## 38. 无 flock 状态时省去关闭扫描
+
+`kernel/src/file/mod.rs` 在默认关闭特征下，把原全局最后 FD 检查交给 `kernel/src/syscall/fs/lock.rs` 的 StatePin 边界延后求值；状态不存在时直接完成原空操作，有状态时仍执行原判断和释放。`syscall/fs/mod.rs` 与 `syscall/mod.rs` 仅作 crate-private 重新导出，公共释放签名、POSIX 清理、实际 drop 和唤醒顺序不变。设计、并发边界和真实测试选择见 `MOSSOS-PERFORMANCE.md` 第 75 节。
