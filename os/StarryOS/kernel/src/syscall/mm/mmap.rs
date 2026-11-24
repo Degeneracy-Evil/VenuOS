@@ -388,7 +388,8 @@ pub fn sys_mmap(
             && map_type == MmapFlags::PRIVATE
             && page_size == PAGE_SIZE_4K
             && addr == 0
-            && length.is_multiple_of(PAGE_SIZE_2M)
+            && (length.is_multiple_of(PAGE_SIZE_2M)
+                || (cfg!(feature = "venuos-thp-aligned-tail") && length >= PAGE_SIZE_2M))
             && curr_aspace.transparent_huge_page_mode()
                 == crate::mm::TransparentHugePageMode::Enabled;
         let alignments: &[usize] = if prefer_thp_alignment {

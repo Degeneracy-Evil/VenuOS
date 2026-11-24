@@ -430,3 +430,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 30. 堆增长预填充上限
 
 第 39 项 heap prefault 接缝增加默认关闭 wide，依赖原特征并把同一可选事务上限设为 1 MiB，原 256 KiB 不变。分类失败、精确 break 和父子内容规则完全复用，历史 RLIMIT_DATA 缺口仍保留说明；参数实验与验证见 `MOSSOS-PERFORMANCE.md` 第 66 节。
+
+
+## 31. 匿名映射带尾页对齐
+
+第 42 项接缝增加默认关闭的 aligned-tail，依赖原对齐特征，仅放宽该政策的长度门禁到至少 2 MiB；旧整数倍策略保持。现有空洞搜索、精确长度、边界和缺页所有权不改，设计与验证见 `MOSSOS-PERFORMANCE.md` 第 67 节。
