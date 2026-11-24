@@ -1552,7 +1552,7 @@ impl VmaMap {
             rights,
             reported_rights,
         )?;
-        updated = updated.insert_entry_owned(body)?;
+        updated = updated.insert_entry_merging_left_owned(body)?;
 
         if intersection.end < source.snapshot.range.end {
             let tail = source.fragment(
@@ -1800,6 +1800,27 @@ impl VmaMap {
         insert_node(self.root.clone(), entry)
             .ok()
             .map(|root| Self { root: Some(root) })
+    }
+
+    /// Inserts a prepared permission fragment after joining its compatible
+    /// predecessor, avoiding insertion and removal of a temporary tree entry.
+    /// The ordinary coalescer still handles any longer run or right neighbor.
+    fn insert_entry_merging_left_owned(self, entry: Arc<VmaEntry>) -> Option<Self> {
+        let previous = entry
+            .start()
+            .checked_sub(1)
+            .and_then(|address| self.lookup_entry(address));
+        let Some(previous) =
+            previous.filter(|previous| previous.snapshot.can_merge_with(&entry.snapshot))
+        else {
+            return self.insert_entry_owned(entry);
+        };
+        let (updated, removed) = self.remove_entry_owned(previous.start())?;
+        if removed.snapshot.id != previous.snapshot.id {
+            return None;
+        }
+        let merged = previous.snapshot.merge_through(&entry.snapshot)?;
+        updated.insert_entry_owned(VmaEntry::new(merged, previous.operation.clone()))
     }
 
     fn insert_entry_owned(self, entry: Arc<VmaEntry>) -> Option<Self> {

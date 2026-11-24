@@ -1760,3 +1760,20 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 97.2 强制睡眠的原行为证明
 
 用原用例内一个有界观察任务监测读取者状态，持锁者在仍持组锁时join观察者。join使owner真正离开CPU，读取者不能继续对运行中owner自旋而必须进入原sleeping锁等待；观察者仅在确认Blocked或原两秒deadline到期后返回。持锁者随后打开组锁并保留原Blocked、join成功、前台身份、实际组锁访问和IRQ开启全部断言；不增加重复测试、任意sleep或无限重试。该文件仅在test+axtest编译，不改变生产TTY或PI实现，已登记独立接缝；绿色仍待实际运行。
+
+
+## 98. 先合并左邻再插入保护片段
+
+90 的原TTY用例经真实owner停放后，与全部253 native一并通过；164项Clippy、双架构生产/全部冻结产物/MM、RV文件两项和arena三项也通过。生产MM与89相同，独立arena为1826.79/286.84/283.31 ms，较86的相邻对照1855.43/286.46/281.23 ms未显著缩小总体差距。89和90均未进行完整计时，不从局部成绩推定完整得分。
+
+### 98.1 原合并规则与临时树节点
+
+`with_entry_permissions` 先插入新body，再由 `coalesce_compatible_near` 发现其左邻兼容、移除两项并插入合并项。逐页开放连续匿名区间反复经历这条临时插入/删除。91只在同一私有successor内，使用原 `can_merge_with` 找到紧邻且完全兼容的左项后，先移除该左项，以原 `merge_through` 和左项operation直接插入合并结果，省去body临时树entry的插入与删除；body本身仍由86同一薄Arc片段helper准备，不恢复大tuple临时返回。
+
+### 98.2 身份与回滚边界
+
+保持原body/head/tail的生成与VmaId取得次序；merge_through保留左项id、group、source_offset及全部权限/advice/锁字段，不申请新id。普通coalescer仍处理更长左链和所有右邻，最终树与原完整合并使用同一谓词、构造与左operation。只消耗未发布map，移除时仍核对原entry id；所有原AVL旋转与聚合公式不变，共享旧root和snapshot保持不可变。无新unsafe、状态所有者、依赖、公开接口或特征，现有immutable/consuming后端都沿原方法执行。
+
+### 98.3 证明与选择
+
+复用已增强的VMA权限、旧根、完整id/区间、逆序插回和独立穷举first-fit，以及253 native的其他权限/COW/THP/pending/rollback证明。随后冻结实际生产并运行原MM/文件/arena，以同一局部输入淘汰退化后再做正式完整比较。原列表、原coalescer和原backend事务可直接回退，没有状态迁移；合入上游前仍需独立MM审查。当前只实现候选，不预记绿色或收益。

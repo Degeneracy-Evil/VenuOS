@@ -559,3 +559,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 58. 前台锁回归强制持锁者停放
 
 `os/StarryOS/kernel/src/pseudofs/dev/tty/terminal/job_axtest.rs` 只调整已有axtest的争用驱动：持锁者join有界观察任务而真实停放，观察到原读取者Blocked才打开组锁。原所有断言、原两秒故障界限与生产实现保持；源码模块仅在`cfg(all(test, axtest))`编译。原用例两次同一二进制失败及复现原理见`MOSSOS-PERFORMANCE.md`第97节。
+
+
+## 59. 保护片段在插入前合并左邻
+
+`os/StarryOS/kernel/src/mm/aspace/vma.rs` 的私有权限successor在原兼容谓词成立时，使用原merge_through及左operation先合并再插入，避免新增body树entry后马上删除。原VmaId次序、普通最终coalescer、AVL和共享旧根保持，沿用已登记VMA接缝；设计与通用证明见`MOSSOS-PERFORMANCE.md`第98节。
