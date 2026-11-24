@@ -764,20 +764,10 @@ impl VmaEntry {
         })
     }
 
-    fn fragment_components(
-        &self,
-        start: VirtAddr,
-        end: VirtAddr,
-        id: VmaId,
-    ) -> Option<(VmaSnapshot, MappingOperation)> {
+    fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
         let range = VirtAddrRange::new(start, end);
         let snapshot = self.snapshot.fragment(start, end, id)?;
         let operation = self.operation.fragment(self.snapshot.range, range).ok()?;
-        Some((snapshot, operation))
-    }
-
-    fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
-        let (snapshot, operation) = self.fragment_components(start, end, id)?;
         Some(Self::new(snapshot, operation))
     }
 
@@ -1513,14 +1503,16 @@ impl VmaMap {
                 updated = updated.insert_entry_owned(head)?;
             }
 
-            let (mut body_snapshot, body_operation) = source.fragment_components(
+            let body = source.fragment(
                 intersection.start,
                 intersection.end,
                 retained_id.take().unwrap_or_else(allocate_vma_id),
             )?;
+            let mut body_snapshot = (*body.snapshot).clone();
             body_snapshot.rights = rights;
             body_snapshot.reported_rights = reported_rights;
-            updated = updated.insert_entry_owned(VmaEntry::new(body_snapshot, body_operation))?;
+            updated =
+                updated.insert_entry_owned(VmaEntry::new(body_snapshot, body.operation.clone()))?;
 
             if intersection.end < source.snapshot.range.end {
                 let tail = source.fragment(
