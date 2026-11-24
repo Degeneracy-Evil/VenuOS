@@ -483,3 +483,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 41. 短期 VMA 借用与无合并区间
 
 `os/StarryOS/kernel/src/mm/aspace/{vma,mod}.rs` 把原查找下降集中为私有借用入口，拥有型接口保持不变；缺页计划只在原 MM 锁内借用快照，跨阶段仍复制原 operation 所有者。相邻合并仅在原列表必然为单项且无可合并后项时提前返回，其他情况继续旧流程。设计、验证取舍与边界见 `MOSSOS-PERFORMANCE.md` 第 79 节。
+
+## 42. 单 VMA 写能力检查临时分配
+
+`os/StarryOS/kernel/src/mm/aspace/mod.rs` 对已证明完整单 VMA 覆盖的非空区间借用原 operation 执行能力检查，仅为实际共享文件 lease 准备输出列表。跨 VMA/空洞/空范围继续原流程；seal、最大权限和 protect 事务不变。真实私有 COW/共享 memfd 输入及 Linux 基线差异在实现前保存，设计和验证见 `MOSSOS-PERFORMANCE.md` 第 80 节。

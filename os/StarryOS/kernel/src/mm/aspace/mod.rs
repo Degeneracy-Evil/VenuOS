@@ -2624,6 +2624,19 @@ impl AddrSpace {
     ) -> StarryResult<Vec<SharedFileMappingLease>> {
         let range =
             VirtAddrRange::try_from_start_size(start, size).ok_or(StarryError::InvalidInput)?;
+        if !range.is_empty()
+            && let Some(entry) = self.vma_root.lookup_entry_ref(start)
+            && range.end <= entry.end()
+        {
+            let operation = entry.operation();
+            operation.check_mprotect_flags(flags)?;
+            let mut files = Vec::new();
+            if let Some(file) = operation.shared_file_lease() {
+                files.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
+                files.push(file);
+            }
+            return Ok(files);
+        }
         let operations = self.mapping_operation_fragments(range, true)?;
         let mut files = Vec::new();
         files

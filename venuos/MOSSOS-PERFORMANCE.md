@@ -1470,3 +1470,17 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 新增私有 `lookup_entry_ref` 承担原包含区间的唯一搜索；原 `lookup_entry` 继续克隆返回同一个拥有型 Arc，公开 `lookup` 仍返回拥有型 snapshot。缺页计划在原 MM 锁下借用 entry 与 snapshot，省去两对只在当前函数内存在的 Arc 增减；跨 prepare/execute/commit 的 `PageFaultPlan.operation` 仍按原方式克隆，epoch、PTE 重验、取消、回滚和缓存页所有者不变。借用生命周期由 `&self` 约束，没有裸指针或锁外借用。
 
 此轮不引入新的运行时协议，复用第七十一轮真实持久树模型与 MM/COW 证明，在自身冻结生产内核上运行定向 MM 系统回归，并通过 Clippy 与完整官方编译筛选。按用户允许的快速迭代口径，本轮不重复 253 项内核全组；最终候选在关键点再运行。没有性能结果前不宣称收益。
+
+## 80. 单区间写权限能力检查免临时操作列表
+
+第七十三轮减少 `validate_mprotect_mapping_capabilities` 对单个 VMA 的临时分配。原路径先收集全部 MappingOperation 的拥有型副本，再按操作数预留文件列表；即使匿名或私有 COW 映射没有 SharedFileMappingLease，也先分配后丢弃。第六十一轮分配采样记录该函数 12,521 个系统性 1/64 样本，本轮以实际完整编译判断收益。
+
+### 80.1 先证明覆盖，再执行原门禁
+
+非空请求起点命中一个 VMA 且终点不超过该 entry 的末尾时，借用原 operation 执行同一个 `check_mprotect_flags`，只有确实存在共享文件能力才为一个 lease 分配列表。起点之前由查找保证，半开区间终点检查保证完整覆盖；空范围、多 VMA 或空洞继续原函数。所有能力错误、后续 memfd seal 检查、最大权限、逐片段前缀发布及 protect 事务保持。少做可选的临时分配会消除原本仅由这些分配触发的 NoMemory，其他原始错误继续传播。没有新的所有权、锁、unsafe 或公开接口。
+
+### 80.2 相同输入的真实证明
+
+复用未修改的 `test-mprotect-maywrite` 和 `test-memfd-write-busy`，通过原 system/CMake 工程和每程序独立命名空间 runner 构建运行。冻结第七十一轮旧实现的两个程序全部通过，fixture 镜像中实际二进制逐字节校验；本轮冻结内核再执行相同镜像，覆盖私有只读文件加写/COW、执行段恢复、共享文件写能力、写密封和部分保护/解除映射。沿用定向 Clippy 和 MM 回归，在该关键点完成后进行完整官方编译。按用户快速迭代授权，不为单个临时分配变化重复内核全组。
+
+已确认的既有差异 MOSS80.1：相同输入在 Linux 6.12.116 为 1/2。私有 COW 程序通过；memfd 程序中“已有只读 MAP_SHARED 映射时 F_SEAL_WRITE 成功”的检查失败，随后所谓 sealed mprotect 检查也失败。Starry 的 `file/memfd.rs::memfd_from_shared_writable_area` 仅按当前 WRITE 计数，与 Linux `mm/memfd.c::memfd_add_seals` 经 `mapping_deny_writable` 的写能力限制不同。该基线差异在本轮实现前已复现，当前性能改动保留原能力和计数语义，没有修改旧测试、放宽 matcher 或把其通过描述成完整 Linux 兼容；最终 fcntl/mprotect 对照须明确此限制。

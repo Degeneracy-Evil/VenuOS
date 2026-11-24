@@ -156,6 +156,8 @@
 
 67. `os/StarryOS/kernel/src/mm/aspace/{vma,mod}.rs` 可在原不可变根内借用短期 entry/snapshot，并在单项且无可合并邻居时省去收集向量；原拥有型查找、缺页跨阶段所有者和合并规则不变，见 `MOSSOS-PERFORMANCE.md` 第 79 节。
 
+68. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的写权限能力检查可在完整单 VMA 覆盖时借用原 operation，并仅收集实际共享文件 lease；原能力、seal、最大权限与逐片段提交不变，既有 Linux 对照缺口和验证见 `MOSSOS-PERFORMANCE.md` 第 80 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
