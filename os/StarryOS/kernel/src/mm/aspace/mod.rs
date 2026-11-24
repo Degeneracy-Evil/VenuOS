@@ -906,7 +906,11 @@ impl AddrSpace {
                 let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
                 // Small allocator growth can publish one bounded batch rather
                 // than paying a separate user fault and receipt for each page.
-                const HEAP_PREFAULT_LIMIT: usize = 256 * 1024;
+                const HEAP_PREFAULT_LIMIT: usize = if cfg!(feature = "venuos-heap-prefault-wide") {
+                    1024 * 1024
+                } else {
+                    256 * 1024
+                };
                 let prefault =
                     cfg!(feature = "venuos-heap-prefault") && map_size <= HEAP_PREFAULT_LIMIT;
                 let map_heap = |aspace: &mut Self, populate| {

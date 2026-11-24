@@ -1261,3 +1261,16 @@ MappingPublication 只携带可选预填充意图；真正决定重试的是 Add
 ### 65.2 边界和验证
 
 固定地址、提示地址、文件/共享/栈/设备、NORESERVE、显式 POPULATE/LOCKED、不可读写或可执行映射继续排除；分类 NoMemory 回退和已发布 TLB 结果完全不改。复用既有可选映射事务完整失败回归，扩大同一政策的数值范围不另建参数回读测试。新配置先完整冻结，再运行同一静态用户态诊断验证零页、写入和释放，并在真实 axtest 与 MM 状态转换中执行原规则。完整 BuildStorm 才决定是否保留；此轮同时包含第五十七步常见路径调整，16/128 KiB 诊断不受新上限影响，可独立观察该调整，整体耗时不归因到单项。
+
+
+## 66. 较大堆增长的有界预填充
+
+第五十九轮用默认关闭的 venuos-heap-prefault-wide，把现有可选 heap prefault 的增长上限从 256 KiB 扩至 1 MiB；原配置仍使用 256 KiB，宽特征依赖原特征。对较大增长是否有效尚无完整负载数据，本轮作为独立可撤回参数实验，不把匿名 mmap 的短时收益当成 brk 收益。
+
+### 66.1 事务和兼容范围
+
+resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败分类与回滚完全不变。只有新增增长本身不超过上限才提前填充；未发布 NoMemory 且无需 repair 时仍用原 lazy 增长，已发布 TLB 未完成不重试。1 MiB 仍低于 2 MiB，保留更大增长的原按需/THP 路径。RSS 可能更早上升，必须记录峰值。历史 MOSS26.2 的 RLIMIT_DATA 缺口不由阈值实验修复，最终 brk 兼容结论仍据真实范围保留。
+
+### 66.2 验证与保留
+
+复用 heap_prefault_rollback_preserves_lazy_growth_and_child_contents，验证原规则的零页、父子 COW、失败后 lazy 回退和精确 break；扩大同一政策的参数范围不新增回读上限的用例。第五十六轮带 mmap 预填充的新事务用例及整组 253 项已真实通过，更宽 mmap 的冻结 ELF 正在运行执行映射/MM 用例。新堆阈值仍需自身生产冻结、定向 Clippy、关键实际运行及完整 BuildStorm 才决定是否保留；当前没有收益结论。
