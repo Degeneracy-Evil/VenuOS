@@ -523,3 +523,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 51. 邻近合并的输入所有权
 
 `os/StarryOS/kernel/src/mm/aspace/vma.rs` 直接消耗合并输入的未发布 map，省去其额外根克隆；片段 components 先准备最终 body 再分配 Arc。`aspace/mod.rs` 只把候选 pending 查询延后到有效 VMA 条件成立之后。原快照、页所有权、AVL 和 receipt 不变，设计与复用证明见 `MOSSOS-PERFORMANCE.md` 第 90 节。
+
+## 52. 空保护区间的新映射发布协议
+
+`os/StarryOS/kernel/Cargo.toml` 接线默认关闭 fresh-PTE 策略，`mm/aspace/backend/cow.rs` 增强原可选填充的非零CPU footprint/普通resident保护证明；后续生产只在原 `aspace/mod.rs` 严格空区间边界复用已有前置条件与receipt。没有平台或本地刷新改动，设计见 `MOSSOS-PERFORMANCE.md` 第 91 节。

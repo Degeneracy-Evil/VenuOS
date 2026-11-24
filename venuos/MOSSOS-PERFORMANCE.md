@@ -1652,3 +1652,19 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 `VmaEntry::fragment_components` 集中原 snapshot 和 operation 的片段坐标检查；权限 body 在分配最终 Arc 之前修改普通 snapshot 值，省去马上丢弃的临时 VmaEntry/Arc 和 operation 克隆。第七十轮曾与完整区间替换一起尝试类似的片段拆分，组合未见收益并已撤回；本轮不恢复完整区间替换，在已改变的400K保护/预填充工作负载中重新实测这个较小组合，依旧以完整结果决定保留。另将预填充的 pending 锁检查放到全部 fresh/VMA 条件已成立之后，保留返回 true 时的同一门禁与原 MM 锁。
 
 84 不新增配置、依赖或测试实例，复用83强化的 first-fit/旧根、全部253 native及真实MM/文件/arena输入；关闭transient特征仍保留原AVL路径复制。合入上游前继续独立MM审查。当前仅实现，尚无验证或性能结论。
+
+## 91. 新开放空区间复用 fresh-PTE 发布
+
+84 已通过160项Clippy与253项native，生产冻结后系统验证正在完成，尚无该轮计时。进一步检查发现：fresh NONE→RW 区间没有旧PTE，却仍准备普通active-target保护receipt；已有 mmap/首次缺页则使用带 `NoPendingTlbOverlap` 前置条件的新映射协议。85 默认关闭 `venuos-mprotect-fresh-pte` 并依赖 batch，先增强原可选填充用例，让旧路径在非零合成CPU footprint下暴露不必要的远程目标，再接入同一既有协议。
+
+### 91.1 Linux 与本地刷新
+
+[Linux v6.12 mprotect.c](https://github.com/torvalds/linux/blob/v6.12/mm/mprotect.c) 的空PTE/上级页表项跳过实际权限修改；[RISC-V update_mmu_cache_range](https://github.com/torvalds/linux/blob/v6.12/arch/riscv/include/asm/pgtable.h) 仍要求新PTE写入后的本地SFENCE。本候选不跳过本地刷新：当前 `CowBackend::alloc_new_at_sized` 调用 `PageTable::map_page`，其原 `MapConfig.flush = true` 保持不变；RISC-V用户返回 fence.i、地址空间tag/epoch和全部平台代码也不变。不支持 userfaultfd/softdirty 的当前范围不作相应能力声明。
+
+### 91.2 无旧所有者的证明与失败
+
+只在原 fresh prefill 全部门禁成立、完整 `ProtectionLeafPreimage` 为空且 splits 为空时，计划复用 `prepare_fresh_pte_mutation_range`；其原 gate 在 apply 前及 commit 时检查旧pending重叠，不能把 pending_count 的一次快照当作发布证明。原MM锁阻止新的mapping发布，原slot/rmap/RSS和VMA仍共用batch receipt。已有驻留PTE、PROT_NONE保留叶、swap、共享/文件/零页/COW、大页拆分、旧pending或NeedsRepair继续原协议；不清空CPU footprint或省略远程失效确认。发生未发布失败仍使用原完整mapping preimage并执行必要的同步回滚失效；PublishedPendingTlb继续保留所有者并传播。
+
+### 91.3 先行协议证明
+
+原可选填充用例中先保持 mandatory NoMemory 的NONE/空slot/epoch断言，再在从未安装的root上设置CPU0合成footprint，要求fresh成功receipt目标为0、完整范围保留、footprint仍为1；随后真实resident R和RW保护都必须保留目标1，确认完成后才清除合成footprint并重置。现有fresh映射pending重叠门禁与保护pending/repair回归完整保留。先观察旧实现目标1的确定性失败，再接入生产；没有把省去IPI本身当作性能收益，之后仍需真实MM/arena和完整BuildStorm。原独立MM领域审查仍是合入上游前置，当前仅实验分支。

@@ -4588,7 +4588,28 @@ fn optional_mapping_population_falls_back_only_before_publication() {
         assert_eq!(aspace.vm_epoch(), before);
         assert_eq!(aspace.vma_root.lookup(start).unwrap().rights, inaccessible);
         assert!(aspace.mapping_slots.is_empty());
+        #[cfg(feature = "venuos-mprotect-fresh-pte")]
+        aspace
+            .tlb_targets
+            .store(1, core::sync::atomic::Ordering::Release);
         aspace.protect(start, size, writable).unwrap();
+        #[cfg(feature = "venuos-mprotect-fresh-pte")]
+        {
+            let receipt = aspace.mutation_gate.last_retired_receipt().unwrap();
+            assert_eq!(
+                receipt.tlb_obligation.targets, 0,
+                "fresh anonymous protection must use the guarded fresh-PTE receipt"
+            );
+            assert_eq!(receipt.tlb_obligation.ranges.len(), 1);
+            assert_eq!(receipt.tlb_obligation.ranges[0].start, start);
+            assert_eq!(receipt.tlb_obligation.ranges[0].size, size);
+            assert_eq!(
+                aspace
+                    .tlb_targets
+                    .load(core::sync::atomic::Ordering::Acquire),
+                1
+            );
+        }
         for offset in (0..size).step_by(PAGE_SIZE_4K) {
             let address = start + offset;
             let (_, flags, leaf_size) = aspace
@@ -4603,6 +4624,40 @@ fn optional_mapping_population_falls_back_only_before_publication() {
         }
         assert_eq!(aspace.mapping_slots.len(), size / PAGE_SIZE_4K);
         assert!(!aspace.mutation_gate.needs_repair());
+        #[cfg(feature = "venuos-mprotect-fresh-pte")]
+        {
+            let resident = aspace.resident_page_counts().anon;
+            let readonly = writable - MappingFlags::WRITE;
+            aspace.protect(start, size, readonly).unwrap();
+            let receipt = aspace.mutation_gate.last_retired_receipt().unwrap();
+            assert_eq!(
+                receipt.tlb_obligation.targets, 1,
+                "resident permission revocation must retain the active CPU target"
+            );
+            assert_eq!(aspace.resident_page_counts().anon, resident);
+            for offset in (0..size).step_by(PAGE_SIZE_4K) {
+                assert!(
+                    !aspace
+                        .pt
+                        .query(start + offset)
+                        .unwrap()
+                        .1
+                        .contains(MappingFlags::WRITE)
+                );
+            }
+            aspace.protect(start, size, writable).unwrap();
+            let receipt = aspace.mutation_gate.last_retired_receipt().unwrap();
+            assert_eq!(
+                receipt.tlb_obligation.targets, 1,
+                "resident permission restoration must retain the active CPU target"
+            );
+            assert_eq!(aspace.pending_tlb_obligations(), 0);
+            // The root was never installed. Only the synthetic test footprint
+            // is removed after its real invalidation receipts have completed.
+            aspace
+                .tlb_targets
+                .store(0, core::sync::atomic::Ordering::Release);
+        }
         aspace.reset_uninstalled_for_loader().unwrap();
         // The mandatory protection has already succeeded in this state.
         // A failed optional population must preserve its lazy writable VMA.

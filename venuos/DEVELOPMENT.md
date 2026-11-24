@@ -176,6 +176,8 @@
 
 第八十四轮继续在原 VMA/保护接缝中消耗尚未发布的邻近合并输入，并复用片段坐标检查先构造最终权限 body；共享快照、原旋转和所有失败协议不变，设计见 `MOSSOS-PERFORMANCE.md` 第 90 节。
 
+第八十五轮在原保护事务接缝中复用已有 fresh-PTE 发布，局限于严格无旧页表叶/slot/swap/拆分的候选；本地刷新、原 footprint 和旧远程义务不变，设计见 `MOSSOS-PERFORMANCE.md` 第 91 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
