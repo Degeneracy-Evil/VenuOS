@@ -2341,6 +2341,14 @@ fn mprotect_unpublished_commit_restores_pte_and_vma_for_test() -> bool {
         assert!(aspace.protect(start, PAGE_SIZE_4K, writable).is_err());
         // The injected repair flag did not corrupt a PTE or publish a root.
         aspace.mutation_gate.clear_repair();
+        // The full protection fallback deliberately leaves private PTEs
+        // read-only. Reestablish the original rollback case's writable input.
+        assert_eq!(aspace.pt.query(start).unwrap().1, readonly);
+        assert!(matches!(
+            aspace.handle_page_fault_result(start, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+        assert_eq!(aspace.pt.query(start).unwrap().1, writable);
     }
     let epoch = aspace.vm_epoch();
     aspace.mutation_gate.fail_next_commit_before_publish();
