@@ -455,3 +455,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 35. 同权限 mprotect 的受保护返回
 
 `aspace/mod.rs` 在既有最大权限检查中核对覆盖和当前/报告权限；默认关闭特征只允许无 pending TLB、无修复状态的完整同权限范围直接返回。`backend/cow.rs` 增强原保护事务回滚与 COW 行为证明。Cargo 接线沿用既有接缝，设计、Linux 依据与失败边界见 `MOSSOS-PERFORMANCE.md` 第 72 节。
+
+
+## 36. COW 新区间免重复树查询
+
+`aspace/backend/cow/page_index.rs` 在索引锁内保留首次是否重叠的结果，仅对无重叠的新区间跳过必空的 exact 与重复 overlap 查询；原验证、错误顺序、插入、prune 和锁外退休均不变。沿用既有 COW 索引真实内核回归，设计及不变量见 `MOSSOS-PERFORMANCE.md` 第 73 节。
