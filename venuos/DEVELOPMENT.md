@@ -134,6 +134,8 @@
 
 56. `components/ax-task/src/sync/bridge/context.rs` 与 `os/arceos/modules/axruntime/src/{sync_provider.rs,guard/mod.rs}` 可在原 ContextOperations 上扩展配对获取，用 native IRQ 保存返回的精确旧位判定原抢占所有权；通用 fallback、全部退出顺序、锁算法与 owner 规则保持原义。原协议测试迁入提供既有 TaskRuntime 的 `os/arceos/modules/axruntime/tests/sync_context_bridge.rs`，使用公开 bridge 和 ax-sync 的上下文常量，避免独立 ax-task 缺少 provider 的链接问题；协议、失败回滚与真实验证见 `MOSSOS-PERFORMANCE.md` 第 52 节。
 
+57. `components/ax-task/src/sync/bridge/{context,spin}.rs` 的既有完整同步事务可定向内联以暴露固定 provider 操作表；不改变协议、原子操作或析构路径，保留 IRQ 指令边界，见 `MOSSOS-PERFORMANCE.md` 第 57 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
