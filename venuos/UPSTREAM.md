@@ -370,3 +370,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 18. 冷缺页预取预算
 
 第 54 项接缝只缩小 `prefetch_mapped_read_window` 的可选读取子窗口为 8 页，更新既有完整功能测试的精确窗口预期，保留全部资源、I/O 失败回退和 EOF 断言。MM 掩码和所有权协议不变，独立组合配置在 venuos，见 `MOSSOS-PERFORMANCE.md` 第 50 节。
+
+
+## 19. Rust 堆统计原子化
+
+第 41 项接缝只把 RustHeap 统计从每次 raw 锁更新改为一个原子权威，包括公开页面入口传入 RustHeap 的情况；其他种类仍在原锁下更新。usages 快照保留其他种类的锁直到原子读取完成，页面更新借用已有 context guard，heap gate、slab IRQ 锁和后端所有权完全不变，设计与待执行验证见 `MOSSOS-PERFORMANCE.md` 第 51 节。

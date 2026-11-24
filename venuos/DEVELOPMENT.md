@@ -99,7 +99,7 @@
 
 40. 第二十一轮的单键 rmap 内联已在 879.43 s 筛选后撤回；没有超过其前驱 871.79 s，存储与 reservation 实现恢复原表示，设计与证据见 `MOSSOS-PERFORMANCE.md` 第 22 节。
 
-41. `memory/ax-alloc/src/buddy_slab.rs` 的使用量更新可在原外层 heap/IRQ guard 存活期间取得同一统计 raw 锁，避免重复上下文 guard；保留全部 slab IRQ 锁、跨核统计互斥与原快照。词法安全证明、锁顺序与验证见 `MOSSOS-PERFORMANCE.md` 第 24 节。
+41. `memory/ax-alloc/src/buddy_slab.rs` 的使用量更新可在原外层 heap/IRQ guard 存活期间取得同一统计 raw 锁，避免重复上下文 guard；保留全部 slab IRQ 锁、跨核统计互斥与原快照。词法安全证明、锁顺序与验证见 `MOSSOS-PERFORMANCE.md` 第 24 节。 第四十五轮可把 RustHeap 改为单一统计原子，其他种类仍锁定，完整快照持锁至原子读取，私有更新借用原 context guard，见第 51 节。
 
 42. `os/StarryOS/kernel/src/syscall/mm/{mmap,placement}.rs` 的非固定映射可由默认关闭的 `venuos-thp-aligned` 偏好 2 MiB 对齐；只覆盖无提示且长度为 2 MiB 整倍数的私有匿名映射，保留 4 KiB 空洞回退、权限及进程禁用。设计与放置回归见 `MOSSOS-PERFORMANCE.md` 第 28 节。
 

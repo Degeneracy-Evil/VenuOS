@@ -1048,3 +1048,20 @@ flush_tlb_requests 对多于一条范围或任一范围大于 4 KiB 的请求调
 ### 50.2 验证与保留条件
 
 复用同一完整冷窗口功能测试，需求页 47 的内容仍为 47，邻页由 32..63 调整为 40..46，精确验证七页、一次合并 I/O；EOF、驻留命中、一次 I/O 失败回退和部分分配释放的判定保持原样。这是窗口参数改变后的完整行为证明，不增加字段回读测试。第四十三轮已通过真实 RV64 内核测试以及冻结 ELF 的 exec-cache64 和 MM 转换回归；本轮的 FS 定向 Clippy、受影响标准库测试、生产构建及完整原盘计时仍待执行。无独立收益时撤回冷读 API、MM 接线、私有窗口政策与测试扩展，不保留没有使用者的能力。MADV_RANDOM 的已知基线差异继续按 MOSS48.1 记录。
+
+
+## 51. Rust 堆使用量的单一原子计数
+
+第四十五轮使用 `build-riscv64-qemu-heap-retain.toml` 的功能和编译参数，只改变 buddy-slab facade 的统计实现；对应独立配置为 build-riscv64-qemu-heap-stats.toml。前期完整采样显示 GlobalAllocator 和同步入口成本较高，而 RustHeap 每次字节分配、释放即使复用外层 IRQ 排斥，也仍取得全局统计 raw 锁。本轮只尝试消除该统计事务，不移除 heap_gate、SlabTrait 的 IRQ 锁或物理页分配锁。
+
+### 51.1 统计所有权与一致快照
+
+`GlobalAllocator::rust_heap_bytes` 是 RustHeap 使用量的唯一权威 AtomicUsize，原 Usages 中该位置始终为零，只有返回快照时填入原子值。字节成功分配和实际释放直接更新该计数；alloc_pages、alloc_dma32_pages 与 dealloc_pages 对公开可传入的 RustHeap 种类也必须路由到同一计数，不能假定只有字节入口使用它。其他种类继续使用同一 usages 锁。
+
+`usages()` 持有其他种类的锁直到 RustHeap 原子读取结束；因此其他字段在该读取期间不变，返回的完整元组可在此处取快照，不能先复制并解锁再读取 RustHeap，也不把所有种类拆为相互独立的原子读取。[Rustonomicon 的 Relaxed 计数说明](https://doc.rust-lang.org/nomicon/atomics.html#relaxed) 支持只用于统计、而不发布其他内存的原子更新；分配与资源发布仍由原 heap gate、buddy、Arc 和缓存协议承担。
+
+### 51.2 失败、验证和撤回
+
+私有页面统计辅助函数借用仍存活的 PreemptIrqSaveGuard，把非 RustHeap raw 锁的 IRQ/抢占前置条件锚定到类型；不提供可在无排斥状态下调用的安全 raw 锁捷径。分配失败、压力回收及重试仍只在实际成功后计数，释放顺序、页缓存记账、远程 slab 发布与退出调度完全不变。没有新 worker、缓存、依赖、公共函数或持久状态。按 Rust 并发和 unsafe 规则，合入前仍需领域审查。
+
+复用 ax-alloc 的既有有界回收和错误传播标准库测试，并在真实 RV64、LA64 SMP memtest 上验证分配、对齐、跨核释放及耗尽后的恢复；这些测试不冒充对每个统计元组的并发观察证明。定向 Clippy、受影响标准库测试、生产构建、完整原盘编译均尚待执行；只有计时有收益才保留，否则逐字恢复 buddy_slab.rs 到本轮之前并删除专用配置，不保留第二份统计事实。
