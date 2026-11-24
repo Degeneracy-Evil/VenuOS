@@ -138,6 +138,8 @@
 
 58. 架构启动调试参考中的冻结产物流程同步说明当前 AXBT/AXKS 的符号归档生成与实际内容校验，避免单独 build 后沿用旧 cpio；实现及回归见 `MOSSOS-PERFORMANCE.md` 第 54 节。
 
+59. `os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs` 可原位替换同起点、同大小区间的失效所有者，沿用 reservation 外部退休与原 prune 规则；扩大区间继续原重叠检查，设计与验证见 `MOSSOS-PERFORMANCE.md` 第 59 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

@@ -224,6 +224,30 @@ impl CowPageIndex {
                 entry,
             ));
         };
+        // An identical interval cannot overlap any other indexed interval.
+        // Keep the node's key, links and height intact when only its expired
+        // owner changes; retirement still belongs to the caller's reservation.
+        if let Some(node) = self.exact_mut(start)
+            && node.entry().size == entry.size
+        {
+            if node.entry().is_live() {
+                return Err((
+                    CowPageIndexInsertError::Invalid(StarryError::BadState),
+                    entry,
+                ));
+            }
+            if reservation.retired_owner.is_some() {
+                return Err((CowPageIndexInsertError::StaleReservation, entry));
+            }
+            let previous = node
+                .entry
+                .replace(entry)
+                .expect("indexed COW node owns an entry");
+            reservation.retired_owner = Some(previous.owner);
+            self.prune_one(reservation);
+            self.prune_one(reservation);
+            return Ok(());
+        }
         // Validate all overlaps before touching the tree. Dead Weak owners
         // cannot become live again while the index guard excludes replacement.
         let mut overlap = self.first_overlap(start, end);
@@ -503,6 +527,43 @@ mod tests {
 
     #[axtest::axtest]
     fn cow_page_index_retires_expired_weak_storage_outside_the_lock() {
+        // Reuse an identical extent without fresh storage, then reject a
+        // second owner while the replacement remains live.
+        {
+            let mut index = CowPageIndex::new();
+            let first = page(0x300000, PAGE_SIZE_4K);
+            assert!(insert(&mut index, &first).is_ok());
+            let original_node = index.exact(0x300000).unwrap() as *const Node;
+            expire(&mut index, first);
+            let replacement = page(0x300000, PAGE_SIZE_4K);
+            let mut reservation = CowPageIndexReservation::try_with_capacity(0).unwrap();
+            assert!(
+                index
+                    .insert_pending_reserved(&replacement, &mut reservation)
+                    .is_ok()
+            );
+            assert!(Arc::ptr_eq(
+                &index.get(0x300fff.into()).unwrap(),
+                &replacement
+            ));
+            assert_eq!(index.exact(0x300000).unwrap() as *const Node, original_node);
+            assert!(
+                reservation
+                    .retired_owner
+                    .as_ref()
+                    .is_some_and(|owner| !owner.is_live())
+            );
+            let conflict = page(0x300000, PAGE_SIZE_4K);
+            assert!(matches!(
+                insert(&mut index, &conflict),
+                Err(CowPageIndexInsertError::Invalid(StarryError::BadState))
+            ));
+            assert!(Arc::ptr_eq(
+                &index.get(0x300000.into()).unwrap(),
+                &replacement
+            ));
+            assert_eq!(check_tree(&index.root, None, None).1, 1);
+        }
         let mut index = CowPageIndex::new();
         let first = page(0x500000, PAGE_SIZE_4K);
         let adjacent = page(0x501000, PAGE_SIZE_4K);

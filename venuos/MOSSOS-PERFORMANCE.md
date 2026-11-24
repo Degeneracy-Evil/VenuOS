@@ -1166,3 +1166,16 @@ ax-alloc 的 buddy_slab.rs 逐字恢复到统计原子实验之前，继续使�
 ### 58.2 测量边界
 
 先完成生产构建，再冻结四件编译产物并从当前符号重新打包 cpio，完整校验后排在第五十轮之后进行同核原盘开发筛选。第五十轮的运行证明不代替最终所选配置的定向 MM 验证，正式冷盘对照仍留到最终候选。
+
+
+## 59. COW 索引相同区间复用
+
+第五十二轮针对完整采样中的 CowPageIndex::insert_reserved 热点，只消除失效节点同地址、同大小替换时重复的重叠查找、删除、插入与 AVL 重平衡。新的所有者区间与旧区间完全一致，已成立的不相交树不变量足以排除其他重叠，节点高度和子树无需修改。
+
+### 59.1 所有权与失败
+
+精确节点仍存活时返回原 BadState，reservation 已持有退休 owner 时仍返回 StaleReservation。替换后旧 Weak 保存在 reservation.retired_owner，待调用者释放索引锁后销毁；原两次 prune_one、预留存储和 prepared 节点释放规则保留。起点相同但大小不同时继续原完整重叠验证，不使用这个捷径；没有新的锁、unsafe、缓存或公共接口。
+
+### 59.2 行为证明与筛选
+
+增强既有 cow_page_index_retires_expired_weak_storage_outside_the_lock，验证零容量 reservation 复用失效页、末字节身份、新 live owner 拒绝以及树不变量；原扩大区间、相邻失效节点退休、stale reservation 和 1024 节点顺序回归保持。该行为在旧实现也成立，性能优化不伪造缺陷红绿；真实 axtest 入口、定向 Clippy、生产构建和原盘开发计时仍待完成，只有取得收益才保留。

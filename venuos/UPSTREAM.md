@@ -395,3 +395,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 23. 符号归档调试契约
 
 第 58 项接缝同步维护 boot-debugging.md：单独 starry build 不保证刷新 cpio，竞赛 freeze 通过稳定项目 image pack-initramfs 从冻结符号重建并校验实际内容。该修改只记录已经完成的工具修复与回归证据，不改变平台或内核运行路径，见 `MOSSOS-PERFORMANCE.md` 第 54 节。
+
+
+## 24. COW 索引相同区间复用
+
+第 59 项接缝在同大小区间的失效节点中原位换 owner，避免 delete/insert 两次 AVL 重平衡；节点范围和树结构不变，旧 owner 保留在 reservation 到锁外销毁。不同大小区间仍走完整重叠验证和原回收，保留 stale reservation 与 live owner 拒绝，见 `MOSSOS-PERFORMANCE.md` 第 59 节。
