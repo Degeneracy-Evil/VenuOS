@@ -3846,29 +3846,15 @@ impl AddrSpace {
             .vma_root
             .with_permissions(range, flags, reported_flags)
             .ok_or(StarryError::NoMemory)?;
-        let single_entry = (!range.is_empty())
-            .then(|| self.vma_root.lookup_entry(range.start))
-            .flatten()
-            .filter(|entry| range.end <= entry.end());
-        if let Some(entry) = single_entry {
-            // Own the immutable entry across backend work without borrowing
-            // the tree or moving a complete operation through a temporary.
-            let operation = entry.operation();
-            if !operation.validate_protect_range(range, &self.pt) {
-                return Err(StarryError::BadState);
-            }
-            operation.protect_range(range, flags, &mut self.pt)?;
-        } else {
-            let operations = self.mapping_operation_fragments(range, true)?;
-            if operations
-                .iter()
-                .any(|(fragment, operation)| !operation.validate_protect_range(*fragment, &self.pt))
-            {
-                return Err(StarryError::BadState);
-            }
-            for (fragment, operation) in operations {
-                operation.protect_range(fragment, flags, &mut self.pt)?;
-            }
+        let operations = self.mapping_operation_fragments(range, true)?;
+        if operations
+            .iter()
+            .any(|(fragment, operation)| !operation.validate_protect_range(*fragment, &self.pt))
+        {
+            return Err(StarryError::BadState);
+        }
+        for (fragment, operation) in operations {
+            operation.protect_range(fragment, flags, &mut self.pt)?;
         }
         self.vma_root = Arc::new(successor);
         Ok(())
