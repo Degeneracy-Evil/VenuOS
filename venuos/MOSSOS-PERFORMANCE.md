@@ -1676,3 +1676,16 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 `df71116` 的 native 在 fresh保护目标断言处真实失败（旧目标1，要求0），外层退出1，exact ELF/BIN/AXBT/AXKS、源码与日志在 `native85-red-failure` 保存后才修改生产。接入仅在原保护 preimage已证为空且原fresh门禁/splits门禁满足后，替换为已有 `prepare_fresh_pte_mutation_range`，调用原 `validate_publish_preconditions` 再apply，commit仍重复原门禁。没有新刷新实现、unsafe或footprint修改，原local map_page失效和失败完整同步回滚均保留。
 
 第83轮RV完整758.52 s，距Moss开发对照745.20 s仍差约13 s；第84轮完整未测，其tuple构造已按局部反向证据撤回。当前85为fresh发布与更小VMA合并所有权组合，所有绿色、MM/arena与完整计时仍待实际执行，不能预记通过或达标。
+
+
+## 92. 单 VMA 保护的临时分配
+
+85 的严格串行冷缓存 RV 对比为 MossOS 746.75 s、Venuos 754.52 s，仍差 1.04%；两次实际 vCPU 与 emulator 物理亲和集合一致，缓存预检最后两次均为零。85 的164项Clippy、253项native、双架构生产冻结和MM及RV文件能力/arena验证均已通过，开发LA578.77 s仍不能代替正式比较。
+
+### 92.1 借用源条目
+
+`VmaMap::with_permissions` 用原 `lookup_entry_ref` 证明非空区间完全位于同一源entry后，直接交给私有 `with_entry_permissions`；省去重复coverage查找、affected Vec及其源Arc克隆。跨VMA仍保留原完整coverage与条目收集，二者共用原head/body/tail、保留ID、operation片段与邻接合并过程。源借用始终锚定旧不可变root，修改只发生在未发布successor，失败销毁successor不影响旧快照。
+
+### 92.2 最终权限片段
+
+`VmaEntry::fragment_with_permissions` 在原snapshot/operation边界验证之后，先设置普通snapshot的最终权限，再返回最终薄Arc。原fragment委托并传原权限；省去权限body马上丢弃的临时entry及snapshot Arc。与84撤回的较大components tuple不同，这次helper返回原本就需要的Arc。没有新增unsafe、锁、页所有者、公开接口或特征；TLB、回滚、最大权限、source offset、advice与锁定字段保持。复用253项native及生产MM/文件/arena证明，不增加重复实例；计时失败即撤回，不预记收益。合入上游前仍需独立MM审查。

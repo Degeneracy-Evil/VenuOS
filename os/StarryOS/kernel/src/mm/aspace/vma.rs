@@ -765,9 +765,28 @@ impl VmaEntry {
     }
 
     fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
+        self.fragment_with_permissions(
+            start,
+            end,
+            id,
+            self.snapshot.rights,
+            self.snapshot.reported_rights,
+        )
+    }
+
+    fn fragment_with_permissions(
+        &self,
+        start: VirtAddr,
+        end: VirtAddr,
+        id: VmaId,
+        rights: MappingRights,
+        reported_rights: MappingRights,
+    ) -> Option<Arc<Self>> {
         let range = VirtAddrRange::new(start, end);
-        let snapshot = self.snapshot.fragment(start, end, id)?;
+        let mut snapshot = self.snapshot.fragment(start, end, id)?;
         let operation = self.operation.fragment(self.snapshot.range, range).ok()?;
+        snapshot.rights = rights;
+        snapshot.reported_rights = reported_rights;
         Some(Self::new(snapshot, operation))
     }
 
@@ -1472,10 +1491,20 @@ impl VmaMap {
         rights: MappingRights,
         reported_rights: MappingRights,
     ) -> Option<Self> {
-        if range.is_empty() || !self.contains_range(range.start, range.size()) {
+        if range.is_empty() {
             return None;
         }
-
+        if let Some(source) = self.lookup_entry_ref(range.start)
+            && range.end <= source.end()
+        {
+            return self
+                .clone()
+                .with_entry_permissions(source, range, rights, reported_rights)?
+                .coalesce_compatible_near(range);
+        }
+        if !self.contains_range(range.start, range.size()) {
+            return None;
+        }
         let mut affected = Vec::new();
         self.for_each_overlapping_entry(range, |entry| {
             affected.push(entry.clone());
@@ -1483,47 +1512,57 @@ impl VmaMap {
         });
         let mut updated = self.clone();
         for source in affected {
-            let (next, removed) = updated.remove_entry_owned(source.snapshot.range.start)?;
-            if removed.snapshot.id != source.snapshot.id {
-                return None;
-            }
-            updated = next;
-
-            let intersection = VirtAddrRange::new(
-                source.snapshot.range.start.max(range.start),
-                source.snapshot.range.end.min(range.end),
-            );
-            let mut retained_id = Some(source.snapshot.id);
-            if source.snapshot.range.start < intersection.start {
-                let head = source.fragment(
-                    source.snapshot.range.start,
-                    intersection.start,
-                    retained_id.take().unwrap_or_else(allocate_vma_id),
-                )?;
-                updated = updated.insert_entry_owned(head)?;
-            }
-
-            let body = source.fragment(
-                intersection.start,
-                intersection.end,
-                retained_id.take().unwrap_or_else(allocate_vma_id),
-            )?;
-            let mut body_snapshot = (*body.snapshot).clone();
-            body_snapshot.rights = rights;
-            body_snapshot.reported_rights = reported_rights;
-            updated =
-                updated.insert_entry_owned(VmaEntry::new(body_snapshot, body.operation.clone()))?;
-
-            if intersection.end < source.snapshot.range.end {
-                let tail = source.fragment(
-                    intersection.end,
-                    source.snapshot.range.end,
-                    retained_id.take().unwrap_or_else(allocate_vma_id),
-                )?;
-                updated = updated.insert_entry_owned(tail)?;
-            }
+            updated = updated.with_entry_permissions(&source, range, rights, reported_rights)?;
         }
         updated.coalesce_compatible_near(range)
+    }
+
+    /// Carves one source entry in a private, unpublished successor.
+    fn with_entry_permissions(
+        self,
+        source: &VmaEntry,
+        range: VirtAddrRange,
+        rights: MappingRights,
+        reported_rights: MappingRights,
+    ) -> Option<Self> {
+        let (next, removed) = self.remove_entry_owned(source.snapshot.range.start)?;
+        if removed.snapshot.id != source.snapshot.id {
+            return None;
+        }
+        let mut updated = next;
+
+        let intersection = VirtAddrRange::new(
+            source.snapshot.range.start.max(range.start),
+            source.snapshot.range.end.min(range.end),
+        );
+        let mut retained_id = Some(source.snapshot.id);
+        if source.snapshot.range.start < intersection.start {
+            let head = source.fragment(
+                source.snapshot.range.start,
+                intersection.start,
+                retained_id.take().unwrap_or_else(allocate_vma_id),
+            )?;
+            updated = updated.insert_entry_owned(head)?;
+        }
+
+        let body = source.fragment_with_permissions(
+            intersection.start,
+            intersection.end,
+            retained_id.take().unwrap_or_else(allocate_vma_id),
+            rights,
+            reported_rights,
+        )?;
+        updated = updated.insert_entry_owned(body)?;
+
+        if intersection.end < source.snapshot.range.end {
+            let tail = source.fragment(
+                intersection.end,
+                source.snapshot.range.end,
+                retained_id.take().unwrap_or_else(allocate_vma_id),
+            )?;
+            updated = updated.insert_entry_owned(tail)?;
+        }
+        Some(updated)
     }
 
     /// Returns a successor root with Linux VMA locking policy applied to a

@@ -529,3 +529,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `os/StarryOS/kernel/Cargo.toml` 接线默认关闭 fresh-PTE 策略，`mm/aspace/backend/cow.rs` 增强原可选填充的非零CPU footprint/普通resident保护证明；后续生产只在原 `aspace/mod.rs` 严格空区间边界复用已有前置条件与receipt。没有平台或本地刷新改动，设计见 `MOSSOS-PERFORMANCE.md` 第 91 节。
 
 第85轮生产准备撤回第51节的fragment_components/body临时构造，恢复83对应实现；第51节的consuming合并输入与延后pending检查独立保留，完整未测与局部反向证据见`MOSSOS-PERFORMANCE.md`第90节末。
+
+
+## 53. 单源保护的片段构造
+
+`os/StarryOS/kernel/src/mm/aspace/vma.rs` 对已证明单entry覆盖的保护省去临时列表，跨entry仍复用原coverage与收集；原body片段直接分配最终权限Arc。沿用已登记VMA接缝，不增加路径、公开接口或页所有者，失败与旧root边界见`MOSSOS-PERFORMANCE.md`第92节。
