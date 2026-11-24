@@ -238,7 +238,7 @@ fn complete_read_backing_requires_current_cache_identity_and_eof() {
 #[test]
 fn cold_mapped_read_window_bounds_io_and_preserves_demand_fallback() {
     with_test_page_provider(true, |provider| {
-        // A cold mapped read prepares only its bounded half-window. Verify
+        // A cold mapped read prepares only its bounded window. Verify
         // file offsets through distinct bytes, then publish the usual pins.
         let mut bytes = vec![0; PAGE_SIZE * 64 + 9];
         for (number, page) in bytes.chunks_mut(PAGE_SIZE).enumerate() {
@@ -257,9 +257,9 @@ fn cold_mapped_read_window_bounds_io_and_preserves_demand_fallback() {
             .copy_to(BorrowedBuf::from(&mut bytes[..]).unfilled())
             .unwrap();
         assert_eq!(bytes, [47; PAGE_SIZE]);
-        assert_eq!(neighbours.len(), 31);
-        assert_eq!(neighbours.first().unwrap().1.page_number(), 32);
-        assert_eq!(neighbours.last().unwrap().1.page_number(), 63);
+        assert_eq!(neighbours.len(), 7);
+        assert_eq!(neighbours.first().unwrap().1.page_number(), 40);
+        assert_eq!(neighbours.last().unwrap().1.page_number(), 46);
         assert_eq!(backing.state.lock().unwrap().read_calls, 1);
         cached.prefetch_mapped_read_window(64, 0, u64::MAX).unwrap();
         assert_eq!(backing.state.lock().unwrap().read_calls, 1);

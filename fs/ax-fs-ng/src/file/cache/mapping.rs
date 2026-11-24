@@ -21,7 +21,7 @@ impl CachedFile {
     /// Best-effort read-ahead for a cold, complete mapped read page.
     ///
     /// `number` is the file-page index; `slot` locates it in `wanted`.
-    /// The requested 64-page mask is bounded to the 32-page half containing
+    /// The requested 64-page mask is bounded to the aligned 8-page window containing
     /// `slot`. Memory-backed, resident or partial EOF demands skip prefetch. This uses
     /// speculative fill admission; consumers must ignore its errors and use
     /// `pin_read_page_window` to determine the demanded page's actual result.
@@ -31,8 +31,8 @@ impl CachedFile {
             return Err(VfsError::InvalidInput);
         }
         let demand = 1_u64 << slot;
-        let half = u32::from(slot) / u32::BITS * u32::BITS;
-        let selected = (wanted | demand) & (u64::from(u32::MAX) << half);
+        let first_slot = u32::from(slot) / u8::BITS * u8::BITS;
+        let selected = (wanted | demand) & (u64::from(u8::MAX) << first_slot);
         if selected == demand {
             return Ok(());
         }

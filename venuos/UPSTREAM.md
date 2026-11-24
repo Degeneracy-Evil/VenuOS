@@ -365,3 +365,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 17. 有界请求的更宽硬件失效
 
 第 55 项接缝只在 flush_tlb_requests 的硬件动作选择上使用现有 flush_tlb_all_on_cpus，保持同一 live_targets 和所有同步错误传播，不修改 TlbRequest 范围、epoch、确认或隔离帧退休规则。多段或大于 4 KiB 请求的全量失效覆盖原义务的超集；额外 TLB 重填可能使性能变差，必须单独测量。设计及验证见 `MOSSOS-PERFORMANCE.md` 第 49 节。
+
+
+## 18. 冷缺页预取预算
+
+第 54 项接缝只缩小 `prefetch_mapped_read_window` 的可选读取子窗口为 8 页，更新既有完整功能测试的精确窗口预期，保留全部资源、I/O 失败回退和 EOF 断言。MM 掩码和所有权协议不变，独立组合配置在 venuos，见 `MOSSOS-PERFORMANCE.md` 第 50 节。
