@@ -1209,3 +1209,16 @@ Linux v6.12.116 的 [do_mmap](https://github.com/gregkh/linux/blob/v6.12.116/mm/
 MappingPublication 只携带可选预填充意图；真正决定重试的是 AddrSpace 的已分类事务结果。仅在 Err(NoMemory) 且 mutation_gate 不需修复时，说明未发布事务已恢复 VMA/PTE/所有权前像，才用保留的 backend 重试原 lazy 请求。PublishedPendingTlb 必须原样返回，不能作为未发布失败重试；显式 MAP_POPULATE/MAP_LOCKED 不能因候选而变成可选。没有新 unsafe、后台工作或全局计数。
 
 实现后通过既有 fail_next_commit_before_publish 真实失败注入，验证可选预填充失败后仅提交一次 lazy VMA、无 PTE/映射图残留，随后普通缺页仍给出零页；显式强制 population 失败则保持原错误。复用 MM 的 COW、取消、失效和真实系统用例，不为参数回读新增独立测试；使用 axtest 确认真正编译执行。最终所选冻结内核再跑原直接 mmap/MM 状态转换回归，并做独立开发计时。第五十四轮按此设计实施，特征为 venuos-mmap-prefault，独立配置为 build-riscv64-qemu-mmap-prefault.toml。另排除 MAP_NORESERVE；源码、静态与实际运行验证正在执行，尚无收益结论。
+
+
+## 62. 预填充候选恢复普通地址选择
+
+第五十一轮的 O3 与同步内联组合启用 THP 对齐后为 855.16 s，慢于同 Rust 源码第五十轮的 836.20 s；第四十八轮尺寸配置上的收益不能推到 O3。第五十五轮在第五十四轮相同 Rust 源码上，仅由 build-riscv64-qemu-mmap-prefault-base.toml 去掉 venuos-thp-aligned，继续原 4 KiB 地址搜索、THP always 与全部防护。完整生产冻结和开发筛选待执行，不重复与该配置无关的源码测试。
+
+### 62.1 组合与观测
+
+小块匿名 mmap 的预填充政策不变，大于 128 KiB 的映射仍按需处理；新配置不扩大投机驻留。短时 mmap 诊断与官方完整编译分别记录，只有后者可证明整体收益。
+
+### 62.2 回滚
+
+配置是独立竞赛资产，若预填充没有收益则与其特征接线同时撤回。此前冻结产物保持原始配置与摘要，不能改写为本配置。
