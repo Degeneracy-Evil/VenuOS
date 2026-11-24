@@ -3835,6 +3835,24 @@ impl AddrSpace {
         Ok(())
     }
 
+    /// Applies only VMA metadata after the caller proved an ordinary private
+    /// anonymous range has no occupied PTEs, slots, swap, or huge splits and
+    /// validated the fresh-PTE gate. CowBackend::on_protect is a no-op;
+    /// neither validation nor PTE protection has a materialized leaf to visit.
+    fn apply_fresh_anonymous_protection_unpublished(
+        &mut self,
+        range: VirtAddrRange,
+        flags: MappingFlags,
+        reported_flags: MappingFlags,
+    ) -> StarryResult {
+        let successor = self
+            .vma_root
+            .with_permissions(range, flags, reported_flags)
+            .ok_or(StarryError::NoMemory)?;
+        self.vma_root = Arc::new(successor);
+        Ok(())
+    }
+
     /// Applies a complete mprotect carve from one immutable successor.
     fn apply_protection_unpublished(
         &mut self,
@@ -6094,7 +6112,9 @@ impl AddrSpace {
             }
         };
         let optional_prefault = optional_prefault && protection_preimage.is_empty();
-        if cfg!(feature = "venuos-mprotect-fresh-pte") && optional_prefault && splits.is_empty() {
+        let fresh_anonymous =
+            cfg!(feature = "venuos-mprotect-fresh-pte") && optional_prefault && splits.is_empty();
+        if fresh_anonymous {
             // There is no old translation or owner to invalidate. Reuse the
             // same guarded publication as mmap and a first PTE install; local
             // map_page invalidation and the loaded-MM footprint are unchanged.
@@ -6162,7 +6182,12 @@ impl AddrSpace {
                 );
             }
         }
-        if let Err(error) = self.apply_protection_unpublished(range, flags, reported_flags) {
+        let protection = if fresh_anonymous {
+            self.apply_fresh_anonymous_protection_unpublished(range, flags, reported_flags)
+        } else {
+            self.apply_protection_unpublished(range, flags, reported_flags)
+        };
+        if let Err(error) = protection {
             return self.abort_unpublished_protection(
                 vma_preimage,
                 vm_stat_preimage,

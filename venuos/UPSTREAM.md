@@ -549,3 +549,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 56. 撤回未获局部收益的操作快路
 
 `os/StarryOS/kernel/src/mm/aspace/mod.rs` 恢复第54、55节之前的原操作列表，与86源码 `7aa5a17` 完全相同；第53节VMA片段构造保持。未把功能通过当成收益，局部相邻对照、未启动的87/88完整计时及复测边界见`MOSSOS-PERFORMANCE.md`第95节。
+
+
+## 57. 已证明空匿名保护的元数据路径
+
+`os/StarryOS/kernel/src/mm/aspace/mod.rs` 仅在原fresh-PTE完整门禁和空叶/无拆分证明下直接复用原VMA successor准备与替换；省去Cow空on_protect及重复空叶扫描。原所有者、population、完整rollback和fresh发布协议不变，默认策略及一般保护路径保持；沿用原接缝，证明与真实性能淘汰记录见`MOSSOS-PERFORMANCE.md`第96节。

@@ -1728,3 +1728,22 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 95.2 最终配对边界
 
 已完成86 RV首对为Moss763.84 s、Venuos760.53 s，领先0.43%而尚未完成最终验收。后续先补两对RV（先Venuos后Moss，再先Moss后Venuos），合并三对的各自中位数；RV达标后再完成一对LA。所有运行串行、同架构实际物理CPU集合一致、每次独立官方根盘副本并连续两次mincore零页缓存；不运行构建、其他VM或性能探针。LA尚无正式结果，不能预记完成。
+
+
+## 96. 已证明空匿名范围仅更新保护元数据
+
+86 的正式配对继续得到Venuos763.18 s与Moss746.43 s；第三次Moss745.41 s。Moss三个完整样本763.84/746.43/745.41的中位数746.43 s，而Venuos已完成760.53/763.18，即使第三次更快，其中位数也不可能低于760.53 s，至少落后1.89%。因此以明确数学界限淘汰86，停止已启动但尚无完整结果的最后一次Venuos，保存中断日志和 `CANCELLED-BY-MEDIAN-BOUND.json`，确认VM已清理；不把中断当作内核错误或完整第三样本。LA正式配对尚未开始。
+
+### 96.1 原证明与空操作
+
+严格 fresh-PTE 门禁已经证明普通私有4KiB匿名单VMA、旧NONE/新RW非EXEC、默认advice且未锁定、范围不超过1MiB，本MM无slots/swap，完整保护叶preimage为空且splits为空；原NoPendingTlbOverlap在apply前及commit时验证。原MM锁禁止在两次验证间出现另一名MM写入者。`CowBackend::on_protect` 是实际空函数，`validate_protect` 与 `protect_range` 只是再次通过 `occupied_leaf_ranges` 扫描该已证明空的页表范围；对齐、非空和边界也已由原 `validate_region` 证明。
+
+### 96.2 原VMA和全部所有者协议
+
+89 将已有门禁结果命名为局部 `fresh_anonymous`，在该分支用私有 `apply_fresh_anonymous_protection_unpublished` 执行原 `VmaMap::with_permissions` 和原root替换，省去必为空的operation列表、重复VMA遍历、backend验证及PTE保护遍历。没有改变VMA片段构造、最大权限、文件能力或错误前缀；文件/共享/linear/已有PTE（包括驻留NONE）、swap、零页/COW、THP拆分、pending和repair继续原路径。新helper只能在现有严格门禁之后调用，不作为公共空保护能力。
+
+原fresh receipt、完整NONE MappingPreimage、局部RW population preimage、图快照/delta、frame/slot/rmap/RSS和mandatory失败回滚全部原样保留；不跳过填充的新PTE本地flush、远程确认、CPU footprint或用户返回指令同步。原 backend 没有要保护的叶，因此省去其空循环不减少任何实际PTE写入或失效义务。无新unsafe、锁、依赖、接口或特征；现有fresh特征默认关闭，LA选定配置不启用。回退只需恢复原调用，无状态迁移。新的MM实验合入上游前仍需独立领域审查。
+
+### 96.3 复用行为证明
+
+继续复用253 native：fresh目标0且CPU footprint仍1、普通resident保护目标1、旧NONE/无slot/epoch的mandatory NoMemory回滚，以及zero/LazyFree/fork/THP/pending/repair全部原断言。性能重构不新增复制实现的计数测试；生产冻结后执行原双架构MM及RV文件两项/arena三项，再按正式同核冷缓存比较。当前只是候选，不预记通过或收益。
