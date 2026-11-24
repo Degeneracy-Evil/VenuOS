@@ -1670,3 +1670,9 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 原可选填充用例中先保持 mandatory NoMemory 的NONE/空slot/epoch断言，再在从未安装的root上设置CPU0合成footprint，要求fresh成功receipt目标为0、完整范围保留、footprint仍为1；随后真实resident R和RW保护都必须保留目标1，确认完成后才清除合成footprint并重置。现有fresh映射pending重叠门禁与保护pending/repair回归完整保留。先观察旧实现目标1的确定性失败，再接入生产；没有把省去IPI本身当作性能收益，之后仍需真实MM/arena和完整BuildStorm。原独立MM领域审查仍是合入上游前置，当前仅实验分支。
 
 第84轮同一immutable arena三项为2619.39/333.70/281.52 ms，相比83的2352.83/298.78/284.65 ms未显示收益，因此停止尚未启动的84完整计时队列，保留明确未测标记，不制造完整成绩。先撤回fragment_components及权限body tuple改写，恢复83的相同片段构造；保留较小的consuming合并输入和延后pending门禁供下一批继续测量。85先行测试仍在原df71116上运行，尚无生产fresh-PTE接入。下一批是组合候选，不能将其收益单独归因于TLB或VMA。
+
+### 91.4 先行失败与生产接入
+
+`df71116` 的 native 在 fresh保护目标断言处真实失败（旧目标1，要求0），外层退出1，exact ELF/BIN/AXBT/AXKS、源码与日志在 `native85-red-failure` 保存后才修改生产。接入仅在原保护 preimage已证为空且原fresh门禁/splits门禁满足后，替换为已有 `prepare_fresh_pte_mutation_range`，调用原 `validate_publish_preconditions` 再apply，commit仍重复原门禁。没有新刷新实现、unsafe或footprint修改，原local map_page失效和失败完整同步回滚均保留。
+
+第83轮RV完整758.52 s，距Moss开发对照745.20 s仍差约13 s；第84轮完整未测，其tuple构造已按局部反向证据撤回。当前85为fresh发布与更小VMA合并所有权组合，所有绿色、MM/arena与完整计时仍待实际执行，不能预记通过或达标。

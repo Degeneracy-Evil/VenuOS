@@ -6094,6 +6094,21 @@ impl AddrSpace {
             }
         };
         let optional_prefault = optional_prefault && protection_preimage.is_empty();
+        if cfg!(feature = "venuos-mprotect-fresh-pte") && optional_prefault && splits.is_empty() {
+            // There is no old translation or owner to invalidate. Reuse the
+            // same guarded publication as mmap and a first PTE install; local
+            // map_page invalidation and the loaded-MM footprint are unchanged.
+            mutation = self.prepare_fresh_pte_mutation_range(start, size);
+            if let Err(error) = self.mutation_gate.validate_publish_preconditions(&mutation) {
+                return self.abort_unpublished_protection(
+                    vma_preimage,
+                    vm_stat_preimage,
+                    &protection_preimage,
+                    splits,
+                    Self::map_unpublished_mutation_error(error),
+                );
+            }
+        }
         // A fresh population acquires frame owners, so the protection-only
         // leaf preimage is insufficient if the final receipt is rejected.
         let population_preimage =
