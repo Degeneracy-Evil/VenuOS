@@ -911,9 +911,16 @@ impl AddrSpace {
                 } else {
                     256 * 1024
                 };
-                let prefault =
-                    cfg!(feature = "venuos-heap-prefault") && map_size <= HEAP_PREFAULT_LIMIT;
+                let extension = cfg!(feature = "venuos-heap-extend")
+                    .then(|| self.heap_extension_address(start, flags))
+                    .flatten();
+                let prefault = cfg!(feature = "venuos-heap-prefault")
+                    && map_size <= HEAP_PREFAULT_LIMIT
+                    && extension.is_none();
                 let map_heap = |aspace: &mut Self, populate| {
+                    if let Some(address) = extension {
+                        return aspace.extend_area_classified(address, map_size, None);
+                    }
                     aspace.map_with_permissions_mode_classified(
                         start,
                         map_size,
@@ -5705,6 +5712,22 @@ impl AddrSpace {
         }
     }
 
+    fn heap_extension_address(&self, start: VirtAddr, flags: MappingFlags) -> Option<VirtAddr> {
+        let address = start.checked_sub(1)?;
+        let entry = self.vma_root.lookup_entry(address)?;
+        let snapshot = entry.snapshot();
+        (entry.end() == start
+            && entry.start().as_usize() >= self.heap.start
+            && entry.operation().is_base_anonymous_named("[heap]")
+            && snapshot.rights == flags
+            && snapshot.reported_rights == flags
+            && snapshot.max_rights == flags
+            && snapshot.huge_page_advice == HugePageAdvice::Default
+            && snapshot.lock_mode == VmaLockMode::Unlocked
+            && snapshot.advice_policy == VmaAdvicePolicy::DEFAULT)
+            .then_some(address)
+    }
+
     /// Appends a fresh, lazy private-anonymous mmap to a compatible left VMA.
     /// The caller retains the MM lock and uses the normal map transaction when
     /// this returns false. Existing mapping identities and resident owners are
@@ -5724,7 +5747,7 @@ impl AddrSpace {
         };
         let snapshot = previous.snapshot();
         if previous.end() != start
-            || !previous.operation().is_unnamed_base_anonymous()
+            || !previous.operation().is_base_anonymous_named("")
             || snapshot.rights != permissions.current
             || snapshot.reported_rights != permissions.reported
             || snapshot.max_rights != permissions.maximum
@@ -5752,8 +5775,18 @@ impl AddrSpace {
         additional_size: usize,
         memlock_limit: Option<MemlockLimit>,
     ) -> StarryResult {
+        self.extend_area_classified(addr, additional_size, memlock_limit)?
+            .into_result()
+    }
+
+    fn extend_area_classified(
+        &mut self,
+        addr: VirtAddr,
+        additional_size: usize,
+        memlock_limit: Option<MemlockLimit>,
+    ) -> StarryResult<AddressSpaceMutationOutcome> {
         if additional_size == 0 {
-            return Ok(());
+            return Ok(AddressSpaceMutationOutcome::Complete);
         }
         let entry = self
             .vma_root
@@ -5779,27 +5812,37 @@ impl AddrSpace {
             match self.apply_extend_unpublished(addr, additional_size, memlock_limit) {
                 Ok(applied) => applied,
                 Err(error) => {
-                    return self.abort_unpublished_mapping_mutation(grown, preimage, error);
+                    return self
+                        .abort_unpublished_mapping_mutation(grown, preimage, error)
+                        .map(|()| AddressSpaceMutationOutcome::Complete);
                 }
             };
         if materialized_range != grown {
-            return self.abort_unpublished_mapping_mutation(grown, preimage, StarryError::BadState);
+            return self
+                .abort_unpublished_mapping_mutation(grown, preimage, StarryError::BadState)
+                .map(|()| AddressSpaceMutationOutcome::Complete);
         }
         self.vm_stat.on_map((additional_size / PAGE_SIZE_4K) as u64);
         if let Err(error) = self.publish_prepared_pte_owners(&operation, grown, &materialization) {
-            return self.abort_unpublished_mapping_mutation(grown, preimage, error);
+            return self
+                .abort_unpublished_mapping_mutation(grown, preimage, error)
+                .map(|()| AddressSpaceMutationOutcome::Complete);
         }
         if let Err(error) =
             self.set_mapping_graph_receipt_delta(&mut mutation, &graph_preimage, &[grown])
         {
-            return self.abort_unpublished_mapping_mutation(grown, preimage, error);
+            return self
+                .abort_unpublished_mapping_mutation(grown, preimage, error)
+                .map(|()| AddressSpaceMutationOutcome::Complete);
         }
         match self.commit_mutation_classified(mutation) {
-            Ok(()) => Ok(()),
-            Err(CommitMutationError::PublishedPendingTlb(error)) => Err(error),
-            Err(CommitMutationError::Unpublished(error)) => {
-                self.abort_unpublished_mapping_mutation(grown, preimage, error)
+            Ok(()) => Ok(AddressSpaceMutationOutcome::Complete),
+            Err(CommitMutationError::PublishedPendingTlb(error)) => {
+                Ok(AddressSpaceMutationOutcome::PublishedPendingTlb(error))
             }
+            Err(CommitMutationError::Unpublished(error)) => self
+                .abort_unpublished_mapping_mutation(grown, preimage, error)
+                .map(|()| AddressSpaceMutationOutcome::Complete),
         }
     }
 

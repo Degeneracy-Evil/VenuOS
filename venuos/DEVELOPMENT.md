@@ -144,6 +144,8 @@
 
 61. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的单区间映射图快照可依赖既有有序唯一迭代，避免为相同键再分配去重树；多区间仍走原 BTreeSet。协议与验证见 `MOSSOS-PERFORMANCE.md` 第 63 节。
 
+62. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的连续堆增长可通过默认关闭政策消费现有扩展事务的分类结果；`backend/{mod,cow}.rs` 的私有命名判定复用于堆与匿名 mmap，既有堆回归覆盖连续增长和失败。设计及所有权见 `MOSSOS-PERFORMANCE.md` 第 71 节。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

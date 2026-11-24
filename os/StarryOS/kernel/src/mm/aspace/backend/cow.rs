@@ -225,11 +225,11 @@ impl Clone for CowBackend {
 }
 
 impl CowBackend {
-    pub(super) fn is_unnamed_base_anonymous(&self) -> bool {
+    pub(super) fn is_base_anonymous_named(&self, name: &str) -> bool {
         self.file.is_none()
             && !self.shared
             && self.page_size == PAGE_SIZE_4K
-            && self.name.as_deref() == Some("")
+            && self.name.as_deref() == Some(name)
     }
 
     fn cache_epoch(&self) -> StarryResult<u64> {
@@ -4266,6 +4266,62 @@ fn heap_prefault_rollback_preserves_lazy_growth_and_child_contents() {
         parent.write(address, &[0xa5; 64]).unwrap();
     }
     let child = parent.try_clone().unwrap();
+    #[cfg(feature = "venuos-heap-extend")]
+    {
+        let second = initial_end + 7 * PAGE_SIZE_4K + 31;
+        let third = initial_end + 11 * PAGE_SIZE_4K + 47;
+        assert!(matches!(
+            parent.resize_heap_break(second, initial_end).unwrap(),
+            AddressSpaceMutationOutcome::Complete
+        ));
+        let before = parent.vm_epoch();
+        parent.mutation_gate.fail_next_commit_before_publish();
+        assert!(matches!(
+            parent.resize_heap_break(third, initial_end),
+            Err(crate::StarryError::NoMemory)
+        ));
+        assert_eq!(parent.heap_break(), second);
+        assert_eq!(parent.vm_epoch(), before);
+        assert_eq!(
+            parent.vma_root.lookup(start).unwrap().range.end,
+            start + 8 * PAGE_SIZE_4K
+        );
+        assert!(matches!(
+            parent.resize_heap_break(third, initial_end).unwrap(),
+            AddressSpaceMutationOutcome::Complete
+        ));
+        assert_eq!(parent.heap_break(), third);
+        for offset in (4 * PAGE_SIZE_4K..12 * PAGE_SIZE_4K).step_by(PAGE_SIZE_4K) {
+            let address = start + offset;
+            assert!(matches!(
+                parent.pt.query(address),
+                Err(PagingError::NotMapped)
+            ));
+            assert!(matches!(
+                parent.handle_page_fault_result(
+                    address,
+                    PageFaultFlags::WRITE | PageFaultFlags::USER
+                ),
+                FaultResult::Handled
+            ));
+            let mut bytes = [0x55; 64];
+            parent.read(address, &mut bytes).unwrap();
+            assert_eq!(bytes, [0; 64]);
+            parent.write(address, &[0x6f; 64]).unwrap();
+            assert!(child.lock().vma_root.lookup(address).is_none());
+        }
+        assert!(matches!(
+            parent.resize_heap_break(requested, initial_end).unwrap(),
+            AddressSpaceMutationOutcome::Complete
+        ));
+        assert_eq!(parent.heap_break(), requested);
+        assert!(matches!(
+            parent.pt.query(start + 4 * PAGE_SIZE_4K),
+            Err(PagingError::NotMapped)
+        ));
+        assert_eq!(child.lock().heap_break(), requested);
+        assert!(!parent.mutation_gate.needs_repair());
+    }
     assert!(matches!(
         parent.resize_heap_break(initial_end, initial_end).unwrap(),
         AddressSpaceMutationOutcome::Complete

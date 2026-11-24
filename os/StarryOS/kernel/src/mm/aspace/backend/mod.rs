@@ -1139,9 +1139,9 @@ impl MappingOperation {
         self.supports_mremap_dontunmap()
     }
 
-    pub(super) fn is_unnamed_base_anonymous(&self) -> bool {
+    pub(super) fn is_base_anonymous_named(&self, name: &str) -> bool {
         self.write_access.is_none()
-            && matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_unnamed_base_anonymous())
+            && matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_base_anonymous_named(name))
     }
 
     /// Derive the Linux `VM_MAY*`-equivalent permission envelope from the

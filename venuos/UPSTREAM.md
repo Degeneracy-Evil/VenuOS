@@ -445,3 +445,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 33. 原协议同步内联对照
 
 第 57 项接缝仅在恢复的原上下文协议上再次对照八个完整事务的编译属性，不恢复配对操作表或新 provider。源代码语义与退出次序不变，独立对照和验证见 `MOSSOS-PERFORMANCE.md` 第 69 节。
+
+
+## 34. 连续堆扩展的既有事务复用
+
+`aspace/mod.rs` 分出原扩展分类结果，既有调用包装保持原返回；默认关闭政策只扩展兼容 `[heap]` 后缀。`backend/{mod,cow}.rs` 将既有基本页匿名命名判断推广为显式 name 参数，原 mmap 继续传空名；真实堆回归增加连续增长、未发布失败、收缩和 COW 观察。设计见 `MOSSOS-PERFORMANCE.md` 第 71 节。
