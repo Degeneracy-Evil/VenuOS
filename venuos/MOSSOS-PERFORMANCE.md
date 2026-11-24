@@ -1702,3 +1702,16 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 ### 93.2 失败与证明
 
 不实现则保留每次单entry保护的无必要集合分配；直接借用entry跨backend虽可表达，却扩大树借用边界，因此继续使用原拥有型operation。无unsafe、依赖、公开接口或新特征，保持同一保护事务的不变量；复用253 native、164静态组合和生产MM/文件/arena，不新增低价值实例。源码可单独撤回，无状态迁移。完整计时未完成前不记收益，合入上游前仍需独立MM领域审查。
+
+
+## 94. 单源保护持有稳定条目
+
+87 已通过164项Clippy、253 native、双架构真实生产冻结/MM及RV文件2项和arena3项，但同一独立arena为2146.50/326.11/322.15 ms，较86的1857.11/283.98/280.47 ms退化。未启动87完整计时，保存明确未测标记。`MappingOperation` 按值包含私有dispatch enum及backend，87临时 `Option<MappingOperation>` 可能增加复制成本；这是待验证解释，不把局部时间当作准确因果证据。
+
+### 94.1 稳定条目所有权
+
+单源路径改用原 `lookup_entry` 返回拥有型 `Arc<VmaEntry>`，临时结果为薄指针。`entry.operation()` 的引用始终由该不可变拥有型entry保活，backend调用期间没有持久树节点的借用，也不借用 `self.vma_root`；原MM锁、最大权限、完整successor、validate/protect及最终发布顺序保持。不同于借用旧树跨backend，这里独立持有原entry的Arc；没有新增共享可变状态、unsafe或锁，entry及其中的operation在返回或错误时正常析构。
+
+### 94.2 验证与回退
+
+原多源列表继续保持全部验证后apply的协议，空范围也不进入单源路径。复用现有253 native、164静态组合和原生产系统程序；先用同一immutable arena淘汰退化，再做正式串行冷缓存比较。关闭改动可回退86原列表路径，无数据迁移；当前没有性能或绿色结论，独立MM审查仍为合入上游前置。

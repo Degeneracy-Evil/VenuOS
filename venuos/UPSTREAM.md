@@ -539,3 +539,8 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 54. 单源保护操作的拥有型快路
 
 `os/StarryOS/kernel/src/mm/aspace/mod.rs` 仅在已证明非空单entry覆盖时使用原拥有型operation，省去保护操作列表及其两次遍历；原验证、backend、successor发布和跨entry流程不变。沿用已登记保护接缝，设计与必要证明见`MOSSOS-PERFORMANCE.md`第93节。
+
+
+## 55. 单源保护条目的稳定所有权
+
+`os/StarryOS/kernel/src/mm/aspace/mod.rs` 将单源临时operation改为原拥有型entry Arc，并在其生命周期内借用operation；原MM锁、backend及全部发布/失败路径保持，多源原列表不变。接缝沿用第54节，局部退化与新所有权证明见`MOSSOS-PERFORMANCE.md`第94节。

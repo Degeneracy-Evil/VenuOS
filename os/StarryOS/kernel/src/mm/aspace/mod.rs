@@ -3846,12 +3846,14 @@ impl AddrSpace {
             .vma_root
             .with_permissions(range, flags, reported_flags)
             .ok_or(StarryError::NoMemory)?;
-        let single_operation = (!range.is_empty())
-            .then(|| self.vma_root.lookup_entry_ref(range.start))
+        let single_entry = (!range.is_empty())
+            .then(|| self.vma_root.lookup_entry(range.start))
             .flatten()
-            .filter(|entry| range.end <= entry.end())
-            .map(|entry| entry.operation_clone());
-        if let Some(operation) = single_operation {
+            .filter(|entry| range.end <= entry.end());
+        if let Some(entry) = single_entry {
+            // Own the immutable entry across backend work without borrowing
+            // the tree or moving a complete operation through a temporary.
+            let operation = entry.operation();
             if !operation.validate_protect_range(range, &self.pt) {
                 return Err(StarryError::BadState);
             }
