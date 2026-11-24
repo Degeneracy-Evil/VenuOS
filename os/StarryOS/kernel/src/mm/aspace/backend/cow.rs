@@ -4559,6 +4559,52 @@ fn heap_prefault_rollback_preserves_lazy_growth_and_child_contents() {
 #[axtest::axtest]
 fn optional_mapping_population_falls_back_only_before_publication() {
     use super::super::{MappingPermissions, MappingPublication, VmaLockMode};
+    #[cfg(feature = "venuos-mprotect-prefault")]
+    {
+        let start = VirtAddr::from_usize(0x6c00_0000);
+        let size = 4 * PAGE_SIZE_4K;
+        let writable = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
+        let inaccessible = MappingFlags::USER;
+        let mut aspace = AddrSpace::new_empty(start, PAGE_SIZE_2M).unwrap();
+        aspace
+            .map_with_permissions(
+                start,
+                size,
+                MappingPermissions {
+                    current: inaccessible,
+                    reported: inaccessible,
+                    maximum: writable,
+                },
+                false,
+                MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            )
+            .unwrap();
+        let before = aspace.vm_epoch();
+        aspace.mutation_gate.fail_next_commit_before_publish();
+        assert!(matches!(
+            aspace.protect(start, size, writable),
+            Err(StarryError::NoMemory)
+        ));
+        assert_eq!(aspace.vm_epoch(), before);
+        assert_eq!(aspace.vma_root.lookup(start).unwrap().rights, inaccessible);
+        assert!(aspace.mapping_slots.is_empty());
+        aspace.protect(start, size, writable).unwrap();
+        for offset in (0..size).step_by(PAGE_SIZE_4K) {
+            let address = start + offset;
+            let (_, flags, leaf_size) = aspace
+                .pt
+                .query(address)
+                .expect("fresh anonymous protection must prefill its writable pages");
+            assert!(flags.contains(writable));
+            assert_eq!(leaf_size, PAGE_SIZE_4K);
+            let mut bytes = [0x55; 64];
+            aspace.read(address, &mut bytes).unwrap();
+            assert_eq!(bytes, [0; 64]);
+        }
+        assert_eq!(aspace.mapping_slots.len(), size / PAGE_SIZE_4K);
+        assert!(!aspace.mutation_gate.needs_repair());
+        aspace.reset_uninstalled_for_loader().unwrap();
+    }
     let start = VirtAddr::from_usize(0x6b00_0000);
     let size = 4 * PAGE_SIZE_4K;
     let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;

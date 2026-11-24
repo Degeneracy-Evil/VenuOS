@@ -507,3 +507,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 47. 独占匿名保护候选与先行证明
 
 `os/StarryOS/kernel/Cargo.toml` 声明默认关闭保护候选，`backend/cow.rs` 增强既有真实 COW/零页/回滚用例；生产接入限制在 `aspace/mod.rs` 的原保护事务和 `backend/cow.rs` 已有页面身份查询边界，不引入新所有者。先观察旧实现的新断言失败，候选约束与后续实现/验证见 `MOSSOS-PERFORMANCE.md` 第 86 节。
+
+## 48. 新开放匿名区间的可选驻留
+
+`os/StarryOS/kernel/Cargo.toml` 声明默认关闭的保护后预填充候选，复用 `mm/aspace/mod.rs` 的原 population 与保护事务，`backend/cow.rs` 在既有可选填充用例内先证明旧实现缺口。默认不改变行为，设计与红绿证据见 `MOSSOS-PERFORMANCE.md` 第 87 节。

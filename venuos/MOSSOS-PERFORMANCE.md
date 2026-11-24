@@ -1586,3 +1586,15 @@ resize_heap_break 的原 map_heap 闭包、映射权限、精确 break、失败�
 第七十九轮的 148 项 Clippy 通过，但完整 native 在既有 `split_exclusive_thp_write_reuses_subpage_without_copy` 中失败：该用例明确证明拆分大页保持只读，随后真实写缺页复用原子页。前面的独占普通页、零页、LazyFree 与共享回归已执行通过，不能把整套验证写成通过。失败日志及 exact ELF/BIN 已保存，79 产物不进入计时。
 
 第八十轮进一步限制候选为原始 frame 大小恰为 4 KiB；拆分透明大页仍走原写缺页路径。这也避免一次保护多个子页时，对同一个拥有 512 个 rmap 的大页反复执行独占扫描。没有放宽原测试断言；保持第七十九轮全部新增回归，再真实执行同一完整 native。原始实现已经在同一新增普通页断言上确定性失败（先行红证明）；本轮需同时证明普通页新行为和原拆分大页行为。
+
+## 87. 新开放匿名区间的批量驻留候选
+
+请求诊断已观察到无权限保留地址之后 135168 字节的 RW 权限开放；请求记录没有返回值或 PID，不能据此声称确切成功数量或触页量。原 mmap 预填充要求初始 RW，无法覆盖这种常见分配过程。本候选默认关闭 `venuos-mprotect-prefault`，先在既有 optional population 内核用例内验证旧路径缺少预填充，保留原 mandatory 失败与全部既有断言。
+
+### 87.1 单一所有者与候选边界
+
+仅考虑完全位于同一普通私有匿名 VMA、旧 reported/current 无 R/W/X、未锁定且默认 advice、无 slot/无 swap、新 RW 非 EXEC、大小不超过 1 MiB 的区间。原保护事务必须先正常提交，之后复用 `populate_area_for_access` 的全部 PTE/slot/rmap/RSS 回滚与发布协议，不能直接新增页所有者或绕开 TLB。多 VMA 前缀、权限能力与 mandatory 失败不改变。
+
+### 87.2 失败与替代方案
+
+不实现则保留每页首次写缺页；在原保护提交前直接填充会超出其只保存保护叶的回滚能力，因此不采用。计划为原 population 提供 typed outcome 私有入口，保持原公开行为；仅 unpublished、完整回滚且非 NeedsRepair 的 NoMemory 可以保留已经成功的 lazy 保护结果。PublishedPendingTlb 必须保留既有 receipt 并传播其错误，其他错误不得吞掉。早期 RSS/mincore 与驻留时机是策略差异，类似已用 mmap/brk 预填充，不声称 Linux 驻留时间一致。关闭特征即可回退，无持久迁移；合入上游前仍需 MM 领域独立审查。
