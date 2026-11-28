@@ -251,7 +251,7 @@ def analyze(stacks, entries, output, renderer):
         ('entry-ranking.tsv', ['calls','leaf_samples','has_link_call_instruction','has_internal_branch_to_entry','function'], ranking),
     ]:
         (output / filename).write_text('\t'.join(headers)+'\n'+''.join(
-            '\t'.join(str(r.get(k,'')) for k in headers)+'\n' for r in data))
+            '\t'.join(str(r.get(k,'NA')) for k in headers)+'\n' for r in data))
     with (output/'entry-callers.tsv').open('w') as stream:
         stream.write('calls\tcallee\treturn_address_owner\n')
         for (callee,caller),calls in edges.most_common():
