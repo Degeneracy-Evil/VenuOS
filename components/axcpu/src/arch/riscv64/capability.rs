@@ -31,26 +31,30 @@ use riscv::register::{
 /// scratch register, vector and interrupt-enable state before returning.
 /// This reports the current execution environment, not an ISA firmware claim.
 pub fn has_hypervisor_extension() -> bool {
-    with_detect_trap() == 0
+    with_detect_trap::<0x680>() == 0
 }
 
-/// Probes the H-extension CSR while preserving the kernel register contract.
+pub(super) fn has_timer_compare() -> bool {
+    with_detect_trap::<0x14d>() == 0
+}
+
+/// Probes one CSR while preserving the kernel register contract.
 ///
 /// The caller owns the meaning of `sscratch`. The probe temporarily points
 /// it at stack-owned state only for
 /// the three-instruction assembly window that can trap; both the success path
 /// and the trap vector restore the exact entry value before Rust runs again.
 #[inline]
-fn with_detect_trap() -> usize {
+fn with_detect_trap<const CSR: usize>() -> usize {
     let (sie, stvec) = init_detect_trap();
     let mut state = DetectState::new(super::registers::read_sscratch());
-    run_h_extension_probe(&mut state);
+    run_csr_probe::<CSR>(&mut state);
     restore_detect_trap(sie, stvec);
     state.result
 }
 
 #[inline]
-fn run_h_extension_probe(state: &mut DetectState) {
+fn run_csr_probe<const CSR: usize>(state: &mut DetectState) {
     let saved_sscratch = state.saved_sscratch;
     // SAFETY: init_detect_trap installed the matching direct vector with local
     // interrupts disabled. `state` remains live across the complete assembly
@@ -58,11 +62,12 @@ fn run_h_extension_probe(state: &mut DetectState) {
     unsafe {
         asm!(
             "csrw sscratch, {state}",
-            "csrr {probe_value}, 0x680",
+            "csrr {probe_value}, {csr}",
             "csrw sscratch, {saved_sscratch}",
             state = in(reg) state,
             saved_sscratch = in(reg) saved_sscratch,
             probe_value = out(reg) _,
+            csr = const CSR,
             options(nostack)
         )
     }
@@ -84,7 +89,7 @@ fn init_detect_trap() -> (bool, Stvec) {
     assert_eq!(
         trap_addr & 0b11,
         0,
-        "H-extension probe trap vector must be four-byte aligned"
+        "CSR probe trap vector must be four-byte aligned"
     );
     let mut stvec = Stvec::from_bits(0);
     stvec.set_address(trap_addr);
@@ -129,7 +134,7 @@ impl DetectState {
     }
 }
 
-/// Trap vector used only by the fixed-width H-extension CSR probe.
+/// Trap vector used only by a fixed-width CSR probe.
 ///
 /// Local interrupts are disabled while this vector is installed. It records
 /// the exception cause, advances past the four-byte CSR instruction, and

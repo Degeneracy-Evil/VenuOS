@@ -180,6 +180,8 @@
 
 72. `os/StarryOS/kernel/src/pseudofs/dev/tty/terminal/job_axtest.rs` 的既有前台锁上下文回归可用有界观察任务和持锁者真实停放，强制PI mutex进入睡眠等待；保留全部IRQ、前台组、阻塞与完成断言，不改变生产TTY或锁实现。旧用例允许合法owner spinning却强求Blocked的红绿证据见`MOSSOS-PERFORMANCE.md`第97节。
 
+73. `components/axcpu/src/arch/riscv64/{capability,local_state,timer}.rs` 与 `platforms/someboot/src/arch/riscv64/mod.rs` 可在原系统定时器边界加入每核 Sstc 探测与直接比较器写入，保留不可访问时的 SBI 回退、原截止时间与中断语义。探测复用原 CSR 临时向量，状态存于原 CPU 保留区，不新增全局逐核表；设计与验证见 `TIMER-SSTC.md`。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

@@ -581,3 +581,9 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 63. 撤回未获完整收益的发布试验
 
 `os/StarryOS/kernel/src/mm/aspace/mod.rs` 逐字恢复b03b67f，撤回第61、62节生产试验；`backend/cow.rs` 的六条receipt一致性断言保留。其余生产源码和配置与选定92冻结来源相同，不给旧产物另标来源。局部收益与完整筛查分歧、全部不利样本保留和进一步配对的判定口径见 `MOSSOS-PERFORMANCE.md` 第102节。
+
+## 64. RV64 本地定时比较器
+
+`components/axcpu/src/arch/riscv64/{capability,local_state,timer}.rs` 复用原保留 CSR 的探测向量，每核检测 `stimecmp` 的实际可访问性并存入原 CPU 架构保留区。`platforms/someboot/src/arch/riscv64/mod.rs` 在本地 IRQ 排除下优先写比较器，不支持时保留 SBI；截止时间、停止值和原来源控制不变。设计、功能证明和分离的计时/计数见 `TIMER-SSTC.md`。本地实验提交保留候选；计时未测出稳定收益，选定生产冻结基线不变。
+
+`.agents/skills/arch-platform-porting/SKILL.md` 同步记录逐核探测、寄存器保留以及 Sstc/SBI 双路径验证约束。
