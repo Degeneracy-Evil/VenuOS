@@ -1,0 +1,1999 @@
+{
+  "rv64": {
+    "total_kernel_samples": 97216,
+    "timer_samples": 31005,
+    "timer_percent": 31.8928982883476,
+    "children": [
+      {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "samples": 27750,
+        "percent": 89.50169327527819
+      },
+      {
+        "function": "[self]",
+        "samples": 2692,
+        "percent": 8.682470569263023
+      },
+      {
+        "function": "memcpy",
+        "samples": 94,
+        "percent": 0.3031769069504919
+      },
+      {
+        "function": "<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::irq_guard_exit",
+        "samples": 82,
+        "percent": 0.2644734720206418
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base",
+        "samples": 73,
+        "percent": 0.23544589582325431
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+        "samples": 47,
+        "percent": 0.15158845347524594
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::scheduler_work_due_from_rq_observation",
+        "samples": 45,
+        "percent": 0.14513788098693758
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop",
+        "samples": 39,
+        "percent": 0.12578616352201258
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_in_hard_irq",
+        "samples": 38,
+        "percent": 0.12256087727785842
+      },
+      {
+        "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+        "samples": 37,
+        "percent": 0.11933559103370424
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+        "samples": 32,
+        "percent": 0.1032091598129334
+      },
+      {
+        "function": "<ax_task::time::queue::TaskDeadlineQueue>::expire_classes",
+        "samples": 31,
+        "percent": 0.09998387356877923
+      },
+      {
+        "function": "core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>",
+        "samples": 28,
+        "percent": 0.09030801483631672
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_validate_owner_cpu_context",
+        "samples": 7,
+        "percent": 0.02257700370907918
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event",
+        "samples": 5,
+        "percent": 0.016126431220770843
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_rq_clock_sample",
+        "samples": 3,
+        "percent": 0.009675858732462506
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary",
+        "samples": 1,
+        "percent": 0.0032252862441541686
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::current_runtime_deadline",
+        "samples": 1,
+        "percent": 0.0032252862441541686
+      }
+    ],
+    "leaves": [
+      {
+        "function": "memcpy",
+        "samples": 3905,
+        "percent": 12.59474278342203
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 3904,
+        "percent": 12.591517497177875
+      },
+      {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "samples": 3392,
+        "percent": 10.94017094017094
+      },
+      {
+        "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "samples": 2692,
+        "percent": 8.682470569263023
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+        "samples": 2093,
+        "percent": 6.750524109014675
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+        "samples": 1977,
+        "percent": 6.376390904692792
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary",
+        "samples": 1597,
+        "percent": 5.150782131914207
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base",
+        "samples": 1350,
+        "percent": 4.354136429608127
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+        "samples": 1311,
+        "percent": 4.228350266086115
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+        "samples": 1093,
+        "percent": 3.5252378648605065
+      },
+      {
+        "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+        "samples": 910,
+        "percent": 2.9350104821802936
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop",
+        "samples": 816,
+        "percent": 2.6318335752298014
+      },
+      {
+        "function": "core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>",
+        "samples": 710,
+        "percent": 2.28995323334946
+      },
+      {
+        "function": "<ax_task::time::queue::TaskDeadlineQueue>::expire_classes",
+        "samples": 700,
+        "percent": 2.257700370907918
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+        "samples": 632,
+        "percent": 2.038380906305435
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::class::SchedulerClass>::enqueue_task",
+        "samples": 613,
+        "percent": 1.9771004676665054
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::consume_wake_locked",
+        "samples": 456,
+        "percent": 1.470730527334301
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_publish_local_scheduler_work",
+        "samples": 426,
+        "percent": 1.373971940009676
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event",
+        "samples": 419,
+        "percent": 1.3513949363005966
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_in_hard_irq",
+        "samples": 340,
+        "percent": 1.0965973230124173
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::select_wake_target",
+        "samples": 313,
+        "percent": 1.0095145944202548
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::refresh_pushable",
+        "samples": 260,
+        "percent": 0.8385744234800838
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_monotonic_now",
+        "samples": 234,
+        "percent": 0.7547169811320755
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::wakeup_preempt_with_intent",
+        "samples": 213,
+        "percent": 0.686985970004838
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::scheduler_work_due_from_rq_observation",
+        "samples": 159,
+        "percent": 0.5128205128205128
+      }
+    ],
+    "nodes": [
+      {
+        "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "samples": 31005,
+        "percent": 100.0
+      },
+      {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "samples": 27750,
+        "percent": 89.50169327527819
+      },
+      {
+        "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+        "samples": 15183,
+        "percent": 48.969521044992746
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+        "samples": 14004,
+        "percent": 45.16690856313498
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 11044,
+        "percent": 35.62006128043864
+      },
+      {
+        "function": "memcpy",
+        "samples": 3905,
+        "percent": 12.59474278342203
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+        "samples": 3344,
+        "percent": 10.78535720045154
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary",
+        "samples": 2647,
+        "percent": 8.537332688276084
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+        "samples": 2492,
+        "percent": 8.037413320432188
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base",
+        "samples": 1350,
+        "percent": 4.354136429608127
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+        "samples": 1093,
+        "percent": 3.5252378648605065
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop",
+        "samples": 816,
+        "percent": 2.6318335752298014
+      },
+      {
+        "function": "core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>",
+        "samples": 710,
+        "percent": 2.28995323334946
+      },
+      {
+        "function": "<ax_task::time::queue::TaskDeadlineQueue>::expire_classes",
+        "samples": 700,
+        "percent": 2.257700370907918
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+        "samples": 632,
+        "percent": 2.038380906305435
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::class::SchedulerClass>::enqueue_task",
+        "samples": 613,
+        "percent": 1.9771004676665054
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event",
+        "samples": 475,
+        "percent": 1.5320109659732302
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::consume_wake_locked",
+        "samples": 456,
+        "percent": 1.470730527334301
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_publish_local_scheduler_work",
+        "samples": 426,
+        "percent": 1.373971940009676
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_in_hard_irq",
+        "samples": 340,
+        "percent": 1.0965973230124173
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::select_wake_target",
+        "samples": 313,
+        "percent": 1.0095145944202548
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::refresh_pushable",
+        "samples": 260,
+        "percent": 0.8385744234800838
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_monotonic_now",
+        "samples": 234,
+        "percent": 0.7547169811320755
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::wakeup_preempt_with_intent",
+        "samples": 213,
+        "percent": 0.686985970004838
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::scheduler_work_due_from_rq_observation",
+        "samples": 159,
+        "percent": 0.5128205128205128
+      },
+      {
+        "function": "<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::queued_cpu",
+        "samples": 109,
+        "percent": 0.3515562006128044
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::current_runtime_deadline",
+        "samples": 108,
+        "percent": 0.3483309143686502
+      },
+      {
+        "function": "<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::irq_guard_exit",
+        "samples": 82,
+        "percent": 0.2644734720206418
+      },
+      {
+        "function": "<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::assigned_cpu",
+        "samples": 69,
+        "percent": 0.22254475084663763
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::dispatch::current::CurrentDispatch>::charge_entity",
+        "samples": 60,
+        "percent": 0.1935171746492501
+      }
+    ],
+    "paths": [
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked"
+        ],
+        "samples": 3870
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event"
+        ],
+        "samples": 3392
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler"
+        ],
+        "samples": 2692
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source"
+        ],
+        "samples": 2064
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock"
+        ],
+        "samples": 1945
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "memcpy"
+        ],
+        "samples": 1924
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary"
+        ],
+        "samples": 1285
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base"
+        ],
+        "samples": 1277
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task"
+        ],
+        "samples": 1276
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "memcpy"
+        ],
+        "samples": 1217
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary",
+          "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary"
+        ],
+        "samples": 1050
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed"
+        ],
+        "samples": 873
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop"
+        ],
+        "samples": 777
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>"
+        ],
+        "samples": 682
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::time::queue::TaskDeadlineQueue>::expire_classes"
+        ],
+        "samples": 669
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "memcpy"
+        ],
+        "samples": 628
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter"
+        ],
+        "samples": 585
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::class::SchedulerClass>::enqueue_task"
+        ],
+        "samples": 585
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::consume_wake_locked"
+        ],
+        "samples": 415
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_publish_local_scheduler_work"
+        ],
+        "samples": 389
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_in_hard_irq"
+        ],
+        "samples": 302
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::select_wake_target"
+        ],
+        "samples": 268
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event"
+        ],
+        "samples": 260
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::refresh_pushable"
+        ],
+        "samples": 231
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary"
+        ],
+        "samples": 212
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_monotonic_now"
+        ],
+        "samples": 201
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::wakeup_preempt_with_intent"
+        ],
+        "samples": 178
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event"
+        ],
+        "samples": 154
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::local::CpuLocal>::scheduler_work_due_from_rq_observation"
+        ],
+        "samples": 114
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::queued_cpu"
+        ],
+        "samples": 109
+      }
+    ],
+    "timing_candidates": {
+      "timer": {
+        "id": 2950,
+        "address": 18446744071567077690,
+        "size": 8114,
+        "name": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "returns": [
+          "0xffffffff804c8896"
+        ],
+        "external_jumps": []
+      },
+      "clock": {
+        "id": 3538,
+        "address": 18446744071567920566,
+        "size": 20912,
+        "name": "ax_task::thread::current::park::on_clock_event",
+        "returns": [
+          "0xffffffff80594e7a"
+        ],
+        "external_jumps": [
+          {
+            "pc": "0xffffffff80595214",
+            "assembly": "jr 0x404(t1) <_RNvXs_NtNtCs1RRbFc6oISH_10ax_runtime6thread12runtime_implNtB4_17ArceOsTaskRuntimeNtNtNtCsbnDUUGvOkGS_7ax_task7runtime9interface11TaskRuntime14irq_guard_exit>"
+          }
+        ]
+      },
+      "wake": {
+        "id": 3098,
+        "address": 18446744071567183144,
+        "size": 21220,
+        "name": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "returns": [
+          "0xffffffff804e4fc0"
+        ],
+        "external_jumps": [
+          {
+            "pc": "0xffffffff804e2b28",
+            "assembly": "jr a4"
+          },
+          {
+            "pc": "0xffffffff804e3054",
+            "assembly": "jr a1"
+          }
+        ]
+      },
+      "deadline": {
+        "id": 3193,
+        "address": 18446744071567376780,
+        "size": 1088,
+        "name": "<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base",
+        "returns": [
+          "0xffffffff80510568"
+        ],
+        "external_jumps": []
+      },
+      "charge": {
+        "id": 3434,
+        "address": 18446744071567795660,
+        "size": 4696,
+        "name": "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+        "returns": [
+          "0xffffffff805772de"
+        ],
+        "external_jumps": []
+      }
+    },
+    "leaf_pcs": {
+      "timer": [
+        {
+          "pc": "0xffffffff804c749a",
+          "samples": 51
+        },
+        {
+          "pc": "0xffffffff804c713a",
+          "samples": 51
+        },
+        {
+          "pc": "0xffffffff804c7342",
+          "samples": 49
+        },
+        {
+          "pc": "0xffffffff804c7402",
+          "samples": 49
+        },
+        {
+          "pc": "0xffffffff804c738e",
+          "samples": 46
+        },
+        {
+          "pc": "0xffffffff804c72ee",
+          "samples": 44
+        },
+        {
+          "pc": "0xffffffff804c7350",
+          "samples": 44
+        },
+        {
+          "pc": "0xffffffff804c74de",
+          "samples": 44
+        },
+        {
+          "pc": "0xffffffff804c83b2",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804c74a2",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804c72da",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804c74bc",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804c8834",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804c74f4",
+          "samples": 42
+        },
+        {
+          "pc": "0xffffffff804c7362",
+          "samples": 42
+        },
+        {
+          "pc": "0xffffffff804c8350",
+          "samples": 42
+        },
+        {
+          "pc": "0xffffffff804c82f6",
+          "samples": 41
+        },
+        {
+          "pc": "0xffffffff804c82d0",
+          "samples": 41
+        },
+        {
+          "pc": "0xffffffff804c733a",
+          "samples": 40
+        },
+        {
+          "pc": "0xffffffff804c74d6",
+          "samples": 40
+        }
+      ],
+      "clock": [
+        {
+          "pc": "0xffffffff80594e8c",
+          "samples": 51
+        },
+        {
+          "pc": "0xffffffff80596cce",
+          "samples": 49
+        },
+        {
+          "pc": "0xffffffff80596cd6",
+          "samples": 49
+        },
+        {
+          "pc": "0xffffffff805975de",
+          "samples": 49
+        },
+        {
+          "pc": "0xffffffff8059871a",
+          "samples": 49
+        },
+        {
+          "pc": "0xffffffff80596c86",
+          "samples": 47
+        },
+        {
+          "pc": "0xffffffff805951cc",
+          "samples": 47
+        },
+        {
+          "pc": "0xffffffff8059710a",
+          "samples": 46
+        },
+        {
+          "pc": "0xffffffff80596cb6",
+          "samples": 46
+        },
+        {
+          "pc": "0xffffffff80594f4e",
+          "samples": 46
+        },
+        {
+          "pc": "0xffffffff8059505c",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff805950b4",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff80596d14",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff80594ee2",
+          "samples": 44
+        },
+        {
+          "pc": "0xffffffff8059864e",
+          "samples": 44
+        },
+        {
+          "pc": "0xffffffff80594ee4",
+          "samples": 44
+        },
+        {
+          "pc": "0xffffffff80596cca",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff80598886",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff805950e2",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff80594e88",
+          "samples": 42
+        }
+      ],
+      "wake": [
+        {
+          "pc": "0xffffffff804e4178",
+          "samples": 51
+        },
+        {
+          "pc": "0xffffffff804e3870",
+          "samples": 46
+        },
+        {
+          "pc": "0xffffffff804e266e",
+          "samples": 46
+        },
+        {
+          "pc": "0xffffffff804e415a",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff804e362a",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff804e368a",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff804e1942",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff804e1c74",
+          "samples": 45
+        },
+        {
+          "pc": "0xffffffff804e193e",
+          "samples": 44
+        },
+        {
+          "pc": "0xffffffff804e2772",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804e43ec",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804e28bc",
+          "samples": 43
+        },
+        {
+          "pc": "0xffffffff804e0da2",
+          "samples": 42
+        },
+        {
+          "pc": "0xffffffff804e1d3a",
+          "samples": 42
+        },
+        {
+          "pc": "0xffffffff804e443e",
+          "samples": 42
+        },
+        {
+          "pc": "0xffffffff804e1cdc",
+          "samples": 42
+        },
+        {
+          "pc": "0xffffffff804e4426",
+          "samples": 41
+        },
+        {
+          "pc": "0xffffffff804e28d0",
+          "samples": 41
+        },
+        {
+          "pc": "0xffffffff804e43e4",
+          "samples": 40
+        },
+        {
+          "pc": "0xffffffff804e43f0",
+          "samples": 40
+        }
+      ]
+    },
+    "interpretation": "Global host-time kernel-gated samples; path weights are not cumulative CPU time or per-event latency."
+  },
+  "la64": {
+    "total_kernel_samples": 112501,
+    "timer_samples": 20539,
+    "timer_percent": 18.256726606874604,
+    "children": [
+      {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "samples": 18672,
+        "percent": 90.90997614294756
+      },
+      {
+        "function": "[self]",
+        "samples": 1336,
+        "percent": 6.504698378694192
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+        "samples": 108,
+        "percent": 0.5258289108525245
+      },
+      {
+        "function": "<ax_runtime::clock_event::LocalClockEvent>::reconcile_arm_with_early_edge",
+        "samples": 61,
+        "percent": 0.2969959589074444
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline",
+        "samples": 38,
+        "percent": 0.18501387604070305
+      },
+      {
+        "function": "ax_runtime::thread::bootstrap::current_cpu_owner_handles",
+        "samples": 30,
+        "percent": 0.14606358634792346
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop",
+        "samples": 25,
+        "percent": 0.12171965528993622
+      },
+      {
+        "function": "<ax_task::time::queue::kernel::KernelTimerQueue>::expire_due_soft",
+        "samples": 25,
+        "percent": 0.12171965528993622
+      },
+      {
+        "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+        "samples": 25,
+        "percent": 0.12171965528993622
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_validate_owner_cpu_context",
+        "samples": 23,
+        "percent": 0.11198208286674133
+      },
+      {
+        "function": "core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>",
+        "samples": 23,
+        "percent": 0.11198208286674133
+      },
+      {
+        "function": "compiler_builtins::mem::memcpy",
+        "samples": 22,
+        "percent": 0.10711329665514387
+      },
+      {
+        "function": "<ax_task::time::queue::TaskDeadlineQueue>::expire_soft",
+        "samples": 22,
+        "percent": 0.10711329665514387
+      },
+      {
+        "function": "memcpy",
+        "samples": 21,
+        "percent": 0.10224451044354642
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+        "samples": 21,
+        "percent": 0.10224451044354642
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::current_core",
+        "samples": 20,
+        "percent": 0.09737572423194897
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_clock",
+        "samples": 18,
+        "percent": 0.08763815180875408
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::scheduler_deadline_rq_observation",
+        "samples": 18,
+        "percent": 0.08763815180875408
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event",
+        "samples": 15,
+        "percent": 0.07303179317396173
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::local::CpuLocal>::scheduler_work_due_from_rq_observation",
+        "samples": 13,
+        "percent": 0.06329422075076684
+      },
+      {
+        "function": "ax_task::sched::system::task_system::scheduling::accounting::sample_current_realtime_tick",
+        "samples": 3,
+        "percent": 0.014606358634792347
+      }
+    ],
+    "leaves": [
+      {
+        "function": "compiler_builtins::mem::memcpy",
+        "samples": 2833,
+        "percent": 13.793271337455572
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 2699,
+        "percent": 13.140853985101515
+      },
+      {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "samples": 1881,
+        "percent": 9.158186864014802
+      },
+      {
+        "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "samples": 1336,
+        "percent": 6.504698378694192
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+        "samples": 1313,
+        "percent": 6.392716295827451
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline",
+        "samples": 1153,
+        "percent": 5.613710501971858
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+        "samples": 913,
+        "percent": 4.445201811188471
+      },
+      {
+        "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+        "samples": 833,
+        "percent": 4.055698914260675
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+        "samples": 678,
+        "percent": 3.3010370514630702
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task",
+        "samples": 645,
+        "percent": 3.1403671064803547
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+        "samples": 627,
+        "percent": 3.0527289546716005
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_clock",
+        "samples": 473,
+        "percent": 2.3029358780855933
+      },
+      {
+        "function": "<ax_task::time::queue::TaskDeadlineQueue>::expire_soft",
+        "samples": 388,
+        "percent": 1.88908905009981
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_validate_owner_cpu_context",
+        "samples": 291,
+        "percent": 1.4168167875748576
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_rq_clock_sample",
+        "samples": 285,
+        "percent": 1.387604070305273
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::priority_index::RootDomainPriorityIndex>::publish_run_queue",
+        "samples": 274,
+        "percent": 1.334047421977701
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::enqueue",
+        "samples": 260,
+        "percent": 1.2658844150153368
+      },
+      {
+        "function": "<ax_task::thread::handle::ThreadCore>::consume_wake_and_transition",
+        "samples": 255,
+        "percent": 1.2415404839573494
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::take_domain_publication",
+        "samples": 214,
+        "percent": 1.041920249281854
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event",
+        "samples": 213,
+        "percent": 1.0370514630702565
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_enter",
+        "samples": 212,
+        "percent": 1.032182676858659
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::root_domain::RootDomain>::publish_run_queue",
+        "samples": 211,
+        "percent": 1.0273138906470616
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::scheduler_deadline_rq_observation",
+        "samples": 209,
+        "percent": 1.0175763182238668
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::refresh_pushable",
+        "samples": 202,
+        "percent": 0.9834948147426846
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop",
+        "samples": 194,
+        "percent": 0.944544525049905
+      }
+    ],
+    "nodes": [
+      {
+        "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "samples": 20539,
+        "percent": 100.0
+      },
+      {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "samples": 18672,
+        "percent": 90.90997614294756
+      },
+      {
+        "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+        "samples": 11862,
+        "percent": 57.753542041968934
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+        "samples": 10846,
+        "percent": 52.806855250985926
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 8846,
+        "percent": 43.069282827791035
+      },
+      {
+        "function": "compiler_builtins::mem::memcpy",
+        "samples": 2833,
+        "percent": 13.793271337455572
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+        "samples": 2604,
+        "percent": 12.678319294999756
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task",
+        "samples": 2035,
+        "percent": 9.907979940600809
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+        "samples": 1936,
+        "percent": 9.425970105652661
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+        "samples": 1313,
+        "percent": 6.392716295827451
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline",
+        "samples": 1153,
+        "percent": 5.613710501971858
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_clock",
+        "samples": 697,
+        "percent": 3.3935439894834216
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+        "samples": 678,
+        "percent": 3.3010370514630702
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::enqueue",
+        "samples": 661,
+        "percent": 3.218267685865914
+      },
+      {
+        "function": "<ax_task::time::queue::TaskDeadlineQueue>::expire_soft",
+        "samples": 483,
+        "percent": 2.3516237402015676
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::root_domain::RootDomain>::publish_run_queue",
+        "samples": 468,
+        "percent": 2.278591947027606
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop",
+        "samples": 440,
+        "percent": 2.1422659331028773
+      },
+      {
+        "function": "core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>",
+        "samples": 424,
+        "percent": 2.064365353717318
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_validate_owner_cpu_context",
+        "samples": 291,
+        "percent": 1.4168167875748576
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_rq_clock_sample",
+        "samples": 285,
+        "percent": 1.387604070305273
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::priority_index::RootDomainPriorityIndex>::publish_run_queue",
+        "samples": 274,
+        "percent": 1.334047421977701
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::scheduler_deadline_rq_observation",
+        "samples": 264,
+        "percent": 1.2853595598617265
+      },
+      {
+        "function": "<ax_task::thread::handle::ThreadCore>::consume_wake_and_transition",
+        "samples": 255,
+        "percent": 1.2415404839573494
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event",
+        "samples": 234,
+        "percent": 1.139295973513803
+      },
+      {
+        "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::take_domain_publication",
+        "samples": 214,
+        "percent": 1.041920249281854
+      },
+      {
+        "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_enter",
+        "samples": 212,
+        "percent": 1.032182676858659
+      },
+      {
+        "function": "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::refresh_pushable",
+        "samples": 202,
+        "percent": 0.9834948147426846
+      },
+      {
+        "function": "ax_runtime::guard::publish_local_scheduler_work",
+        "samples": 194,
+        "percent": 0.944544525049905
+      },
+      {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::select_wake_target",
+        "samples": 167,
+        "percent": 0.813087297336774
+      },
+      {
+        "function": "memcpy",
+        "samples": 165,
+        "percent": 0.803349724913579
+      }
+    ],
+    "paths": [
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked"
+        ],
+        "samples": 2670
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event"
+        ],
+        "samples": 1881
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler"
+        ],
+        "samples": 1336
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "compiler_builtins::mem::memcpy"
+        ],
+        "samples": 1254
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter"
+        ],
+        "samples": 945
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source"
+        ],
+        "samples": 891
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify"
+        ],
+        "samples": 808
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+          "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary"
+        ],
+        "samples": 645
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task"
+        ],
+        "samples": 625
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline"
+        ],
+        "samples": 598
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task",
+          "compiler_builtins::mem::memcpy"
+        ],
+        "samples": 393
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::enqueue",
+          "compiler_builtins::mem::memcpy"
+        ],
+        "samples": 373
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "compiler_builtins::mem::memcpy"
+        ],
+        "samples": 369
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "compiler_builtins::mem::memcpy"
+        ],
+        "samples": 367
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::time::queue::TaskDeadlineQueue>::expire_soft"
+        ],
+        "samples": 366
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit"
+        ],
+        "samples": 307
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit"
+        ],
+        "samples": 280
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>",
+          "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline"
+        ],
+        "samples": 271
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_validate_owner_cpu_context"
+        ],
+        "samples": 268
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+          "<ax_task::sched::system::task_system::root_domain::RootDomain>::publish_run_queue",
+          "<ax_task::sched::system::task_system::priority_index::RootDomainPriorityIndex>::publish_run_queue"
+        ],
+        "samples": 257
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop",
+          "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline"
+        ],
+        "samples": 246
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task",
+          "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::enqueue"
+        ],
+        "samples": 240
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::thread::handle::ThreadCore>::consume_wake_and_transition"
+        ],
+        "samples": 237
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_clock"
+        ],
+        "samples": 230
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter"
+        ],
+        "samples": 227
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event"
+        ],
+        "samples": 198
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_clock"
+        ],
+        "samples": 198
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+          "<ax_task::sched::system::task_system::root_domain::RootDomain>::publish_run_queue"
+        ],
+        "samples": 198
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_enter"
+        ],
+        "samples": 194
+      },
+      {
+        "path": [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "ax_task::thread::current::park::on_clock_event",
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::take_domain_publication"
+        ],
+        "samples": 192
+      }
+    ],
+    "timing_candidates": {
+      "timer": {
+        "id": 3408,
+        "address": 18446744071565688704,
+        "size": 4496,
+        "name": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "returns": [
+          "0xffffffff80374ca8"
+        ],
+        "external_jumps": []
+      },
+      "clock": {
+        "id": 4129,
+        "address": 18446744071566363648,
+        "size": 12120,
+        "name": "ax_task::thread::current::park::on_clock_event",
+        "returns": [
+          "0xffffffff80418cc0"
+        ],
+        "external_jumps": [
+          {
+            "pc": "0xffffffff80418e18",
+            "assembly": "jr $a2"
+          },
+          {
+            "pc": "0xffffffff80418e6c",
+            "assembly": "jr $a2"
+          },
+          {
+            "pc": "0xffffffff8041a5b4",
+            "assembly": "jr $a3"
+          }
+        ]
+      },
+      "wake": {
+        "id": 3725,
+        "address": 18446744071566070240,
+        "size": 10112,
+        "name": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "returns": [
+          "0xffffffff803d1e48"
+        ],
+        "external_jumps": [
+          {
+            "pc": "0xffffffff803d1d4c",
+            "assembly": "jr $a7"
+          },
+          {
+            "pc": "0xffffffff803d27d8",
+            "assembly": "jr $a6"
+          },
+          {
+            "pc": "0xffffffff803d2860",
+            "assembly": "jr $a0"
+          },
+          {
+            "pc": "0xffffffff803d28fc",
+            "assembly": "jr $a0"
+          },
+          {
+            "pc": "0xffffffff803d29b0",
+            "assembly": "jr $a4"
+          },
+          {
+            "pc": "0xffffffff803d2c2c",
+            "assembly": "jr $a2"
+          },
+          {
+            "pc": "0xffffffff803d300c",
+            "assembly": "jr $a5"
+          },
+          {
+            "pc": "0xffffffff803d31bc",
+            "assembly": "jr $a0"
+          },
+          {
+            "pc": "0xffffffff803d3268",
+            "assembly": "jr $t0"
+          }
+        ]
+      }
+    },
+    "leaf_pcs": {
+      "timer": [
+        {
+          "pc": "0xffffffff8037429c",
+          "samples": 32
+        },
+        {
+          "pc": "0xffffffff80374274",
+          "samples": 30
+        },
+        {
+          "pc": "0xffffffff8037437c",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff80374970",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff803742b4",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff80374be0",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff803740ac",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff80374bd8",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff80374b78",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff80374034",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff80374c44",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff80374290",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff80374c24",
+          "samples": 25
+        },
+        {
+          "pc": "0xffffffff803740c4",
+          "samples": 25
+        },
+        {
+          "pc": "0xffffffff80374324",
+          "samples": 25
+        },
+        {
+          "pc": "0xffffffff80374c78",
+          "samples": 25
+        },
+        {
+          "pc": "0xffffffff80373ffc",
+          "samples": 25
+        },
+        {
+          "pc": "0xffffffff803741b0",
+          "samples": 25
+        },
+        {
+          "pc": "0xffffffff80374bfc",
+          "samples": 24
+        },
+        {
+          "pc": "0xffffffff80374048",
+          "samples": 24
+        }
+      ],
+      "clock": [
+        {
+          "pc": "0xffffffff8041b0e8",
+          "samples": 37
+        },
+        {
+          "pc": "0xffffffff8041aeac",
+          "samples": 34
+        },
+        {
+          "pc": "0xffffffff80419850",
+          "samples": 33
+        },
+        {
+          "pc": "0xffffffff8041a0c4",
+          "samples": 32
+        },
+        {
+          "pc": "0xffffffff80418cc4",
+          "samples": 32
+        },
+        {
+          "pc": "0xffffffff80418e88",
+          "samples": 30
+        },
+        {
+          "pc": "0xffffffff80418cf8",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff80418ea0",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff8041ae44",
+          "samples": 28
+        },
+        {
+          "pc": "0xffffffff80418f14",
+          "samples": 28
+        },
+        {
+          "pc": "0xffffffff8041a7f0",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff80419fc4",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff80419f60",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff8041b18c",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff8041a124",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff8041af10",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff8041b0c4",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff80418f6c",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff80418ea8",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff80418d48",
+          "samples": 26
+        }
+      ],
+      "wake": [
+        {
+          "pc": "0xffffffff803d188c",
+          "samples": 35
+        },
+        {
+          "pc": "0xffffffff803d342c",
+          "samples": 32
+        },
+        {
+          "pc": "0xffffffff803d3580",
+          "samples": 31
+        },
+        {
+          "pc": "0xffffffff803d325c",
+          "samples": 31
+        },
+        {
+          "pc": "0xffffffff803d1f64",
+          "samples": 31
+        },
+        {
+          "pc": "0xffffffff803d313c",
+          "samples": 30
+        },
+        {
+          "pc": "0xffffffff803d1cb8",
+          "samples": 30
+        },
+        {
+          "pc": "0xffffffff803d317c",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff803d11e0",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff803d1ac4",
+          "samples": 29
+        },
+        {
+          "pc": "0xffffffff803d12bc",
+          "samples": 28
+        },
+        {
+          "pc": "0xffffffff803d279c",
+          "samples": 28
+        },
+        {
+          "pc": "0xffffffff803d128c",
+          "samples": 28
+        },
+        {
+          "pc": "0xffffffff803d1c94",
+          "samples": 28
+        },
+        {
+          "pc": "0xffffffff803d1af4",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff803d32e8",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff803d3594",
+          "samples": 27
+        },
+        {
+          "pc": "0xffffffff803d32e0",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff803d20fc",
+          "samples": 26
+        },
+        {
+          "pc": "0xffffffff803d1af8",
+          "samples": 26
+        }
+      ]
+    },
+    "interpretation": "Global host-time kernel-gated samples; path weights are not cumulative CPU time or per-event latency."
+  },
+  "source_sha256": "66a0c5269bec61c009ed267c258c6bb0f8bff246fe15de1c6d2d7a5fb0d792ae"
+}
