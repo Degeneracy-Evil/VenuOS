@@ -1,0 +1,762 @@
+samples	kernel_sample_percent	sample_time_equivalent_s	function	counted_entries
+12084	12.430052666227782	122.06060606060606	memcpy	201471074
+3993	4.107348584595129	40.333333333333336	<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked	395551
+3914	4.0260862409479925	39.535353535353536	<ax_alloc::buddy_slab::GlobalAllocator>::dealloc	50790753
+3429	3.5271971691902566	34.63636363636363	ax_task::thread::current::park::on_clock_event	354148
+3139	3.2288923633969717	31.707070707070706	<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}	50945918
+2778	2.8575543120473994	28.060606060606062	<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc	49681502
+2692	2.7690915075707703	27.19191919191919	ax_runtime::clock_event_runtime::timer_irq_handler	370864
+2229	2.2928324555628703	22.515151515151516	memset	2964042
+2144	2.205398288347597	21.656565656565657	<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source	456611
+2063	2.1220786701777485	20.838383838383837	<ax_task::sync::mutex::PiMutexAlgorithm>::lock_contended	172144
+1977	2.033615865701119	19.96969696969697	<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock	72493
+1760	1.8104015799868334	17.77777777777778	<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::dealloc_local	27498523
+1716	1.7651415404871627	17.333333333333332	ax_plat::irq::dispatch_irq_on	1336301
+1714	1.7630842659644503	17.31313131313131	<starry_kernel::mm::aspace::backend::cow::page_index::CowPageIndex>::insert_reserved	5730144
+1672	1.7198815009874917	16.88888888888889	<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary	3254831
+1649	1.6962228439763003	16.656565656565657	ax_runtime::sync_provider::context_preempt_exit_irq_return	1336301
+1379	1.4184907834101383	13.929292929292929	__IrqIf_handle	1336301
+1364	1.403061224489796	13.777777777777779	<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base	961797
+1351	1.389688940092166	13.646464646464647	<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task	406210
+1192	1.2261356155365373	12.04040404040404	<starry_kernel::mm::aspace::AddrSpace>::apply_slot_publication	9296599
+1169	1.2024769585253456	11.808080808080808	<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::insert	9333765
+1165	1.198362409479921	11.767676767676768	<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary	1234470
+1103	1.1345868992758394	11.141414141414142	<ax_task::sync::mutex::PiMutexAlgorithm>::lock_pi	26826330
+1097	1.1284150757077025	11.080808080808081	ax_hal::irq::handle_trap_irq	1336301
+1066	1.0965273206056616	10.767676767676768	<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::range::<starry_kernel::mm::aspace::objects::MappingSlotKey, core::ops::range::Range<starry_kernel::mm::aspace::objects::MappingSlotKey>>	3813389
+989	1.0173222514812377	9.98989898989899	<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_read_batch	213226
+920	0.9463462804476629	9.292929292929292	<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed	234147
+834	0.8578834759710335	8.424242424242424	<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineActivityGuard as core::ops::drop::Drop>::drop	806333
+830	0.8537689269256089	8.383838383838384	__MemIf_phys_to_virt	66401549
+804	0.8270243581303489	8.121212121212121	<starry_kernel::mm::aspace::objects::PageObject>::publish_slot_graph	9245985
+792	0.814680710994075	8.0	<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result	753042
+776	0.7982225148123766	7.838383838383838	<starry_kernel::mm::aspace::objects::MappingSlot>::detach	9340961
+760	0.7817643186306781	7.6767676767676765	starry_kernel::syscall::mm::mmap::sys_mprotect	414258
+758	0.7797070441079658	7.656565656565657	<starry_kernel::mm::aspace::AddrSpace>::apply_partial_huge_splits	426816
+710	0.7303324555628703	7.171717171717172	core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::deadline::CpuDeadlinePublicationGuard>	354715
+702	0.722103357472021	7.090909090909091	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter	2303007
+700	0.7200460829493087	7.070707070707071	<ax_task::time::queue::TaskDeadlineQueue>::expire_classes	354164
+693	0.7128456221198156	7.0	<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::get::<starry_kernel::mm::aspace::objects::MappingSlotKey>	5713609
+686	0.7056451612903226	6.929292929292929	<starry_kernel::mm::aspace::AddrSpace>::occupied_pte_leaves_overlapping	2077102
+647	0.6655283080974326	6.5353535353535355	starry_kernel::mm::aspace::backend::cow::page_index::rebalance	68680405
+633	0.6511273864384464	6.393939393939394	<ax_task::sched::algorithm::queue::class::SchedulerClass>::enqueue_task	434716
+621	0.6387837393021725	6.2727272727272725	<starry_kernel::mm::aspace::AddrSpace>::try_clone	173
+614	0.6315832784726794	6.202020202020202	<starry_kernel::mm::aspace::backend::cow::CowBackend>::ensure_weak_page_identity	3850663
+602	0.6192396313364056	6.08080808080808	<ax_fs_ng::fs::ext4::rsext4::fs::Ext4State>::retain_inode	8129
+542	0.5575213956550362	5.474747474747475	starry_kernel::task::user::new_user_task::{closure#0}	1857
+515	0.52974818959842	5.202020202020202	<page_table_generic::frame::Frame<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::map_range_recursive	15006228
+477	0.49065997366688613	4.818181818181818	<starry_kernel::mm::aspace::backend::MappingOperation>::finish_page_publication	5716453
+476	0.48963133640552997	4.808080808080808	<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_current_for_event	2023522
+476	0.48963133640552997	4.808080808080808	starry_kernel::mm::aspace::backend::cow::page_index::insert_node	74213601
+475	0.4886026991441738	4.797979797979798	<starry_kernel::mm::aspace::AddrSpace>::fault_transaction_page_size	4369295
+471	0.4844881500987492	4.757575757575758	<ax_task::sched::system::task_system::model::TaskSystem>::service_owner_balance	452174
+464	0.4772876892692561	4.686868686868687	<ax_task::sched::system::task_system::model::TaskSystem>::consume_wake_locked	395551
+435	0.4474572086899276	4.393939393939394	<starry_kernel::mm::aspace::AddrSpace>::materialized_slots_overlapping	1567466
+431	0.443342659644503	4.353535353535354	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_publish_local_scheduler_work	229911
+428	0.4402567478604345	4.3232323232323235	<starry_kernel::mm::aspace::AddrSpace>::prepare_slot_publication	5713609
+385	0.39602534562211983	3.888888888888889	ax_block::block::runtime::hctx::run_hctx	0
+351	0.3610516787360105	3.5454545454545454	<ax_task::sched::system::task_system::model::TaskSystem>::select_wake_target	395551
+349	0.3589944042132982	3.525252525252525	<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::irq_guard_exit	7407869
+346	0.3559084924292298	3.494949494949495	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_in_hard_irq	311688
+330	0.33945029624753126	3.3333333333333335	starry_kernel::mm::aspace::vma::remove_node_owned	5463081
+327	0.3363643844634628	3.303030303030303	<starry_kernel::mm::aspace::AddrSpace>::apply_read_batch::{closure#1}	182205
+305	0.31373436471362737	3.080808080808081	memmove	17170174
+297	0.30550526662277816	3.0	riscv_trap_handler	1123242
+295	0.30344799210006584	2.9797979797979797	<ax_alloc::buddy_slab::GlobalAllocator>::alloc	50945918
+287	0.2952188940092166	2.898989898989899	<starry_kernel::mm::aspace::AddrSpace>::capture_mapping_graph_snapshot	857614
+264	0.271560236998025	2.6666666666666665	<starry_kernel::mm::aspace::backend::cow::CowBackend>::index_new_frame	1908482
+260	0.2674456879526004	2.6262626262626263	<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::refresh_pushable	72563
+258	0.26538841342988806	2.606060606060606	starry_kernel::mm::aspace::vma::insert_node_owned	6281031
+246	0.2530447662936142	2.484848484848485	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_monotonic_now	486145
+235	0.2417297564186965	2.3737373737373737	ax_ipi::call_on_cpu	177163
+229	0.23555793285055956	2.313131313131313	starry_kernel::mm::access::vm_load_string	197271
+226	0.23247202106649112	2.282828282828283	<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::wakeup_preempt_with_intent	429944
+213	0.2190997366688611	2.1515151515151514	<starry_kernel::mm::aspace::backend::file::FilePageDomain>::reserve_page	3846058
+210	0.21601382488479262	2.121212121212121	<ax_task::sched::system::task_system::model::TaskSystem>::drain_owner_control_inner	354587
+209	0.21498518762343646	2.111111111111111	<ax_alloc::buddy_slab::GlobalAllocator>::alloc_pages	2159846
+203	0.20881336405529954	2.0505050505050506	<starry_kernel::mm::aspace::backend::file::FilePageIndex>::retain_page	3850262
+200	0.20572745227123107	2.0202020202020203	core::ptr::drop_glue::<ax_task::sync::spin::base::BaseSpinLockGuard<ax_task::sync::context::PreemptIrqSaveState, core::option::Option<alloc::sync::Weak<dyn core::any::Any + core::marker::Send + core::marker::Sync>>>>	18819439
+197	0.2026415404871626	1.9898989898989898	<rsext4::ext4::fs::Ext4FileSystem>::alloc_blocks::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	2620
+195	0.2005842659644503	1.9696969696969697	ax_task::runtime::switch::dispatch::schedule_current_cpu_with_entry	1623047
+186	0.1913265306122449	1.878787878787879	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_wait_for_interrupt	775743
+184	0.1892692560895326	1.8585858585858586	<page_table_generic::table::PageTableRef<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::plan_map_page	4271321
+173	0.1779542462146149	1.7474747474747474	<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault	753042
+164	0.16869651086240947	1.6565656565656566	<starry_kernel::mm::aspace::AddrSpace>::capture_mapping_preimage_ranges	1567178
+159	0.1635533245556287	1.606060606060606	<ax_task::sched::system::cpu::local::CpuLocal>::scheduler_work_due_from_rq_observation	354148
+158	0.16252468729427255	1.595959595959596	<ax_fs_ng::file::cache::CachedFile>::pin_read_page_window	235923
+155	0.15943877551020408	1.5656565656565657	<starry_kernel::mm::aspace::AddrSpace>::detach_mapping_slots	14609
+151	0.15532422646477945	1.5252525252525253	<starry_kernel::mm::aspace::backend::FaultPteSnapshot>::capture	4369295
+148	0.152238314680711	1.494949494949495	ax_task::runtime::cpu::current_cpu_needs_resched	3230396
+148	0.152238314680711	1.494949494949495	starry_kernel::file::release_locks_on_close	26886
+137	0.1409233048057933	1.3838383838383839	<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::current_runtime_deadline	1773997
+135	0.13886603028308098	1.3636363636363635	<ax_task::sync::mutex::MutexBackend>::unlock_pi	10079493
+128	0.1316655694535879	1.292929292929293	<starry_kernel::mm::aspace::mutation::MutationGate>::commit	1346250
+128	0.1316655694535879	1.292929292929293	<starry_kernel::mm::aspace::vma::VmaMap>::visit_overlapping::<<starry_kernel::mm::aspace::AddrSpace>::protect_with_reported_flags::{closure#0}>	1276372
+127	0.13063693219223174	1.2828282828282829	ax_fs_ng::file::cache::reclaim::register_cached_file	4309
+122	0.12549374588545095	1.2323232323232323	ax_ipi::notify_cpu::{closure#0}	912862
+113	0.11623601053324556	1.1414141414141414	<rsext4::ext4::owned::block_read::IndependentBlockRead<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, ax_fs_ng::fs::ext4::rsext4::fs::read_cache::MountedReadCache> as rsext4::file::read_plan::source::FileBlockRead>::data_images	28146
+111	0.11417873601053324	1.121212121212121	<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::queued_cpu	914428
+105	0.10800691244239631	1.0606060606060606	[unresolved:0xffffffff800010b0]	NA
+104	0.10697827518104015	1.0505050505050506	starry_kernel::mm::aspace::lifecycle::queue_if_retired	5074345
+101	0.1038923633969717	1.02020202020202	starry_kernel::task::ops::tasks	21463
+101	0.1038923633969717	1.02020202020202	<ax_task::sync::context::TaskRuntimeContext as ax_task::sync::context::ContextBackend>::preempt_exit	9786305
+98	0.10080645161290322	0.98989898989899	ax_runtime::ipi_delivery::irq_handler	912862
+97	0.09977781435154708	0.9797979797979798	<starry_kernel::mm::aspace::AddrSpace>::publish_prepared_pte_owners	514854
+97	0.09977781435154708	0.9797979797979798	<starry_kernel::mm::aspace::AddrSpace>::clear_quiescent_contents	626
+97	0.09977781435154708	0.9797979797979798	starry_kernel::mm::aspace::vma::rebalance	11051877
+97	0.09977781435154708	0.9797979797979798	<starry_kernel::mm::aspace::vma::VmaMap>::visit_overlapping::<<starry_kernel::mm::aspace::AddrSpace>::next_advice_fragment::{closure#0}>	1285008
+93	0.09566326530612244	0.9393939393939394	<ax_task::sched::system::task_system::model::TaskSystem>::pick_owner_next_with_rt_eligibility	795724
+92	0.0946346280447663	0.9292929292929293	core::ptr::drop_glue::<starry_kernel::mm::aspace::lifecycle::MmPin>	4291498
+91	0.09360599078341014	0.9191919191919192	core::slice::sort::unstable::quicksort::quicksort::<usize, <usize as core::cmp::PartialOrd>::lt>	285996
+85	0.08743416721527321	0.8585858585858586	<ax_alloc::buddy_slab::GlobalAllocator>::dealloc_pages	2072920
+85	0.08743416721527321	0.8585858585858586	<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::scheduler_frame_guard_enter	2186522
+84	0.08640552995391705	0.8484848484848485	<axfs_ng_vfs::node::dir::DirNode>::lookup	988053
+84	0.08640552995391705	0.8484848484848485	<alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>::drop_slow	9378227
+80	0.08229098090849243	0.8080808080808081	<starry_kernel::mm::aspace::lifecycle::MmPin>::repin_for_rmap	3616210
+79	0.08126234364713628	0.797979797979798	<ax_task::sched::system::task_system::model::TaskSystem>::finish_owner_selection	795724
+77	0.07920506912442396	0.7777777777777778	<starry_kernel::mm::aspace::lifecycle::fault_around::batch::PreparedReadLeaf>::reserve_slot	3616210
+76	0.0781764318630678	0.7676767676767676	<rsext4::ext4::owned::Ext4<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, rsext4::runtime::MountedServices<ax_fs_ng::fs::ext4::rsext4::Ext4Entropy, ax_fs_ng::fs::ext4::rsext4::Ext4Observer, ax_fs_ng::fs::ext4::rsext4::Ext4Delay>>>::prepare_uncached_live_inode_read	64282
+75	0.07714779460171166	0.7575757575757576	ax_plat::mem::total_ram_size	1506084
+75	0.07714779460171166	0.7575757575757576	<ax_task::sched::system::task_system::model::TaskSystem>::try_commit_park_in_rq	429817
+75	0.07714779460171166	0.7575757575757576	<ax_block::block::cache::address_space::BlockAddressSpace>::writeback_dirty::<dyn ax_block::block::BlockDevice>	4953
+73	0.07509052007899934	0.7373737373737373	<rsext4::cache::inode_table::InodeCache>::publish_load	64282
+73	0.07509052007899934	0.7373737373737373	<<ax_std::thread::multi::Builder>::spawn_unchecked<starry_kernel::mm::aspace::lifecycle::spawn_reclaimer_task::{closure#0}, ()>::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}	0
+72	0.07406188281764318	0.7272727272727273	<ax_runtime::clock_event_runtime::timer_irq_handler as core::ops::function::Fn<(irq_framework::types::IrqContext,)>>::call	370864
+72	0.07406188281764318	0.7272727272727273	<alloc::sync::Arc<starry_kernel::mm::aspace::vma::VmaNode>>::drop_slow	5934567
+71	0.07303324555628703	0.7171717171717171	<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::assigned_cpu	395551
+71	0.07303324555628703	0.7171717171717171	ax_runtime::guard::exit_scheduler_frame_guard_inner	2186522
+71	0.07303324555628703	0.7171717171717171	ax_runtime::thread::bootstrap::run_idle	0
+70	0.07200460829493087	0.7070707070707071	<ax_task::sched::system::cpu::dispatch::current::CurrentDispatch>::charge_entity	863202
+66	0.06789005924950625	0.6666666666666666	<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::populate	414625
+66	0.06789005924950625	0.6666666666666666	core::ptr::drop_glue::<starry_kernel::mm::aspace::PreparedPageFault>	3582990
+64	0.06583278472679395	0.6464646464646465	<ax_task::sched::system::task_system::model::TaskSystem>::finish_owner_no_switch	607943
+63	0.06480414746543779	0.6363636363636364	starry_kernel::mm::aspace::backend::occupied_leaf_ranges	37551
+62	0.06377551020408163	0.6262626262626263	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_switch_context	792497
+61	0.06274687294272548	0.6161616161616161	ax_task::thread::current::park::commit_current_park_with_system	429817
+61	0.06274687294272548	0.6161616161616161	[unresolved:0xffffffff8000124c]	NA
+61	0.06274687294272548	0.6161616161616161	<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#3}::{closure#1}	717031
+61	0.06274687294272548	0.6161616161616161	<starry_kernel::mm::aspace::AddrSpace>::acknowledge_tlb_requests	111359
+58	0.05966096115865701	0.5858585858585859	core::ptr::drop_glue::<starry_kernel::mm::aspace::backend::file::FilePageEntry>	7085202
+57	0.05863232389730086	0.5757575757575758	<starry_kernel::mm::aspace::vma::VmaMap>::with_entry_permissions	414258
+55	0.05657504937458854	0.5555555555555556	[unresolved:0xffffffff80001168]	NA
+55	0.05657504937458854	0.5555555555555556	core::ptr::drop_glue::<starry_kernel::mm::aspace::backend::cow::page_index::Node>	5737563
+54	0.05554641211323239	0.5454545454545454	<ax_task::sched::system::task_system::model::TaskSystem>::commit_owner_balance_transfer	258782
+53	0.054517774851876234	0.5353535353535354	<ax_fs_ng::fs_core::context::FsContext>::resolve_components_with_trace	99263
+53	0.054517774851876234	0.5353535353535354	<ax_task::sched::system::task_system::model::TaskSystem>::pi_mutex_lock_slow	172144
+52	0.053489137590520076	0.5252525252525253	<ax_task::sched::system::task_system::model::TaskSystem>::complete_context_switch_in_scheduler_frame	792497
+52	0.053489137590520076	0.5252525252525253	<alloc::vec::Vec<starry_kernel::mm::aspace::objects::MappingSlotKey> as alloc::vec::spec_extend::SpecExtend<&starry_kernel::mm::aspace::objects::MappingSlotKey, core::slice::iter::Iter<starry_kernel::mm::aspace::objects::MappingSlotKey>>>::spec_extend	18596543
+52	0.053489137590520076	0.5252525252525253	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_validate_owner_cpu_context	592871
+50	0.05143186306780777	0.5050505050505051	<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_new_at_sized	1472597
+49	0.05040322580645161	0.494949494949495	[unresolved:0xffffffff80001240]	NA
+49	0.05040322580645161	0.494949494949495	ax_fs_ng::fs::ext4::rsext4::fs::writeback::run_writeback_worker	0
+48	0.04937458854509546	0.48484848484848486	starry_kernel::syscall::handle_syscall	939033
+48	0.04937458854509546	0.48484848484848486	bcmp	1239721
+48	0.04937458854509546	0.48484848484848486	<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_new_at_sized	1887951
+48	0.04937458854509546	0.48484848484848486	<ax_task::sched::system::task_system::root_domain::RootDomain>::finish_fair_nohz_balancer	360654
+48	0.04937458854509546	0.48484848484848486	<starry_kernel::mm::aspace::AddrSpace>::prepare_retired_mapping_owners	46974
+47	0.0483459512837393	0.47474747474747475	<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>	696754
+47	0.0483459512837393	0.47474747474747475	[unresolved:0xffffffff80001244]	NA
+46	0.04731731402238315	0.46464646464646464	core::ptr::drop_glue::<starry_kernel::error::StarryError>	26475812
+46	0.04731731402238315	0.46464646464646464	<starry_kernel::mm::aspace::vma::VmaEntry>::operation_clone	3616253
+45	0.04628867676102699	0.45454545454545453	<starry_kernel::mm::aspace::backend::MappingOperation>::with_current_page_backing::<usize, page_table_generic::def::PagingError, <starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#3}>	717031
+45	0.04628867676102699	0.45454545454545453	<alloc::collections::btree::map::BTreeMap<ax_memory_addr::addr::VirtAddr, alloc::sync::Arc<starry_kernel::mm::aspace::swap::SwapPage>>>::range::<ax_memory_addr::addr::VirtAddr, core::ops::range::Range<ax_memory_addr::addr::VirtAddr>>	6360740
+44	0.045260039499670834	0.4444444444444444	<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::prepare_fault	528423
+43	0.044231402238314683	0.43434343434343436	<axfs_ng_vfs::mount::Location>::resolve_mountpoint	938111
+43	0.044231402238314683	0.43434343434343436	[unresolved:0xffffffff80001170]	NA
+43	0.044231402238314683	0.43434343434343436	<rsext4::blockgroup_description::desc::Ext4GroupDesc>::update_bitmap_checksums	37253
+42	0.043202764976958526	0.42424242424242425	<rsext4::ext4::fs::Ext4FileSystem>::alloc_inode::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	2276
+42	0.043202764976958526	0.42424242424242425	<alloc::raw_vec::RawVecInner>::try_reserve	3296102
+41	0.04217412771560237	0.41414141414141414	starry_kernel::syscall::fs::stat::write_statx_timestamp	227092
+41	0.04217412771560237	0.41414141414141414	ax_sync::interface::spin_release	1517024
+41	0.04217412771560237	0.41414141414141414	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_publish_scheduler_runtime_deadline	1419207
+41	0.04217412771560237	0.41414141414141414	[unresolved:0xffffffff8000125c]	NA
+41	0.04217412771560237	0.41414141414141414	<starry_kernel::mm::aspace::mutation::MutationGate>::pending_count	409011
+40	0.04114549045424622	0.40404040404040403	ax_mm::kernel_alloc::retry_kernel_virtual_quarantines	70481
+40	0.04114549045424622	0.40404040404040403	<ax_task::sched::system::cpu::remote::CpuRemote>::publish_owner_control_owned	552434
+40	0.04114549045424622	0.40404040404040403	<starry_kernel::mm::aspace::vma::VmaMap>::coalesce_compatible_near	416902
+39	0.04011685319289006	0.3939393939393939	<ax_fs_ng::fs_core::context::FsContext>::resolve_inner_with_trace	93988
+39	0.04011685319289006	0.3939393939393939	[unresolved:0xffffffff8000123c]	NA
+39	0.04011685319289006	0.3939393939393939	<starry_kernel::mm::aspace::AddrSpace>::apply_populate_area	414625
+39	0.04011685319289006	0.3939393939393939	[unresolved:0xffffffff8000116c]	NA
+38	0.0390882159315339	0.3838383838383838	<ax_fs_ng::fs::ext4::rsext4::fs::read_cache::MountedReadCache as rsext4::ext4::owned::block_read::InodeReadCache>::visible	32121
+38	0.0390882159315339	0.3838383838383838	ax_runtime::guard::finish_pending_preempt_exit	811722
+38	0.0390882159315339	0.3838383838383838	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::read_blocks	44093
+38	0.0390882159315339	0.3838383838383838	[unresolved:0xffffffff80001174]	NA
+38	0.0390882159315339	0.3838383838383838	[unresolved:0xffffffff80001164]	NA
+38	0.0390882159315339	0.3838383838383838	alloc::boxed::box_new_uninit (.3085)	9274732
+38	0.0390882159315339	0.3838383838383838	ax_fs_ng::file::cache::reclaim::prune_cached_files	1138
+38	0.0390882159315339	0.3838383838383838	<ax_task::sched::system::task_system::model::TaskSystem>::replace_owner_lock_top_locked	305535
+37	0.03805957867017775	0.37373737373737376	rsext4::checksum::dirblock::ext4_dirblock_csum32	41527
+36	0.03703094140882159	0.36363636363636365	<starry_kernel::mm::access::UserPtr<linux_raw_sys::general::statx>>::write_field::<u32>	738049
+36	0.03703094140882159	0.36363636363636365	<alloc::collections::btree::map::BTreeMap<u32, starry_kernel::mm::aspace::backend::file::FilePageEntry>>::insert	550244
+36	0.03703094140882159	0.36363636363636365	<ax_fs_ng::file::cache::pages::CachedPages>::peek	3799301
+35	0.036002304147465435	0.35353535353535354	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_exit	2198243
+35	0.036002304147465435	0.35353535353535354	<ax_task::sched::system::task_system::root_domain::RootDomain>::kick_fair_idle_balancer	251793
+35	0.036002304147465435	0.35353535353535354	<ax_runtime::fs::block::RuntimeTaskOps as ax_block::os::task::BlockRuntimeOps>::can_block	578337
+34	0.034973666886109284	0.3434343434343434	<starry_kernel::mm::aspace::objects::PageObject>::replace_mapping_graph_reserved	9597
+34	0.034973666886109284	0.3434343434343434	starry_kernel::mm::aspace::vma::insert_node	887129
+34	0.034973666886109284	0.3434343434343434	<starry_kernel::mm::aspace::backend::MappingOperation>::fragment	834342
+32	0.032916392363396975	0.32323232323232326	<ax_task::sched::system::task_system::model::TaskSystem>::commit_owner_switch_selection	795724
+32	0.032916392363396975	0.32323232323232326	<ax_block::block::NativeHandleBlockDevice as ax_block::block::BlockDevice>::read_block	35332
+31	0.03188775510204082	0.31313131313131315	<alloc::collections::btree::navigate::LeafRange<alloc::collections::btree::node::marker::Immut, ax_memory_addr::addr::VirtAddr, alloc::sync::Arc<starry_kernel::mm::aspace::swap::SwapPage>>>::perform_next_checked::<<alloc::collections::btree::navigate::LeafRange<alloc::collections::btree::node::marker::Immut, ax_memory_addr::addr::VirtAddr, alloc::sync::Arc<starry_kernel::mm::aspace::swap::SwapPage>>>::next_checked::{closure#0}, (&ax_memory_addr::addr::VirtAddr, &alloc::sync::Arc<starry_kernel::mm::aspace::swap::SwapPage>)>	4369295
+31	0.03188775510204082	0.31313131313131315	<starry_kernel::mm::aspace::domain::PageTableDomain>::lock_ranges	840
+30	0.030859117840684663	0.30303030303030304	<ax_task::sched::system::task_system::model::TaskSystem>::recompute_pi_chain_bounded	277380
+30	0.030859117840684663	0.30303030303030304	core::ptr::drop_glue::<alloc::vec::Vec<starry_kernel::mm::aspace::AppliedHugeSplit>>	426672
+30	0.030859117840684663	0.30303030303030304	<ax_fs_ng::file::cache::CachedPagePin as core::ops::drop::Drop>::drop	3848955
+29	0.029830480579328505	0.29292929292929293	<ax_fs_ng::fs_core::context::FsContext>::resolve_components	72000
+29	0.029830480579328505	0.29292929292929293	<starry_kernel::mm::aspace::mutation::MutationGate>::validate_publish_preconditions	408999
+29	0.029830480579328505	0.29292929292929293	<ax_task::sched::system::task_system::model::TaskSystem>::pi_mutex_claim	138787
+28	0.02880184331797235	0.2828282828282828	<ax_task::sched::algorithm::fair_queue::FairRunQueue>::insert_entry	410519
+27	0.027773206056616196	0.2727272727272727	page_table_generic::unmap::remove_range::<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator, <starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::unmap::{closure#0}>	50703
+26	0.026744568795260038	0.26262626262626265	<ax_task::sched::system::task_system::model::TaskSystem>::commit_requested_preemption_in_rq	373250
+26	0.026744568795260038	0.26262626262626265	ax_task::runtime::sync::pi::pi_mutex_lock_slow	172144
+26	0.026744568795260038	0.26262626262626265	<ax_task::sched::system::task_system::model::TaskSystem>::pi_mutex_release	138641
+26	0.026744568795260038	0.26262626262626265	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_rq_clock_sample	1058019
+25	0.025715931533903884	0.25252525252525254	<ax_fs_ng::file::cache::writeback::WritebackPages>::begin	887104
+25	0.025715931533903884	0.25252525252525254	<ax_task::sched::system::task_system::model::TaskSystem>::insert_lock_waiter	138641
+25	0.025715931533903884	0.25252525252525254	<starry_kernel::mm::aspace::vma::VmaMap>::visit_overlapping::<<starry_kernel::mm::aspace::AddrSpace>::shared_file_vmas_in::{closure#0}>	1410061
+25	0.025715931533903884	0.25252525252525254	rsext4::checksum::bitmap::ext4_block_bitmap_csum32	31404
+24	0.02468729427254773	0.24242424242424243	<ax_fs_ng::file::cache::CachedFile>::prefetch_after_read	475144
+24	0.02468729427254773	0.24242424242424243	<ax_block::block::cache::address_space::BlockAddressSpace>::writeback_folio::<dyn ax_block::block::BlockDevice>	504515
+24	0.02468729427254773	0.24242424242424243	<ax_block::block::runtime::lifecycle::DeviceRef>::submit_batch_owned_retained	52574
+23	0.023658657011191575	0.23232323232323232	<ax_memory_addr::range::AddrRange<ax_memory_addr::addr::VirtAddr>>::from_start_size	4369295
+23	0.023658657011191575	0.23232323232323232	<alloc::sync::Arc<starry_kernel::mm::aspace::objects::FrameAllocation>>::drop_slow	2475968
+23	0.023658657011191575	0.23232323232323232	<ax_task::sync::irq::worker::IrqWorkerWaiter>::wait	178050
+23	0.023658657011191575	0.23232323232323232	<ax_runtime::fs::block::RuntimePageProvider as ax_fs_ng::os::memory::FsPageProvider>::virt_to_phys	4367083
+23	0.023658657011191575	0.23232323232323232	<ax_task::sched::algorithm::fair_queue::FairRunQueue>::finish_removed	410519
+23	0.023658657011191575	0.23232323232323232	core::ptr::drop_glue::<starry_kernel::mm::aspace::ResidentLeafPreimage>	1716233
+22	0.022630019749835417	0.2222222222222222	<starry_kernel::task::pid::PidNamespace>::published_members	21463
+22	0.022630019749835417	0.2222222222222222	<starry_kernel::mm::aspace::AddrSpace>::release_retired_mapping_owners	643204
+22	0.022630019749835417	0.2222222222222222	<ax_task::sched::system::task_system::model::TaskSystem>::refresh_blocked_waiter_key	277380
+22	0.022630019749835417	0.2222222222222222	<page_table_generic::table::PageTableMapPlan<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::prepare	4261412
+21	0.021601382488479263	0.21212121212121213	ax_task::thread::current::park::begin_current_park_with_permit	321566
+21	0.021601382488479263	0.21212121212121213	<rsext4::cache::inode_table::InodeCache>::ensure_loaded::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	302237
+21	0.021601382488479263	0.21212121212121213	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::begin	260865
+21	0.021601382488479263	0.21212121212121213	<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_read_cache_page_window	646768
+21	0.021601382488479263	0.21212121212121213	core::ptr::drop_glue::<core::result::Result<starry_kernel::mm::aspace::EvictMappingOutcome, starry_kernel::error::StarryError>>	4595050
+20	0.02057274522712311	0.20202020202020202	ax_fs_ng::fs_core::context::current_fs_context	169587
+20	0.02057274522712311	0.20202020202020202	starry_kernel::mm::aspace::vma::rotate_left	460545
+20	0.02057274522712311	0.20202020202020202	<alloc::collections::btree::map::BTreeMap<ax_memory_addr::addr::VirtAddr, alloc::sync::Arc<starry_kernel::mm::aspace::swap::SwapPage>>>::get::<ax_memory_addr::addr::VirtAddr>	4369295
+20	0.02057274522712311	0.20202020202020202	ax_hal::cache::flush_tlb_range_on_cpus_with::<ax_hal::cache::AxHalTlbShootdown>	112198
+20	0.02057274522712311	0.20202020202020202	<alloc::sync::Arc<starry_kernel::perf::PerfEvent>>::downgrade	3798021
+20	0.02057274522712311	0.20202020202020202	<starry_kernel::mm::aspace::AddrSpace>::mapping_slot_summary	12270
+19	0.01954410796576695	0.1919191919191919	starry_kernel::syscall::fs::stat::sys_statx	67579
+19	0.01954410796576695	0.1919191919191919	<rsext4::ext4::fs::Ext4FileSystem>::finalize_inode_update::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	64289
+19	0.01954410796576695	0.1919191919191919	ax_ipi::notify_cpu	343962
+18	0.018515470704410796	0.18181818181818182	<starry_kernel::mm::access::UserPtr<linux_raw_sys::general::statx>>::write_field::<u64>	340638
+18	0.018515470704410796	0.18181818181818182	<ax_task::sched::system::task_system::model::TaskSystem>::prepare_owner_migration	260639
+18	0.018515470704410796	0.18181818181818182	starry_kernel::mm::aspace::lifecycle::pin_mm_for_rmap	235923
+18	0.018515470704410796	0.18181818181818182	<starry_kernel::mm::aspace::backend::cow::CowBackend>::prepare_cow_fault	106053
+18	0.018515470704410796	0.18181818181818182	<alloc::sync::Arc<starry_kernel::mm::aspace::vma::VmaEntry>>::drop_slow	935363
+18	0.018515470704410796	0.18181818181818182	[unresolved:0xffffffff80001094]	NA
+17	0.017486833443054642	0.1717171717171717	<ax_task::sched::system::thread_sched::ThreadSchedCell>::lock	291457
+17	0.017486833443054642	0.1717171717171717	<ax_block::block::cache::address_space::BlockAddressSpace>::getblk::<dyn ax_block::block::BlockDevice>	86002
+17	0.017486833443054642	0.1717171717171717	<starry_kernel::mm::aspace::AddrSpace>::publish_mutation_classified	899236
+17	0.017486833443054642	0.1717171717171717	<alloc::string::String as core::clone::Clone>::clone	1724997
+16	0.016458196181698487	0.16161616161616163	[unresolved:0xffffffff800011d4]	NA
+16	0.016458196181698487	0.16161616161616163	<ax_task::runtime::service::ktimer::start_current_ktimer_service::{closure#0} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}	0
+16	0.016458196181698487	0.16161616161616163	<starry_kernel::mm::aspace::backend::MappingOperation>::is_base_anonymous_named	409002
+15	0.015429558920342331	0.15151515151515152	<ax_runtime::fs::block::RuntimeNotification as ax_block::os::task::BlockNotification>::notify	161371
+15	0.015429558920342331	0.15151515151515152	<axfs_ng_vfs::mount::Location>::absolute_path	46818
+15	0.015429558920342331	0.15151515151515152	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_idle_exit_restart_scheduler_tick	346075
+15	0.015429558920342331	0.15151515151515152	<starry_kernel::mm::aspace::AddrSpace>::apply_prepared_page_fault::{closure#3}	216311
+15	0.015429558920342331	0.15151515151515152	<ax_fs_ng::file::cache::CachedFile>::write_at_locked::<&mut dyn starry_kernel::file::ReadBuf>	4937
+15	0.015429558920342331	0.15151515151515152	starry_kernel::syscall::sync::futex::sys_futex	195219
+14	0.014400921658986175	0.1414141414141414	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_notify_scheduler_cpu	258716
+14	0.014400921658986175	0.1414141414141414	[unresolved:0xffffffff8000122a]	NA
+14	0.014400921658986175	0.1414141414141414	<ax_fs_ng::fs_core::context::FsContext>::check_search_path	552380
+14	0.014400921658986175	0.1414141414141414	starry_kernel::mm::aspace::objects::release_data_frame	1925038
+14	0.014400921658986175	0.1414141414141414	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::delay_dequeue_unlinked_current	346723
+14	0.014400921658986175	0.1414141414141414	core::slice::sort::unstable::ipnsort::<starry_kernel::mm::aspace::objects::MappingSlotKey, <starry_kernel::mm::aspace::objects::MappingSlotKey as core::cmp::PartialOrd>::lt>	79753
+14	0.014400921658986175	0.1414141414141414	core::ptr::drop_glue::<starry_kernel::mm::aspace::MappingPreimage>	1158039
+13	0.013372284397630019	0.13131313131313133	<ax_fs_ng::fs::ext4::rsext4::fs::Ext4Filesystem>::read_admitted_live_inode_info	47677
+13	0.013372284397630019	0.13131313131313133	<axfs_ng_vfs::mount::Location>::parent	1806046
+13	0.013372284397630019	0.13131313131313133	<ax_task::thread::current::park::PreparedCurrentPark>::arm_deadline	126529
+13	0.013372284397630019	0.13131313131313133	[unresolved:0xffffffff80001230]	NA
+13	0.013372284397630019	0.13131313131313133	<ax_task::sync::wait_queue::WaitQueue>::wait_once_inner	179732
+13	0.013372284397630019	0.13131313131313133	<ax_task::sched::system::task_system::root_domain::RootDomain>::find_idle_pull_source	67496
+13	0.013372284397630019	0.13131313131313133	<ax_block::block::cache::folio_cache::FolioCache<alloc::sync::Arc<ax_block::block::cache::folio_state::FolioEntry>>>::touch	724380
+13	0.013372284397630019	0.13131313131313133	<starry_kernel::mm::aspace::AddrSpace>::apply_protection_unpublished	5259
+13	0.013372284397630019	0.13131313131313133	<starry_kernel::mm::aspace::AddrSpace>::apply_fresh_anonymous_protection_unpublished	408999
+13	0.013372284397630019	0.13131313131313133	<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>, alloc::alloc::Global>	645902
+12	0.012343647136273865	0.12121212121212122	<ax_runtime::fs::block::RuntimeTimeProvider as ax_block::os::time::BlockTimeProvider>::wall_time	846965
+12	0.012343647136273865	0.12121212121212122	[unresolved:0xffffffff800010ac]	NA
+12	0.012343647136273865	0.12121212121212122	<ax_task::sched::system::cpu::remote::CpuRemote>::publish_owner_control	542199
+12	0.012343647136273865	0.12121212121212122	<starry_kernel::mm::aspace::AddrSpace>::prepare_fault_materialization	527262
+12	0.012343647136273865	0.12121212121212122	<ax_fs_ng::file::cache::CachedFile as core::clone::Clone>::clone	1773812
+12	0.012343647136273865	0.12121212121212122	<<starry_kernel::mm::aspace::AddrSpace>::prepare_page_fault as core::ops::function::FnOnce<(starry_kernel::mm::aspace::PageFaultPlan,)>>::call_once	527262
+12	0.012343647136273865	0.12121212121212122	core::ptr::drop_glue::<alloc::vec::into_iter::IntoIter<starry_kernel::mm::aspace::backend::SharedFileMappingLease>>	410353
+12	0.012343647136273865	0.12121212121212122	<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, starry_kernel::file::InodeKey, alloc::sync::Arc<starry_kernel::syscall::fs::lock::LockState<starry_kernel::syscall::fs::lock::FLockEntry>>, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>>::remove_leaf_kv::<<alloc::collections::btree::map::entry::OccupiedEntry<starry_kernel::file::InodeKey, alloc::sync::Arc<starry_kernel::syscall::fs::lock::LockState<starry_kernel::syscall::fs::lock::FLockEntry>>>>::remove_kv::{closure#0}, alloc::alloc::Global>	1666309
+11	0.011315009874917709	0.1111111111111111	ax_task::thread::pi_tree::remove_node	396417
+11	0.011315009874917709	0.1111111111111111	<ax_block::os::waiters::TaskWaiters>::notify_all	289699
+11	0.011315009874917709	0.1111111111111111	ax_task::thread::current::park::cancel_current_park_deadline	317329
+11	0.011315009874917709	0.1111111111111111	<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::prepare_fault	527262
+11	0.011315009874917709	0.1111111111111111	[unresolved:0xffffffff800010c0]	NA
+11	0.011315009874917709	0.1111111111111111	<ax_fs_ng::fs::ext4::rsext4::fs::Ext4Filesystem>::lookup_admitted_child	25455
+11	0.011315009874917709	0.1111111111111111	<ax_runtime::fs::block::RuntimeNotification as ax_block::os::task::BlockNotification>::wait	101800
+11	0.011315009874917709	0.1111111111111111	starry_kernel::task::scheduler_task::starry_user_task_switch_in	191551
+11	0.011315009874917709	0.1111111111111111	<starry_kernel::mm::aspace::backend::MappingOperation as starry_kernel::mm::aspace::backend::MappingExecution>::validate_map	17312
+11	0.011315009874917709	0.1111111111111111	<starry_kernel::mm::aspace::vma::PageSizePolicy>::fault_leaf_size	3616253
+11	0.011315009874917709	0.1111111111111111	<alloc::sync::Arc<starry_kernel::mm::aspace::objects::PageObject>>::drop_slow	2475968
+11	0.011315009874917709	0.1111111111111111	starry_kernel::mm::aspace::vma::rotate_right	115066
+11	0.011315009874917709	0.1111111111111111	<starry_kernel::mm::aspace::AddrSpace>::apply_optional_protection_population	408999
+11	0.011315009874917709	0.1111111111111111	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::current_scheduling_urgency	421331
+11	0.011315009874917709	0.1111111111111111	<ax_task::sched::system::task_system::model::TaskSystem>::publish_lock_top_change	138641
+10	0.010286372613561554	0.10101010101010101	<ax_fs_ng::fs::ext4::rsext4::inode::Inode as axfs_ng_vfs::node::NodeOps>::metadata	126149
+10	0.010286372613561554	0.10101010101010101	ax_block::block::runtime::lifecycle::io::write_blocks_with_flags	11412
+10	0.010286372613561554	0.10101010101010101	<ax_fs_ng::fs::ext4::rsext4::fs::admission::Admission>::acquire_operation	132671
+10	0.010286372613561554	0.10101010101010101	starry_kernel::perf::sw::on_page_fault	752597
+10	0.010286372613561554	0.10101010101010101	<ax_task::sched::system::task_system::model::TaskSystem>::wake_on_rq_locked	23734
+10	0.010286372613561554	0.10101010101010101	core::ptr::drop_glue::<starry_kernel::mm::aspace::PageFaultPlan>	717032
+10	0.010286372613561554	0.10101010101010101	<ax_block::block::NativeHandleBlockDevice as ax_block::block::BlockDevice>::block_size	303663
+10	0.010286372613561554	0.10101010101010101	<ax_fs_ng::file::handle::backend::FileBackend>::read_buf_at	213496
+10	0.010286372613561554	0.10101010101010101	[unresolved:0xffffffff800012ce]	NA
+10	0.010286372613561554	0.10101010101010101	<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<rsext4::bmalloc::InodeNumber, rsext4::cache::inode_table::CachedInode, alloc::alloc::Global>	121178
+9	0.009257735352205398	0.09090909090909091	[unresolved:0xffffffff800012d2]	NA
+9	0.009257735352205398	0.09090909090909091	[unresolved:0xffffffff8000126e]	NA
+9	0.009257735352205398	0.09090909090909091	starry_kernel::file::get_file_like	80669
+9	0.009257735352205398	0.09090909090909091	ax_sync::interface::spin_acquire	780447
+9	0.009257735352205398	0.09090909090909091	<axplat_dyn::boot::Kernel as somehal::setup::KernelOp>::current_cpu_idx	52920
+9	0.009257735352205398	0.09090909090909091	ax_task::sched::algorithm::fair_queue::insert_node	506373
+9	0.009257735352205398	0.09090909090909091	<ax_fs_ng::fs::ext4::rsext4::inode::Inode>::read_dir_with_core_reader	5503
+9	0.009257735352205398	0.09090909090909091	<ax_task::sched::algorithm::queue::RunQueue>::queued_thread	258782
+9	0.009257735352205398	0.09090909090909091	<ax_block::block::runtime::channel::BoundedChannel<ax_block::block::runtime::hctx::Submission>>::send_many	52574
+9	0.009257735352205398	0.09090909090909091	<alloc::sync::Arc<starry_kernel::mm::aspace::vma::VmaSnapshot>>::drop_slow	935363
+9	0.009257735352205398	0.09090909090909091	ax_task::thread::pi_tree::rebalance	385380
+9	0.009257735352205398	0.09090909090909091	ax_task::thread::pi_tree::insert_node	543703
+9	0.009257735352205398	0.09090909090909091	<ax_fs_ng::fs_core::context::FsContext>::resolve_using	71266
+8	0.008229098090849244	0.08080808080808081	<ax_task::sched::system::cpu::dispatch::current::CurrentDispatch>::into_runtime_core_and_active	346075
+8	0.008229098090849244	0.08080808080808081	__rustc::__rust_realloc	763621
+8	0.008229098090849244	0.08080808080808081	<ax_block::block::runtime::lifecycle::DeviceInner as ax_block::block::runtime::hctx::HctxObserver>::request_completed	52574
+8	0.008229098090849244	0.08080808080808081	core::ptr::drop_glue::<ax_task::sched::system::cpu::remote::delivery::PreparedMigrationDelivery>	249980
+8	0.008229098090849244	0.08080808080808081	core::ptr::drop_glue::<starry_kernel::mm::aspace::RetiredMappingOwners>	48561
+8	0.008229098090849244	0.08080808080808081	ax_task::runtime::sync::pi::pi_park_current_once	112672
+8	0.008229098090849244	0.08080808080808081	ax_fs_ng::file::cache::writeback_worker::scan_all_registered_files	25
+8	0.008229098090849244	0.08080808080808081	<ax_block::block::runtime::completion::CompletionSender>::complete	52574
+8	0.008229098090849244	0.08080808080808081	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::take_current	719920
+8	0.008229098090849244	0.08080808080808081	<ax_task::thread::handle::ThreadCore>::publish_blocked_from_parking	419474
+8	0.008229098090849244	0.08080808080808081	<starry_kernel::mm::aspace::backend::file::CachedFilePage as core::any::Any>::type_id	7829796
+8	0.008229098090849244	0.08080808080808081	[unresolved:0xffffffff80001320]	NA
+8	0.008229098090849244	0.08080808080808081	<ax_task::sched::system::task_system::model::TaskSystem>::balance_fair	452174
+7	0.007200460829493088	0.0707070707070707	[unresolved:0xffffffff80001298]	NA
+7	0.007200460829493088	0.0707070707070707	<rsext4::cache::inode_table::InodeCache>::prepare_load	118290
+7	0.007200460829493088	0.0707070707070707	<syscalls::arch::riscv64::Sysno>::new	939657
+7	0.007200460829493088	0.0707070707070707	<ax_fs_ng::file::cache::CachedFile>::fill_page_window	33472
+7	0.007200460829493088	0.0707070707070707	<starry_kernel::mm::aspace::backend::cow::CowBackend>::discard_pending_index_entry	53046
+7	0.007200460829493088	0.0707070707070707	ax_task::sched::algorithm::fair_queue::find_first_runnable_matching::<<ax_task::sched::algorithm::queue::RunQueue>::next_balance_candidate<<ax_task::sched::system::task_system::model::TaskSystem>::select_owner_balance_transfer_by<<ax_task::sched::system::task_system::model::TaskSystem>::balance_fair::{closure#1}>::{closure#1}>::{closure#0}>	523843
+7	0.007200460829493088	0.0707070707070707	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::deactivate_unlinked_current	301282
+7	0.007200460829493088	0.0707070707070707	<ax_block::block::runtime::irq::BlockIrqAction>::run	52574
+7	0.007200460829493088	0.0707070707070707	<ax_fs_ng::file::cache::read::CachedRead>::read_page	246242
+7	0.007200460829493088	0.0707070707070707	<ax_driver::virtio::block::VirtioBlockQueue<virtio_drivers::transport::mmio::MmioTransport> as rdif_block::hardware::HardwareQueue>::submit_batch_owned	52574
+7	0.007200460829493088	0.0707070707070707	<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::block_current	373845
+7	0.007200460829493088	0.0707070707070707	<ax_task::sched::system::task_system::model::TaskSystem>::settle_owner_current_dispatch_in_rq	421331
+7	0.007200460829493088	0.0707070707070707	<ax_task::thread::current::park::PreparedCurrentPark>::commit	317330
+6	0.006171823568136932	0.06060606060606061	[unresolved:0xffffffff80001000]	NA
+6	0.006171823568136932	0.06060606060606061	<ax_task::sched::system::task_system::model::TaskSystem>::owner_switch_plan	421143
+6	0.006171823568136932	0.06060606060606061	starry_kernel::syscall::mm::brk::sys_brk	2684
+6	0.006171823568136932	0.06060606060606061	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::return_idle_schedule	346075
+6	0.006171823568136932	0.06060606060606061	<ax_task::time::queue::TaskDeadlineQueue>::begin_cancel	53930
+6	0.006171823568136932	0.06060606060606061	ax_task::sched::algorithm::fair_queue::take_earliest_eligible	770700
+6	0.006171823568136932	0.06060606060606061	<starry_kernel::mm::aspace::mutation::PublishedMutation>::retire	1234891
+6	0.006171823568136932	0.06060606060606061	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::current_switch_endpoint	842474
+6	0.006171823568136932	0.06060606060606061	<rsext4::ext4::owned::Ext4<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, rsext4::runtime::MountedServices<ax_fs_ng::fs::ext4::rsext4::Ext4Entropy, ax_fs_ng::fs::ext4::rsext4::Ext4Observer, ax_fs_ng::fs::ext4::rsext4::Ext4Delay>>>::inode	19721
+6	0.006171823568136932	0.06060606060606061	<ax_task::sync::context::PreemptGuard>::new	849730
+6	0.006171823568136932	0.06060606060606061	<ax_task::sched::system::task_system::model::TaskSystem>::finish_requested_preemption	373250
+6	0.006171823568136932	0.06060606060606061	<alloc::sync::Arc<rsext4::cache::inode_table::reader::SharedInodes>>::drop_slow	6419
+6	0.006171823568136932	0.06060606060606061	__TimeIf_resume_oneshot_timer	437991
+6	0.006171823568136932	0.06060606060606061	rsext4::hashtree::hash::calculate_hash	66187
+6	0.006171823568136932	0.06060606060606061	<starry_kernel::mm::aspace::AddrSpace>::commit_mutation_classified	447014
+6	0.006171823568136932	0.06060606060606061	<ax_fs_ng::file::cache::index::CacheIndex>::read	398516
+6	0.006171823568136932	0.06060606060606061	rsext4::file::io::resize::truncate_inode_mapping::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	6344
+6	0.006171823568136932	0.06060606060606061	core::ptr::drop_glue::<starry_kernel::mm::aspace::backend::MappingOperation>	207017
+6	0.006171823568136932	0.06060606060606061	<alloc::sync::Arc<starry_kernel::mm::aspace::backend::file::FilePageDomain>>::drop_slow	2588
+5	0.005143186306780777	0.050505050505050504	<axfs_ng_vfs::mount::Location>::open_file_with_status	35350
+5	0.005143186306780777	0.050505050505050504	<rsext4::disknode::inode::Ext4Inode as rsext4::endian::DiskFormat>::to_disk_bytes	73054
+5	0.005143186306780777	0.050505050505050504	<ax_driver::virtio::block::VirtioBlockQueue<virtio_drivers::transport::mmio::MmioTransport> as rdif_block::hardware::HardwareQueue>::drain_completions	52574
+5	0.005143186306780777	0.050505050505050504	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::enqueue_journal_update	45533
+5	0.005143186306780777	0.050505050505050504	<starry_kernel::mm::aspace::backend::file::FilePageDomain>::cancel_page_publication	46346
+5	0.005143186306780777	0.050505050505050504	<ax_task::thread::pi_tree::PiWaitTree>::first_entry	138641
+5	0.005143186306780777	0.050505050505050504	<ax_task::sched::algorithm::entity::SchedulingEntity>::capture_fair_sleep_lag	299425
+5	0.005143186306780777	0.050505050505050504	<ax_block::block::cache::device::BufferedBlockDevice<alloc::boxed::Box<dyn ax_block::block::BlockDevice>> as ax_block::block::BlockDevice>::read_block	89598
+5	0.005143186306780777	0.050505050505050504	<starry_kernel::mm::aspace::AddrSpace>::map_with_permissions_mode_classified	16499
+5	0.005143186306780777	0.050505050505050504	starry_kernel::mm::aspace::vma::remove_node	97575
+5	0.005143186306780777	0.050505050505050504	<rsext4::hashtree::manager::HashTreeManager>::search_in_leaf_data	6268
+5	0.005143186306780777	0.050505050505050504	[unresolved:0xffffffff80001036]	NA
+5	0.005143186306780777	0.050505050505050504	<ax_task::sched::system::task_system::model::TaskSystem>::notify_overloaded_owners_after_priority_drop	795724
+5	0.005143186306780777	0.050505050505050504	<ax_fs_ng::fs::ext4::rsext4::inode::Inode as axfs_ng_vfs::node::file::FileNodeOps>::read_at	33632
+5	0.005143186306780777	0.050505050505050504	<starry_kernel::mm::aspace::vma::VmaMap>::visit_overlapping::<<starry_kernel::mm::aspace::AddrSpace>::prepare_retired_mapping_owners::{closure#1}>	162988
+5	0.005143186306780777	0.050505050505050504	<page_table_generic::frame::Frame<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::detach_recursive::<<starry_kernel::mm::aspace::AddrSpace>::clear_quiescent_contents::{closure#0}>	35913
+5	0.005143186306780777	0.050505050505050504	<ax_fs_ng::fs::ext4::rsext4::fs::Ext4Filesystem>::read_admitted_inode	33632
+5	0.005143186306780777	0.050505050505050504	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::read_block	21218
+5	0.005143186306780777	0.050505050505050504	<rsext4::ext4::fs::Ext4FileSystem>::flush_changed_group_metadata::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	5464
+5	0.005143186306780777	0.050505050505050504	<starry_signal::api::thread::ThreadSignalManager>::check_signals_slow_with::<starry_kernel::mm::access::UserMemoryProvider, starry_kernel::task::signal::check_signals_with_outcome::{closure#0}, starry_kernel::task::signal::check_signals_with_outcome::{closure#1}>	9378
+5	0.005143186306780777	0.050505050505050504	<ax_runtime::serial::build_runtime::{closure#5} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}	0
+5	0.005143186306780777	0.050505050505050504	<ax_block::block::cache::address_space::BlockAddressSpace>::write_buffered::<alloc::boxed::Box<dyn ax_block::block::BlockDevice>>	10728
+5	0.005143186306780777	0.050505050505050504	<ax_fs_ng::file::cache::writeback::WritebackPages as core::ops::drop::Drop>::drop	887104
+5	0.005143186306780777	0.050505050505050504	<rsext4::cache::data_block::DataBlockCache>::take_clean_file_image	93986
+5	0.005143186306780777	0.050505050505050504	<alloc::sync::Arc<starry_kernel::mm::aspace::vma::VmaMap>>::drop_slow	525191
+5	0.005143186306780777	0.050505050505050504	__udivti3	290105
+4	0.004114549045424622	0.04040404040404041	<ax_task::thread::handle::ThreadReapSignal>::release_external_lease	1615114
+4	0.004114549045424622	0.04040404040404041	<starry_kernel::task::thread::Thread>::cred	38354
+4	0.004114549045424622	0.04040404040404041	starry_kernel::syscall::time::sys_clock_gettime	17166
+4	0.004114549045424622	0.04040404040404041	<starry_kernel::mm::access::UserPtr<linux_raw_sys::general::statx>>::write_field::<[u32[semicolon] 1]>	56773
+4	0.004114549045424622	0.04040404040404041	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::current	849103
+4	0.004114549045424622	0.04040404040404041	starry_kernel::syscall::fs::fd_ops::sys_openat	35937
+4	0.004114549045424622	0.04040404040404041	<rsext4::ext4::fs::Ext4FileSystem>::touch_inode_atime_if_needed::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	33632
+4	0.004114549045424622	0.04040404040404041	<virtio_drivers::queue::VirtQueue<ax_driver::virtio::VirtIoHalImpl, 16>>::add	52574
+4	0.004114549045424622	0.04040404040404041	<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::has_pending_migration	1118416
+4	0.004114549045424622	0.04040404040404041	__TimeIf_set_oneshot_timer	183630
+4	0.004114549045424622	0.04040404040404041	<starry_kernel::mm::aspace::vma::FreeAreaSearch>::visit	88697
+4	0.004114549045424622	0.04040404040404041	core::ptr::drop_glue::<ax_fs_ng::file::cache::index::CacheWriteGuard>	30477
+4	0.004114549045424622	0.04040404040404041	<starry_kernel::mm::aspace::AddrSpace>::publish_prepared_fault_owner	717031
+4	0.004114549045424622	0.04040404040404041	<rsext4::cache::data_block::DataBlockCache>::get_mut	29077
+4	0.004114549045424622	0.04040404040404041	<core::slice::iter::Iter<dma_api::owned::DmaSegment> as core::iter::traits::iterator::Iterator>::any::<rdif_block::request::validate_owned_request_shape::{closure#2}>	104224
+4	0.004114549045424622	0.04040404040404041	core::ptr::drop_glue::<ax_task::sched::algorithm::queue::task::QueuedThreadSnapshot>	258782
+4	0.004114549045424622	0.04040404040404041	<rsext4::disknode::inode::Ext4Inode as rsext4::endian::DiskFormat>::from_disk_bytes	73543
+4	0.004114549045424622	0.04040404040404041	ax_task::runtime::sync::pi::cancel_prepared_pi_park	138641
+4	0.004114549045424622	0.04040404040404041	<ax_fs_ng::file::cache::writeback::WritebackPages>::write_back	887104
+4	0.004114549045424622	0.04040404040404041	core::slice::sort::shared::pivot::median3_rec::<usize, <usize as core::cmp::PartialOrd>::lt>	574920
+4	0.004114549045424622	0.04040404040404041	<ax_task::thread::pi_tree::PiWaitTree>::contains	138641
+4	0.004114549045424622	0.04040404040404041	<starry_kernel::mm::aspace::AddrSpace>::mremap_move_transaction::{closure#7}	144
+4	0.004114549045424622	0.04040404040404041	<rsext4::extents_tree::root::ExtentTree>::parse_node_from_bytes	115736
+4	0.004114549045424622	0.04040404040404041	rsext4::hashtree::readdir::parse_leaf_records	1130
+4	0.004114549045424622	0.04040404040404041	<ax_block::block::cache::device::BufferedBlockDevice<alloc::boxed::Box<dyn ax_block::block::BlockDevice>> as ax_block::block::BlockDevice>::fork_io	83612
+4	0.004114549045424622	0.04040404040404041	<rsext4::ext4::fs::Ext4FileSystem>::apply_inode_metadata::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	37686
+4	0.004114549045424622	0.04040404040404041	<ax_task::sched::system::cpu::local::CpuLocal>::idle_pull_eligible	67616
+4	0.004114549045424622	0.04040404040404041	<ax_runtime::fs::block::RuntimeTaskOps as ax_block::os::task::BlockRuntimeOps>::current_cpu	99318
+4	0.004114549045424622	0.04040404040404041	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::put_prev_unlinked_current	28506
+4	0.004114549045424622	0.04040404040404041	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::scheduler_deadline_rq_observation	421143
+4	0.004114549045424622	0.04040404040404041	ax_task::thread::pi_tree::find_first_excluding	416334
+4	0.004114549045424622	0.04040404040404041	<ax_task::thread::pi_tree::PiWaitTree>::remove	138641
+4	0.004114549045424622	0.04040404040404041	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_current_cpu_owner_handles	174351
+4	0.004114549045424622	0.04040404040404041	starry_kernel::mm::aspace::backend::cow::page_index::remove_node	184067
+4	0.004114549045424622	0.04040404040404041	<ax_fs_ng::file::cache::CachedFileShared>::balance_dirty_pages	96810
+4	0.004114549045424622	0.04040404040404041	<rsext4::ext4::fs::Ext4FileSystem>::with_metadata_transaction::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, (), rsext4::blockdev::journal::TransactionCredits, rsext4::file::delete::reap_unlinked_inode<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>::{closure#0}>::{closure#0}	953
+4	0.004114549045424622	0.04040404040404041	<ax_block::block::cache::address_space::BlockAddressSpace>::apply_direct	4491
+4	0.004114549045424622	0.04040404040404041	starry_kernel::syscall::mm::mmap::sys_mmap	15518
+4	0.004114549045424622	0.04040404040404041	<ax_task::sched::system::task_system::model::TaskSystem>::cancel_current_park	33503
+3	0.003085911784068466	0.030303030303030304	starry_kernel::syscall::fs::fd_ops::sys_openat::{closure#2}	35653
+3	0.003085911784068466	0.030303030303030304	rsext4::checksum::journal::jbd2_tag_csum32	6123
+3	0.003085911784068466	0.030303030303030304	<ax_block::block::NativeHandleBlockDevice>::io_owner	47206
+3	0.003085911784068466	0.030303030303030304	<ax_task::sync::irq::worker::IrqWorkerWaiter>::wait_timeout	59748
+3	0.003085911784068466	0.030303030303030304	starry_kernel::file::close_file_like	20950
+3	0.003085911784068466	0.030303030303030304	__SpinOps_release	153927
+3	0.003085911784068466	0.030303030303030304	<starry_kernel::mm::access::VmBytesMut as ax_io::write::Write>::write_all	32943
+3	0.003085911784068466	0.030303030303030304	<ax_fs_ng::fs_core::context::FsContext>::lookup_with_trace	50837
+3	0.003085911784068466	0.030303030303030304	starry_kernel::file::fs::resolve_at_with_search::{closure#1}	55505
+3	0.003085911784068466	0.030303030303030304	<starry_kernel::mm::access::UserPtr<linux_raw_sys::general::statx>>::write_field::<[u64[semicolon] 8]>	56773
+3	0.003085911784068466	0.030303030303030304	<rsext4::ext4::owned::Ext4<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, rsext4::runtime::MountedServices<ax_fs_ng::fs::ext4::rsext4::Ext4Entropy, ax_fs_ng::fs::ext4::rsext4::Ext4Observer, ax_fs_ng::fs::ext4::rsext4::Ext4Delay>>>::finish_live_inode_record	64282
+3	0.003085911784068466	0.030303030303030304	<ax_block::block::NativeHandleBlockDevice as ax_block::block::BlockDevice>::fork_io	167224
+3	0.003085911784068466	0.030303030303030304	rsext4::checksum::inode::inode_csum_from_raw	73054
+3	0.003085911784068466	0.030303030303030304	<rsext4::cache::inode_table::InodeCache>::make_room::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	9261
+3	0.003085911784068466	0.030303030303030304	<ax_block::block::runtime::hctx::HctxCompletionSink as rdif_block::hardware::CompletionSink>::complete	52574
+3	0.003085911784068466	0.030303030303030304	<ax_block::block::cache::range_locks::RangeLocks>::lock	101221
+3	0.003085911784068466	0.030303030303030304	<ax_task::runtime::service::reclaim::task_work_service_entry as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}	0
+3	0.003085911784068466	0.030303030303030304	ax_sync::interface::mutex_release	360907
+3	0.003085911784068466	0.030303030303030304	<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::delay_dequeue_current	47298
+3	0.003085911784068466	0.030303030303030304	<ax_task::sched::algorithm::fair_queue::FairRunQueue>::reactivate_delayed	23734
+3	0.003085911784068466	0.030303030303030304	<virtio_drivers::queue::VirtQueue<ax_driver::virtio::VirtIoHalImpl, 16>>::pop_used	52574
+3	0.003085911784068466	0.030303030303030304	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_publish_scheduler_deadline	228748
+3	0.003085911784068466	0.030303030303030304	core::ptr::drop_glue::<ax_block::block::NativeHandleBlockDevice>	167224
+3	0.003085911784068466	0.030303030303030304	<ax_fs_ng::fs::ext4::rsext4::fs::access::AccessGate>::read	87359
+3	0.003085911784068466	0.030303030303030304	<axfs_ng_vfs::mount::SyntheticMountDir as axfs_ng_vfs::node::dir::DirNodeOps>::is_cacheable_child	987435
+3	0.003085911784068466	0.030303030303030304	<alloc::raw_vec::RawVec<alloc::vec::Vec<alloc::string::String>>>::grow_one	83301
+3	0.003085911784068466	0.030303030303030304	starry_kernel::file::fs::resolve_at_with_search	70743
+3	0.003085911784068466	0.030303030303030304	<ax_block::access::VolumeLease as ax_block::block::BlockDevice>::fork_io	83612
+3	0.003085911784068466	0.030303030303030304	<alloc::collections::btree::map::BTreeMap<rsext4::bmalloc::InodeNumber, rsext4::cache::inode_table::CachedInode>>::insert	82315
+3	0.003085911784068466	0.030303030303030304	<starry_signal::api::thread::ThreadSignalManager>::set_blocked	8477
+3	0.003085911784068466	0.030303030303030304	<rsext4::ext4::owned::Ext4<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, rsext4::runtime::MountedServices<ax_fs_ng::fs::ext4::rsext4::Ext4Entropy, ax_fs_ng::fs::ext4::rsext4::Ext4Observer, ax_fs_ng::fs::ext4::rsext4::Ext4Delay>>>::prepare_inode_read	34559
+3	0.003085911784068466	0.030303030303030304	ax_hal::cache::flush_tlb_range_on_cpus	88666
+3	0.003085911784068466	0.030303030303030304	<page_table_generic::table::PageTableRef<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::plan_move_page	9444
+3	0.003085911784068466	0.030303030303030304	[unresolved:0xffffffff8000131c]	NA
+3	0.003085911784068466	0.030303030303030304	<ax_task::sched::system::cpu::dispatch::current::CurrentDispatch>::schedule_policy_ref	346075
+3	0.003085911784068466	0.030303030303030304	<ax_fs_ng::file::cache::CachedFile>::fill_page_window::{closure#3}	27626
+3	0.003085911784068466	0.030303030303030304	core::ptr::drop_glue::<ax_block::block::runtime::lifecycle::device::CpuSubmissionChannel>	52574
+3	0.003085911784068466	0.030303030303030304	<ax_task::sched::algorithm::queue::class::SchedulerClass>::dequeue_task	81365
+3	0.003085911784068466	0.030303030303030304	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_current_cpu_id	127462
+3	0.003085911784068466	0.030303030303030304	<starry_kernel::mm::access::VmBytes as ax_io::read::Read>::read	101246
+3	0.003085911784068466	0.030303030303030304	ax_task::sync::wait_queue::remove_waiter	125173
+3	0.003085911784068466	0.030303030303030304	<ax_fs_ng::fs::ext4::rsext4::inode::Inode as axfs_ng_vfs::node::file::FileNodeOps>::set_len	6344
+3	0.003085911784068466	0.030303030303030304	<rsext4::extents_tree::root::ExtentTree>::validate_node	21458
+3	0.003085911784068466	0.030303030303030304	<ax_task::sched::algorithm::queue::RunQueue>::max_fair_service_request_ns	299425
+3	0.003085911784068466	0.030303030303030304	starry_kernel::syscall::sync::futex::futex_read_user_nofault	39057
+3	0.003085911784068466	0.030303030303030304	ax_task::thread::current::park::begin_current_park_with_preempt_guard	16909
+3	0.003085911784068466	0.030303030303030304	<rsext4::cache::bitmap::BitmapCache>::ensure_loaded::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	153575
+3	0.003085911784068466	0.030303030303030304	starry_kernel::syscall::fs::ctl::sys_readlinkat	66236
+3	0.003085911784068466	0.030303030303030304	core::slice::sort::shared::smallsort::insertion_sort_shift_left::<starry_kernel::mm::aspace::objects::MappingSlotKey, <starry_kernel::mm::aspace::objects::MappingSlotKey as core::cmp::PartialOrd>::lt>	98191
+3	0.003085911784068466	0.030303030303030304	starry_kernel::task::futex::collect_futex_wakes	18368
+3	0.003085911784068466	0.030303030303030304	<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task	28506
+3	0.003085911784068466	0.030303030303030304	ax_driver::virtio::block::validate_request_direction	52574
+3	0.003085911784068466	0.030303030303030304	<ax_fs_ng::fs::ext4::rsext4::fs::access::AccessGate>::write	23479
+3	0.003085911784068466	0.030303030303030304	<starry_kernel::task::futex::ResolvedFutex>::wake	155751
+3	0.003085911784068466	0.030303030303030304	<ax_task::thread::pi::PiWaitRegistration as core::cmp::PartialEq>::eq	138641
+3	0.003085911784068466	0.030303030303030304	<ax_fs_ng::file::cache::pages::CachedPages>::put	133948
+3	0.003085911784068466	0.030303030303030304	<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<rsext4::cache::bitmap::CacheKey, rsext4::cache::bitmap::CachedBitmap, alloc::alloc::Global>	42392
+3	0.003085911784068466	0.030303030303030304	<starry_kernel::mm::aspace::mutation::MutationGate>::pending_request	88668
+2	0.002057274522712311	0.020202020202020204	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::detach_for_transfer	8802
+2	0.002057274522712311	0.020202020202020204	<rsext4::ext4::owned::directory_read::blocks::IndependentDirectoryRead<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, ax_fs_ng::fs::ext4::rsext4::fs::read_cache::MountedReadCache> as rsext4::dir::read::DirectoryBlockRead>::mapped_blocks	21833
+2	0.002057274522712311	0.020202020202020204	<rsext4::ext4::owned::Ext4<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, rsext4::runtime::MountedServices<ax_fs_ng::fs::ext4::rsext4::Ext4Entropy, ax_fs_ng::fs::ext4::rsext4::Ext4Observer, ax_fs_ng::fs::ext4::rsext4::Ext4Delay>>>::inspect_inode	75887
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::mm::aspace::AddrSpace>::prepare_mapping_successor	16869
+2	0.002057274522712311	0.020202020202020204	starry_kernel::syscall::fs::fd_ops::mount_table_namespace	19625
+2	0.002057274522712311	0.020202020202020204	starry_kernel::syscall::fs::fd_ops::flags_to_options	35653
+2	0.002057274522712311	0.020202020202020204	foldhash::hash_bytes_long	301642
+2	0.002057274522712311	0.020202020202020204	<alloc::raw_vec::RawVec<slab::Entry<alloc::sync::Arc<ax_fs_ng::fs::memory::Inode>>>>::grow_one	257175
+2	0.002057274522712311	0.020202020202020204	<alloc::sync::Arc<ax_block::block::cache::folio_state::FolioEntry>>::drop_slow	42156
+2	0.002057274522712311	0.020202020202020204	<ax_fs_ng::fs_core::context::FsContext>::try_resolve_symlink_with_trace	555491
+2	0.002057274522712311	0.020202020202020204	<ax_task::thread::handle::ThreadCore>::state	479111
+2	0.002057274522712311	0.020202020202020204	<ax_block::access::VolumeLease as ax_block::block::BlockDevice>::read_block	89598
+2	0.002057274522712311	0.020202020202020204	<ax_fs_ng::fs::ext4::rsext4::inode::Inode>::lookup_entry	25455
+2	0.002057274522712311	0.020202020202020204	ax_task::sched::algorithm::fair_queue::find_first_matching::<<ax_task::sched::algorithm::queue::RunQueue>::queued_thread::{closure#0}>	518220
+2	0.002057274522712311	0.020202020202020204	<rsext4::jbd2::jbdstruct::JournalSuperBlock>::descriptor_tag_capacity	50398
+2	0.002057274522712311	0.020202020202020204	<ax_task::thread::handle::ThreadCore>::transition_state	70168
+2	0.002057274522712311	0.020202020202020204	<axklib::dma::KlibDma as dma_api::op::DmaOp>::try_alloc_contiguous	52112
+2	0.002057274522712311	0.020202020202020204	<alloc::sync::Arc<dyn core::any::Any + core::marker::Send + core::marker::Sync>>::drop_slow	552336
+2	0.002057274522712311	0.020202020202020204	<alloc::sync::Arc<ax_block::block::runtime::completion::CompletionCell>>::drop_slow	52574
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::mm::access::UserPtr<linux_raw_sys::general::statx>>::write_field::<u16>	56773
+2	0.002057274522712311	0.020202020202020204	core::slice::sort::unstable::ipnsort::<starry_kernel::mm::aspace::MappingSlotFingerprint, <starry_kernel::mm::aspace::MappingSlotFingerprint as core::cmp::PartialOrd>::lt>	13678
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::file::fs::File as starry_kernel::file::FileLike>::read	19005
+2	0.002057274522712311	0.020202020202020204	starry_kernel::file::fs::with_fs::<ax_fs_ng::file::open::OpenResult, starry_kernel::syscall::fs::fd_ops::sys_openat::{closure#2}>	35653
+2	0.002057274522712311	0.020202020202020204	<ax_fs_ng::file::cache::read::CachedRead>::new	18710
+2	0.002057274522712311	0.020202020202020204	<rdif_block::request::OwnedRequestBatch>::iter	157722
+2	0.002057274522712311	0.020202020202020204	<ax_task::sched::system::task_system::model::TaskSystem>::prepare_switch_handoff	421143
+2	0.002057274522712311	0.020202020202020204	<rsext4::extents_tree::root::ExtentTree>::collect_runs_in_node::<rsext4::ext4::owned::block_read::IndependentBlockRead<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, ax_fs_ng::fs::ext4::rsext4::fs::read_cache::MountedReadCache>>	50386
+2	0.002057274522712311	0.020202020202020204	rsext4::checksum::core::ext4_metadata_csum32	8297
+2	0.002057274522712311	0.020202020202020204	<ax_task::sched::policy::SchedulePolicy>::scheduling_urgency	346075
+2	0.002057274522712311	0.020202020202020204	ax_cpu::arch::riscv64::context::context_switch_raw	792497
+2	0.002057274522712311	0.020202020202020204	<alloc::sync::Arc<alloc::vec::Vec<u8>>>::drop_slow	191734
+2	0.002057274522712311	0.020202020202020204	<ax_fs_ng::file::cache::fill::pending::FillOwner>::prepare	27626
+2	0.002057274522712311	0.020202020202020204	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::nr_running	258139
+2	0.002057274522712311	0.020202020202020204	<ax_runtime::fs::block::RuntimeTimeProvider as ax_block::os::time::BlockTimeProvider>::monotonic_time	105541
+2	0.002057274522712311	0.020202020202020204	<rsext4::ext4::owned::directory_read::blocks::IndependentDirectoryRead<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, ax_fs_ng::fs::ext4::rsext4::fs::read_cache::MountedReadCache> as rsext4::dir::read::DirectoryBlockRead>::map_block	7244
+2	0.002057274522712311	0.020202020202020204	<ax_runtime::fs::block::RuntimeNotification as ax_block::os::task::BlockNotification>::wait_timeout	58868
+2	0.002057274522712311	0.020202020202020204	<ax_block::block::runtime::lifecycle::DeviceInner>::enter_data_submissions	52112
+2	0.002057274522712311	0.020202020202020204	<alloc::raw_vec::RawVec<alloc::sync::Arc<dyn core::any::Any + core::marker::Send + core::marker::Sync>>>::grow_one	125813
+2	0.002057274522712311	0.020202020202020204	<ax_task::thread::spec::CpuSet>::contains	518997
+2	0.002057274522712311	0.020202020202020204	<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, rdif_block::request::RequestId, ax_block::block::runtime::hctx::PendingRequest, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>>::remove_leaf_kv::<<alloc::collections::btree::map::entry::OccupiedEntry<rdif_block::request::RequestId, ax_block::block::runtime::hctx::PendingRequest>>::remove_kv::{closure#0}, alloc::alloc::Global>	52574
+2	0.002057274522712311	0.020202020202020204	ax_driver::dma_device_for_info	52112
+2	0.002057274522712311	0.020202020202020204	<ax_fs_ng::fs::ext4::rsext4::inode::Inode as axfs_ng_vfs::node::NodeOps>::len	12120
+2	0.002057274522712311	0.020202020202020204	starry_kernel::syscall::fs::stat::sys_fstatat	2111
+2	0.002057274522712311	0.020202020202020204	starry_kernel::file::memfd::collect_metas_touching_mprotect_range	416735
+2	0.002057274522712311	0.020202020202020204	<ax_task::sched::system::cpu::transaction::OwnerRqTxn as core::ops::deref::Deref>::deref	600707
+2	0.002057274522712311	0.020202020202020204	starry_kernel::syscall::mm::mmap::sys_munmap	9485
+2	0.002057274522712311	0.020202020202020204	ax_cpu::arch::riscv64::context::clear_fp_registers	602569
+2	0.002057274522712311	0.020202020202020204	starry_kernel::task::futex::cancel_futex_waiter	1621
+2	0.002057274522712311	0.020202020202020204	<alloc::sync::Arc<ax_block::block::runtime::completion::CompletionBarrier>>::drop_slow	52574
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::task::futex::FutexContext>::resolve_keys	173813
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::task::pid::PidReservation>::reserve	1857
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::error::StarryError>::linux_errno	123093
+2	0.002057274522712311	0.020202020202020204	<rdif_block::planner::TransferPlanner>::new	35332
+2	0.002057274522712311	0.020202020202020204	<ax_runtime::ipi_delivery::irq_handler as core::ops::function::Fn<(irq_framework::types::IrqContext,)>>::call	912862
+2	0.002057274522712311	0.020202020202020204	core::ptr::drop_glue::<alloc::collections::vec_deque::into_iter::IntoIter<rdif_block::request::OwnedRequest>>	52574
+2	0.002057274522712311	0.020202020202020204	starry_kernel::syscall::fs::io::sys_write	8778
+2	0.002057274522712311	0.020202020202020204	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_enter	363960
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::mm::aspace::PreparedPageFault>::cancel	69231
+2	0.002057274522712311	0.020202020202020204	<ax_block::block::NativeHandleBlockDevice as ax_block::block::BlockDevice>::supports_fua	2178
+2	0.002057274522712311	0.020202020202020204	<axfs_ng_vfs::mount::Location>::user_data	43913
+2	0.002057274522712311	0.020202020202020204	<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<rsext4::bmalloc::AbsoluteBN, rsext4::cache::data_block::CachedBlock, alloc::alloc::Global>	27939
+2	0.002057274522712311	0.020202020202020204	<ax_driver::virtio::block::VirtioBlockQueue<virtio_drivers::transport::mmio::MmioTransport> as rdif_block::hardware::HardwareQueue>::commit_submissions	52574
+2	0.002057274522712311	0.020202020202020204	<ax_fs_ng::file::cache::CachedFileShared>::protect_dirty_pages_before_writeback	94450
+2	0.002057274522712311	0.020202020202020204	<ax_fs_ng::file::cache::fill::pending::PendingFills>::invalidate	101643
+2	0.002057274522712311	0.020202020202020204	starry_kernel::mm::aspace::backend::file::mapping_file_info	17661
+2	0.002057274522712311	0.020202020202020204	starry_kernel::syscall::fs::ctl::sys_getcwd	2198
+2	0.002057274522712311	0.020202020202020204	<rsext4::superblock::types::Ext4Superblock as rsext4::endian::DiskFormat>::to_disk_bytes	12836
+2	0.002057274522712311	0.020202020202020204	core::slice::sort::shared::smallsort::insertion_sort_shift_left::<starry_kernel::mm::aspace::MappingSlotFingerprint, <starry_kernel::mm::aspace::MappingSlotFingerprint as core::cmp::PartialOrd>::lt>	93649
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::pseudofs::proc::SeqWriter<&mut alloc::string::String> as core::fmt::Write>::write_char	174396
+2	0.002057274522712311	0.020202020202020204	<rsext4::ext4::fs::Ext4FileSystem>::orphan_next::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	50421
+2	0.002057274522712311	0.020202020202020204	rsext4::checksum::inode::ext4_update_raw_inode_checksum	72100
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::task::scheduler_task::StagedUserTask>::with_task::<core::result::Result<(), starry_kernel::error::StarryError>, <starry_kernel::syscall::task::clone::CloneArgs>::do_clone_in_cgroup::{closure#7}>	1857
+2	0.002057274522712311	0.020202020202020204	<rsext4::cache::inode_table::InodeCache>::touch	44320
+2	0.002057274522712311	0.020202020202020204	<rsext4::cache::data_block::DataBlockCache>::modify_metadata::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, rsext4::hashtree::mutation::insert_indexed_directory_entry<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>::{closure#1}>	893
+2	0.002057274522712311	0.020202020202020204	core::ptr::drop_glue::<alloc::vec::into_iter::IntoIter<(i8, ax_fs_ng::file::cache::CachedPagePin)>>	183980
+2	0.002057274522712311	0.020202020202020204	<ax_runtime::thread::address_space::ManagedTaskAddressSpaceOwner<starry_kernel::mm::aspace::lifecycle::RuntimeMmOwner> as ax_runtime::thread::address_space::TaskAddressSpaceOwner>::prepare_activation	18081
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::mm::aspace::backend::file::FilePageDomain>::get_or_create	8205
+2	0.002057274522712311	0.020202020202020204	starry_kernel::task::signal::publish_process_signal	218
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::mm::aspace::AddrSpace>::prepare_slot_publication::{closure#1}	88668
+2	0.002057274522712311	0.020202020202020204	<ax_task::sync::mutex::pi_core::PiWaitToken>::install_prepared_park	138641
+2	0.002057274522712311	0.020202020202020204	<dma_api::owned::CpuDmaBuffer>::new_zero	52112
+2	0.002057274522712311	0.020202020202020204	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::running_transaction_credits	24475
+2	0.002057274522712311	0.020202020202020204	<starry_kernel::task::pid::PidNamespace>::lookup	8168
+2	0.002057274522712311	0.020202020202020204	<rsext4::extents_tree::root::ExtentTree>::read_child_node::<rsext4::ext4::owned::block_read::IndependentBlockRead<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, ax_fs_ng::fs::ext4::rsext4::fs::read_cache::MountedReadCache>>	3044
+2	0.002057274522712311	0.020202020202020204	<ax_task::sched::algorithm::queue::RunQueue>::unlink_task	72563
+2	0.002057274522712311	0.020202020202020204	<rsext4::extents_tree::root::ExtentTree>::find_in_node::<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>	20111
+2	0.002057274522712311	0.020202020202020204	<ax_runtime::thread::address_space::ManagedTaskAddressSpaceOwner<starry_kernel::mm::aspace::lifecycle::RuntimeMmOwner> as ax_runtime::thread::address_space::TaskAddressSpaceOwner>::detach_from_task	2083
+2	0.002057274522712311	0.020202020202020204	starry_kernel::syscall::fs::fd_ops::sys_fcntl	2231
+2	0.002057274522712311	0.020202020202020204	rsext4::loopfile::resolve_inode_blocks_with_reader::<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>	14609
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::algorithm::queue::RunQueue>::scheduling_state	23734
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<ax_block::block::cache::device::BufferedBlockDevice<alloc::boxed::Box<dyn ax_block::block::BlockDevice>>>	83612
+1	0.0010286372613561555	0.010101010101010102	<<starry_kernel::pseudofs::proc::ThreadDir as starry_kernel::pseudofs::dir::SimpleDirOps>::lookup_child::{closure#17} as starry_kernel::pseudofs::file::SimpleFileOps>::read_all	36
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::mm::loader::app_stack_region	226
+1	0.0010286372613561555	0.010101010101010102	<axfs_ng_vfs::mount::Location>::metadata	56774
+1	0.0010286372613561555	0.010101010101010102	<ax_driver::virtio::block::VirtioBlockIrq as rdif_block::irq::HardIrqHandler>::ack	52574
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::syscall::fs::stat::sys_fstat	5457
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::handle::File>::read_at::<&mut dyn starry_kernel::file::WriteBuf>	19005
+1	0.0010286372613561555	0.010101010101010102	<dma_api::owned::InFlightDma>::complete_after_quiesce	52112
+1	0.0010286372613561555	0.010101010101010102	ax_task::sched::algorithm::fair_queue::earliest_eligible	32793
+1	0.0010286372613561555	0.010101010101010102	<rsext4::extents_tree::root::ExtentTree>::collect_runs_in_node::<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>	14613
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::cpu::dispatch::current::CurrentDispatch>::switch_endpoint	373250
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::task::pid::PidIdentity>::acquire_role::<starry_kernel::task::pid::Tid>	1857
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::syscall::signal::sys_rt_sigprocmask	8539
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff8097442a]	NA
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::lifecycle::MmHandle>::release_user_ref	662
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::syscall::fs::lock::reap_flock_state	2536
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::open::OpenOptions>::open_with_credentials::<alloc::string::String>::{closure#0}	268663
+1	0.0010286372613561555	0.010101010101010102	<alloc::sync::Arc<ax_task::sync::spin::RawSpinLock<starry_kernel::namespace::user::UserNamespace>>>::drop_slow	44226
+1	0.0010286372613561555	0.010101010101010102	<ax_runtime::serial::worker::SerialWorker>::try_load_log	509
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::syscall::sys::sys_getrandom	785
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::access::UserPtr<linux_raw_sys::general::statx>>::write_field::<[u16[semicolon] 1]>	56773
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::task::ProcessData>::pin_aspace	9545
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::open::OpenOptions>::_open	19625
+1	0.0010286372613561555	0.010101010101010102	<alloc::sync::Arc<ax_task::sync::wait_queue::WaiterWake>>::drop_slow	126020
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::fs::ext4::rsext4::fs::namespace::Namespace>::directory	28272
+1	0.0010286372613561555	0.010101010101010102	<ax_block::block::NativeHandleBlockDevice as ax_block::block::BlockDevice>::is_read_only	13801
+1	0.0010286372613561555	0.010101010101010102	rsext4::dir::search::find_record	21833
+1	0.0010286372613561555	0.010101010101010102	<hashbrown::map::HashMap<alloc::string::String, axfs_ng_vfs::node::DirEntry>>::entry	5815
+1	0.0010286372613561555	0.010101010101010102	<hashbrown::raw::RawTable<(alloc::string::String, axfs_ng_vfs::node::DirEntry)>>::reserve_rehash::<hashbrown::map::make_hasher<alloc::string::String, axfs_ng_vfs::node::DirEntry, hashbrown::hasher::DefaultHashBuilder>::{closure#0}>	2457
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::mm::loader::new_user_image_builder	226
+1	0.0010286372613561555	0.010101010101010102	<ax_driver::virtio::block::VirtioBlockQueue<virtio_drivers::transport::mmio::MmioTransport> as rdif_block::hardware::HardwareQueue>::register_retry_after	203786
+1	0.0010286372613561555	0.010101010101010102	<dma_api::owned::PreparedDma>::len	156336
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<core::option::Option<ax_driver::virtio::block::PendingRequest>>	52574
+1	0.0010286372613561555	0.010101010101010102	<usize as core::fmt::LowerHex>::fmt	20964
+1	0.0010286372613561555	0.010101010101010102	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::run_active_journal_handle::<(rsext4::disknode::inode::Ext4Inode, u32), <rsext4::ext4::fs::Ext4FileSystem>::with_metadata_transaction<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, (rsext4::disknode::inode::Ext4Inode, u32), usize, rsext4::file::io::preallocate::preallocate_inode<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>::{closure#4}>::{closure#0}>	1954
+1	0.0010286372613561555	0.010101010101010102	<dma_api::owned::CompletedDma>::copy_to_slice_cpu	35509
+1	0.0010286372613561555	0.010101010101010102	__trait_ffi_v1_61786b6c69622f305f392f2f2f4b6c6962_dma_alloc_pages	52112
+1	0.0010286372613561555	0.010101010101010102	<hashbrown::raw::RawTable<(lru::KeyRef<u32>, core::ptr::non_null::NonNull<lru::LruEntry<u32, ax_fs_ng::file::page::PageCache>>)>>::reserve_rehash::<hashbrown::map::make_hasher<lru::KeyRef<u32>, core::ptr::non_null::NonNull<lru::LruEntry<u32, ax_fs_ng::file::page::PageCache>>, hashbrown::hasher::DefaultHashBuilder>::{closure#0}>	7348
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<core::option::Option<ax_task::sched::algorithm::entity::SchedulingEntity>>	346723
+1	0.0010286372613561555	0.010101010101010102	<rsext4::extents_tree::root::ExtentTree>::validate_leaf_entries	105070
+1	0.0010286372613561555	0.010101010101010102	<rsext4::cache::data_block::DataBlockCache>::dirty_blocks_for_flush	154
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::cache::fill::pending::FillOwner>::finish	27626
+1	0.0010286372613561555	0.010101010101010102	<alloc::collections::vec_deque::VecDeque<ax_block::block::runtime::hctx::Submission>>::try_reserve_exact	52574
+1	0.0010286372613561555	0.010101010101010102	<ax_task::thread::handle::ThreadWakeHandle>::deliver_wait_claim_from_task	851
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::page::CachedPageBacking>::copy_to	2121
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::model::TaskSystem>::pick_owner_next_in_rq	421143
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<alloc::vec::Vec<alloc::sync::Arc<starry_kernel::file::memfd::Memfd>>>	430757
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff80983782]	NA
+1	0.0010286372613561555	0.010101010101010102	<ax_task::thread::handle::ThreadCore>::notify_affinity_waiters	1857
+1	0.0010286372613561555	0.010101010101010102	<dma_api::owned::CpuDmaBuffer>::prepare_for_device	52112
+1	0.0010286372613561555	0.010101010101010102	<alloc::sync::Arc<core::sync::atomic::Atomic<bool>>>::drop_slow	119830
+1	0.0010286372613561555	0.010101010101010102	core::slice::sort::unstable::ipnsort::<ax_fs_ng::file::cache::writeback::WritebackPage, <[ax_fs_ng::file::cache::writeback::WritebackPage]>::sort_unstable_by_key<u32, <ax_fs_ng::file::cache::writeback::WritebackPages>::begin::{closure#2}>::{closure#0}>	318
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::handle::File>::write_at::<&mut dyn starry_kernel::file::ReadBuf>	5117
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::cache::CachedFileShared>::lock_for_update	9814
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::handle::File>::write::<&mut dyn starry_kernel::file::ReadBuf>	5117
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::cache::CachedFile>::zero_partial_page_locked	3001
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::task::scheduler_task::starry_user_task_switch_out	191551
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::fs::ext4::rsext4::inode::Inode as axfs_ng_vfs::node::dir::DirNodeOps>::negative_cache_generation	62100
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::model::TaskSystem>::claim_ownerless_lock_waiter::{closure#1}	111369
+1	0.0010286372613561555	0.010101010101010102	<rsext4::cache::data_block::DataBlockCache>::get_or_load::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	22687
+1	0.0010286372613561555	0.010101010101010102	<rsext4::extents_tree::root::ExtentTree>::with_context	28553
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<ax_task::thread::handle::ThreadSchedulerActivity>	138641
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::cache::CachedFile>::prepare_cache_page	93661
+1	0.0010286372613561555	0.010101010101010102	<alloc::collections::btree::map::BTreeMap<u32, rsext4::bmalloc::AbsoluteBN>>::insert	66880
+1	0.0010286372613561555	0.010101010101010102	rsext4::file::delete::preflight_inode_free::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	1907
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::fs::ext4::rsext4::inode::Inode>::write_locked	2022
+1	0.0010286372613561555	0.010101010101010102	<ax_task::time::queue::TaskDeadlineQueue>::commit_arm	126529
+1	0.0010286372613561555	0.010101010101010102	ax_task::sched::algorithm::fair_queue::remove_node_if::<<ax_task::sched::algorithm::fair_queue::FairRunQueue>::take_delayed::{closure#0}>	28208
+1	0.0010286372613561555	0.010101010101010102	<page_table_generic::frame::Frame<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::find_occupied_leaf	9444
+1	0.0010286372613561555	0.010101010101010102	<ax_block::block::NativeHandleBlockDevice as ax_block::block::BlockDevice>::supports_flush	2640
+1	0.0010286372613561555	0.010101010101010102	rsext4::file::delete::inode_owned_blocks::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	953
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::syscall::signal::sys_sigaltstack	5257
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::fs::ext4::rsext4::fs::admission::Admission as axfs_ng_vfs::write_admission::CachedWriteAdmission>::release	7319
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::task::thread::Thread>::new	1857
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::file::cache::index::CacheReadGuard as core::ops::drop::Drop>::drop	182205
+1	0.0010286372613561555	0.010101010101010102	<axfs_ng_vfs::node::dir::DirNode>::insert_cache	2554
+1	0.0010286372613561555	0.010101010101010102	rsext4::checksum::dirblock::verify_ext4_dirblock_checksum	36733
+1	0.0010286372613561555	0.010101010101010102	<rsext4::ext4::fs::Ext4FileSystem>::free_block::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	31404
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::task::ProcessData>::new	218
+1	0.0010286372613561555	0.010101010101010102	<alloc::collections::btree::map::BTreeMap<rsext4::bmalloc::InodeNumber, rsext4::cache::inode_table::CachedInode>>::remove::<rsext4::bmalloc::InodeNumber>	19763
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::task::futex::ThreadWaitState>::begin	15010
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::algorithm::fair::FairEntity>::begin_delayed_dequeue	47298
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::algorithm::entity::DetachedActivePublication>::finish	371988
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::AddrSpace>::try_append_anonymous_mapping	4221
+1	0.0010286372613561555	0.010101010101010102	<rsext4::ext4::owned::Ext4<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, rsext4::runtime::MountedServices<ax_fs_ng::fs::ext4::rsext4::Ext4Entropy, ax_fs_ng::fs::ext4::rsext4::Ext4Observer, ax_fs_ng::fs::ext4::rsext4::Ext4Delay>>>::lookup_child_number	3231
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff80982484]	NA
+1	0.0010286372613561555	0.010101010101010102	<starry_signal::api::thread::ThreadSignalManager>::set_stack	3425
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::file::add_file_like	20723
+1	0.0010286372613561555	0.010101010101010102	<ax_cgroup::node::CgroupNode>::add_member	218
+1	0.0010286372613561555	0.010101010101010102	ax_cpu::arch::riscv64::context::restore_fp_registers	189928
+1	0.0010286372613561555	0.010101010101010102	<alloc::raw_vec::RawVec<rsext4::indirect::LegacyBlockAllocation>>::grow_one	13656
+1	0.0010286372613561555	0.010101010101010102	<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>	219579
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::AddrSpace>::restore_mapping_preimage_ranges	138
+1	0.0010286372613561555	0.010101010101010102	<alloc::collections::btree::map::BTreeMap<rsext4::bmalloc::InodeNumber, alloc::collections::btree::set_val::SetValZST>>::insert	53162
+1	0.0010286372613561555	0.010101010101010102	ax_task::thread::current::park::commit_current_park	112487
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<starry_kernel::mm::aspace::backend::file::CachedFilePage>	550291
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::AddrSpace>::publish_moved_slots	144
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::pi::PiHandoffWake>::deliver	138641
+1	0.0010286372613561555	0.010101010101010102	ax_hal::cache::flush_tlb_range_thunk	177163
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<ax_fs_ng::file::access::WriteAccess>	1678
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::AddrSpace>::park_page_table_reclaims	28913
+1	0.0010286372613561555	0.010101010101010102	ax_task::runtime::switch::dispatch::commit_current_exit	1857
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::AddrSpace>::vma_inspection_records	671
+1	0.0010286372613561555	0.010101010101010102	<alloc::sync::Arc<ax_fs_ng::file::page::CachedPageFrame>>::drop_slow	46630
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::model::TaskSystem>::drain_owner_control	172144
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::backend::cow::CowBackend as starry_kernel::mm::aspace::backend::MappingExecution>::unmap	21478
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::fs_core::context::FS_CONTEXT::ITEM::{closure#0} as core::ops::function::FnOnce<(core::ptr::non_null::NonNull<()>,)>>::call_once	1857
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::current_fair_contender	8802
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff8097612e]	NA
+1	0.0010286372613561555	0.010101010101010102	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::enqueue_journal_update::{closure#7}	3821
+1	0.0010286372613561555	0.010101010101010102	<rsext4::blockgroup_description::desc::Ext4GroupDesc>::encode_with_checksum	6810
+1	0.0010286372613561555	0.010101010101010102	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::run_active_journal_handle::<(), rsext4::file::write::unwritten::prepare::prepare_unwritten_write<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>::{closure#5}>	1954
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::finish_delayed_fair_dequeue	23564
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::algorithm::queue::RunQueue>::enqueue_delayed_fair_current	47298
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::file::memfd::resync_shared_writable_counts_after_mprotect	416735
+1	0.0010286372613561555	0.010101010101010102	rsext4::checksum::ext4_group_desc_csum16_zeroed	6810
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<alloc::vec::into_iter::IntoIter<(ax_memory_addr::range::AddrRange<ax_memory_addr::addr::VirtAddr>, starry_kernel::mm::aspace::backend::MappingOperation)>>	17893
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::thread_sched::placement::SchedulerPlacement>::begin_migration	8802
+1	0.0010286372613561555	0.010101010101010102	<buddy_slab_allocator::slab::cache::SlabCache>::add_slab	153927
+1	0.0010286372613561555	0.010101010101010102	<axfs_ng_vfs::mount::Location>::read_link	71711
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::cgroup::begin_task	1857
+1	0.0010286372613561555	0.010101010101010102	rsext4::checksum::dirblock::update_ext4_dirblock_csum32	4417
+1	0.0010286372613561555	0.010101010101010102	<ax_fs_ng::fs::ext4::rsext4::inode::Inode as axfs_ng_vfs::node::dir::DirNodeOps>::open_directory_read_state	2198
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::pseudofs::proc::SeqWriter<&mut alloc::string::String> as core::fmt::Write>::write_str	48916
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::backend::cow::CowChildCloneTransaction as core::ops::drop::Drop>::drop	80543
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::algorithm::queue::realtime::RealtimeLevel>::remove	72563
+1	0.0010286372613561555	0.010101010101010102	<ax_task::thread::state::ThreadLifecycle>::state	34645
+1	0.0010286372613561555	0.010101010101010102	<rsext4::ext4::fs::Ext4FileSystem>::validate_orphan_chain::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	953
+1	0.0010286372613561555	0.010101010101010102	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::run_active_journal_handle::<(), <rsext4::ext4::fs::Ext4FileSystem>::with_metadata_transaction<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, (), rsext4::blockdev::journal::TransactionCredits, rsext4::file::delete::reap_unlinked_inode<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>::{closure#0}>::{closure#0}>	953
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::cpu::local::CpuLocal>::finish_park_preemption	60013
+1	0.0010286372613561555	0.010101010101010102	core::ptr::drop_glue::<starry_kernel::pseudofs::file::SimpleFile>	567
+1	0.0010286372613561555	0.010101010101010102	core::slice::sort::unstable::ipnsort::<usize, <usize as core::cmp::PartialOrd>::lt>	31399
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::backend::cow::page_index::CowPageIndexReservation>::retire	7235
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::AddrSpace>::discard_range	2738
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::file::pipe::Pipe as downcast_rs::Downcast>::as_any	19325
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::model::TaskSystem>::activate_staged_thread	1857
+1	0.0010286372613561555	0.010101010101010102	<ax_block::block::NativeHandleBlockDevice as ax_block::block::BlockDevice>::write_block	11412
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::task::ops::release_robust_futexes	2083
+1	0.0010286372613561555	0.010101010101010102	ax_task::thread::execution::thread_entry	1857
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::model::TaskSystem>::enqueue_owner_thread	10235
+1	0.0010286372613561555	0.010101010101010102	<rsext4::ext4::fs::Ext4FileSystem>::add_orphan::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	954
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::model::TaskSystem>::dispatch_deadline_overruns_inner	9410
+1	0.0010286372613561555	0.010101010101010102	<ax_runtime::fs::block::RuntimePageProvider as ax_fs_ng::os::memory::FsPageProvider>::alloc_page	149598
+1	0.0010286372613561555	0.010101010101010102	<rsext4::blockdev::journal::Jbd2Dev<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>>::with_clock::<ax_fs_ng::fs::ext4::rsext4::Ext4Clock>::{closure#0}	64443
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::cpu::dispatch::current::CurrentDispatch>::into_active	371988
+1	0.0010286372613561555	0.010101010101010102	<alloc::collections::vec_deque::VecDeque<starry_kernel::task::futex::FutexBucketWaiter>>::push_back_mut	15010
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit	260865
+1	0.0010286372613561555	0.010101010101010102	<ax_driver::virtio::block::RawBlock<virtio_drivers::transport::mmio::MmioTransport>>::submit	52574
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff809737fc]	NA
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::task_system::model::TaskSystem>::enqueue_owner_thread_locked	10659
+1	0.0010286372613561555	0.010101010101010102	ax_task::executor::waker::drop_waker	5966
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::AddrSpace>::extend_area_classified	2784
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::error::vfs_errno	94148
+1	0.0010286372613561555	0.010101010101010102	<rsext4::cache::inode_table::CachedInode>::new	64282
+1	0.0010286372613561555	0.010101010101010102	<core::str::pattern::StrSearcher>::new	492
+1	0.0010286372613561555	0.010101010101010102	rsext4::checksum::bitmap::ext4_inode_bitmap_csum32	953
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::syscall::mm::mmap::sys_mremap	231
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::mm::aspace::vma::VmaMap>::visit_overlapping::<<starry_kernel::mm::aspace::vma::VmaMap>::without_range::{closure#0}>	35856
+1	0.0010286372613561555	0.010101010101010102	<ax_driver::virtio::block::VirtioBlockQueue<virtio_drivers::transport::mmio::MmioTransport> as rdif_block::hardware::HardwareQueue>::info	256360
+1	0.0010286372613561555	0.010101010101010102	core::str::converts::from_utf8	1046
+1	0.0010286372613561555	0.010101010101010102	<rsext4::extents_tree::root::ExtentTree>::insert_extent::<ax_fs_ng::fs::ext4::rsext4::Ext4Disk>	2588
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::syscall::task::clone::CloneArgs>::do_clone_in_cgroup::{closure#1}	218
+1	0.0010286372613561555	0.010101010101010102	<starry_signal::api::process::ProcessSignalManager>::actions	178
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff8097f41a]	NA
+1	0.0010286372613561555	0.010101010101010102	__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_validate_schedule_context	5267
+1	0.0010286372613561555	0.010101010101010102	<rsext4::extents_tree::root::ExtentTree>::initialized_runs_with_reader::<rsext4::ext4::owned::block_read::IndependentBlockRead<ax_fs_ng::fs::ext4::rsext4::Ext4Disk, ax_fs_ng::fs::ext4::rsext4::fs::read_cache::MountedReadCache>>	28553
+1	0.0010286372613561555	0.010101010101010102	<ax_block::block::runtime::hctx::submission::AcceptedRequestIds as rdif_block::hardware::SubmissionSink>::accepted	52574
+1	0.0010286372613561555	0.010101010101010102	<ax_task::sched::system::cpu::local::CpuLocal>::restore_claimed_park_preemption	10343
+1	0.0010286372613561555	0.010101010101010102	<starry_kernel::task::futex::FutexContext>::resolve	155751
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff800012c6]	NA
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff809733b8]	NA
+1	0.0010286372613561555	0.010101010101010102	starry_kernel::syscall::fs::fd_ops::sys_flock	54
+1	0.0010286372613561555	0.010101010101010102	<ax_task::executor::LocalExecutor>::run_ready_batch	3587
+1	0.0010286372613561555	0.010101010101010102	<alloc::sync::Arc<starry_kernel::task::futex::FutexDomain>>::drop_slow	399
+1	0.0010286372613561555	0.010101010101010102	somehal::irq::send_ipi	345
+1	0.0010286372613561555	0.010101010101010102	[unresolved:0xffffffff809746fe]	NA
+1	0.0010286372613561555	0.010101010101010102	<alloc::sync::Arc<dyn for<'a> core::ops::function::Fn<(&'a [acpi::aml::object::WrappedObject],), Output = core::result::Result<acpi::aml::object::WrappedObject, acpi::aml::AmlError>>>>::drop_slow	56985
