@@ -14,6 +14,8 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [BUILDSTORM.md](BUILDSTORM.md) | 官方测例（`final-2026`）的计分细则、脚本实际行为、与官方评测环境的差异对照 |
 | [BUILDSTORM-OPTIMIZATION.md](BUILDSTORM-OPTIMIZATION.md) | BuildStorm 运行特征、参考项目经验、潜在瓶颈与优化验证清单 |
 | [BUILDSTORM-RESULT-20261124.md](BUILDSTORM-RESULT-20261124.md) | 当前选定源码、双架构 MossOS 配对结果、配置与冻结内核 |
+| [BUILDSTORM-LINUX-20261127.md](BUILDSTORM-LINUX-20261127.md) | 当前生产配置与 Linux 的双架构三轮串行比较及剩余差距 |
+| [BUILDSTORM-RV12-20261127.md](BUILDSTORM-RV12-20261127.md) | RV64 十二核 Linux/Venuos 对照、增核收益与跨架构归一化差距 |
 | [MOSSOS-PERFORMANCE.md](MOSSOS-PERFORMANCE.md) | 连续优化、功能证明、负结果与撤回记录 |
 | [CACHE-INDEX.md](CACHE-INDEX.md) | 共享缓存索引的同步设计、并发生命周期验证与 Linux 配对性能比较 |
 | [MM-REGISTRY.md](MM-REGISTRY.md) | 可选缺页邻页复用 MM 身份，减少全局注册表查询及其配对验证 |

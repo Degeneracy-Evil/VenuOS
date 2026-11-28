@@ -1,0 +1,1027 @@
+{
+  "status": {
+    "state": "complete",
+    "completed": 6,
+    "finished": "2026-11-27T16:29:45.457385+08:00"
+  },
+  "started": "2026-11-27T15:17:04.412464+08:00",
+  "head": "092c419476bc7a53794952ff8674dbd34ec16843",
+  "production_commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+  "source_diff": "diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs\nindex 18203ac..e056195 100644\n--- a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs\n+++ b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs\n@@ -4603,6 +4603,12 @@ fn optional_mapping_population_falls_back_only_before_publication() {\n             assert_eq!(receipt.tlb_obligation.ranges.len(), 1);\n             assert_eq!(receipt.tlb_obligation.ranges[0].start, start);\n             assert_eq!(receipt.tlb_obligation.ranges[0].size, size);\n+            assert_eq!(receipt.mapping_delta.attached, (size / PAGE_SIZE_4K) as u32);\n+            assert_eq!(receipt.mapping_delta.detached, 0);\n+            assert_eq!(receipt.resident_delta.anon, (size / PAGE_SIZE_4K) as i64);\n+            assert_eq!(receipt.resident_delta.file, 0);\n+            assert_eq!(receipt.resident_delta.shmem, 0);\n+            assert_eq!(receipt.pte_delta.mapped, (size / PAGE_SIZE_4K) as u32);\n             assert_eq!(\n                 aspace\n                     .tlb_targets\n",
+  "method": "serial interleaved; unchanged frozen kernels and official original disk; fresh snapshot; zero host page residency; 12 QMP-pinned vCPUs on the preceding LA64 CPU placement; default host NUMA memory policy; no profiling",
+  "measurement_shape": "diagnostic RV64 12 vCPUs, 8 GiB; official RV64 remains 8 vCPUs",
+  "host": {
+    "uname": {
+      "system": "Linux",
+      "node": "notebook-8b796d8b-e6b9-4aad-9efc-5a6f16930321-7895d6588b-p8hdw",
+      "release": "5.4.119-19.0009.28",
+      "version": "#1 SMP Thu May 18 10:39:16 CST 2023",
+      "machine": "x86_64",
+      "processor": ""
+    },
+    "allowed_cpus": [
+      0,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179
+    ],
+    "cpuinfo_sha256": "147e9f982bffac043f78ade53d96168cae1e5f6192feba377a421e340b656ab5"
+  },
+  "inputs": {
+    "rv64": {
+      "venuos": {
+        "directory": "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64",
+        "manifest": {
+          "commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+          "started": "2026-11-24T18:44:43+0800",
+          "affinity_mode": "qmp-vcpu",
+          "requested_node": 1,
+          "assets": {
+            "rv64": {
+              "symbol_archive_verified": true,
+              "kernel_sha256": {
+                "starryos": "2b4c320a015c3dbbf23f873413c98277e4cc56fff22ce2780e140185cefce1d8",
+                "starryos.bin": "d695260a0b5281ad1685be44bd5030a5c34e8e1917984d164ca5c2cd6eea6952",
+                "starryos.axbt": "7c91e09838e76ca55f92d48b52d3d5aff458f635d1ddaddaf8336f0c42395c9b",
+                "starryos.axks": "fd466230c3c4d34669a563c36b7a404dcff1abdca3e8b8821182ebd6fa15aef3",
+                "starryos.initramfs.cpio": "7bbc9e82c242fc45b4b75aeae8a6426c75154f6fb24f91829bf7cb8b65948d10"
+              },
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 12,
+              "memory": "8G"
+            }
+          },
+          "kernel_kind": "starry",
+          "build_config": {
+            "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+            "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+          },
+          "build_environment": {
+            "production_build_exit": 0,
+            "build_origin_commit": "b03b67f",
+            "opt_level": "3",
+            "codegen_units_override": 1,
+            "nested_irq_mask_write_elided": false,
+            "inline_threshold": 1000,
+            "inlinehint_threshold": 2000,
+            "native_combined_context": false,
+            "selective_bridge_inline": true,
+            "thp_aligned": true,
+            "mmap_prefault": true,
+            "mmap_prefault_limit_bytes": 1048576,
+            "cow_reuses_original_probe": true,
+            "single_range_dedup_bypass": true,
+            "cow_skips_empty_overlap_queries": true,
+            "close_flock_scan": false,
+            "fault_plan_inline": true,
+            "mprotect_unchanged": true,
+            "registration_retained_files": 512,
+            "heap_extension": false,
+            "heap_prefault_limit_bytes": 262144,
+            "identical_extent_cow_reuse": true
+          },
+          "source_worktree": {
+            "path": "/home/wzy/Venuos",
+            "dirty": false
+          }
+        }
+      },
+      "linux": {
+        "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64",
+        "manifest": {
+          "kernel_kind": "linux",
+          "linux_version": "6.12.116",
+          "assets": {
+            "rv64": {
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 12,
+              "memory": "8G",
+              "kernel_sha256": {
+                "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+                "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+              }
+            }
+          },
+          "frozen_at": "2026-11-27T15:17:04.412167+08:00",
+          "original_linux_input": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64"
+        }
+      }
+    }
+  },
+  "reference": {
+    "file": "/home/wzy/Venuos/venuos/results/buildstorm-linux-20261127.json",
+    "sha256": "4bcb9f334718af0fe50af8a5b98d9813551d20507117c53960908d66ed20c3d6",
+    "summary": {
+      "la64": {
+        "variants": {
+          "venuos": {
+            "samples_s": [
+              574.0,
+              565.11,
+              577.27
+            ],
+            "median_s": 574.0,
+            "min_s": 565.11,
+            "max_s": 577.27
+          },
+          "linux": {
+            "samples_s": [
+              568.79,
+              602.93,
+              580.72
+            ],
+            "median_s": 580.72,
+            "min_s": 568.79,
+            "max_s": 602.93
+          }
+        },
+        "venuos_over_linux": 0.9884281581485053,
+        "extra_time_s": -6.720000000000027,
+        "extra_time_percent": -1.1571841851494735,
+        "venuos_time_reduction_to_match_linux_percent": -1.1707317073170742
+      },
+      "rv64": {
+        "variants": {
+          "venuos": {
+            "samples_s": [
+              745.32,
+              751.91,
+              749.78
+            ],
+            "median_s": 749.78,
+            "min_s": 745.32,
+            "max_s": 751.91
+          },
+          "linux": {
+            "samples_s": [
+              590.43,
+              581.55,
+              590.81
+            ],
+            "median_s": 590.43,
+            "min_s": 581.55,
+            "max_s": 590.81
+          }
+        },
+        "venuos_over_linux": 1.2698880476940535,
+        "extra_time_s": 159.35000000000002,
+        "extra_time_percent": 26.98880476940535,
+        "venuos_time_reduction_to_match_linux_percent": 21.25290085091627
+      }
+    }
+  },
+  "schedule": [
+    {
+      "arch": "rv64",
+      "variant": "venuos",
+      "round": 1
+    },
+    {
+      "arch": "rv64",
+      "variant": "linux",
+      "round": 1
+    },
+    {
+      "arch": "rv64",
+      "variant": "linux",
+      "round": 2
+    },
+    {
+      "arch": "rv64",
+      "variant": "venuos",
+      "round": 2
+    },
+    {
+      "arch": "rv64",
+      "variant": "venuos",
+      "round": 3
+    },
+    {
+      "arch": "rv64",
+      "variant": "linux",
+      "round": 3
+    }
+  ],
+  "runs": [
+    {
+      "arch": "rv64",
+      "variant": "venuos",
+      "round": 1,
+      "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-venuos-1",
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 716.61,
+        "wall_s": 778.9557289909571,
+        "rss_peak": 3122294784,
+        "mean_cpu_percent": 325.5031247139171,
+        "measurement": "serial-same-core-rv64-12vcpu-diagnostic",
+        "phases": {
+          "compile_begin_s": 60.441106490790844,
+          "compile_end_s": 778.7472292091697
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced"
+      },
+      "finished": "2026-11-27T15:30:47.560595+08:00",
+      "artifact_bytes": 1681000,
+      "reported_cores": 12,
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "host_compile_s": 718.3061227183789,
+      "console_sha256": "71f226f34ef0368ab088f4908a2a0fe49e854576827bce936f52874a117cb641",
+      "cpu_window": {
+        "observed_window_s": 718.3061227183789,
+        "host_cpu_seconds": 2579.96108747767,
+        "average_host_cores": 3.5917292166659935,
+        "time_below_150_percent_cpu": 58.21371223151373
+      },
+      "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=717s baseline=1616s\n[judge] WARN: guest saw cores=12, expected 8 for riscv64 -- check qemu -smp\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n"
+    },
+    {
+      "arch": "rv64",
+      "variant": "linux",
+      "round": 1,
+      "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-linux-1",
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 567.32,
+        "wall_s": 587.1995150409639,
+        "rss_peak": 3293642752,
+        "mean_cpu_percent": 327.48857931590106,
+        "measurement": "serial-same-core-rv64-12vcpu-diagnostic",
+        "phases": {
+          "compile_begin_s": 19.335119981318712,
+          "compile_end_s": 586.9974660724401
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced"
+      },
+      "finished": "2026-11-27T15:41:17.714690+08:00",
+      "artifact_bytes": 1681000,
+      "reported_cores": 12,
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "host_compile_s": 567.6623460911214,
+      "console_sha256": "1366bef2fd96487c8bdbb8cfd541b06db14b7c47a5b43cbc397ed374551f5033",
+      "cpu_window": {
+        "observed_window_s": 566.8668921645731,
+        "host_cpu_seconds": 2011.6798121080858,
+        "average_host_cores": 3.5487692788451897,
+        "time_below_150_percent_cpu": 63.02628779414639
+      },
+      "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=567s baseline=1616s\n[judge] WARN: guest saw cores=12, expected 8 for riscv64 -- check qemu -smp\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n"
+    },
+    {
+      "arch": "rv64",
+      "variant": "linux",
+      "round": 2,
+      "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-linux-2",
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 562.86,
+        "wall_s": 582.3517914805561,
+        "rss_peak": 3342258176,
+        "mean_cpu_percent": 328.4734859551811,
+        "measurement": "serial-same-core-rv64-12vcpu-diagnostic",
+        "phases": {
+          "compile_begin_s": 19.027342097833753,
+          "compile_end_s": 582.1772215981036
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced"
+      },
+      "finished": "2026-11-27T15:51:44.239044+08:00",
+      "artifact_bytes": 1681000,
+      "reported_cores": 12,
+      "cache_precondition": {
+        "history_bytes": [
+          81920,
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "host_compile_s": 563.1498795002699,
+      "console_sha256": "2c60ddea53c894784b7dc342cb3d71d06bc7ee728ec6938a508b5a698b3990ac",
+      "cpu_window": {
+        "observed_window_s": 562.7878260537982,
+        "host_cpu_seconds": 2020.8798293036411,
+        "average_host_cores": 3.5908378535367618,
+        "time_below_150_percent_cpu": 62.591368466939564
+      },
+      "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=563s baseline=1616s\n[judge] WARN: guest saw cores=12, expected 8 for riscv64 -- check qemu -smp\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n"
+    },
+    {
+      "arch": "rv64",
+      "variant": "venuos",
+      "round": 2,
+      "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-venuos-2",
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 719.15,
+        "wall_s": 781.2394775822759,
+        "rss_peak": 3107844096,
+        "mean_cpu_percent": 325.0293385935094,
+        "measurement": "serial-same-core-rv64-12vcpu-diagnostic",
+        "phases": {
+          "compile_begin_s": 60.2160511277616,
+          "compile_end_s": 781.0877984799445
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced"
+      },
+      "finished": "2026-11-27T16:05:30.672875+08:00",
+      "artifact_bytes": 1681000,
+      "reported_cores": 12,
+      "cache_precondition": {
+        "history_bytes": [
+          36864,
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "host_compile_s": 720.8717473521829,
+      "console_sha256": "c9455b1f0a624eaed55811a5ca3ee17a621c84d4b410b925c23f3ee9f57e404e",
+      "cpu_window": {
+        "observed_window_s": 720.8717473521829,
+        "host_cpu_seconds": 2569.6433160952442,
+        "average_host_cores": 3.5646331341653226,
+        "time_below_150_percent_cpu": 58.50348303926644
+      },
+      "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=719s baseline=1616s\n[judge] WARN: guest saw cores=12, expected 8 for riscv64 -- check qemu -smp\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n"
+    },
+    {
+      "arch": "rv64",
+      "variant": "venuos",
+      "round": 3,
+      "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-venuos-3",
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 719.18,
+        "wall_s": 780.6350218094885,
+        "rss_peak": 3103838208,
+        "mean_cpu_percent": 321.3519390039662,
+        "measurement": "serial-same-core-rv64-12vcpu-diagnostic",
+        "phases": {
+          "compile_begin_s": 59.58594776876271,
+          "compile_end_s": 780.4693020302802
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced"
+      },
+      "finished": "2026-11-27T16:19:14.986063+08:00",
+      "artifact_bytes": 1681000,
+      "reported_cores": 12,
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "host_compile_s": 720.8833542615175,
+      "console_sha256": "975a49529d1ec3135b975daefd7130c9790905719cde186a6f975836621874d1",
+      "cpu_window": {
+        "observed_window_s": 720.8833542615175,
+        "host_cpu_seconds": 2581.0046950918622,
+        "average_host_cores": 3.5803360971427587,
+        "time_below_150_percent_cpu": 58.48816889157658
+      },
+      "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=719s baseline=1616s\n[judge] WARN: guest saw cores=12, expected 8 for riscv64 -- check qemu -smp\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n"
+    },
+    {
+      "arch": "rv64",
+      "variant": "linux",
+      "round": 3,
+      "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-linux-3",
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 568.26,
+        "wall_s": 587.508465943858,
+        "rss_peak": 3288068096,
+        "mean_cpu_percent": 330.8861632903582,
+        "measurement": "serial-same-core-rv64-12vcpu-diagnostic",
+        "phases": {
+          "compile_begin_s": 18.83966695703566,
+          "compile_end_s": 587.3835552129894
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced"
+      },
+      "finished": "2026-11-27T16:29:45.456474+08:00",
+      "artifact_bytes": 1681000,
+      "reported_cores": 12,
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "host_compile_s": 568.5438882559538,
+      "console_sha256": "16e3539fcd51e08f8f377aa33c5d58f480a74dcd2d24d173058e51a64e7387f9",
+      "cpu_window": {
+        "observed_window_s": 568.1805906239897,
+        "host_cpu_seconds": 2004.3998245762168,
+        "average_host_cores": 3.527751312967126,
+        "time_below_150_percent_cpu": 63.79422112257545
+      },
+      "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=568s baseline=1616s\n[judge] WARN: guest saw cores=12, expected 8 for riscv64 -- check qemu -smp\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n"
+    }
+  ],
+  "summary": {
+    "variants": {
+      "venuos": {
+        "samples_s": [
+          716.61,
+          719.15,
+          719.18
+        ],
+        "median_s": 719.15,
+        "min_s": 716.61,
+        "max_s": 719.18
+      },
+      "linux": {
+        "samples_s": [
+          567.32,
+          562.86,
+          568.26
+        ],
+        "median_s": 567.32,
+        "min_s": 562.86,
+        "max_s": 568.26
+      }
+    },
+    "venuos_over_linux": 1.267626736233519,
+    "extra_time_s": 151.82999999999993,
+    "extra_time_percent": 26.762673623351894,
+    "venuos_time_reduction_to_match_linux_percent": 21.11242438990474
+  },
+  "core_changes": {
+    "venuos": {
+      "rv8_median_s": 749.78,
+      "rv12_median_s": 719.15,
+      "rv12_over_rv8": 0.9591480167515805,
+      "elapsed_reduction_percent": 4.085198324841954,
+      "speedup": 1.042591948828478
+    },
+    "linux": {
+      "rv8_median_s": 590.43,
+      "rv12_median_s": 567.32,
+      "rv12_over_rv8": 0.9608590349406366,
+      "elapsed_reduction_percent": 3.9140965059363375,
+      "speedup": 1.0407353874356622
+    }
+  },
+  "normalized": {
+    "rv12_venuos_over_linux": 1.267626736233519,
+    "la12_venuos_over_linux": 0.9884281581485053,
+    "linux_rv12_over_la12": 0.9769251963080314,
+    "venuos_rv12_over_la12": 1.2528745644599302,
+    "relative_ratio_rv_over_la": 1.2824672443650333,
+    "relative_excess_percent_rv_over_la": 28.246724436503335
+  },
+  "cpu_summary": {
+    "rv12": {
+      "venuos": {
+        "observed_window_s": 720.8717473521829,
+        "host_cpu_seconds": 2579.96108747767,
+        "average_host_cores": 3.5803360971427587,
+        "time_below_150_percent_cpu": 58.48816889157658
+      },
+      "linux": {
+        "observed_window_s": 566.8668921645731,
+        "host_cpu_seconds": 2011.6798121080858,
+        "average_host_cores": 3.5487692788451897,
+        "time_below_150_percent_cpu": 63.02628779414639
+      }
+    },
+    "rv8": {
+      "venuos": {
+        "observed_window_s": 751.4840720202774,
+        "host_cpu_seconds": 2514.519405468883,
+        "average_host_cores": 3.3460714592511462,
+        "time_below_150_percent_cpu": 55.14098358592401
+      },
+      "linux": {
+        "observed_window_s": 590.7266617584974,
+        "host_cpu_seconds": 1947.9822205115202,
+        "average_host_cores": 3.304861501431203,
+        "time_below_150_percent_cpu": 59.20360609108329
+      }
+    },
+    "la12": {
+      "venuos": {
+        "observed_window_s": 574.7949357498437,
+        "host_cpu_seconds": 2289.190588358205,
+        "average_host_cores": 3.9826213593407207,
+        "time_below_150_percent_cpu": 48.944233591167226
+      },
+      "linux": {
+        "observed_window_s": 580.4595135357231,
+        "host_cpu_seconds": 2539.36970641374,
+        "average_host_cores": 4.374757665604976,
+        "time_below_150_percent_cpu": 55.32775526561521
+      }
+    }
+  },
+  "driver_sha256": "83972d2947ec3c7fd98c0e32ef2b73a4aa66ca9a2d7251b942bf1e22703c046c",
+  "runner_sha256": {
+    "buildstorm-baseline.py": "929aba9247febe6eead13e9506e6bfbdedb8f5ff90e3f9c4c2dfe368abc80aaf",
+    "run-frozen-buildstorm.py": "9e9efe44c3726a422fe4c4629119b6e3aff0c484c6e1621d7c5b2c0dd8a2727b",
+    "qemu_pinning.py": "5f176f8e1946a2b35109483b69458cdfa69c8075c8bcf3c7b17ade036034d996",
+    "run-qemu.sh": "1ca3d1ea689a34528eb1894fae5ee646a0049e99665ec0ba8395e7682ae7d01f"
+  },
+  "limitations": [
+    "12-vCPU diagnostic; official RV64 shape remains 8 vCPUs.",
+    "RV8 and LA12 references are earlier serial batches, not contemporaneous interleaved 8/12 controls.",
+    "Linux normalization does not isolate pure kernel implementation cost: architecture configurations and QEMU/kernel interactions remain.",
+    "CPU occupancy includes emulation and kernel overhead, not only productive compilation."
+  ]
+}
