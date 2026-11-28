@@ -47,8 +47,9 @@ def main():
         for name in ('summary.json','durations.json','manifest.json','sites.tsv','cache-precondition.json'):
             shutil.copy2(directory/name,target/name)
         run=directory/f'{arch}-1'
-        for name in ('result.json','affinity.json','judge.txt','guest-command.txt'):
+        for name in ('result.json','affinity.json','guest-command.txt'):
             shutil.copy2(run/name,target/name)
+        (target/'judge.txt').write_text('\n'.join(line.rstrip() for line in (run/'judge.txt').read_text().splitlines())+'\n')
         paths=saved['paths']
         assert [p['path_ids'] for p in paths]==[[0],[0,1],[0,1,2]]
         host_cpu=cpu_envelope(run,saved['result']['phases'])
@@ -70,7 +71,7 @@ def main():
             diagnostic_elapsed_s=saved['result']['elapsed_s'],paths=paths)
         with (target/'paths.tsv').open('w') as stream:
             fields=['path','calls','inclusive_cpu_s','exclusive_cpu_s','raw_cpu_s','mean_cpu_us','mean_wall_us']
-            writer=csv.DictWriter(stream,fieldnames=fields,delimiter='\t')
+            writer=csv.DictWriter(stream,fieldnames=fields,delimiter='\t',lineterminator='\n')
             writer.writeheader()
             for p in paths:
                 writer.writerow(dict(path=' -> '.join(p['path']),calls=p['completed'],
@@ -88,6 +89,7 @@ def main():
         profile.ROOT/'venuos/scripts/profile-irq-duration.py',
         profile.ROOT/'venuos/scripts/check-irq-duration.py',
         profile.ROOT/'venuos/scripts/analyze-irq-chains.py',Path(__file__).resolve())}
+    result['archive_normalization']='judge.txt strips trailing whitespace; paths.tsv uses LF; original logs and numeric records unchanged.'
     result['limits']=[
         'One diagnostic full compile per architecture; not uninstrumented performance medians.',
         'Host vCPU-thread CPU time includes QEMU work; not guest cycles or native hardware latency.',
