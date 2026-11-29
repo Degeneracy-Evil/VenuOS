@@ -1,0 +1,145 @@
+{
+  "passed": true,
+  "attempts": 7,
+  "successful": 6,
+  "records": [
+    {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing/off-1",
+      "mode": "off",
+      "ok": true,
+      "command_sha256": "3a9e839041ef3162a4e2c808c03946f4cb6c66996b8036efea0588cf9fcc76da",
+      "manifest_sha256": "0cd30136e17269d4770dd067c1a9a2938889e03f580c09ef4c995322cde901e6",
+      "console_sha256": "77fc769b4f367e170e89ac363dc1f3918f80f32608f7f0cbfeaa893b8e5edb70"
+    },
+    {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing/on-1",
+      "mode": "on",
+      "ok": true,
+      "command_sha256": "73d8c1d5745f9301448dc2670da4e8d3f03e6e93b45c3df6f243dee94a4e59c5",
+      "manifest_sha256": "3d1549de378eb422f0e9c0d8f10112c9d36d637a27c6fe7dd73c65c1ff3d7c40",
+      "console_sha256": "369911f290cc0fbcfe60022748669dd24e7fe15ba408b60a3b508f2627fc7b8b"
+    },
+    {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing/on-2",
+      "mode": "on",
+      "ok": true,
+      "command_sha256": "2a0f3700aab4d15a0901bccf93707b0aada59493b5e8804f4809654dcfe9c0b3",
+      "manifest_sha256": "2df7e3a1b484d33db75ca5d257d0c1314bc46ea67b2606d04752ec723f57910f",
+      "console_sha256": "d97cd5a2866abc54b610ed1900ee7e62774e08155d350835007e29b29124098e"
+    },
+    {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing-continuation/off-2",
+      "mode": "off",
+      "ok": true,
+      "command_sha256": "3feda136fc8d422c4d631a02d5d75c14dcea820514445fa43b459fc1bba31099",
+      "manifest_sha256": "7e94ef8d006a4cd8c88c27468b649b6aa7dffb3c65a0b97368885361685c742e",
+      "console_sha256": "7ee7c897c89be9cd27b4485347ab0d82ec712ade685efe7cd25118768e777c54"
+    },
+    {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing-continuation/off-3",
+      "mode": "off",
+      "ok": true,
+      "command_sha256": "ed78c0a285fcb13f7654eb20dd9959643261ccca00a06c1ca7e0a59699dd8fd3",
+      "manifest_sha256": "ab33950cd4c9e3d863c5af3014fe121db95f7abb955632af255d4f45313793f6",
+      "console_sha256": "343e002a1d8d8c3c71a12f261d79aedc65f3aeb39e7c351202a6240cb42b1d56"
+    },
+    {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing-continuation/on-3",
+      "mode": "on",
+      "ok": true,
+      "command_sha256": "4b228407bf99cc9031268727efa2db35def742e6d87867799ae43652a63f0684",
+      "manifest_sha256": "72128aff1fd04b4a468beb921c347f82b8f1ffbe2f54a409448e20787ede3222",
+      "console_sha256": "c5b3bd181979f154bb3c41854140fda0184f5607eb1b47d499cebb2556c42907"
+    },
+    {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing/off-2",
+      "mode": "off",
+      "ok": false,
+      "command_sha256": "eab2a9a077bb7530594d2dac8a6c0a2644e467128652133097ed0898ad8affd0",
+      "manifest_sha256": "1654dc720d72f89960b9e5ace4a2e9c5dbd431e947501ca7c397d178488e0762",
+      "console_sha256": "3b6d84ea8378d129442d4a1b15cbef1be2da1f13af67484cc4bf0584890ca79d"
+    }
+  ],
+  "normalized_command": [
+    "python3",
+    "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+    "--vcpus",
+    "12",
+    "--report",
+    "<run>/rv64-1/affinity.json",
+    "--node",
+    "1",
+    "--",
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64,svvptc=<treatment>",
+    "-bios",
+    "default",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=<run>/rootfs.img,snapshot=on",
+    "-device",
+    "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+    "-device",
+    "virtio-net-device,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-kernel",
+    "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate/assets/rv64/starryos.bin",
+    "-initrd",
+    "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate/assets/rv64/starryos.initramfs.cpio"
+  ],
+  "normalized_manifest": {
+    "commit": "14181b70ae3b5fadde77f3879b9fd81fff9045ea",
+    "started": "2026-11-29T13:52:37+0800",
+    "affinity_mode": "qmp-vcpu",
+    "requested_node": 1,
+    "assets": {
+      "rv64": {
+        "symbol_archive_verified": true,
+        "kernel_sha256": {
+          "starryos": "c62ef45bbe9e4bddb01079a93368cf7fb021dae12cfac02d06aa303a79e2c42e",
+          "starryos.bin": "a7815fe18d259008386b37a0c5a1bf6faa3e96fd54dcafb616b364df085ea480",
+          "starryos.axbt": "73f7f2c2a93ace9917882c078d305e1e1bf6e808e0e04de42ed7620b3c82b802",
+          "starryos.axks": "6e5252d6da2918ce6eb198a7c4dd0b2efeba502c80d77e233a17ec26dcfa0cb7",
+          "starryos.initramfs.cpio": "591270cecc171dc3a51df250de61f070e830c3535ab3f87931ee90d5de735d60"
+        },
+        "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "qemu_version": "QEMU emulator version 10.0.2",
+        "image": "<private-copy>",
+        "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+        "smp": 12,
+        "memory": "8G"
+      }
+    },
+    "kernel_kind": "starry",
+    "source_worktree": {
+      "dirty": false,
+      "production_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build_config": {
+      "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+      "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+    },
+    "measurement": "svvptc-only; diagnostic 12 vCPUs, 8 GiB; original official disk",
+    "official_workload": true,
+    "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+    "instrumented": false,
+    "svvptc": "<treatment>",
+    "frozen_input": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate",
+    "frozen_manifest_sha256": "267a6bd5a1f26cc245719ede2b43087e3c226a7b24d948c50c82de521992541f"
+  },
+  "normalizations": [
+    "per-attempt report/disk directory",
+    "svvptc treatment"
+  ],
+  "scope": "All native attempts, including the failed OFF trial; no binary or disk hashes are recomputed while another native VM is measured."
+}

@@ -1,0 +1,149 @@
+{
+  "pid": 69093,
+  "reference": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/plan.json",
+  "reference_sha256": "b7bf82dea92bc89e4756fdfee0152be09c301a11c2d25034f7cc009a09dfca7c",
+  "driver_sha256": "83972d2947ec3c7fd98c0e32ef2b73a4aa66ca9a2d7251b942bf1e22703c046c",
+  "wrapper_sha256": "9ca9aeb85a0aab09bbcfb31d1c43dda8ee592bd3e7989317d8d9e1dbba5e1d95",
+  "inputs": {
+    "rv64": {
+      "venuos": {
+        "directory": "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64",
+        "manifest": {
+          "commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+          "started": "2026-11-24T18:44:43+0800",
+          "affinity_mode": "qmp-vcpu",
+          "requested_node": 1,
+          "assets": {
+            "rv64": {
+              "symbol_archive_verified": true,
+              "kernel_sha256": {
+                "starryos": "2b4c320a015c3dbbf23f873413c98277e4cc56fff22ce2780e140185cefce1d8",
+                "starryos.bin": "d695260a0b5281ad1685be44bd5030a5c34e8e1917984d164ca5c2cd6eea6952",
+                "starryos.axbt": "7c91e09838e76ca55f92d48b52d3d5aff458f635d1ddaddaf8336f0c42395c9b",
+                "starryos.axks": "fd466230c3c4d34669a563c36b7a404dcff1abdca3e8b8821182ebd6fa15aef3",
+                "starryos.initramfs.cpio": "7bbc9e82c242fc45b4b75aeae8a6426c75154f6fb24f91829bf7cb8b65948d10"
+              },
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 12,
+              "memory": "8G"
+            }
+          },
+          "kernel_kind": "starry",
+          "build_config": {
+            "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+            "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+          },
+          "build_environment": {
+            "production_build_exit": 0,
+            "build_origin_commit": "b03b67f",
+            "opt_level": "3",
+            "codegen_units_override": 1,
+            "nested_irq_mask_write_elided": false,
+            "inline_threshold": 1000,
+            "inlinehint_threshold": 2000,
+            "native_combined_context": false,
+            "selective_bridge_inline": true,
+            "thp_aligned": true,
+            "mmap_prefault": true,
+            "mmap_prefault_limit_bytes": 1048576,
+            "cow_reuses_original_probe": true,
+            "single_range_dedup_bypass": true,
+            "cow_skips_empty_overlap_queries": true,
+            "close_flock_scan": false,
+            "fault_plan_inline": true,
+            "mprotect_unchanged": true,
+            "registration_retained_files": 512,
+            "heap_extension": false,
+            "heap_prefault_limit_bytes": 262144,
+            "identical_extent_cow_reuse": true
+          },
+          "source_worktree": {
+            "path": "/home/wzy/Venuos",
+            "dirty": false
+          }
+        }
+      },
+      "linux": {
+        "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64",
+        "manifest": {
+          "kernel_kind": "linux",
+          "linux_version": "6.12.116",
+          "assets": {
+            "rv64": {
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 12,
+              "memory": "8G",
+              "kernel_sha256": {
+                "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+                "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+              }
+            }
+          },
+          "frozen_at": "2026-11-27T15:17:04.412167+08:00",
+          "original_linux_input": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64"
+        }
+      }
+    }
+  },
+  "expected_placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117
+    ],
+    "memory_policy": "host default; NUMA memory binding not enforced"
+  },
+  "scope": "one current Linux sample after six serial Venuos samples; not a three-sample median"
+}

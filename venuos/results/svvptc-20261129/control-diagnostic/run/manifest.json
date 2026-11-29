@@ -1,0 +1,43 @@
+{
+  "kernel_kind": "starry",
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+        "starryos.bin": "8f8db50fb402a857eb013932991a3e8e5779c381062a334ca17d1015367d24bf",
+        "starryos.axbt": "e6a70bc8a844af8d1c6b0db992e13fc3c95fd9fbcdd5c3a0a81689f5b2092a30",
+        "starryos.axks": "c231b86717d1fdeefdf5d431bb3d1406a79de2d7902bd13fca217dc14cff3e5e",
+        "starryos.initramfs.cpio": "64d0c50001128a6454e4b1f229e54319fc263fec3ac037c6f50b94bb56e8d597"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/control-debug/rv64-venuos-1/rootfs.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "started": "2026-11-29T14:55:50.045953+08:00",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "measurement": "pre-Svvptc frozen control with GDB exception observer; diagnostic, excluded from performance samples",
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+  "official_workload": true,
+  "frozen_input": {
+    "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/control",
+    "manifest_sha256": "c0b3cd0713dca501752b808a4dce2a26a757dde638d38f4a9801288d2764e427"
+  },
+  "commit": "534d5c7496df04835845002c92c8677a7ef9451a",
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+    "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+  },
+  "source_worktree": {
+    "dirty": true,
+    "production_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "svvptc": "off",
+  "instrumented": true
+}

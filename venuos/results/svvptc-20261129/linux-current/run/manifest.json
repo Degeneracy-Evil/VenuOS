@@ -1,0 +1,30 @@
+{
+  "kernel_kind": "linux",
+  "assets": {
+    "rv64": {
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/linux-current/rv64-linux-1/rootfs.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 12,
+      "memory": "8G",
+      "kernel_sha256": {
+        "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+        "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+      }
+    }
+  },
+  "started": "2026-11-29T15:51:59.295667+08:00",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "measurement": "contemporaneous Linux RV64 12-core single sample; historical three-sample reference retained",
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+  "official_workload": true,
+  "frozen_input": {
+    "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64",
+    "manifest_sha256": "85ac4a94432e694957f9fd22e0966dff835bbf01d5850cafe4fe17c4b771c8fc"
+  },
+  "linux_version": "6.12.116",
+  "svvptc": "on"
+}

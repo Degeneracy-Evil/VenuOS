@@ -1,0 +1,6 @@
+args = ["-nographic", "-m", "512M", "-cpu", "rv64", "-smp", "4", "-device", "nvme,serial=deadbeef,drive=nvm,max_ioqpairs=64,msix_qsize=65", "-drive", "id=nvm,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/count-rootfs.img", "-plugin", "/home/wzy/Venuos/venuos/logs/mmu-instructions-20261129/mmu-instructions.so,out=/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/mm-counts-off.json"]
+uefi = false
+to_bin = true
+timeout = 300
+shell_check_steps = [{ shell_prefix = "root@starry:", shell_cmd = "/svvptc-count-begin && /usr/bin/starry-run-system-tests; rc=$?; /svvptc-count-end; end_rc=$?; if [ \"$rc\" -eq 0 ] && [ \"$end_rc\" -eq 0 ]; then echo SVVPTC_MM_PASS; else echo SVVPTC_MM_FAIL:$rc:$end_rc; fi", success_regex = ["(?m)^SVVPTC_MM_PASS\\s*$"] }]
+fail_regex = ["(?i)panic", "(?m)^STARRY_SYSTEM_TEST_FAILED", "(?m)^STARRY_GROUPED_TEST_FAILED", "(?m)^SVVPTC_MM_FAIL", "(?m)^STARRY_SYSTEM_TEST_CLEANUP_TIMEOUT", "(?m)^lockdep fatal violation"]

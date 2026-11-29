@@ -1,0 +1,42 @@
+{
+  "commit": "092c419476bc7a53794952ff8674dbd34ec16843",
+  "started": "2026-11-27T22:04:37+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+        "starryos.bin": "8f8db50fb402a857eb013932991a3e8e5779c381062a334ca17d1015367d24bf",
+        "starryos.axbt": "e6a70bc8a844af8d1c6b0db992e13fc3c95fd9fbcdd5c3a0a81689f5b2092a30",
+        "starryos.axks": "c231b86717d1fdeefdf5d431bb3d1406a79de2d7902bd13fca217dc14cff3e5e",
+        "starryos.initramfs.cpio": "64d0c50001128a6454e4b1f229e54319fc263fec3ac037c6f50b94bb56e8d597"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/mmu-instructions-20261129/full-venuos/rootfs.img",
+      "image_sha256": "f0d6944e8dd494f57b84a025d86d9574a96f97c39a19abbbebd48bebf91ddff8",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "source_worktree": {
+    "dirty": true,
+    "production_patch_sha256": "1b625af519c183bda0ec31eda94034e0d85ecf73ae3ad6eb7dd02ecbce3bee71"
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+    "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+  },
+  "measurement": "translation-instruction-count",
+  "kernel_kind": "starry",
+  "official_workload": true,
+  "instrumented": true,
+  "guest_command": "/bin/sh /venuos-arch-diagnostic.sh",
+  "frozen_input": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate",
+  "plugin_sha256": "505abcd1edbe84b057dccd1c204cc6a0efb1aaaf0f5939ba21ecbbb575876718",
+  "plugin_source_sha256": "a8ea93f19ae26134138201e99b364ac39de2a6e48bfd5b97a6fe11d25e990e10",
+  "driver_sha256": "88e5db02bf959f808bfafb35bbab51e6b94d7447d634d05e73d00c6430c5d50c"
+}

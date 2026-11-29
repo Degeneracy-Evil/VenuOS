@@ -1,0 +1,19 @@
+{
+  "pid": 70362,
+  "command": [
+    "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/debug-tools/root/usr/bin/gdb-multiarch",
+    "--nx",
+    "--quiet",
+    "--batch",
+    "--data-directory=/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/debug-tools/root/usr/share/gdb",
+    "-x",
+    "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/profile-gdb-watch-retry.py"
+  ],
+  "watcher_sha256": "47cf680b82819c64794ea683096c26e01f200b141dd2c2465b077909b37bfa7d",
+  "started": "2026-11-29T16:03:12.483306+08:00",
+  "reason": "Initial observer could not read the kernel VA from its selected hart. Retry after real guest boot, selecting a hart whose mapping matches the same ELF; profile only, excluded from native measurements.",
+  "initial_logs": [
+    "profile-gdb-console.log.initial",
+    "profile-gdb.log.initial"
+  ]
+}

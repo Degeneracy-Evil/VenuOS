@@ -17,6 +17,7 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [BUILDSTORM-LINUX-20261127.md](BUILDSTORM-LINUX-20261127.md) | 当前生产配置与 Linux 的双架构三轮串行比较及剩余差距 |
 | [BUILDSTORM-RV12-20261127.md](BUILDSTORM-RV12-20261127.md) | RV64 十二核 Linux/Venuos 对照、增核收益与跨架构归一化差距 |
 | [TIMER-SSTC.md](TIMER-SSTC.md) | RV64 Sstc 定时器方案、双路径验证与分离的性能/事件计数 |
+| [SVVPTC.md](SVVPTC.md) | 固件识别的新 PTE 可见性优化、三轮扩展开关收益、剩余差距与未解决 SIGBUS |
 | [BUILDSTORM-FLAME-20261128.md](BUILDSTORM-FLAME-20261128.md) | 双架构完整编译火焰图、叶子自耗时、真实入口次数及调用来源 |
 | [RV64-TRAP-REVIEW-20261128.md](RV64-TRAP-REVIEW-20261128.md) | RV64 定时器正常返回复制、CSR 模拟成本与 trap 开销疑点复查 |
 | [LINUX-RV64-IRQ-READ-20261128.md](LINUX-RV64-IRQ-READ-20261128.md) | Linux IRQ 实现对照、原始内核 CSR 次数与重复读取注入实验 |

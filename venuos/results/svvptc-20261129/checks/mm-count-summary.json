@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "results": {
+    "off": {
+      "totals": {
+        "fence_i": 12830,
+        "satp_read": 157,
+        "sfence_global_page": 31562,
+        "sfence_global_all": 96,
+        "satp_write_instruction": 71,
+        "sfence_asid_all": 53
+      },
+      "counts_sha256": "bce6c1e7c28f18fcf1b0c3a8140a6ad82ead7ba2b0f3e64351e97b2d85539050"
+    },
+    "on": {
+      "totals": {
+        "fence_i": 12804,
+        "satp_read": 153,
+        "sfence_global_all": 95,
+        "sfence_global_page": 25580,
+        "satp_write_instruction": 69,
+        "sfence_asid_all": 51
+      },
+      "counts_sha256": "39ab4a42ccbae00f95e0b19269e9b078dcaf1f96119bf9513bcc40c2adccae61"
+    }
+  },
+  "plugin_sha256": "505abcd1edbe84b057dccd1c204cc6a0efb1aaaf0f5939ba21ecbbb575876718",
+  "rootfs_sha256": "7d21841477895902420fd907039042dbb11895780ecbfce30efb82aa318c649c",
+  "scope": "same frozen competition kernel; bounded existing MM transition testcase; kernel instructions only; diagnostic times excluded"
+}

@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Keep the project test entry while selecting the official CPU extension."""
+import json,os,sys,shutil
+from pathlib import Path
+mode=os.environ['VENUOS_QEMU_SVVPTC'];assert mode in ('on','off')
+real='/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64'
+args=sys.argv[1:]
+if any(key in args for key in ('-machine','-M','-kernel')):
+    if '-cpu' in args:
+        i=args.index('-cpu')+1
+        cpu=[part for part in args[i].split(',') if not part.startswith('svvptc=')]
+        args[i]=','.join(cpu+['svvptc='+mode])
+    else:args+=['-cpu','rv64,svvptc='+mode]
+    if os.environ.get('VENUOS_CAPTURE_ROOTFS'):
+        for arg in args:
+            if arg.startswith('id=nvm,'):
+                source=next(part[5:] for part in arg.split(',') if part.startswith('file='))
+                shutil.copyfile(source,os.environ['VENUOS_CAPTURE_ROOTFS'])
+    record=dict(pid=os.getpid(),cpu_svvptc=mode,real=real,args=args)
+    with (Path(__file__).resolve().parents[1]/'qemu-invocations.jsonl').open('a') as log:log.write(json.dumps(record)+'\n')
+    print('VENUOS_SVVPTC_QEMU '+mode,flush=True,file=sys.stderr)
+os.execv(real,[real,*args])
