@@ -70,6 +70,8 @@ def main():
         target.mkdir()
         for name in ('summary.json', 'manifest.json', 'boundaries.json', 'sites.tsv', 'cache-precondition.json', 'entry.asm'):
             shutil.copy2(directory/name, target/name)
+        (target/'entry.asm').write_text('\n'.join(line.rstrip()
+            for line in (directory/'entry.asm').read_text().splitlines())+'\n')
         (target/'boundaries-raw.json.gz').write_bytes(gzip.compress(raw_bytes, mtime=0))
         assert gzip.decompress((target/'boundaries-raw.json.gz').read_bytes()) == raw_bytes
         run = directory/f'{arch}-1'
