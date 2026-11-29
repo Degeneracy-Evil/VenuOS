@@ -184,6 +184,8 @@
 
 74. `components/axcpu/src/mmu.rs`、RV64 的 `arch/riscv64/{mmu,asm}.rs` 与 `platforms/someboot/src/{fdt/{mod,riscv_isa}.rs,smp/{mod,cpu_iter}.rs,arch/riscv64/mod.rs}` 以及 `os/StarryOS/kernel/src/mm/aspace/lifecycle{.rs,/fault_around/batch.rs}` 可扩展真实 Svvptc 能力发现与新 PTE 缺页收尾更新：复用启动选中的 FDT 和 hart 集合，仅在全部 hart 明确支持时省略新 PTE 的预防性本地失效；保留通用映射、旧翻译变更和跨核退休义务。设计与验证见 `SVVPTC.md`，同步维护架构技能中的启动交接说明。
 
+75. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 可通过默认关闭的 `venuos-fork-defer-flush`，仅在 RV64 为从未安装的 fork 子页表复用 `MapConfig::flush=false`；首次安装仍刷新传入 ASID，父 COW 降权和全部回滚/退休义务不变。设计与验证见 `FORK-PTE-FLUSH-20261129.md`。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

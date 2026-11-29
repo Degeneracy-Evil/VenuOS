@@ -1,0 +1,65 @@
+{
+  "commit": "2c7101510165290787e6c3706536bf23bcf35ff5",
+  "started": "2026-11-29T20:54:28+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "dfd70601eb053c22a90d14df5db3f21759f080c2f0fb5fe6d75cea7b5a60a73b",
+        "starryos.bin": "a6d738a223aee4de95cb079fbb8266b5e1e85675b5b98dd3d48b27d76299bfd6",
+        "starryos.axbt": "b5fb69285fd7108b0a0d4b58c8b483e7771dd8985016cc4dd03d00fc7fa2f305",
+        "starryos.axks": "0f8288315d6fc14ee8cfc8c971784882b6b98b31ae841ee41c0b7a0752857126",
+        "starryos.initramfs.cpio": "5352a9db83c2f84f24f33a36b39045297c95798a78bf87f7d2229e21abb15ad7"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/counts/rootfs.img",
+      "image_sha256": "f0d6944e8dd494f57b84a025d86d9574a96f97c39a19abbbebd48bebf91ddff8",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "kernel_kind": "starry",
+  "measurement": "syscalls-and-whole-guest-invalidation-count",
+  "source_worktree": {
+    "dirty": true,
+    "production_patch_sha256": "036ab6a502eccf85838249307c251e6c36c3b4cd96cdafb98c80dd5190cfefcc",
+    "baseline_commit": "2c71015",
+    "production_paths": [
+      "os/StarryOS/kernel/Cargo.toml",
+      "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs"
+    ]
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "sha256": "7d9e1bc4428c022f4c2577ad59856dd6957dd504ec592a709f24f99b3f938a5e"
+  },
+  "build_environment": {
+    "DWARF": "1",
+    "BACKTRACE": "1",
+    "toolchain": "nightly-2026-09-04"
+  },
+  "instrumented": true,
+  "official_workload": true,
+  "guest_command": "/bin/sh /venuos-arch-diagnostic.sh",
+  "frozen_input": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate",
+  "plugin_sha256": "88b2166dac2633afa01b6f236b506770772cc97fc5cc42602c0c8e892775f96f",
+  "plugin_source_sha256": "a6fb154f07804f1c66d02b9a3ce8c5712fa1c7688c77d04da20bd0d3e228d3bd",
+  "driver_sha256": "42b6304b6594c003416d8644787d63d59d84409f5cc50dce43911488ffca5507",
+  "scope": "Official QEMU; Svvptc enabled; clone parent return matching plus all privilege modes. Diagnostic elapsed time excluded from native comparisons.",
+  "firmware": {
+    "path": "/home/wzy/opt/qemu-10.0.2/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin",
+    "sha256": "0e6f495e3313e6e2a6e7d5a5dd613a76623bc65c230b6058bb60c372331ef12c"
+  },
+  "site_observer": {
+    "plugin": "/home/wzy/Venuos/venuos/logs/mmu-instructions-20261129/mmu-instructions.so",
+    "plugin_sha256": "505abcd1edbe84b057dccd1c204cc6a0efb1aaaf0f5939ba21ecbbb575876718",
+    "source_sha256": "a8ea93f19ae26134138201e99b364ac39de2a6e48bfd5b97a6fe11d25e990e10",
+    "calibration_sha256": "318cbb5c1abbb7e5d698d7cf49a1bed2901288a0843a4ec5f729a27766ae9019",
+    "caller_calibration_sha256": "6f6e1c52d8a96293a43406f62df72891545307995b393b238d3ff77d048000c2",
+    "scope": "High kernel PCs only; independent per-plugin marker callbacks may have a small cross-CPU window skew. Whole-guest totals remain in counts.json."
+  }
+}

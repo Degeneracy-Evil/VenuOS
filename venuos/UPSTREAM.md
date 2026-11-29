@@ -591,3 +591,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 65. RV64 新 PTE 可见性
 
 `platforms/someboot/src/fdt/{mod,riscv_isa}.rs` 增加对启动选中 hart 的 Svvptc 声明解析与完整集合测试。启动接入复用 `smp/{mod,cpu_iter}.rs` 的同一固件来源，RV64 架构边界向 `ax_cpu::mmu` 发布全机交集；CPU `mmu.rs` 与 `arch/riscv64/{mmu,asm}.rs` 增加只针对新 PTE 的缺页更新入口；`aspace/lifecycle.rs` 与 `lifecycle/fault_around/batch.rs` 仅在缺失前像重新校验并成功安装后使用，原更新入口、默认及未知能力维持原行为。不得省略通用映射、权限变更或退休协议。设计、验证及性能记录位于 `SVVPTC.md`，`.agents/skills/arch-platform-porting/SKILL.md` 同步交接契约。
+
+## 66. RV64 未安装子页表的映射失效
+
+`os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 在默认关闭的 `venuos-fork-defer-flush` 下，仅对 RV64 从未安装的 COW 子页表使用既有 `MapConfig::flush=false`。限定在既有 fork 构建调用链，沿用首次安装传入 ASID 的失效；父权限发布、所有者登记、回滚及退休不变。Cargo feature 接线沿用既有接缝，路径已在 `upstream-touched.txt` 登记。设计、审查边界及验证见 `FORK-PTE-FLUSH-20261129.md`。

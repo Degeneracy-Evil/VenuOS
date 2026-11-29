@@ -1,0 +1,45 @@
+{
+  "commit": "2c7101510165290787e6c3706536bf23bcf35ff5",
+  "started": "2026-11-29T20:53:50+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "dfd70601eb053c22a90d14df5db3f21759f080c2f0fb5fe6d75cea7b5a60a73b",
+        "starryos.bin": "a6d738a223aee4de95cb079fbb8266b5e1e85675b5b98dd3d48b27d76299bfd6",
+        "starryos.axbt": "73f7f2c2a93ace9917882c078d305e1e1bf6e808e0e04de42ed7620b3c82b802",
+        "starryos.axks": "6e5252d6da2918ce6eb198a7c4dd0b2efeba502c80d77e233a17ec26dcfa0cb7",
+        "starryos.initramfs.cpio": "591270cecc171dc3a51df250de61f070e830c3535ab3f87931ee90d5de735d60"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/sdcard-rv-pub.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "kernel_kind": "starry",
+  "measurement": "RV64 fork child flush candidate; Svvptc remains enabled in timing",
+  "source_worktree": {
+    "dirty": true,
+    "production_patch_sha256": "036ab6a502eccf85838249307c251e6c36c3b4cd96cdafb98c80dd5190cfefcc",
+    "baseline_commit": "2c71015",
+    "production_paths": [
+      "os/StarryOS/kernel/Cargo.toml",
+      "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs"
+    ]
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "sha256": "7d9e1bc4428c022f4c2577ad59856dd6957dd504ec592a709f24f99b3f938a5e"
+  },
+  "build_environment": {
+    "DWARF": "1",
+    "BACKTRACE": "1",
+    "toolchain": "nightly-2026-09-04"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "system": "venuos",
+  "result": {
+    "arch": "rv64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": 675.68,
+    "wall_s": 735.0364640969783,
+    "rss_peak": 3111641088,
+    "mean_cpu_percent": 328.1910831599723,
+    "measurement": "syscalls-and-whole-guest-invalidation-count",
+    "phases": {
+      "compile_begin_s": 57.38327633962035,
+      "compile_end_s": 734.8780722077936
+    }
+  },
+  "clone_entries": 1857,
+  "clone_parent_returns": 1857,
+  "clone_return_matching_complete": true,
+  "clone3_unknown_flags": 0,
+  "counts_sha256": "f87ddcd50836ad5bee8194ba45cdb772a0b05ed9e47fe993eda9168d500739a6",
+  "scope": "Official QEMU; Svvptc enabled; clone parent return matching plus all privilege modes. Diagnostic elapsed time excluded from native comparisons.",
+  "site_counts_sha256": "d68902459a97f59dc2f888c72797fbca83fe177c919ae9d19560daa3f93bd360",
+  "site_observer_totals": {
+    "satp_read": 49353,
+    "satp_write_instruction": 23621,
+    "sfence_global_all": 22230,
+    "sfence_global_page": 2588297,
+    "sfence_asid_all": 23075,
+    "sfence_asid_page": 0,
+    "fence_i": 2756412
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-rootfs.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+  ],
+  "source": "test-suit/starryos/qemu/system/bugfix-clone3-badsize/src/main.c",
+  "source_sha256": "a41904a1ba66e2c966a76f92035fb6c63765ee68b14327f9456c73cbbfa68d36"
+}

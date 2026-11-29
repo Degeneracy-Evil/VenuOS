@@ -11,7 +11,7 @@ use ax_memory_addr::{
 };
 use ax_runtime::hal::{
     mem::phys_to_virt,
-    paging::{MappingFlags, PageTable, PageTableEntry, PagingError},
+    paging::{MapConfig, MappingFlags, PageTable, PageTableEntry, PagingError},
 };
 
 #[cfg(all(test, axtest))]
@@ -1865,10 +1865,30 @@ impl MappingExecution for CowBackend {
                 return Err(StarryError::BadState);
             }
             page.prepare_executable_mapping(paddr, page_size, cow_flags);
-            if let Err(err) = transaction
-                .page_table_mut()
-                .map_page(vaddr, paddr, page_size, cow_flags)
-            {
+            let mapped = if cfg!(all(
+                feature = "venuos-fork-defer-flush",
+                target_arch = "riscv64"
+            )) {
+                // try_clone owns this fresh, never-installed child root until
+                // all PTE owners and the parent's COW shootdown are published.
+                // RV64 installs SATP and invalidates the incoming ASID before
+                // any CPU can use it, including a reused numeric ASID. These
+                // occupied parent leaves already have valid sizes/alignment.
+                // Keep rollback invalidation and parent protection unchanged.
+                transaction.page_table_mut().map(&MapConfig {
+                    vaddr,
+                    paddr,
+                    size: page_size,
+                    pte: cow_flags,
+                    allow_huge: page_size > PAGE_SIZE_4K,
+                    flush: false,
+                })
+            } else {
+                transaction
+                    .page_table_mut()
+                    .map_page(vaddr, paddr, page_size, cow_flags)
+            };
+            if let Err(err) = mapped {
                 return Err(err.into());
             }
             // The parent's slot is the strong owner until the unpublished

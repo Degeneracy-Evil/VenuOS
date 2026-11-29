@@ -1,0 +1,101 @@
+{
+  "started": "2026-11-29T21:16:55.184803+08:00",
+  "driver_sha256": "4f859083bbf6df0b915a8fe1e7329e7a2860ff3e60eff935ae98913bdd198c37",
+  "sources": {
+    "control": {
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate",
+      "manifest_sha256": "267a6bd5a1f26cc245719ede2b43087e3c226a7b24d948c50c82de521992541f"
+    },
+    "candidate": {
+      "directory": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate",
+      "manifest_sha256": "04f65a407aa9b05ce1a72048332beb45d227542539767388eeb03864e7281ef2"
+    }
+  },
+  "firmware": "/home/wzy/opt/qemu-10.0.2/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin",
+  "firmware_sha256": "0e6f495e3313e6e2a6e7d5a5dd613a76623bc65c230b6058bb60c372331ef12c",
+  "expected_placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117
+    ],
+    "memory_policy": "host default; NUMA memory binding not enforced"
+  },
+  "dependencies": {
+    "buildstorm-baseline.py": "929aba9247febe6eead13e9506e6bfbdedb8f5ff90e3f9c4c2dfe368abc80aaf",
+    "run-frozen-buildstorm.py": "9e9efe44c3726a422fe4c4629119b6e3aff0c484c6e1621d7c5b2c0dd8a2727b",
+    "qemu_pinning.py": "5f176f8e1946a2b35109483b69458cdfa69c8075c8bcf3c7b17ade036034d996",
+    "run-qemu.sh": "1ca3d1ea689a34528eb1894fae5ee646a0049e99665ec0ba8395e7682ae7d01f"
+  },
+  "schedule": [
+    {
+      "variant": "control",
+      "round": 1
+    },
+    {
+      "variant": "candidate",
+      "round": 1
+    },
+    {
+      "variant": "candidate",
+      "round": 2
+    },
+    {
+      "variant": "control",
+      "round": 2
+    },
+    {
+      "variant": "control",
+      "round": 3
+    },
+    {
+      "variant": "candidate",
+      "round": 3
+    }
+  ],
+  "scope": "Fixed official QEMU and original disk; Svvptc on in every run. Three interleaved pairs. No plugins/GDB/builds/concurrent VMs."
+}

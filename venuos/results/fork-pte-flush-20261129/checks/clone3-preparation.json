@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/home/wzy/opt/riscv64-linux-musl-cross/bin/riscv64-linux-musl-gcc",
+    "-O2",
+    "-static",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "/home/wzy/Venuos/test-suit/starryos/qemu/system/bugfix-clone3-badsize/src/main.c",
+    "-o",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-badsize"
+  ],
+  "source": "/home/wzy/Venuos/test-suit/starryos/qemu/system/bugfix-clone3-badsize/src/main.c",
+  "source_sha256": "a41904a1ba66e2c966a76f92035fb6c63765ee68b14327f9456c73cbbfa68d36",
+  "binary_sha256": "fedf27d069a02a414f125b7721116e94a5f1d7549dbeaee51ab519046e1ecb87",
+  "readback_sha256": "fedf27d069a02a414f125b7721116e94a5f1d7549dbeaee51ab519046e1ecb87",
+  "original_rootfs_sha256": "ecf53a1388a7514ed204c6f63f1c920a5624ff888ce995fbdaf8fabfa7593d23",
+  "rootfs_sha256": "ae7a96113b1a249a47d996e12daf1fa0f205ec9a50168b8c4a6c996ba1b82273",
+  "scope": "Existing C regression compiled unchanged; injected only into a private prepared rootfs. Actual execution remains cargo xtask starry test qemu with fixed candidate ELF."
+}

@@ -1,0 +1,35 @@
+{
+  "command": [
+    "/home/wzy/Venuos/venuos/scripts/run-qemu.sh",
+    "--arch",
+    "rv64",
+    "--kernel",
+    "linux",
+    "--kernel-bin",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64/assets/rv64/linux.kernel",
+    "--image",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-rootfs.img",
+    "--smp",
+    "4",
+    "--mem",
+    "512M",
+    "--append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "--cmd",
+    "/usr/bin/starry-test-suit/clone3-badsize; rc=$?; echo FORK_CLONE3_LINUX_RC=$rc; poweroff -f",
+    "--wait",
+    "20",
+    "--timeout",
+    "80",
+    "--log",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-linux-console.log"
+  ],
+  "env_overrides": {
+    "QEMU_BIN_DIR": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/qemu-bin"
+  },
+  "kernel_sha256": {
+    "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+    "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+  },
+  "rootfs_sha256": "ae7a96113b1a249a47d996e12daf1fa0f205ec9a50168b8c4a6c996ba1b82273"
+}

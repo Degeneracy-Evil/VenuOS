@@ -1,0 +1,53 @@
+{
+  "command": [
+    "/home/wzy/Venuos/venuos/scripts/run-qemu.sh",
+    "--arch",
+    "rv64",
+    "--kernel",
+    "linux",
+    "--kernel-bin",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64/assets/rv64/linux.kernel",
+    "--image",
+    "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/mm-rootfs.img",
+    "--smp",
+    "4",
+    "--mem",
+    "512M",
+    "--append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "--cmd",
+    "mount -t proc proc /proc; mount -t sysfs sysfs /sys; /usr/bin/starry-test-suit/mm-transition-safety; rc=$?; echo FORK_LINUX_MM_RC=$rc; poweroff -f",
+    "--wait",
+    "20",
+    "--timeout",
+    "100",
+    "--log",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/linux-mm-console.log"
+  ],
+  "source_manifest": {
+    "kernel_kind": "linux",
+    "linux_version": "6.12.116",
+    "assets": {
+      "rv64": {
+        "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "qemu_version": "QEMU emulator version 10.0.2",
+        "image": "/home/wzy/sdcard-rv-pub.img",
+        "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+        "smp": 12,
+        "memory": "8G",
+        "kernel_sha256": {
+          "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+          "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+        }
+      }
+    },
+    "frozen_at": "2026-11-27T15:17:04.412167+08:00",
+    "original_linux_input": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64"
+  },
+  "rootfs_sha256": "ecf53a1388a7514ed204c6f63f1c920a5624ff888ce995fbdaf8fabfa7593d23",
+  "env_overrides": {
+    "QEMU_BIN_DIR": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/qemu-bin",
+    "VENUOS_QEMU_SVVPTC": "on"
+  }
+}
