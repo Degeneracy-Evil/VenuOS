@@ -182,6 +182,8 @@
 
 73. `components/axcpu/src/arch/riscv64/{capability,local_state,timer}.rs` 与 `platforms/someboot/src/arch/riscv64/mod.rs` 可在原系统定时器边界加入每核 Sstc 探测与直接比较器写入，保留不可访问时的 SBI 回退、原截止时间与中断语义。探测复用原 CSR 临时向量，状态存于原 CPU 保留区，不新增全局逐核表；设计与验证见 `TIMER-SSTC.md`。
 
+74. `components/axcpu/src/mmu.rs`、RV64 的 `arch/riscv64/{mmu,asm}.rs` 与 `platforms/someboot/src/{fdt/{mod,riscv_isa}.rs,smp/{mod,cpu_iter}.rs,arch/riscv64/mod.rs}` 以及 `os/StarryOS/kernel/src/mm/aspace/lifecycle{.rs,/fault_around/batch.rs}` 可扩展真实 Svvptc 能力发现与新 PTE 缺页收尾更新：复用启动选中的 FDT 和 hart 集合，仅在全部 hart 明确支持时省略新 PTE 的预防性本地失效；保留通用映射、旧翻译变更和跨核退休义务。设计与验证见 `SVVPTC.md`，同步维护架构技能中的启动交接说明。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

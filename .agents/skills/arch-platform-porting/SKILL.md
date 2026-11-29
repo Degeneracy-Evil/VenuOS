@@ -155,6 +155,10 @@ Starry perf 使用 `ax_cpu::pmu::Pmu` 的有作用域会话；Linux event/cache 
 
 RV64 系统定时器在绑定 CPU 区域后的早期初始化探测本 hart 的 `stimecmp` 可访问性，结果由 `ax_cpu::timer` 保存在原 `CpuEntryState` 保留区；不能把 BSP 能力当作全机权限。直接比较器设置、停止与 SBI 回退都保持同一 IRQ 排除和截止时间契约。修改该路径时分别验证 QEMU `sstc=true/false`，并核对探测保留 `sscratch`、`stvec` 和 SIE；计时不带诊断探针。
 
+## RV64 新 PTE 可见性
+
+Svvptc 只允许省略无效到有效 PTE 更新的预防性失效。someboot 在最终高地址 CPU 元数据初始化时复用 `CpuIdIter::source_fdt` 的固件来源和硬件 ID 集合，全部选中 hart 唯一且明确声明支持后，才在释放次处理器前向 `ax_cpu::mmu` 发布全机能力。缺失、歧义、畸形描述或非 FDT 拓扑保留保守路径，不能只根据启动核或 QEMU 名称开启。只有重新校验 `NotMapped` 前像后成功安装的用户缺页可调用 `update_mmu_cache_new_mapping`，其 RV64 优化后端保留编译器内存屏障；原 `update_mmu_cache` 继续严格刷新。通用 `map_page`、COW 替换、权限收紧、解除映射、跨核确认及帧退休保持原有义务。用相同内核分别验证 QEMU `svvptc=on/off`，并运行真实用户内存转换与独立指令计数；无负条目缓存的 QEMU 通过不替代实体硬件的有界可见性证明。设计见 `venuos/SVVPTC.md`。
+
 ## CPU 启动容量
 
 容量发现与归一化由 someboot 的 `fdt::CpuCapacities` 完成，按启动层选中集合的硬件 ID 匹配节点，不以设备树顺序重建逻辑编号。容量与元数据填充必须复用同一个 `CpuIdIter` 的来源选择；仅 FDT 拓扑允许读取 FDT 容量，ACPI 拓扑在没有自身容量实现时统一使用 1024，不能因两个固件表中的数字 ID 相同而混用。完整容量随 `PerCpuMeta` 在最终高地址初始化并通过已有 Release/Acquire 发布；运行期经 `CpuTopologyIf::cpu_capacity()` 读取，不解析固件、不新建惰性容量表。参照 [CPU 启动容量设计](../../../docs/design/cpu-capacity-topology.md) 中固定 Linux 版本的整组缺失回退、等频假设和零容量语义。没有可信容量来源时全部为 1024，禁止按 A55/A76 型号猜权重；整数归一化可能为零，消费者须处理后才能除法。

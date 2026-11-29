@@ -1219,7 +1219,13 @@ impl MmPin {
         if matches!(result, FaultResult::Handled) {
             #[cfg(feature = "venuos-fault-metrics")]
             let timer = Timer::start();
-            ax_cpu::mmu::update_mmu_cache(vaddr);
+            // Apply revalidated this preimage under the MM lock. Only fresh
+            // user leaves may rely on bounded visibility instead of a fence.
+            if preimage == super::FaultPteSnapshot::NotMapped {
+                ax_cpu::mmu::update_mmu_cache_new_mapping(vaddr);
+            } else {
+                ax_cpu::mmu::update_mmu_cache(vaddr);
+            }
             #[cfg(feature = "venuos-fault-metrics")]
             if let Some(timer) = timer {
                 timer.finish(Stage::LocalTlb, self.id().get());

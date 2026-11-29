@@ -2,11 +2,14 @@ mod capacity;
 pub(crate) use capacity::{CPU_CAPACITY_SCALE, CpuCapacities};
 mod earlycon;
 mod memory;
-
+#[cfg(any(target_arch = "riscv64", test))]
+mod riscv_isa;
 pub use earlycon::setup_earlycon;
 use kernutil::StaticCell;
 #[allow(unused)]
 pub use memory::{init_memory_map, memories};
+#[cfg(target_arch = "riscv64")]
+pub(crate) use riscv_isa::all_cpus_have_svvptc;
 
 use crate::mem::phys_to_virt;
 

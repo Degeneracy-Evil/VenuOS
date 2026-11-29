@@ -29,6 +29,23 @@ use crate::{mem::__kimage_va_to_pa, smp::cpu_area_virtual_region};
 static KERNEL_PAGE_TABLE_ADDR: AtomicUsize = AtomicUsize::new(0);
 static TIMEBASE_FREQ: AtomicUsize = AtomicUsize::new(0);
 
+pub(crate) fn init_mmu_capabilities(
+    fdt: Option<fdt_raw::Fdt<'_>>,
+    hardware_ids: impl IntoIterator<Item = usize>,
+) {
+    let supported = crate::fdt::all_cpus_have_svvptc(fdt, hardware_ids);
+    if supported {
+        // SAFETY: the selected firmware source uniquely advertises Svvptc on
+        // every possible hart. CPU metadata is still private, so no secondary
+        // can run before this boot-time policy is established.
+        unsafe { ax_cpu::mmu::enable_svvptc() };
+    }
+    println!(
+        "RISC-V Svvptc new-PTE visibility: {}",
+        if supported { "enabled" } else { "disabled" }
+    );
+}
+
 pub struct Arch;
 
 impl ArchTrait for Arch {

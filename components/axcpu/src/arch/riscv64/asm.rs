@@ -213,12 +213,23 @@ pub fn flush_tlb(vaddr: Option<VirtAddr>) {
 
 /// Makes a page-table entry installed by the local page-fault handler visible
 /// before retrying the faulting instruction.
-///
-/// RISC-V permits implementations to cache invalid entries, so an `SFENCE.VMA`
-/// is required after turning an invalid entry into a valid one.
 #[inline]
 pub fn update_mmu_cache(vaddr: VirtAddr) {
     flush_tlb(Some(vaddr));
+}
+
+/// Publishes a freshly valid user PTE before retrying a faultable access.
+/// Svvptc permits bounded visibility and thus additional recoverable faults;
+/// it does not replace invalidation of an existing valid translation.
+#[inline]
+pub fn update_mmu_cache_new_mapping(vaddr: VirtAddr) {
+    if super::mmu::svvptc_available() {
+        // Keep the compiler memory barrier provided by the fence assembly.
+        // Firmware-proven Svvptc supplies the hardware visibility guarantee.
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+    } else {
+        update_mmu_cache(vaddr);
+    }
 }
 
 /// Writes the Supervisor Trap Vector Base Address register (`stvec`).

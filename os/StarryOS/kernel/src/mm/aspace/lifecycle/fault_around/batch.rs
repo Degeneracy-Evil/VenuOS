@@ -246,7 +246,9 @@ impl MmPin {
         }
         if installed {
             for range in ranges {
-                ax_cpu::mmu::update_mmu_cache(range.start);
+                // Preparation selected absent leaves; apply revalidated every
+                // preimage before publishing this optional read-only batch.
+                ax_cpu::mmu::update_mmu_cache_new_mapping(range.start);
             }
         }
         // Keep all backing alive through cancellation, pending TLB service

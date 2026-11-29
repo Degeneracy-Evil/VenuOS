@@ -587,3 +587,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `components/axcpu/src/arch/riscv64/{capability,local_state,timer}.rs` 复用原保留 CSR 的探测向量，每核检测 `stimecmp` 的实际可访问性并存入原 CPU 架构保留区。`platforms/someboot/src/arch/riscv64/mod.rs` 在本地 IRQ 排除下优先写比较器，不支持时保留 SBI；截止时间、停止值和原来源控制不变。设计、功能证明和分离的计时/计数见 `TIMER-SSTC.md`。本地实验提交保留候选；计时未测出稳定收益，选定生产冻结基线不变。
 
 `.agents/skills/arch-platform-porting/SKILL.md` 同步记录逐核探测、寄存器保留以及 Sstc/SBI 双路径验证约束。
+
+## 65. RV64 新 PTE 可见性
+
+`platforms/someboot/src/fdt/{mod,riscv_isa}.rs` 增加对启动选中 hart 的 Svvptc 声明解析与完整集合测试。启动接入复用 `smp/{mod,cpu_iter}.rs` 的同一固件来源，RV64 架构边界向 `ax_cpu::mmu` 发布全机交集；CPU `mmu.rs` 与 `arch/riscv64/{mmu,asm}.rs` 增加只针对新 PTE 的缺页更新入口；`aspace/lifecycle.rs` 与 `lifecycle/fault_around/batch.rs` 仅在缺失前像重新校验并成功安装后使用，原更新入口、默认及未知能力维持原行为。不得省略通用映射、权限变更或退休协议。设计、验证及性能记录位于 `SVVPTC.md`，`.agents/skills/arch-platform-porting/SKILL.md` 同步交接契约。
