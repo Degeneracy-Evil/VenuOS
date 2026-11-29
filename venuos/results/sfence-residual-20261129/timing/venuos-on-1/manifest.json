@@ -1,0 +1,43 @@
+{
+  "kernel_kind": "starry",
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "c62ef45bbe9e4bddb01079a93368cf7fb021dae12cfac02d06aa303a79e2c42e",
+        "starryos.bin": "a7815fe18d259008386b37a0c5a1bf6faa3e96fd54dcafb616b364df085ea480",
+        "starryos.axbt": "73f7f2c2a93ace9917882c078d305e1e1bf6e808e0e04de42ed7620b3c82b802",
+        "starryos.axks": "6e5252d6da2918ce6eb198a7c4dd0b2efeba502c80d77e233a17ec26dcfa0cb7",
+        "starryos.initramfs.cpio": "591270cecc171dc3a51df250de61f070e830c3535ab3f87931ee90d5de735d60"
+      },
+      "qemu": "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-build/qemu-system-riscv64",
+      "qemu_sha256": "49a07d3e77d940fb42028e349159870531bbcc4cdcb01ed69f32081146404e7d",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/timing/venuos-on-1/rootfs.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "official_workload": true,
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+  "instrumented": false,
+  "diagnostic_emulator": true,
+  "sfence_page": "on",
+  "measurement": "diagnostic QEMU SFENCE model; not an official score",
+  "frozen_input": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate",
+  "source_manifest_sha256": "267a6bd5a1f26cc245719ede2b43087e3c226a7b24d948c50c82de521992541f",
+  "firmware": "/home/wzy/opt/qemu-10.0.2/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin",
+  "firmware_sha256": "0e6f495e3313e6e2a6e7d5a5dd613a76623bc65c230b6058bb60c372331ef12c",
+  "commit": "14181b70ae3b5fadde77f3879b9fd81fff9045ea",
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+    "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+  },
+  "source_worktree": {
+    "dirty": false,
+    "production_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

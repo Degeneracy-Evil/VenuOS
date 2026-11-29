@@ -1,0 +1,46 @@
+--- a/target/riscv/cpu_cfg.h
++++ b/target/riscv/cpu_cfg.h
+@@ -39,0 +40,2 @@
++    /* Diagnostic translation-cache model, not an ISA extension. */
++    bool venuos_sfence_page;
+--- a/target/riscv/cpu.c
++++ b/target/riscv/cpu.c
+@@ -2929,0 +2930 @@
++    DEFINE_PROP_BOOL("x-sfence-page", RISCVCPU, cfg.venuos_sfence_page, false),
+--- a/target/riscv/helper.h
++++ b/target/riscv/helper.h
+@@ -138,0 +139 @@
++DEF_HELPER_2(tlb_flush_page_diagnostic, void, env, tl)
+--- a/target/riscv/insn_trans/trans_privileged.c.inc
++++ b/target/riscv/insn_trans/trans_privileged.c.inc
+@@ -158 +158,5 @@
+-    gen_helper_tlb_flush(tcg_env);
++    if (ctx->cfg_ptr->venuos_sfence_page && a->rs1 != 0) {
++        gen_helper_tlb_flush_page_diagnostic(tcg_env, get_gpr(ctx, a->rs1, EXT_NONE));
++    } else {
++        gen_helper_tlb_flush(tcg_env);
++    }
+--- a/target/riscv/op_helper.c
++++ b/target/riscv/op_helper.c
+@@ -567,0 +568,21 @@
++void helper_tlb_flush_page_diagnostic(CPURISCVState *env, target_ulong addr)
++{
++    CPUState *cs = env_cpu(env);
++    if (!env->virt_enabled &&
++        (env->priv == PRV_U ||
++         (env->priv == PRV_S && get_field(env->mstatus, MSTATUS_TVM)))) {
++        riscv_raise_exception(env, RISCV_EXCP_ILLEGAL_INST, GETPC());
++    } else if (env->virt_enabled &&
++               (env->priv == PRV_U || get_field(env->hstatus, HSTATUS_VTVM))) {
++        riscv_raise_exception(env, RISCV_EXCP_VIRT_INSTRUCTION_FAULT, GETPC());
++    } else {
++        /* Keep the existing conservative path for virtualized translations. */
++        if (env->virt_enabled) {
++            tlb_flush(cs);
++        } else {
++            /* All ASIDs/MMU contexts; large-page fallback is owned by cputlb. */
++            tlb_flush_page(cs, addr);
++        }
++    }
++}
++

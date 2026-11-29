@@ -1,0 +1,160 @@
+[
+  {
+    "name": "translation-off",
+    "command": [
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-build/qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-bios",
+      "none",
+      "-nographic",
+      "-m",
+      "128M",
+      "-smp",
+      "1",
+      "-cpu",
+      "rv64,x-sfence-page=off",
+      "-kernel",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/translation.elf"
+    ],
+    "returncode": 0,
+    "log_sha256": "b779a9dc52284284d9d075a8e1a385cb2f78e7a437a074c355326934597fbd7f",
+    "elf_sha256": "6878881cc62fbb30ad0c3dd2b64de5bd08f4fe0a192a20a3fbec26132db0fe43"
+  },
+  {
+    "name": "target-mutant-off",
+    "command": [
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-build/qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-bios",
+      "none",
+      "-nographic",
+      "-m",
+      "128M",
+      "-smp",
+      "1",
+      "-cpu",
+      "rv64,x-sfence-page=off",
+      "-kernel",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/target_sfence-nop.elf"
+    ],
+    "returncode": 1,
+    "log_sha256": "d8c44eb189a48680727a86840a161609a8aadd6c662872e63580b44a8e023d6c",
+    "elf_sha256": "2971df2926668ef37212f105242376da0cf0d1a760606b61d1d48ae79da3666e"
+  },
+  {
+    "name": "translation-on",
+    "command": [
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-build/qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-bios",
+      "none",
+      "-nographic",
+      "-m",
+      "128M",
+      "-smp",
+      "1",
+      "-cpu",
+      "rv64,x-sfence-page=on",
+      "-kernel",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/translation.elf"
+    ],
+    "returncode": 0,
+    "log_sha256": "5b1b412a98699cbb4fe60fb452da404229a5463b3930f8fddabe9a422eee9ab2",
+    "elf_sha256": "6878881cc62fbb30ad0c3dd2b64de5bd08f4fe0a192a20a3fbec26132db0fe43"
+  },
+  {
+    "name": "target-mutant-on",
+    "command": [
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-build/qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-bios",
+      "none",
+      "-nographic",
+      "-m",
+      "128M",
+      "-smp",
+      "1",
+      "-cpu",
+      "rv64,x-sfence-page=on",
+      "-kernel",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/target_sfence-nop.elf"
+    ],
+    "returncode": 1,
+    "log_sha256": "d8c44eb189a48680727a86840a161609a8aadd6c662872e63580b44a8e023d6c",
+    "elf_sha256": "2971df2926668ef37212f105242376da0cf0d1a760606b61d1d48ae79da3666e"
+  },
+  {
+    "name": "global-mutant-on",
+    "command": [
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-build/qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-bios",
+      "none",
+      "-nographic",
+      "-m",
+      "128M",
+      "-smp",
+      "1",
+      "-cpu",
+      "rv64,x-sfence-page=on",
+      "-kernel",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/global_sfence-nop.elf"
+    ],
+    "returncode": 1,
+    "log_sha256": "b6a0853ddbf29419e57b771e53459cc28d4166671b926c946c9ce5f8b017d24a",
+    "elf_sha256": "4a04b845bcd32a490d323c28f4af8e9a9a7681f29d563b755b078e568abd409d"
+  },
+  {
+    "name": "counter-user",
+    "command": [
+      "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-bios",
+      "none",
+      "-nographic",
+      "-m",
+      "128M",
+      "-smp",
+      "1",
+      "-cpu",
+      "rv64",
+      "-kernel",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/syscalls-user.elf",
+      "-plugin",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/syscalls.so,out=/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/counts-user.json,begin_pc=80020060,end_pc=800200fc"
+    ],
+    "returncode": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "elf_sha256": "94316bb48d4d4fbf08929b0cd6f20c57384fde199fef8896eeb605e2566aedeb"
+  },
+  {
+    "name": "counter-machine",
+    "command": [
+      "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "-machine",
+      "virt",
+      "-bios",
+      "none",
+      "-nographic",
+      "-m",
+      "128M",
+      "-smp",
+      "1",
+      "-cpu",
+      "rv64",
+      "-kernel",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/syscalls-machine.elf",
+      "-plugin",
+      "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/syscalls.so,out=/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/calibration-v3/counts-machine.json,begin_pc=8002003c,end_pc=800200e4"
+    ],
+    "returncode": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "elf_sha256": "5f40f66cbd27fba82b30e4f09ba11f61393cd05a288e137ed29f395366c97e64"
+  }
+]

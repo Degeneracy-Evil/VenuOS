@@ -1,0 +1,32 @@
+{
+  "kernel_kind": "linux",
+  "linux_version": "6.12.116",
+  "assets": {
+    "rv64": {
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/count-linux/rootfs.img",
+      "image_sha256": "f0d6944e8dd494f57b84a025d86d9574a96f97c39a19abbbebd48bebf91ddff8",
+      "smp": 12,
+      "memory": "8G",
+      "kernel_sha256": {
+        "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+        "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+      }
+    }
+  },
+  "frozen_at": "2026-11-27T15:17:04.412167+08:00",
+  "original_linux_input": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "measurement": "syscalls-and-whole-guest-invalidation-count",
+  "instrumented": true,
+  "official_workload": true,
+  "guest_command": "/bin/sh /venuos-arch-diagnostic.sh",
+  "frozen_input": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64",
+  "plugin_sha256": "88b2166dac2633afa01b6f236b506770772cc97fc5cc42602c0c8e892775f96f",
+  "plugin_source_sha256": "a6fb154f07804f1c66d02b9a3ce8c5712fa1c7688c77d04da20bd0d3e228d3bd",
+  "driver_sha256": "0bd4288760217e1f6561749ee41f3ec18b3befbaccd2ee6ba220eb0f07f28c17",
+  "scope": "Official QEMU; Svvptc enabled; clone parent return matching plus all privilege modes. Diagnostic elapsed time excluded from native comparisons."
+}
