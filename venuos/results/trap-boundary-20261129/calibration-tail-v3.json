@@ -1,0 +1,122 @@
+{
+  "passed": true,
+  "paths": [
+    {
+      "path_ids": [
+        0
+      ],
+      "path": [
+        "kernel_trap"
+      ],
+      "entries": 100,
+      "completed": 100,
+      "cpu_ns": 3942275,
+      "self_cpu_ns": 3942275,
+      "completed_cpu_ns": 3942275,
+      "span_wall_ns": 3992277,
+      "irq_dispatch_ns": 0,
+      "irq_return_ns": 0,
+      "plans": 0,
+      "switches": 0,
+      "censored": 0,
+      "mean_completed_cpu_us": 39.42275,
+      "mean_completed_wall_us": 39.92277
+    },
+    {
+      "path_ids": [
+        1
+      ],
+      "path": [
+        "hal_irq"
+      ],
+      "entries": 100,
+      "completed": 100,
+      "cpu_ns": 248582,
+      "self_cpu_ns": 92171,
+      "completed_cpu_ns": 248582,
+      "span_wall_ns": 4732617,
+      "irq_dispatch_ns": 53429,
+      "irq_return_ns": 195153,
+      "plans": 0,
+      "switches": 100,
+      "censored": 0,
+      "mean_completed_cpu_us": 2.4858200000000004,
+      "mean_completed_wall_us": 47.32617
+    },
+    {
+      "path_ids": [
+        1,
+        3
+      ],
+      "path": [
+        "hal_irq",
+        "irq_return_preempt"
+      ],
+      "entries": 100,
+      "completed": 100,
+      "cpu_ns": 156411,
+      "self_cpu_ns": 156411,
+      "completed_cpu_ns": 156411,
+      "span_wall_ns": 4545875,
+      "irq_dispatch_ns": 0,
+      "irq_return_ns": 0,
+      "plans": 0,
+      "switches": 0,
+      "censored": 0,
+      "mean_completed_cpu_us": 1.56411,
+      "mean_completed_wall_us": 45.45875
+    }
+  ],
+  "shorts": {
+    "save_kernel": {
+      "calls": 0,
+      "cpu_ns": 0,
+      "mean_cpu_us": null
+    },
+    "save_user": {
+      "calls": 0,
+      "cpu_ns": 0,
+      "mean_cpu_us": null
+    },
+    "restore_kernel": {
+      "calls": 0,
+      "cpu_ns": 0,
+      "mean_cpu_us": null
+    },
+    "restore_user": {
+      "calls": 0,
+      "cpu_ns": 0,
+      "mean_cpu_us": null
+    },
+    "enter_user_including_restore": {
+      "calls": 0,
+      "cpu_ns": 0,
+      "mean_cpu_us": null
+    },
+    "raw_context_switch": {
+      "calls": 200,
+      "cpu_ns": 67898,
+      "mean_cpu_us": 0.33949
+    },
+    "return_transition_kernel": {
+      "calls": 0,
+      "cpu_ns": 0,
+      "mean_cpu_us": null
+    },
+    "return_transition_user": {
+      "calls": 0,
+      "cpu_ns": 0,
+      "mean_cpu_us": null
+    }
+  },
+  "kernel_cpu_s": 0.004400197,
+  "user_cpu_s": 0.0,
+  "probe_cpu_s": 0.000440553,
+  "contexts": 2,
+  "censored_frames": 0,
+  "raw_switches": 200,
+  "resumed_scopes": 100,
+  "migrated_resumptions": 0,
+  "host_window_s": 0.004853925,
+  "maximum_stop_observation_lag_s": 4.4e-07
+}

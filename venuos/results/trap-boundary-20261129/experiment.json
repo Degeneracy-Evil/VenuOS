@@ -1,0 +1,14 @@
+{
+  "cc": "cc -std=c11 -O2 -Wall -Wextra -Werror -fPIC -shared -I/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/include/qemu venuos/probes/trap-boundary/plugin.c -o venuos/logs/trap-boundary-20261129/trap-boundary-v3.so $(pkg-config --cflags --libs glib-2.0)",
+  "plugin_sha256": "b9905901c93a7e3ade0ea3712ad484640a3005ce5e81c3df6a6a954be3b23c92",
+  "calibration": [
+    "calibration-v3",
+    "calibration-tail-v3"
+  ],
+  "smoke": [
+    "smoke-rv64-v4",
+    "smoke-la64-v4"
+  ],
+  "start_commit": "4369514",
+  "production_changed": false
+}

@@ -1,0 +1,206 @@
+{
+  "commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+  "started": "2026-11-24T18:49:58+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "9e05017ca2377cccf7b93901052e799ab226bf58cb1ce3e5b299d1960b32928c",
+        "starryos.bin": "a05243cbf49b85e5dc8373111bd3d035061d3fed459b557855539dc7cbc4882f",
+        "starryos.axbt": "f38250725529619a9e5a75cded759310590f25719da52b129434b52e818009a8",
+        "starryos.axks": "fd579b0deb43aa6fd8c603cc26ae4847c7ffec84a0bc2d71d8183dfac5fadf15",
+        "starryos.initramfs.cpio": "1786f3122f3a13758ab6c3fae5af14cb6245a0a6294a24fa1a86a9c7e7cb597e",
+        "vars-template.fd": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "a05243cbf49b85e5dc8373111bd3d035061d3fed459b557855539dc7cbc4882f"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/trap-boundary-20261129/full-la64/rootfs.img",
+      "image_sha256": "95008c8370a2380a688993266af3ef597f4d95ada7e5a0a36fe29f3e2e19d542",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "kernel_kind": "starry",
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+    "sha256": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a"
+  },
+  "build_environment": {
+    "build_origin_commit": "b03b67f",
+    "production_and_real_boot_exit": 0,
+    "producer": "normal cargo xtask starry test qemu with uefi=true,to_bin=true",
+    "config_policy": "legacy LA heap256KiB/faultaround32/THPalways; RV new mmap/no-op/exclusive/protection-prefault/cachewide/close OFF",
+    "strong_stack_protector": true,
+    "full_dwarf": true,
+    "frame_pointers": true,
+    "PIE": true
+  },
+  "source_worktree": {
+    "path": "/home/wzy/Venuos",
+    "dirty": false
+  },
+  "official_workload": true,
+  "measurement": "context-aware-trap-boundaries",
+  "instrumented": true,
+  "guest_command": "/bin/sh /venuos-arch-diagnostic.sh; rc=$?; sleep 2; (exit \"$rc\")",
+  "frozen_input": "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-la64",
+  "plugin_sha256": "b9905901c93a7e3ade0ea3712ad484640a3005ce5e81c3df6a6a954be3b23c92",
+  "plugin_source_sha256": "10290e5dc9f175715c4ad1237d9253a7e0756159643ead798dd26a8ee7a19cdc",
+  "driver_sha256": "4796a0e1ed340a9811dd12ca98a0b6babd9206037453d453d878693b900971b6",
+  "preparer_sha256": "9d1cc9bf7da8cb1d0bad66d2dc3042e084d0b66b13f21c5e996f159e7545b3a8",
+  "boundaries": {
+    "functions": [
+      {
+        "id": 615,
+        "address": 18446744071562731200,
+        "size": 1232,
+        "name": "loongarch64_trap_handler"
+      },
+      {
+        "id": 2546,
+        "address": 18446744071564759360,
+        "size": 672,
+        "name": "ax_hal::irq::handle_trap_irq"
+      },
+      {
+        "id": 3408,
+        "address": 18446744071565688704,
+        "size": 4496,
+        "name": "ax_runtime::clock_event_runtime::timer_irq_handler"
+      },
+      {
+        "id": 3371,
+        "address": 18446744071565670656,
+        "size": 904,
+        "name": "ax_runtime::sync_provider::context_preempt_exit_irq_return"
+      }
+    ],
+    "sites": [
+      {
+        "event": 2,
+        "fn": 0,
+        "pc": "0xffffffff80011000"
+      },
+      {
+        "event": 3,
+        "fn": 0,
+        "pc": "0xffffffff80011128"
+      },
+      {
+        "event": 4,
+        "fn": 0,
+        "pc": "0xffffffff8001112c"
+      },
+      {
+        "event": 5,
+        "fn": 0,
+        "pc": "0xffffffff8001116c"
+      },
+      {
+        "event": 6,
+        "fn": 0,
+        "pc": "0xffffffff800111fc"
+      },
+      {
+        "event": 7,
+        "fn": 0,
+        "pc": "0xffffffff80011184"
+      },
+      {
+        "event": 8,
+        "fn": 0,
+        "pc": "0xffffffff80011278"
+      },
+      {
+        "event": 0,
+        "fn": 0,
+        "pc": "0xffffffff800a1ec0"
+      },
+      {
+        "event": 0,
+        "fn": 1,
+        "pc": "0xffffffff80291140"
+      },
+      {
+        "event": 1,
+        "fn": 1,
+        "pc": "0xffffffff80291374"
+      },
+      {
+        "event": 0,
+        "fn": 2,
+        "pc": "0xffffffff80373f80"
+      },
+      {
+        "event": 1,
+        "fn": 2,
+        "pc": "0xffffffff80374ca8"
+      },
+      {
+        "event": 0,
+        "fn": 3,
+        "pc": "0xffffffff8036f900"
+      },
+      {
+        "event": 1,
+        "fn": 3,
+        "pc": "0xffffffff8036fb1c"
+      },
+      {
+        "event": 12,
+        "fn": 3,
+        "pc": "0xffffffff802911a4"
+      },
+      {
+        "event": 12,
+        "fn": 3,
+        "pc": "0xffffffff80291288"
+      },
+      {
+        "event": 12,
+        "fn": 3,
+        "pc": "0xffffffff80291310"
+      },
+      {
+        "event": 12,
+        "fn": 3,
+        "pc": "0xffffffff80291380"
+      },
+      {
+        "event": 12,
+        "fn": 3,
+        "pc": "0xffffffff802913d0"
+      },
+      {
+        "event": 12,
+        "fn": 3,
+        "pc": "0xffffffff802913d8"
+      },
+      {
+        "event": 9,
+        "fn": 0,
+        "pc": "0xffffffff800307a0"
+      },
+      {
+        "event": 10,
+        "fn": 0,
+        "pc": "0xffffffff80030804"
+      },
+      {
+        "event": 11,
+        "fn": 0,
+        "pc": "0xffffffff804287c0"
+      }
+    ],
+    "kernel_sha256": "9e05017ca2377cccf7b93901052e799ab226bf58cb1ce3e5b299d1960b32928c"
+  },
+  "marker_words": {
+    "begin": 60195840,
+    "end": 60196864
+  }
+}

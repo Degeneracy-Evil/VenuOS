@@ -1,0 +1,52 @@
+{
+  "rv64": {
+    "kernel_sha256": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+    "verified": [
+      {
+        "name": "riscv_trap_handler",
+        "address": 18446744071562857232,
+        "size": 2422
+      },
+      {
+        "name": "ax_hal::irq::handle_trap_irq",
+        "address": 18446744071565704890,
+        "size": 792
+      },
+      {
+        "name": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "address": 18446744071567077690,
+        "size": 8114
+      },
+      {
+        "name": "ax_runtime::sync_provider::context_preempt_exit_irq_return",
+        "address": 18446744071566646512,
+        "size": 1818
+      }
+    ]
+  },
+  "la64": {
+    "kernel_sha256": "9e05017ca2377cccf7b93901052e799ab226bf58cb1ce3e5b299d1960b32928c",
+    "verified": [
+      {
+        "name": "loongarch64_trap_handler",
+        "address": 18446744071562731200,
+        "size": 1232
+      },
+      {
+        "name": "ax_hal::irq::handle_trap_irq",
+        "address": 18446744071564759360,
+        "size": 672
+      },
+      {
+        "name": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "address": 18446744071565688704,
+        "size": 4496
+      },
+      {
+        "name": "ax_runtime::sync_provider::context_preempt_exit_irq_return",
+        "address": 18446744071565670656,
+        "size": 904
+      }
+    ]
+  }
+}
