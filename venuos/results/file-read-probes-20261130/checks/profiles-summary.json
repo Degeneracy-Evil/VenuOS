@@ -1,0 +1,470 @@
+[
+  {
+    "variant": "private_rw",
+    "run": "rv64-venuos-1-profile-private_rw",
+    "diagnostic_elapsed_ms": 193.9872,
+    "histograms": {
+      "mm_plan_wait": {
+        "total_ns": 1832300,
+        "max_ns": 30800,
+        "count": 4100
+      },
+      "mm_plan_hold": {
+        "total_ns": 11743400,
+        "max_ns": 36600,
+        "count": 4100
+      },
+      "mm_apply_wait": {
+        "total_ns": 1861600,
+        "max_ns": 24600,
+        "count": 4100
+      },
+      "mm_apply_hold": {
+        "total_ns": 87025600,
+        "max_ns": 1176000,
+        "count": 4100
+      },
+      "cache_publish_wait": {
+        "total_ns": 847500,
+        "max_ns": 29800,
+        "count": 4096
+      },
+      "cache_publish_hold": {
+        "total_ns": 11456000,
+        "max_ns": 173800,
+        "count": 4096
+      },
+      "prepare_anon_missing": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_anon_mapped": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_file_missing": {
+        "total_ns": 61455400,
+        "max_ns": 413700,
+        "count": 4096
+      },
+      "prepare_file_mapped": {
+        "total_ns": 114900,
+        "max_ns": 101300,
+        "count": 4
+      },
+      "prepare_swap": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_other_missing": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_other_mapped": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "fault_handled": {
+        "total_ns": 176584300,
+        "max_ns": 1934000,
+        "count": 4100
+      },
+      "fault_retry": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "fault_failed": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "local_tlb": {
+        "total_ns": 675400,
+        "max_ns": 25600,
+        "count": 4100
+      },
+      "remote_tlb": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_slow_paired": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_slow_unpaired": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_before_handoff": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_handoff_to_claim": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_claim_to_return": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_delivery_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_delivery_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_release_to_wake": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_wake_to_runnable": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_on_cpu": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_on_cpu_to_claim": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_dispatch_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_dispatch_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_selected": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selected_to_on_cpu": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_scheduler": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_scheduler_to_selected": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_other_cpu": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_missing_entry": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_out_of_order": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_other_cpu_balance_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_other_cpu_balance_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_balance_send": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_balance_send_to_selected": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      }
+    },
+    "publication_rows": [
+      "pi_target 64512 22421 0",
+      "around_meta 16 262144 4096 0",
+      "file 23 4096 847500 11456000 64512 22421",
+      "untracked 0 0 0"
+    ],
+    "scope": "Existing metrics feature on the same production source/config. Diagnostic times include observer overhead; nested stages must not be summed. The bounded window covers the first read and then idle expiry, not the hot pass."
+  },
+  {
+    "variant": "private_ro",
+    "run": "rv64-venuos-1-profile-private_ro",
+    "diagnostic_elapsed_ms": 95.6905,
+    "histograms": {
+      "mm_plan_wait": {
+        "total_ns": 131000,
+        "max_ns": 31200,
+        "count": 133
+      },
+      "mm_plan_hold": {
+        "total_ns": 1272900,
+        "max_ns": 41400,
+        "count": 133
+      },
+      "mm_apply_wait": {
+        "total_ns": 222200,
+        "max_ns": 26800,
+        "count": 262
+      },
+      "mm_apply_hold": {
+        "total_ns": 30812900,
+        "max_ns": 1183500,
+        "count": 262
+      },
+      "cache_publish_wait": {
+        "total_ns": 96700,
+        "max_ns": 30400,
+        "count": 258
+      },
+      "cache_publish_hold": {
+        "total_ns": 2682000,
+        "max_ns": 174200,
+        "count": 258
+      },
+      "prepare_anon_missing": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_anon_mapped": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_file_missing": {
+        "total_ns": 3905300,
+        "max_ns": 549800,
+        "count": 129
+      },
+      "prepare_file_mapped": {
+        "total_ns": 118300,
+        "max_ns": 101300,
+        "count": 4
+      },
+      "prepare_swap": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_other_missing": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "prepare_other_mapped": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "fault_handled": {
+        "total_ns": 94985300,
+        "max_ns": 3324700,
+        "count": 133
+      },
+      "fault_retry": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "fault_failed": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "local_tlb": {
+        "total_ns": 101400,
+        "max_ns": 25200,
+        "count": 133
+      },
+      "remote_tlb": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_slow_paired": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_slow_unpaired": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_before_handoff": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_handoff_to_claim": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_claim_to_return": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_delivery_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_delivery_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_release_to_wake": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_wake_to_runnable": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_on_cpu": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_on_cpu_to_claim": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_dispatch_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_dispatch_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_selected": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selected_to_on_cpu": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_scheduler": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_scheduler_to_selected": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_other_cpu": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_missing_entry": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_selection_out_of_order": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_other_cpu_balance_split": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_other_cpu_balance_unsplit": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_runnable_to_balance_send": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      },
+      "pi_balance_send_to_selected": {
+        "total_ns": 0,
+        "max_ns": 0,
+        "count": 0
+      }
+    },
+    "publication_rows": [
+      "pi_target 64512 22421 0",
+      "around_meta 16 262144 129 0",
+      "file 23 258 96700 2682000 64512 22421",
+      "untracked 0 0 0"
+    ],
+    "scope": "Existing metrics feature on the same production source/config. Diagnostic times include observer overhead; nested stages must not be summed. The bounded window covers the first read and then idle expiry, not the hot pass."
+  }
+]

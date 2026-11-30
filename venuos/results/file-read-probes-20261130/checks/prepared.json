@@ -1,0 +1,236 @@
+{
+  "inputs": {
+    "rv64": {
+      "venuos": {
+        "directory": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate",
+        "manifest": {
+          "commit": "2c7101510165290787e6c3706536bf23bcf35ff5",
+          "started": "2026-11-29T20:54:28+0800",
+          "affinity_mode": "qmp-vcpu",
+          "requested_node": 1,
+          "assets": {
+            "rv64": {
+              "symbol_archive_verified": true,
+              "kernel_sha256": {
+                "starryos": "dfd70601eb053c22a90d14df5db3f21759f080c2f0fb5fe6d75cea7b5a60a73b",
+                "starryos.bin": "a6d738a223aee4de95cb079fbb8266b5e1e85675b5b98dd3d48b27d76299bfd6",
+                "starryos.axbt": "b5fb69285fd7108b0a0d4b58c8b483e7771dd8985016cc4dd03d00fc7fa2f305",
+                "starryos.axks": "0f8288315d6fc14ee8cfc8c971784882b6b98b31ae841ee41c0b7a0752857126",
+                "starryos.initramfs.cpio": "5352a9db83c2f84f24f33a36b39045297c95798a78bf87f7d2229e21abb15ad7"
+              },
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 12,
+              "memory": "8G"
+            }
+          },
+          "kernel_kind": "starry",
+          "measurement": "RV64 fork child flush candidate; Svvptc remains enabled in timing",
+          "source_worktree": {
+            "dirty": true,
+            "production_patch_sha256": "036ab6a502eccf85838249307c251e6c36c3b4cd96cdafb98c80dd5190cfefcc",
+            "baseline_commit": "2c71015",
+            "production_paths": [
+              "os/StarryOS/kernel/Cargo.toml",
+              "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs"
+            ]
+          },
+          "build_config": {
+            "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+            "sha256": "7d9e1bc4428c022f4c2577ad59856dd6957dd504ec592a709f24f99b3f938a5e"
+          },
+          "build_environment": {
+            "DWARF": "1",
+            "BACKTRACE": "1",
+            "toolchain": "nightly-2026-09-04"
+          }
+        }
+      },
+      "linux": {
+        "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64",
+        "manifest": {
+          "kernel_kind": "linux",
+          "linux_version": "6.12.116",
+          "assets": {
+            "rv64": {
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 8,
+              "memory": "8G",
+              "kernel_sha256": {
+                "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+                "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+              }
+            }
+          },
+          "frozen_at": "2026-11-27T12:44:22.130983+08:00",
+          "original_linux_tree": "/home/wzy/opt/src/linux-6.12.116-rv/linux-6.12.116"
+        }
+      }
+    },
+    "la64": {
+      "venuos": {
+        "directory": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64",
+        "manifest": {
+          "commit": "3e2ca581a36f57654324d14d40cec0b3d4b13b52",
+          "started": "2026-11-30T10:00:12+0800",
+          "affinity_mode": "qmp-vcpu",
+          "requested_node": 1,
+          "assets": {
+            "la64": {
+              "symbol_archive_verified": true,
+              "kernel_sha256": {
+                "starryos": "42f657f442652ae3c3b753adadc5a66e038fc209a221b2cc9cb91b1143ee191d",
+                "starryos.bin": "dc31345dca1cba2082a816571ebce149b13db5b6c223f2ae40f416499c85375e",
+                "starryos.axbt": "c5e33b92a2df675696821c8ea8b96182c651f13ac14d0c43383a1d1ee9e0b755",
+                "starryos.axks": "dd34d00115a2fd55e8652cfb4cc4077a94c95d51e8c85b59611f285b15abc653",
+                "starryos.initramfs.cpio": "abcfabd925de02c32bc13e4b10cad79f743dbcf6565af91229928aa4f640dd18",
+                "vars-template.fd": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+                "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+                "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "dc31345dca1cba2082a816571ebce149b13db5b6c223f2ae40f416499c85375e"
+              },
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-la-pub.img",
+              "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+              "smp": 12,
+              "memory": "8G"
+            }
+          },
+          "kernel_kind": "starry",
+          "measurement": "Current source LA64 selected production config for CPU/MM diagnostics",
+          "source_worktree": {
+            "production_clean": true,
+            "source_commit": "3e2ca581a36f57654324d14d40cec0b3d4b13b52"
+          },
+          "build_config": {
+            "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+            "sha256": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a"
+          },
+          "firmware_provenance": {
+            "directory": "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-la64/assets/la64",
+            "note": "Exact existing production firmware and vars template; newly built kernel and matching current sidecars."
+          }
+        }
+      },
+      "linux": {
+        "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64",
+        "manifest": {
+          "kernel_kind": "linux",
+          "linux_version": "6.12.116",
+          "assets": {
+            "la64": {
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-la-pub.img",
+              "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+              "smp": 12,
+              "memory": "8G",
+              "kernel_sha256": {
+                "linux.kernel": "c493aaaa6ad222d7165793bb851dfcf7c21b61831c69fcb34bc8dab6f87f1ea4",
+                "linux.config": "30b5ee4771d887091a6e45fd213fd071858825e8e4519ea4bb38787b647c5861"
+              }
+            }
+          },
+          "frozen_at": "2026-11-27T12:44:09.750151+08:00",
+          "original_linux_tree": "/home/wzy/opt/src/linux-6.12.116"
+        }
+      }
+    }
+  },
+  "binaries": {
+    "rv64": {
+      "path": "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/probe-rv64",
+      "sha256": "c7b370a00ebbd05e1074a4b701e512ff403f73929d6089ff4094f61185d7e2d7"
+    },
+    "la64": {
+      "path": "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/probe-la64",
+      "sha256": "5ce4299998828c3b041ce5c2803438551d88c55394f8c9ad6f0a26bca77e84b9"
+    }
+  },
+  "images": {
+    "rv64": {
+      "path": "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/rootfs-rv64.img",
+      "sha256": "9e1588ad59b3373f88cd24cc3df38ef794ef1f34e9f7eb2b6d584b17ceb8c370",
+      "size": 15032385536,
+      "mtime_ns": 1796010548989730587,
+      "original": "/home/wzy/sdcard-rv-pub.img",
+      "original_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "private_source": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rootfs-rv64.img",
+      "private_source_sha256": "d64e53fda8ffe440898f4aa26c03a59f0214adb72ed44a9cdb90140a1be57302"
+    },
+    "la64": {
+      "path": "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/rootfs-la64.img",
+      "sha256": "8d8b0e5300a1969eba560d05bfc9fab44fdfe069078fea2d6bbe03902bdcf0e2",
+      "size": 15032385536,
+      "mtime_ns": 1796010574673215118,
+      "original": "/home/wzy/sdcard-la-pub.img",
+      "original_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "private_source": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rootfs-la64.img",
+      "private_source_sha256": "9cf389af45e0f9070a9dc85483c7d99379f19a7f8e35e6d88ff1c4983fc974d0"
+    }
+  },
+  "builds": [
+    {
+      "command": [
+        "/home/wzy/opt/riscv64-linux-musl-cross/bin/riscv64-linux-musl-gcc",
+        "-O2",
+        "-fno-tree-vectorize",
+        "-fno-builtin-memcpy",
+        "-static",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "/home/wzy/Venuos/venuos/experiments/file-read-probes/probe.c",
+        "-o",
+        "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/probe-rv64"
+      ],
+      "compiler_sha256": "1cfe9ff56527191c293652b4887e363403c32154eaa90f4773e8c02af91359c8"
+    },
+    {
+      "command": [
+        "/home/wzy/opt/loongarch64-linux-musl-cross/bin/loongarch64-linux-musl-gcc",
+        "-O2",
+        "-fno-tree-vectorize",
+        "-fno-builtin-memcpy",
+        "-static",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "/home/wzy/Venuos/venuos/experiments/file-read-probes/probe.c",
+        "-o",
+        "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/probe-la64"
+      ],
+      "compiler_sha256": "12a109120082c8e8d24a32cebdbbc8914f12312ba291102806b1bfc26da0fdf9"
+    }
+  ],
+  "sources": {
+    "venuos/experiments/file-read-probes/probe.c": "7a78a73638b2115fcfcc0db15b3b5275e9c85110d562d8ea571dddce46c9bcc0",
+    "venuos/experiments/file-read-probes/run.py": "ea6a876b99f16ee2a74cfe642f556acd78220e9014b28ee832d42c9ea783c378",
+    "venuos/experiments/cpu-mm-probes/run.py": "131500774d7b727f420619438eda6dea504cc1649d8815c81fb64ccd98a85da5",
+    "venuos/experiments/cpu-mm-probes/qemu-wrapper.py": "0a242eb8c447649afc9a9ad98aa7567d2e03368e0387a1cb6bdfd23dc83373ee",
+    "venuos/experiments/cpu-mm-probes/qemu-exec.py": "823f899138f5f4e61bd07974e9dd5e8fe7f5bea59f7c422f25bec1fcacc2de06"
+  },
+  "rv_firmware_sha256": "0e6f495e3313e6e2a6e7d5a5dd613a76623bc65c230b6058bb60c372331ef12c",
+  "scope": "File first-read diagnostics; identical static binary per ISA. Same frozen production kernels and official QEMU as the CPU/MM experiment. Explicit pread warming before each condition. No kernel changes.",
+  "revision_note": "Before any successful runtime measurement: add 12-thread compute at end, move peer-memory case after single-worker cases, and apply process THP disable before mapping in optional nohuge mode. Original prepared manifest and binaries preserved.",
+  "launch_revision_note": "Before any Venuos performance samples: select wrapper through PATH, match official root prompt, replace inherited current-build initrd with frozen candidate initrd, and audit actual launched hashes.",
+  "marker_revision_note": "Shell echo wrapped a literal MICRO_RUN_FAIL branch into the test fail matcher. Generate PASS/FAIL token at execution time with printf; retain strict real-failure matcher. Calibration is excluded from formal samples.",
+  "final_probe_revision": "Before formal samples: additionally record per-worker compute time to separate loop execution from start/join costs; parent-death exec shim prevents orphan QEMU after project runner stops the pinning launcher. Guest computation and memory operations unchanged.",
+  "la64_source_revision": "Historical b03b67f frozen ELF failed exact-current-executable validation before boot. Freeze current 3e2ca58 LA64 build with unchanged selected production configuration and historical firmware/vars. No benchmark samples discarded.",
+  "preexec_affinity_note": "BusyBox taskset pins the process before exec of the static probe, ensuring its new MM is first installed on CPU0. Probe pin checks remain; single-worker memory cases precede peer/thread cases.",
+  "guest_tool_path_note": "LA official image has BusyBox in /glibc and its taskset only accepts hex masks; use mask1. RV uses /bin/busybox -c0 as in the already completed first controlled run. Same CPU0-before-exec semantics; no measured code or RV command changed.",
+  "parent_prepared": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/prepared.json",
+  "profile_preflight_note": "First profile was rejected by QEMU wrapper before emulator exec: xtask canonicalized a symlinked rootfs path, so MICRO_OUTPUT alias did not match the actual drive. Use a hard link to the same immutable snapshot-protected private image for the separate profile manifest. No guest workload or native samples ran before this fix.",
+  "inherited_note_scope": "Legacy revision_note, launch_revision_note, marker_revision_note, final_probe_revision, la64_source_revision, preexec_affinity_note and guest_tool_path_note were copied from parent_prepared and describe that CPU/MM experiment history. Current file-read workload identity is exclusively the sources, builds, binaries, images and scope fields, plus the explicitly recorded profile_preflight_note."
+}

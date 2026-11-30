@@ -25,6 +25,7 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [LINUX-RV64-IRQ-READ-20261128.md](LINUX-RV64-IRQ-READ-20261128.md) | Linux IRQ 实现对照、原始内核 CSR 次数与重复读取注入实验 |
 | [IRQ-CALLCHAIN-20261129.md](IRQ-CALLCHAIN-20261129.md) | 同轮定时器调用链配对计时、分段 CPU 成本及 IRQ 主因假设复查 |
 | [TRAP-BOUNDARY-20261129.md](TRAP-BOUNDARY-20261129.md) | trap 汇编、IRQ 返回调度与跨 CPU 续体计时，直接 CPU 与等待跨度对照 |
+| [FILE-READ-PROBES-20261130.md](FILE-READ-PROBES-20261130.md) | 文件首次读的逐页发布成本、只读邻页批次与稀疏访问放大 |
 | [CPU-MM-PROBES-20261130.md](CPU-MM-PROBES-20261130.md) | 双架构纯计算与内存专项、逐阶段成本及 RV64 页策略对照 |
 | [MOSSOS-PERFORMANCE.md](MOSSOS-PERFORMANCE.md) | 连续优化、功能证明、负结果与撤回记录 |
 | [CACHE-INDEX.md](CACHE-INDEX.md) | 共享缓存索引的同步设计、并发生命周期验证与 Linux 配对性能比较 |

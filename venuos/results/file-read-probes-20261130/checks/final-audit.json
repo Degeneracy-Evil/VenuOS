@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "native_runs": 12,
+  "native_measurements": 348,
+  "diagnostic_runs": [
+    "rv64-venuos-1-profile-private_rw",
+    "rv64-venuos-1-profile-private_ro"
+  ],
+  "diagnostic_measurements": 8,
+  "source_guards_match": true,
+  "official_private_and_parent_images_unchanged": true,
+  "no_kernel_source_changes": true,
+  "scope": "Native launch checks are in analyze.py and summary.json. Diagnostic kernels add existing metrics only; their times are excluded from native ratios."
+}

@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "arch": "rv64",
+  "system": "venuos",
+  "sample": 1,
+  "profile": "private_ro",
+  "rows": [
+    {
+      "case": "private_ro_map",
+      "sample": 1,
+      "ns": 321000,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_ro_first",
+      "sample": 1,
+      "ns": 95690500,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_ro_hot",
+      "sample": 1,
+      "ns": 1060800,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_ro_unmap",
+      "sample": 1,
+      "ns": 30688700,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    }
+  ],
+  "caches": [
+    {
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    }
+  ]
+}
