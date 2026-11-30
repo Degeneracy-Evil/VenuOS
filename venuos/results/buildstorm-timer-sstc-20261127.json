@@ -1,0 +1,3587 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "generated": "2026-11-28T00:51:15.223080+08:00",
+  "experiment": "RV64 direct Sstc timer A/B and Venuos RV64/LA64 event comparison",
+  "production_baseline_promoted": false,
+  "candidate_is_uncommitted": true,
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117
+    ],
+    "memory_policy": "host default; NUMA memory binding not enforced"
+  },
+  "vcpus": 12,
+  "memory": "8G",
+  "inputs": {
+    "rv64_control": {
+      "commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+      "started": "2026-11-24T18:44:43+0800",
+      "affinity_mode": "qmp-vcpu",
+      "requested_node": 1,
+      "assets": {
+        "rv64": {
+          "symbol_archive_verified": true,
+          "kernel_sha256": {
+            "starryos": "2b4c320a015c3dbbf23f873413c98277e4cc56fff22ce2780e140185cefce1d8",
+            "starryos.bin": "d695260a0b5281ad1685be44bd5030a5c34e8e1917984d164ca5c2cd6eea6952",
+            "starryos.axbt": "7c91e09838e76ca55f92d48b52d3d5aff458f635d1ddaddaf8336f0c42395c9b",
+            "starryos.axks": "fd466230c3c4d34669a563c36b7a404dcff1abdca3e8b8821182ebd6fa15aef3",
+            "starryos.initramfs.cpio": "7bbc9e82c242fc45b4b75aeae8a6426c75154f6fb24f91829bf7cb8b65948d10"
+          },
+          "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "image": "/home/wzy/sdcard-rv-pub.img",
+          "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "smp": 8,
+          "memory": "8G"
+        }
+      },
+      "kernel_kind": "starry",
+      "build_config": {
+        "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+        "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+      },
+      "build_environment": {
+        "production_build_exit": 0,
+        "build_origin_commit": "b03b67f",
+        "opt_level": "3",
+        "codegen_units_override": 1,
+        "nested_irq_mask_write_elided": false,
+        "inline_threshold": 1000,
+        "inlinehint_threshold": 2000,
+        "native_combined_context": false,
+        "selective_bridge_inline": true,
+        "thp_aligned": true,
+        "mmap_prefault": true,
+        "mmap_prefault_limit_bytes": 1048576,
+        "cow_reuses_original_probe": true,
+        "single_range_dedup_bypass": true,
+        "cow_skips_empty_overlap_queries": true,
+        "close_flock_scan": false,
+        "fault_plan_inline": true,
+        "mprotect_unchanged": true,
+        "registration_retained_files": 512,
+        "heap_extension": false,
+        "heap_prefault_limit_bytes": 262144,
+        "identical_extent_cow_reuse": true
+      },
+      "source_worktree": {
+        "path": "/home/wzy/Venuos",
+        "dirty": false
+      }
+    },
+    "rv64_candidate": {
+      "commit": "092c419476bc7a53794952ff8674dbd34ec16843",
+      "started": "2026-11-27T22:04:37+0800",
+      "affinity_mode": "qmp-vcpu",
+      "requested_node": 1,
+      "assets": {
+        "rv64": {
+          "symbol_archive_verified": true,
+          "kernel_sha256": {
+            "starryos": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+            "starryos.bin": "8f8db50fb402a857eb013932991a3e8e5779c381062a334ca17d1015367d24bf",
+            "starryos.axbt": "e6a70bc8a844af8d1c6b0db992e13fc3c95fd9fbcdd5c3a0a81689f5b2092a30",
+            "starryos.axks": "c231b86717d1fdeefdf5d431bb3d1406a79de2d7902bd13fca217dc14cff3e5e",
+            "starryos.initramfs.cpio": "64d0c50001128a6454e4b1f229e54319fc263fec3ac037c6f50b94bb56e8d597"
+          },
+          "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "image": "/home/wzy/sdcard-rv-pub.img",
+          "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "smp": 12,
+          "memory": "8G"
+        }
+      },
+      "source_worktree": {
+        "dirty": true,
+        "production_patch_sha256": "1b625af519c183bda0ec31eda94034e0d85ecf73ae3ad6eb7dd02ecbce3bee71"
+      },
+      "build_config": {
+        "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+        "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+      },
+      "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+      "kernel_kind": "starry"
+    },
+    "la64": {
+      "commit": "b03b67f1b25c04e35dddbe0e885f4035bfaa9c26",
+      "started": "2026-11-24T18:49:58+0800",
+      "affinity_mode": "qmp-vcpu",
+      "requested_node": 1,
+      "assets": {
+        "la64": {
+          "symbol_archive_verified": true,
+          "kernel_sha256": {
+            "starryos": "9e05017ca2377cccf7b93901052e799ab226bf58cb1ce3e5b299d1960b32928c",
+            "starryos.bin": "a05243cbf49b85e5dc8373111bd3d035061d3fed459b557855539dc7cbc4882f",
+            "starryos.axbt": "f38250725529619a9e5a75cded759310590f25719da52b129434b52e818009a8",
+            "starryos.axks": "fd579b0deb43aa6fd8c603cc26ae4847c7ffec84a0bc2d71d8183dfac5fadf15",
+            "starryos.initramfs.cpio": "1786f3122f3a13758ab6c3fae5af14cb6245a0a6294a24fa1a86a9c7e7cb597e",
+            "vars-template.fd": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+            "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+            "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "a05243cbf49b85e5dc8373111bd3d035061d3fed459b557855539dc7cbc4882f"
+          },
+          "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+          "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "image": "/home/wzy/sdcard-la-pub.img",
+          "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+          "smp": 12,
+          "memory": "8G"
+        }
+      },
+      "kernel_kind": "starry",
+      "build_config": {
+        "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+        "sha256": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a"
+      },
+      "build_environment": {
+        "build_origin_commit": "b03b67f",
+        "production_and_real_boot_exit": 0,
+        "producer": "normal cargo xtask starry test qemu with uefi=true,to_bin=true",
+        "config_policy": "legacy LA heap256KiB/faultaround32/THPalways; RV new mmap/no-op/exclusive/protection-prefault/cachewide/close OFF",
+        "strong_stack_protector": true,
+        "full_dwarf": true,
+        "frame_pointers": true,
+        "PIE": true
+      },
+      "source_worktree": {
+        "path": "/home/wzy/Venuos",
+        "dirty": false
+      }
+    }
+  },
+  "firmware": {
+    "/home/wzy/opt/qemu-10.0.2/share/qemu/opensbi-riscv32-generic-fw_dynamic.bin": {
+      "sha256": "bf3798af44effe522ae2ec801a103bf012179f170210ff8bf217dbac56c2af51",
+      "size": 268312,
+      "mtime_ns": 1748469946000000000,
+      "ctime_ns": 1794225376319365814
+    },
+    "/home/wzy/opt/qemu-10.0.2/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin": {
+      "sha256": "0e6f495e3313e6e2a6e7d5a5dd613a76623bc65c230b6058bb60c372331ef12c",
+      "size": 272504,
+      "mtime_ns": 1748469946000000000,
+      "ctime_ns": 1794225376319365814
+    }
+  },
+  "source_sha256": {
+    "venuos/scripts/buildstorm-timer-experiment.py": "18e10eb4b7b763f25a1b6c7b17e9f3a4ddcef88483b018193c8eaf85f890c99b",
+    "venuos/probes/arch-events/plugin.c": "6739d7a0a507b33de9b99cc7f16bcc5f9672c0229d621c8b9b549f767d8b44c1",
+    "venuos/probes/arch-events/marker.S": "63b00c3631217888381431d86483fe52f86b727bcce3e0c741051366987896d8"
+  },
+  "timing": {
+    "comparison": {
+      "samples_s": {
+        "control": [
+          715.0,
+          722.01,
+          719.35
+        ],
+        "candidate": [
+          718.79,
+          715.27,
+          724.42
+        ]
+      },
+      "medians_s": {
+        "control": 719.35,
+        "candidate": 718.79
+      },
+      "time_reduction_percent": 0.07784805727393262,
+      "speedup": 1.0007790870768931
+    },
+    "runs": [
+      {
+        "variant": "control",
+        "round": 1,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 715.0,
+          "wall_s": 778.2092789523304,
+          "rss_peak": 3118366720,
+          "mean_cpu_percent": 322.03570658741427,
+          "measurement": "timing",
+          "phases": {
+            "compile_begin_s": 61.342049550265074,
+            "compile_end_s": 778.0209897942841
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-1"
+      },
+      {
+        "variant": "candidate",
+        "round": 1,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 718.79,
+          "wall_s": 781.3429085295647,
+          "rss_peak": 3117223936,
+          "mean_cpu_percent": 324.2008095012038,
+          "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+          "phases": {
+            "compile_begin_s": 60.595435712486506,
+            "compile_end_s": 781.1933408360928
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-1"
+      },
+      {
+        "variant": "candidate",
+        "round": 2,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 715.27,
+          "wall_s": 778.1425272636116,
+          "rss_peak": 3079024640,
+          "mean_cpu_percent": 323.8299343763222,
+          "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+          "phases": {
+            "compile_begin_s": 60.92421877942979,
+            "compile_end_s": 778.0081974547356
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-2"
+      },
+      {
+        "variant": "control",
+        "round": 2,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 722.01,
+          "wall_s": 783.6783020459116,
+          "rss_peak": 3093135360,
+          "mean_cpu_percent": 322.904625825407,
+          "measurement": "timing",
+          "phases": {
+            "compile_begin_s": 59.76513119414449,
+            "compile_end_s": 783.520567310974
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-2"
+      },
+      {
+        "variant": "control",
+        "round": 3,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 719.35,
+          "wall_s": 781.4781561214477,
+          "rss_peak": 3062800384,
+          "mean_cpu_percent": 321.9472807415939,
+          "measurement": "timing",
+          "phases": {
+            "compile_begin_s": 60.250003481283784,
+            "compile_end_s": 781.2813459467143
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-3"
+      },
+      {
+        "variant": "candidate",
+        "round": 3,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 724.42,
+          "wall_s": 787.6380130760372,
+          "rss_peak": 3092082688,
+          "mean_cpu_percent": 319.3795026361282,
+          "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+          "phases": {
+            "compile_begin_s": 61.31324553117156,
+            "compile_end_s": 787.4532968234271
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-3"
+      }
+    ],
+    "host_cost_secondary": {
+      "runs": [
+        {
+          "variant": "control",
+          "round": 1,
+          "covered_qemu_cpu_seconds": 2582.402342664597,
+          "host_window_s": 716.678940244019,
+          "covered_host_window_s": 715.7580492328852,
+          "missing_tail_s": 0.92089101113379,
+          "mean_host_cores": 3.6079263732099007
+        },
+        {
+          "variant": "candidate",
+          "round": 1,
+          "covered_qemu_cpu_seconds": 2575.114286287218,
+          "host_window_s": 720.5979051236063,
+          "covered_host_window_s": 720.5745533648878,
+          "missing_tail_s": 0.0233517587184906,
+          "mean_host_cores": 3.573695843493407
+        },
+        {
+          "variant": "candidate",
+          "round": 2,
+          "covered_qemu_cpu_seconds": 2579.509816271291,
+          "host_window_s": 717.0839786753058,
+          "covered_host_window_s": 717.0421655476093,
+          "missing_tail_s": 0.04181312769651413,
+          "mean_host_cores": 3.597431141725542
+        },
+        {
+          "variant": "control",
+          "round": 2,
+          "covered_qemu_cpu_seconds": 2587.8115573567516,
+          "host_window_s": 723.7554361168295,
+          "covered_host_window_s": 723.7554361168295,
+          "missing_tail_s": 0.0,
+          "mean_host_cores": 3.575533154184176
+        },
+        {
+          "variant": "control",
+          "round": 3,
+          "covered_qemu_cpu_seconds": 2575.3195092125657,
+          "host_window_s": 721.0313424654305,
+          "covered_host_window_s": 720.1351919099689,
+          "missing_tail_s": 0.8961505554616451,
+          "mean_host_cores": 3.576161168269265
+        },
+        {
+          "variant": "candidate",
+          "round": 3,
+          "covered_qemu_cpu_seconds": 2583.3372466544697,
+          "host_window_s": 726.1400512922555,
+          "covered_host_window_s": 726.1400512922555,
+          "missing_tail_s": 0.0,
+          "mean_host_cores": 3.557629471142796
+        }
+      ],
+      "medians": {
+        "control": {
+          "covered_qemu_cpu_seconds": 2582.402342664597,
+          "mean_host_cores": 3.576161168269265
+        },
+        "candidate": {
+          "covered_qemu_cpu_seconds": 2579.509816271291,
+          "mean_host_cores": 3.573695843493407
+        }
+      },
+      "method": "Backward sample interval overlap with host-observed compile envelope; at most1.1s uncovered tail. Includes emulation and busy waiting, not productive guest CPU time."
+    }
+  },
+  "events": {
+    "runs": [
+      {
+        "arch": "rv64",
+        "round": 1,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 732.04,
+          "wall_s": 796.4202678576112,
+          "rss_peak": 3142180864,
+          "mean_cpu_percent": 326.8418590984239,
+          "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+          "phases": {
+            "compile_begin_s": 62.356523809954524,
+            "compile_end_s": 796.2840969134122
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-1",
+        "events": {
+          "version": 1,
+          "started": true,
+          "stopped": true,
+          "host_window_s": 732.084853,
+          "cpus": [
+            {
+              "cpu": 0,
+              "irq_total": 174795,
+              "timer_handler": 52388,
+              "ipi_handler": 122407,
+              "fault_attempt": 101789,
+              "native_timer_write": 235948,
+              "sbi_timer_call": 0,
+              "irq_timer": 52388,
+              "irq_ipi": 122407,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 1,
+              "irq_total": 131991,
+              "timer_handler": 34793,
+              "ipi_handler": 97198,
+              "fault_attempt": 110968,
+              "native_timer_write": 178815,
+              "sbi_timer_call": 0,
+              "irq_timer": 34793,
+              "irq_ipi": 97198,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 2,
+              "irq_total": 124706,
+              "timer_handler": 57784,
+              "ipi_handler": 66922,
+              "fault_attempt": 130912,
+              "native_timer_write": 142688,
+              "sbi_timer_call": 0,
+              "irq_timer": 57784,
+              "irq_ipi": 66922,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 3,
+              "irq_total": 93800,
+              "timer_handler": 22579,
+              "ipi_handler": 71221,
+              "fault_attempt": 55070,
+              "native_timer_write": 114968,
+              "sbi_timer_call": 0,
+              "irq_timer": 22579,
+              "irq_ipi": 71221,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 4,
+              "irq_total": 74381,
+              "timer_handler": 22135,
+              "ipi_handler": 52246,
+              "fault_attempt": 55958,
+              "native_timer_write": 96376,
+              "sbi_timer_call": 0,
+              "irq_timer": 22135,
+              "irq_ipi": 52246,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 5,
+              "irq_total": 76423,
+              "timer_handler": 18918,
+              "ipi_handler": 57505,
+              "fault_attempt": 47801,
+              "native_timer_write": 97440,
+              "sbi_timer_call": 0,
+              "irq_timer": 18918,
+              "irq_ipi": 57505,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 6,
+              "irq_total": 67712,
+              "timer_handler": 18481,
+              "ipi_handler": 49231,
+              "fault_attempt": 46276,
+              "native_timer_write": 87130,
+              "sbi_timer_call": 0,
+              "irq_timer": 18481,
+              "irq_ipi": 49231,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 7,
+              "irq_total": 63722,
+              "timer_handler": 18552,
+              "ipi_handler": 45170,
+              "fault_attempt": 31668,
+              "native_timer_write": 80312,
+              "sbi_timer_call": 0,
+              "irq_timer": 18552,
+              "irq_ipi": 45170,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 8,
+              "irq_total": 72532,
+              "timer_handler": 16564,
+              "ipi_handler": 55968,
+              "fault_attempt": 28406,
+              "native_timer_write": 96826,
+              "sbi_timer_call": 0,
+              "irq_timer": 16564,
+              "irq_ipi": 55968,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 9,
+              "irq_total": 273722,
+              "timer_handler": 59012,
+              "ipi_handler": 162107,
+              "fault_attempt": 76757,
+              "native_timer_write": 323944,
+              "sbi_timer_call": 0,
+              "irq_timer": 59012,
+              "irq_ipi": 162107,
+              "irq_external": 52603,
+              "irq_other": 0
+            },
+            {
+              "cpu": 10,
+              "irq_total": 59447,
+              "timer_handler": 15312,
+              "ipi_handler": 44135,
+              "fault_attempt": 30205,
+              "native_timer_write": 82205,
+              "sbi_timer_call": 0,
+              "irq_timer": 15312,
+              "irq_ipi": 44135,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 11,
+              "irq_total": 70182,
+              "timer_handler": 19646,
+              "ipi_handler": 50536,
+              "fault_attempt": 33613,
+              "native_timer_write": 92293,
+              "sbi_timer_call": 0,
+              "irq_timer": 19646,
+              "irq_ipi": 50536,
+              "irq_external": 0,
+              "irq_other": 0
+            }
+          ],
+          "totals": {
+            "irq_total": 1283413,
+            "timer_handler": 356164,
+            "ipi_handler": 874646,
+            "fault_attempt": 749423,
+            "native_timer_write": 1628945,
+            "sbi_timer_call": 0,
+            "irq_timer": 356164,
+            "irq_ipi": 874646,
+            "irq_external": 52603,
+            "irq_other": 0
+          },
+          "pgfault_snapshots": [
+            61032,
+            810066
+          ],
+          "pgfault_delta": 749034
+        }
+      },
+      {
+        "arch": "la64",
+        "round": 1,
+        "result": {
+          "arch": "la64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 582.16,
+          "wall_s": 637.1522641833872,
+          "rss_peak": 3647623168,
+          "mean_cpu_percent": 356.5496650094423,
+          "measurement": "timing",
+          "phases": {
+            "compile_begin_s": 53.266882445663214,
+            "compile_end_s": 636.9960562512279
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-1",
+        "events": {
+          "version": 1,
+          "started": true,
+          "stopped": true,
+          "host_window_s": 582.214465,
+          "cpus": [
+            {
+              "cpu": 0,
+              "irq_total": 671229,
+              "timer_handler": 48906,
+              "ipi_handler": 568181,
+              "fault_attempt": 165834,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 48906,
+              "irq_ipi": 568181,
+              "irq_external": 54142,
+              "irq_other": 0
+            },
+            {
+              "cpu": 1,
+              "irq_total": 399467,
+              "timer_handler": 42485,
+              "ipi_handler": 356982,
+              "fault_attempt": 188020,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 42485,
+              "irq_ipi": 356982,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 2,
+              "irq_total": 309842,
+              "timer_handler": 29149,
+              "ipi_handler": 280693,
+              "fault_attempt": 169501,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 29149,
+              "irq_ipi": 280693,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 3,
+              "irq_total": 295927,
+              "timer_handler": 45983,
+              "ipi_handler": 249944,
+              "fault_attempt": 197263,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 45983,
+              "irq_ipi": 249944,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 4,
+              "irq_total": 289616,
+              "timer_handler": 20480,
+              "ipi_handler": 269136,
+              "fault_attempt": 133415,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 20480,
+              "irq_ipi": 269136,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 5,
+              "irq_total": 251693,
+              "timer_handler": 18027,
+              "ipi_handler": 233666,
+              "fault_attempt": 110016,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 18027,
+              "irq_ipi": 233666,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 6,
+              "irq_total": 249133,
+              "timer_handler": 18360,
+              "ipi_handler": 230773,
+              "fault_attempt": 107346,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 18360,
+              "irq_ipi": 230773,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 7,
+              "irq_total": 201348,
+              "timer_handler": 16117,
+              "ipi_handler": 185231,
+              "fault_attempt": 105972,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 16117,
+              "irq_ipi": 185231,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 8,
+              "irq_total": 200658,
+              "timer_handler": 18455,
+              "ipi_handler": 182203,
+              "fault_attempt": 107883,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 18455,
+              "irq_ipi": 182203,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 9,
+              "irq_total": 220717,
+              "timer_handler": 16669,
+              "ipi_handler": 204048,
+              "fault_attempt": 104947,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 16669,
+              "irq_ipi": 204048,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 10,
+              "irq_total": 183419,
+              "timer_handler": 14999,
+              "ipi_handler": 168420,
+              "fault_attempt": 70608,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 14999,
+              "irq_ipi": 168420,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 11,
+              "irq_total": 193793,
+              "timer_handler": 13897,
+              "ipi_handler": 179896,
+              "fault_attempt": 72857,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 13897,
+              "irq_ipi": 179896,
+              "irq_external": 0,
+              "irq_other": 0
+            }
+          ],
+          "totals": {
+            "irq_total": 3466842,
+            "timer_handler": 303527,
+            "ipi_handler": 3109173,
+            "fault_attempt": 1533662,
+            "native_timer_write": 0,
+            "sbi_timer_call": 0,
+            "irq_timer": 303527,
+            "irq_ipi": 3109173,
+            "irq_external": 54142,
+            "irq_other": 0
+          },
+          "pgfault_snapshots": [
+            61233,
+            1592514
+          ],
+          "pgfault_delta": 1531281
+        }
+      },
+      {
+        "arch": "la64",
+        "round": 2,
+        "result": {
+          "arch": "la64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 585.82,
+          "wall_s": 641.105730459094,
+          "rss_peak": 3642507264,
+          "mean_cpu_percent": 358.0453816005016,
+          "measurement": "timing",
+          "phases": {
+            "compile_begin_s": 53.64048187434673,
+            "compile_end_s": 640.973447278142
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-2",
+        "events": {
+          "version": 1,
+          "started": true,
+          "stopped": true,
+          "host_window_s": 585.87581,
+          "cpus": [
+            {
+              "cpu": 0,
+              "irq_total": 667647,
+              "timer_handler": 49975,
+              "ipi_handler": 563451,
+              "fault_attempt": 160688,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 49975,
+              "irq_ipi": 563451,
+              "irq_external": 54221,
+              "irq_other": 0
+            },
+            {
+              "cpu": 1,
+              "irq_total": 409908,
+              "timer_handler": 47715,
+              "ipi_handler": 362193,
+              "fault_attempt": 210915,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 47715,
+              "irq_ipi": 362193,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 2,
+              "irq_total": 377969,
+              "timer_handler": 46030,
+              "ipi_handler": 331939,
+              "fault_attempt": 200374,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 46030,
+              "irq_ipi": 331939,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 3,
+              "irq_total": 330957,
+              "timer_handler": 24938,
+              "ipi_handler": 306019,
+              "fault_attempt": 150591,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 24938,
+              "irq_ipi": 306019,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 4,
+              "irq_total": 252120,
+              "timer_handler": 21599,
+              "ipi_handler": 230521,
+              "fault_attempt": 137052,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 21599,
+              "irq_ipi": 230521,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 5,
+              "irq_total": 250359,
+              "timer_handler": 18220,
+              "ipi_handler": 232139,
+              "fault_attempt": 102241,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 18220,
+              "irq_ipi": 232139,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 6,
+              "irq_total": 234029,
+              "timer_handler": 19920,
+              "ipi_handler": 214109,
+              "fault_attempt": 113176,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 19920,
+              "irq_ipi": 214109,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 7,
+              "irq_total": 205987,
+              "timer_handler": 17652,
+              "ipi_handler": 188335,
+              "fault_attempt": 109146,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 17652,
+              "irq_ipi": 188335,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 8,
+              "irq_total": 187181,
+              "timer_handler": 15745,
+              "ipi_handler": 171436,
+              "fault_attempt": 81679,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 15745,
+              "irq_ipi": 171436,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 9,
+              "irq_total": 199079,
+              "timer_handler": 15684,
+              "ipi_handler": 183395,
+              "fault_attempt": 105374,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 15684,
+              "irq_ipi": 183395,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 10,
+              "irq_total": 184113,
+              "timer_handler": 14196,
+              "ipi_handler": 169917,
+              "fault_attempt": 72213,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 14196,
+              "irq_ipi": 169917,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 11,
+              "irq_total": 171076,
+              "timer_handler": 15249,
+              "ipi_handler": 155827,
+              "fault_attempt": 90446,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 15249,
+              "irq_ipi": 155827,
+              "irq_external": 0,
+              "irq_other": 0
+            }
+          ],
+          "totals": {
+            "irq_total": 3470425,
+            "timer_handler": 306923,
+            "ipi_handler": 3109281,
+            "fault_attempt": 1533895,
+            "native_timer_write": 0,
+            "sbi_timer_call": 0,
+            "irq_timer": 306923,
+            "irq_ipi": 3109281,
+            "irq_external": 54221,
+            "irq_other": 0
+          },
+          "pgfault_snapshots": [
+            61181,
+            1592443
+          ],
+          "pgfault_delta": 1531262
+        }
+      },
+      {
+        "arch": "rv64",
+        "round": 2,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 732.78,
+          "wall_s": 797.6638896781951,
+          "rss_peak": 3139956736,
+          "mean_cpu_percent": 320.8864635617417,
+          "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+          "phases": {
+            "compile_begin_s": 62.86362347751856,
+            "compile_end_s": 797.5276771597564
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-2",
+        "events": {
+          "version": 1,
+          "started": true,
+          "stopped": true,
+          "host_window_s": 732.824253,
+          "cpus": [
+            {
+              "cpu": 0,
+              "irq_total": 172613,
+              "timer_handler": 52565,
+              "ipi_handler": 120048,
+              "fault_attempt": 80100,
+              "native_timer_write": 233829,
+              "sbi_timer_call": 0,
+              "irq_timer": 52565,
+              "irq_ipi": 120048,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 1,
+              "irq_total": 136582,
+              "timer_handler": 36967,
+              "ipi_handler": 99615,
+              "fault_attempt": 103519,
+              "native_timer_write": 175404,
+              "sbi_timer_call": 0,
+              "irq_timer": 36967,
+              "irq_ipi": 99615,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 2,
+              "irq_total": 107085,
+              "timer_handler": 25172,
+              "ipi_handler": 81913,
+              "fault_attempt": 48475,
+              "native_timer_write": 135624,
+              "sbi_timer_call": 0,
+              "irq_timer": 25172,
+              "irq_ipi": 81913,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 3,
+              "irq_total": 94326,
+              "timer_handler": 29278,
+              "ipi_handler": 65048,
+              "fault_attempt": 84681,
+              "native_timer_write": 107492,
+              "sbi_timer_call": 0,
+              "irq_timer": 29278,
+              "irq_ipi": 65048,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 4,
+              "irq_total": 77589,
+              "timer_handler": 22593,
+              "ipi_handler": 54996,
+              "fault_attempt": 54822,
+              "native_timer_write": 94056,
+              "sbi_timer_call": 0,
+              "irq_timer": 22593,
+              "irq_ipi": 54996,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 5,
+              "irq_total": 92515,
+              "timer_handler": 44919,
+              "ipi_handler": 47596,
+              "fault_attempt": 114368,
+              "native_timer_write": 105892,
+              "sbi_timer_call": 0,
+              "irq_timer": 44919,
+              "irq_ipi": 47596,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 6,
+              "irq_total": 68136,
+              "timer_handler": 17974,
+              "ipi_handler": 50162,
+              "fault_attempt": 34464,
+              "native_timer_write": 87912,
+              "sbi_timer_call": 0,
+              "irq_timer": 17974,
+              "irq_ipi": 50162,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 7,
+              "irq_total": 73186,
+              "timer_handler": 17939,
+              "ipi_handler": 55247,
+              "fault_attempt": 34690,
+              "native_timer_write": 90907,
+              "sbi_timer_call": 0,
+              "irq_timer": 17939,
+              "irq_ipi": 55247,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 8,
+              "irq_total": 53122,
+              "timer_handler": 17274,
+              "ipi_handler": 35848,
+              "fault_attempt": 33817,
+              "native_timer_write": 71286,
+              "sbi_timer_call": 0,
+              "irq_timer": 17274,
+              "irq_ipi": 35848,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 9,
+              "irq_total": 73970,
+              "timer_handler": 16654,
+              "ipi_handler": 57316,
+              "fault_attempt": 36934,
+              "native_timer_write": 89350,
+              "sbi_timer_call": 0,
+              "irq_timer": 16654,
+              "irq_ipi": 57316,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 10,
+              "irq_total": 74571,
+              "timer_handler": 16099,
+              "ipi_handler": 58472,
+              "fault_attempt": 39748,
+              "native_timer_write": 88436,
+              "sbi_timer_call": 0,
+              "irq_timer": 16099,
+              "irq_ipi": 58472,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 11,
+              "irq_total": 268278,
+              "timer_handler": 59633,
+              "ipi_handler": 156542,
+              "fault_attempt": 83354,
+              "native_timer_write": 321522,
+              "sbi_timer_call": 0,
+              "irq_timer": 59633,
+              "irq_ipi": 156542,
+              "irq_external": 52103,
+              "irq_other": 0
+            }
+          ],
+          "totals": {
+            "irq_total": 1291973,
+            "timer_handler": 357067,
+            "ipi_handler": 882803,
+            "fault_attempt": 748972,
+            "native_timer_write": 1601710,
+            "sbi_timer_call": 0,
+            "irq_timer": 357067,
+            "irq_ipi": 882803,
+            "irq_external": 52103,
+            "irq_other": 0
+          },
+          "pgfault_snapshots": [
+            61169,
+            809802
+          ],
+          "pgfault_delta": 748633
+        }
+      },
+      {
+        "arch": "rv64",
+        "round": 3,
+        "result": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 733.56,
+          "wall_s": 798.0058980956674,
+          "rss_peak": 3078356992,
+          "mean_cpu_percent": 324.5512535920009,
+          "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+          "phases": {
+            "compile_begin_s": 62.346140967682004,
+            "compile_end_s": 797.8187772016972
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-3",
+        "events": {
+          "version": 1,
+          "started": true,
+          "stopped": true,
+          "host_window_s": 733.605559,
+          "cpus": [
+            {
+              "cpu": 0,
+              "irq_total": 162610,
+              "timer_handler": 53862,
+              "ipi_handler": 108748,
+              "fault_attempt": 103893,
+              "native_timer_write": 222838,
+              "sbi_timer_call": 0,
+              "irq_timer": 53862,
+              "irq_ipi": 108748,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 1,
+              "irq_total": 125007,
+              "timer_handler": 31700,
+              "ipi_handler": 93307,
+              "fault_attempt": 77235,
+              "native_timer_write": 175804,
+              "sbi_timer_call": 0,
+              "irq_timer": 31700,
+              "irq_ipi": 93307,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 2,
+              "irq_total": 133365,
+              "timer_handler": 55997,
+              "ipi_handler": 77368,
+              "fault_attempt": 152204,
+              "native_timer_write": 149838,
+              "sbi_timer_call": 0,
+              "irq_timer": 55997,
+              "irq_ipi": 77368,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 3,
+              "irq_total": 92141,
+              "timer_handler": 25178,
+              "ipi_handler": 66963,
+              "fault_attempt": 71876,
+              "native_timer_write": 110696,
+              "sbi_timer_call": 0,
+              "irq_timer": 25178,
+              "irq_ipi": 66963,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 4,
+              "irq_total": 73875,
+              "timer_handler": 21609,
+              "ipi_handler": 52266,
+              "fault_attempt": 56144,
+              "native_timer_write": 95451,
+              "sbi_timer_call": 0,
+              "irq_timer": 21609,
+              "irq_ipi": 52266,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 5,
+              "irq_total": 66187,
+              "timer_handler": 18222,
+              "ipi_handler": 47965,
+              "fault_attempt": 48726,
+              "native_timer_write": 87773,
+              "sbi_timer_call": 0,
+              "irq_timer": 18222,
+              "irq_ipi": 47965,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 6,
+              "irq_total": 68529,
+              "timer_handler": 20327,
+              "ipi_handler": 48202,
+              "fault_attempt": 34199,
+              "native_timer_write": 82874,
+              "sbi_timer_call": 0,
+              "irq_timer": 20327,
+              "irq_ipi": 48202,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 7,
+              "irq_total": 66939,
+              "timer_handler": 16882,
+              "ipi_handler": 50057,
+              "fault_attempt": 32567,
+              "native_timer_write": 84084,
+              "sbi_timer_call": 0,
+              "irq_timer": 16882,
+              "irq_ipi": 50057,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 8,
+              "irq_total": 66068,
+              "timer_handler": 17557,
+              "ipi_handler": 48511,
+              "fault_attempt": 31396,
+              "native_timer_write": 78738,
+              "sbi_timer_call": 0,
+              "irq_timer": 17557,
+              "irq_ipi": 48511,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 9,
+              "irq_total": 56572,
+              "timer_handler": 16303,
+              "ipi_handler": 40269,
+              "fault_attempt": 27057,
+              "native_timer_write": 77817,
+              "sbi_timer_call": 0,
+              "irq_timer": 16303,
+              "irq_ipi": 40269,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 10,
+              "irq_total": 69138,
+              "timer_handler": 18369,
+              "ipi_handler": 50769,
+              "fault_attempt": 38062,
+              "native_timer_write": 84667,
+              "sbi_timer_call": 0,
+              "irq_timer": 18369,
+              "irq_ipi": 50769,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 11,
+              "irq_total": 274995,
+              "timer_handler": 59834,
+              "ipi_handler": 162816,
+              "fault_attempt": 74439,
+              "native_timer_write": 323398,
+              "sbi_timer_call": 0,
+              "irq_timer": 59834,
+              "irq_ipi": 162816,
+              "irq_external": 52345,
+              "irq_other": 0
+            }
+          ],
+          "totals": {
+            "irq_total": 1255426,
+            "timer_handler": 355840,
+            "ipi_handler": 847241,
+            "fault_attempt": 747798,
+            "native_timer_write": 1573978,
+            "sbi_timer_call": 0,
+            "irq_timer": 355840,
+            "irq_ipi": 847241,
+            "irq_external": 52345,
+            "irq_other": 0
+          },
+          "pgfault_snapshots": [
+            60720,
+            808174
+          ],
+          "pgfault_delta": 747454
+        }
+      },
+      {
+        "arch": "la64",
+        "round": 3,
+        "result": {
+          "arch": "la64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 581.93,
+          "wall_s": 636.7812282834202,
+          "rss_peak": 3576508416,
+          "mean_cpu_percent": 354.4256143910422,
+          "measurement": "timing",
+          "phases": {
+            "compile_begin_s": 53.180253902450204,
+            "compile_end_s": 636.6303367577493
+          }
+        },
+        "placement": {
+          "node": 1,
+          "vcpu_cpus": [
+            90,
+            92,
+            94,
+            96,
+            98,
+            100,
+            102,
+            104,
+            106,
+            108,
+            110,
+            112
+          ],
+          "emulator_cpus": [
+            114,
+            116
+          ],
+          "reserved_cpus": [
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ],
+          "memory_policy": "host default; NUMA memory binding not enforced"
+        },
+        "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-3",
+        "events": {
+          "version": 1,
+          "started": true,
+          "stopped": true,
+          "host_window_s": 581.977678,
+          "cpus": [
+            {
+              "cpu": 0,
+              "irq_total": 651069,
+              "timer_handler": 48006,
+              "ipi_handler": 549248,
+              "fault_attempt": 157838,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 48006,
+              "irq_ipi": 549248,
+              "irq_external": 53815,
+              "irq_other": 0
+            },
+            {
+              "cpu": 1,
+              "irq_total": 391380,
+              "timer_handler": 42602,
+              "ipi_handler": 348778,
+              "fault_attempt": 164015,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 42602,
+              "irq_ipi": 348778,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 2,
+              "irq_total": 309006,
+              "timer_handler": 29113,
+              "ipi_handler": 279893,
+              "fault_attempt": 175935,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 29113,
+              "irq_ipi": 279893,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 3,
+              "irq_total": 285544,
+              "timer_handler": 29305,
+              "ipi_handler": 256239,
+              "fault_attempt": 157261,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 29305,
+              "irq_ipi": 256239,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 4,
+              "irq_total": 316330,
+              "timer_handler": 36976,
+              "ipi_handler": 279354,
+              "fault_attempt": 178667,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 36976,
+              "irq_ipi": 279354,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 5,
+              "irq_total": 242603,
+              "timer_handler": 21266,
+              "ipi_handler": 221337,
+              "fault_attempt": 122135,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 21266,
+              "irq_ipi": 221337,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 6,
+              "irq_total": 209054,
+              "timer_handler": 18154,
+              "ipi_handler": 190900,
+              "fault_attempt": 91118,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 18154,
+              "irq_ipi": 190900,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 7,
+              "irq_total": 212030,
+              "timer_handler": 19756,
+              "ipi_handler": 192274,
+              "fault_attempt": 118532,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 19756,
+              "irq_ipi": 192274,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 8,
+              "irq_total": 202328,
+              "timer_handler": 15776,
+              "ipi_handler": 186552,
+              "fault_attempt": 94429,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 15776,
+              "irq_ipi": 186552,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 9,
+              "irq_total": 197003,
+              "timer_handler": 16840,
+              "ipi_handler": 180163,
+              "fault_attempt": 95301,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 16840,
+              "irq_ipi": 180163,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 10,
+              "irq_total": 185215,
+              "timer_handler": 14342,
+              "ipi_handler": 170873,
+              "fault_attempt": 84502,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 14342,
+              "irq_ipi": 170873,
+              "irq_external": 0,
+              "irq_other": 0
+            },
+            {
+              "cpu": 11,
+              "irq_total": 191870,
+              "timer_handler": 14094,
+              "ipi_handler": 177776,
+              "fault_attempt": 76977,
+              "native_timer_write": 0,
+              "sbi_timer_call": 0,
+              "irq_timer": 14094,
+              "irq_ipi": 177776,
+              "irq_external": 0,
+              "irq_other": 0
+            }
+          ],
+          "totals": {
+            "irq_total": 3393432,
+            "timer_handler": 306230,
+            "ipi_handler": 3033387,
+            "fault_attempt": 1516710,
+            "native_timer_write": 0,
+            "sbi_timer_call": 0,
+            "irq_timer": 306230,
+            "irq_ipi": 3033387,
+            "irq_external": 53815,
+            "irq_other": 0
+          },
+          "pgfault_snapshots": [
+            61088,
+            1575380
+          ],
+          "pgfault_delta": 1514292
+        }
+      }
+    ],
+    "summary": {
+      "rv64": {
+        "host_window_s": {
+          "samples": [
+            732.084853,
+            732.824253,
+            733.605559
+          ],
+          "median": 732.824253,
+          "mean": 732.8382216666666,
+          "minimum": 732.084853,
+          "maximum": 733.605559
+        },
+        "counters": {
+          "irq_total": {
+            "total": {
+              "samples": [
+                1283413,
+                1291973,
+                1255426
+              ],
+              "median": 1283413,
+              "mean": 1276937.3333333333,
+              "minimum": 1255426,
+              "maximum": 1291973
+            },
+            "per_host_second": {
+              "samples": [
+                1753.0932305739157,
+                1763.005242677196,
+                1711.309278669193
+              ],
+              "median": 1753.0932305739157,
+              "mean": 1742.4692506401016,
+              "minimum": 1711.309278669193,
+              "maximum": 1763.005242677196
+            }
+          },
+          "irq_timer": {
+            "total": {
+              "samples": [
+                356164,
+                357067,
+                355840
+              ],
+              "median": 356164,
+              "mean": 356357,
+              "minimum": 355840,
+              "maximum": 357067
+            },
+            "per_host_second": {
+              "samples": [
+                486.5064459952705,
+                487.2477930939876,
+                485.0563025790812
+              ],
+              "median": 486.5064459952705,
+              "mean": 486.2701805561131,
+              "minimum": 485.0563025790812,
+              "maximum": 487.2477930939876
+            }
+          },
+          "irq_ipi": {
+            "total": {
+              "samples": [
+                874646,
+                882803,
+                847241
+              ],
+              "median": 874646,
+              "mean": 868230,
+              "minimum": 847241,
+              "maximum": 882803
+            },
+            "per_host_second": {
+              "samples": [
+                1194.7330919575795,
+                1204.6585472383376,
+                1154.8999180907244
+              ],
+              "median": 1194.7330919575795,
+              "mean": 1184.7638524288805,
+              "minimum": 1154.8999180907244,
+              "maximum": 1204.6585472383376
+            }
+          },
+          "irq_external": {
+            "total": {
+              "samples": [
+                52603,
+                52103,
+                52345
+              ],
+              "median": 52345,
+              "mean": 52350.333333333336,
+              "minimum": 52103,
+              "maximum": 52603
+            },
+            "per_host_second": {
+              "samples": [
+                71.85369262106562,
+                71.09890234487095,
+                71.35305799938739
+              ],
+              "median": 71.35305799938739,
+              "mean": 71.43521765510799,
+              "minimum": 71.09890234487095,
+              "maximum": 71.85369262106562
+            }
+          },
+          "fault_attempt": {
+            "total": {
+              "samples": [
+                749423,
+                748972,
+                747798
+              ],
+              "median": 748972,
+              "mean": 748731,
+              "minimum": 747798,
+              "maximum": 749423
+            },
+            "per_host_second": {
+              "samples": [
+                1023.6832478215473,
+                1022.0349516734676,
+                1019.3461470212224
+              ],
+              "median": 1022.0349516734676,
+              "mean": 1021.6881155054124,
+              "minimum": 1019.3461470212224,
+              "maximum": 1023.6832478215473
+            }
+          },
+          "pgfault": {
+            "total": {
+              "samples": [
+                749034,
+                748633,
+                747454
+              ],
+              "median": 748633,
+              "mean": 748373.6666666666,
+              "minimum": 747454,
+              "maximum": 749034
+            },
+            "per_host_second": {
+              "samples": [
+                1023.1518886513556,
+                1021.5723578133269,
+                1018.8772301819486
+              ],
+              "median": 1021.5723578133269,
+              "mean": 1021.2004922155437,
+              "minimum": 1018.8772301819486,
+              "maximum": 1023.1518886513556
+            }
+          }
+        }
+      },
+      "la64": {
+        "host_window_s": {
+          "samples": [
+            582.214465,
+            585.87581,
+            581.977678
+          ],
+          "median": 582.214465,
+          "mean": 583.3559843333334,
+          "minimum": 581.977678,
+          "maximum": 585.87581
+        },
+        "counters": {
+          "irq_total": {
+            "total": {
+              "samples": [
+                3466842,
+                3470425,
+                3393432
+              ],
+              "median": 3466842,
+              "mean": 3443566.3333333335,
+              "minimum": 3393432,
+              "maximum": 3470425
+            },
+            "per_host_second": {
+              "samples": [
+                5954.5789539942125,
+                5923.482316158436,
+                5830.862811889497
+              ],
+              "median": 5923.482316158436,
+              "mean": 5902.9746940140485,
+              "minimum": 5830.862811889497,
+              "maximum": 5954.5789539942125
+            }
+          },
+          "irq_timer": {
+            "total": {
+              "samples": [
+                303527,
+                306923,
+                306230
+              ],
+              "median": 306230,
+              "mean": 305560,
+              "minimum": 303527,
+              "maximum": 306923
+            },
+            "per_host_second": {
+              "samples": [
+                521.3319459522531,
+                523.8704086451359,
+                526.1885662906817
+              ],
+              "median": 523.8704086451359,
+              "mean": 523.7969736293569,
+              "minimum": 521.3319459522531,
+              "maximum": 526.1885662906817
+            }
+          },
+          "irq_ipi": {
+            "total": {
+              "samples": [
+                3109173,
+                3109281,
+                3033387
+              ],
+              "median": 3109173,
+              "mean": 3083947,
+              "minimum": 3033387,
+              "maximum": 3109281
+            },
+            "per_host_second": {
+              "samples": [
+                5340.253784316403,
+                5307.064990445671,
+                5212.205063301414
+              ],
+              "median": 5307.064990445671,
+              "mean": 5286.507946021163,
+              "minimum": 5212.205063301414,
+              "maximum": 5340.253784316403
+            }
+          },
+          "irq_external": {
+            "total": {
+              "samples": [
+                54142,
+                54221,
+                53815
+              ],
+              "median": 54142,
+              "mean": 54059.333333333336,
+              "minimum": 53815,
+              "maximum": 54221
+            },
+            "per_host_second": {
+              "samples": [
+                92.99322372555618,
+                92.54691706762905,
+                92.46918229740076
+              ],
+              "median": 92.54691706762905,
+              "mean": 92.66977436352866,
+              "minimum": 92.46918229740076,
+              "maximum": 92.99322372555618
+            }
+          },
+          "fault_attempt": {
+            "total": {
+              "samples": [
+                1533662,
+                1533895,
+                1516710
+              ],
+              "median": 1533662,
+              "mean": 1528089,
+              "minimum": 1516710,
+              "maximum": 1533895
+            },
+            "per_host_second": {
+              "samples": [
+                2634.187386601602,
+                2618.12311383875,
+                2606.130883253567
+              ],
+              "median": 2618.12311383875,
+              "mean": 2619.4804612313064,
+              "minimum": 2606.130883253567,
+              "maximum": 2634.187386601602
+            }
+          },
+          "pgfault": {
+            "total": {
+              "samples": [
+                1531281,
+                1531262,
+                1514292
+              ],
+              "median": 1531262,
+              "mean": 1525611.6666666667,
+              "minimum": 1514292,
+              "maximum": 1531281
+            },
+            "per_host_second": {
+              "samples": [
+                2630.0978282976876,
+                2613.628987344605,
+                2601.9760847253665
+              ],
+              "median": 2613.628987344605,
+              "mean": 2615.234300122553,
+              "minimum": 2601.9760847253665,
+              "maximum": 2630.0978282976876
+            }
+          }
+        }
+      }
+    },
+    "rv64_over_la64_median": {
+      "irq_total": {
+        "total": 0.37019656505834414,
+        "per_host_second": 0.2959565230391118
+      },
+      "irq_timer": {
+        "total": 1.1630604447637396,
+        "per_host_second": 0.9286770887737328
+      },
+      "irq_ipi": {
+        "total": 0.2813114612792534,
+        "per_host_second": 0.22512124764035524
+      },
+      "irq_external": {
+        "total": 0.9668095009419674,
+        "per_host_second": 0.7709933540762448
+      },
+      "fault_attempt": {
+        "total": 0.4883553220983502,
+        "per_host_second": 0.39036932460175156
+      },
+      "pgfault": {
+        "total": 0.4888993522989534,
+        "per_host_second": 0.390863570445484
+      }
+    }
+  },
+  "validation": {
+    "logs": {
+      "clippy-final": "912cdd5f91bf594457c4d651b5272f95b6cf228ec1be56c3d82b24dfeb40dce1",
+      "test-timer-sstc": "1b0f28e54c6205762bfd164ff6c6a74fd61687d19943d1eac98f121f398c6522",
+      "test-timer-sbi": "449d2611d3e8195759aa5ffc41a505ed2d1a2a9692ebff05359eb70563678169",
+      "test-ipi": "34f533e36003a9f1c8bfb0eb1b3de4a249c0a555ff8a41e2a9bb36581962e06c",
+      "test-csr-probe": "9b79634cb9062510898440a0527d500c7f42d5a8d3dba1fa4937d0946d5749ec",
+      "test-csr-probe-no-h": "c251cf320511a136ef9656f17931ed864708c3b4cff11673e7009581e3adb055",
+      "build-rv64-final": "0b85edc09a4f5de704a72921b108225c31695817ff931557938e0c65b5a135fe"
+    },
+    "qemu_test_args": {
+      "qemu-test-3836569.json": [
+        "-cpu",
+        "rv64,sstc=true",
+        "-m",
+        "256M",
+        "-smp",
+        "4",
+        "-device",
+        "nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/tmp/axbuild/runtime-assets/arceos/rust/disk.img,snapshot=on",
+        "-device",
+        "virtio-net-pci,netdev=net0",
+        "-netdev",
+        "user,id=net0",
+        "-device",
+        "virtio-gpu-pci",
+        "-display",
+        "none",
+        "-serial",
+        "mon:stdio",
+        "-machine",
+        "virt",
+        "-kernel",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-test-suit",
+        "-initrd",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-test-suit.initramfs.cpio"
+      ],
+      "qemu-test-3837341.json": [
+        "-cpu",
+        "rv64,sstc=false",
+        "-m",
+        "256M",
+        "-smp",
+        "4",
+        "-device",
+        "nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/tmp/axbuild/runtime-assets/arceos/rust/disk.img,snapshot=on",
+        "-device",
+        "virtio-net-pci,netdev=net0",
+        "-netdev",
+        "user,id=net0",
+        "-device",
+        "virtio-gpu-pci",
+        "-display",
+        "none",
+        "-serial",
+        "mon:stdio",
+        "-machine",
+        "virt",
+        "-kernel",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-test-suit",
+        "-initrd",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-test-suit.initramfs.cpio"
+      ],
+      "qemu-test-3837740.json": [
+        "-cpu",
+        "rv64,sstc=true",
+        "-m",
+        "256M",
+        "-smp",
+        "4",
+        "-accel",
+        "tcg,thread=single",
+        "-device",
+        "nvme,drive=disk0,serial=tgoskits,max_ioqpairs=64,msix_qsize=65",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/tmp/axbuild/runtime-assets/arceos/rust/disk.img,snapshot=on",
+        "-device",
+        "virtio-net-pci,netdev=net0",
+        "-netdev",
+        "user,id=net0",
+        "-device",
+        "virtio-gpu-pci",
+        "-display",
+        "none",
+        "-serial",
+        "mon:stdio",
+        "-machine",
+        "virt",
+        "-kernel",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-test-suit",
+        "-initrd",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-test-suit.initramfs.cpio"
+      ],
+      "qemu-test-3838435.json": [
+        "-cpu",
+        "rv64,h=true,sstc=true",
+        "-m",
+        "1G",
+        "-smp",
+        "1",
+        "-display",
+        "none",
+        "-serial",
+        "mon:stdio",
+        "-machine",
+        "virt",
+        "-kernel",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-cpu-hypervisor-probe.bin",
+        "-initrd",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-cpu-hypervisor-probe.initramfs.cpio"
+      ],
+      "qemu-test-3839209.json": [
+        "-cpu",
+        "rv64,h=false,sstc=true",
+        "-m",
+        "1G",
+        "-smp",
+        "1",
+        "-display",
+        "none",
+        "-serial",
+        "mon:stdio",
+        "-machine",
+        "virt",
+        "-kernel",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-cpu-hypervisor-probe.bin",
+        "-initrd",
+        "/home/wzy/Venuos/target/riscv64gc-unknown-linux-musl/release/arceos-cpu-hypervisor-probe.initramfs.cpio"
+      ]
+    },
+    "production_patch_sha256": "1b625af519c183bda0ec31eda94034e0d85ecf73ae3ad6eb7dd02ecbce3bee71",
+    "frozen_candidate": {
+      "commit": "092c419476bc7a53794952ff8674dbd34ec16843",
+      "started": "2026-11-27T22:04:37+0800",
+      "affinity_mode": "qmp-vcpu",
+      "requested_node": 1,
+      "assets": {
+        "rv64": {
+          "symbol_archive_verified": true,
+          "kernel_sha256": {
+            "starryos": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+            "starryos.bin": "8f8db50fb402a857eb013932991a3e8e5779c381062a334ca17d1015367d24bf",
+            "starryos.axbt": "e6a70bc8a844af8d1c6b0db992e13fc3c95fd9fbcdd5c3a0a81689f5b2092a30",
+            "starryos.axks": "c231b86717d1fdeefdf5d431bb3d1406a79de2d7902bd13fca217dc14cff3e5e",
+            "starryos.initramfs.cpio": "64d0c50001128a6454e4b1f229e54319fc263fec3ac037c6f50b94bb56e8d597"
+          },
+          "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "image": "/home/wzy/sdcard-rv-pub.img",
+          "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "smp": 12,
+          "memory": "8G"
+        }
+      },
+      "source_worktree": {
+        "dirty": true,
+        "production_patch_sha256": "1b625af519c183bda0ec31eda94034e0d85ecf73ae3ad6eb7dd02ecbce3bee71"
+      },
+      "build_config": {
+        "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+        "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+      },
+      "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape",
+      "kernel_kind": "starry"
+    },
+    "passed_checks": [
+      "cargo fmt",
+      "cargo xtask clippy --package ax-cpu --package someboot (56/56)",
+      "cargo xtask starry build --config venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+      "cargo xtask arceos test qemu: task-kernel-timer, SMP4, sstc=true",
+      "cargo xtask arceos test qemu: task-kernel-timer, SMP4, sstc=false",
+      "cargo xtask arceos test qemu: task-ipi, SMP4",
+      "cargo xtask arceos test qemu: hypervisor-probe, h=true",
+      "cargo xtask arceos test qemu: hypervisor-probe-no-h, h=false"
+    ]
+  },
+  "audit": [
+    {
+      "arch": "rv64",
+      "round": 1,
+      "directory": "venuos/logs/timer-sstc-20261127/timing/control-1",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-1/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-1/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64/assets/rv64/starryos.initramfs.cpio"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "20b419a3d72607f45674e3928a9dec286cddd03229cf407ce95ee54c3909fbcb",
+      "manifest_sha256": "500c903910e0050c13d55be5e2b95d7b86570d6ef9c70b3ebb1a847fb5aa65b9",
+      "private_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c"
+    },
+    {
+      "arch": "rv64",
+      "round": 1,
+      "directory": "venuos/logs/timer-sstc-20261127/timing/candidate-1",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-1/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-1/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.initramfs.cpio"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "88860e3dad9ffaf09b598bcf6f6408a8c69f2f2cb0e004d31f379c4dbde620b1",
+      "manifest_sha256": "46c1f644d09dfa16627e1fc9ff66f052420de5216a17b8e7225f3160f15b8686",
+      "private_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c"
+    },
+    {
+      "arch": "rv64",
+      "round": 2,
+      "directory": "venuos/logs/timer-sstc-20261127/timing/candidate-2",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-2/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-2/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.initramfs.cpio"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "ff3c72ab7c228b59b413395fb0cc7133e80ddaa0b4caaea429bd2e313cea61d0",
+      "manifest_sha256": "569bca3a6b92a1e4cf83a9097026ee723f725e3cad846faaf9c0f041df9cac43",
+      "private_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c"
+    },
+    {
+      "arch": "rv64",
+      "round": 2,
+      "directory": "venuos/logs/timer-sstc-20261127/timing/control-2",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-2/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-2/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64/assets/rv64/starryos.initramfs.cpio"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "f7ee7383cbbaa1c13b5804860510c8e38e2fbf016930b61fe3fc3f2478fc80d6",
+      "manifest_sha256": "8c369fe922206b91f347ea8c1e902fc1416080b23c3af6bcdb47ca79f9a6171d",
+      "private_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c"
+    },
+    {
+      "arch": "rv64",
+      "round": 3,
+      "directory": "venuos/logs/timer-sstc-20261127/timing/control-3",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-3/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/control-3/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-rv64/assets/rv64/starryos.initramfs.cpio"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          16384,
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "3480a8b0445a42671155e2f71394947597bc371fa9e48f2fc243b1e6b1a7dc87",
+      "manifest_sha256": "82e43377a94afa144a22c3e85c244bf65c770a3e519708e6df526947d87af846",
+      "private_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c"
+    },
+    {
+      "arch": "rv64",
+      "round": 3,
+      "directory": "venuos/logs/timer-sstc-20261127/timing/candidate-3",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-3/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/timing/candidate-3/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.initramfs.cpio"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "bbc106d5f846bd34ab4c47e447fbc189e33399ac207ed20000f68969dfa1b745",
+      "manifest_sha256": "12a2f96ae0ed4dd8dcf775a914005e93b243966b69b1fd6a4284b88a5e3389b1",
+      "private_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c"
+    },
+    {
+      "arch": "rv64",
+      "round": 1,
+      "directory": "venuos/logs/timer-sstc-20261127/counting/rv64-1",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-1/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-1/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.initramfs.cpio",
+        "-plugin",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-1/probe/arch-events.so,irq=ffffffff80377eba,ipi=ffffffff804c64ec,timer=ffffffff804c713a,fault=ffffffff808eb70e,begin=5a100013,end=5a200013,out=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-1/events.json"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "c1d3f846f6361d290c833632f4713883fc9f72c4cfb4f8d11d3f790ef25bcdb7",
+      "manifest_sha256": "27f884a723ff913c9d4bf2ddcfc867772796b094542768f9f204f5e6abe51abc",
+      "private_image_sha256": "f0d6944e8dd494f57b84a025d86d9574a96f97c39a19abbbebd48bebf91ddff8",
+      "counter_sites": {
+        "irq": 18446744071565704890,
+        "ipi": 18446744071567074540,
+        "timer": 18446744071567077690,
+        "fault": 18446744071571420942
+      },
+      "probe_source_sha256": {
+        "venuos/probes/arch-events/plugin.c": "6739d7a0a507b33de9b99cc7f16bcc5f9672c0229d621c8b9b549f767d8b44c1",
+        "venuos/probes/arch-events/marker.S": "63b00c3631217888381431d86483fe52f86b727bcce3e0c741051366987896d8"
+      },
+      "probe_binary_sha256": {
+        "arch-events.so": "f21200ddf6ba084c107103ec088e10d7134497d19842062dfcdbaf16010695fc",
+        "count-begin": "8d5ddf4212b75f6246733bd7fe8e9e8a927426972c75a021f3d9b024f5675d4e",
+        "count-end": "babfd4d1fccc6cf57f39f1970a3dd733832874cb0df57110d7ff2929898f86b1"
+      },
+      "diagnostic_script_sha256": "79d0a54a3560018d55b8a11b56bc0fba0451ba364f1e6bb0e62ac2170e0d1212",
+      "counter_window_minus_guest_elapsed_s": 0.04485299999998915
+    },
+    {
+      "arch": "la64",
+      "round": 1,
+      "directory": "venuos/logs/timer-sstc-20261127/counting/la64-1",
+      "cores": 12,
+      "artifact_bytes": 1714568,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-1/la64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "la464",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-1/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-pci,drive=disk0",
+        "-device",
+        "virtio-net-pci,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-drive",
+        "if=pflash,format=raw,unit=0,readonly=on,file=/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-la64/assets/la64/code.fd",
+        "-drive",
+        "if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-1/vars.fd",
+        "-drive",
+        "format=raw,file=fat:rw:/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-1/esp",
+        "-plugin",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-1/probe/arch-events.so,irq=ffffffff80291140,timer=ffffffff80373f80,ipi=ffffffff8037c200,fault=ffffffff80721fe0,begin=3968400,end=3968800,out=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-1/events.json"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "2804bc53500a16ff6bd955873c10c29f95902c760a8c35bc90586edd8e64717d",
+      "manifest_sha256": "7aa0dc224927624f2895d2e43a94d76c87aa5944f7d8caf1d0e6648053eed4d4",
+      "private_image_sha256": "95008c8370a2380a688993266af3ef597f4d95ada7e5a0a36fe29f3e2e19d542",
+      "counter_sites": {
+        "irq": 18446744071564759360,
+        "timer": 18446744071565688704,
+        "ipi": 18446744071565722112,
+        "fault": 18446744071569547232
+      },
+      "probe_source_sha256": {
+        "venuos/probes/arch-events/plugin.c": "6739d7a0a507b33de9b99cc7f16bcc5f9672c0229d621c8b9b549f767d8b44c1",
+        "venuos/probes/arch-events/marker.S": "63b00c3631217888381431d86483fe52f86b727bcce3e0c741051366987896d8"
+      },
+      "probe_binary_sha256": {
+        "arch-events.so": "f21200ddf6ba084c107103ec088e10d7134497d19842062dfcdbaf16010695fc",
+        "count-begin": "2242e72c84310b840047f3b9ff96604614ae044fce6ec9ca0d48a8c42bbf2afd",
+        "count-end": "8eb12e072fdfb3ba04794ccf0cdbc15b06f66cafb8dc6a78e5ce2d42b9a45373"
+      },
+      "diagnostic_script_sha256": "79d0a54a3560018d55b8a11b56bc0fba0451ba364f1e6bb0e62ac2170e0d1212",
+      "counter_window_minus_guest_elapsed_s": 0.05446500000005017
+    },
+    {
+      "arch": "la64",
+      "round": 2,
+      "directory": "venuos/logs/timer-sstc-20261127/counting/la64-2",
+      "cores": 12,
+      "artifact_bytes": 1714568,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-2/la64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "la464",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-2/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-pci,drive=disk0",
+        "-device",
+        "virtio-net-pci,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-drive",
+        "if=pflash,format=raw,unit=0,readonly=on,file=/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-la64/assets/la64/code.fd",
+        "-drive",
+        "if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-2/vars.fd",
+        "-drive",
+        "format=raw,file=fat:rw:/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-2/esp",
+        "-plugin",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-2/probe/arch-events.so,irq=ffffffff80291140,timer=ffffffff80373f80,ipi=ffffffff8037c200,fault=ffffffff80721fe0,begin=3968400,end=3968800,out=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-2/events.json"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "40c8e59a6040e66a258ff716da0aa870604f5c0d13240cbf85ec0a3bba8d3fe2",
+      "manifest_sha256": "aa4783f7abd2110e9b955a2a867b9ba7eb365f6fc164f3b822ac0ba01ee89bb7",
+      "private_image_sha256": "0d7150b3e412e682a7bc087fcb4d7d57dbb72307f44e1a1362938976496d0763",
+      "counter_sites": {
+        "irq": 18446744071564759360,
+        "timer": 18446744071565688704,
+        "ipi": 18446744071565722112,
+        "fault": 18446744071569547232
+      },
+      "probe_source_sha256": {
+        "venuos/probes/arch-events/plugin.c": "6739d7a0a507b33de9b99cc7f16bcc5f9672c0229d621c8b9b549f767d8b44c1",
+        "venuos/probes/arch-events/marker.S": "63b00c3631217888381431d86483fe52f86b727bcce3e0c741051366987896d8"
+      },
+      "probe_binary_sha256": {
+        "arch-events.so": "f21200ddf6ba084c107103ec088e10d7134497d19842062dfcdbaf16010695fc",
+        "count-begin": "2242e72c84310b840047f3b9ff96604614ae044fce6ec9ca0d48a8c42bbf2afd",
+        "count-end": "8eb12e072fdfb3ba04794ccf0cdbc15b06f66cafb8dc6a78e5ce2d42b9a45373"
+      },
+      "diagnostic_script_sha256": "79d0a54a3560018d55b8a11b56bc0fba0451ba364f1e6bb0e62ac2170e0d1212",
+      "counter_window_minus_guest_elapsed_s": 0.05580999999995129
+    },
+    {
+      "arch": "rv64",
+      "round": 2,
+      "directory": "venuos/logs/timer-sstc-20261127/counting/rv64-2",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-2/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-2/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.initramfs.cpio",
+        "-plugin",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-2/probe/arch-events.so,irq=ffffffff80377eba,ipi=ffffffff804c64ec,timer=ffffffff804c713a,fault=ffffffff808eb70e,begin=5a100013,end=5a200013,out=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-2/events.json"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "274596cadf5f3013d92e739d7d06b92599646daf601b266544292234249dd75d",
+      "manifest_sha256": "4c708cbf861d2fc25ed56ff2aa0007812a0c4f973e04b3cd1df7141571774e01",
+      "private_image_sha256": "8eeb75fba80717cfa43e4426e58c5b7afb58ebd988b892f6614d2e4f08dd78c2",
+      "counter_sites": {
+        "irq": 18446744071565704890,
+        "ipi": 18446744071567074540,
+        "timer": 18446744071567077690,
+        "fault": 18446744071571420942
+      },
+      "probe_source_sha256": {
+        "venuos/probes/arch-events/plugin.c": "6739d7a0a507b33de9b99cc7f16bcc5f9672c0229d621c8b9b549f767d8b44c1",
+        "venuos/probes/arch-events/marker.S": "63b00c3631217888381431d86483fe52f86b727bcce3e0c741051366987896d8"
+      },
+      "probe_binary_sha256": {
+        "arch-events.so": "f21200ddf6ba084c107103ec088e10d7134497d19842062dfcdbaf16010695fc",
+        "count-begin": "8d5ddf4212b75f6246733bd7fe8e9e8a927426972c75a021f3d9b024f5675d4e",
+        "count-end": "babfd4d1fccc6cf57f39f1970a3dd733832874cb0df57110d7ff2929898f86b1"
+      },
+      "diagnostic_script_sha256": "79d0a54a3560018d55b8a11b56bc0fba0451ba364f1e6bb0e62ac2170e0d1212",
+      "counter_window_minus_guest_elapsed_s": 0.04425300000002608
+    },
+    {
+      "arch": "rv64",
+      "round": 3,
+      "directory": "venuos/logs/timer-sstc-20261127/counting/rv64-3",
+      "cores": 12,
+      "artifact_bytes": 1681000,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-3/rv64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "rv64",
+        "-bios",
+        "default",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-3/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+        "-device",
+        "virtio-net-device,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-kernel",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.bin",
+        "-initrd",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate/assets/rv64/starryos.initramfs.cpio",
+        "-plugin",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-3/probe/arch-events.so,irq=ffffffff80377eba,ipi=ffffffff804c64ec,timer=ffffffff804c713a,fault=ffffffff808eb70e,begin=5a100013,end=5a200013,out=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/rv64-3/events.json"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "7f8c345b98086137d147a8e8d1f7f6d82ddd3f3644e510949a8df6513a39be75",
+      "manifest_sha256": "481b767eab55115de7ca04a3e1e7d7b8985a26f8196bbd5e552ce607f21ffccd",
+      "private_image_sha256": "1548c9344f127c526c7a92a264f43f2466f72d7b7b4293ad687b0631495d6572",
+      "counter_sites": {
+        "irq": 18446744071565704890,
+        "ipi": 18446744071567074540,
+        "timer": 18446744071567077690,
+        "fault": 18446744071571420942
+      },
+      "probe_source_sha256": {
+        "venuos/probes/arch-events/plugin.c": "6739d7a0a507b33de9b99cc7f16bcc5f9672c0229d621c8b9b549f767d8b44c1",
+        "venuos/probes/arch-events/marker.S": "63b00c3631217888381431d86483fe52f86b727bcce3e0c741051366987896d8"
+      },
+      "probe_binary_sha256": {
+        "arch-events.so": "f21200ddf6ba084c107103ec088e10d7134497d19842062dfcdbaf16010695fc",
+        "count-begin": "8d5ddf4212b75f6246733bd7fe8e9e8a927426972c75a021f3d9b024f5675d4e",
+        "count-end": "babfd4d1fccc6cf57f39f1970a3dd733832874cb0df57110d7ff2929898f86b1"
+      },
+      "diagnostic_script_sha256": "79d0a54a3560018d55b8a11b56bc0fba0451ba364f1e6bb0e62ac2170e0d1212",
+      "counter_window_minus_guest_elapsed_s": 0.04555900000002566
+    },
+    {
+      "arch": "la64",
+      "round": 3,
+      "directory": "venuos/logs/timer-sstc-20261127/counting/la64-3",
+      "cores": 12,
+      "artifact_bytes": 1714568,
+      "qemu_argv": [
+        "python3",
+        "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+        "--vcpus",
+        "12",
+        "--report",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-3/la64-1/affinity.json",
+        "--node",
+        "1",
+        "--",
+        "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+        "-machine",
+        "virt",
+        "-cpu",
+        "la464",
+        "-nographic",
+        "-m",
+        "8G",
+        "-smp",
+        "12",
+        "-no-reboot",
+        "-drive",
+        "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-3/rootfs.img,snapshot=on",
+        "-device",
+        "virtio-blk-pci,drive=disk0",
+        "-device",
+        "virtio-net-pci,netdev=net",
+        "-netdev",
+        "user,id=net",
+        "-drive",
+        "if=pflash,format=raw,unit=0,readonly=on,file=/home/wzy/Venuos/venuos/logs/mossos-20261123/frozen92-original-la64/assets/la64/code.fd",
+        "-drive",
+        "if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-3/vars.fd",
+        "-drive",
+        "format=raw,file=fat:rw:/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-3/esp",
+        "-plugin",
+        "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-3/probe/arch-events.so,irq=ffffffff80291140,timer=ffffffff80373f80,ipi=ffffffff8037c200,fault=ffffffff80721fe0,begin=3968400,end=3968800,out=/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/counting/la64-3/events.json"
+      ],
+      "cache_precondition": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      },
+      "console_sha256": "a0a645056130c59531127584cc37a25ed32a24f043f1aff342ba28e171eae0a4",
+      "manifest_sha256": "90e607f3244895a33370c9a64e2290546d2f3766d4dc1e596dc0281e265a63be",
+      "private_image_sha256": "ba23b13c2d435a46f1c77915b46cc0bd3be8b74301109394101d8e8f40675254",
+      "counter_sites": {
+        "irq": 18446744071564759360,
+        "timer": 18446744071565688704,
+        "ipi": 18446744071565722112,
+        "fault": 18446744071569547232
+      },
+      "probe_source_sha256": {
+        "venuos/probes/arch-events/plugin.c": "6739d7a0a507b33de9b99cc7f16bcc5f9672c0229d621c8b9b549f767d8b44c1",
+        "venuos/probes/arch-events/marker.S": "63b00c3631217888381431d86483fe52f86b727bcce3e0c741051366987896d8"
+      },
+      "probe_binary_sha256": {
+        "arch-events.so": "f21200ddf6ba084c107103ec088e10d7134497d19842062dfcdbaf16010695fc",
+        "count-begin": "2242e72c84310b840047f3b9ff96604614ae044fce6ec9ca0d48a8c42bbf2afd",
+        "count-end": "8eb12e072fdfb3ba04794ccf0cdbc15b06f66cafb8dc6a78e5ce2d42b9a45373"
+      },
+      "diagnostic_script_sha256": "79d0a54a3560018d55b8a11b56bc0fba0451ba364f1e6bb0e62ac2170e0d1212",
+      "counter_window_minus_guest_elapsed_s": 0.04767800000001898
+    }
+  ],
+  "evidence_sha256": {
+    "venuos/logs/timer-sstc-20261127/validation.json": "84afe619320643fd13e05ef8699dbf14e2d0b3436e96458a3212a673f5f1d623",
+    "venuos/logs/timer-sstc-20261127/timing-audit.json": "daaedcaf6e302ea76c4fccf5a92e7e46fb7e2e33140d6786a8fa232cdb9233cd",
+    "venuos/logs/timer-sstc-20261127/host-cost.json": "16ebf5e624e85b040cd11f0945bf15ac7d804e1a7540d0cbcf032970b19688c1",
+    "venuos/logs/timer-sstc-20261127/firmware.json": "9e6cf1059f0c002ed9c3d485a1817a63d348ec0156058d07187d53af143c06e6",
+    "venuos/logs/timer-sstc-20261127/candidate/production.patch": "1b625af519c183bda0ec31eda94034e0d85ecf73ae3ad6eb7dd02ecbce3bee71",
+    "venuos/logs/timer-sstc-20261127/timing/plan.json": "908967f1ced4f24ad2adbe305adf87510677a5c44a2563745f1512b62a75a4b3",
+    "venuos/logs/timer-sstc-20261127/counting/plan.json": "844c7f9dd4b1d2363349a11d931a70281caf277d8908c18a456ffe574f660d0b",
+    "venuos/logs/timer-sstc-20261127/summarize.py": "e3124167d9f3ebd008b2cb638640a632d35300506323a4d6d002d96566ff4c0e"
+  },
+  "limitations": [
+    "No stable timer speedup observed; n=3 per variant, overlapping ranges, two candidate runs slower.",
+    "Timing runs have no plugin; event-count run elapsed times are diagnostic only.",
+    "The plugin can perturb scheduling, timer delivery and IPI coalescing; rates describe instrumented runs.",
+    "Event rates are medians of per-run count/host-monotonic-window, not ratios of medians.",
+    "pgfault combines user demand faults and kernel accesses to user mappings; excludes LA64 TLB refill.",
+    "MM fault_attempt also includes retries and explicit resolution calls; pgfault is reported separately.",
+    "Markers slightly enclose guest T0/T1; vmstat snapshots include small wrapper effects.",
+    "RV64 enables more mmap/mprotect/cache/THP prefault policies than current LA64; counts do not isolate ISA.",
+    "IRQ counts are handler deliveries, not numbers of logical requests; coalescing differs.",
+    "Per-event processing cost cannot be inferred by dividing total runtime by event counts.",
+    "RV64 native_timer_write/SBI_TIMER fields do not describe LA64 timer programming.",
+    "CPU placement matches previous LA64 reference; host NUMA memory binding is not enforced.",
+    "Historical Linux reference was not rerun in this timer-only experiment."
+  ]
+}

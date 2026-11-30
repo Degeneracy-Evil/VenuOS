@@ -1,11 +1,101 @@
-use core::sync::atomic::{AtomicBool, AtomicPtr, Ordering};
+use core::sync::atomic::{AtomicPtr, AtomicU8, Ordering};
 
 use ax_task::runtime::cpu::{LocalIrqState, PreemptGuardToken};
 
 use super::*;
 
 static SCHED_SWITCH_TRACE_HOOK: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
-static SCHED_SWITCH_TRACE_ENABLED: AtomicBool = AtomicBool::new(false);
+// Independent consumers own disjoint demand bits. One atomic snapshot avoids
+// losing an attach when another consumer closes; no read/OR/store publication.
+static OBSERVATION_DEMAND: ObservationDemand = ObservationDemand::new();
+const SWITCH_DEMAND: u8 = 1;
+const WAKE_DEMAND: u8 = 2;
+const CPU_DEMAND: u8 = 4;
+const CAPTURE_DEMAND: u8 = 8;
+
+struct ObservationDemand(AtomicU8);
+
+impl ObservationDemand {
+    const fn new() -> Self {
+        Self(AtomicU8::new(0))
+    }
+
+    fn publish(&self, bit: u8, enabled: bool) {
+        if enabled {
+            self.0.fetch_or(bit, Ordering::AcqRel);
+        } else {
+            self.0.fetch_and(!bit, Ordering::AcqRel);
+        }
+    }
+
+    fn enabled(&self, bit: u8) -> bool {
+        self.0.load(Ordering::Acquire) & (bit | CAPTURE_DEMAND) != 0
+    }
+}
+
+/// Publishes the single OS diagnostic capture session's demand independently
+/// of legacy tracepoint consumers. The session owner serializes its changes.
+pub fn publish_diagnostic_capture_gate(enabled: bool) {
+    OBSERVATION_DEMAND.publish(CAPTURE_DEMAND, enabled);
+}
+
+static SCHED_WAKE_TRACE_HOOK: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
+static CPU_SAMPLE_HOOK: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
+
+/// Permanent OS observer, called after task/runqueue locks are released.
+pub type SchedWakeTraceHook = fn(SchedWakeRecord);
+
+/// Permanent, bounded IRQ observer; it must not allocate or block.
+pub type CpuSampleHook = fn();
+
+/// Installs the single OS wake observer before enabling its gate.
+pub fn install_sched_wake_trace_hook(hook: SchedWakeTraceHook) {
+    let pointer = hook as *mut ();
+    if let Err(installed) = SCHED_WAKE_TRACE_HOOK.compare_exchange(
+        core::ptr::null_mut(),
+        pointer,
+        Ordering::AcqRel,
+        Ordering::Acquire,
+    ) {
+        assert_eq!(installed, pointer, "wake trace hook already installed");
+    }
+}
+
+/// Publishes wake observation demand without changing scheduler state.
+pub fn publish_sched_wake_trace_gate(enabled: bool) {
+    OBSERVATION_DEMAND.publish(WAKE_DEMAND, enabled);
+}
+
+/// Installs the single OS timer sampling observer before enabling its gate.
+pub fn install_cpu_sample_hook(hook: CpuSampleHook) {
+    let pointer = hook as *mut ();
+    if let Err(installed) = CPU_SAMPLE_HOOK.compare_exchange(
+        core::ptr::null_mut(),
+        pointer,
+        Ordering::AcqRel,
+        Ordering::Acquire,
+    ) {
+        assert_eq!(installed, pointer, "CPU sampling hook already installed");
+    }
+}
+
+/// Publishes timer observation demand. Disabled sampling does no capture work.
+pub fn publish_cpu_sample_gate(enabled: bool) {
+    OBSERVATION_DEMAND.publish(CPU_DEMAND, enabled);
+}
+
+pub(crate) fn sample_timer_irq() {
+    if !OBSERVATION_DEMAND.enabled(CPU_DEMAND) {
+        return;
+    }
+    let hook = CPU_SAMPLE_HOOK.load(Ordering::Acquire);
+    if !hook.is_null() {
+        // SAFETY: installation accepts exactly fn(), never replaces it, and
+        // publishes the pointer before enabling the consumer gate.
+        let callback = unsafe { core::mem::transmute::<*mut (), CpuSampleHook>(hook) };
+        callback();
+    }
+}
 
 unsafe fn membarrier_ipi_memory_barrier(_arg: *mut ()) {
     core::sync::atomic::fence(Ordering::SeqCst);
@@ -41,7 +131,7 @@ pub fn install_sched_switch_trace_hook(hook: SchedSwitchTraceHook) {
 
 /// Publishes whether the scheduler-switch trace site has active consumers.
 pub fn publish_sched_switch_trace_gate(enabled: bool) {
-    SCHED_SWITCH_TRACE_ENABLED.store(enabled, Ordering::Release);
+    OBSERVATION_DEMAND.publish(SWITCH_DEMAND, enabled);
 }
 
 struct ArceOsTaskRuntime;
@@ -137,8 +227,7 @@ impl_task_runtime! {
             }
             #[cfg(not(any(test, feature = "host-test")))]
             {
-                let was_enabled = ax_cpu::interrupt::irqs_enabled();
-                ax_cpu::interrupt::disable_irqs();
+                let was_enabled = ax_cpu::interrupt::save_and_disable_irqs();
                 // SAFETY: the matching restore operation interprets only this
                 // boolean state while the caller retains the same CPU.
                 unsafe { LocalIrqState::from_raw(usize::from(was_enabled)) }
@@ -595,7 +684,7 @@ impl_task_runtime! {
         }
 
         fn trace_sched_switch(record: SchedSwitchRecord) -> Option<fn()> {
-            if !SCHED_SWITCH_TRACE_ENABLED.load(Ordering::Acquire) {
+            if !OBSERVATION_DEMAND.enabled(SWITCH_DEMAND) {
                 return None;
             }
             let hook = SCHED_SWITCH_TRACE_HOOK.load(Ordering::Acquire);
@@ -608,12 +697,46 @@ impl_task_runtime! {
             hook(record)
         }
 
+        fn trace_sched_wake(record: SchedWakeRecord) {
+            if !OBSERVATION_DEMAND.enabled(WAKE_DEMAND) { return; }
+            let hook = SCHED_WAKE_TRACE_HOOK.load(Ordering::Acquire);
+            if !hook.is_null() {
+                // SAFETY: the installed observer has this exact signature,
+                // is permanent, and is called after scheduler locks release.
+                (unsafe { core::mem::transmute::<*mut (), SchedWakeTraceHook>(hook) })(record);
+            }
+        }
+
         fn emergency_console_write(message: &str) {
             ax_hal::console::write_bytes(message.as_bytes());
         }
 
         fn fatal_invariant(code: u32, argument: usize) -> ! {
             panic!("ax-task invariant {code} failed with argument {argument:#x}")
+        }
+    }
+}
+
+#[cfg(test)]
+mod observation_tests {
+    use super::*;
+
+    #[test]
+    fn capture_and_legacy_consumers_release_only_their_own_demand() {
+        let demand = ObservationDemand::new();
+        demand.publish(CAPTURE_DEMAND, true);
+        demand.publish(SWITCH_DEMAND, true);
+        demand.publish(CAPTURE_DEMAND, false);
+        assert!(demand.enabled(SWITCH_DEMAND));
+        assert!(!demand.enabled(CPU_DEMAND));
+        demand.publish(CAPTURE_DEMAND, true);
+        demand.publish(SWITCH_DEMAND, false);
+        for source in [SWITCH_DEMAND, WAKE_DEMAND, CPU_DEMAND] {
+            assert!(demand.enabled(source));
+        }
+        demand.publish(CAPTURE_DEMAND, false);
+        for source in [SWITCH_DEMAND, WAKE_DEMAND, CPU_DEMAND] {
+            assert!(!demand.enabled(source));
         }
     }
 }

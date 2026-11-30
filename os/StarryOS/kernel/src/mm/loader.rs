@@ -1,6 +1,6 @@
 //! User address space management.
 
-use alloc::{borrow::ToOwned, collections::VecDeque, string::String, vec, vec::Vec};
+use alloc::{borrow::ToOwned, collections::VecDeque, string::String, sync::Arc, vec, vec::Vec};
 use core::{ffi::CStr, iter, mem::size_of};
 
 use ax_fs_ng::vfs::{CachedFile, FileBackend};
@@ -262,6 +262,7 @@ fn map_elf<'a>(
     uspace: &mut AddrSpace,
     base: usize,
     entry: &'a ElfCacheEntry,
+    kernel_relocations: bool,
 ) -> StarryResult<ELFParser<'a>> {
     let elf_parser =
         ELFParser::new(entry.borrow_elf(), base).map_err(|_| StarryError::InvalidData)?;
@@ -360,7 +361,7 @@ fn map_elf<'a>(
     if elf_parser.headers().header.pt1.class() == xmas_elf::header::Class::SixtyFour {
         let is_pie = elf_parser.headers().header.pt2.type_().as_type()
             == xmas_elf::header::Type::SharedObject;
-        if is_pie {
+        if is_pie && kernel_relocations {
             #[cfg(target_arch = "riscv64")]
             {
                 // Populate PT_LOAD segments so relocation writes can access pages
@@ -695,7 +696,7 @@ impl ElfCacheEntry {
     }
 }
 
-struct ElfLoader(LRUCache<ElfCacheEntry, 32>);
+struct ElfLoader(LRUCache<Arc<ElfCacheEntry>, 32>);
 
 type LoadResult = Result<(VirtAddr, Vec<AuxEntry>), Vec<u8>>;
 
@@ -704,27 +705,30 @@ impl ElfLoader {
         Self(LRUCache::new())
     }
 
-    fn load(
-        &mut self,
-        uspace: &mut AddrSpace,
-        loc: Location,
-        cred: &Cred,
-    ) -> StarryResult<LoadResult> {
+    fn get(&mut self, loc: Location) -> StarryResult<Result<Arc<ElfCacheEntry>, Vec<u8>>> {
         if !self.0.touch(|e| e.borrow_cache().location().ptr_eq(&loc)) {
             match ElfCacheEntry::load(loc)? {
                 Ok(e) => {
-                    self.0.insert(e);
+                    self.0.insert(Arc::new(e));
                 }
-                Err(data) => {
-                    return Ok(Err(data));
-                }
+                Err(data) => return Ok(Err(data)),
             }
         }
+        // A successful touch or insertion leaves the selected entry at front.
+        Ok(Ok(self.0.front().unwrap().clone()))
+    }
+
+    fn load(uspace: &mut AddrSpace, loc: Location, cred: &Cred) -> StarryResult<LoadResult> {
+        // Pin immutable headers across LRU eviction. The cache lock protects
+        // lookup/fill only; this unpublished address space has one owner.
+        let entry = match ELF_LOADER.lock().get(loc)? {
+            Ok(entry) => entry,
+            Err(data) => return Ok(Err(data)),
+        };
 
         uspace.reset_uninstalled_for_loader()?;
         map_trampoline(uspace)?;
 
-        let entry = self.0.front().unwrap();
         let ldso = if let Some(header) = entry
             .borrow_elf()
             .ph
@@ -759,33 +763,40 @@ impl ElfLoader {
 
         // PT_INTERP is protected while loading, but is not mm->exe_file.
         let _interpreter_access;
-        let (elf, ldso) = if let Some(ldso) = ldso {
+        let interpreter = if let Some(ldso) = ldso {
             let loc = ax_fs_ng::vfs::current_fs_context().lock().resolve(ldso)?;
             check_executable_access(&loc, cred)?;
             _interpreter_access = ax_fs_ng::file::ExecutableFile::acquire(loc.clone())?;
-            if !self.0.touch(|e| e.borrow_cache().location().ptr_eq(&loc)) {
-                let e = ElfCacheEntry::load(loc)?.map_err(|_| StarryError::InvalidInput)?;
-                self.0.insert(e);
-            }
-
-            let mut iter = self.0.iter();
-            let ldso = iter.next().unwrap();
-            let elf = iter.next().unwrap();
-            (elf, Some(ldso))
+            Some(
+                ELF_LOADER
+                    .lock()
+                    .get(loc)?
+                    .map_err(|_| StarryError::InvalidInput)?,
+            )
         } else {
-            (entry, None)
+            None
         };
 
-        let elf = map_elf(uspace, uspace.base().as_usize(), elf)?;
+        // An interpreter owns dynamic relocations, including its own. Only
+        // the existing interpreter-free static PIE path needs kernel writes
+        // and eager population of its relocation targets.
+        let elf = map_elf(
+            uspace,
+            uspace.base().as_usize(),
+            &entry,
+            interpreter.is_none(),
+        )?;
         let (start_data, end_data) = executable_data_layout(&elf)?;
         uspace.set_executable_data_layout(start_data, end_data)?;
-        let ldso = if ldso.is_some() {
+        let ldso = if interpreter.is_some() {
             let max_end = uspace
                 .max_mapped_end()
                 .map(VirtAddr::as_usize)
                 .unwrap_or_else(|| uspace.base().as_usize());
             let interp_base = (max_end + 0x100000 - 1) & !(0x100000 - 1);
-            ldso.map(|elf| map_elf(uspace, interp_base, elf))
+            interpreter
+                .as_deref()
+                .map(|elf| map_elf(uspace, interp_base, elf, false))
                 .transpose()?
         } else {
             None
@@ -833,6 +844,7 @@ const MAX_INTERPRETER_RECURSION: usize = 5;
 /// Clear the ELF cache.
 ///
 /// Useful for removing noises during memory leak detect.
+/// Active loads retain their immutable entries until mapping completes.
 #[cfg(feature = "memtrack")]
 pub fn clear_elf_cache() {
     ELF_LOADER.lock().0.clear();
@@ -932,7 +944,7 @@ fn load_user_app_with_depth(
     check_executable_access(&loc, cred)?;
     let executable_file = ax_fs_ng::file::ExecutableFile::acquire(loc.clone())?;
 
-    let (entry, auxv) = match { ELF_LOADER.lock().load(uspace, loc, cred)? } {
+    let (entry, auxv) = match ElfLoader::load(uspace, loc, cred)? {
         Ok((entry, auxv)) => (entry, auxv),
         Err(data) => {
             if data.starts_with(b"#!") {

@@ -13,7 +13,8 @@
 | `cargo-binutils` 0.4.0 | `~/.cargo/bin/rust-objcopy` 等 | `cargo xtask starry build` 生成 `.bin` 时调用 `rust-objcopy`；缺失会报 `failed to refresh ... starryos.bin` |
 | musl 交叉工具链 | `~/opt/{riscv64,loongarch64,aarch64,x86_64}-linux-musl-cross` | 与项目容器同源（`arceos-org/setup-musl` 预编译包；LoongArch 用 LoongsonLab gcc 13.2.0）。版本：riscv64/aarch64/x86_64 为 gcc 11.2.1，loongarch64 为 gcc 13.2.0。内核构建脚本（如 `lwprintf-rs`）会直接调用 `${arch}-linux-musl-gcc` |
 | apt 依赖包 | `qemu-system-{riscv,misc,arm,x86}` 10.2.1、`libudev-dev` 259.9、`pkg-config`、`clang`/`lld` 21.1、`cmake` 4.2.3、`ninja` 1.13.2、`e2fsprogs` 1.47.2、`dosfstools`、`fakeroot`、`cpio`、`mtools`、`build-essential`、`ripgrep` | 已安装（清单与理由见 §2）。`libudev-dev` 到位后 `venuos/env.sh` 不再使用本地垫片 |
-| 官方同源 QEMU | `~/opt/qemu-10.0.2/bin/qemu-system-{loongarch64,riscv64,aarch64,x86_64}` | 由组委会补丁源码 `qemu-10.0.2-la-patchJuly142025` 自建，是后续所有启动与计时的默认模拟器（§4.1） |
+| 调优 QEMU | `~/opt/qemu-10.0.2-stlbps/bin/qemu-system-*` | 默认：LA64 使用已测量的 STLBPS 写入修复；其余架构链接原官方二进制（§4.3） |
+| 比赛同源 QEMU | `~/opt/qemu-10.0.2/bin/qemu-system-{loongarch64,riscv64,aarch64,x86_64}` | 原组委会补丁源码构建保持，发展到阶段节点后显式选择此版回归（§4.1） |
 | 官方评测镜像 | `~/sdcard-rv-pub.img`、`~/sdcard-la-pub.img` | 15 032 385 536 B 裸 ext4，sha256 见 §4.2；BuildStorm 与 CAgent 的被测负载（`/work/tgoskits`、`/glibc`）都在里面 |
 | Linux 基线内核 | `~/opt/src/linux-6.12.116/vmlinux`（LA，40 202 376 B）、`~/opt/src/linux-6.12.116-rv/linux-6.12.116/arch/riscv/boot/Image`（RV，22 124 032 B） | 用于在同一 QEMU、同一镜像下测 Linux 基线，流程见 `venuos/BUILDSTORM.md` §5.1 |
 | 镜像缓存 | `/tmp/tgosimages/rootfs-{riscv64,loongarch64}-alpine.img.tar.xz` | tgosimages v0.0.14，sha256 已核对；两架构都已展开为 `target/axbuild/rootfs/rootfs-{riscv64,loongarch64}-alpine.img`（Alpine 3.23.6，ext4，2.9 / 2.7 GB）。官方评测镜像不走这个缓存 |
@@ -26,7 +27,7 @@ cd ~/Venuos
 ```
 
 脚本只改动当前 shell 的 `PATH` / `PKG_CONFIG_PATH` / `LIBRARY_PATH` /
-`TGOS_IMAGE_DOWNLOAD_DIR`，不写系统目录，也不改 `~/.bashrc`。
+`TGOS_IMAGE_DOWNLOAD_DIR` / `QEMU_BIN_DIR`，不写系统目录，也不改 `~/.bashrc`。
 
 ## 2. apt 依赖包（已安装）
 
@@ -149,7 +150,7 @@ make -j96 && make install
 `--disable-werror` 管不到这个子项目。只放宽告警，不改变生成代码。
 
 产物：`~/opt/qemu-10.0.2/bin/qemu-system-{loongarch64,riscv64,aarch64,x86_64}`。
-用法见 `venuos/scripts/run-qemu.sh`（默认就指向这个前缀）。
+该前缀保留为比赛版本，日常默认已切换到第 4.3 节的调优版本。`venuos/scripts/run-qemu.sh` 接受 `QEMU_BIN_DIR` 显式覆盖。
 
 ## 4.2 官方评测镜像（已就位）
 
@@ -164,6 +165,39 @@ make -j96 && make install
 
 官方 QEMU 接线（与 evilos / MossOS 的记录一致）：RV64 `virtio-blk-device`（virtio-mmio），
 LA64 `virtio-blk-pci`；`-snapshot`；内存 8 GiB；核数 8 / 12。
+
+## 4.3 调优默认模拟器
+
+从 2026-11-30 起，后续日常开发与性能调优使用 `~/opt/qemu-10.0.2-stlbps/bin`。LA64 的真实文件是三轮 [BuildStorm 修复对照](BUILDSTORM-STLB-20261130.md) 使用的 fixed 二进制，SHA-256 为 `7c5de24013ee5c62357fb316648a33020e2df3bcfc4cea1622c6d9da4826ffc4`；RV64 仍链接比赛版本，SHA-256 为 `fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704`。AArch64／x86_64 也链接原安装；`share/qemu` 链接比赛安装的 ROM 目录，避免新前缀丢失设备 ROM。
+
+本机独立安装可按以下命令恢复。恢复前先依据上面的 SHA-256 核对 fixed 输入；大二进制不提交 Git，补丁和构建方式已在 BuildStorm 报告中保存。
+
+```bash
+mkdir -p "$HOME/opt/qemu-10.0.2-stlbps/bin" "$HOME/opt/qemu-10.0.2-stlbps/share"
+install -m 755 venuos/logs/buildstorm-stlb-20261130/qemu-fixed-la64 \
+  "$HOME/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64"
+for arch in riscv64 aarch64 x86_64; do
+  ln -s "$HOME/opt/qemu-10.0.2/bin/qemu-system-$arch" \
+    "$HOME/opt/qemu-10.0.2-stlbps/bin/qemu-system-$arch"
+done
+ln -s "$HOME/opt/qemu-10.0.2/share/qemu" "$HOME/opt/qemu-10.0.2-stlbps/share/qemu"
+```
+
+`venuos/env.sh` 导出 `QEMU_BIN_DIR` 并将所选目录放在 PATH 最前，供 `cargo xtask` 使用；`run-qemu.sh` 未显式覆盖时也选择这个前缀，`buildstorm-baseline.py::freeze` 为新实验冻结所选 QEMU 路径与摘要。历史 manifest、归档驱动及其原模拟器不改写，复现历史结果时按原输入执行。安装清单见 [installation.json](results/qemu-default-20261130/installation.json)。
+
+阶段比赛版本回归使用单独的结果目录，并在激活环境之前明确选择原前缀；不要将调优版与比赛版样本混算中位数。同架构 Linux 和 Venuos 在各自对照中必须使用同一模拟器，核数与内存另按该实验口径固定。
+
+```bash
+# Stage regression against competition QEMU.
+export QEMU_BIN_DIR="$HOME/opt/qemu-10.0.2/bin"
+. venuos/env.sh
+
+# Return to daily tuning.
+unset QEMU_BIN_DIR
+. venuos/env.sh
+```
+
+本约定只改变后续新实验的默认选择；比赛核数仍为 RV64 8 核／LA64 12 核，等核诊断可显式使用 12 核。RV64 的 Svvptc 开关仍由具体实验参数明确记录，不能只从目录名称推断。
 
 ## 5. 验证记录（2026-11-09）
 

@@ -1,10 +1,9 @@
 use alloc::sync::Arc;
-#[cfg(test)]
-use core::sync::atomic::{AtomicUsize, Ordering};
 use core::{
     fmt,
     io::BorrowedCursor,
-    ops::{Deref, DerefMut},
+    ops::{Deref, DerefMut, Range},
+    sync::atomic::{AtomicUsize, Ordering},
 };
 
 use axfs_ng_vfs::{VfsError, VfsResult};
@@ -18,9 +17,6 @@ pub struct PageCache {
     frame: Arc<CachedPageFrame>,
     #[cfg(test)]
     dirty_drop_observer: Option<Arc<AtomicUsize>>,
-    /// Transient users that hold the frame identity outside the cache-index
-    /// lock while publishing or validating a PTE.
-    pub(super) pins: usize,
     pub(super) dirty: bool,
     pub(super) dirty_generation: u64,
     writeback: WritebackState,
@@ -36,6 +32,9 @@ enum WritebackState {
 struct CachedPageFrame {
     page: Option<FsPage>,
     bytes: Mutex<()>,
+    // New pins and eviction eligibility are serialized by the cache-index
+    // lock. A live pin may release its own count on any CPU.
+    pins: AtomicUsize,
 }
 
 /// Retains initialized physical storage independently of cache membership.
@@ -66,10 +65,10 @@ impl PageCache {
             frame: Arc::new(CachedPageFrame {
                 page: Some(page),
                 bytes: Mutex::new(()),
+                pins: AtomicUsize::new(0),
             }),
             #[cfg(test)]
             dirty_drop_observer: None,
-            pins: 0,
             dirty: false,
             dirty_generation: 0,
             writeback: WritebackState::Idle,
@@ -82,9 +81,9 @@ impl PageCache {
             frame: Arc::new(CachedPageFrame {
                 page: None,
                 bytes: Mutex::new(()),
+                pins: AtomicUsize::new(0),
             }),
             dirty_drop_observer: None,
-            pins: 0,
             dirty: false,
             dirty_generation: 0,
             writeback: WritebackState::Idle,
@@ -110,6 +109,7 @@ impl PageCache {
         if self.writeback != WritebackState::Idle {
             return Err(VfsError::ResourceBusy);
         }
+        self.frame.acquire_pin()?;
         self.writeback = WritebackState::Active;
         Ok(())
     }
@@ -121,7 +121,11 @@ impl PageCache {
     }
 
     pub(super) fn finish_writeback(&mut self) {
+        debug_assert!(self.writeback != WritebackState::Idle);
         self.writeback = WritebackState::Idle;
+        if !self.frame.release_pin() {
+            warn!("cached page writeback pin underflow");
+        }
     }
 
     /// Locks bytes against all retained physical backing readers.
@@ -129,10 +133,26 @@ impl PageCache {
         self.frame.lock_bytes()
     }
 
+    pub(super) fn copy_range_to(&self, source: Range<usize>, mut dst: BorrowedCursor<'_, u8>) {
+        let bytes = self.frame.lock_bytes();
+        dst.append(&bytes[source]);
+    }
+
     pub(super) fn backing(&self) -> CachedPageBacking {
         CachedPageBacking {
             frame: self.frame.clone(),
         }
+    }
+
+    /// Reserves the indexed backing while the caller owns the cache index.
+    pub(super) fn pin_backing(&self) -> VfsResult<CachedPageBacking> {
+        self.frame.acquire_pin()?;
+        Ok(self.backing())
+    }
+
+    /// Tests whether an indexed frame can be detached under the cache lock.
+    pub(super) fn is_pinned(&self) -> bool {
+        self.frame.pins.load(Ordering::Acquire) != 0
     }
 
     pub(super) fn matches_backing(&self, backing: &CachedPageBacking) -> bool {
@@ -168,6 +188,10 @@ impl Drop for PageCache {
 }
 
 impl CachedPageBacking {
+    pub(super) fn release_pin(&self) -> bool {
+        self.frame.release_pin()
+    }
+
     /// Copies one complete page to exclusively borrowed resident storage.
     pub fn copy_to(&self, mut destination: BorrowedCursor<'_, u8>) -> VfsResult<()> {
         if destination.capacity() != PAGE_SIZE {
@@ -207,6 +231,23 @@ impl fmt::Debug for CachedPageBacking {
 }
 
 impl CachedPageFrame {
+    fn acquire_pin(&self) -> VfsResult<()> {
+        self.pins
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |pins| {
+                pins.checked_add(1)
+            })
+            .map(|_| ())
+            .map_err(|_| VfsError::ValueOverflow)
+    }
+
+    fn release_pin(&self) -> bool {
+        self.pins
+            .try_update(Ordering::Release, Ordering::Relaxed, |pins| {
+                pins.checked_sub(1)
+            })
+            .is_ok()
+    }
+
     fn address(&self) -> usize {
         self.page
             .as_ref()

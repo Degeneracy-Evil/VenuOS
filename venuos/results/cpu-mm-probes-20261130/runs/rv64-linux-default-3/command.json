@@ -1,0 +1,40 @@
+{
+  "command": [
+    "/home/wzy/Venuos/venuos/scripts/run-qemu.sh",
+    "--arch",
+    "rv64",
+    "--kernel",
+    "linux",
+    "--kernel-bin",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64/assets/rv64/linux.kernel",
+    "--image",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rootfs-rv64.img",
+    "--smp",
+    "12",
+    "--mem",
+    "8G",
+    "--append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "--cmd",
+    "mount -t proc proc /proc; mount -t sysfs sysfs /sys; /bin/busybox taskset -c 0 /venuos-micro 3 4 default all; rc=$?; if [ \"$rc\" -eq 0 ]; then printf '\\nMICRO_RUN_%s\\n' PASS; else printf '\\nMICRO_RUN_%s:%s\\n' FAIL \"$rc\"; fi; /bin/busybox poweroff -f",
+    "--wait",
+    "10",
+    "--timeout",
+    "600",
+    "--log",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rv64-linux-default-3/serial.log"
+  ],
+  "env_overrides": {
+    "QEMU_BIN_DIR": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/qemu-bin",
+    "MICRO_OUTPUT": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130",
+    "MICRO_RUN_DIR": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rv64-linux-default-3",
+    "MICRO_ARCH": "rv64",
+    "MICRO_SYSTEM": "linux"
+  },
+  "arch": "rv64",
+  "system": "linux",
+  "sample": 3,
+  "scale": 4,
+  "policy": "default",
+  "group": "all"
+}

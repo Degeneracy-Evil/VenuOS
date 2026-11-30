@@ -1,0 +1,159 @@
+{
+  "diagnostic": {
+    "rv64": {
+      "source": "/home/wzy/Venuos/venuos/logs/trap-boundary-20261129/full-rv64/rv64-1",
+      "elapsed_s": 837.57,
+      "compile_envelope_s": 839.6873595230281,
+      "sampled_window_s": 839.6873595230281,
+      "unobserved_window_s": 0.0,
+      "qemu_cpu_s_estimate": 3001.10593572367,
+      "mean_busy_cores": 3.574075400430469,
+      "below_200_percent_s": 505.55510874278843,
+      "from_200_to_600_percent_s": 147.89218293502927,
+      "at_least_600_percent_s": 186.24006784521043,
+      "host_sha256": "9838d45f19b5d601c44c30badc604146bc04ebeb5f2b75d13133ab3e5a5d801d",
+      "result_sha256": "caca96f914111c747c38a89a5cd89812465873135f6d1cad7a659c4b73735c51"
+    },
+    "la64": {
+      "source": "/home/wzy/Venuos/venuos/logs/trap-boundary-20261129/full-la64/la64-1",
+      "elapsed_s": 696.12,
+      "compile_envelope_s": 697.9352147560567,
+      "sampled_window_s": 697.9352147560567,
+      "unobserved_window_s": 0.0,
+      "qemu_cpu_s_estimate": 2770.7793313250336,
+      "mean_busy_cores": 3.969966370436661,
+      "below_200_percent_s": 332.50396339409053,
+      "from_200_to_600_percent_s": 193.8919831495732,
+      "at_least_600_percent_s": 171.53926821239293,
+      "host_sha256": "0298b2e55506cb08a75f42092f9a05fe561d7d33155b1b64cf4407ef72344d52",
+      "result_sha256": "d6feacf1bbfef237709d0004bd5c3ba491bcab83eb8e056441863072f6e95f31"
+    }
+  },
+  "prior_uninstrumented_rv12": {
+    "linux": {
+      "rounds": [
+        {
+          "source": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-linux-1/rv64-1",
+          "elapsed_s": 567.32,
+          "compile_envelope_s": 567.6623460911214,
+          "sampled_window_s": 566.8668921645731,
+          "unobserved_window_s": 0.7954539265483618,
+          "qemu_cpu_s_estimate": 2011.6798121080858,
+          "mean_busy_cores": 3.5487692788451897,
+          "below_200_percent_s": 365.0941428449005,
+          "from_200_to_600_percent_s": 70.88361147418618,
+          "at_least_600_percent_s": 130.8891378454864,
+          "host_sha256": "9c1cfe32d731c211beabf88f443c81247230910ff36064b9750257fc4e477938",
+          "result_sha256": "ca3773f1038fc8112dcd48889a2cb32b742e37bce0b4df378673d28e0b0765a0",
+          "round": 1
+        },
+        {
+          "source": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-linux-2/rv64-1",
+          "elapsed_s": 562.86,
+          "compile_envelope_s": 563.1498795002699,
+          "sampled_window_s": 562.7878260537982,
+          "unobserved_window_s": 0.36205344647169113,
+          "qemu_cpu_s_estimate": 2020.8798293036411,
+          "mean_busy_cores": 3.5908378535367618,
+          "below_200_percent_s": 362.35132294148207,
+          "from_200_to_600_percent_s": 68.44547810591757,
+          "at_least_600_percent_s": 131.99102500639856,
+          "host_sha256": "25bbd7c7ec8b19d84fb254508a982da63997befccdf4a3ab58f6cfcdc9e631b7",
+          "result_sha256": "d088910278b7cafb448c001d5b6af2d1ba0f151a0b1f6fc25ca0b538a3a3dab3",
+          "round": 2
+        },
+        {
+          "source": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-linux-3/rv64-1",
+          "elapsed_s": 568.26,
+          "compile_envelope_s": 568.5438882559538,
+          "sampled_window_s": 568.1805906239897,
+          "unobserved_window_s": 0.3632976319640875,
+          "qemu_cpu_s_estimate": 2004.3998245762168,
+          "mean_busy_cores": 3.527751312967126,
+          "below_200_percent_s": 371.205550134182,
+          "from_200_to_600_percent_s": 67.33834643475711,
+          "at_least_600_percent_s": 129.6366940550506,
+          "host_sha256": "4f5207bfbbcade86a800a2da180572bcd4881a9c42657ec205b563a759931896",
+          "result_sha256": "822316b6707bcc4a07f191808f69e961634dbe8aa24a359ec08c1938a17dd5ab",
+          "round": 3
+        }
+      ],
+      "medians": {
+        "elapsed_s": 567.32,
+        "compile_envelope_s": 567.6623460911214,
+        "qemu_cpu_s_estimate": 2011.6798121080858,
+        "mean_busy_cores": 3.5487692788451897,
+        "below_200_percent_s": 365.0941428449005,
+        "from_200_to_600_percent_s": 68.44547810591757,
+        "at_least_600_percent_s": 130.8891378454864
+      }
+    },
+    "venuos": {
+      "rounds": [
+        {
+          "source": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-venuos-1/rv64-1",
+          "elapsed_s": 716.61,
+          "compile_envelope_s": 718.3061227183789,
+          "sampled_window_s": 718.3061227183789,
+          "unobserved_window_s": 0.0,
+          "qemu_cpu_s_estimate": 2579.96108747767,
+          "mean_busy_cores": 3.5917292166659935,
+          "below_200_percent_s": 432.567994158715,
+          "from_200_to_600_percent_s": 126.5186370704323,
+          "at_least_600_percent_s": 159.2194914892316,
+          "host_sha256": "47c7f45e829a18f842ce48d089e33893256501ee6e2b7f08c715fb49d19aa36f",
+          "result_sha256": "6e10c56b08c8a791d3f65b1b63a01653df40facd4506a1f90fee23797fc658a5",
+          "round": 1
+        },
+        {
+          "source": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-venuos-2/rv64-1",
+          "elapsed_s": 719.15,
+          "compile_envelope_s": 720.8717473521829,
+          "sampled_window_s": 720.8717473521829,
+          "unobserved_window_s": 0.0,
+          "qemu_cpu_s_estimate": 2569.6433160952442,
+          "mean_busy_cores": 3.5646331341653226,
+          "below_200_percent_s": 439.8903240095824,
+          "from_200_to_600_percent_s": 123.48610524088144,
+          "at_least_600_percent_s": 157.49531810171902,
+          "host_sha256": "e2a048d9bb72df1cbaa4040dacc003c30beae77ea4db22806e468075848c0bb4",
+          "result_sha256": "2f8cffa59c0b4d95e16531e8ef66399af222a3a28583e0421ce17fb6144038d1",
+          "round": 2
+        },
+        {
+          "source": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/rv64-venuos-3/rv64-1",
+          "elapsed_s": 719.18,
+          "compile_envelope_s": 720.8833542615175,
+          "sampled_window_s": 720.8833542615175,
+          "unobserved_window_s": 0.0,
+          "qemu_cpu_s_estimate": 2581.0046950918622,
+          "mean_busy_cores": 3.5803360971427587,
+          "below_200_percent_s": 435.54875285178423,
+          "from_200_to_600_percent_s": 127.84377662651241,
+          "at_least_600_percent_s": 157.4908247832209,
+          "host_sha256": "a30f9326140b7fa4f23aaab4e13af924315ee948b0d22dcad5a3aee99420bed3",
+          "result_sha256": "bcc34e08e90e848160431f78c09ae06d6ee8f12b251b12f783bfc6c03ca3c065",
+          "round": 3
+        }
+      ],
+      "medians": {
+        "elapsed_s": 719.15,
+        "compile_envelope_s": 720.8717473521829,
+        "qemu_cpu_s_estimate": 2579.96108747767,
+        "mean_busy_cores": 3.5803360971427587,
+        "below_200_percent_s": 435.54875285178423,
+        "from_200_to_600_percent_s": 126.5186370704323,
+        "at_least_600_percent_s": 157.49531810171902
+      }
+    }
+  },
+  "analyzer_sha256": "58418db139a546cfd0cdc491874c0a6050c65481230446d479e80967ce89f3f2",
+  "method": "Weight each host.tsv CPU sample by its overlap with the serial-log compile envelope; CPU bands do not label guest phases.",
+  "limits": [
+    "Process CPU includes TCG execution, helper, translation and emulator threads; it is not guest kernel CPU alone.",
+    "Low process CPU utilization does not distinguish serial work, lock waits, I/O waits or host descheduling.",
+    "A serial completion can arrive after the last CPU sample; uncovered envelope tails are reported, not extrapolated.",
+    "Prior baseline is a separate uninstrumented cohort using the pre-Sstc Venuos kernel.",
+    "Per-column medians can come from different rounds and must not be added as an exact elapsed-time decomposition."
+  ]
+}

@@ -1,5 +1,6 @@
 mod backing;
 mod fill;
+mod index;
 mod mapping;
 mod pages;
 mod prefetch;
@@ -24,6 +25,9 @@ use core::{
 
 use ax_io::prelude::*;
 use axfs_ng_vfs::{FileNode, FilesystemOps, Location, VfsError, VfsResult};
+use index::CacheIndex;
+#[cfg(feature = "venuos-fault-metrics")]
+use index::{CacheReadGuard, CacheWriteGuard};
 use pages::CachedPages;
 pub(crate) use prefetch::start_background_readahead;
 use readahead::ReadAheadState;
@@ -239,15 +243,38 @@ pub trait CacheMappingEndpoint: Send + Sync {
 /// publication. Its independently retained backing can outlive this transient
 /// pin without blocking subsequent mapping invalidation or cache eviction.
 pub struct CachedPagePin {
-    shared: Arc<CachedFileShared>,
+    // Keep the cache owner alive through the pin's lifetime.
+    _shared: Arc<CachedFileShared>,
     page_number: u32,
     paddr: usize,
     backing: CachedPageBacking,
 }
 
+/// Optional complete cached neighbours, with signed offsets measured in pages.
+pub type CachedReadNeighbours = Vec<(i8, CachedPagePin)>;
+
 impl CachedPagePin {
+    fn new(shared: &Arc<CachedFileShared>, page_number: u32, page: &PageCache) -> VfsResult<Self> {
+        Ok(Self {
+            paddr: page.paddr()?,
+            backing: page.pin_backing()?,
+            _shared: Arc::clone(shared),
+            page_number,
+        })
+    }
+
     pub const fn paddr(&self) -> usize {
         self.paddr
+    }
+
+    /// Returns the cache owner whose index was pinned.
+    pub fn cache_identity(&self) -> CachedFileIdentity {
+        self._shared.identity
+    }
+
+    /// Returns the complete page's index in its file.
+    pub const fn page_number(&self) -> u32 {
+        self.page_number
     }
 
     pub fn backing(&self) -> CachedPageBacking {
@@ -257,29 +284,9 @@ impl CachedPagePin {
 
 impl Drop for CachedPagePin {
     fn drop(&mut self) {
-        let mut cache = self.shared.page_cache.lock();
-        let Some(mut page) = cache.get_mut(&self.page_number) else {
-            // Reclaim/truncate must reject pinned entries, so disappearance is
-            // an ownership protocol violation.  The underlying frame cannot be
-            // repaired here because its cache owner is already unknown.
-            warn!(
-                "pinned cached page {} disappeared before pin release",
-                self.page_number
-            );
-            return;
-        };
-        if !page.matches_backing(&self.backing) {
-            warn!(
-                "cached page identity changed before pin release for page {}",
-                self.page_number
-            );
-            return;
-        }
-        if page.pins == 0 {
+        if !self.backing.release_pin() {
             warn!("cached page pin underflow for page {}", self.page_number);
-            return;
         }
-        page.pins -= 1;
     }
 }
 
@@ -307,9 +314,66 @@ impl Drop for MappingUpdateGuard<'_> {
     }
 }
 
+#[cfg(feature = "venuos-fault-metrics")]
+struct CacheMutex {
+    inner: CacheIndex,
+    id: CachedFileIdentity,
+}
+
+#[cfg(feature = "venuos-fault-metrics")]
+impl CacheMutex {
+    fn new(inner: CachedPages, id: CachedFileIdentity) -> Self {
+        Self {
+            inner: CacheIndex::new(inner),
+            id,
+        }
+    }
+
+    #[track_caller]
+    fn lock(&self) -> venuos_fault_metrics::CacheGuard<CacheWriteGuard<'_>> {
+        venuos_fault_metrics::CacheGuard::acquire(self.id.get(), None, || Some(self.inner.lock()))
+            .expect("blocking cache lock always acquires")
+    }
+
+    #[track_caller]
+    fn read(&self) -> venuos_fault_metrics::CacheGuard<CacheReadGuard<'_>> {
+        venuos_fault_metrics::CacheGuard::acquire(self.id.get(), None, || Some(self.inner.read()))
+            .expect("blocking cache read always acquires")
+    }
+
+    #[cfg(any(feature = "vfs", test))]
+    #[track_caller]
+    fn try_lock(&self) -> Option<venuos_fault_metrics::CacheGuard<CacheWriteGuard<'_>>> {
+        venuos_fault_metrics::CacheGuard::acquire(self.id.get(), None, || self.inner.try_lock())
+    }
+
+    #[track_caller]
+    fn read_for_publication(
+        &self,
+        location: &Location,
+    ) -> venuos_fault_metrics::CacheGuard<CacheReadGuard<'_>> {
+        let publication = venuos_fault_metrics::CachePublication {
+            device: location.mountpoint().device(),
+            inode: location.inode(),
+        };
+        venuos_fault_metrics::handoff::bind(
+            publication.device,
+            publication.inode,
+            self.inner.diagnostic_generation(),
+        );
+        venuos_fault_metrics::CacheGuard::acquire(self.id.get(), Some(publication), || {
+            Some(self.inner.read())
+        })
+        .expect("blocking cache lock always acquires")
+    }
+}
+
 struct CachedFileShared {
     identity: CachedFileIdentity,
-    page_cache: Mutex<CachedPages>,
+    #[cfg(not(feature = "venuos-fault-metrics"))]
+    page_cache: CacheIndex,
+    #[cfg(feature = "venuos-fault-metrics")]
+    page_cache: CacheMutex,
     pending_fills: fill::PendingFills,
     updating: AtomicBool,
     mapping_layout_lock: Mutex<()>,
@@ -334,9 +398,14 @@ struct CachedFileShared {
 
 impl CachedFileShared {
     pub fn new(len: u64, backing: FileNode) -> Self {
+        let identity = CachedFileIdentity::allocate();
+        let pages = CachedPages::new(Self::disk_reclaim_target(len));
         Self {
-            identity: CachedFileIdentity::allocate(),
-            page_cache: Mutex::new(CachedPages::new(Self::disk_reclaim_target(len))),
+            identity,
+            #[cfg(not(feature = "venuos-fault-metrics"))]
+            page_cache: CacheIndex::new(pages),
+            #[cfg(feature = "venuos-fault-metrics")]
+            page_cache: CacheMutex::new(pages, identity),
             pending_fills: fill::PendingFills::new(),
             updating: AtomicBool::new(false),
             mapping_layout_lock: Mutex::new(()),
@@ -358,9 +427,14 @@ impl CachedFileShared {
     }
 
     pub fn new_unbounded(len: u64) -> Self {
+        let identity = CachedFileIdentity::allocate();
+        let pages = CachedPages::unbounded();
         Self {
-            identity: CachedFileIdentity::allocate(),
-            page_cache: Mutex::new(CachedPages::unbounded()),
+            identity,
+            #[cfg(not(feature = "venuos-fault-metrics"))]
+            page_cache: CacheIndex::new(pages),
+            #[cfg(feature = "venuos-fault-metrics")]
+            page_cache: CacheMutex::new(pages, identity),
             pending_fills: fill::PendingFills::new(),
             updating: AtomicBool::new(false),
             mapping_layout_lock: Mutex::new(()),
@@ -455,7 +529,7 @@ impl CachedFileShared {
                 .is_some_and(|endpoint| endpoint.strong_count() != 0)
             && cache
                 .peek_lru()
-                .is_some_and(|(_, page)| !page.dirty && page.pins == 0);
+                .is_some_and(|(_, page)| !page.dirty && !page.is_pinned());
         if can_evict {
             cache.pop_lru().map(|(_, page)| page)
         } else {
@@ -702,7 +776,7 @@ impl CachedFile {
     /// This is a snapshot query for `mincore`; it does not update LRU order,
     /// perform I/O, or manufacture a cache entry.
     pub fn is_page_cached(&self, page_number: u32) -> bool {
-        self.shared.page_cache.lock().contains(&page_number)
+        self.shared.page_cache.read().contains(&page_number)
     }
 
     /// Returns whether the current cached file length is zero.
@@ -818,7 +892,7 @@ impl CachedFile {
                 let Some(page) = cache.get_mut(&pn) else {
                     continue;
                 };
-                if page.dirty || page.pins != 0 {
+                if page.dirty || page.is_pinned() {
                     busy = true;
                 } else {
                     drop(page);
@@ -1095,31 +1169,17 @@ impl CachedFile {
     /// receipt is acknowledged.  A missing entry is an ownership mismatch,
     /// not a request to fault the page back in while holding MM metadata.
     pub fn pin_cached_page(&self, pn: u32) -> VfsResult<CachedPagePin> {
-        let mut cache = self.shared.page_cache.lock();
-        let mut page = cache.get_mut(&pn).ok_or(VfsError::BadState)?;
-        let paddr = page.paddr()?;
-        page.pins = page.pins.checked_add(1).ok_or(VfsError::ValueOverflow)?;
-        Ok(CachedPagePin {
-            shared: self.shared.clone(),
-            page_number: pn,
-            paddr,
-            backing: page.backing(),
-        })
+        let cache = self.shared.page_cache.read();
+        let page = cache.peek(&pn).ok_or(VfsError::BadState)?;
+        CachedPagePin::new(&self.shared, pn, page)
     }
 
     fn pin_cached_page_if_present(&self, pn: u32) -> VfsResult<Option<CachedPagePin>> {
-        let mut cache = self.shared.page_cache.lock();
-        let Some(mut page) = cache.get_mut(&pn) else {
+        let cache = self.shared.page_cache.read();
+        let Some(page) = cache.peek(&pn) else {
             return Ok(None);
         };
-        let paddr = page.paddr()?;
-        page.pins = page.pins.checked_add(1).ok_or(VfsError::ValueOverflow)?;
-        Ok(Some(CachedPagePin {
-            shared: self.shared.clone(),
-            page_number: pn,
-            paddr,
-            backing: page.backing(),
-        }))
+        CachedPagePin::new(&self.shared, pn, page).map(Some)
     }
 
     fn write_at_locked(

@@ -1,0 +1,89 @@
+--- a/arch/riscv/include/asm/irqflags.h
++++ b/arch/riscv/include/asm/irqflags.h
+@@ -10,0 +11,3 @@
++
++/* Temporary diagnostic: called only after local IRQ exclusion. */
++void venuos_irq_read_probe(void);
+@@ -27,0 +31 @@
++	venuos_irq_read_probe();
+@@ -33 +37,4 @@
+-	return csr_read_clear(CSR_STATUS, SR_IE);
++	unsigned long flags = csr_read_clear(CSR_STATUS, SR_IE);
++
++	venuos_irq_read_probe();
++	return flags;
+--- a/arch/riscv/kernel/irq.c
++++ b/arch/riscv/kernel/irq.c
+@@ -122,0 +123,72 @@
++
++/* Temporary RV64 TCG diagnostic. No IRQ or scheduler policy changes. */
++#include <linux/init.h>
++#include <linux/proc_fs.h>
++#include <linux/string.h>
++
++static unsigned int venuos_probe_repeats __ro_after_init;
++static bool venuos_probe_csr __ro_after_init;
++static bool venuos_probe_count __ro_after_init;
++static bool venuos_probe_ready __ro_after_init;
++static DEFINE_PER_CPU(unsigned long, venuos_probe_calls);
++
++static int __init venuos_probe_setup(char *arg)
++{
++ char *number = strchr(arg, ':');
++ unsigned int repeats;
++ if (!number || kstrtouint(number + 1, 10, &repeats) || repeats > 64)
++  return -EINVAL;
++ *number = '\0';
++ if (strcmp(arg, "csr") && strcmp(arg, "nop") && strcmp(arg, "count"))
++  return -EINVAL;
++ venuos_probe_repeats = repeats;
++ venuos_probe_csr = !strcmp(arg, "csr");
++ venuos_probe_count = !strcmp(arg, "count");
++ return 0;
++}
++early_param("v_irq_probe", venuos_probe_setup);
++
++/* Both call sites have already cleared SIE; the saved flags remain unchanged.
++ * CSR and nop timing runs do not update counters. Only count mode does so,
++ * after per-CPU allocation and secondary CPU startup have completed.
++ */
++void noinstr venuos_irq_read_probe(void)
++{
++ unsigned int n = READ_ONCE(venuos_probe_repeats);
++ if (unlikely(READ_ONCE(venuos_probe_count) && READ_ONCE(venuos_probe_ready))) {
++  unsigned long *p = &per_cpu(venuos_probe_calls, raw_smp_processor_id());
++  WRITE_ONCE(*p, READ_ONCE(*p) + 1);
++ }
++ if (READ_ONCE(venuos_probe_csr)) {
++  while (n--)
++   asm volatile("csrr t0, sstatus" ::: "t0", "memory");
++ } else {
++  while (n--)
++   asm volatile(".option push\n.option norvc\nnop\n.option pop"
++    ::: "t0", "memory");
++ }
++}
++
++static int venuos_probe_show(struct seq_file *m, void *v)
++{
++ int cpu;
++ seq_printf(m, "mode=%s repeats=%u counters=%s sites=irq_save,irq_disable\n",
++  venuos_probe_csr ? "csr" : "nop", venuos_probe_repeats,
++  venuos_probe_count ? "on" : "off");
++ for_each_online_cpu(cpu)
++  seq_printf(m, "cpu=%d calls=%lu\n", cpu,
++   READ_ONCE(per_cpu(venuos_probe_calls, cpu)));
++ return 0;
++}
++
++static int __init venuos_probe_init(void)
++{
++ if (!proc_create_single("venuos_irq_probe", 0444, NULL, venuos_probe_show))
++  return -ENOMEM;
++ WRITE_ONCE(venuos_probe_ready, true);
++ pr_info("VENUOS_IRQ_PROBE mode=%s repeats=%u counters=%s\n",
++  venuos_probe_csr ? "csr" : "nop", venuos_probe_repeats,
++  venuos_probe_count ? "on" : "off");
++ return 0;
++}
++late_initcall(venuos_probe_init);

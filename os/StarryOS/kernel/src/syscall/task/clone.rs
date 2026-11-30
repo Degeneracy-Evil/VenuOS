@@ -123,14 +123,18 @@ ax_tracepoint::define_event_trace!(
     sched_process_fork,
     TP_kops(crate::tracepoint::KernelTraceAux),
     TP_system(sched),
-    TP_PROTO(parent_tid: u64, child_tid: u64),
+    TP_PROTO(parent_tid: u64, child_tid: u64, child_runtime_id: u64, parent_runtime_id: u64),
     TP_STRUCT__entry {
         parent_tid: u64,
         child_tid: u64,
+        child_runtime_id: u64,
+        parent_runtime_id: u64,
     },
     TP_fast_assign {
         parent_tid: parent_tid,
         child_tid: child_tid,
+        child_runtime_id: child_runtime_id,
+        parent_runtime_id: parent_runtime_id,
     },
     TP_ident(__entry),
     TP_printk({
@@ -142,8 +146,18 @@ ax_tracepoint::define_event_trace!(
     })
 );
 
-fn emit_sched_process_fork(parent_tid: TidNumber, child_tid: TidNumber) {
-    trace_sched_process_fork(parent_tid.get() as u64, child_tid.get() as u64);
+fn emit_sched_process_fork(
+    parent_tid: TidNumber,
+    child_tid: TidNumber,
+    child_runtime_id: u64,
+    parent_runtime_id: u64,
+) {
+    trace_sched_process_fork(
+        parent_tid.get() as u64,
+        child_tid.get() as u64,
+        child_runtime_id,
+        parent_runtime_id,
+    );
 }
 
 /// Unified arguments for clone/clone3/fork/vfork.
@@ -607,6 +621,15 @@ impl CloneArgs {
 
         cgroup_guard.commit();
         clone_transaction.commit();
+        // Publish the edge while the child's start gate still prevents any
+        // user execution, so tracing can install its generation-scoped filter.
+        let child_runtime_id = staged_task.with_task(|task| task.id().as_u64());
+        emit_sched_process_fork(
+            curr_thread.tid(),
+            root_tid,
+            child_runtime_id,
+            current.id().as_u64(),
+        );
         let task = staged_task.activate();
 
         if trace_clone && needs_vfork_block {
@@ -618,10 +641,6 @@ impl CloneArgs {
                 )),
             );
         }
-
-        // Fire before any potential vfork-wait so observers see the fork edge
-        // even when the parent blocks below.
-        emit_sched_process_fork(curr_thread.tid(), root_tid);
 
         // perf side-band: tell any `attr.task` event watching the parent that it
         // forked a child (PERF_RECORD_FORK), so `perf record` can account it.

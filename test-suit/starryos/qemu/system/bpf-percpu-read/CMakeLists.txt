@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(bpf-percpu-read C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+add_executable(bpf-percpu-read src/main.c)
+target_compile_options(bpf-percpu-read PRIVATE -Wall -Wextra -Werror)
+install(TARGETS bpf-percpu-read RUNTIME DESTINATION usr/bin/starry-test-suit)

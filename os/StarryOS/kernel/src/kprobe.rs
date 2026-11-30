@@ -369,9 +369,7 @@ where
 /// that cannot host a breakpoint is one they chose, not a capability this
 /// kernel lacks.
 #[inline(never)]
-pub fn register_kprobe(
-    builder: ProbeBuilder<KernelKprobeOps>,
-) -> StarryResult<Arc<KernelKprobe>> {
+pub fn register_kprobe(builder: ProbeBuilder<KernelKprobeOps>) -> StarryResult<Arc<KernelKprobe>> {
     with_manager_and_list(|mgr, list| {
         kprobe_crate_register_kprobe(mgr, list, builder).map_err(|error| {
             warn!("kprobe registration rejected: {error:?}");
@@ -668,4 +666,169 @@ pub fn handle_debug(tf: &mut KernelTrapFrame<'_>) -> bool {
         return true;
     }
     false
+}
+
+#[cfg(all(test, axtest, target_arch = "loongarch64"))]
+mod tests {
+    use ax_std::os::arceos::task as scheduler;
+    use kprobe::{CallBackFunc, PtRegs};
+    use scheduler::{
+        sched::{CpuId, CpuSet},
+        thread::current,
+    };
+
+    use super::*;
+
+    #[axtest::axtest]
+    fn fresh_kernel_mapping_replaces_a_remote_cached_invalid_half() {
+        use core::sync::atomic::AtomicUsize;
+
+        use ax_runtime::kernel_mapping;
+
+        let cpus = ax_hal::cpu_num();
+        assert!(cpus > 1);
+        let source_cpu = ax_hal::percpu::this_cpu_id();
+        let destination = (source_cpu + 1) % cpus;
+        let original = current::current_thread_handle()
+            .unwrap()
+            .affinity()
+            .unwrap();
+        let mut source_mask = CpuSet::empty(cpus);
+        assert!(source_mask.insert(CpuId::new(source_cpu as u32)));
+        current::set_current_thread_affinity(source_mask).unwrap();
+        let hint = ax_hal::mem::virtual_address_space().unwrap().kernel().start + 0x4000_0000usize;
+        let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::EXECUTE;
+        let allocation =
+            kernel_mapping::allocate_kernel_range(hint, 3 * PAGE_SIZE_4K, flags, true).unwrap();
+        let even = VirtAddr::from((allocation.as_usize() + 8191) & !8191);
+        let odd = even + PAGE_SIZE_4K;
+        // SAFETY: the fixture exclusively owns three populated pages; the
+        // aligned pair is wholly within that allocation.
+        unsafe {
+            even.as_mut_ptr().write_volatile(0x5a);
+        }
+        kernel_mapping::unmap_kernel_range(odd, PAGE_SIZE_4K).unwrap();
+
+        let stage = Arc::new(AtomicUsize::new(0));
+        let observed = Arc::new([
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+        ]);
+        let remote_stage = stage.clone();
+        let remote_observed = observed.clone();
+        let mut affinity = CpuSet::empty(cpus);
+        assert!(affinity.insert(CpuId::new(destination as u32)));
+        let worker = crate::task::kernel_thread_builder("tlb-invalid-half".into())
+            .affinity(affinity)
+            .spawn(move || {
+                let _pin = crate::sync::PreemptGuard::new();
+                ax_cpu::mmu::flush_tlb(Some(even));
+                remote_observed[0].store(read_kernel_byte(even), Ordering::Relaxed);
+                // The even-page refill has naturally cached the absent odd half.
+                remote_stage.store(1, Ordering::Release);
+                while remote_stage.load(Ordering::Acquire) != 2 {
+                    core::hint::spin_loop();
+                }
+                remote_observed[1].store(read_kernel_byte(odd), Ordering::Relaxed);
+                ax_cpu::mmu::flush_tlb(Some(odd));
+                remote_observed[2].store(read_kernel_byte(odd), Ordering::Relaxed);
+            })
+            .unwrap();
+        while stage.load(Ordering::Acquire) != 1 {
+            crate::task::yield_now();
+        }
+        let mapping = ax_mm::kernel_aspace()
+            .lock()
+            .map_alloc(odd, PAGE_SIZE_4K, flags, true);
+        if mapping.is_ok() {
+            // SAFETY: successful population installed this owned odd page;
+            // the worker waits until the Release publication below.
+            unsafe {
+                odd.as_mut_ptr().write_volatile(0xa5);
+            }
+        }
+        let mapping_attributes = kernel_mapping::query_kernel_mapping(odd);
+        stage.store(2, Ordering::Release);
+        worker.join().unwrap();
+        let prime = observed[0].load(Ordering::Relaxed);
+        let before = observed[1].load(Ordering::Relaxed);
+        let after = observed[2].load(Ordering::Relaxed);
+        kernel_mapping::unmap_kernel_range(allocation, 3 * PAGE_SIZE_4K).unwrap();
+        current::set_current_thread_affinity(original).unwrap();
+        axtest::axtest_println!(
+            "TLB_INVALID_HALF source={} destination={} even={:#x} odd={:#x} prime={:#x} \
+             before={:#x} after={:#x} pte={:?}",
+            source_cpu,
+            destination,
+            even.as_usize(),
+            odd.as_usize(),
+            prime,
+            before,
+            after,
+            mapping_attributes,
+        );
+        mapping.unwrap();
+        assert_eq!(prime, 0x5a);
+        assert_eq!(
+            after, 0xa5,
+            "a local TLB flush must expose the populated page"
+        );
+        assert_eq!(
+            before, 0xa5,
+            "new kernel mapping was invisible on the sibling-caching CPU"
+        );
+    }
+
+    fn read_kernel_byte(address: VirtAddr) -> usize {
+        let mut byte = 0;
+        // SAFETY: the fixture owns the named source page throughout this
+        // probe. The destination is a live stack byte; nofault access captures
+        // an architectural translation fault without resolving it.
+        let result = unsafe {
+            ax_cpu::kernel_access::copy_from_kernel_nofault(&mut byte, address.as_ptr(), 1)
+        };
+        result.map_or(0x100, |()| usize::from(byte))
+    }
+
+    #[inline(never)]
+    fn return_target(value: usize) -> usize {
+        core::hint::black_box(value.wrapping_add(1))
+    }
+
+    struct MigrateOnReturn(usize);
+
+    impl CallBackFunc for MigrateOnReturn {
+        fn call(&self, _regs: &mut PtRegs) {
+            let mut mask = CpuSet::empty(ax_hal::cpu_num());
+            assert!(mask.insert(CpuId::new(self.0 as u32)));
+            current::set_current_thread_affinity(mask).unwrap();
+            assert_eq!(ax_hal::percpu::this_cpu_id(), self.0);
+        }
+    }
+
+    #[axtest::axtest]
+    fn return_callback_migration_keeps_destination_cpu_anchor() {
+        let cpus = ax_hal::cpu_num();
+        assert!(cpus > 1, "migration regression requires SMP");
+        let original = current::current_thread_handle()
+            .unwrap()
+            .affinity()
+            .unwrap();
+        let destination = (ax_hal::percpu::this_cpu_id() + 1) % cpus;
+        let probe = register_kretprobe(
+            KretprobeBuilder::<RawSpinLockIrqSaveBackend>::new(1)
+                .with_symbol_addr(return_target as *const () as usize),
+        )
+        .unwrap();
+        probe.register_event_callback(0, Arc::new(MigrateOnReturn(destination)));
+        probe.kprobe().enable();
+        let target = core::hint::black_box(return_target as fn(usize) -> usize);
+        assert_eq!(target(core::hint::black_box(41)), 42);
+        assert_eq!(ax_hal::percpu::this_cpu_id(), destination);
+        probe.kprobe().disable();
+        probe.unregister_event_callback(0);
+        unregister_kretprobe(probe);
+        current::set_current_thread_affinity(original).unwrap();
+    }
 }

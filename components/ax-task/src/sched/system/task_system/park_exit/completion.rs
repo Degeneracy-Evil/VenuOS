@@ -137,6 +137,8 @@ impl TaskSystem {
                 incoming.as_ref(),
                 incoming_policy,
                 incoming_runtime_ns,
+                #[cfg(feature = "venuos-fault-metrics")]
+                owner,
             )
             .with_trace_wake(trace_wake));
         }
@@ -232,6 +234,8 @@ impl TaskSystem {
             completed.incoming.as_ref(),
             completed.incoming_policy.get(),
             completed.incoming_runtime_ns,
+            #[cfg(feature = "venuos-fault-metrics")]
+            owner,
         )
         .with_trace_wake(completed.trace_wake);
         Ok(completion)

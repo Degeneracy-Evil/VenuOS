@@ -1,0 +1,124 @@
+{
+  "inputs": {
+    "rv64": {
+      "venuos": {
+        "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/control",
+        "manifest": {
+          "commit": "534d5c7496df04835845002c92c8677a7ef9451a",
+          "started": "2026-11-29T12:58:29+0800",
+          "affinity_mode": "qmp-vcpu",
+          "requested_node": 1,
+          "assets": {
+            "rv64": {
+              "symbol_archive_verified": true,
+              "kernel_sha256": {
+                "starryos": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+                "starryos.bin": "8f8db50fb402a857eb013932991a3e8e5779c381062a334ca17d1015367d24bf",
+                "starryos.axbt": "e6a70bc8a844af8d1c6b0db992e13fc3c95fd9fbcdd5c3a0a81689f5b2092a30",
+                "starryos.axks": "c231b86717d1fdeefdf5d431bb3d1406a79de2d7902bd13fca217dc14cff3e5e",
+                "starryos.initramfs.cpio": "64d0c50001128a6454e4b1f229e54319fc263fec3ac037c6f50b94bb56e8d597"
+              },
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 12,
+              "memory": "8G"
+            }
+          },
+          "kernel_kind": "starry",
+          "source_worktree": {
+            "dirty": true,
+            "production_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "build_config": {
+            "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+            "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+          },
+          "measurement": "timer-only candidate; HEAD plus recorded Rust patch; diagnostic 12-vCPU shape"
+        }
+      },
+      "linux": {
+        "directory": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64",
+        "manifest": {
+          "kernel_kind": "linux",
+          "linux_version": "6.12.116",
+          "assets": {
+            "rv64": {
+              "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+              "qemu_version": "QEMU emulator version 10.0.2",
+              "image": "/home/wzy/sdcard-rv-pub.img",
+              "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+              "smp": 12,
+              "memory": "8G",
+              "kernel_sha256": {
+                "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+                "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+              }
+            }
+          },
+          "frozen_at": "2026-11-27T15:17:04.412167+08:00",
+          "original_linux_input": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64"
+        }
+      }
+    }
+  },
+  "expected_placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117
+    ],
+    "memory_policy": "host default; NUMA memory binding not enforced"
+  },
+  "source_driver": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/run.py",
+  "source_driver_sha256": "83972d2947ec3c7fd98c0e32ef2b73a4aa66ca9a2d7251b942bf1e22703c046c",
+  "wrapper_sha256": "a37295b12febfaaac9eac2f55e94cf6d8c250ff8152f30291ceab849d6768934",
+  "scope": "one diagnostic run of exact frozen pre-feature kernel; GDB observer; no native timing claim"
+}

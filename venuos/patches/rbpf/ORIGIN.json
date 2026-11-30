@@ -1,0 +1,52 @@
+{
+  "package": "rbpf",
+  "version": "0.4.1",
+  "repository": "https://github.com/qmonnet/rbpf",
+  "vcs": {
+    "git": {
+      "sha1": "2b335775baf8ef15f7a73953025ce3e2d052c462"
+    },
+    "path_in_vcs": ""
+  },
+  "original_files_sha256": {
+    "Cargo.toml": "dae601312a429eeac9512e52240c1b007284f65173a108fedd9ff4e444c9f8c0",
+    "LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LICENSE-MIT": "5fc4c727a3cf201610240c9aadb2741cdcc84789341fa6ee6e5f36db73917952",
+    "README.md": "02154414ed15454dad7dadfe713e0a845144c29ce8d435418cc1194837fcd519",
+    "examples/allowed_memory.rs": "1f76655fdc3c24e6ca74bdb1db37b8270ce32f4822164580fadfebb0db941a93",
+    "examples/date.rs": "8741b86e8ffff8689c936b8db7699148e8cb02bdf819fb9b5ab8f6251bc183a4",
+    "examples/disassemble.rs": "65dc0c5296a6f11fc2abb69e8813d5848fe4e11e914e14a251360eefc588f40e",
+    "examples/load_elf.rs": "102f9dfa794f58af4b65ca4f249af13c36a7ead715c8037d74c3198efd03e507",
+    "examples/load_elf__block_a_port.c": "496878870972a01efb3df87a53821dc4a1bfdd4e657ee0112609b9170413359e",
+    "examples/load_elf__block_a_port.o": "d13eeceb60dc9b72f840854b09ccba24c14a8d0e60973f376dff407b26f4f60f",
+    "examples/rbpf_plugin.rs": "b6a88cb40cb93414ed3dc3daac82bd55903a24913e4ad5eb38ca89483daba1bd",
+    "examples/to_json.rs": "a2ee7469fed4dacdbcbf26d1ca37d7e478621d7c79bec99eff73cc715fd3b88d",
+    "src/asm_parser.rs": "9da7bd4a565c66d6b9568bd5d87c49e5d4961f213a93d51cc1ed1c27027f2d73",
+    "src/assembler.rs": "efcfe5e9701cb5e4d921641ddde8856033c7821861ac34912adc63168cb94f5d",
+    "src/cranelift.rs": "0ca7c76dfe3be8bedd0eca0bf8dbfa4701079f1330b149d10c1eeaa13b0fa91a",
+    "src/disassembler.rs": "52af40681939a87b7071552755c0c0c4e77f9b81a51a00c01883204cbf1e73cc",
+    "src/ebpf.rs": "e50e14d10acd0c6d1ba159df2ca9da3031b9129b3e70832ca89aa038bef4c576",
+    "src/helpers.rs": "1c1f6d2349acd38a42258e910945795038fc5eb9e57da4143967947b58dc3396",
+    "src/insn_builder.rs": "bbb96c6c75007fd99f10ff3e09b3873d577f53ff461a79789419a79a37eecc5b",
+    "src/interpreter.rs": "2e507a38945da1d4ea8a60af8f749efb69bd1e86d42f22d63eb20ea00ef29aa5",
+    "src/jit.rs": "eb4f0dd831c87e1b644e06a11e00d9c9a45c7ebed48fa9184f20d892bfd7ace6",
+    "src/lib.rs": "3c6a5fc907f04951faeccca339084edb1b57c22ce4d4a90b8f11c434e030d946",
+    "src/no_std_error.rs": "457396ece6c7cddbe3fdff5f14fc9f17975b7c48c38eb6da75f1602b2521b9c8",
+    "src/stack.rs": "33515d29e87eed06828b88337a7acd1c275112d104e852bec016b4b09ea21296",
+    "src/verifier.rs": "752d39fd5cd704355cf78832eb676eb83094058e2d0b9dae031d4a00109b4523",
+    "tests/assembler.rs": "eb197f4709e81e663e3a9c15d0f90a74976a71dee1615e29bbb68af6556ebbb4",
+    "tests/common.rs": "289498fa1ed498c778356aaa73469d818abb3af90115ed7397b7b63d422e19e5",
+    "tests/cranelift.rs": "de2d18345abd2e067fe30664f74b6fc0c21f4d50bb2a859dfacf3cc37cc868b5",
+    "tests/disassembler.rs": "802a0dcc6835e3d70e815aa052f5c0eb6e28e2ecf5a75e4366a6649f0c8ddc7a",
+    "tests/misc.rs": "72c82354990236902a54b9a1d0c9edbed189d89034e17c46896f51e58fb880f4",
+    "tests/ubpf_jit_x86_64.rs": "abba1dd5615c5c80e76f1de55a5814874cf1abbda90d7bf06470ec41e9898530",
+    "tests/ubpf_verifier.rs": "1a38af62924ce54d76e5f1e82e851ca3440b1e9a4a1383fb0123b79eec6eec39",
+    "tests/ubpf_vm.rs": "13171831fe4514eca16416b2b21d2a53a50623f672b299bf2ece05bf2feefbe8"
+  },
+  "formatting_changes": [
+    "src/asm_parser.rs",
+    "tests/ubpf_vm.rs",
+    "examples/date.rs"
+  ],
+  "formatting_note": "Whitespace normalization only; the parser test retains its leading space using an explicit escape."
+}

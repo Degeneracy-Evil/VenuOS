@@ -1,0 +1,37 @@
+# StarryOS build config for the QEMU RISC-V64 competition shape.
+#
+# Same driver set as the generated default config, plus `ax-driver/virtio-blk`:
+# the published OS competition grader wires the contest disk as
+# `-device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0`, while the
+# checked-in StarryOS config only enables the NVMe driver.
+features = [
+  "starry-kernel/venuos-mprotect-prefault",
+  "starry-kernel/venuos-mprotect-exclusive",
+  "starry-kernel/venuos-mprotect-unchanged",
+  "starry-kernel/venuos-cache-retention-wide",
+  "starry-kernel/venuos-heap-prefault",
+  "starry-kernel/venuos-mmap-prefault-wide",
+  "starry-kernel/venuos-fault-around",
+  "starry-kernel/venuos-fault-around-batch",
+  "starry-kernel/venuos-fault-around-wide",
+  "starry-kernel/venuos-thp-always",
+  "starry-kernel/venuos-thp-aligned-tail",
+  "ax-runtime/display",
+  "ax-runtime/rtc",
+  "ax-driver/serial",
+  "ax-driver/nvme",
+  "ax-driver/virtio-blk",
+  "ax-driver/virtio-net",
+  "ax-driver/virtio-gpu",
+  "ax-driver/virtio-input",
+  "ax-driver/virtio-socket",
+]
+log = "Warn"
+target = "riscv64gc-unknown-none-elf"
+
+# Experiment: enlarge LLVM inlining budgets without changing the target ABI.
+rustflags = [
+  "-Ccodegen-units=1",
+  "-Cllvm-args=--inline-threshold=1000",
+  "-Cllvm-args=--inlinehint-threshold=2000",
+]

@@ -8,6 +8,20 @@ use std::ffi::{c_char, c_int, c_uint, c_void};
 pub const API_VERSION: c_int = 7;
 pub const NO_REGS: c_uint = 0;
 pub const R_REGS: c_uint = 1;
+pub const COND_GE: c_uint = 7;
+pub const INLINE_ADD_U64: c_uint = 0;
+
+#[repr(C)]
+pub struct Scoreboard {
+    _opaque: [u8; 0],
+}
+
+#[derive(Clone, Copy)]
+#[repr(C)]
+pub struct U64Entry {
+    pub score: *mut Scoreboard,
+    pub offset: usize,
+}
 
 #[repr(C)]
 pub struct Info {
@@ -77,6 +91,40 @@ type TranslateCallback = unsafe extern "C" fn(*mut TranslationBlock, *mut c_void
 
 // QEMU and its GLib dependency resolve these symbols when loading the plugin.
 unsafe extern "C" {
+    pub fn qemu_plugin_scoreboard_new(element_size: usize) -> *mut Scoreboard;
+    pub fn qemu_plugin_scoreboard_free(score: *mut Scoreboard);
+    pub fn qemu_plugin_u64_set(entry: U64Entry, cpu: c_uint, value: u64);
+    pub fn qemu_plugin_u64_sum(entry: U64Entry) -> u64;
+    pub fn qemu_plugin_register_vcpu_tb_exec_inline_per_vcpu(
+        tb: *mut TranslationBlock,
+        op: c_uint,
+        entry: U64Entry,
+        value: u64,
+    );
+    pub fn qemu_plugin_register_vcpu_insn_exec_inline_per_vcpu(
+        insn: *mut Instruction,
+        op: c_uint,
+        entry: U64Entry,
+        value: u64,
+    );
+    pub fn qemu_plugin_register_vcpu_tb_exec_cond_cb(
+        tb: *mut TranslationBlock,
+        cb: VcpuCallback,
+        flags: c_uint,
+        cond: c_uint,
+        entry: U64Entry,
+        value: u64,
+        userdata: *mut c_void,
+    );
+    pub fn qemu_plugin_register_vcpu_insn_exec_cond_cb(
+        insn: *mut Instruction,
+        cb: VcpuCallback,
+        flags: c_uint,
+        cond: c_uint,
+        entry: U64Entry,
+        value: u64,
+        userdata: *mut c_void,
+    );
     pub fn qemu_plugin_register_vcpu_init_cb(id: u64, cb: VcpuCallback, userdata: *mut c_void);
     pub fn qemu_plugin_register_vcpu_exit_cb(id: u64, cb: VcpuCallback, userdata: *mut c_void);
     pub fn qemu_plugin_register_vcpu_tb_trans_cb(

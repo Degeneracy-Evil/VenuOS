@@ -1139,9 +1139,9 @@ impl MappingOperation {
         self.supports_mremap_dontunmap()
     }
 
-    pub(super) fn is_unnamed_base_anonymous(&self) -> bool {
+    pub(super) fn is_base_anonymous_named(&self, name: &str) -> bool {
         self.write_access.is_none()
-            && matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_unnamed_base_anonymous())
+            && matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_base_anonymous_named(name))
     }
 
     /// Derive the Linux `VM_MAY*`-equivalent permission envelope from the
@@ -1237,16 +1237,70 @@ impl MappingOperation {
         MappingExecution::prepare_fault(self, space_id, request, flags, access_flags, preimage)
     }
 
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_read_window(
+        &self,
+        space_id: AddressSpaceId,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        access: MappingFlags,
+        preimage: FaultPteSnapshot,
+        window: (u8, u64),
+    ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => {
+                cow.prepare_fault_read_window(space_id, request, flags, access, preimage, window)
+            }
+            _ => self
+                .prepare_fault(space_id, request, flags, access, preimage)
+                .map(|materialization| (materialization, Vec::new())),
+        }
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_cached_pin(
+        &self,
+        mm: &super::MmPin,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        pin: ax_fs_ng::file::CachedPagePin,
+    ) -> StarryResult<FaultMaterialization> {
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => cow.prepare_fault_cached_pin(mm, request, flags, pin),
+            _ => Err(StarryError::ResourceBusy),
+        }
+    }
+
     /// Revalidates private cache backing before the caller takes PTE locks.
     /// Provider completion and cleanup must happen after this callback returns.
     pub(super) fn with_current_page_backing<T, E>(
         &self,
         page: &super::objects::PageObject,
+        #[cfg(feature = "venuos-fault-metrics")] observation: Option<
+            venuos_fault_metrics::around::FaultAround,
+        >,
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
         match &self.kind {
-            MappingOperationKind::Cow(cow) => cow.with_current_page_backing(page, publish),
+            MappingOperationKind::Cow(cow) => cow.with_current_page_backing(
+                page,
+                #[cfg(feature = "venuos-fault-metrics")]
+                observation,
+                publish,
+            ),
             _ => publish().map(Some),
+        }
+    }
+
+    #[cfg(feature = "venuos-fault-around-batch")]
+    pub(super) fn with_current_page_backings<T, E>(
+        &self,
+        pages: &[Arc<super::objects::PageObject>],
+        publish: impl FnOnce() -> Result<T, E>,
+    ) -> Result<Option<T>, E> {
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => cow.with_current_page_backings(pages, publish),
+            _ => Ok(None),
         }
     }
 

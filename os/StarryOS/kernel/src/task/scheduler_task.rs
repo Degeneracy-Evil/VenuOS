@@ -343,6 +343,19 @@ impl UserTaskIrqView {
             .get()
     }
 
+    /// Returns Linux's root-namespace `(tgid << 32) | tid` from retained snapshots.
+    /// Identity-role retirement during exit does not invalidate these numbers.
+    pub(crate) fn pid_tgid(&self) -> u64 {
+        ((self
+            .extension()
+            .irq_identity
+            .process_identity
+            .root_number()
+            .get() as u64)
+            << 32)
+            | self.tid() as u64
+    }
+
     /// Projects the current thread ID into `observer` without locks.
     #[cfg(target_arch = "aarch64")]
     pub(crate) fn visible_tid(&self, observer: PidNamespaceId) -> Option<TidNumber> {

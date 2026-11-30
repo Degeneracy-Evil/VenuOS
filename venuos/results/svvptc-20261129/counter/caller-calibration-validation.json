@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "plugin_sha256": "505abcd1edbe84b057dccd1c204cc6a0efb1aaaf0f5939ba21ecbbb575876718",
+  "actual": {
+    "satp_read": {
+      "0": 1
+    },
+    "satp_write_instruction": {
+      "0": 1
+    },
+    "sfence_global_all": {
+      "0": 1,
+      "2147483724": 100
+    },
+    "sfence_global_page": {
+      "2147483724": 100,
+      "0": 1
+    },
+    "sfence_asid_all": {
+      "0": 1
+    },
+    "sfence_asid_page": {
+      "0": 1
+    },
+    "fence_i": {
+      "0": 1
+    }
+  },
+  "expected": {
+    "satp_read": {
+      "0": 1
+    },
+    "satp_write_instruction": {
+      "0": 1
+    },
+    "sfence_global_all": {
+      "0": 1,
+      "2147483724": 100
+    },
+    "sfence_global_page": {
+      "0": 1,
+      "2147483724": 100
+    },
+    "sfence_asid_all": {
+      "0": 1
+    },
+    "sfence_asid_page": {
+      "0": 1
+    },
+    "fence_i": {
+      "0": 1
+    }
+  },
+  "scope": "exact loop counts with both zero and known nonzero RA; out-of-window instructions excluded"
+}

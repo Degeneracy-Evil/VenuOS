@@ -1,0 +1,3173 @@
+[
+  {
+    "symbol": "cpu_exec_loop",
+    "linux": 5.03030298,
+    "venuos": 31.04040373,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 26.01010075
+  },
+  {
+    "symbol": "cpu_get_tb_cpu_state",
+    "linux": 182.06060424,
+    "venuos": 207.49494742,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 25.434343179999985
+  },
+  {
+    "symbol": "helper_lookup_tb_ptr",
+    "linux": 326.84848158,
+    "venuos": 350.31312781,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 23.464646230000028
+  },
+  {
+    "symbol": "tlb_set_page_full",
+    "linux": 13.18181805,
+    "venuos": 30.97979767,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 17.79797962
+  },
+  {
+    "symbol": "pmp_hart_has_privs",
+    "linux": 20.59595939,
+    "venuos": 34.95959561,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 14.36363622
+  },
+  {
+    "symbol": "tcg_flush_jmp_cache",
+    "linux": 1.89898988,
+    "venuos": 15.63636348,
+    "category": "other_qemu",
+    "delta_cpu_s": 13.7373736
+  },
+  {
+    "symbol": "get_physical_address",
+    "linux": 14.45454531,
+    "venuos": 27.69696942,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 13.242424109999998
+  },
+  {
+    "symbol": "cpu_atomic_fetch_orl_le_mmu",
+    "linux": 0.0,
+    "venuos": 12.99999987,
+    "category": "other_qemu",
+    "delta_cpu_s": 12.99999987
+  },
+  {
+    "symbol": "find_next_bit",
+    "linux": 5.7575757,
+    "venuos": 18.55555537,
+    "category": "other_qemu",
+    "delta_cpu_s": 12.79797967
+  },
+  {
+    "symbol": "tb_htable_lookup",
+    "linux": 47.43434296,
+    "venuos": 59.21212062,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 11.777777659999998
+  },
+  {
+    "symbol": "qht_lookup_custom",
+    "linux": 104.15151411,
+    "venuos": 114.27272613,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 10.121212020000002
+  },
+  {
+    "symbol": "address_space_ldq",
+    "linux": 20.31313111,
+    "venuos": 29.32323203,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 9.01010092
+  },
+  {
+    "symbol": "atomic_mmu_lookup",
+    "linux": 2.68686866,
+    "venuos": 11.38383827,
+    "category": "other_qemu",
+    "delta_cpu_s": 8.69696961
+  },
+  {
+    "symbol": "tb_lookup_cmp",
+    "linux": 40.74747434,
+    "venuos": 49.04040355,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 8.292929210000004
+  },
+  {
+    "symbol": "cpu_atomic_fetch_addq_le_mmu",
+    "linux": 1.43434342,
+    "venuos": 9.08080799,
+    "category": "other_qemu",
+    "delta_cpu_s": 7.64646457
+  },
+  {
+    "symbol": "address_space_translate_internal",
+    "linux": 13.21212108,
+    "venuos": 19.83838364,
+    "category": "other_qemu",
+    "delta_cpu_s": 6.626262560000001
+  },
+  {
+    "symbol": "pmp_get_tlb_size",
+    "linux": 4.07070703,
+    "venuos": 10.47474737,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 6.404040339999999
+  },
+  {
+    "symbol": "do_ld_8",
+    "linux": 3.29292926,
+    "venuos": 9.57575748,
+    "category": "other_qemu",
+    "delta_cpu_s": 6.28282822
+  },
+  {
+    "symbol": "probe_access_internal",
+    "linux": 35.59595924,
+    "venuos": 41.84848443,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 6.25252519
+  },
+  {
+    "symbol": "victim_tlb_hit",
+    "linux": 6.30303024,
+    "venuos": 11.97979786,
+    "category": "other_qemu",
+    "delta_cpu_s": 5.67676762
+  },
+  {
+    "symbol": "tlb_flush_vtlb_page_mask_locked",
+    "linux": 2.8282828,
+    "venuos": 8.4848484,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 5.6565656
+  },
+  {
+    "symbol": "riscv_pm_get_pmm",
+    "linux": 31.0101007,
+    "venuos": 36.09090873,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 5.080808030000004
+  },
+  {
+    "symbol": "mmu_lookup1",
+    "linux": 3.02020199,
+    "venuos": 8.10101002,
+    "category": "other_qemu",
+    "delta_cpu_s": 5.08080803
+  },
+  {
+    "symbol": "riscv_cpu_tlb_fill",
+    "linux": 3.21212118,
+    "venuos": 8.16161608,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 4.9494948999999995
+  },
+  {
+    "symbol": "riscv_env_mmu_index",
+    "linux": 29.8989896,
+    "venuos": 34.73737339,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 4.838383790000002
+  },
+  {
+    "symbol": "helper_atomic_cmpxchgl_le",
+    "linux": 0.95959595,
+    "venuos": 5.77777772,
+    "category": "other_qemu",
+    "delta_cpu_s": 4.81818177
+  },
+  {
+    "symbol": "cpu_tb_exec",
+    "linux": 0.92929292,
+    "venuos": 5.51515146,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 4.58585854
+  },
+  {
+    "symbol": "riscv_cpu_virt_mem_enabled",
+    "linux": 38.86868648,
+    "venuos": 42.61616119,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 3.7474747099999988
+  },
+  {
+    "symbol": "curr_cflags",
+    "linux": 20.55555535,
+    "venuos": 24.1414139,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 3.585858550000001
+  },
+  {
+    "symbol": "get_ptr_rcu_reader",
+    "linux": 5.7575757,
+    "venuos": 9.31313122,
+    "category": "other_qemu",
+    "delta_cpu_s": 3.5555555200000004
+  },
+  {
+    "symbol": "riscv_csrrw_do64",
+    "linux": 0.62626262,
+    "venuos": 3.7373737,
+    "category": "csr_helpers",
+    "delta_cpu_s": 3.11111108
+  },
+  {
+    "symbol": "cpu_atomic_fetch_addl_le_mmu",
+    "linux": 1.19191918,
+    "venuos": 4.30303026,
+    "category": "other_qemu",
+    "delta_cpu_s": 3.1111110799999997
+  },
+  {
+    "symbol": "qemu_ram_block_from_host",
+    "linux": 10.74747464,
+    "venuos": 13.5353534,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.78787876
+  },
+  {
+    "symbol": "write_mstatus",
+    "linux": 0.32323232,
+    "venuos": 3.11111108,
+    "category": "csr_helpers",
+    "delta_cpu_s": 2.78787876
+  },
+  {
+    "symbol": "get_page_addr_code_hostp",
+    "linux": 9.71717162,
+    "venuos": 12.49494937,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.7777777500000003
+  },
+  {
+    "symbol": "tlb_fill_align",
+    "linux": 2.45454543,
+    "venuos": 5.17171712,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 2.7171716900000003
+  },
+  {
+    "symbol": "address_space_translate_for_iotlb",
+    "linux": 1.36363635,
+    "venuos": 3.61616158,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.25252523
+  },
+  {
+    "symbol": "helper_atomic_cmpxchgq_le",
+    "linux": 0.83838383,
+    "venuos": 3.08080805,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.2424242199999997
+  },
+  {
+    "symbol": "helper_csrrw",
+    "linux": 0.51515151,
+    "venuos": 2.7272727,
+    "category": "csr_helpers",
+    "delta_cpu_s": 2.21212119
+  },
+  {
+    "symbol": "helper_csrr",
+    "linux": 0.52525252,
+    "venuos": 2.68686866,
+    "category": "csr_helpers",
+    "delta_cpu_s": 2.16161614
+  },
+  {
+    "symbol": "flatview_do_translate.isra.0",
+    "linux": 5.29292924,
+    "venuos": 7.45454538,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.1616161399999996
+  },
+  {
+    "symbol": "read_sstatus",
+    "linux": 0.3030303,
+    "venuos": 2.45454543,
+    "category": "csr_helpers",
+    "delta_cpu_s": 2.15151513
+  },
+  {
+    "symbol": "riscv_cpu_mmu_index",
+    "linux": 2.7272727,
+    "venuos": 4.78787874,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.06060604
+  },
+  {
+    "symbol": "helper_atomic_fetch_addq_le",
+    "linux": 0.79797979,
+    "venuos": 2.84848482,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.05050503
+  },
+  {
+    "symbol": "object_dynamic_cast_assert",
+    "linux": 1.46464645,
+    "venuos": 3.50505047,
+    "category": "other_qemu",
+    "delta_cpu_s": 2.04040402
+  },
+  {
+    "symbol": "riscv_csrrw",
+    "linux": 0.67676767,
+    "venuos": 2.71717169,
+    "category": "csr_helpers",
+    "delta_cpu_s": 2.0404040199999995
+  },
+  {
+    "symbol": "mmu_lookup",
+    "linux": 1.50505049,
+    "venuos": 3.44444441,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.93939392
+  },
+  {
+    "symbol": "cpu_physical_memory_get_dirty.constprop.0",
+    "linux": 0.67676767,
+    "venuos": 2.56565654,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.88888887
+  },
+  {
+    "symbol": "helper_ldub_mmu",
+    "linux": 2.16161614,
+    "venuos": 3.95959592,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.79797978
+  },
+  {
+    "symbol": "tlb_set_page",
+    "linux": 1.04040403,
+    "venuos": 2.79797977,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 1.75757574
+  },
+  {
+    "symbol": "memory_region_get_ram_ptr",
+    "linux": 1.06060605,
+    "venuos": 2.69696967,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.63636362
+  },
+  {
+    "symbol": "riscv_csrr",
+    "linux": 0.51515151,
+    "venuos": 2.1212121,
+    "category": "csr_helpers",
+    "delta_cpu_s": 1.6060605900000002
+  },
+  {
+    "symbol": "do_ld4_mmu",
+    "linux": 1.5151515,
+    "venuos": 3.04040401,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.52525251
+  },
+  {
+    "symbol": "helper_ldq_mmu",
+    "linux": 1.78787877,
+    "venuos": 2.96969694,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.18181817
+  },
+  {
+    "symbol": "helper_atomic_fetch_orl_le",
+    "linux": 0.0,
+    "venuos": 1.15151514,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.15151514
+  },
+  {
+    "symbol": "riscv_pmu_incr_ctr",
+    "linux": 0.58585858,
+    "venuos": 1.70707069,
+    "category": "other_qemu",
+    "delta_cpu_s": 1.1212121099999999
+  },
+  {
+    "symbol": "cpu_asidx_from_attrs",
+    "linux": 1.05050504,
+    "venuos": 2.04040402,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.98989898
+  },
+  {
+    "symbol": "helper_atomic_fetch_addl_le",
+    "linux": 0.25252525,
+    "venuos": 1.18181817,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.92929292
+  },
+  {
+    "symbol": "write_sstatus",
+    "linux": 0.05050505,
+    "venuos": 0.97979797,
+    "category": "csr_helpers",
+    "delta_cpu_s": 0.92929292
+  },
+  {
+    "symbol": "do_ld8_mmu",
+    "linux": 0.97979797,
+    "venuos": 1.75757574,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.77777777
+  },
+  {
+    "symbol": "memory_region_get_ram_addr",
+    "linux": 0.29292929,
+    "venuos": 0.98989898,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.69696969
+  },
+  {
+    "symbol": "do_ld2_mmu",
+    "linux": 0.27272727,
+    "venuos": 0.91919191,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.64646464
+  },
+  {
+    "symbol": "smode",
+    "linux": 0.06060606,
+    "venuos": 0.6060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.5454545399999999
+  },
+  {
+    "symbol": "pmp_priv_to_page_prot",
+    "linux": 0.75757575,
+    "venuos": 1.26262625,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 0.5050505000000001
+  },
+  {
+    "symbol": "qemu_map_ram_ptr",
+    "linux": 0.39393939,
+    "venuos": 0.89898989,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.5050505
+  },
+  {
+    "symbol": "tlb_reset_dirty",
+    "linux": 2.06060604,
+    "venuos": 2.4242424,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 0.36363635999999966
+  },
+  {
+    "symbol": "timer_mod_ns",
+    "linux": 0.32323232,
+    "venuos": 0.67676767,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.35353535
+  },
+  {
+    "symbol": "memory_region_is_ram_device",
+    "linux": 0.71717171,
+    "venuos": 1.06060605,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.34343434000000006
+  },
+  {
+    "symbol": "helper_stq_mmu",
+    "linux": 0.28282828,
+    "venuos": 0.58585858,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.30303030000000003
+  },
+  {
+    "symbol": "tlb_flush_by_mmuidx_async_work",
+    "linux": 0.05050505,
+    "venuos": 0.34343434,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 0.29292929
+  },
+  {
+    "symbol": "cpu_watchpoint_address_matches",
+    "linux": 0.36363636,
+    "venuos": 0.63636363,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.27272726999999997
+  },
+  {
+    "symbol": "qemu_ram_addr_from_host_nofail",
+    "linux": 4.12121208,
+    "venuos": 4.38383834,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.26262625999999933
+  },
+  {
+    "symbol": "do_st8_mmu",
+    "linux": 0.09090909,
+    "venuos": 0.34343434,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.25252525000000003
+  },
+  {
+    "symbol": "riscv_env_smode_dbltrp_enabled",
+    "linux": 0.0,
+    "venuos": 0.25252525,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.25252525
+  },
+  {
+    "symbol": "helper_ldul_mmu",
+    "linux": 0.72727272,
+    "venuos": 0.96969696,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.24242424000000007
+  },
+  {
+    "symbol": "g_hash_table_lookup@plt",
+    "linux": 0.17171717,
+    "venuos": 0.39393939,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.22222222
+  },
+  {
+    "symbol": "riscv_cpu_exec_interrupt",
+    "linux": 0.38383838,
+    "venuos": 0.6060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.22222221999999997
+  },
+  {
+    "symbol": "store_atom_8.isra.0",
+    "linux": 0.15151515,
+    "venuos": 0.35353535,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.20202020000000004
+  },
+  {
+    "symbol": "tlb_mmu_flush_locked",
+    "linux": 0.09090909,
+    "venuos": 0.29292929,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 0.2020202
+  },
+  {
+    "symbol": "helper_lduw_mmu",
+    "linux": 0.15151515,
+    "venuos": 0.32323232,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.17171717000000003
+  },
+  {
+    "symbol": "__popcountdi2",
+    "linux": 0.0,
+    "venuos": 0.13131313,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.13131313
+  },
+  {
+    "symbol": "tcg_optimize",
+    "linux": 0.68686868,
+    "venuos": 0.79797979,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.11111110999999996
+  },
+  {
+    "symbol": "memory_region_section_get_iotlb",
+    "linux": 0.0,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.1010101
+  },
+  {
+    "symbol": "helper_csrw",
+    "linux": 0.18181818,
+    "venuos": 0.27272727,
+    "category": "csr_helpers",
+    "delta_cpu_s": 0.09090909000000003
+  },
+  {
+    "symbol": "ctr",
+    "linux": 0.07070707,
+    "venuos": 0.16161616,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.09090909000000001
+  },
+  {
+    "symbol": "helper_atomic_xchgl_le",
+    "linux": 0.25252525,
+    "venuos": 0.33333333,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.08080808
+  },
+  {
+    "symbol": "riscv_cpu_update_mip",
+    "linux": 0.04040404,
+    "venuos": 0.12121212,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.08080808
+  },
+  {
+    "symbol": "tb_tc_cmp",
+    "linux": 0.6060606,
+    "venuos": 0.67676767,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0707070700000001
+  },
+  {
+    "symbol": "phys_page_find",
+    "linux": 0.14141414,
+    "venuos": 0.21212121,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707000000001
+  },
+  {
+    "symbol": "riscv_get_arch_id",
+    "linux": 0.09090909,
+    "venuos": 0.16161616,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707000000001
+  },
+  {
+    "symbol": "helper_tlb_flush",
+    "linux": 0.01010101,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707000000001
+  },
+  {
+    "symbol": "riscv_cpu_interrupt",
+    "linux": 0.1010101,
+    "venuos": 0.17171717,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707
+  },
+  {
+    "symbol": "translator_ld",
+    "linux": 0.1010101,
+    "venuos": 0.17171717,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707
+  },
+  {
+    "symbol": "page_find_alloc",
+    "linux": 0.06060606,
+    "venuos": 0.13131313,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707
+  },
+  {
+    "symbol": "tcg_temp_new_internal",
+    "linux": 0.02020202,
+    "venuos": 0.09090909,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707
+  },
+  {
+    "symbol": "cpu_atomic_fetch_andl_le_mmu",
+    "linux": 0.0,
+    "venuos": 0.07070707,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.07070707
+  },
+  {
+    "symbol": "bql_unlock",
+    "linux": 0.15151515,
+    "venuos": 0.21212121,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.06060606000000002
+  },
+  {
+    "symbol": "pthread_mutex_unlock@plt",
+    "linux": 0.05050505,
+    "venuos": 0.11111111,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.060606059999999996
+  },
+  {
+    "symbol": "mttcg_cpu_thread_fn",
+    "linux": 0.03030303,
+    "venuos": 0.09090909,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.060606059999999996
+  },
+  {
+    "symbol": "access_with_adjusted_size",
+    "linux": 0.08080808,
+    "venuos": 0.14141414,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.06060605999999999
+  },
+  {
+    "symbol": "sifive_plic_update",
+    "linux": 0.01010101,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.05050505
+  },
+  {
+    "symbol": "riscv_cpu_has_work",
+    "linux": 0.0,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.05050505
+  },
+  {
+    "symbol": "init_ts_info",
+    "linux": 0.41414141,
+    "venuos": 0.46464646,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.050505049999999996
+  },
+  {
+    "symbol": "get_bql_locked",
+    "linux": 0.08080808,
+    "venuos": 0.13131313,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.050505049999999996
+  },
+  {
+    "symbol": "cpu_riscv_read_rtc",
+    "linux": 0.06060606,
+    "venuos": 0.11111111,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.050505049999999996
+  },
+  {
+    "symbol": "tlb_mmu_resize_locked",
+    "linux": 0.04040404,
+    "venuos": 0.09090909,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 0.050505049999999996
+  },
+  {
+    "symbol": "riscv_cpu_all_pending",
+    "linux": 0.02020202,
+    "venuos": 0.07070707,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.050505049999999996
+  },
+  {
+    "symbol": "helper_stl_mmu",
+    "linux": 0.1010101,
+    "venuos": 0.15151515,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.05050504999999998
+  },
+  {
+    "symbol": "qht_insert",
+    "linux": 0.41414141,
+    "venuos": 0.45454545,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404000000003
+  },
+  {
+    "symbol": "cpus_get_virtual_clock",
+    "linux": 0.12121212,
+    "venuos": 0.16161616,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "tcg_emit_op",
+    "linux": 0.12121212,
+    "venuos": 0.16161616,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "aio_ctx_check",
+    "linux": 0.06060606,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "__divti3",
+    "linux": 0.04040404,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "gen_set_gpr.part.0",
+    "linux": 0.02020202,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "new_pool_label.constprop.0",
+    "linux": 0.02020202,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "helper_atomic_fetch_andq_le",
+    "linux": 0.0,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "memory_region_clear_dirty_bitmap",
+    "linux": 0.0,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "qemu_event_set",
+    "linux": 0.0,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "rmw_mip64.isra.0",
+    "linux": 0.0,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "sifive_plic_claimed",
+    "linux": 0.0,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "timer_mod",
+    "linux": 0.0,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "virtqueue_split_pop",
+    "linux": 0.0,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.04040404
+  },
+  {
+    "symbol": "tcg_reg_alloc_bb_end.isra.0",
+    "linux": 0.21212121,
+    "venuos": 0.25252525,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.040404039999999974
+  },
+  {
+    "symbol": "tb_gen_code",
+    "linux": 0.5050505,
+    "venuos": 0.53535353,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303000000001
+  },
+  {
+    "symbol": "cpu_exec_setjmp",
+    "linux": 0.09090909,
+    "venuos": 0.12121212,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": 0.03030303000000001
+  },
+  {
+    "symbol": "tcg_out_branch",
+    "linux": 0.09090909,
+    "venuos": 0.12121212,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303000000001
+  },
+  {
+    "symbol": "riscv_cpu_set_mode",
+    "linux": 0.07070707,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303000000001
+  },
+  {
+    "symbol": "cpu_atomic_fetch_andq_le_mmu",
+    "linux": 0.03030303,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "tcg_out_helper_load_slots.constprop.0",
+    "linux": 0.03030303,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "tcg_out_movext",
+    "linux": 0.03030303,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "aio_bh_enqueue",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "gen_goto_tb",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "pthread_mutex_lock@plt",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "qemu_thread_is_self",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "qemu_wait_io_event",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "read_time",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "set_bql_locked",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "tcg_gen_addi_i64",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "tcg_handle_interrupt",
+    "linux": 0.02020202,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "fd_chr_read_poll",
+    "linux": 0.01010101,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "fold_brcond.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "gettimeofday@plt",
+    "linux": 0.01010101,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "tcg_gen_qemu_ld_i64_int",
+    "linux": 0.01010101,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "aio_dispatch_handler",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "check_ret_from_m_mode",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "do_st2_mmu",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "helper_atomic_fetch_andl_le",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "helper_wfi",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "net_slirp_clock_get_ns",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "plugin_gen_tb_start",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "qemu_cond_timedwait_ts",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "replay_interrupt",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "rmw_sie",
+    "linux": 0.0,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.03030303
+  },
+  {
+    "symbol": "riscv_cpu_set_irq",
+    "linux": 0.04040404,
+    "venuos": 0.07070707,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.030303029999999995
+  },
+  {
+    "symbol": "tcg_out_op",
+    "linux": 0.18181818,
+    "venuos": 0.2020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.020202020000000015
+  },
+  {
+    "symbol": "cpu_thread_is_idle",
+    "linux": 0.06060606,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "fold_const2_commutative",
+    "linux": 0.06060606,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "cpu_get_clock_locked",
+    "linux": 0.04040404,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "qemu_event_reset",
+    "linux": 0.04040404,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "any",
+    "linux": 0.03030303,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "read_mstatus",
+    "linux": 0.03030303,
+    "venuos": 0.05050505,
+    "category": "csr_helpers",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "write_sscratch",
+    "linux": 0.03030303,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "helper_mret",
+    "linux": 0.02020202,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "tcg_func_start",
+    "linux": 0.02020202,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "fold_tcg_st.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "fs",
+    "linux": 0.01010101,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "gen_arith_imm_fn.constprop.0",
+    "linux": 0.01010101,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "interval_tree_remove",
+    "linux": 0.01010101,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "qht_map_create",
+    "linux": 0.01010101,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "tcg_gen_brcond_i64",
+    "linux": 0.01010101,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "timerlistgroup_deadline_ns",
+    "linux": 0.01010101,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "aio_pending",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "bdrv_co_is_inserted",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "cpu_exec_start",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "float32_div",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "fold_setcond_tst_pow2",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "gen_jal",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "mttcg_kick_vcpu_thread",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "object_get_class",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "qht_map_copy",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "raw_co_prw",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "record_mem_copy",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "rmw_mvip64.isra.0",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "rmw_sip",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "subpage_accepts",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "tb_cmp",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "tcg_gen_brcond_i32",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "tcg_gen_exit_tb",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "tcg_temp_new_i32",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "thread_pool_completion_bh",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "virtio_queue_set_notification.part.0",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "write_fcsr",
+    "linux": 0.0,
+    "venuos": 0.02020202,
+    "category": "csr_helpers",
+    "delta_cpu_s": 0.02020202
+  },
+  {
+    "symbol": "helper_stb_mmu",
+    "linux": 0.05050505,
+    "venuos": 0.07070707,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.020202019999999994
+  },
+  {
+    "symbol": "tcg_canonicalize_memop",
+    "linux": 0.05050505,
+    "venuos": 0.07070707,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.020202019999999994
+  },
+  {
+    "symbol": "qemu_mutex_unlock_impl",
+    "linux": 0.36363636,
+    "venuos": 0.37373737,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.010101010000000021
+  },
+  {
+    "symbol": "helper_sret",
+    "linux": 0.15151515,
+    "venuos": 0.16161616,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.010101010000000021
+  },
+  {
+    "symbol": "temp_free_or_dead",
+    "linux": 0.09090909,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.010101010000000007
+  },
+  {
+    "symbol": "helper_atomic_fetch_orq_le",
+    "linux": 0.05050505,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "memset@plt",
+    "linux": 0.05050505,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "read_sscratch",
+    "linux": 0.04040404,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "tcg_out_helper_load_common_args.constprop.0",
+    "linux": 0.04040404,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "write_stimecmp",
+    "linux": 0.04040404,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "cpu_get_fcfien",
+    "linux": 0.03030303,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "cpu_reset_interrupt",
+    "linux": 0.03030303,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "int_st_mmio_leN",
+    "linux": 0.03030303,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "atom_and_align_for_opc.constprop.0",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "cpu_interrupt",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "memory_region_access_valid",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qht_map_lock_buckets",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "replay_exception",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "riscv_translate_code",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "serial_can_receive1",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "temp_sync",
+    "linux": 0.02020202,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "cpu_can_run",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "dest_gpr",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "float32_add",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "gen_branch.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "gen_shift_imm_fn.constprop.0",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "memcmp@plt",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "parts64_canonicalize",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qemu_cond_wait_impl",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "read_stval",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "riscv_tr_insn_start",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "tcg_constant_i64",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "tlb_flush",
+    "linux": 0.01010101,
+    "venuos": 0.02020202,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "aio_bh_poll",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "aio_ctx_dispatch",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "aio_notify",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "bdrv_aligned_preadv",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "bdrv_co_preadv_part",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "bdrv_driver_pwritev",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "bdrv_nb_sectors",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "bitmap_test_and_clear_atomic",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "cpu_has_work",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "cpu_restore_state",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "do_perform_cow_read",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "flatview_read_continue",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "fold_qemu_ld_1reg.isra.0",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "g_tree_insert@plt",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "helper_atomic_fetch_umaxl_le",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "helper_feq_s",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "helper_stw_mmu",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "io_watch_poll_check",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "memcpy@plt",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "notifier_list_notify",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qcow2_add_task",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qemu_aio_coroutine_enter",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qemu_co_queue_restart_all",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qemu_cond_timedwait_impl",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qemu_get_ram_block",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qemu_plugin_vcpu_idle_cb",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "qemu_vfree",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "riscv_aclint_swi_write",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "riscv_cpu_sirq_pending",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "riscv_cpu_synchronize_from_tb",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "riscv_tr_tb_start",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "riscv_tr_tb_stop",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "rmw_mip",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "rmw_sie64.isra.0",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "tb_lock_page1",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "tcg_gen_shli_i64",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "tcg_temp_ebb_new_ptr",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "timerlist_deadline_ns",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "trans_jalr.isra.0",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "virtio_blk_handle_output",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "virtio_blk_handle_vq",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "virtio_blk_rw_complete",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "virtio_notify",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "write_mscratch",
+    "linux": 0.0,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.01010101
+  },
+  {
+    "symbol": "do_st4_mmu",
+    "linux": 0.14141414,
+    "venuos": 0.14141414,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_out_mov.isra.0",
+    "linux": 0.1010101,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "cpu_exec_longjmp_cleanup",
+    "linux": 0.09090909,
+    "venuos": 0.09090909,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_out_movi_int",
+    "linux": 0.09090909,
+    "venuos": 0.09090909,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tgen_arithi",
+    "linux": 0.08080808,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_out_qemu_ld",
+    "linux": 0.05050505,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "gen_load.isra.0",
+    "linux": 0.04040404,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_gen_op3",
+    "linux": 0.04040404,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_out_st",
+    "linux": 0.04040404,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "cpu_io_recompile",
+    "linux": 0.03030303,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "helper_raise_exception",
+    "linux": 0.03030303,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "patch_reloc",
+    "linux": 0.03030303,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "gen_pc_plus_diff",
+    "linux": 0.02020202,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "qemu_cond_broadcast",
+    "linux": 0.02020202,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "sstc",
+    "linux": 0.02020202,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_gen_qemu_st_i64_int",
+    "linux": 0.02020202,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_op_remove",
+    "linux": 0.02020202,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "adjust_endianness.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "clock_gettime@plt",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "cpu_check_watchpoint",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "event_notifier_test_and_clear",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "float64_div",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "fold_and.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "gen_store.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "qemu_lockcnt_cmpxchg_or_wait",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "qht_map_reset__all_locked",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "read_mepc",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "read_mtval2",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "read_scause",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "replay_mutex_unlock",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tb_page_remove",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_gen_andi_i64",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_gen_callN",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_gen_goto_tb",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_malloc_internal",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "tcg_out_movext2.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "timerlistgroup_run_timers",
+    "linux": 0.01010101,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": 0.0
+  },
+  {
+    "symbol": "cpu_by_arch_id",
+    "linux": 0.11111111,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.010101009999999994
+  },
+  {
+    "symbol": "tb_target_set_jmp_target",
+    "linux": 0.09090909,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.010101009999999994
+  },
+  {
+    "symbol": "main_loop_wait",
+    "linux": 0.05050505,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "replay_has_exception",
+    "linux": 0.04040404,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "qemu_clock_get_ns",
+    "linux": 0.03030303,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_opt_gen_mov.isra.0",
+    "linux": 0.03030303,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_tb_lookup",
+    "linux": 0.03030303,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "__memcpy_chk@plt",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "__sigsetjmp@plt",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "cpu_loop_exit",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "do_constant_folding_cond1.isra.0",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "do_st_mmio_leN",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "hmode",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "parts64_uncanon_normal",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "setjmp_gen_code.isra.0",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_gen_lookup_and_goto_ptr",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_out_jxx",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_temp_free_ptr",
+    "linux": 0.02020202,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "__longjmp_chk@plt",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "aio_dispatch",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "cpu_loop_exit_noexc",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "decode_insn16_extract_cb_z.isra.0",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "do_constant_folding_cond",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "do_ld_beN",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "float32_compare_quiet",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "float32_to_float64",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "fold_const1",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "g_main_context_prepare@plt",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "helper_atomic_fetch_xorq_le",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "helper_fadd_s",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "helper_fcvt_s_w",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "memory_region_write_accessor",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "object_unref",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "perf_report_code",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "plugin_vcpu_cb__simple",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "qdev_get_parent_bus",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "qemu_cpu_is_self",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "qemu_cpu_kick",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "qemu_lockcnt_dec",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "read_mhartid",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "read_mtval",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "sifive_plic_irq_request",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "subpage_write",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tb_unlock_pages",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_gen_mov_i64",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_gen_op4",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_gen_qemu_ld_i64_chk",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_gen_setcond_i64",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_out_vex_opc",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_reg_alloc_do_movi",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "tcg_tb_insert",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "thread_pool_submit_co",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "translator_is_same_page",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "translator_use_goto_tb",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "virtqueue_flush",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "write_senvcfg",
+    "linux": 0.01010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.01010101
+  },
+  {
+    "symbol": "prepare_host_addr",
+    "linux": 0.19191919,
+    "venuos": 0.17171717,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.020202019999999987
+  },
+  {
+    "symbol": "cpu_exec_end",
+    "linux": 0.13131313,
+    "venuos": 0.11111111,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "helper_atomic_xchgq_le",
+    "linux": 0.13131313,
+    "venuos": 0.11111111,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "qht_insert__locked",
+    "linux": 0.1010101,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "qemu_main_loop",
+    "linux": 0.09090909,
+    "venuos": 0.07070707,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "remove_mem_copy_in",
+    "linux": 0.06060606,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "translator_loop",
+    "linux": 0.06060606,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "read_sepc",
+    "linux": 0.05050505,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tcg_out_ld",
+    "linux": 0.05050505,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "cpu_restore_state_from_tb",
+    "linux": 0.04040404,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "gen_new_label",
+    "linux": 0.04040404,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "interval_tree_iter_first",
+    "linux": 0.04040404,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "qht_do_resize_reset",
+    "linux": 0.04040404,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tb_link_page",
+    "linux": 0.04040404,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "aio_ctx_prepare",
+    "linux": 0.03030303,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "do_constant_folding_2",
+    "linux": 0.03030303,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "in_code_gen_buffer",
+    "linux": 0.03030303,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tcg_gen_op1",
+    "linux": 0.03030303,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tcg_out_qemu_st",
+    "linux": 0.03030303,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "cpu_loop_exit_restore",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "fold_masks_zs.isra.0",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "g_hash_table_insert@plt",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "gen_arith",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "get_gpr.part.0.isra.0",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "helper_wrs_nto",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "object_class_dynamic_cast_assert",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "qemu_chr_be_can_write",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "qemu_poll_ns",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "qemu_wait_io_event_common",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "replay_mutex_lock",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "required_atomicity",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "riscv_cpu_pending_to_irq",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tcg_gen_op2",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tcg_gen_sextract_i64",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tcg_tb_alloc",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "tcg_temp_new_i64",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "write_mepc",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "write_sepc",
+    "linux": 0.02020202,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.02020202
+  },
+  {
+    "symbol": "cpu_atomic_xchgl_le_mmu",
+    "linux": 0.64646464,
+    "venuos": 0.62626262,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.020202020000000043
+  },
+  {
+    "symbol": "qemu_mutex_lock_impl",
+    "linux": 1.58585857,
+    "venuos": 1.56565655,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.020202020000000154
+  },
+  {
+    "symbol": "riscv_cpu_do_interrupt",
+    "linux": 0.3030303,
+    "venuos": 0.27272727,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.030303029999999953
+  },
+  {
+    "symbol": "translator_lduw",
+    "linux": 0.09090909,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.030303029999999995
+  },
+  {
+    "symbol": "cpu_get_clock",
+    "linux": 0.08080808,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303
+  },
+  {
+    "symbol": "riscv_restore_state_to_opc",
+    "linux": 0.08080808,
+    "venuos": 0.05050505,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303
+  },
+  {
+    "symbol": "read_mscratch",
+    "linux": 0.06060606,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303
+  },
+  {
+    "symbol": "tc_ptr_to_region_tree",
+    "linux": 0.06060606,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303
+  },
+  {
+    "symbol": "qemu_clock_run_all_timers",
+    "linux": 0.05050505,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303
+  },
+  {
+    "symbol": "do_st_leN",
+    "linux": 0.03030303,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303
+  },
+  {
+    "symbol": "tcg_out_opc",
+    "linux": 0.62626262,
+    "venuos": 0.59595959,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303000000001
+  },
+  {
+    "symbol": "tcg_reg_alloc",
+    "linux": 0.36363636,
+    "venuos": 0.33333333,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303000000001
+  },
+  {
+    "symbol": "bql_lock_impl",
+    "linux": 0.18181818,
+    "venuos": 0.15151515,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303000000001
+  },
+  {
+    "symbol": "tcg_target_op_def.isra.0",
+    "linux": 0.18181818,
+    "venuos": 0.15151515,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.03030303000000001
+  },
+  {
+    "symbol": "bql_locked",
+    "linux": 0.07070707,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.040404039999999995
+  },
+  {
+    "symbol": "qemu_set_irq",
+    "linux": 0.08080808,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.04040404
+  },
+  {
+    "symbol": "tcg_out_cmp",
+    "linux": 0.06060606,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.04040404
+  },
+  {
+    "symbol": "memory_region_dispatch_write",
+    "linux": 0.05050505,
+    "venuos": 0.01010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.04040404
+  },
+  {
+    "symbol": "cpu_exit",
+    "linux": 0.04040404,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.04040404
+  },
+  {
+    "symbol": "get_address",
+    "linux": 0.04040404,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.04040404
+  },
+  {
+    "symbol": "reachable_code_pass",
+    "linux": 0.31313131,
+    "venuos": 0.26262626,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.050505049999999996
+  },
+  {
+    "symbol": "cpu_atomic_fetch_orq_le_mmu",
+    "linux": 0.11111111,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.050505049999999996
+  },
+  {
+    "symbol": "cpu_atomic_fetch_xorq_le_mmu",
+    "linux": 0.05050505,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.05050505
+  },
+  {
+    "symbol": "qemu_notify_event",
+    "linux": 0.05050505,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.05050505
+  },
+  {
+    "symbol": "decode_insn32",
+    "linux": 0.18181818,
+    "venuos": 0.12121212,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.06060605999999999
+  },
+  {
+    "symbol": "temp_load",
+    "linux": 0.15151515,
+    "venuos": 0.09090909,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.06060605999999999
+  },
+  {
+    "symbol": "tcg_cpu_exec",
+    "linux": 0.09090909,
+    "venuos": 0.03030303,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": -0.060606059999999996
+  },
+  {
+    "symbol": "tcg_out_pool_finalize",
+    "linux": 0.09090909,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.060606059999999996
+  },
+  {
+    "symbol": "interval_tree_insert",
+    "linux": 0.1010101,
+    "venuos": 0.04040404,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.06060606
+  },
+  {
+    "symbol": "cpu_unwind_data_from_tb",
+    "linux": 0.36363636,
+    "venuos": 0.3030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.06060606000000002
+  },
+  {
+    "symbol": "riscv_cpu_get_trap_name",
+    "linux": 0.17171717,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.07070707
+  },
+  {
+    "symbol": "riscv_timer_write_timecmp",
+    "linux": 0.09090909,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.07070707
+  },
+  {
+    "symbol": "tcg_constant_internal",
+    "linux": 0.18181818,
+    "venuos": 0.1010101,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.08080807999999999
+  },
+  {
+    "symbol": "riscv_tr_translate_insn",
+    "linux": 0.44444444,
+    "venuos": 0.36363636,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.08080808
+  },
+  {
+    "symbol": "tcg_op_alloc",
+    "linux": 0.2020202,
+    "venuos": 0.12121212,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.08080808
+  },
+  {
+    "symbol": "timerlist_run_timers.part.0",
+    "linux": 0.12121212,
+    "venuos": 0.03030303,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.09090909
+  },
+  {
+    "symbol": "riscv_tr_init_disas_context",
+    "linux": 0.16161616,
+    "venuos": 0.06060606,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.1010101
+  },
+  {
+    "symbol": "check_zicbo_envcfg",
+    "linux": 0.1010101,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.1010101
+  },
+  {
+    "symbol": "runstate_is_running",
+    "linux": 0.13131313,
+    "venuos": 0.02020202,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.11111111
+  },
+  {
+    "symbol": "riscv_pmu_update_fixed_ctrs",
+    "linux": 0.61616161,
+    "venuos": 0.48484848,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.13131313
+  },
+  {
+    "symbol": "cpu_exec",
+    "linux": 0.23232323,
+    "venuos": 0.1010101,
+    "category": "tb_dispatch_and_state",
+    "delta_cpu_s": -0.13131313
+  },
+  {
+    "symbol": "reset_ts",
+    "linux": 0.21212121,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.13131313
+  },
+  {
+    "symbol": "cpu_atomic_xchgq_le_mmu",
+    "linux": 0.33333333,
+    "venuos": 0.19191919,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.14141414
+  },
+  {
+    "symbol": "iotlb_to_section",
+    "linux": 0.23232323,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.15151515
+  },
+  {
+    "symbol": "tcg_out_sib_offset",
+    "linux": 0.4040404,
+    "venuos": 0.23232323,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.17171717000000003
+  },
+  {
+    "symbol": "timer_del",
+    "linux": 0.33333333,
+    "venuos": 0.08080808,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.25252525
+  },
+  {
+    "symbol": "tb_lock_page0",
+    "linux": 3.07070704,
+    "venuos": 2.73737371,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.33333332999999987
+  },
+  {
+    "symbol": "liveness_pass_0",
+    "linux": 0.64646464,
+    "venuos": 0.31313131,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.33333333000000004
+  },
+  {
+    "symbol": "probe_access",
+    "linux": 0.39393939,
+    "venuos": 0.0,
+    "category": "mmu_memory_helpers",
+    "delta_cpu_s": -0.39393939
+  },
+  {
+    "symbol": "helper_cbo_zero",
+    "linux": 0.41414141,
+    "venuos": 0.0,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.41414141
+  },
+  {
+    "symbol": "la_cross_call",
+    "linux": 1.68686867,
+    "venuos": 1.13131312,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.55555555
+  },
+  {
+    "symbol": "liveness_pass_1",
+    "linux": 4.43434339,
+    "venuos": 3.79797976,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.6363636300000004
+  },
+  {
+    "symbol": "tcg_gen_code",
+    "linux": 3.29292926,
+    "venuos": 2.6262626,
+    "category": "other_qemu",
+    "delta_cpu_s": -0.6666666600000002
+  }
+]

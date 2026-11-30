@@ -1,0 +1,26 @@
+{
+  "state": "failed",
+  "error": "AssertionError()",
+  "rows": [
+    {
+      "mode": "off",
+      "test": "mm",
+      "passed": true,
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "test",
+        "qemu",
+        "--build-config",
+        "venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/competition-mm.toml",
+        "--rootfs",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/mm-rootfs.img",
+        "--fixed-elf",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate/assets/rv64/starryos"
+      ]
+    }
+  ]
+}

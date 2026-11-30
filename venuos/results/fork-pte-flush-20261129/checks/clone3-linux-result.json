@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "command": [
+    "/home/wzy/Venuos/venuos/scripts/run-qemu.sh",
+    "--arch",
+    "rv64",
+    "--kernel",
+    "linux",
+    "--kernel-bin",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64/assets/rv64/linux.kernel",
+    "--image",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-rootfs.img",
+    "--smp",
+    "4",
+    "--mem",
+    "512M",
+    "--append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "--cmd",
+    "/usr/bin/starry-test-suit/clone3-badsize; rc=$?; echo FORK_CLONE3_LINUX_RC=$rc; poweroff -f",
+    "--wait",
+    "20",
+    "--timeout",
+    "80",
+    "--log",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-linux-console.log"
+  ],
+  "scope": "Same unchanged static RV64 clone3 private-MM regression binary and private image on Linux 6.12.116; separate from native performance timing."
+}

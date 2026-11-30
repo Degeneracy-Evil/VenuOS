@@ -1,0 +1,57 @@
+{
+  "state": "complete",
+  "rows": [
+    {
+      "mode": "off",
+      "test": "mm",
+      "passed": true,
+      "note": "Project command succeeded in first run; independently checked the actual case success marker. File case does not print the MM program-specific ALL TESTS PASSED string."
+    },
+    {
+      "mode": "off",
+      "test": "file",
+      "passed": true,
+      "note": "Project command succeeded in first run; independently checked the actual case success marker. File case does not print the MM program-specific ALL TESTS PASSED string."
+    },
+    {
+      "mode": "on",
+      "test": "mm",
+      "passed": true,
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "test",
+        "qemu",
+        "--build-config",
+        "venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/competition-mm.toml",
+        "--rootfs",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/mm-rootfs.img",
+        "--fixed-elf",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate/assets/rv64/starryos"
+      ]
+    },
+    {
+      "mode": "on",
+      "test": "file",
+      "passed": true,
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "test",
+        "qemu",
+        "--build-config",
+        "venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/competition-private-cache.toml",
+        "--rootfs",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/private-cache-rootfs.img",
+        "--fixed-elf",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/candidate/assets/rv64/starryos"
+      ]
+    }
+  ]
+}

@@ -1087,6 +1087,7 @@ dependencies = [
  "scope-local",
  "slab",
  "starry-fatfs",
+ "venuos-fault-metrics",
 ]
 
 [[package]]
@@ -1428,6 +1429,7 @@ dependencies = [
  "sbi-rt",
  "thiserror 2.0.21",
  "trait-ffi",
+ "venuos-fault-metrics",
 ]
 
 [[package]]
@@ -4994,8 +4996,6 @@ dependencies = [
 [[package]]
 name = "kprobe"
 version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "58aa2f033d7576265cbdd2e98b902e9f10d4c3d7dc0e95f897dd59f2af9e480a"
 dependencies = [
  "cfg-if",
  "lock_api",
@@ -6677,8 +6677,6 @@ dependencies = [
 [[package]]
 name = "rbpf"
 version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c7fd1b4fdf96615efe17cfd01307737988fd17ece498e36f34d30e98726027d"
 dependencies = [
  "byteorder",
  "combine",
@@ -8192,6 +8190,7 @@ dependencies = [
  "tock-registers 0.10.1",
  "uluru",
  "usb-serial",
+ "venuos-fault-metrics",
  "x86",
  "xmas-elf",
  "zerocopy",
@@ -9458,6 +9457,14 @@ name = "vcpkg"
 version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
+
+[[package]]
+name = "venuos-fault-metrics"
+version = "0.1.0"
+dependencies = [
+ "ax-lazyinit",
+ "ax-sync",
+]
 
 [[package]]
 name = "version_check"

@@ -235,6 +235,13 @@ impl TaskSystem {
             context.producer,
             &irq_owner,
         );
+        let trace_timestamp_ns = task_runtime::monotonic_now().as_nanos();
+        #[cfg(feature = "venuos-fault-metrics")]
+        venuos_fault_metrics::handoff::wake_publish(
+            core.id().as_u64(),
+            target.as_u32(),
+            trace_timestamp_ns,
+        );
         run_queue.commit();
         if let Some(deadline) = local_runtime {
             // The outer task lock retains local IRQ exclusion after rq commit.
@@ -242,6 +249,12 @@ impl TaskSystem {
             task_runtime::publish_scheduler_runtime_deadline(deadline);
         }
         drop(sched_guard);
+        task_runtime::trace_sched_wake(crate::runtime::switch::SchedWakeRecord {
+            thread: core.id().as_u64(),
+            timestamp_ns: trace_timestamp_ns,
+            source_cpu: context.producer.as_u32(),
+            target_cpu: target.as_u32(),
+        });
         let rt_period_started = self.activate_owner_rt_period_for_policy(target, policy);
         if rt_period_started {
             remote.request_scheduler_work();

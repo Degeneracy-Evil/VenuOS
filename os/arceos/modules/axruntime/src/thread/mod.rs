@@ -21,7 +21,7 @@ use ax_task::{
         },
         switch::{
             ContextThreadBinding, CurrentThreadPublication, RuntimeSchedulerFrameEnterResult,
-            RuntimeSwitchPlan, SchedSwitchRecord, ThreadIdentityV1,
+            RuntimeSwitchPlan, SchedSwitchRecord, SchedWakeRecord, ThreadIdentityV1,
         },
         task_runtime::impl_trait as impl_task_runtime,
     },

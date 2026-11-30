@@ -1,0 +1,8 @@
+{
+  "head": "09adba42624f03b52ae961d1cf7e7f198cfb4ab4",
+  "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "glib_version": "2.88.0",
+  "qemu_source": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025",
+  "build_command": "cc -std=c11 -O2 -Wall -Wextra -Werror -fPIC -shared -I/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/include/qemu venuos/probes/irq-duration/plugin.c -o venuos/logs/irq-chain-20261129/irq-duration.so $(pkg-config --cflags --libs glib-2.0)",
+  "kernel_source_difference_before_sstc": "diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs\nindex 18203ac..e056195 100644\n--- a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs\n+++ b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs\n@@ -4603,6 +4603,12 @@ fn optional_mapping_population_falls_back_only_before_publication() {\n             assert_eq!(receipt.tlb_obligation.ranges.len(), 1);\n             assert_eq!(receipt.tlb_obligation.ranges[0].start, start);\n             assert_eq!(receipt.tlb_obligation.ranges[0].size, size);\n+            assert_eq!(receipt.mapping_delta.attached, (size / PAGE_SIZE_4K) as u32);\n+            assert_eq!(receipt.mapping_delta.detached, 0);\n+            assert_eq!(receipt.resident_delta.anon, (size / PAGE_SIZE_4K) as i64);\n+            assert_eq!(receipt.resident_delta.file, 0);\n+            assert_eq!(receipt.resident_delta.shmem, 0);\n+            assert_eq!(receipt.pte_delta.mapped, (size / PAGE_SIZE_4K) as u32);\n             assert_eq!(\n                 aspace\n                     .tlb_targets\n"
+}

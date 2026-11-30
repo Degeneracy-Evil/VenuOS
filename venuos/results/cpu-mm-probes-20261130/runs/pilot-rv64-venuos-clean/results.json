@@ -1,0 +1,275 @@
+{
+  "passed": true,
+  "arch": "rv64",
+  "system": "venuos",
+  "sample": 1,
+  "scale": 1,
+  "policy": "default",
+  "group": "all",
+  "rows": [
+    {
+      "case": "integer",
+      "sample": 1,
+      "ns": 70450000,
+      "operations": 20000000,
+      "bytes": 0,
+      "check": "212a7bdc5739a86c"
+    },
+    {
+      "case": "pi",
+      "sample": 1,
+      "ns": 92902700,
+      "operations": 4000000,
+      "bytes": 0,
+      "check": "400921fb32b63ca0"
+    },
+    {
+      "case": "getpid",
+      "sample": 1,
+      "ns": 81835800,
+      "operations": 50000,
+      "bytes": 0,
+      "check": "000000000009eb10"
+    },
+    {
+      "case": "warm_read_dense",
+      "sample": 1,
+      "ns": 119295100,
+      "operations": 67108864,
+      "bytes": 536870912,
+      "check": "0404040404000000"
+    },
+    {
+      "case": "warm_memcpy",
+      "sample": 1,
+      "ns": 1588258700,
+      "operations": 16,
+      "bytes": 536870912,
+      "check": "0202020202020202"
+    },
+    {
+      "case": "chase_32k",
+      "sample": 1,
+      "ns": 10035100,
+      "operations": 2097152,
+      "bytes": 32768,
+      "check": "0000000000000007"
+    },
+    {
+      "case": "chase_32m",
+      "sample": 1,
+      "ns": 427136400,
+      "operations": 2097152,
+      "bytes": 33554432,
+      "check": "0000000000000305"
+    },
+    {
+      "case": "map_none_unmap",
+      "sample": 1,
+      "ns": 215343800,
+      "operations": 1000,
+      "bytes": 65536000,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_cycle",
+      "sample": 1,
+      "ns": 69404000,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_map_rw",
+      "sample": 1,
+      "ns": 597000,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_first_read",
+      "sample": 1,
+      "ns": 52930300,
+      "operations": 32768,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_first_write",
+      "sample": 1,
+      "ns": 7751800,
+      "operations": 32768,
+      "bytes": 134217728,
+      "check": "0000000000000007"
+    },
+    {
+      "case": "anon_unmap_resident",
+      "sample": 1,
+      "ns": 1801800,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "protect_fresh_rw",
+      "sample": 1,
+      "ns": 3235800,
+      "operations": 1,
+      "bytes": 33554432,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "protect_fresh_write",
+      "sample": 1,
+      "ns": 10940100,
+      "operations": 8192,
+      "bytes": 33554432,
+      "check": "000000000000000b"
+    },
+    {
+      "case": "protect_resident_64k",
+      "sample": 1,
+      "ns": 90527400,
+      "operations": 256,
+      "bytes": 16777216,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "protect_resident_2m",
+      "sample": 1,
+      "ns": 8572300,
+      "operations": 64,
+      "bytes": 134217728,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "protect_resident_16m",
+      "sample": 1,
+      "ns": 1489600,
+      "operations": 8,
+      "bytes": 134217728,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "protect_noop_16m",
+      "sample": 1,
+      "ns": 1330900,
+      "operations": 256,
+      "bytes": 4294967296,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "discard_cycle",
+      "sample": 1,
+      "ns": 49547200,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "000000000000000d"
+    },
+    {
+      "case": "discard_advice",
+      "sample": 1,
+      "ns": 3887200,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "discard_refault_read",
+      "sample": 1,
+      "ns": 45079300,
+      "operations": 32768,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "discard_refault_write",
+      "sample": 1,
+      "ns": 377100,
+      "operations": 32768,
+      "bytes": 134217728,
+      "check": "000000000000000d"
+    },
+    {
+      "case": "fork_empty",
+      "sample": 1,
+      "ns": 210422600,
+      "operations": 32,
+      "bytes": 0,
+      "check": "0000000000000011"
+    },
+    {
+      "case": "fork_resident",
+      "sample": 1,
+      "ns": 41452100,
+      "operations": 8,
+      "bytes": 268435456,
+      "check": "0000000000000011"
+    },
+    {
+      "case": "fork_cow",
+      "sample": 1,
+      "ns": 1141921000,
+      "operations": 8,
+      "bytes": 268435456,
+      "check": "0000000000000011"
+    },
+    {
+      "case": "file_private_cycle",
+      "sample": 1,
+      "ns": 1038246000,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "000000000000001d"
+    },
+    {
+      "case": "file_map",
+      "sample": 1,
+      "ns": 986400,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "file_first_read",
+      "sample": 1,
+      "ns": 150389700,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "file_private_write",
+      "sample": 1,
+      "ns": 847567500,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "000000000000001d"
+    },
+    {
+      "case": "file_unmap",
+      "sample": 1,
+      "ns": 37592000,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "protect_remote_2m",
+      "sample": 1,
+      "ns": 8672600,
+      "operations": 64,
+      "bytes": 134217728,
+      "check": "000000000000036a"
+    },
+    {
+      "case": "integer_12_total",
+      "sample": 1,
+      "ns": 101576100,
+      "operations": 240000000,
+      "bytes": 0,
+      "check": "675bd8e73722d5a8"
+    }
+  ]
+}

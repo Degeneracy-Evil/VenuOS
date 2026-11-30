@@ -1576,13 +1576,6 @@ impl PidView {
         snapshot.visible_number(self.observer.id())
     }
 
-    pub fn visible_thread_number(&self, identity: &PidIdentity) -> Option<TidNumber> {
-        identity
-            .has_role::<Tid>()
-            .then(|| self.visible_number(identity).map(TidNumber::from))
-            .flatten()
-    }
-
     pub fn visible_process_number(&self, identity: &PidIdentity) -> Option<TgidNumber> {
         identity
             .has_role::<Tgid>()
@@ -2087,7 +2080,6 @@ mod tests {
             view.resolve_role::<Sid>(number),
             Err(StarryError::NoSuchProcess)
         ));
-        assert_eq!(view.visible_thread_number(&identity), None);
         assert_eq!(view.visible_process_number(&identity), None);
         assert_eq!(
             view.visible_group_number(&identity),

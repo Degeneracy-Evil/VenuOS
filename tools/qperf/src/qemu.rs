@@ -1,6 +1,7 @@
 //! QEMU API v7 entrypoints and callback ownership for this profiler.
 
 pub(super) mod ffi;
+mod gate;
 
 use std::{
     collections::HashMap,
@@ -40,12 +41,14 @@ impl Args {
 
 struct Runtime {
     profiler: Arc<Profiler>,
+    gate: Arc<gate::ExecutionGate>,
     // Arc allocations keep userdata stable when this vector reallocates.
     sites: Mutex<Vec<Arc<SampleSite>>>,
 }
 
 struct SampleSite {
     profiler: Arc<Profiler>,
+    gate: Arc<gate::ExecutionGate>,
     ip: u64,
 }
 
@@ -90,9 +93,11 @@ pub unsafe extern "C" fn qemu_plugin_install(
         }
         let args = Args::parse(&raw)?;
         let profiler = Arc::new(Profiler::start(&args, target)?);
+        let gate = Arc::new(gate::ExecutionGate::new()?);
         eprintln!("QPerf loaded: target={target} plugin_api={PLUGIN_VERSION}");
         let runtime = Box::into_raw(Box::new(Runtime {
             profiler,
+            gate,
             sites: Mutex::default(),
         }))
         .cast();
@@ -152,6 +157,7 @@ unsafe extern "C" fn on_translate(tb: *mut ffi::TranslationBlock, userdata: *mut
         let ip = profiler.sample_ip_for(ip)?;
         let site = Arc::new(SampleSite {
             profiler: profiler.clone(),
+            gate: runtime.gate.clone(),
             ip,
         });
         let ptr = Arc::as_ptr(&site).cast_mut().cast();
@@ -165,11 +171,47 @@ unsafe extern "C" fn on_translate(tb: *mut ffi::TranslationBlock, userdata: *mut
             for index in 0..ffi::qemu_plugin_tb_n_insns(tb) {
                 let insn = ffi::qemu_plugin_tb_get_insn(tb, index);
                 if let Some(site) = add_site(ffi::qemu_plugin_insn_vaddr(insn)) {
-                    ffi::qemu_plugin_register_vcpu_insn_exec_cb(insn, on_execute, flags, site);
+                    if profiler.callback_stride() == 1 {
+                        ffi::qemu_plugin_register_vcpu_insn_exec_cb(insn, on_execute, flags, site);
+                    } else {
+                        ffi::qemu_plugin_register_vcpu_insn_exec_inline_per_vcpu(
+                            insn,
+                            ffi::INLINE_ADD_U64,
+                            runtime.gate.counter(),
+                            1,
+                        );
+                        ffi::qemu_plugin_register_vcpu_insn_exec_cond_cb(
+                            insn,
+                            on_execute,
+                            flags,
+                            ffi::COND_GE,
+                            runtime.gate.counter(),
+                            profiler.callback_stride(),
+                            site,
+                        );
+                    }
                 }
             }
         } else if let Some(site) = add_site(ffi::qemu_plugin_tb_vaddr(tb)) {
-            ffi::qemu_plugin_register_vcpu_tb_exec_cb(tb, on_execute, flags, site);
+            if profiler.callback_stride() == 1 {
+                ffi::qemu_plugin_register_vcpu_tb_exec_cb(tb, on_execute, flags, site);
+            } else {
+                ffi::qemu_plugin_register_vcpu_tb_exec_inline_per_vcpu(
+                    tb,
+                    ffi::INLINE_ADD_U64,
+                    runtime.gate.counter(),
+                    1,
+                );
+                ffi::qemu_plugin_register_vcpu_tb_exec_cond_cb(
+                    tb,
+                    on_execute,
+                    flags,
+                    ffi::COND_GE,
+                    runtime.gate.counter(),
+                    profiler.callback_stride(),
+                    site,
+                );
+            }
         }
     }
 }
@@ -178,6 +220,11 @@ unsafe extern "C" fn on_execute(cpu: c_uint, userdata: *mut c_void) {
     // SAFETY: This site belongs to an installed TB/insn. QEMU stops all execution
     // before the flush callback releases the sites; atexit follows execution.
     let site = unsafe { &*userdata.cast::<SampleSite>() };
+    // SAFETY: QEMU invokes this callback on the CPU whose counter fired.
+    if site.profiler.callback_stride() != 1 {
+        unsafe { site.gate.reset(cpu) };
+    }
+    site.profiler.record_callback();
     // SAFETY: This runs on the current vCPU with R_REGS whenever FP is enabled.
     if unsafe { site.profiler.sample(cpu, site.ip) }.is_err() {
         site.profiler.record_failure();
@@ -198,6 +245,10 @@ unsafe extern "C" fn on_exit(userdata: *mut c_void) {
     // SAFETY: QEMU calls atexit exactly once after execution finishes. This takes
     // back the sole Box transferred at installation; no callback may use it again.
     let runtime = unsafe { Box::from_raw(userdata.cast::<Runtime>()) };
+    // SAFETY: QEMU's atexit runs after all vCPU execution has stopped.
+    runtime
+        .profiler
+        .record_executions(unsafe { runtime.gate.executions() });
     drop(runtime);
     // Dropping the final Profiler Arc drains and waits for its writer via Shutdown.
 }

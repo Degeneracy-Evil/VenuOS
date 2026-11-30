@@ -1,0 +1,52 @@
+{
+  "commit": "2c7101510165290787e6c3706536bf23bcf35ff5",
+  "started": "2026-11-29T20:54:28+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "dfd70601eb053c22a90d14df5db3f21759f080c2f0fb5fe6d75cea7b5a60a73b",
+        "starryos.bin": "a6d738a223aee4de95cb079fbb8266b5e1e85675b5b98dd3d48b27d76299bfd6",
+        "starryos.axbt": "b5fb69285fd7108b0a0d4b58c8b483e7771dd8985016cc4dd03d00fc7fa2f305",
+        "starryos.axks": "0f8288315d6fc14ee8cfc8c971784882b6b98b31ae841ee41c0b7a0752857126",
+        "starryos.initramfs.cpio": "5352a9db83c2f84f24f33a36b39045297c95798a78bf87f7d2229e21abb15ad7"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/timing/candidate-3/rootfs.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "kernel_kind": "starry",
+  "measurement": "fork-child-leaf-flush; official QEMU; diagnostic 12 vCPUs, 8 GiB",
+  "source_worktree": {
+    "dirty": true,
+    "production_patch_sha256": "036ab6a502eccf85838249307c251e6c36c3b4cd96cdafb98c80dd5190cfefcc",
+    "baseline_commit": "2c71015",
+    "production_paths": [
+      "os/StarryOS/kernel/Cargo.toml",
+      "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs"
+    ]
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "sha256": "7d9e1bc4428c022f4c2577ad59856dd6957dd504ec592a709f24f99b3f938a5e"
+  },
+  "build_environment": {
+    "DWARF": "1",
+    "BACKTRACE": "1",
+    "toolchain": "nightly-2026-09-04"
+  },
+  "official_workload": true,
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+  "instrumented": false,
+  "variant": "candidate",
+  "svvptc": "on",
+  "frozen_input": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate",
+  "frozen_manifest_sha256": "04f65a407aa9b05ce1a72048332beb45d227542539767388eeb03864e7281ef2"
+}

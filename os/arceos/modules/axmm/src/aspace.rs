@@ -466,6 +466,11 @@ impl AddrSpace {
     ///
     /// The `flags` parameter indicates the mapping permissions and attributes.
     ///
+    /// Populated mappings synchronously invalidate cached translations before
+    /// returning success. If confirmation fails, the mapping and its frames
+    /// remain owned by this address space, with invalidation quarantined for
+    /// retry; the caller must not use the range until confirmation succeeds.
+    ///
     /// Returns an error if the address range is out of the address space or not
     /// aligned.
     pub fn map_alloc(
@@ -491,10 +496,16 @@ impl AddrSpace {
             .areas
             .map(area, &mut gather, &mut self.pt, false)
             .map_err(Into::into);
-        // Successful fresh mappings cannot race an old translation: reuse is
-        // admitted only after the prior unmap transaction completes. A failed
-        // populate may instead leave rollback frames in the gather.
-        self.finish_tlb_mutation(gather, mapping)
+        if populate && mapping.is_ok() {
+            // A fresh page can already have an invalid translation cached, e.g.
+            // as the absent half of a LoongArch TLB pair. Confirm invalidation
+            // on every CPU before exposing the populated mapping to its owner.
+            gather.invalidate(start, size);
+            self.finish_confirmed_tlb_mutation(gather, mapping)
+        } else {
+            // Failed population can leave rollback frames in the gather.
+            self.finish_tlb_mutation(gather, mapping)
+        }
     }
 
     pub(crate) fn reserve_kernel_virtual_allocation(

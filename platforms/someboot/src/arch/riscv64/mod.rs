@@ -29,6 +29,23 @@ use crate::{mem::__kimage_va_to_pa, smp::cpu_area_virtual_region};
 static KERNEL_PAGE_TABLE_ADDR: AtomicUsize = AtomicUsize::new(0);
 static TIMEBASE_FREQ: AtomicUsize = AtomicUsize::new(0);
 
+pub(crate) fn init_mmu_capabilities(
+    fdt: Option<fdt_raw::Fdt<'_>>,
+    hardware_ids: impl IntoIterator<Item = usize>,
+) {
+    let supported = crate::fdt::all_cpus_have_svvptc(fdt, hardware_ids);
+    if supported {
+        // SAFETY: the selected firmware source uniquely advertises Svvptc on
+        // every possible hart. CPU metadata is still private, so no secondary
+        // can run before this boot-time policy is established.
+        unsafe { ax_cpu::mmu::enable_svvptc() };
+    }
+    println!(
+        "RISC-V Svvptc new-PTE visibility: {}",
+        if supported { "enabled" } else { "disabled" }
+    );
+}
+
 pub struct Arch;
 
 impl ArchTrait for Arch {
@@ -195,8 +212,19 @@ impl SystimerArch for Arch {
     fn systimer_enable() {
         // Only bring the timer source into a known idle state here.
         // IRQ masking/unmasking is controlled separately by the timer core.
+        let restore_irqs = ax_cpu::interrupt::save_and_disable_irqs();
         Self::systimer_irq_disable();
-        let _ = sbi::set_timer(u64::MAX);
+        // SAFETY: platform early initialization has bound the offline CPU area
+        // and keeps IRQs masked before publishing its local timer source.
+        let direct = unsafe { ax_cpu::timer::init_compare() };
+        debug!(
+            "RISC-V local timer uses {}",
+            if direct { "sstc" } else { "SBI" }
+        );
+        set_timer_compare(u64::MAX);
+        if restore_irqs {
+            ax_cpu::interrupt::enable_irqs();
+        }
     }
 
     fn systimer_irq_enable() {
@@ -214,7 +242,7 @@ impl SystimerArch for Arch {
     fn systimer_set_deadline(deadline_ticks: u64) {
         let now = Self::systimer_tick() as u64;
         let next = crate::timer::next_cpu_timer_deadline(now, deadline_ticks);
-        let _ = sbi::set_timer(next);
+        set_timer_compare(next);
     }
 
     fn systimer_requires_irq_quiesce() -> bool {
@@ -223,7 +251,19 @@ impl SystimerArch for Arch {
 
     fn systimer_cancel_oneshot() {
         Self::systimer_irq_disable();
-        let _ = sbi::set_timer(crate::timer::riscv64_interval::stopped_deadline());
+        set_timer_compare(crate::timer::riscv64_interval::stopped_deadline());
+    }
+}
+
+fn set_timer_compare(deadline_ticks: u64) {
+    let restore_irqs = ax_cpu::interrupt::save_and_disable_irqs();
+    // SAFETY: local IRQ exclusion fixes the bound CPU across the capability
+    // read and comparator write. The platform retains the initialized source.
+    if !unsafe { ax_cpu::timer::try_set_compare(deadline_ticks) } {
+        let _ = sbi::set_timer(deadline_ticks);
+    }
+    if restore_irqs {
+        ax_cpu::interrupt::enable_irqs();
     }
 }
 

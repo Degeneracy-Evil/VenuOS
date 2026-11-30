@@ -27,7 +27,32 @@ dev-log = []
 ext4 = ["ax-fs-ng/ext4"]
 fat = ["ax-fs-ng/fat"]
 memtrack = ["ax-alloc/tracking"]
+# Select the existing TLSF backend for controlled allocator comparisons.
+tlsf = ["ax-alloc/tlsf"]
+venuos-fault-around = []
+venuos-fault-around-batch = ["venuos-fault-around"]
+venuos-fault-around-wide = ["venuos-fault-around-batch"]
+venuos-fault-around-64 = ["venuos-fault-around-wide"]
+venuos-thp-always = []
+venuos-thp-aligned = ["venuos-thp-always"]
+venuos-thp-aligned-tail = ["venuos-thp-aligned"]
+venuos-close-flock-scan = []
+venuos-mprotect-unchanged = []
+venuos-mprotect-exclusive = []
+venuos-mprotect-prefault = []
+venuos-mprotect-prefault-batch = ["venuos-mprotect-prefault"]
+venuos-mprotect-fresh-pte = ["venuos-mprotect-prefault-batch"]
+venuos-vma-transient = []
+venuos-fork-defer-flush = []
+venuos-heap-extend = []
+venuos-heap-prefault = []
+venuos-heap-prefault-wide = ["venuos-heap-prefault"]
+venuos-mmap-prefault = []
+venuos-mmap-prefault-wide = ["venuos-mmap-prefault"]
+venuos-cache-retention = ["ax-fs-ng/venuos-cache-retention"]
+venuos-cache-retention-wide = ["venuos-cache-retention", "ax-fs-ng/venuos-cache-retention-wide"]
 qperf-metrics = ["ax-runtime/qperf-metrics"]
+venuos-fault-metrics = ["dep:venuos-fault-metrics", "ax-fs-ng/venuos-fault-metrics", "ax-runtime/venuos-fault-metrics"]
 # Exposes a debugfs-only synchronization hook used by the real userspace QEMU
 # regression for faultable user copies. Production builds must not enable it.
 uaccess-lock-regression = []
@@ -56,6 +81,7 @@ axtest-coverage = ["dep:axtest", "axtest/coverage"]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(axtest)', 'cfg(axtest_coverage)', 'cfg(feature, values("ax-std"))'] }
 
 [dependencies]
+venuos-fault-metrics = { path = "../../../venuos/probes/fault-metrics", optional = true }
 ax-block = { workspace = true, features = ["cache"] }
 axtest = { workspace = true, optional = true }
 ax-alloc = { workspace = true }

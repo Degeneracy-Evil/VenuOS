@@ -10,13 +10,17 @@ use ax_memory_addr::{PAGE_SIZE_4K, PhysAddr};
 use axpoll::{IoEvents, Pollable};
 use axpoll_set::PollSet;
 use kbpf_basic::{
-    PollWaker,
-    map::{BpfMapMeta, UnifiedMap, bpf_map_create},
+    BpfError, KernelAuxiliaryOps, PollWaker,
+    linux_bpf::BpfMapType,
+    map::{BpfMapMeta, BpfMapUpdateArg, UnifiedMap, bpf_map_create},
 };
 
 use crate::{
     StarryError, StarryResult,
-    ebpf::transform::{EbpfKernelAuxiliary, PerCpuImpl},
+    ebpf::{
+        error::BpfResultExt,
+        transform::{EbpfKernelAuxiliary, PerCpuImpl},
+    },
     file::{FileLike, Kstat},
     pseudofs::DeviceMmap,
     sync::RawSpinLockIrqSaveBackend,
@@ -176,4 +180,66 @@ pub fn create_map(meta: BpfMapMeta) -> kbpf_basic::BpfResult<BpfMap> {
     let waker_dyn: Arc<dyn PollWaker> = waker.clone();
     let map = bpf_map_create::<EbpfKernelAuxiliary, PerCpuImpl>(meta, Some(waker_dyn))?;
     Ok(BpfMap::new(map, waker))
+}
+
+/// Copies a map value to userspace, including every possible CPU's array slot.
+pub(super) fn lookup_user_value(arg: BpfMapUpdateArg) -> StarryResult<()> {
+    EbpfKernelAuxiliary::get_unified_map_from_fd(arg.map_fd, |unified| {
+        let meta = unified.map_meta();
+        let per_cpu = meta.map_type == BpfMapType::BPF_MAP_TYPE_PERCPU_ARRAY;
+        // Per-CPU arrays have no BPF spin-lock field, so BPF_F_LOCK is invalid.
+        if per_cpu && arg.flags != 0 {
+            return Err(BpfError::EINVAL);
+        }
+        let value_size = meta.value_size as usize;
+        let (stride, cpus) = if per_cpu {
+            let stride = value_size.checked_add(7).ok_or(BpfError::EINVAL)? & !7;
+            if stride == 0 {
+                return Err(BpfError::EINVAL);
+            }
+            (stride, ax_runtime::hal::cpu_num())
+        } else {
+            (value_size, 1)
+        };
+        let size = stride.checked_mul(cpus).ok_or(BpfError::EINVAL)?;
+        let mut key = zeroed_map_buffer(meta.key_size as usize)?;
+        EbpfKernelAuxiliary::copy_from_user(arg.key as *const u8, key.len(), &mut key)?;
+        let mut values = zeroed_map_buffer(size)?;
+        if per_cpu {
+            let index =
+                u32::from_ne_bytes(key.as_slice().try_into().map_err(|_| BpfError::EINVAL)?);
+            // kbpf-basic reports EINVAL for an out-of-range array index;
+            // Linux's userspace lookup ABI reports a missing element instead.
+            if index >= meta.max_entries {
+                return Err(BpfError::ENOENT);
+            }
+        }
+        {
+            let mut map = unified.map_mut();
+            if per_cpu {
+                for (cpu, slot) in values.chunks_exact_mut(stride).enumerate() {
+                    let value = map
+                        .lookup_percpu_elem(&key, cpu as u32)?
+                        .ok_or(BpfError::ENOENT)?;
+                    slot[..value_size].copy_from_slice(value);
+                }
+            } else {
+                let value = map.lookup_elem(&key)?.ok_or(BpfError::ENOENT)?;
+                values.copy_from_slice(value);
+            }
+        }
+        // Never copy user memory while holding the map's raw IRQ-save lock.
+        // Zero-initialized stride padding cannot expose kernel bytes.
+        EbpfKernelAuxiliary::copy_to_user(arg.value as *mut u8, size, &values)
+    })
+    .into_starry_result()
+}
+
+fn zeroed_map_buffer(size: usize) -> kbpf_basic::BpfResult<Vec<u8>> {
+    let mut bytes = Vec::new();
+    bytes
+        .try_reserve_exact(size)
+        .map_err(|_| BpfError::ENOMEM)?;
+    bytes.resize(size, 0);
+    Ok(bytes)
 }

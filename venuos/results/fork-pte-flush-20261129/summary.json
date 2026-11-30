@@ -1,0 +1,330 @@
+{
+  "samples_s": {
+    "control": [
+      667.84,
+      671.2,
+      674.52
+    ],
+    "candidate": [
+      667.72,
+      660.4,
+      661.65
+    ]
+  },
+  "medians_s": {
+    "control": 671.2,
+    "candidate": 661.65
+  },
+  "ranges_s": {
+    "control": {
+      "min": 667.84,
+      "max": 674.52,
+      "range": 6.67999999999995
+    },
+    "candidate": {
+      "min": 660.4,
+      "max": 667.72,
+      "range": 7.32000000000005
+    }
+  },
+  "paired": [
+    {
+      "round": 1,
+      "control": 667.84,
+      "candidate": 667.72,
+      "saved_s": 0.12000000000000455
+    },
+    {
+      "round": 2,
+      "candidate": 660.4,
+      "control": 671.2,
+      "saved_s": 10.800000000000068
+    },
+    {
+      "round": 3,
+      "control": 674.52,
+      "candidate": 661.65,
+      "saved_s": 12.870000000000005
+    }
+  ],
+  "saved_s": 9.550000000000068,
+  "time_reduction_percent": 1.4228247914183645,
+  "count_comparison": {
+    "control_prior": {
+      "user": {
+        "sfence_all": 0,
+        "sfence_page": 0,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 0
+      },
+      "supervisor": {
+        "sfence_all": 39955,
+        "sfence_page": 6182969,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 2763157
+      },
+      "reserved": {
+        "sfence_all": 0,
+        "sfence_page": 0,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 0
+      },
+      "machine": {
+        "sfence_all": 0,
+        "sfence_page": 0,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 0
+      }
+    },
+    "candidate": {
+      "user": {
+        "sfence_all": 0,
+        "sfence_page": 0,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 0
+      },
+      "supervisor": {
+        "sfence_all": 45305,
+        "sfence_page": 2588297,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 2756412
+      },
+      "reserved": {
+        "sfence_all": 0,
+        "sfence_page": 0,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 0
+      },
+      "machine": {
+        "sfence_all": 0,
+        "sfence_page": 0,
+        "sinval_all": 0,
+        "sinval_page": 0,
+        "fence_i": 0
+      }
+    },
+    "control_prior_sfence": 6222924,
+    "candidate_sfence": 2633602,
+    "sfence_reduction": 3589322,
+    "sfence_reduction_percent": 57.67902677262329,
+    "syscalls_prior": {
+      "220": 178,
+      "435": 1679,
+      "221": 254,
+      "226": 413508,
+      "222": 15519,
+      "215": 9483
+    },
+    "syscalls_candidate": {
+      "220": 178,
+      "435": 1679,
+      "221": 254,
+      "226": 412005,
+      "222": 15515,
+      "215": 9482
+    },
+    "clone_parent_return_matching_complete": true
+  },
+  "linux_references": {
+    "current_prior_one_sample_s": 560.22,
+    "historical_three_sample_median_s": 567.32,
+    "scope": "Independent previous official-QEMU RV12 runs; not contemporaneous Linux pairs."
+  },
+  "validation": [
+    {
+      "label": "freeze",
+      "command": [
+        "python3",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/freeze.py"
+      ],
+      "passed": true
+    },
+    {
+      "label": "clippy",
+      "command": [
+        "cargo",
+        "xtask",
+        "clippy",
+        "--package",
+        "starry-kernel"
+      ],
+      "passed": true
+    },
+    {
+      "label": "ktest",
+      "command": [
+        "cargo",
+        "xtask",
+        "ktest",
+        "qemu",
+        "-p",
+        "starry-kernel",
+        "--arch",
+        "riscv64",
+        "--profile",
+        "release",
+        "--config",
+        "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/ktest-qemu.toml"
+      ],
+      "passed": true
+    },
+    {
+      "label": "functional-mm-off",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "test",
+        "qemu",
+        "--build-config",
+        "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/competition-mm.toml",
+        "--rootfs",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/mm-rootfs.img",
+        "--fixed-elf",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+      ],
+      "passed": true
+    },
+    {
+      "label": "functional-file-off",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "test",
+        "qemu",
+        "--build-config",
+        "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/competition-private-cache.toml",
+        "--rootfs",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/private-cache-rootfs.img",
+        "--fixed-elf",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+      ],
+      "passed": true
+    },
+    {
+      "label": "functional-mm-on",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "test",
+        "qemu",
+        "--build-config",
+        "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/competition-mm.toml",
+        "--rootfs",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/mm-rootfs.img",
+        "--fixed-elf",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+      ],
+      "passed": true
+    },
+    {
+      "label": "functional-file-on",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "test",
+        "qemu",
+        "--build-config",
+        "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/competition-private-cache.toml",
+        "--rootfs",
+        "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/private-cache-rootfs.img",
+        "--fixed-elf",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+      ],
+      "passed": true
+    },
+    {
+      "label": "timing",
+      "command": [
+        "python3",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/measure.py"
+      ],
+      "passed": true
+    },
+    {
+      "label": "counts",
+      "command": [
+        "python3",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/count-syscalls.py",
+        "--system",
+        "venuos",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/counts"
+      ],
+      "passed": true
+    }
+  ],
+  "scope": "Official unchanged QEMU, Svvptc on, diagnostic RV12/8GiB, three interleaved pairs. Only candidate enables fork-defer-flush. No probes in native timing.",
+  "median_paired_saved_s": 10.800000000000068,
+  "host_cpu_proxy": {
+    "rows": [
+      {
+        "variant": "control",
+        "round": 1,
+        "cpu_s": 2464.4732886737747,
+        "observed_host_window_s": 669.5857193395495,
+        "mean_cores": 3.680594160676881
+      },
+      {
+        "variant": "candidate",
+        "round": 1,
+        "cpu_s": 2434.3301808512165,
+        "observed_host_window_s": 669.4130924809724,
+        "mean_cores": 3.6365141467865905
+      },
+      {
+        "variant": "candidate",
+        "round": 2,
+        "cpu_s": 2434.4492855354665,
+        "observed_host_window_s": 662.1109395176172,
+        "mean_cores": 3.676799672437207
+      },
+      {
+        "variant": "control",
+        "round": 2,
+        "cpu_s": 2460.1698225486716,
+        "observed_host_window_s": 672.861179927364,
+        "mean_cores": 3.6562814083199884
+      },
+      {
+        "variant": "control",
+        "round": 3,
+        "cpu_s": 2469.0260666989243,
+        "observed_host_window_s": 676.2045428752899,
+        "mean_cores": 3.6513006200762517
+      },
+      {
+        "variant": "candidate",
+        "round": 3,
+        "cpu_s": 2441.5989420727815,
+        "observed_host_window_s": 663.369902536273,
+        "mean_cores": 3.6805995158022338
+      }
+    ],
+    "medians_cpu_s": {
+      "control": 2464.4732886737747,
+      "candidate": 2434.4492855354665
+    },
+    "scope": "One-second QEMU process CPU interval integration over host compile-output boundaries. Not guest or kernel CPU time; boundary error about one sample interval."
+  }
+}

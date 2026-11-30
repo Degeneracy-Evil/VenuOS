@@ -6,7 +6,9 @@
 
 ### 1.1 正常请求
 
-`exercise_rejected_directions()` 先为读请求提供 `ToDevice` 缓冲区、为写请求提供 `FromDevice` 缓冲区，要求驱动在发布描述符前以 `InvalidRequest` 拒绝，并将请求留在原批次中。`exercise_io()` 随后使用同一生产驱动，注册真实 IRQ 回调后依次写入非零数据、刷新并读回比较。回调只确认中断和发布原子事件，任务收到事件后才调用 `drain_completions()`；缺失中断或完成状态错误会使测试失败。后续请求复用同一队列，验证描述符被正确回收。完成后注销回调，再让该队列进入停机验证。刷新请求故意携带非零 LBA，transport 在通知设备前读取真实队列中的请求头，确认驱动将 Flush 的 sector 编码为零。
+`exercise_io()` 使用生产驱动注册真实 IRQ 回调，依次写入 63.5 KiB 非零数据、刷新并读回全部字节，各扇区的数据不同。回调只确认中断和发布原子事件，任务收到事件后才调用 `drain_completions()`；缺失中断、状态错误或范围截断会使测试失败。后续请求复用同一队列，验证描述符被正确回收。刷新请求故意携带非零 LBA，transport 在通知设备前读取真实队列中的请求头，确认驱动将 Flush 的 sector 编码为零。
+
+正常设备的 `ResetFaultTransport` 提供合成的 `SIZE_MAX=65535`，相应 feature 由夹具处理，其余配置、描述符和数据 I/O 仍交给真实 QEMU。65024 B 请求必须成功；注销 IRQ 回调后，`exercise_rejected_requests()` 再验证读写方向不匹配以 `InvalidRequest` 拒绝，以及 65536 B 请求超过向下对齐后的块数限制而以 `InvalidBlockIndex` 拒绝，请求均留在原批次中。测试分配器只放宽 segment 长度以使输入到达生产队列校验，不放宽地址域、一致性或地址掩码；拒绝后该队列继续进入停机验证。
 
 ### 1.2 成功停机
 

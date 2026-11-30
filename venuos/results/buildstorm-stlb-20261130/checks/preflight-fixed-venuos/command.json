@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/preflight-fixed-venuos/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/rootfs-la64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/starryos"
+  ],
+  "arch": "la64",
+  "system": "venuos",
+  "variant": "fixed",
+  "sample": 0,
+  "preflight": true,
+  "guest": "echo STLB_PREFLIGHT_READY; /glibc/busybox sleep 20; echo STLB_RUN_PASS"
+}

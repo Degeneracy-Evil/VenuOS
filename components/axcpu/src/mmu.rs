@@ -6,6 +6,17 @@ pub use crate::arch::current::asm::{
     address_space_tag_capacity, flush_tlb, read_kernel_page_table, read_user_page_table,
     write_kernel_page_table, write_user_page_table,
 };
+#[cfg(target_arch = "riscv64")]
+pub use crate::arch::current::mmu::{enable_svvptc, svvptc_available};
+
+cfg_select! {
+    target_arch = "riscv64" => {
+        use crate::arch::current::asm::update_mmu_cache_new_mapping as publish_new_mapping;
+    }
+    _ => {
+        use crate::arch::current::asm::update_mmu_cache as publish_new_mapping;
+    }
+}
 
 /// Hardware translation state installed while the caller owns its page tables.
 /// Software identities, tag generations and mapping epochs belong to the runtime.
@@ -85,6 +96,19 @@ pub(crate) fn flush_range_with(
 pub fn update_mmu_cache(vaddr: crate::VirtAddr) {
     let base = vaddr.as_usize() & !(ax_memory_addr::PAGE_SIZE_4K - 1);
     crate::arch::current::asm::update_mmu_cache(crate::VirtAddr::from_usize(base));
+}
+
+/// Publishes an invalid-to-valid user PTE before retrying a faultable access.
+///
+/// The caller must have validated the absent PTE under its page-table mutation
+/// protocol. Existing translations, permissions and retired frames retain their
+/// separate invalidation obligations. Unlike `update_mmu_cache`, this permits
+/// bounded visibility and additional recoverable faults on Svvptc systems.
+/// The address is normalized to a base page; other architectures retain their
+/// existing local page-fault update behavior.
+pub fn update_mmu_cache_new_mapping(vaddr: crate::VirtAddr) {
+    let base = vaddr.as_usize() & !(ax_memory_addr::PAGE_SIZE_4K - 1);
+    publish_new_mapping(crate::VirtAddr::from_usize(base));
 }
 
 #[cfg(target_arch = "aarch64")]

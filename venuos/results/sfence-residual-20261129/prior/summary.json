@@ -1,0 +1,230 @@
+{
+  "failed_attempts": [
+    {
+      "mode": "off",
+      "round": 2,
+      "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing/off-2",
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": false,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": null,
+        "wall_s": 766.0551538076252,
+        "rss_peak": 3079618560,
+        "mean_cpu_percent": 326.9280631983431,
+        "measurement": "svvptc-only; diagnostic 12 vCPUs, 8 GiB; original official disk",
+        "phases": {
+          "compile_begin_s": 61.69728561863303
+        }
+      },
+      "reason": "synchronous SIGBUS in user rustc compiling ax-std; optimization disabled; root cause not established",
+      "successful_samples_before_retry": 3,
+      "old_control_diagnostic": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 751.3,
+        "wall_s": 834.6045555304736,
+        "rss_peak": 3067449344,
+        "mean_cpu_percent": 314.79089482416236,
+        "measurement": "pre-Svvptc frozen control with GDB exception observer; diagnostic, excluded from performance samples",
+        "phases": {
+          "compile_begin_s": 61.52228411100805,
+          "compile_end_s": 834.4419387094676
+        }
+      },
+      "note": "Old control diagnostic did not reproduce this one-off failure. Repeating the incomplete measurement does not resolve or erase the stability finding."
+    }
+  ],
+  "native_attempt_counts": {
+    "off": {
+      "successful": 3,
+      "failed": 1
+    },
+    "on": {
+      "successful": 3,
+      "failed": 0
+    }
+  },
+  "source_commit": "14181b70ae3b5fadde77f3879b9fd81fff9045ea",
+  "shape": "diagnostic RV64 12 vCPUs, 8 GiB; official RV64 stays 8 vCPUs",
+  "samples_s": {
+    "off": [
+      719.2,
+      719.22,
+      719.53
+    ],
+    "on": [
+      667.74,
+      672.86,
+      671.73
+    ]
+  },
+  "medians_s": {
+    "off": 719.22,
+    "on": 671.73
+  },
+  "ranges_s": {
+    "off": [
+      719.2,
+      719.53
+    ],
+    "on": [
+      667.74,
+      672.86
+    ]
+  },
+  "time_reduction_s": 47.49000000000001,
+  "time_reduction_percent": 6.602986568782853,
+  "speedup": 1.0706980483229869,
+  "paired_reductions_s": [
+    51.460000000000036,
+    46.360000000000014,
+    47.799999999999955
+  ],
+  "references_s": {
+    "linux_rv12_historical_median": 567.32,
+    "venuos_la12_historical_median": 574.0,
+    "linux_rv12_current_single": 560.22
+  },
+  "gaps_after": {
+    "linux_rv12_historical_median": {
+      "extra_s": 104.40999999999997,
+      "extra_percent": 18.404075301417187
+    },
+    "venuos_la12_historical_median": {
+      "extra_s": 97.73000000000002,
+      "extra_percent": 17.026132404181183
+    },
+    "linux_rv12_current_single": {
+      "extra_s": 111.50999999999999,
+      "extra_percent": 19.904680304166213
+    }
+  },
+  "counter": {
+    "short": {
+      "passed": true,
+      "results": {
+        "off": {
+          "totals": {
+            "fence_i": 12830,
+            "satp_read": 157,
+            "sfence_global_page": 31562,
+            "sfence_global_all": 96,
+            "satp_write_instruction": 71,
+            "sfence_asid_all": 53
+          },
+          "counts_sha256": "bce6c1e7c28f18fcf1b0c3a8140a6ad82ead7ba2b0f3e64351e97b2d85539050"
+        },
+        "on": {
+          "totals": {
+            "fence_i": 12804,
+            "satp_read": 153,
+            "sfence_global_all": 95,
+            "sfence_global_page": 25580,
+            "satp_write_instruction": 69,
+            "sfence_asid_all": 51
+          },
+          "counts_sha256": "39ab4a42ccbae00f95e0b19269e9b078dcaf1f96119bf9513bcc40c2adccae61"
+        }
+      },
+      "plugin_sha256": "505abcd1edbe84b057dccd1c204cc6a0efb1aaaf0f5939ba21ecbbb575876718",
+      "rootfs_sha256": "7d21841477895902420fd907039042dbb11895780ecbfce30efb82aa318c649c",
+      "scope": "same frozen competition kernel; bounded existing MM transition testcase; kernel instructions only; diagnostic times excluded"
+    },
+    "full_on": {
+      "system": "venuos",
+      "totals": {
+        "satp_read": 36477,
+        "satp_write_instruction": 17183,
+        "sfence_global_all": 23219,
+        "sfence_global_page": 6171069,
+        "sfence_asid_all": 16602,
+        "sfence_asid_page": 0,
+        "fence_i": 2772688
+      },
+      "result": {
+        "arch": "rv64",
+        "round": 1,
+        "ok": true,
+        "timeout": false,
+        "script_exit": 0,
+        "elapsed_s": 722.17,
+        "wall_s": 803.1685802731663,
+        "rss_peak": 3098574848,
+        "mean_cpu_percent": 321.48791865692993,
+        "measurement": "translation-instruction-count",
+        "phases": {
+          "compile_begin_s": 78.95860929973423,
+          "compile_end_s": 802.9739668201655
+        }
+      },
+      "placement": {
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced"
+      },
+      "counts_sha256": "8e485aae56d37f3a6ee5e34a6348c2ffbc464ac879f43e1b685a9c21d7a1fbc8",
+      "scope": "Explicit guest markers adjacent to official T0/T1; diagnostic time only; not a performance result."
+    }
+  },
+  "scope_notes": [
+    "One optimization-disabled native attempt failed with rustc SIGBUS; root cause remains unestablished, and statistics are conditional on successful builds.",
+    "Causal gain uses the same frozen candidate with only svvptc CPU property changed.",
+    "Linux current is one sample, not a three-sample median; historical references retain their three-sample ranges.",
+    "Native timing uses unchanged official disk/script with no plugin; instruction profiles use a separate diagnostic image and are excluded from timing.",
+    "Counts cover kernel PCs only, not OpenSBI; instruction operands are classified by encoding.",
+    "Frozen source_worktree.dirty describes the Rust production patch in this driver; documentation and measurement scripts had other working-tree changes."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+  "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+  "args": [
+    "-machine",
+    "virt",
+    "-cpu",
+    "la464",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/rootfs-la64.img,snapshot=on",
+    "-device",
+    "virtio-blk-pci,drive=disk0",
+    "-device",
+    "virtio-net-pci,netdev=net0",
+    "-netdev",
+    "user,id=net0",
+    "-drive",
+    "if=pflash,format=raw,unit=0,readonly=on,file=/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/code.fd",
+    "-drive",
+    "if=pflash,format=raw,unit=1,file=/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/la64-venuos-1/vars.fd",
+    "-drive",
+    "format=raw,file=fat:rw:/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/la64-venuos-1/esp"
+  ],
+  "efi_sha256": "dc31345dca1cba2082a816571ebce149b13db5b6c223f2ae40f416499c85375e",
+  "firmware_sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+  "vars_before_sha256": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5"
+}

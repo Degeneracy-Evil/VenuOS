@@ -90,6 +90,8 @@ jobs:
         env:
           SINCE_REF: ${{ needs.preflight.outputs.base }}
         run: cargo xtask test --since "$SINCE_REF"
+      - name: Profiling recording and flamegraph CLI regression
+        run: bash venuos/scripts/check-profiling.sh
 
   starry:
     needs: preflight

@@ -1,0 +1,16 @@
+[package]
+name = "venuos-profile-ebpf"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+venuos-profile-common = { path = "../venuos-profile-common" }
+
+aya-ebpf = { workspace = true }
+
+[build-dependencies]
+which = { workspace = true }
+
+[[bin]]
+name = "venuos-profile"
+path = "src/main.rs"

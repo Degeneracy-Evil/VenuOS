@@ -9,7 +9,25 @@ pub(super) const CURRENT_MODEL: ArchitectureCurrentModel = ArchitectureCurrentMo
 
 pub(super) struct Backend;
 
-impl ArchitectureRegisterBackend for Backend {}
+impl ArchitectureRegisterBackend for Backend {
+    #[inline(always)]
+    unsafe fn cpu_area_base_pinned() -> Result<usize, CpuLocalError> {
+        if cfg!(kernel_tls) {
+            return Ok(registers::read_sscratch());
+        }
+        let current = registers::read_tp();
+        if current == 0 {
+            return Ok(0);
+        }
+        // SAFETY: LinuxCurrent publishes TP only after binding this header
+        // on this CPU. The caller's migration/context-switch exclusion keeps
+        // that binding and the shutdown-lifetime area fixed through the read;
+        // no remote CPU may rebind an executing current context.
+        let header = unsafe { &*(current as *const ExecutionContextHeader) };
+        // SAFETY: the same fixed current binding covers the relaxed read.
+        unsafe { header.cpu_area_base_pinned() }.ok_or(CpuLocalError::CurrentContextMismatch)
+    }
+}
 
 pub(super) fn validate_environment() -> Result<(), CpuLocalError> {
     Ok(())

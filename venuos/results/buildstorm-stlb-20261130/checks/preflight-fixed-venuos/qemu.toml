@@ -1,0 +1,6 @@
+args = ["-machine", "virt", "-cpu", "la464", "-nographic", "-m", "8G", "-smp", "12", "-drive", "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/rootfs-la64.img", "-device", "virtio-blk-pci,drive=disk0", "-device", "virtio-net-pci,netdev=net0", "-netdev", "user,id=net0"]
+uefi = true
+to_bin = true
+timeout = 7200
+shell_check_steps = [{ shell_prefix = "# ", shell_cmd = "echo STLB_PREFLIGHT_READY; /glibc/busybox sleep 20; echo STLB_RUN_PASS", success_regex = ["(?m)^STLB_RUN_PASS\\s*$"] }]
+fail_regex = ["MICRO_FAIL", "(?m)^STLB_RUN_FAIL", "(?i)panic", "(?m)^lockdep fatal violation"]

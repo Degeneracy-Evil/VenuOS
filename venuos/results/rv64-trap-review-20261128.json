@@ -1,0 +1,897 @@
+{
+  "rv64": {
+    "arch": "rv64",
+    "raw_records": 105395,
+    "timed_records": 97216,
+    "symbols": {
+      "handler": {
+        "function": "riscv_trap_handler",
+        "address": "0xffffffff800c0b10",
+        "size": 2422,
+        "entries": 1123242,
+        "self_samples": 297,
+        "inclusive_samples": 36036,
+        "inclusive_percent": 37.06797235023041,
+        "self_percent": 0.30550526662277816,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff800c0b10",
+            "samples": 53
+          },
+          {
+            "pc": "0xffffffff800c0c42",
+            "samples": 42
+          },
+          {
+            "pc": "0xffffffff800c0c32",
+            "samples": 40
+          },
+          {
+            "pc": "0xffffffff800c0c50",
+            "samples": 40
+          },
+          {
+            "pc": "0xffffffff800c0b32",
+            "samples": 39
+          },
+          {
+            "pc": "0xffffffff800c0b96",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff800c0c84",
+            "samples": 31
+          },
+          {
+            "pc": "0xffffffff800c0c8c",
+            "samples": 7
+          }
+        ]
+      },
+      "irq": {
+        "function": "ax_hal::irq::handle_trap_irq",
+        "address": "0xffffffff80377eba",
+        "size": 792,
+        "entries": 1336301,
+        "self_samples": 1097,
+        "inclusive_samples": 37361,
+        "inclusive_percent": 38.43091672152732,
+        "self_percent": 1.1284150757077025,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff80378058",
+            "samples": 50
+          },
+          {
+            "pc": "0xffffffff80377f50",
+            "samples": 49
+          },
+          {
+            "pc": "0xffffffff80377efc",
+            "samples": 47
+          },
+          {
+            "pc": "0xffffffff80377f3c",
+            "samples": 47
+          },
+          {
+            "pc": "0xffffffff80377f0c",
+            "samples": 46
+          },
+          {
+            "pc": "0xffffffff80377f8e",
+            "samples": 45
+          },
+          {
+            "pc": "0xffffffff80378002",
+            "samples": 43
+          },
+          {
+            "pc": "0xffffffff80377f86",
+            "samples": 43
+          }
+        ]
+      },
+      "timer": {
+        "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "address": "0xffffffff804c713a",
+        "size": 8114,
+        "entries": 370864,
+        "self_samples": 2692,
+        "inclusive_samples": 31005,
+        "inclusive_percent": 31.8928982883476,
+        "self_percent": 2.7690915075707703,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff804c749a",
+            "samples": 51
+          },
+          {
+            "pc": "0xffffffff804c713a",
+            "samples": 51
+          },
+          {
+            "pc": "0xffffffff804c7342",
+            "samples": 49
+          },
+          {
+            "pc": "0xffffffff804c7402",
+            "samples": 49
+          },
+          {
+            "pc": "0xffffffff804c738e",
+            "samples": 46
+          },
+          {
+            "pc": "0xffffffff804c72ee",
+            "samples": 44
+          },
+          {
+            "pc": "0xffffffff804c7350",
+            "samples": 44
+          },
+          {
+            "pc": "0xffffffff804c74de",
+            "samples": 44
+          }
+        ]
+      },
+      "ipi": {
+        "function": "ax_runtime::ipi_delivery::irq_handler",
+        "address": "0xffffffff804c64ec",
+        "size": 3066,
+        "entries": 912862,
+        "self_samples": 98,
+        "inclusive_samples": 137,
+        "inclusive_percent": 0.1409233048057933,
+        "self_percent": 0.10080645161290322,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff804c6754",
+            "samples": 5
+          },
+          {
+            "pc": "0xffffffff804c65b6",
+            "samples": 4
+          },
+          {
+            "pc": "0xffffffff804c674e",
+            "samples": 4
+          },
+          {
+            "pc": "0xffffffff804c67ae",
+            "samples": 4
+          },
+          {
+            "pc": "0xffffffff804c65ac",
+            "samples": 3
+          },
+          {
+            "pc": "0xffffffff804c65d0",
+            "samples": 3
+          },
+          {
+            "pc": "0xffffffff804c66ae",
+            "samples": 3
+          },
+          {
+            "pc": "0xffffffff804c68a2",
+            "samples": 3
+          }
+        ]
+      },
+      "park": {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "address": "0xffffffff80594db6",
+        "size": 20912,
+        "entries": 354148,
+        "self_samples": 3429,
+        "inclusive_samples": 27787,
+        "inclusive_percent": 28.58274358130349,
+        "self_percent": 3.5271971691902566,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff80594e8c",
+            "samples": 51
+          },
+          {
+            "pc": "0xffffffff80596cce",
+            "samples": 49
+          },
+          {
+            "pc": "0xffffffff80596cd6",
+            "samples": 49
+          },
+          {
+            "pc": "0xffffffff805975de",
+            "samples": 49
+          },
+          {
+            "pc": "0xffffffff8059871a",
+            "samples": 49
+          },
+          {
+            "pc": "0xffffffff80596c86",
+            "samples": 47
+          },
+          {
+            "pc": "0xffffffff805951cc",
+            "samples": 47
+          },
+          {
+            "pc": "0xffffffff8059710a",
+            "samples": 46
+          }
+        ]
+      },
+      "wake": {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "address": "0xffffffff804e0d28",
+        "size": 21220,
+        "entries": 395551,
+        "self_samples": 3993,
+        "inclusive_samples": 11484,
+        "inclusive_percent": 11.812870309414087,
+        "self_percent": 4.107348584595129,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff804e4178",
+            "samples": 51
+          },
+          {
+            "pc": "0xffffffff804e1cdc",
+            "samples": 48
+          },
+          {
+            "pc": "0xffffffff804e3870",
+            "samples": 46
+          },
+          {
+            "pc": "0xffffffff804e1942",
+            "samples": 46
+          },
+          {
+            "pc": "0xffffffff804e1c74",
+            "samples": 46
+          },
+          {
+            "pc": "0xffffffff804e266e",
+            "samples": 46
+          },
+          {
+            "pc": "0xffffffff804e415a",
+            "samples": 45
+          },
+          {
+            "pc": "0xffffffff804e362a",
+            "samples": 45
+          }
+        ]
+      },
+      "syscall": {
+        "function": "starry_kernel::syscall::handle_syscall",
+        "address": "0xffffffff8096bf02",
+        "size": 13250,
+        "entries": 939033,
+        "self_samples": 48,
+        "inclusive_samples": 26436,
+        "inclusive_percent": 27.193054641211322,
+        "self_percent": 0.04937458854509546,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff8096cdd0",
+            "samples": 8
+          },
+          {
+            "pc": "0xffffffff8096c3aa",
+            "samples": 6
+          },
+          {
+            "pc": "0xffffffff8096cdda",
+            "samples": 6
+          },
+          {
+            "pc": "0xffffffff8096cf1e",
+            "samples": 6
+          },
+          {
+            "pc": "0xffffffff8096effe",
+            "samples": 4
+          },
+          {
+            "pc": "0xffffffff8096bf02",
+            "samples": 3
+          },
+          {
+            "pc": "0xffffffff8096f2b6",
+            "samples": 2
+          },
+          {
+            "pc": "0xffffffff8096cf0a",
+            "samples": 2
+          }
+        ]
+      }
+    },
+    "kernel_trap_chain": {
+      "timer_samples": 29432,
+      "ipi_samples": 137,
+      "direct_children": [
+        {
+          "function": "ax_hal::irq::handle_trap_irq",
+          "samples": 35342
+        },
+        {
+          "function": "starry_kernel::mm::access::handle_page_fault",
+          "samples": 322
+        },
+        {
+          "function": "[self]",
+          "samples": 297
+        },
+        {
+          "function": "ax_runtime::sync_provider::context_preempt_exit_irq_return",
+          "samples": 42
+        },
+        {
+          "function": "__IrqIf_handle",
+          "samples": 33
+        }
+      ],
+      "top_leaves": [
+        {
+          "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "samples": 3897
+        },
+        {
+          "function": "memcpy",
+          "samples": 3808
+        },
+        {
+          "function": "ax_task::thread::current::park::on_clock_event",
+          "samples": 3131
+        },
+        {
+          "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "samples": 2307
+        },
+        {
+          "function": "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "samples": 2090
+        },
+        {
+          "function": "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+          "samples": 1971
+        },
+        {
+          "function": "ax_plat::irq::dispatch_irq_on",
+          "samples": 1611
+        },
+        {
+          "function": "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary",
+          "samples": 1571
+        },
+        {
+          "function": "ax_runtime::sync_provider::context_preempt_exit_irq_return",
+          "samples": 1513
+        },
+        {
+          "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          "samples": 1306
+        },
+        {
+          "function": "__IrqIf_handle",
+          "samples": 1303
+        },
+        {
+          "function": "<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base",
+          "samples": 1221
+        },
+        {
+          "function": "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+          "samples": 1093
+        },
+        {
+          "function": "ax_hal::irq::handle_trap_irq",
+          "samples": 985
+        },
+        {
+          "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify_claimed",
+          "samples": 913
+        }
+      ]
+    },
+    "sampled_copy_return_sites": [
+      {
+        "return_pc": "0xffffffff80598896",
+        "caller": "ax_task::thread::current::park::on_clock_event",
+        "samples": 740
+      },
+      {
+        "return_pc": "0xffffffff805988ac",
+        "caller": "ax_task::thread::current::park::on_clock_event",
+        "samples": 648
+      },
+      {
+        "return_pc": "0xffffffff804e28d0",
+        "caller": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 573
+      },
+      {
+        "return_pc": "0xffffffff805988ba",
+        "caller": "ax_task::thread::current::park::on_clock_event",
+        "samples": 536
+      },
+      {
+        "return_pc": "0xffffffff804e28ae",
+        "caller": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 69
+      }
+    ],
+    "input_sha256": {
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/stacks/rv64/assets/rv64/starryos": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/stacks/rv64/rv64-1/qperf.bin": "d574873d9070bf3043eba27bca7e24a92a6c15c7a05189e5372bb0d596972fad",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/stacks/rv64/rv64-1/window.json": "0c78836abe1d5bc321ae3af44f63b2d4dedc129e0e23ff5df72711785c3da8d2",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/entries/rv64/entries.json": "da495611c13e4dede17089baa885ed037afcfd4a461d296a7a75541f45e7ddbf",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/entries/rv64/functions.json": "325176b6b2eb2bb87e956861681cc0cdcb545743547d158cdfcaca5990d93dc3"
+    },
+    "scope": "Existing kernel-gated TB samples and independent machine-entry counts; no per-event latency inferred."
+  },
+  "la64": {
+    "arch": "la64",
+    "raw_records": 119254,
+    "timed_records": 112501,
+    "symbols": {
+      "handler": {
+        "function": "loongarch64_trap_handler",
+        "address": "0xffffffff800a1ec0",
+        "size": 1232,
+        "entries": 3562816,
+        "self_samples": 175,
+        "inclusive_samples": 24286,
+        "inclusive_percent": 21.587363667878506,
+        "self_percent": 0.15555417285179687,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff800a1f18",
+            "samples": 33
+          },
+          {
+            "pc": "0xffffffff800a1f38",
+            "samples": 31
+          },
+          {
+            "pc": "0xffffffff800a1ec0",
+            "samples": 31
+          },
+          {
+            "pc": "0xffffffff800a1f08",
+            "samples": 26
+          },
+          {
+            "pc": "0xffffffff800a1f48",
+            "samples": 22
+          },
+          {
+            "pc": "0xffffffff800a2040",
+            "samples": 20
+          },
+          {
+            "pc": "0xffffffff800a20ac",
+            "samples": 9
+          },
+          {
+            "pc": "0xffffffff800a20a0",
+            "samples": 3
+          }
+        ]
+      },
+      "irq": {
+        "function": "ax_hal::irq::handle_trap_irq",
+        "address": "0xffffffff80291140",
+        "size": 672,
+        "entries": 3745303,
+        "self_samples": 270,
+        "inclusive_samples": 24509,
+        "inclusive_percent": 21.785584128141082,
+        "self_percent": 0.23999786668562947,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff802911b0",
+            "samples": 35
+          },
+          {
+            "pc": "0xffffffff8029125c",
+            "samples": 31
+          },
+          {
+            "pc": "0xffffffff802911a4",
+            "samples": 30
+          },
+          {
+            "pc": "0xffffffff80291190",
+            "samples": 28
+          },
+          {
+            "pc": "0xffffffff80291140",
+            "samples": 27
+          },
+          {
+            "pc": "0xffffffff802911c0",
+            "samples": 26
+          },
+          {
+            "pc": "0xffffffff802911b4",
+            "samples": 26
+          },
+          {
+            "pc": "0xffffffff80291334",
+            "samples": 10
+          }
+        ]
+      },
+      "timer": {
+        "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+        "address": "0xffffffff80373f80",
+        "size": 4496,
+        "entries": 342538,
+        "self_samples": 1336,
+        "inclusive_samples": 20539,
+        "inclusive_percent": 18.256726606874604,
+        "self_percent": 1.1875449996000036,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff8037429c",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff80374274",
+            "samples": 30
+          },
+          {
+            "pc": "0xffffffff8037437c",
+            "samples": 29
+          },
+          {
+            "pc": "0xffffffff80374970",
+            "samples": 29
+          },
+          {
+            "pc": "0xffffffff803742b4",
+            "samples": 29
+          },
+          {
+            "pc": "0xffffffff80374be0",
+            "samples": 29
+          },
+          {
+            "pc": "0xffffffff803740ac",
+            "samples": 27
+          },
+          {
+            "pc": "0xffffffff80374bd8",
+            "samples": 27
+          }
+        ]
+      },
+      "ipi": {
+        "function": "ax_runtime::ipi_delivery::irq_handler",
+        "address": "0xffffffff8037c200",
+        "size": 1884,
+        "entries": 3347880,
+        "self_samples": 159,
+        "inclusive_samples": 335,
+        "inclusive_percent": 0.29777513088772545,
+        "self_percent": 0.14133207704820402,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff8037c4ac",
+            "samples": 9
+          },
+          {
+            "pc": "0xffffffff8037c25c",
+            "samples": 7
+          },
+          {
+            "pc": "0xffffffff8037c43c",
+            "samples": 7
+          },
+          {
+            "pc": "0xffffffff8037c658",
+            "samples": 7
+          },
+          {
+            "pc": "0xffffffff8037c4a8",
+            "samples": 6
+          },
+          {
+            "pc": "0xffffffff8037c268",
+            "samples": 6
+          },
+          {
+            "pc": "0xffffffff8037c49c",
+            "samples": 6
+          },
+          {
+            "pc": "0xffffffff8037c2f8",
+            "samples": 6
+          }
+        ]
+      },
+      "park": {
+        "function": "ax_task::thread::current::park::on_clock_event",
+        "address": "0xffffffff80418c00",
+        "size": 12120,
+        "entries": 326213,
+        "self_samples": 1907,
+        "inclusive_samples": 18698,
+        "inclusive_percent": 16.620296708473703,
+        "self_percent": 1.6950960435907236,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff8041b0e8",
+            "samples": 37
+          },
+          {
+            "pc": "0xffffffff8041aeac",
+            "samples": 34
+          },
+          {
+            "pc": "0xffffffff80419850",
+            "samples": 33
+          },
+          {
+            "pc": "0xffffffff8041a0c4",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff80418cc4",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff80418e88",
+            "samples": 30
+          },
+          {
+            "pc": "0xffffffff80418cf8",
+            "samples": 29
+          },
+          {
+            "pc": "0xffffffff80418ea0",
+            "samples": 29
+          }
+        ]
+      },
+      "wake": {
+        "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "address": "0xffffffff803d11e0",
+        "size": 10112,
+        "entries": 1092695,
+        "self_samples": 2966,
+        "inclusive_samples": 10048,
+        "inclusive_percent": 8.931476164656313,
+        "self_percent": 2.6364210095910257,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff803d3580",
+            "samples": 35
+          },
+          {
+            "pc": "0xffffffff803d188c",
+            "samples": 35
+          },
+          {
+            "pc": "0xffffffff803d279c",
+            "samples": 33
+          },
+          {
+            "pc": "0xffffffff803d1af4",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff803d325c",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff803d317c",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff803d1cb8",
+            "samples": 32
+          },
+          {
+            "pc": "0xffffffff803d1f64",
+            "samples": 32
+          }
+        ]
+      },
+      "syscall": {
+        "function": "starry_kernel::syscall::handle_syscall",
+        "address": "0xffffffff806439a0",
+        "size": 13080,
+        "entries": 496795,
+        "self_samples": 16,
+        "inclusive_samples": 32240,
+        "inclusive_percent": 28.657523044239607,
+        "self_percent": 0.014222095803592858,
+        "top_self_pcs": [
+          {
+            "pc": "0xffffffff806445cc",
+            "samples": 3
+          },
+          {
+            "pc": "0xffffffff806439a0",
+            "samples": 2
+          },
+          {
+            "pc": "0xffffffff80645ee8",
+            "samples": 2
+          },
+          {
+            "pc": "0xffffffff806445e8",
+            "samples": 2
+          },
+          {
+            "pc": "0xffffffff80646ca4",
+            "samples": 1
+          },
+          {
+            "pc": "0xffffffff80645b0c",
+            "samples": 1
+          },
+          {
+            "pc": "0xffffffff806445d8",
+            "samples": 1
+          },
+          {
+            "pc": "0xffffffff806464bc",
+            "samples": 1
+          }
+        ]
+      }
+    },
+    "kernel_trap_chain": {
+      "timer_samples": 20063,
+      "ipi_samples": 334,
+      "direct_children": [
+        {
+          "function": "ax_hal::irq::handle_trap_irq",
+          "samples": 23837
+        },
+        {
+          "function": "<loongArch64::register::base::estat::Estat>::cause",
+          "samples": 213
+        },
+        {
+          "function": "[self]",
+          "samples": 175
+        },
+        {
+          "function": "ax_runtime::sync_provider::context_preempt_enter",
+          "samples": 21
+        },
+        {
+          "function": "__IrqIf_handle",
+          "samples": 19
+        },
+        {
+          "function": "__TimeIf_resume_oneshot_timer",
+          "samples": 16
+        },
+        {
+          "function": "ax_runtime::sync_provider::context_preempt_exit_irq_return",
+          "samples": 5
+        }
+      ],
+      "top_leaves": [
+        {
+          "function": "compiler_builtins::mem::memcpy",
+          "samples": 2901
+        },
+        {
+          "function": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          "samples": 2706
+        },
+        {
+          "function": "ax_task::thread::current::park::on_clock_event",
+          "samples": 1824
+        },
+        {
+          "function": "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+          "samples": 1285
+        },
+        {
+          "function": "ax_runtime::clock_event_runtime::timer_irq_handler",
+          "samples": 1253
+        },
+        {
+          "function": "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline",
+          "samples": 1095
+        },
+        {
+          "function": "ax_plat::irq::dispatch_irq_on",
+          "samples": 993
+        },
+        {
+          "function": "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          "samples": 917
+        },
+        {
+          "function": "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          "samples": 842
+        },
+        {
+          "function": "ax_runtime::sync_provider::context_preempt_enter",
+          "samples": 723
+        },
+        {
+          "function": "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+          "samples": 686
+        },
+        {
+          "function": "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task",
+          "samples": 645
+        },
+        {
+          "function": "__IrqIf_handle",
+          "samples": 634
+        },
+        {
+          "function": "<ax_task::sched::system::cpu::transaction::OwnerRqTxn>::commit",
+          "samples": 620
+        },
+        {
+          "function": "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::update_clock",
+          "samples": 476
+        }
+      ]
+    },
+    "sampled_copy_return_sites": [
+      {
+        "return_pc": "0xffffffff803d3164",
+        "caller": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 586
+      },
+      {
+        "return_pc": "0xffffffff803d3594",
+        "caller": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 382
+      },
+      {
+        "return_pc": "0xffffffff803d211c",
+        "caller": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 364
+      },
+      {
+        "return_pc": "0xffffffff80419c7c",
+        "caller": "ax_task::thread::current::park::on_clock_event",
+        "samples": 348
+      },
+      {
+        "return_pc": "0xffffffff803d20fc",
+        "caller": "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+        "samples": 48
+      },
+      {
+        "return_pc": "0xffffffff80419a24",
+        "caller": "ax_task::thread::current::park::on_clock_event",
+        "samples": 20
+      },
+      {
+        "return_pc": "0xffffffff80419bac",
+        "caller": "ax_task::thread::current::park::on_clock_event",
+        "samples": 1
+      }
+    ],
+    "input_sha256": {
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/stacks/la64/assets/la64/starryos": "9e05017ca2377cccf7b93901052e799ab226bf58cb1ce3e5b299d1960b32928c",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/stacks/la64/la64-1/qperf.bin": "63cdbba8fde7859586ebc5e365fcf659364acd33e31b535a9cb105bd3ca4137d",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/stacks/la64/la64-1/window.json": "4bc4c0b70699d8625ced77523b2528107208f9a3579b89d287d74b07e0a25c48",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/entries/la64/entries.json": "3736ce6958cfd39ef6eda823dc912353d337bcb24e18aa7e3998891963a2f8c3",
+      "/home/wzy/Venuos/venuos/logs/flame-20261128/entries/la64/functions.json": "8a1d613b8fccf60a41dc10a7273282028b00cf4f17731d79838dbf301dacfce2"
+    },
+    "scope": "Existing kernel-gated TB samples and independent machine-entry counts; no per-event latency inferred."
+  },
+  "analysis_source_sha256": "7ced23d39f6f49becd31d7b8cf6abb2fb80a75078c442c9ba586af2d8b6424eb"
+}

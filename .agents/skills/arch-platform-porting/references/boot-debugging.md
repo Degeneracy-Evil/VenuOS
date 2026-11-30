@@ -802,3 +802,22 @@ x86_64 httpboot 用例）可以只含 selector；axbuild 不向板卡环境
 先核对实际宿主 cmdline、builtin catalog 的 VM ID 与测试 case 的 shell/HTTP 启动
 步骤，再检查客户机内核或 initrd；不要恢复已删除的自动启动 feature 或
 `/guest/vm_default` 启动覆盖路径。
+
+
+## RISC-V 运行期陷阱远跳
+
+`axcpu/src/arch/riscv64/trap.S` 和 `trap_tls.S` 在保存完整通用寄存器、设置 a0 和 `.Ltrap_return` 的 ra 后，以 `tail riscv_trap_handler` 进入 Rust。不能使用只有 ±1 MiB 的 `j`：扩大内联预算后，Starry 内核测试镜像已实际触发 R_RISCV_JAL 越界。tail 在 RV64GC 下使用已保存的 t1 生成 PC-relative AUIPC/JALR，保留原 ra；不重新调用、调整栈或改写 tp/sscratch。检查最终反汇编，并分别通过 Starry 非 TLS 内核测试及 ArceOS 默认 TLS 的真实 IRQ/抢占验证。不得通过启用全局 linker relax、降低测试范围或抑制链接错误绕过。
+
+
+## RISC-V CPU 局部偏移与零页松弛
+
+`trap.S`/`trap_tls.S` 的 `%lo(__AX_CPU_*_OFFSET + field)` 是相对当前 tp/t0 的绝对偏移，不是零页地址。必须在这两个汇编文件内使用成对 `.option push`、`.option norelax` 和 `.option pop`；已有嵌套选项仍保持平衡。LLD 的 `relaxHi20Lo12` 会对带 R_RISCV_RELAX 的小绝对符号执行 x0 松弛，即使 `--no-relax-gp` 也不阻止此转换。错误镜像已在首次定时器 IRQ 中把 sd t0,0x10(tp) 改成 sd t0,0x10(zero)，产生 scause=15、stval=0x10 并递归进入向量；不要误判为高地址跳转或 GOT 重定位未完成。
+
+调试先核对冻结 ELF 和实际加载地址，以最终反汇编及寄存器确定基址；分别验证 LinuxCurrent 与 UnikernelTls 的真实 IRQ 运行。局部禁止松弛不授权启用全局选项；若实验配置另行启用松弛，仍保持 RV64GC/lp64d、PIE、栈保护、帧指针和完整 DWARF，并保留原无条件用户返回 fence.i。
+
+
+## 冻结内核与符号归档
+
+竞赛侧 buildstorm-baseline.py 的 freeze 必须在完整 cargo xtask starry build 成功之后冻结 ELF、BIN、AXBT、AXKS，再由 pack_symbol_archive 调用 cargo xtask image pack-initramfs 从这次冻结的符号生成 cpio。单独 build 不保证刷新 starryos.initramfs.cpio；旧归档即使可启动，也可能包含上一次 AXBT/AXKS，不能作为当前内核的符号依据。
+
+verify_symbol_archive 检查实际 newc 文件名、边界和嵌入摘要，确认 symbols/kernel.axbt 与 symbols/kernel.axks 对应冻结文件，再发布 symbol_archive_verified。正式 run-frozen-buildstorm.py 在复制镜像和启动 VM 前要求该标记并重验内容。历史错误输入保持原样归档，新测量生成新目录；调试另一个内核时不可使用其工程中遗留的模板 ELF 解析运行地址。实际旧归档失败、同一四件编译产物重新打包后通过的证明见 venuos/MOSSOS-PERFORMANCE.md 第 54 节。

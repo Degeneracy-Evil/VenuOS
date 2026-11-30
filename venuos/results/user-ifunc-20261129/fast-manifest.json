@@ -1,0 +1,140 @@
+{
+  "kernel_kind": "starry",
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+        "starryos.bin": "8f8db50fb402a857eb013932991a3e8e5779c381062a334ca17d1015367d24bf",
+        "starryos.axbt": "e6a70bc8a844af8d1c6b0db992e13fc3c95fd9fbcdd5c3a0a81689f5b2092a30",
+        "starryos.axks": "c231b86717d1fdeefdf5d431bb3d1406a79de2d7902bd13fca217dc14cff3e5e",
+        "starryos.initramfs.cpio": "64d0c50001128a6454e4b1f229e54319fc263fec3ac037c6f50b94bb56e8d597"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/host-cost-20261129/ifunc-fast-screen/rv64-venuos-1/rootfs.img",
+      "image_sha256": "dc090a77a3efbdb79044e5717896445ba2f107478faf83602efcf32db6f6eafa",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "started": "2026-11-29T11:05:45.911106+08:00",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "measurement": "userspace-glibc-ifunc-diagnostic",
+  "guest_command": "/venuos-user-capabilities && LD_LIBRARY_PATH=/venuos-ifunc-generic /venuos-user-capabilities && LD_LIBRARY_PATH=/venuos-ifunc-fast /venuos-user-capabilities && /bin/sh /glibc/buildstorm_testcode.sh",
+  "official_workload": true,
+  "frozen_input": {
+    "directory": "/home/wzy/Venuos/venuos/logs/timer-sstc-20261127/candidate",
+    "manifest_sha256": "a43f07f331566a26c2b392e7b593e3367f972e9882405899766e09edee7a10da"
+  },
+  "commit": "092c419476bc7a53794952ff8674dbd34ec16843",
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+    "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+  },
+  "source_worktree": {
+    "dirty": true,
+    "production_patch_sha256": "1b625af519c183bda0ec31eda94034e0d85ecf73ae3ad6eb7dd02ecbce3bee71"
+  },
+  "instrumented": false,
+  "altered_userspace": true,
+  "ifunc_mode": "fast",
+  "ifunc_input": {
+    "image": "/home/wzy/Venuos/venuos/logs/host-cost-20261129/system-ifunc-fast.img",
+    "sha256": "dc090a77a3efbdb79044e5717896445ba2f107478faf83602efcf32db6f6eafa",
+    "patches": {
+      "fast": {
+        "changed_bytes": [
+          517984,
+          517985,
+          517986,
+          517987
+        ],
+        "word": "6f002001",
+        "sha256": "e4db7b5eb49478d96ce5b357683abff4e8c77ae07ea9e8ec50f3b8c6c29c82ca"
+      },
+      "generic": {
+        "changed_bytes": [
+          517984,
+          517985,
+          517986
+        ],
+        "word": "13000000",
+        "sha256": "40f9de3989f043bdc8d9aa474d69a5f26baa4b084360457ac2e8c31cd99b74bd"
+      }
+    },
+    "original_libc_sha256": "1e2f982911d11e6c543169c7140740c6eb2967ece4beacf0e9561e35b8f03f12",
+    "branch_pc": "0x7e760",
+    "generic_offset": "0x83bf6",
+    "fast_offset": "0x83c90",
+    "changed_disk_bytes": [
+      586844000,
+      586844001,
+      586844002,
+      586844003
+    ],
+    "libc_sha256": "e4db7b5eb49478d96ce5b357683abff4e8c77ae07ea9e8ec50f3b8c6c29c82ca",
+    "system_libc_patch": true,
+    "system_input": {
+      "base": {
+        "image": "/home/wzy/Venuos/venuos/logs/host-cost-20261129/ifunc-rootfs-v2.img",
+        "sha256": "8cfea4bcc953f9855c9de9fdebf1237916207e3a36f90cb96c3886f1cd75cd45",
+        "patches": {
+          "fast": {
+            "changed_bytes": [
+              517984,
+              517985,
+              517986,
+              517987
+            ],
+            "word": "6f002001",
+            "sha256": "e4db7b5eb49478d96ce5b357683abff4e8c77ae07ea9e8ec50f3b8c6c29c82ca"
+          },
+          "generic": {
+            "changed_bytes": [
+              517984,
+              517985,
+              517986
+            ],
+            "word": "13000000",
+            "sha256": "40f9de3989f043bdc8d9aa474d69a5f26baa4b084360457ac2e8c31cd99b74bd"
+          }
+        },
+        "original_libc_sha256": "1e2f982911d11e6c543169c7140740c6eb2967ece4beacf0e9561e35b8f03f12",
+        "branch_pc": "0x7e760",
+        "generic_offset": "0x83bf6",
+        "fast_offset": "0x83c90"
+      },
+      "system_images": {
+        "fast": {
+          "image": "/home/wzy/Venuos/venuos/logs/host-cost-20261129/system-ifunc-fast.img",
+          "sha256": "dc090a77a3efbdb79044e5717896445ba2f107478faf83602efcf32db6f6eafa",
+          "changed_disk_bytes": [
+            586844000,
+            586844001,
+            586844002,
+            586844003
+          ],
+          "libc_sha256": "e4db7b5eb49478d96ce5b357683abff4e8c77ae07ea9e8ec50f3b8c6c29c82ca"
+        },
+        "generic": {
+          "image": "/home/wzy/Venuos/venuos/logs/host-cost-20261129/system-ifunc-generic.img",
+          "sha256": "62976fc473e4ae15115cab9e8a4d3769ece0c5c06781e14882527b256e605b0d",
+          "changed_disk_bytes": [
+            586844000,
+            586844001,
+            586844002
+          ],
+          "libc_sha256": "40f9de3989f043bdc8d9aa474d69a5f26baa4b084360457ac2e8c31cd99b74bd"
+        }
+      },
+      "resolver_file_offset": 517984,
+      "disk_offset": 586844000,
+      "block_size": 4096,
+      "driver_sha256": "fc593864836aff3ffcee538c20d8fade43564f66c020c22467952191a16a148b"
+    }
+  },
+  "driver_sha256": "c331ece1171ad839a69754d3a5a72c3059646dc7df750aa1fd766cae56065e3d"
+}

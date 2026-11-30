@@ -971,7 +971,11 @@ pub fn release_locks_on_close(fd: FileDescriptor) {
     notify_close_write(&fd);
     if let Some(k) = key {
         crate::syscall::release_inode_posix_locks(owner, k);
-        if !fd_tables_contain_file(&fd.inner) {
+        if cfg!(feature = "venuos-close-flock-scan") {
+            crate::syscall::release_flock_after_last_descriptor(k, &fd.inner, || {
+                !fd_tables_contain_file(&fd.inner)
+            });
+        } else if !fd_tables_contain_file(&fd.inner) {
             crate::syscall::release_flock_lock(k, &fd.inner);
         }
     }

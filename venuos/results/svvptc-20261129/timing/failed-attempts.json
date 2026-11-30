@@ -1,0 +1,41 @@
+[
+  {
+    "mode": "off",
+    "round": 2,
+    "directory": "/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/timing/off-2",
+    "result": {
+      "arch": "rv64",
+      "round": 1,
+      "ok": false,
+      "timeout": false,
+      "script_exit": 0,
+      "elapsed_s": null,
+      "wall_s": 766.0551538076252,
+      "rss_peak": 3079618560,
+      "mean_cpu_percent": 326.9280631983431,
+      "measurement": "svvptc-only; diagnostic 12 vCPUs, 8 GiB; original official disk",
+      "phases": {
+        "compile_begin_s": 61.69728561863303
+      }
+    },
+    "reason": "synchronous SIGBUS in user rustc compiling ax-std; optimization disabled; root cause not established",
+    "successful_samples_before_retry": 3,
+    "old_control_diagnostic": {
+      "arch": "rv64",
+      "round": 1,
+      "ok": true,
+      "timeout": false,
+      "script_exit": 0,
+      "elapsed_s": 751.3,
+      "wall_s": 834.6045555304736,
+      "rss_peak": 3067449344,
+      "mean_cpu_percent": 314.79089482416236,
+      "measurement": "pre-Svvptc frozen control with GDB exception observer; diagnostic, excluded from performance samples",
+      "phases": {
+        "compile_begin_s": 61.52228411100805,
+        "compile_end_s": 834.4419387094676
+      }
+    },
+    "note": "Old control diagnostic did not reproduce this one-off failure. Repeating the incomplete measurement does not resolve or erase the stability finding."
+  }
+]

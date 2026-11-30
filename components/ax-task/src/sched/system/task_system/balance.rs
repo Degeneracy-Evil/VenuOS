@@ -276,10 +276,10 @@ impl TaskSystem {
             target,
             reason,
         } = selection;
-        if self
-            .cpu_remote(target)
-            .is_none_or(|remote| !remote.is_scheduler_ready())
-        {
+        let Some(target_remote) = self.cpu_remote(target) else {
+            return Ok(BalanceTransferOutcome::Retry);
+        };
+        if !target_remote.is_scheduler_ready() {
             return Ok(BalanceTransferOutcome::Retry);
         }
         let source = cpu.owner();
@@ -313,6 +313,18 @@ impl TaskSystem {
         };
         let remote = Arc::clone(cpu.remote());
         let mut transaction = OwnerRqTxn::begin(self, &remote);
+        // A passive Fair pull should leave runnable work on a source that
+        // can dispatch the task locally. The source may have drained since
+        // the idle CPU chose it, so check under the detach transaction.
+        if reason == BalanceReason::IdlePull
+            && migrated_fair
+            && transaction.nr_running() <= 1
+            && sched.affinity.affinity.contains(source)
+            && remote.accepts_placement()
+        {
+            transaction.commit();
+            return Ok(BalanceTransferOutcome::NoCandidate);
+        }
         let detached = {
             let current_fair = transaction.current_fair_contender();
             let Some(detached) = transaction.detach_for_transfer(
@@ -335,7 +347,29 @@ impl TaskSystem {
             .install_active(&mut sched, detached.into_active());
         sched.placement.begin_migration(source, target);
         core.set_wake_cpu_hint(target);
+        #[cfg(feature = "venuos-fault-metrics")]
+        let observed_transfer = {
+            use venuos_fault_metrics::handoff::{
+                self, BalanceReason as ProbeReason, BalanceTransfer,
+            };
+
+            handoff::observing(core.id().as_u64()).then(|| BalanceTransfer {
+                reason: match reason {
+                    BalanceReason::IdlePull => ProbeReason::IdlePull,
+                    BalanceReason::FairPeriodic => ProbeReason::FairPeriodic,
+                    BalanceReason::RtDeadlinePush => ProbeReason::RtDeadlinePush,
+                },
+                source_cpu: source.as_u32(),
+                target_cpu: target.as_u32(),
+                source_runnable: remote.load_summary().nr_running() as u64,
+                target_runnable: target_remote.load_summary().nr_running() as u64,
+            })
+        };
         transaction.commit();
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(transfer) = observed_transfer {
+            venuos_fault_metrics::handoff::balance_send(core.id().as_u64(), transfer);
+        }
         drop(sched);
         carrier.commit();
         if migrated_fair && reason != BalanceReason::FairPeriodic {

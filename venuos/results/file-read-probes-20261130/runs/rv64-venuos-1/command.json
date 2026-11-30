@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/rv64-venuos-1/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/rootfs-rv64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+  ],
+  "guest": "/bin/busybox taskset -c 0 /venuos-file-read 1; rc=$?; if [ \"$rc\" -eq 0 ]; then printf '\\nMICRO_RUN_%s\\n' PASS; else printf '\\nMICRO_RUN_%s:%s\\n' FAIL \"$rc\"; fi",
+  "arch": "rv64",
+  "system": "venuos",
+  "sample": 1,
+  "profile": null,
+  "wrapper_output": "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130"
+}

@@ -1,5 +1,6 @@
 //! See Linux Documentation for details: <https://docs.kernel.org/trace/ftrace.html>
 mod control;
+pub(crate) mod cpu;
 pub(crate) mod gate;
 mod net;
 mod registry;
@@ -860,6 +861,17 @@ fn init_events(fs: Arc<SimpleFs>) -> DirMaker {
 pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
     let mut tracing_root = DirMapping::new();
     tracing_root.set_cacheable(false);
+    #[cfg(feature = "venuos-fault-metrics")]
+    control::register_fault_metrics(&mut tracing_root, fs.clone());
+    tracing_root.add(
+        "observability_events",
+        crate::pseudofs::Device::new(
+            fs.clone(),
+            axfs_ng_vfs::NodeType::CharacterDevice,
+            axfs_ng_vfs::DeviceId::new(0, 0),
+            Arc::new(sched::NativeStream),
+        ),
+    );
 
     tracing_root.add(
         "saved_cmdlines_size",
@@ -869,6 +881,19 @@ pub fn init_tracing_dir(fs: Arc<SimpleFs>) -> DirMaker {
             NodePermission::from_bits_truncate(0o640),
         ),
     );
+    // The uncached dynamic entry gives each lookup its own immutable text.
+    // VFS may call read_at repeatedly inside one read(2); live regeneration
+    // would splice snapshots when decimal counter widths change.
+    let health_fs = fs.clone();
+    tracing_root.add_dynamic("observability_health", move || {
+        let snapshot = control::observability_health_snapshot();
+        SpecialFsFile::new_regular_with_perm(
+            health_fs.clone(),
+            SeqObject::new(move || Ok(snapshot.clone())),
+            NodePermission::from_bits_truncate(0o440),
+        )
+        .into()
+    });
     tracing_root.add(
         "trace_pipe",
         SpecialFsFile::new_regular_with_perm(

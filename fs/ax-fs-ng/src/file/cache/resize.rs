@@ -285,7 +285,7 @@ impl CachedFile {
                 affected_pages.iter().any(|page_number| {
                     guard
                         .get(page_number)
-                        .is_some_and(|page| page.pins != 0 || (!self.in_memory && page.dirty))
+                        .is_some_and(|page| page.is_pinned() || (!self.in_memory && page.dirty))
                 })
             };
             if cache_busy {
@@ -550,7 +550,7 @@ impl CachedFile {
         let mut guard = self.shared.page_cache.lock();
         if keys
             .iter()
-            .any(|page_number| guard.get(page_number).is_some_and(|page| page.pins != 0))
+            .any(|page_number| guard.get(page_number).is_some_and(PageCache::is_pinned))
         {
             return Err(VfsError::ResourceBusy);
         }

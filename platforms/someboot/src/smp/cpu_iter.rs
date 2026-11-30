@@ -45,10 +45,10 @@ impl CpuIdIter {
         Self { state }
     }
 
-    /// Capacity firmware must belong to the selected CPU identity namespace.
-    /// ACPI capacity discovery is not implemented, so that source keeps the
-    /// homogeneous default even when a conflicting FDT is also available.
-    pub(super) fn capacity_fdt<'a>(
+    /// CPU capabilities must belong to the selected identity namespace.
+    /// An ACPI topology cannot borrow claims from a conflicting FDT even when
+    /// their numeric CPU IDs happen to match.
+    pub(super) fn source_fdt<'a>(
         &self,
         read_fdt: impl FnOnce() -> Option<fdt_raw::Fdt<'a>>,
     ) -> Option<fdt_raw::Fdt<'a>> {
@@ -170,7 +170,7 @@ mod tests {
                 Some([16, 32].into_iter())
             });
             let caps = ids
-                .capacity_fdt(|| Some(raw.clone()))
+                .source_fdt(|| Some(raw.clone()))
                 .and_then(|fdt| crate::fdt::CpuCapacities::from_fdt(fdt, [32, 16].into_iter()));
             [32, 16].map(|id| {
                 caps.as_ref()

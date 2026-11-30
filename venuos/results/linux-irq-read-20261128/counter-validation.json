@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "totals": {
+    "read": 10000,
+    "write": 10000,
+    "rmw": 10000
+  },
+  "command": [
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64",
+    "-bios",
+    "none",
+    "-m",
+    "128M",
+    "-smp",
+    "1",
+    "-nographic",
+    "-monitor",
+    "none",
+    "-serial",
+    "none",
+    "-kernel",
+    "/home/wzy/Venuos/venuos/logs/linux-irq-read-20261128/calibration/calibration.elf",
+    "-plugin",
+    "/home/wzy/Venuos/venuos/logs/linux-irq-read-20261128/calibration/irq-reads.so,low=80000000,high=80010000,begin_pc=80000000,end_pc=80000020,out=/home/wzy/Venuos/venuos/logs/linux-irq-read-20261128/calibration/counts.json"
+  ]
+}

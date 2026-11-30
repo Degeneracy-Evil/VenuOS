@@ -72,6 +72,19 @@ impl ArchitectureCurrentModel {
 /// override it only when their current preemption owner has a cheaper native
 /// representation, while preserving the same advisory snapshot semantics.
 pub(super) trait ArchitectureRegisterBackend {
+    /// Reads the CPU area while migration and context switching are excluded.
+    ///
+    /// # Safety
+    ///
+    /// The caller must retain the current execution context and CPU for the
+    /// complete observation. The installed area remains live until shutdown.
+    #[inline(always)]
+    unsafe fn cpu_area_base_pinned() -> Result<usize, CpuLocalError> {
+        // SAFETY: the fixed current-CPU scope also satisfies the ordinary
+        // architecture register reader's lifetime and ownership contract.
+        unsafe { imp::read_cpu_base() }
+    }
+
     #[inline(always)]
     fn current_cpu_index() -> Result<CpuIndex, CpuLocalError> {
         default_current_cpu_index()
@@ -116,6 +129,21 @@ pub(crate) fn current_area() -> Result<CpuAreaRef, CpuLocalError> {
     Ok(unsafe { CpuAreaRef::from_installed_base(area_base) })
 }
 
+/// Reconstructs an installed area under independent CPU/context exclusion.
+///
+/// # Safety
+///
+/// The caller must prevent migration and context switches during this read,
+/// and the installed area must remain mapped until shutdown.
+#[inline(always)]
+pub(crate) unsafe fn current_area_pinned() -> Result<CpuAreaRef, CpuLocalError> {
+    // SAFETY: forwarded from this caller's live fixed-CPU scope.
+    let area_base = unsafe { current_cpu_area_base()? };
+    // SAFETY: the selected backend returns only the previously installed
+    // area; the common reader rejected null/misaligned bases above.
+    Ok(unsafe { CpuAreaRef::from_installed_base(area_base) })
+}
+
 /// Reads the logical CPU index selected by the architecture register.
 ///
 /// # Safety
@@ -135,7 +163,9 @@ pub unsafe fn current_cpu_index() -> Result<CpuIndex, CpuLocalError> {
 /// selected CPU. The installed area must remain mapped until shutdown.
 #[inline(always)]
 pub(crate) unsafe fn current_cpu_area_base() -> Result<usize, CpuLocalError> {
-    let area_base = unsafe { imp::read_cpu_base()? };
+    // SAFETY: this function already requires a fixed CPU and execution
+    // context; each backend may reuse that independent ownership proof.
+    let area_base = unsafe { imp::Backend::cpu_area_base_pinned()? };
     if area_base == 0 {
         return Err(CpuLocalError::AreaNotInstalled);
     }

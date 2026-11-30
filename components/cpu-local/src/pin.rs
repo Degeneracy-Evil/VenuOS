@@ -115,7 +115,9 @@ impl ExclusiveCpu<'_> {
 pub unsafe fn with_cpu_pin<R>(
     operation: impl for<'scope> FnOnce(&CpuPin<'scope>) -> R,
 ) -> Result<R, CpuLocalError> {
-    let area = register::current_area()?;
+    // SAFETY: the caller retains the same runtime IRQ/preemption exclusion
+    // (or offline boot ownership) required for the complete callback.
+    let area = unsafe { register::current_area_pinned()? };
     let pin = CpuPin {
         area,
         _scope: PhantomData,

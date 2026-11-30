@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/clone3-rootfs.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+  ],
+  "scope": "Existing raw clone3 private-MM case before native timing."
+}

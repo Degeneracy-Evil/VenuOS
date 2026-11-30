@@ -1,0 +1,27 @@
+{
+  "event": "task-clock:u",
+  "frequency": 99,
+  "call_graph": "fp",
+  "scope": "serial compile envelope, all QEMU threads",
+  "started": true,
+  "command": [
+    "/home/wzy/opt/perf-tools/bin/perf",
+    "record",
+    "-e",
+    "task-clock:u",
+    "-F",
+    "99",
+    "-g",
+    "-o",
+    "/home/wzy/Venuos/venuos/logs/host-cost-20261129/rv64-linux-1/host-perf.data",
+    "-p",
+    "4048948"
+  ],
+  "pid": 4048948,
+  "begin_monotonic": 16198653.347142963,
+  "end_monotonic": 16199221.556578131,
+  "returncode": -2,
+  "errors": [
+    "RuntimeError('perf recording failed')"
+  ]
+}

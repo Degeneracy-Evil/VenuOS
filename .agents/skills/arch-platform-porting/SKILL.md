@@ -13,6 +13,8 @@ description: 为 ArceOS、StarryOS、Axvisor、someboot、动态统一可扩展�
 
 ## 初步检查
 
+Venuos 竞赛分支的新调优实验默认使用 `venuos/env.sh` 选择的 `~/opt/qemu-10.0.2-stlbps/bin`。LA64 使用已测量的 STLBPS 写入修复，RV64 保留官方二进制；同架构 Venuos/Linux 使用相同模拟器。阶段回归通过 `QEMU_BIN_DIR=~/opt/qemu-10.0.2/bin` 显式选择比赛版，结果分开标注，历史冻结输入不改写。安装、摘要与切换方式见 [Venuos 环境说明](../../../venuos/ENVIRONMENT.md#43-调优默认模拟器)。此约定只适用于 Venuos，不改变上游其他平台或 Axvisor LVZ 的专用模拟器契约。
+
 Starry AArch64 Linux perf 的 `perf-*` 子用例通过 `grouped_qemu_profiles` 使用独立的 `perf-aarch64.toml`；该配置与 `apps/starry/linux-perf` 使用 `-icount shift=auto,align=off,sleep=on`，避免 QEMU PMU 定时器插入异常返回前后计数基线转换的空窗。不得把 icount 加到整个 system suite：普通时间与设备测试保留默认 MTTCG 配置。保留 guest SMP4，但不把 icount 结果解释成 MTTCG 宿主并行或真实 PMU 性能证明；计数跳变时检查 `docs/design/starry-aarch64-linux-perf.md` 的模拟器边界，不放宽组计数断言。
 
 Starry perf 使用 `ax_cpu::pmu::Pmu` 的有作用域会话；Linux event/cache 与 cluster 策略保留在 `perf::event_map`，不恢复已删除的 `ax_cpu::pmu::counter/cycles/overflow` 自由函数。IRQ 现场由 `ax_cpu::trap::InterruptedContext` 经 HAL 按值保留，AArch64 LR 必须来自入口保存的 x30，不能另建 PMU 专属逐核现场。计数器停止后先结算 pending wrap，再调用会清除标志的 `disable_overflow_irq()`。Starry 的 32 位软件扩展要求首次 reset 后、发布任何事件前选择短计数模式；其他 PMU 消费者继续使用自己的宽度策略。
@@ -150,6 +152,14 @@ Starry perf 使用 `ax_cpu::pmu::Pmu` 的有作用域会话；Linux event/cache 
 - LoongArch 的四级 4 KiB 页表 walker 是构建期契约，CPUCFG `VALEN` 是运行期 canonical 地址能力，两者不能混为动态页表层数。平台按 Linux 的 `vm_map_base = 0 - (1 << cpu_vabits)` 原理发布类型化 lower/upper half：CPUCFG wrapper 返回的 `VALEN` 先减一得到 `cpu_vabits`；PGDL/PGDH 由 `VA[VALEN-1]` 选择。用户 `TASK_SIZE` 和 page-table-backed kernel allocator 必须消费同一不可变布局，不得用板卡 feature 维护第二套地址常量；位宽超出 walker 时返回类型化不支持并停止启动。DMW 的 `PABITS`、缓存属性和物理直映所有权保持独立，不能随 `VALEN` 裁剪。
 - LoongArch 的 someboot 和运行期通过 `ax_cpu::boot::tlb_refill_entry()` 引用唯一填充入口，不能从普通异常向量表加固定偏移推导 refill 地址。入口地址通过 PC-relative 方式取得，平台按自身映射转换为 TLBRENTRY 要求的物理地址。遇到零中间目录项立即停止并写入两个零 `TLBRELO`，使原始装载、存储或取指错误进入虚拟内存处理器。不得从物理地址零继续 `lddir` 或 `ldpte`，也不得把含错误虚拟页号的 `TLBREHI` 当作 EntryLo。以延迟 `mmap` 后第一次存储回归和分配器测试验证。
 - `ExitBootServices` 之后不得调用启动服务。退出前重试必须使用正确内存映射键序列。
+
+## RV64 系统定时器
+
+RV64 系统定时器在绑定 CPU 区域后的早期初始化探测本 hart 的 `stimecmp` 可访问性，结果由 `ax_cpu::timer` 保存在原 `CpuEntryState` 保留区；不能把 BSP 能力当作全机权限。直接比较器设置、停止与 SBI 回退都保持同一 IRQ 排除和截止时间契约。修改该路径时分别验证 QEMU `sstc=true/false`，并核对探测保留 `sscratch`、`stvec` 和 SIE；计时不带诊断探针。
+
+## RV64 新 PTE 可见性
+
+Svvptc 只允许省略无效到有效 PTE 更新的预防性失效。someboot 在最终高地址 CPU 元数据初始化时复用 `CpuIdIter::source_fdt` 的固件来源和硬件 ID 集合，全部选中 hart 唯一且明确声明支持后，才在释放次处理器前向 `ax_cpu::mmu` 发布全机能力。缺失、歧义、畸形描述或非 FDT 拓扑保留保守路径，不能只根据启动核或 QEMU 名称开启。只有重新校验 `NotMapped` 前像后成功安装的用户缺页可调用 `update_mmu_cache_new_mapping`，其 RV64 优化后端保留编译器内存屏障；原 `update_mmu_cache` 继续严格刷新。通用 `map_page`、COW 替换、权限收紧、解除映射、跨核确认及帧退休保持原有义务。用相同内核分别验证 QEMU `svvptc=on/off`，并运行真实用户内存转换与独立指令计数；无负条目缓存的 QEMU 通过不替代实体硬件的有界可见性证明。设计见 `venuos/SVVPTC.md`。
 
 ## CPU 启动容量
 

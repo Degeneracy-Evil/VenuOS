@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64",
+    "-bios",
+    "none",
+    "-m",
+    "128M",
+    "-S",
+    "-nographic",
+    "-nodefaults",
+    "-monitor",
+    "unix:/tmp/venuos-hmp-check-nne2720u/hmp,server=on,wait=off"
+  ],
+  "first": {
+    "begin_ns": 16201957830995983,
+    "end_ns": 16201957831247856,
+    "duration_s": 0.000251873,
+    "counters": {
+      "tb_flush": 0,
+      "tb_invalidate": 0,
+      "tlb_full": 0,
+      "tlb_partial": 0,
+      "tlb_elided": 560
+    },
+    "raw": "i\u001b[K\u001b[Din\u001b[K\u001b[D\u001b[Dinf\u001b[K\u001b[D\u001b[D\u001b[Dinfo\u001b[K\u001b[D\u001b[D\u001b[D\u001b[Dinfo \u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo j\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo ji\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo jit\u001b[K\r\nAccelerator settings:\r\none-insn-per-tb: off\r\n\r\nTranslation buffer state:\r\ngen code size       0/1073736704\r\nTB count            0\r\nTB avg target size  0 max=0 bytes\r\nTB avg host size    0 bytes (expansion ratio: 0.0)\r\ncross page TB count 0 (0%)\r\ndirect jump count   0 (0%) (2 jumps=0 0%)\r\nTB hash buckets     0/8192 (0.00% head buckets used)\r\nTB hash occupancy   0.00% avg chain occ. Histogram: [0.0,0.0)%|\u2588|[0.0,0.0]%\r\nTB hash avg chain   nan buckets. Histogram: (empty)\r\n\r\nStatistics:\r\nTB flush count      0\r\nTB invalidate count 0\r\nTLB full flushes    0\r\nTLB partial flushes 0\r\nTLB elided flushes  560\r\n[TCG profiler not compiled]\r\n(qemu) "
+  },
+  "second": {
+    "begin_ns": 16201957831563692,
+    "end_ns": 16201957831707225,
+    "duration_s": 0.000143533,
+    "counters": {
+      "tb_flush": 0,
+      "tb_invalidate": 0,
+      "tlb_full": 0,
+      "tlb_partial": 0,
+      "tlb_elided": 560
+    },
+    "raw": "i\u001b[K\u001b[Din\u001b[K\u001b[D\u001b[Dinf\u001b[K\u001b[D\u001b[D\u001b[Dinfo\u001b[K\u001b[D\u001b[D\u001b[D\u001b[Dinfo \u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo j\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo ji\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo jit\u001b[K\r\nAccelerator settings:\r\none-insn-per-tb: off\r\n\r\nTranslation buffer state:\r\ngen code size       0/1073736704\r\nTB count            0\r\nTB avg target size  0 max=0 bytes\r\nTB avg host size    0 bytes (expansion ratio: 0.0)\r\ncross page TB count 0 (0%)\r\ndirect jump count   0 (0%) (2 jumps=0 0%)\r\nTB hash buckets     0/8192 (0.00% head buckets used)\r\nTB hash occupancy   0.00% avg chain occ. Histogram: [0.0,0.0)%|\u2588|[0.0,0.0]%\r\nTB hash avg chain   nan buckets. Histogram: (empty)\r\n\r\nStatistics:\r\nTB flush count      0\r\nTB invalidate count 0\r\nTLB full flushes    0\r\nTLB partial flushes 0\r\nTLB elided flushes  560\r\n[TCG profiler not compiled]\r\n(qemu) "
+  }
+}

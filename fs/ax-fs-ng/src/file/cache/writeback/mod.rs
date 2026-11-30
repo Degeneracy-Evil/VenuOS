@@ -99,7 +99,7 @@ impl CachedFileShared {
     }
 
     pub(super) fn dirty_page_count(&self) -> usize {
-        self.page_cache.lock().dirty_count()
+        self.page_cache.read().dirty_count()
     }
 
     fn oldest_dirty_pages(&self, count: usize) -> VfsResult<Vec<u32>> {

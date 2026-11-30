@@ -1,3 +1,7 @@
+// CPU-local absolute symbols are offsets from a live base. Linker
+// relaxation must not replace that base with x0 for small offsets.
+.option push
+.option norelax
 .section .text
 .balign 4
 .global trap_vector_base
@@ -51,7 +55,8 @@ trap_vector_base:
     beqz    t2, .Lexit_user
     mv      a0, sp
     la      ra, .Ltrap_return
-    j       riscv_trap_handler
+    // All temporaries are saved; preserve ra while reaching beyond JAL range.
+    tail    riscv_trap_handler
 
 .Lexit_user:
     csrr    t0, sscratch
@@ -111,3 +116,5 @@ enter_user:
 .Lrestore_context_done:
     LDR     sp, sp, 2
     sret
+
+.option pop

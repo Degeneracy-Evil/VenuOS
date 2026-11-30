@@ -3,7 +3,7 @@
 use alloc::sync::Arc;
 use core::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 
-use ax_std::os::arceos::task::thread::ThreadState;
+use ax_std::{os::arceos::task::thread::ThreadState, thread};
 use axtest::{AxTestResult, ax_assert, ax_assert_eq};
 
 use super::job::JobControl;
@@ -70,7 +70,9 @@ fn record_check_for_test(observed: &ObservedCheck, job_control: &JobControl) {
     let probe = process_group_probe::arm_for_test();
     let in_foreground = job_control.current_in_foreground();
     let (acquisitions, acquisitions_with_irqs_disabled) = probe.finish_for_test();
-    observed.in_foreground.store(in_foreground, Ordering::Release);
+    observed
+        .in_foreground
+        .store(in_foreground, Ordering::Release);
     observed
         .group_lock_acquisitions
         .store(acquisitions, Ordering::Release);
@@ -98,9 +100,10 @@ fn wait_for_phase_for_test(phase: &AtomicU8, target: u8) -> bool {
 /// Determinism: the observation point in `Process::group` records the
 /// interrupt context of the acquisition, so the uncontended phase detects the
 /// hazard without waiting for the PI slow path to panic. The contended phase
-/// holds the group lock before releasing the reader and only opens it after
-/// the reader has parked on it, so the blocking half of the check is forced
-/// rather than raced. No scheduling, barriers, or repetition are involved.
+/// holds the group lock before releasing the reader and joins a bounded
+/// observer while still holding it. Joining parks the owner, so legal mutex
+/// owner spinning cannot keep the reader runnable. The observer completes
+/// only after seeing the reader blocked, or reports its original deadline.
 #[axtest::axtest]
 fn foreground_check_takes_the_group_lock_in_a_sleepable_context() -> AxTestResult {
     let (thread, reservation, process) = prepare_foreground_reader();
@@ -164,15 +167,27 @@ fn foreground_check_takes_the_group_lock_in_a_sleepable_context() -> AxTestResul
     // transaction would, and only open it once the reader has parked on it.
     let group_lock = process.group.lock();
     phase.store(GROUP_LOCK_HELD, Ordering::Release);
-    let deadline = ax_runtime::hal::time::monotonic_time_nanos() + 2_000_000_000;
-    while task.state() != ThreadState::Blocked {
-        ax_assert!(
-            ax_runtime::hal::time::monotonic_time_nanos() < deadline,
-            "the foreground reader never blocked on the process-group lock"
-        );
-        yield_now();
-    }
+    let observer = thread::spawn({
+        let task = task.clone();
+        move || {
+            let deadline = ax_runtime::hal::time::monotonic_time_nanos() + 2_000_000_000;
+            while task.state() != ThreadState::Blocked {
+                if ax_runtime::hal::time::monotonic_time_nanos() >= deadline {
+                    return false;
+                }
+                yield_now();
+            }
+            true
+        }
+    });
+    // Waiting for the observer takes the lock owner off CPU; yield_now alone
+    // may immediately select the same owner and permit indefinite spinning.
+    let reader_blocked = observer.join().unwrap();
     drop(group_lock);
+    ax_assert!(
+        reader_blocked,
+        "the foreground reader never blocked on the process-group lock"
+    );
 
     ax_assert_eq!(
         task.join(),
@@ -192,7 +207,8 @@ fn foreground_check_takes_the_group_lock_in_a_sleepable_context() -> AxTestResul
             .group_lock_acquisitions_with_irqs_disabled
             .load(Ordering::Acquire),
         0,
-        "the contended foreground check took the sleeping process-group lock with local IRQs disabled"
+        "the contended foreground check took the sleeping process-group lock with local IRQs \
+         disabled"
     );
 
     drop(reservation);

@@ -243,6 +243,8 @@ impl<'lock> PiMutexAlgorithm<'lock> {
         let current_id = current.id().into();
         let sequence = self.next_waiter_sequence.fetch_add(1, Ordering::Relaxed);
         let lock = core_result(self.core.mutex_ref(), "borrow PI mutex identity");
+        #[cfg(feature = "venuos-fault-metrics")]
+        let timing = venuos_fault_metrics::handoff::begin(lock.id().get());
         let token = match task_result(
             crate::runtime::sync::pi_mutex_lock_slow(lock, &current, sequence),
             "register PI mutex waiter",
@@ -250,6 +252,10 @@ impl<'lock> PiMutexAlgorithm<'lock> {
             PiMutexLockResult::Acquired => {
                 #[cfg(feature = "qperf-metrics")]
                 crate::diagnostics::counters::record_pi_mutex_slow_race_acquisition();
+                #[cfg(feature = "venuos-fault-metrics")]
+                if let Some(timing) = timing {
+                    venuos_fault_metrics::handoff::finish(timing, lock.id().get(), None);
+                }
                 return;
             }
             PiMutexLockResult::Waiting(token) => {
@@ -259,10 +265,17 @@ impl<'lock> PiMutexAlgorithm<'lock> {
             }
         };
         debug_assert_eq!(token.thread_id(), current_id);
-        if self.try_claim_waiter(&token, &current) {
-            return;
+        if !self.try_claim_waiter(&token, &current) {
+            self.wait_for_handoff(&token, &current);
         }
-        self.wait_for_handoff(token, &current);
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timing) = timing {
+            venuos_fault_metrics::handoff::finish(
+                timing,
+                lock.id().get(),
+                token.diagnostic_claim.get(),
+            );
+        }
     }
 
     #[cold]
@@ -312,16 +325,16 @@ impl<'lock> PiMutexAlgorithm<'lock> {
         }
     }
 
-    fn wait_for_handoff(&self, token: PiWaitToken, current: &crate::thread::CurrentThreadToken) {
+    fn wait_for_handoff(&self, token: &PiWaitToken, current: &crate::thread::CurrentThreadToken) {
         loop {
-            if self.try_claim_waiter(&token, current) {
+            if self.try_claim_waiter(token, current) {
                 break;
             }
-            if !token.can_claim() && !self.spin_on_owner(&token) {
+            if !token.can_claim() && !self.spin_on_owner(token) {
                 #[cfg(feature = "qperf-metrics")]
                 crate::diagnostics::counters::record_pi_mutex_waiter_park();
                 task_result(
-                    crate::runtime::sync::pi_park_current_once(&token),
+                    crate::runtime::sync::pi_park_current_once(token),
                     "park PI mutex waiter",
                 );
             }

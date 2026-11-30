@@ -11,7 +11,7 @@ use ax_memory_addr::{
 };
 use ax_runtime::hal::{
     mem::phys_to_virt,
-    paging::{MappingFlags, PageTable, PageTableEntry, PagingError},
+    paging::{MapConfig, MappingFlags, PageTable, PageTableEntry, PagingError},
 };
 
 #[cfg(all(test, axtest))]
@@ -225,11 +225,11 @@ impl Clone for CowBackend {
 }
 
 impl CowBackend {
-    pub(super) fn is_unnamed_base_anonymous(&self) -> bool {
+    pub(super) fn is_base_anonymous_named(&self, name: &str) -> bool {
         self.file.is_none()
             && !self.shared
             && self.page_size == PAGE_SIZE_4K
-            && self.name.as_deref() == Some("")
+            && self.name.as_deref() == Some(name)
     }
 
     fn cache_epoch(&self) -> StarryResult<u64> {
@@ -249,14 +249,29 @@ impl CowBackend {
         leaf_size: usize,
         access: MappingFlags,
     ) -> StarryResult<Option<Arc<PageObject>>> {
+        self.prepare_read_cache_page_window(space_id, vaddr, leaf_size, access, None)
+            .map(|(page, _)| page)
+    }
+
+    fn prepare_read_cache_page_window(
+        &self,
+        space_id: AddressSpaceId,
+        vaddr: VirtAddr,
+        leaf_size: usize,
+        access: MappingFlags,
+        window: Option<(u8, u64)>,
+    ) -> StarryResult<(
+        Option<Arc<PageObject>>,
+        ax_fs_ng::file::CachedReadNeighbours,
+    )> {
         if self.shared || leaf_size != PAGE_SIZE_4K || access.contains(MappingFlags::WRITE) {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         }
         let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         };
         let Some(relative) = vaddr.as_usize().checked_sub(base.as_usize()) else {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         };
         let offset = start
             .checked_add(relative as u64)
@@ -265,11 +280,11 @@ impl CowBackend {
             .checked_add(PAGE_SIZE_4K as u64)
             .ok_or(StarryError::InvalidInput)?;
         if !offset.is_multiple_of(PAGE_SIZE_4K as u64) || end.is_some_and(|end| limit > end) {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         }
         let _mm_pin = match pin_mm_for_rmap(space_id) {
             Ok(pin) => pin,
-            Err(RmapMmLookupError::Gone) => return Ok(None),
+            Err(RmapMmLookupError::Gone) => return Ok((None, Vec::new())),
             Err(RmapMmLookupError::Busy) => return Err(StarryError::ResourceBusy),
         };
         let number =
@@ -283,37 +298,178 @@ impl CowBackend {
             owner.get_or_insert_with(|| domain.clone()).clone()
         };
         let epoch = cache.mapping_epoch();
-        let pin = {
-            cache.pin_read_page(number)?
+        let (pin, neighbours) = match window {
+            Some((slot, wanted)) => cache.pin_read_page_window(number, slot, wanted)?,
+            None => (cache.pin_read_page(number)?, Vec::new()),
         };
         let Some(pin) = pin else {
-            return Ok(None);
+            return Ok((None, Vec::new()));
         };
         let page = domain.reserve_page(epoch, number, pin)?;
         if let Err(error) = self.ensure_weak_page_identity(&page) {
             domain.cancel_page_publication(number, &page)?;
             return Err(error);
         }
-        Ok(Some(page))
+        Ok((Some(page), neighbours))
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_read_window(
+        &self,
+        space_id: AddressSpaceId,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        access: MappingFlags,
+        preimage: FaultPteSnapshot,
+        window: (u8, u64),
+    ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
+        if preimage == FaultPteSnapshot::NotMapped {
+            let (page, neighbours) = self.prepare_read_cache_page_window(
+                space_id,
+                request.range().start,
+                request.preferred_leaf_size(),
+                access,
+                Some(window),
+            )?;
+            if let Some(page) = page {
+                let pte_flags = self.pte_flags_for_fault_in(flags, access, &page);
+                let owner = PreparedPteOwner::installed(
+                    request.range().start,
+                    page.frame().paddr(),
+                    PAGE_SIZE_4K,
+                    page.clone(),
+                    page.resident_kind(),
+                    ProviderPublication::Pending,
+                );
+                return Ok((
+                    FaultMaterialization::with_owner(1, owner, pte_flags),
+                    neighbours,
+                ));
+            }
+        }
+        self.prepare_fault(space_id, request, flags, access, preimage)
+            .map(|materialization| (materialization, Vec::new()))
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn prepare_fault_cached_pin(
+        &self,
+        mm: &super::super::MmPin,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        pin: ax_fs_ng::file::CachedPagePin,
+    ) -> StarryResult<FaultMaterialization> {
+        let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
+            return Err(StarryError::ResourceBusy);
+        };
+        let address = request.range().start;
+        let relative = address
+            .checked_sub_addr(*base)
+            .ok_or(StarryError::ResourceBusy)?;
+        let offset = start
+            .checked_add(relative as u64)
+            .ok_or(StarryError::ResourceBusy)?;
+        let limit = offset
+            .checked_add(PAGE_SIZE_4K as u64)
+            .ok_or(StarryError::ResourceBusy)?;
+        if self.shared
+            || self.page_size != PAGE_SIZE_4K
+            || request.range().size() != PAGE_SIZE_4K
+            || request.preferred_leaf_size() != PAGE_SIZE_4K
+            || flags.contains(MappingFlags::WRITE)
+            || !flags.contains(MappingFlags::READ)
+            || !offset.is_multiple_of(PAGE_SIZE_4K as u64)
+            || end.is_some_and(|end| limit > end)
+            || pin.cache_identity() != cache.identity()
+            || u64::from(pin.page_number()) != offset / PAGE_SIZE_4K as u64
+        {
+            return Err(StarryError::ResourceBusy);
+        }
+        let _mm_pin = mm.repin_for_rmap().map_err(|_| StarryError::ResourceBusy)?;
+        let domain = self
+            .cache_domain
+            .lock()
+            .clone()
+            .ok_or(StarryError::ResourceBusy)?;
+        let number = pin.page_number();
+        let page = domain.reserve_page(cache.mapping_epoch(), number, pin)?;
+        if let Err(error) = self.ensure_weak_page_identity(&page) {
+            domain.cancel_page_publication(number, &page)?;
+            return Err(error);
+        }
+        let pte_flags = self.pte_flags_for_fault_in(flags, MappingFlags::READ, &page);
+        let owner = PreparedPteOwner::installed(
+            address,
+            page.frame().paddr(),
+            PAGE_SIZE_4K,
+            page.clone(),
+            page.resident_kind(),
+            ProviderPublication::Pending,
+        );
+        Ok(FaultMaterialization::with_owner(1, owner, pte_flags))
     }
 
     pub(super) fn with_current_page_backing<T, E>(
         &self,
         page: &PageObject,
+        #[cfg(feature = "venuos-fault-metrics")] observation: Option<
+            venuos_fault_metrics::around::FaultAround,
+        >,
         publish: impl FnOnce() -> Result<T, E>,
     ) -> Result<Option<T>, E> {
         let Some(source) = page.frame().provider::<CachedFilePage>() else {
             return publish().map(Some);
         };
-        let Some((FileBackend::Cached(cache), ..)) = &self.file else {
+        let Some((FileBackend::Cached(cache), _base, _start, _end)) = &self.file else {
             return Ok(None);
         };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(mut observation) = observation {
+            observation.retain_file_range(source.page_number, *_start, *_end);
+            return cache.with_observed_read_backing(
+                source.page_number,
+                cache.mapping_epoch(),
+                &source.backing,
+                publish,
+                observation,
+            );
+        }
         cache.with_current_read_backing(
             source.page_number,
             cache.mapping_epoch(),
             &source.backing,
             publish,
         )
+    }
+
+    #[cfg(feature = "venuos-fault-around-batch")]
+    pub(super) fn with_current_page_backings<T, E>(
+        &self,
+        pages: &[Arc<PageObject>],
+        publish: impl FnOnce() -> Result<T, E>,
+    ) -> Result<Option<T>, E> {
+        let Some((FileBackend::Cached(cache), ..)) = &self.file else {
+            return Ok(None);
+        };
+        if self.shared || pages.len() > u64::BITS as usize {
+            return Ok(None);
+        }
+        let Some(first) = pages
+            .first()
+            .and_then(|page| page.frame().provider::<CachedFilePage>())
+        else {
+            return Ok(None);
+        };
+        // A fixed, borrowed slice keeps allocation and arbitrary iterator
+        // implementations out of the cache-index critical section.
+        let mut backings = [(first.page_number, &first.backing); u64::BITS as usize];
+        for (destination, page) in backings.iter_mut().zip(pages) {
+            let Some(source) = page.frame().provider::<CachedFilePage>() else {
+                return Ok(None);
+            };
+            *destination = (source.page_number, &source.backing);
+        }
+        cache.with_current_read_backings(cache.mapping_epoch(), &backings[..pages.len()], publish)
     }
 
     pub(crate) const fn mapping_id(&self) -> MappingId {
@@ -632,9 +788,7 @@ impl CowBackend {
         if size < PAGE_SIZE_4K || !size.is_power_of_two() {
             return Err(StarryError::InvalidInput);
         }
-        let frame = {
-            alloc_frame(zeroed, size)?
-        };
+        let frame = { alloc_frame(zeroed, size)? };
         // SAFETY: alloc_frame returned this unique allocation with the same
         // size, and the lease takes over its only release duty.
         self.index_new_frame(unsafe { FrameLease::owned(frame, size) }, resident_kind)
@@ -712,9 +866,7 @@ impl CowBackend {
         if leaf_size < PAGE_SIZE_4K || !leaf_size.is_power_of_two() {
             return Err(StarryError::InvalidInput);
         }
-        let frame = {
-            alloc_frame(false, leaf_size)?
-        };
+        let frame = { alloc_frame(false, leaf_size)? };
         // SAFETY: this unique allocation is not indexed or mapped. The lease
         // releases it on every error before an initialized PageObject exists.
         let lease = unsafe { FrameLease::owned(frame, leaf_size) };
@@ -863,8 +1015,11 @@ impl CowBackend {
                             }
                         };
                         let mut deposit = Some(deposit);
-                        let applied = self.with_current_page_backing(&page, || {
-                            match pt.try_map_page_with(
+                        let applied = self.with_current_page_backing(
+                            &page,
+                            #[cfg(feature = "venuos-fault-metrics")]
+                            None,
+                            || match pt.try_map_page_with(
                                 deposit
                                     .take()
                                     .expect("prepared read page owns its map deposit"),
@@ -875,8 +1030,8 @@ impl CowBackend {
                                     deposit = Some(returned);
                                     Err(error)
                                 }
-                            }
-                        });
+                            },
+                        );
                         // Loser page tables are released outside cache exclusion.
                         drop(deposit);
                         match applied {
@@ -1710,10 +1865,30 @@ impl MappingExecution for CowBackend {
                 return Err(StarryError::BadState);
             }
             page.prepare_executable_mapping(paddr, page_size, cow_flags);
-            if let Err(err) = transaction
-                .page_table_mut()
-                .map_page(vaddr, paddr, page_size, cow_flags)
-            {
+            let mapped = if cfg!(all(
+                feature = "venuos-fork-defer-flush",
+                target_arch = "riscv64"
+            )) {
+                // try_clone owns this fresh, never-installed child root until
+                // all PTE owners and the parent's COW shootdown are published.
+                // RV64 installs SATP and invalidates the incoming ASID before
+                // any CPU can use it, including a reused numeric ASID. These
+                // occupied parent leaves already have valid sizes/alignment.
+                // Keep rollback invalidation and parent protection unchanged.
+                transaction.page_table_mut().map(&MapConfig {
+                    vaddr,
+                    paddr,
+                    size: page_size,
+                    pte: cow_flags,
+                    allow_huge: page_size > PAGE_SIZE_4K,
+                    flush: false,
+                })
+            } else {
+                transaction
+                    .page_table_mut()
+                    .map_page(vaddr, paddr, page_size, cow_flags)
+            };
+            if let Err(err) = mapped {
                 return Err(err.into());
             }
             // The parent's slot is the strong owner until the unpublished
@@ -1760,6 +1935,27 @@ impl MappingExecution for CowBackend {
 }
 
 impl MappingOperation {
+    /// Tests the same ownership condition as an in-place anonymous write fault.
+    /// The MM owner must retain its metadata guard and matching Present slot
+    /// until the PTE update, excluding fork and anonymous reclaim publication.
+    pub(in crate::mm::aspace) fn can_restore_anonymous_write(
+        &self,
+        page: &PageObject,
+        space_id: AddressSpaceId,
+    ) -> bool {
+        matches!(&self.kind, super::MappingOperationKind::Cow(cow)
+            if cow.file.is_none() && !cow.shared)
+            // Split THPs retain hundreds of aliases to the same frame. Keep
+            // their existing write-fault path instead of repeating a whole
+            // reverse-map ownership scan for each protected subpage.
+            && page.frame().size() == PAGE_SIZE_4K
+            && page.state() == super::super::objects::PageState::Present
+            && page.resident_kind() == Some(RssKind::Anon)
+            && !ZeroPage::owns(page)
+            && page.frame().provider::<CachedFilePage>().is_none()
+            && page.exclusively_mapped_by(space_id)
+    }
+
     pub fn new_cow(
         start: VirtAddr,
         size: usize,
@@ -2133,6 +2329,151 @@ fn mprotect_unpublished_commit_restores_pte_and_vma_for_test() -> bool {
         .is_err()
     {
         return false;
+    }
+    #[cfg(feature = "venuos-mprotect-exclusive")]
+    {
+        use ax_runtime::hal::trap::PageFaultFlags;
+
+        use super::super::{FaultResult, MappingSlotKey, PageState};
+
+        let original = aspace.pt.query(start).unwrap();
+        let key = MappingSlotKey {
+            space_id: aspace.id,
+            va: start,
+        };
+        let slot = aspace.mapping_slots.get(&key).unwrap().clone();
+        let resident = aspace.resident_page_counts().anon;
+        aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+        assert!(
+            !aspace
+                .pt
+                .query(start)
+                .unwrap()
+                .1
+                .contains(MappingFlags::WRITE)
+        );
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        let restored = aspace.pt.query(start).unwrap();
+        assert_eq!(restored.0, original.0);
+        assert_eq!(restored.2, original.2);
+        assert!(
+            restored.1.contains(MappingFlags::WRITE),
+            "exclusive anonymous protection must restore write without a fault"
+        );
+        assert!(Arc::ptr_eq(aspace.mapping_slots.get(&key).unwrap(), &slot));
+        assert_eq!(aspace.resident_page_counts().anon, resident);
+
+        aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+        let epoch = aspace.vm_epoch();
+        aspace.mutation_gate.fail_next_commit_before_publish();
+        assert!(aspace.protect(start, PAGE_SIZE_4K, writable).is_err());
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(
+            aspace.pt.query(start).unwrap(),
+            (original.0, readonly, original.2)
+        );
+        assert_eq!(aspace.vma_root.lookup(start).unwrap().rights, readonly);
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert!(
+            aspace
+                .pt
+                .query(start)
+                .unwrap()
+                .1
+                .contains(MappingFlags::WRITE)
+        );
+
+        aspace.mark_lazy_free(start, PAGE_SIZE_4K).unwrap();
+        assert_eq!(slot.page.state(), PageState::LazyFree);
+        aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert!(
+            !aspace
+                .pt
+                .query(start)
+                .unwrap()
+                .1
+                .contains(MappingFlags::WRITE)
+        );
+        assert_eq!(slot.page.state(), PageState::LazyFree);
+        assert!(matches!(
+            aspace.handle_page_fault_result(start, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+        assert_eq!(slot.page.state(), PageState::Present);
+        assert_eq!(aspace.pt.query(start).unwrap().0, original.0);
+    }
+    #[cfg(feature = "venuos-mprotect-unchanged")]
+    {
+        use ax_runtime::hal::trap::PageFaultFlags;
+
+        use super::super::{FaultResult, MutationError, TlbRange};
+
+        let original = aspace.pt.query(start).unwrap();
+        let epoch = aspace.vm_epoch();
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(aspace.pt.query(start).unwrap(), original);
+        let child = aspace.try_clone().unwrap();
+        let cow = aspace.pt.query(start).unwrap();
+        assert!(!cow.1.contains(MappingFlags::WRITE));
+        #[cfg(feature = "venuos-mprotect-exclusive")]
+        {
+            aspace.protect(start, PAGE_SIZE_4K, readonly).unwrap();
+            aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+            assert_eq!(
+                aspace.pt.query(start).unwrap(),
+                cow,
+                "a fork-shared anonymous page must remain write-protected"
+            );
+            assert_eq!(child.lock().pt.query(start).unwrap(), cow);
+        }
+        let epoch = aspace.vm_epoch();
+        aspace.protect(start, PAGE_SIZE_4K, writable).unwrap();
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(aspace.pt.query(start).unwrap(), cow);
+        assert_eq!(child.lock().pt.query(start).unwrap(), cow);
+        child.lock().reset_uninstalled_for_loader().unwrap();
+        assert!(matches!(
+            aspace.handle_page_fault_result(start, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+
+        // This root was never installed: the receipt represents only a
+        // synthetic test obligation, not a live CPU translation.
+        let mut pending = aspace.mutation_gate.begin(aspace.id, 1);
+        pending.add_tlb_range(TlbRange::new(start, PAGE_SIZE_4K).unwrap());
+        assert_eq!(
+            aspace.mutation_gate.commit(pending).unwrap_err(),
+            MutationError::TlbPending
+        );
+        let pending_epoch = aspace.vm_epoch();
+        let result = aspace.protect(start, PAGE_SIZE_4K, writable);
+        // Older receipts have independent acknowledgements. This call may
+        // finish a fresh transaction while their ownership stays retained.
+        assert!(result.is_err() || aspace.vm_epoch() != pending_epoch);
+        for request in aspace.pending_tlb_requests().unwrap() {
+            for cpu in 0..usize::BITS as usize {
+                if request.pending() & (1usize << cpu) != 0 {
+                    aspace
+                        .acknowledge_tlb(aspace.id, request.epoch, cpu)
+                        .unwrap();
+                }
+            }
+        }
+        assert_eq!(aspace.pending_tlb_obligations(), 0);
+        aspace.mutation_gate.mark_needs_repair();
+        assert!(aspace.protect(start, PAGE_SIZE_4K, writable).is_err());
+        // The injected repair flag did not corrupt a PTE or publish a root.
+        aspace.mutation_gate.clear_repair();
+        // The full protection fallback deliberately leaves private PTEs
+        // read-only. Reestablish the original rollback case's writable input.
+        assert_eq!(aspace.pt.query(start).unwrap().1, readonly);
+        assert!(matches!(
+            aspace.handle_page_fault_result(start, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+        assert_eq!(aspace.pt.query(start).unwrap().1, writable);
     }
     let epoch = aspace.vm_epoch();
     aspace.mutation_gate.fail_next_commit_before_publish();
@@ -2693,6 +3034,25 @@ fn huge_mapping_publishes_a_bound_split_deposit_for_test() -> bool {
 
 #[cfg(all(test, axtest))]
 fn transparent_huge_advice_faults_one_pmd_for_test() -> bool {
+    let default_size = if cfg!(feature = "venuos-thp-always") {
+        PAGE_SIZE_2M
+    } else {
+        PAGE_SIZE_4K
+    };
+    [
+        (HugePageAdvice::Prefer, PAGE_SIZE_2M),
+        (HugePageAdvice::Default, default_size),
+        (HugePageAdvice::Avoid, PAGE_SIZE_4K),
+    ]
+    .into_iter()
+    .all(|(advice, size)| transparent_huge_advice_materializes_expected_leaf_for_test(advice, size))
+}
+
+#[cfg(all(test, axtest))]
+fn transparent_huge_advice_materializes_expected_leaf_for_test(
+    advice: HugePageAdvice,
+    expected_size: usize,
+) -> bool {
     let start = VirtAddr::from(0x7800_0000);
     let fault = start + PAGE_SIZE_4K;
     let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
@@ -2709,7 +3069,7 @@ fn transparent_huge_advice_faults_one_pmd_for_test() -> bool {
         )
         .is_err()
         || aspace
-            .advise_huge_pages(start, PAGE_SIZE_2M, HugePageAdvice::Prefer)
+            .advise_huge_pages(start, PAGE_SIZE_2M, advice)
             .is_err()
     {
         let _ = aspace.reset_uninstalled_for_loader();
@@ -2724,22 +3084,24 @@ fn transparent_huge_advice_faults_one_pmd_for_test() -> bool {
         ),
         super::super::FaultResult::Handled
     );
-    let materialized_as_pmd = aspace
+    let expected_start = fault.align_down(expected_size);
+    let expected_order = PageOrder::new(if expected_size == PAGE_SIZE_2M { 9 } else { 0 });
+    let materialized_as_expected = aspace
         .pt
         .query(fault)
-        .is_ok_and(|(_, _, leaf_size)| leaf_size == PAGE_SIZE_2M)
+        .is_ok_and(|(_, _, leaf_size)| leaf_size == expected_size)
         && aspace.mapping_slots.values().any(|slot| {
-            slot.va == start
-                && slot.page_order == PageOrder::new(9)
-                && slot.has_huge_split_deposit()
+            slot.va == expected_start
+                && slot.page_order == expected_order
+                && slot.has_huge_split_deposit() == (expected_size == PAGE_SIZE_2M)
         });
     let subpage_range = VirtAddrRange::from_start_size(fault, PAGE_SIZE_4K);
     let predecessor_is_visible = aspace
         .mapping_slots_overlapping(subpage_range)
         .next()
-        .is_some_and(|(_, slot)| slot.va == start && slot.page_order == PageOrder::new(9));
+        .is_some_and(|(_, slot)| slot.va == expected_start && slot.page_order == expected_order);
     let cleared = aspace.reset_uninstalled_for_loader().is_ok();
-    handled && materialized_as_pmd && predecessor_is_visible && cleared
+    handled && materialized_as_expected && predecessor_is_visible && cleared
 }
 
 #[cfg(all(test, axtest))]
@@ -2841,6 +3203,20 @@ fn partial_huge_mprotect_splits_slots_without_copying_the_page_for_test() -> boo
         return false;
     }
 
+    #[cfg(feature = "venuos-mprotect-unchanged")]
+    {
+        let original = aspace.pt.query(protected).unwrap();
+        let epoch = aspace.vm_epoch();
+        let slot = aspace.mapping_slots.values().next().unwrap().clone();
+        aspace.protect(protected, PAGE_SIZE_4K, flags).unwrap();
+        assert_eq!(aspace.vm_epoch(), epoch);
+        assert_eq!(aspace.pt.query(protected).unwrap(), original);
+        assert_eq!(aspace.mapping_slots.len(), 1);
+        assert!(Arc::ptr_eq(
+            aspace.mapping_slots.values().next().unwrap(),
+            &slot
+        ));
+    }
     let changed = aspace.protect(protected, PAGE_SIZE_4K, read_only).is_ok();
     let protected_query = aspace.pt.query(protected);
     let neighbor_query = aspace.pt.query(start);
@@ -3490,6 +3866,17 @@ mod tests {
                 .all(|slot| ZeroPage::owns(&slot.page))
         );
 
+        #[cfg(feature = "venuos-mprotect-exclusive")]
+        {
+            parent
+                .protect(start, PAGE_SIZE_4K * 2, flags - MappingFlags::WRITE)
+                .unwrap();
+            parent.protect(start, PAGE_SIZE_4K * 2, flags).unwrap();
+            assert_eq!(parent.pt.query(start).unwrap(), first);
+            assert_eq!(parent.pt.query(start + PAGE_SIZE_4K).unwrap(), second);
+            assert_eq!(parent.resident_page_counts().total(), 0);
+        }
+
         let child = parent.try_clone().unwrap();
         let mut child = child.lock();
         assert_eq!(child.resident_page_counts().total(), 0);
@@ -3558,10 +3945,77 @@ mod tests {
         let cache =
             CachedFile::get_or_create(Location::new(Mountpoint::new_root(&filesystem), entry))
                 .unwrap();
-        let contents = alloc::vec![0x41; PAGE_SIZE_4K * 2 + 17];
+        let contents = alloc::vec![0x41; PAGE_SIZE_4K * 3 + 17];
         cache.write_at(contents.as_slice(), 0).unwrap();
+        // Model a preempted publication while another task faults the same
+        // inode. Both retain shared index ownership, so the second fault must
+        // finish before the first publisher is allowed to resume.
+        {
+            use core::sync::atomic::{AtomicBool, Ordering};
+
+            use ax_std::{
+                thread,
+                time::{Duration, Instant},
+            };
+            let entered = Arc::new(AtomicBool::new(false));
+            let release = Arc::new(AtomicBool::new(false));
+            let completed = Arc::new(AtomicBool::new(false));
+            let first_cache = cache.clone();
+            let first_entered = entered.clone();
+            let first_release = release.clone();
+            let first = thread::spawn(move || {
+                let pin = first_cache.pin_read_page(0).unwrap().unwrap();
+                first_cache
+                    .with_current_read_backing(
+                        0,
+                        first_cache.mapping_epoch(),
+                        &pin.backing(),
+                        || {
+                            first_entered.store(true, Ordering::Release);
+                            while !first_release.load(Ordering::Acquire) {
+                                thread::yield_now();
+                            }
+                            Ok::<_, axfs_ng_vfs::VfsError>(())
+                        },
+                    )
+                    .unwrap()
+                    .unwrap();
+            });
+            let began = Instant::now();
+            while !entered.load(Ordering::Acquire) && began.elapsed() < Duration::from_secs(5) {
+                thread::yield_now();
+            }
+            let second_cache = cache.clone();
+            let second_completed = completed.clone();
+            let second = thread::spawn(move || {
+                let pin = second_cache.pin_read_page(1).unwrap().unwrap();
+                second_cache
+                    .with_current_read_backing(
+                        1,
+                        second_cache.mapping_epoch(),
+                        &pin.backing(),
+                        || Ok::<_, axfs_ng_vfs::VfsError>(()),
+                    )
+                    .unwrap()
+                    .unwrap();
+                second_completed.store(true, Ordering::Release);
+            });
+            while !completed.load(Ordering::Acquire) && began.elapsed() < Duration::from_secs(5) {
+                thread::yield_now();
+            }
+            let overlapped = completed.load(Ordering::Acquire);
+            release.store(true, Ordering::Release);
+            first.join().unwrap();
+            second.join().unwrap();
+            assert!(entered.load(Ordering::Acquire));
+            assert!(
+                overlapped,
+                "cache publications serialized independent readers"
+            );
+        }
+
         let start = VirtAddr::from_usize(0x4a00_0000);
-        let size = PAGE_SIZE_4K * 3;
+        let size = PAGE_SIZE_4K * 4;
         let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
         let parent = Arc::new(Mutex::new(
             AddrSpace::new_empty(start, PAGE_SIZE_4K * 6).unwrap(),
@@ -3583,6 +4037,34 @@ mod tests {
             unreachable!();
         };
         let space_id = parent.lock().id;
+        #[cfg(feature = "venuos-fault-around")]
+        {
+            parent
+                .lock()
+                .protect(start, size, flags - MappingFlags::WRITE)
+                .unwrap();
+            #[cfg(feature = "venuos-fault-around-batch")]
+            let before = parent.lock().vm_epoch().get();
+            assert!(
+                parent_owner
+                    .pin()
+                    .unwrap()
+                    .handle_page_fault(start, ax_runtime::hal::trap::PageFaultFlags::READ)
+            );
+            let aspace = parent.lock();
+            assert!(aspace.pt.query(start + PAGE_SIZE_4K).is_ok());
+            assert!(aspace.pt.query(start + 2 * PAGE_SIZE_4K).is_ok());
+            assert!(matches!(
+                aspace.pt.query(start + 3 * PAGE_SIZE_4K),
+                Err(PagingError::NotMapped)
+            ));
+            assert_eq!(aspace.resident_page_counts().file, 3);
+            // One demanded publication and one coherent neighbour receipt.
+            #[cfg(feature = "venuos-fault-around-batch")]
+            assert_eq!(aspace.vm_epoch().get() - before, 2);
+            drop(aspace);
+            parent.lock().protect(start, size, flags).unwrap();
+        }
         let cancelled = backend
             .prepare_read_cache_page(space_id, start, PAGE_SIZE_4K, MappingFlags::READ)
             .unwrap()
@@ -3603,7 +4085,7 @@ mod tests {
             aspace
                 .populate_area(start, size, MappingFlags::READ)
                 .unwrap();
-            for number in 0..2 {
+            for number in 0..3 {
                 let pin = cache.pin_cached_page(number).unwrap();
                 let (physical, pte_flags, _) = aspace
                     .pt
@@ -3612,7 +4094,7 @@ mod tests {
                 assert_eq!(physical.as_usize(), pin.paddr());
                 assert!(!pte_flags.contains(MappingFlags::WRITE));
             }
-            assert_eq!(aspace.resident_page_counts().file, 3);
+            assert_eq!(aspace.resident_page_counts().file, 4);
             // Retained PROT_NONE leaves still own their backing, but already
             // grant no writable access and need no writeback protection.
             aspace
@@ -3967,4 +4449,364 @@ mod tests {
     fn unpublished_loader_abort_is_not_a_published_mutation() {
         assert!(super::unpublished_loader_abort_is_not_a_published_mutation_for_test());
     }
+}
+
+#[cfg(all(test, axtest, feature = "venuos-heap-prefault"))]
+#[axtest::axtest]
+fn heap_prefault_rollback_preserves_lazy_growth_and_child_contents() {
+    use ax_runtime::hal::trap::PageFaultFlags;
+
+    use super::super::{AddressSpaceMutationOutcome, FaultResult, HeapState};
+
+    let start = VirtAddr::from_usize(0x6a00_0000);
+    let initial_end = start.as_usize();
+    let requested = initial_end + 3 * PAGE_SIZE_4K + 17;
+    let mut parent = AddrSpace::new_empty(start, PAGE_SIZE_2M).unwrap();
+    parent.heap = HeapState::new(initial_end);
+    assert!(matches!(
+        parent.resize_heap_break(requested, initial_end).unwrap(),
+        AddressSpaceMutationOutcome::Complete
+    ));
+    for offset in (0..4 * PAGE_SIZE_4K).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        let (_, flags, _) = parent.pt.query(address).unwrap();
+        assert!(flags.contains(MappingFlags::WRITE | MappingFlags::USER));
+        let mut bytes = [0x55; 64];
+        parent.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+        parent.write(address, &[0xa5; 64]).unwrap();
+    }
+    let child = parent.try_clone().unwrap();
+    #[cfg(feature = "venuos-heap-extend")]
+    {
+        let second = initial_end + 7 * PAGE_SIZE_4K + 31;
+        let third = initial_end + 11 * PAGE_SIZE_4K + 47;
+        assert!(matches!(
+            parent.resize_heap_break(second, initial_end).unwrap(),
+            AddressSpaceMutationOutcome::Complete
+        ));
+        let before = parent.vm_epoch();
+        parent.mutation_gate.fail_next_commit_before_publish();
+        assert!(matches!(
+            parent.resize_heap_break(third, initial_end),
+            Err(crate::StarryError::NoMemory)
+        ));
+        assert_eq!(parent.heap_break(), second);
+        assert_eq!(parent.vm_epoch(), before);
+        assert_eq!(
+            parent.vma_root.lookup(start).unwrap().range.end,
+            start + 8 * PAGE_SIZE_4K
+        );
+        assert!(matches!(
+            parent.resize_heap_break(third, initial_end).unwrap(),
+            AddressSpaceMutationOutcome::Complete
+        ));
+        assert_eq!(parent.heap_break(), third);
+        for offset in (4 * PAGE_SIZE_4K..12 * PAGE_SIZE_4K).step_by(PAGE_SIZE_4K) {
+            let address = start + offset;
+            assert!(matches!(
+                parent.pt.query(address),
+                Err(PagingError::NotMapped)
+            ));
+            assert!(matches!(
+                parent.handle_page_fault_result(
+                    address,
+                    PageFaultFlags::WRITE | PageFaultFlags::USER
+                ),
+                FaultResult::Handled
+            ));
+            let mut bytes = [0x55; 64];
+            parent.read(address, &mut bytes).unwrap();
+            assert_eq!(bytes, [0; 64]);
+            parent.write(address, &[0x6f; 64]).unwrap();
+            assert!(child.lock().vma_root.lookup(address).is_none());
+        }
+        assert!(matches!(
+            parent.resize_heap_break(requested, initial_end).unwrap(),
+            AddressSpaceMutationOutcome::Complete
+        ));
+        assert_eq!(parent.heap_break(), requested);
+        assert!(matches!(
+            parent.pt.query(start + 4 * PAGE_SIZE_4K),
+            Err(PagingError::NotMapped)
+        ));
+        assert_eq!(child.lock().heap_break(), requested);
+        assert!(!parent.mutation_gate.needs_repair());
+    }
+    assert!(matches!(
+        parent.resize_heap_break(initial_end, initial_end).unwrap(),
+        AddressSpaceMutationOutcome::Complete
+    ));
+    let before = parent.vm_epoch();
+    parent.mutation_gate.fail_next_commit_before_publish();
+    assert!(matches!(
+        parent
+            .resize_heap_break(requested, initial_end)
+            .expect("optional prefill failure must preserve lazy heap growth"),
+        AddressSpaceMutationOutcome::Complete
+    ));
+    assert_eq!(parent.heap_break(), requested);
+    assert_eq!(parent.vm_epoch(), before.next());
+    assert!(!parent.mutation_gate.needs_repair());
+    assert!(parent.mapping_slots.is_empty());
+    assert_eq!(
+        parent.vma_root.lookup(start).unwrap().range.end,
+        start + 4 * PAGE_SIZE_4K
+    );
+    for offset in (0..4 * PAGE_SIZE_4K).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        assert!(matches!(
+            parent.pt.query(address),
+            Err(PagingError::NotMapped)
+        ));
+        assert!(matches!(
+            parent.handle_page_fault_result(address, PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        ));
+        let mut bytes = [0x55; 64];
+        parent.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+        parent.write(address, &[0x3c; 64]).unwrap();
+        child.lock().read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0xa5; 64]);
+    }
+    assert_eq!(child.lock().heap_break(), requested);
+    child.lock().reset_uninstalled_for_loader().unwrap();
+    parent.reset_uninstalled_for_loader().unwrap();
+}
+
+#[cfg(all(test, axtest, feature = "venuos-mmap-prefault"))]
+#[axtest::axtest]
+fn optional_mapping_population_falls_back_only_before_publication() {
+    use super::super::{MappingPermissions, MappingPublication, VmaLockMode};
+    #[cfg(feature = "venuos-mprotect-prefault")]
+    {
+        let start = VirtAddr::from_usize(0x6c00_0000);
+        let size = 4 * PAGE_SIZE_4K;
+        let writable = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
+        let inaccessible = MappingFlags::USER;
+        let mut aspace = AddrSpace::new_empty(start, PAGE_SIZE_2M).unwrap();
+        aspace
+            .map_with_permissions(
+                start,
+                size,
+                MappingPermissions {
+                    current: inaccessible,
+                    reported: inaccessible,
+                    maximum: writable,
+                },
+                false,
+                MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            )
+            .unwrap();
+        let before = aspace.vm_epoch();
+        aspace.mutation_gate.fail_next_commit_before_publish();
+        assert!(matches!(
+            aspace.protect(start, size, writable),
+            Err(StarryError::NoMemory)
+        ));
+        assert_eq!(aspace.vm_epoch(), before);
+        assert_eq!(aspace.vma_root.lookup(start).unwrap().rights, inaccessible);
+        assert!(aspace.mapping_slots.is_empty());
+        #[cfg(feature = "venuos-mprotect-fresh-pte")]
+        aspace
+            .tlb_targets
+            .store(1, core::sync::atomic::Ordering::Release);
+        aspace.protect(start, size, writable).unwrap();
+        #[cfg(feature = "venuos-mprotect-fresh-pte")]
+        {
+            let receipt = aspace.mutation_gate.last_retired_receipt().unwrap();
+            assert_eq!(
+                receipt.tlb_obligation.targets, 0,
+                "fresh anonymous protection must use the guarded fresh-PTE receipt"
+            );
+            assert_eq!(receipt.tlb_obligation.ranges.len(), 1);
+            assert_eq!(receipt.tlb_obligation.ranges[0].start, start);
+            assert_eq!(receipt.tlb_obligation.ranges[0].size, size);
+            assert_eq!(receipt.mapping_delta.attached, (size / PAGE_SIZE_4K) as u32);
+            assert_eq!(receipt.mapping_delta.detached, 0);
+            assert_eq!(receipt.resident_delta.anon, (size / PAGE_SIZE_4K) as i64);
+            assert_eq!(receipt.resident_delta.file, 0);
+            assert_eq!(receipt.resident_delta.shmem, 0);
+            assert_eq!(receipt.pte_delta.mapped, (size / PAGE_SIZE_4K) as u32);
+            assert_eq!(
+                aspace
+                    .tlb_targets
+                    .load(core::sync::atomic::Ordering::Acquire),
+                1
+            );
+        }
+        for offset in (0..size).step_by(PAGE_SIZE_4K) {
+            let address = start + offset;
+            let (_, flags, leaf_size) = aspace
+                .pt
+                .query(address)
+                .expect("fresh anonymous protection must prefill its writable pages");
+            assert!(flags.contains(writable));
+            assert_eq!(leaf_size, PAGE_SIZE_4K);
+            let mut bytes = [0x55; 64];
+            aspace.read(address, &mut bytes).unwrap();
+            assert_eq!(bytes, [0; 64]);
+        }
+        assert_eq!(aspace.mapping_slots.len(), size / PAGE_SIZE_4K);
+        assert!(!aspace.mutation_gate.needs_repair());
+        #[cfg(feature = "venuos-mprotect-fresh-pte")]
+        {
+            let resident = aspace.resident_page_counts().anon;
+            let readonly = writable - MappingFlags::WRITE;
+            aspace.protect(start, size, readonly).unwrap();
+            let receipt = aspace.mutation_gate.last_retired_receipt().unwrap();
+            assert_eq!(
+                receipt.tlb_obligation.targets, 1,
+                "resident permission revocation must retain the active CPU target"
+            );
+            assert_eq!(aspace.resident_page_counts().anon, resident);
+            for offset in (0..size).step_by(PAGE_SIZE_4K) {
+                assert!(
+                    !aspace
+                        .pt
+                        .query(start + offset)
+                        .unwrap()
+                        .1
+                        .contains(MappingFlags::WRITE)
+                );
+            }
+            aspace.protect(start, size, writable).unwrap();
+            let receipt = aspace.mutation_gate.last_retired_receipt().unwrap();
+            assert_eq!(
+                receipt.tlb_obligation.targets, 1,
+                "resident permission restoration must retain the active CPU target"
+            );
+            assert_eq!(aspace.pending_tlb_obligations(), 0);
+            // The root was never installed. Only the synthetic test footprint
+            // is removed after its real invalidation receipts have completed.
+            aspace
+                .tlb_targets
+                .store(0, core::sync::atomic::Ordering::Release);
+        }
+        aspace.reset_uninstalled_for_loader().unwrap();
+        // The mandatory protection has already succeeded in this state.
+        // A failed optional population must preserve its lazy writable VMA.
+        aspace
+            .map(
+                start,
+                size,
+                writable,
+                false,
+                MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            )
+            .unwrap();
+        let before = aspace.vm_epoch();
+        aspace.mutation_gate.fail_next_commit_before_publish();
+        aspace
+            .populate_protection_optionally(VirtAddrRange::from_start_size(start, size))
+            .unwrap();
+        assert_eq!(aspace.vm_epoch(), before);
+        assert_eq!(aspace.vma_root.lookup(start).unwrap().rights, writable);
+        assert!(aspace.mapping_slots.is_empty());
+        assert_eq!(aspace.resident_page_counts().anon, 0);
+        assert!(!aspace.mutation_gate.needs_repair());
+        for offset in (0..size).step_by(PAGE_SIZE_4K) {
+            assert!(matches!(
+                aspace.pt.query(start + offset),
+                Err(PagingError::NotMapped)
+            ));
+        }
+        aspace
+            .populate_protection_optionally(VirtAddrRange::from_start_size(start, size))
+            .unwrap();
+        assert_eq!(aspace.vm_epoch(), before.next());
+        assert_eq!(aspace.mapping_slots.len(), size / PAGE_SIZE_4K);
+        for offset in (0..size).step_by(PAGE_SIZE_4K) {
+            let address = start + offset;
+            assert!(aspace.pt.query(address).unwrap().1.contains(writable));
+            let mut bytes = [0x55; 64];
+            aspace.read(address, &mut bytes).unwrap();
+            assert_eq!(bytes, [0; 64]);
+        }
+        aspace.reset_uninstalled_for_loader().unwrap();
+    }
+    let start = VirtAddr::from_usize(0x6b00_0000);
+    let size = 4 * PAGE_SIZE_4K;
+    let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
+    let permissions = MappingPermissions {
+        current: flags,
+        reported: flags,
+        maximum: flags,
+    };
+    let publication =
+        MappingPublication::mmap(false, VmaLockMode::Unlocked, None).with_optional_prefault();
+    let mut aspace = AddrSpace::new_empty(start, PAGE_SIZE_2M).unwrap();
+    let before = aspace.vm_epoch();
+    aspace.mutation_gate.fail_next_commit_before_publish();
+    aspace
+        .map_with_permissions_publication(
+            start,
+            size,
+            permissions,
+            false,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            publication,
+        )
+        .unwrap();
+    assert_eq!(aspace.vm_epoch(), before.next());
+    assert!(!aspace.mutation_gate.needs_repair());
+    assert!(aspace.mapping_slots.is_empty());
+    assert_eq!(
+        aspace.vma_root.lookup(start).unwrap().range,
+        VirtAddrRange::from_start_size(start, size)
+    );
+    for offset in (0..size).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        assert!(matches!(
+            aspace.pt.query(address),
+            Err(PagingError::NotMapped)
+        ));
+        assert!(matches!(
+            aspace.handle_page_fault_result(
+                address,
+                ax_runtime::hal::trap::PageFaultFlags::WRITE
+                    | ax_runtime::hal::trap::PageFaultFlags::USER
+            ),
+            super::super::FaultResult::Handled
+        ));
+        let mut bytes = [0x55; 64];
+        aspace.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+    }
+    aspace.reset_uninstalled_for_loader().unwrap();
+    let before = aspace.vm_epoch();
+    aspace.mutation_gate.fail_next_commit_before_publish();
+    assert!(matches!(
+        aspace.map_with_permissions_publication(
+            start,
+            size,
+            permissions,
+            true,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            publication
+        ),
+        Err(StarryError::NoMemory)
+    ));
+    assert_eq!(aspace.vm_epoch(), before);
+    assert!(aspace.vma_root.lookup(start).is_none());
+    assert!(aspace.mapping_slots.is_empty());
+    aspace
+        .map_with_permissions_publication(
+            start,
+            size,
+            permissions,
+            false,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            publication,
+        )
+        .unwrap();
+    for offset in (0..size).step_by(PAGE_SIZE_4K) {
+        let address = start + offset;
+        assert!(aspace.pt.query(address).unwrap().1.contains(flags));
+        let mut bytes = [0x55; 64];
+        aspace.read(address, &mut bytes).unwrap();
+        assert_eq!(bytes, [0; 64]);
+    }
+    aspace.reset_uninstalled_for_loader().unwrap();
 }

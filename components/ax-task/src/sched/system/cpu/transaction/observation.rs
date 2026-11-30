@@ -3,6 +3,10 @@
 use super::*;
 
 impl<'a> OwnerRqTxn<'a> {
+    pub(crate) fn nr_running(&self) -> usize {
+        self.run_queue().nr_running()
+    }
+
     pub(crate) fn current(&self) -> Option<&CurrentDispatch> {
         self.run_queue().current()
     }

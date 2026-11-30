@@ -1,0 +1,62 @@
+[
+  {
+    "path": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/target/loongarch/tcg/csr_helper.c",
+    "sha256": "51ad73549ae575d9043ebeee2ca54cb7dcdcc590e6ff8a8714e2f0b84c47450f",
+    "fixed_upstream_reference": "https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/tcg/csr_helper.c",
+    "excerpts": [
+      {
+        "start": 20,
+        "end": 34,
+        "text": "target_ulong helper_csrwr_stlbps(CPULoongArchState *env, target_ulong val)\n{\n    int64_t old_v = env->CSR_STLBPS;\n\n    /*\n     * The real hardware only supports the min tlb_ps is 12\n     * tlb_ps=0 may cause undefined-behavior.\n     */\n    uint8_t tlb_ps = FIELD_EX64(env->CSR_STLBPS, CSR_STLBPS, PS);\n    if (!check_ps(env, tlb_ps)) {\n        qemu_log_mask(LOG_GUEST_ERROR,\n                      \"Attempted set ps %d\\n\", tlb_ps);\n    }\n    return old_v;\n}"
+      }
+    ]
+  },
+  {
+    "path": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/target/loongarch/tcg/tlb_helper.c",
+    "sha256": "23a1c83d240134d553400cc9a0f38b5b74bb703cac3b922e838afc66d1d9cc6c",
+    "fixed_upstream_reference": "https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/tcg/tlb_helper.c",
+    "excerpts": [
+      {
+        "start": 303,
+        "end": 345,
+        "text": "{\n    uint64_t address, entryhi;\n    int index, set, stlb_idx;\n    uint16_t pagesize, stlb_ps;\n\n    if (FIELD_EX64(env->CSR_TLBRERA, CSR_TLBRERA, ISTLBR)) {\n        entryhi = env->CSR_TLBREHI;\n        pagesize = FIELD_EX64(env->CSR_TLBREHI, CSR_TLBREHI, PS);\n    } else {\n        entryhi = env->CSR_TLBEHI;\n        pagesize = FIELD_EX64(env->CSR_TLBIDX, CSR_TLBIDX, PS);\n    }\n\n    if (!check_ps(env, pagesize)) {\n        qemu_log_mask(LOG_GUEST_ERROR, \"pagesize %d is illegal\\n\", pagesize);\n        return;\n    }\n\n    stlb_ps = FIELD_EX64(env->CSR_STLBPS, CSR_STLBPS, PS);\n    if (!check_ps(env, stlb_ps)) {\n        qemu_log_mask(LOG_GUEST_ERROR, \"stlb_ps %d is illegal\\n\", stlb_ps);\n        return;\n    }\n\n    if (pagesize == stlb_ps) {\n        /* Only write into STLB bits [47:13] */\n        address = entryhi & ~MAKE_64BIT_MASK(0, R_CSR_TLBEHI_64_VPPN_SHIFT);\n\n        /* Choose one set ramdomly */\n        set = get_random_tlb(0, 7);\n\n        /* Index in one set */\n        stlb_idx = (address >> (stlb_ps + 1)) & 0xff; /* [0,255] */\n\n        index = set * 256 + stlb_idx;\n    } else {\n        /* Only write into MTLB */\n        index = get_random_tlb(LOONGARCH_STLB, LOONGARCH_TLB_MAX - 1);\n    }\n\n    invalidate_tlb(env, index);\n    fill_tlb_entry(env, index);\n}"
+      }
+    ]
+  },
+  {
+    "path": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/target/loongarch/cpu.h",
+    "sha256": "012c6a7b15da2429e0c24a7442eabaea7b784855171ec4d21e25701eb8169875",
+    "fixed_upstream_reference": "https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/cpu.h",
+    "excerpts": [
+      {
+        "start": 243,
+        "end": 253,
+        "text": "#define LOONGARCH_STLB         2048 /* 2048 STLB */\n#define LOONGARCH_MTLB         64   /* 64 MTLB */\n#define LOONGARCH_TLB_MAX      (LOONGARCH_STLB + LOONGARCH_MTLB)\n\n/*\n * define the ASID PS E VPPN field of TLB\n */\nFIELD(TLB_MISC, E, 0, 1)\nFIELD(TLB_MISC, ASID, 1, 10)\nFIELD(TLB_MISC, VPPN, 13, 35)\nFIELD(TLB_MISC, PS, 48, 6)"
+      }
+    ]
+  },
+  {
+    "path": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/target/loongarch/cpu_helper.c",
+    "sha256": "6c9bc4869643a3476731406dd3a6f426bd6b2d224f498e7703ca4109925de54b",
+    "fixed_upstream_reference": "https://github.com/qemu/qemu/blob/v10.0.2/target/loongarch/cpu_helper.c",
+    "excerpts": [
+      {
+        "start": 95,
+        "end": 141,
+        "text": "    uint16_t csr_asid, tlb_asid, stlb_idx;\n    uint8_t tlb_e, tlb_ps, tlb_g, stlb_ps;\n    int i, compare_shift;\n    uint64_t vpn, tlb_vppn;\n\n    csr_asid = FIELD_EX64(env->CSR_ASID, CSR_ASID, ASID);\n    stlb_ps = FIELD_EX64(env->CSR_STLBPS, CSR_STLBPS, PS);\n    vpn = (vaddr & TARGET_VIRT_MASK) >> (stlb_ps + 1);\n    stlb_idx = vpn & 0xff; /* VA[25:15] <==> TLBIDX.index for 16KiB Page */\n    compare_shift = stlb_ps + 1 - R_TLB_MISC_VPPN_SHIFT;\n\n    /* Search STLB */\n    for (i = 0; i < 8; ++i) {\n        tlb = &env->tlb[i * 256 + stlb_idx];\n        tlb_e = FIELD_EX64(tlb->tlb_misc, TLB_MISC, E);\n        if (tlb_e) {\n            tlb_vppn = FIELD_EX64(tlb->tlb_misc, TLB_MISC, VPPN);\n            tlb_asid = FIELD_EX64(tlb->tlb_misc, TLB_MISC, ASID);\n            tlb_g = FIELD_EX64(tlb->tlb_entry0, TLBENTRY, G);\n\n            if ((tlb_g == 1 || tlb_asid == csr_asid) &&\n                (vpn == (tlb_vppn >> compare_shift))) {\n                *index = i * 256 + stlb_idx;\n                return true;\n            }\n        }\n    }\n\n    /* Search MTLB */\n    for (i = LOONGARCH_STLB; i < LOONGARCH_TLB_MAX; ++i) {\n        tlb = &env->tlb[i];\n        tlb_e = FIELD_EX64(tlb->tlb_misc, TLB_MISC, E);\n        if (tlb_e) {\n            tlb_vppn = FIELD_EX64(tlb->tlb_misc, TLB_MISC, VPPN);\n            tlb_ps = FIELD_EX64(tlb->tlb_misc, TLB_MISC, PS);\n            tlb_asid = FIELD_EX64(tlb->tlb_misc, TLB_MISC, ASID);\n            tlb_g = FIELD_EX64(tlb->tlb_entry0, TLBENTRY, G);\n            compare_shift = tlb_ps + 1 - R_TLB_MISC_VPPN_SHIFT;\n            vpn = (vaddr & TARGET_VIRT_MASK) >> (tlb_ps + 1);\n            if ((tlb_g == 1 || tlb_asid == csr_asid) &&\n                (vpn == (tlb_vppn >> compare_shift))) {\n                *index = i;\n                return true;\n            }\n        }\n    }\n    return false;"
+      }
+    ]
+  },
+  {
+    "path": "/home/wzy/opt/src/linux-6.12.116/arch/loongarch/mm/tlb.c",
+    "sha256": "8cb10fc517fffc57f4056b32f65119c083a20504ae2154113c876ee122f084ff",
+    "fixed_upstream_reference": "https://github.com/gregkh/linux/blob/v6.12.116/arch/loongarch/mm/tlb.c",
+    "excerpts": [
+      {
+        "start": 312,
+        "end": 320,
+        "text": "void tlb_init(int cpu)\n{\n\twrite_csr_pagesize(PS_DEFAULT_SIZE);\n\twrite_csr_stlbpgsize(PS_DEFAULT_SIZE);\n\twrite_csr_tlbrefill_pagesize(PS_DEFAULT_SIZE);\n\n\tsetup_tlb_handler(cpu);\n\toutput_pgtable_bits_defines();\n}"
+      }
+    ]
+  }
+]

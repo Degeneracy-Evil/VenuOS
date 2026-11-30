@@ -1,0 +1,1536 @@
+{
+  "rv64": {
+    "paths": [
+      {
+        "path_ids": [
+          0
+        ],
+        "path": [
+          "kernel_trap"
+        ],
+        "entries": 1173190,
+        "completed": 1173190,
+        "cpu_ns": 34504405128,
+        "self_cpu_ns": 6280276316,
+        "completed_cpu_ns": 34504405128,
+        "span_wall_ns": 177505459196,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 29.410756252610405,
+        "mean_completed_wall_us": 151.30154467392322
+      },
+      {
+        "path_ids": [
+          0,
+          0
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap"
+        ],
+        "entries": 1073,
+        "completed": 1073,
+        "cpu_ns": 55298027,
+        "self_cpu_ns": 2868291,
+        "completed_cpu_ns": 55298027,
+        "span_wall_ns": 68737443,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 51.535905871388636,
+        "mean_completed_wall_us": 64.06099068033551
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 1073,
+        "completed": 1073,
+        "cpu_ns": 52429736,
+        "self_cpu_ns": 15434301,
+        "completed_cpu_ns": 52429736,
+        "span_wall_ns": 64170203,
+        "irq_dispatch_ns": 32706835,
+        "irq_return_ns": 19722901,
+        "plans": 0,
+        "switches": 16,
+        "censored": 0,
+        "mean_completed_cpu_us": 48.86275489282386,
+        "mean_completed_wall_us": 59.80447623485554
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 479,
+        "completed": 479,
+        "cpu_ns": 18300841,
+        "self_cpu_ns": 18300841,
+        "completed_cpu_ns": 18300841,
+        "span_wall_ns": 19104536,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 38.206348643006265,
+        "mean_completed_wall_us": 39.88420876826722
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 1073,
+        "completed": 1073,
+        "cpu_ns": 18694594,
+        "self_cpu_ns": 18445312,
+        "completed_cpu_ns": 18694594,
+        "span_wall_ns": 27739748,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 17.422734389561974,
+        "mean_completed_wall_us": 25.85251444547996
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap"
+        ],
+        "entries": 11,
+        "completed": 11,
+        "cpu_ns": 249282,
+        "self_cpu_ns": 35926,
+        "completed_cpu_ns": 249282,
+        "span_wall_ns": 336218,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 22.662,
+        "mean_completed_wall_us": 30.565272727272728
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 11,
+        "completed": 11,
+        "cpu_ns": 213356,
+        "self_cpu_ns": 151320,
+        "completed_cpu_ns": 213356,
+        "span_wall_ns": 272960,
+        "irq_dispatch_ns": 177328,
+        "irq_return_ns": 36028,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 19.396,
+        "mean_completed_wall_us": 24.814545454545456
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 1,
+        "completed": 1,
+        "cpu_ns": 35748,
+        "self_cpu_ns": 35748,
+        "completed_cpu_ns": 35748,
+        "span_wall_ns": 36851,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 35.748,
+        "mean_completed_wall_us": 36.851
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 11,
+        "completed": 11,
+        "cpu_ns": 26288,
+        "self_cpu_ns": 26288,
+        "completed_cpu_ns": 26288,
+        "span_wall_ns": 57483,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 2.389818181818182,
+        "mean_completed_wall_us": 5.225727272727273
+      },
+      {
+        "path_ids": [
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 1164029,
+        "completed": 1164029,
+        "cpu_ns": 28168830785,
+        "self_cpu_ns": 13482315415,
+        "completed_cpu_ns": 28168830785,
+        "span_wall_ns": 150607867050,
+        "irq_dispatch_ns": 20310790681,
+        "irq_return_ns": 7858040104,
+        "plans": 0,
+        "switches": 20194,
+        "censored": 0,
+        "mean_completed_cpu_us": 24.199423540994253,
+        "mean_completed_wall_us": 129.38497842407708
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 168621,
+        "completed": 168621,
+        "cpu_ns": 7676159507,
+        "self_cpu_ns": 7676159507,
+        "completed_cpu_ns": 7676159507,
+        "span_wall_ns": 7954250513,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 45.523152555138445,
+        "mean_completed_wall_us": 47.17235998481802
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 1164029,
+        "completed": 1164029,
+        "cpu_ns": 7010355863,
+        "self_cpu_ns": 6959157885,
+        "completed_cpu_ns": 7010355863,
+        "span_wall_ns": 127387985272,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 6.022492449071286,
+        "mean_completed_wall_us": 109.43712336376498
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap"
+        ],
+        "entries": 1577,
+        "completed": 1577,
+        "cpu_ns": 51197978,
+        "self_cpu_ns": 3567083,
+        "completed_cpu_ns": 51197978,
+        "span_wall_ns": 57859759,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 32.46542675967026,
+        "mean_completed_wall_us": 36.68976474318326
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 1577,
+        "completed": 1577,
+        "cpu_ns": 47630895,
+        "self_cpu_ns": 39916942,
+        "completed_cpu_ns": 47630895,
+        "span_wall_ns": 51999985,
+        "irq_dispatch_ns": 42938566,
+        "irq_return_ns": 4692329,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 30.203484464172476,
+        "mean_completed_wall_us": 32.97399175649968
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 150,
+        "completed": 150,
+        "cpu_ns": 4423389,
+        "self_cpu_ns": 4423389,
+        "completed_cpu_ns": 4423389,
+        "span_wall_ns": 4687112,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 29.489259999999998,
+        "mean_completed_wall_us": 31.247413333333334
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 1577,
+        "completed": 1577,
+        "cpu_ns": 3290564,
+        "self_cpu_ns": 3290564,
+        "completed_cpu_ns": 3290564,
+        "span_wall_ns": 4686476,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 2.0865973367152826,
+        "mean_completed_wall_us": 2.971766645529486
+      },
+      {
+        "path_ids": [
+          1
+        ],
+        "path": [
+          "hal_irq"
+        ],
+        "entries": 247582,
+        "completed": 247582,
+        "cpu_ns": 19251535610,
+        "self_cpu_ns": 3696311783,
+        "completed_cpu_ns": 19251535610,
+        "span_wall_ns": 24316387096,
+        "irq_dispatch_ns": 15549901611,
+        "irq_return_ns": 3701633999,
+        "plans": 0,
+        "switches": 6869,
+        "censored": 0,
+        "mean_completed_cpu_us": 77.75821994329152,
+        "mean_completed_wall_us": 98.215488589639
+      },
+      {
+        "path_ids": [
+          1,
+          2
+        ],
+        "path": [
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 233087,
+        "completed": 233087,
+        "cpu_ns": 12118631348,
+        "self_cpu_ns": 12118631348,
+        "completed_cpu_ns": 12118631348,
+        "span_wall_ns": 12542189231,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 51.991880061951115,
+        "mean_completed_wall_us": 53.80904654056211
+      },
+      {
+        "path_ids": [
+          1,
+          3
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 247582,
+        "completed": 247582,
+        "cpu_ns": 3436592479,
+        "self_cpu_ns": 3433427054,
+        "completed_cpu_ns": 3436592479,
+        "span_wall_ns": 7391021270,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 13.880623304602112,
+        "mean_completed_wall_us": 29.85282157022724
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap"
+        ],
+        "entries": 142,
+        "completed": 142,
+        "cpu_ns": 3165425,
+        "self_cpu_ns": 469253,
+        "completed_cpu_ns": 3165425,
+        "span_wall_ns": 3861209,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 22.291725352112678,
+        "mean_completed_wall_us": 27.191612676056337
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0,
+          1
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 142,
+        "completed": 142,
+        "cpu_ns": 2696172,
+        "self_cpu_ns": 2047945,
+        "completed_cpu_ns": 2696172,
+        "span_wall_ns": 3139267,
+        "irq_dispatch_ns": 2234125,
+        "irq_return_ns": 462047,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 18.98712676056338,
+        "mean_completed_wall_us": 22.10751408450704
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 11,
+        "completed": 11,
+        "cpu_ns": 314461,
+        "self_cpu_ns": 314461,
+        "completed_cpu_ns": 314461,
+        "span_wall_ns": 338135,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 28.587363636363637,
+        "mean_completed_wall_us": 30.739545454545457
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 142,
+        "completed": 142,
+        "cpu_ns": 333766,
+        "self_cpu_ns": 333766,
+        "completed_cpu_ns": 333766,
+        "span_wall_ns": 465990,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 2.3504647887323946,
+        "mean_completed_wall_us": 3.281619718309859
+      }
+    ],
+    "shorts": {
+      "save_kernel": {
+        "calls": 1175993,
+        "cpu_ns": 2951956503,
+        "mean_cpu_us": 2.510182035947493
+      },
+      "save_user": {
+        "calls": 1922927,
+        "cpu_ns": 3660566275,
+        "mean_cpu_us": 1.9036428709982232
+      },
+      "restore_kernel": {
+        "calls": 1175994,
+        "cpu_ns": 1571808691,
+        "mean_cpu_us": 1.3365788354362353
+      },
+      "restore_user": {
+        "calls": 1922927,
+        "cpu_ns": 2802558158,
+        "mean_cpu_us": 1.4574438644836751
+      },
+      "enter_user_including_restore": {
+        "calls": 1922927,
+        "cpu_ns": 3714540541,
+        "mean_cpu_us": 1.9317116775623828
+      },
+      "raw_context_switch": {
+        "calls": 800104,
+        "cpu_ns": 430667374,
+        "mean_cpu_us": 0.5382642431483907
+      },
+      "return_transition_kernel": {
+        "calls": 1175994,
+        "cpu_ns": 750732568,
+        "mean_cpu_us": 0.6383812910610088
+      },
+      "return_transition_user": {
+        "calls": 1922927,
+        "cpu_ns": 4784886711,
+        "mean_cpu_us": 2.488335080322862
+      }
+    },
+    "kernel_cpu_s": 833.238780548,
+    "user_cpu_s": 2121.215257168,
+    "probe_cpu_s": 18.339257951,
+    "contexts": 1855,
+    "censored_frames": 0,
+    "raw_switches": 800104,
+    "resumed_scopes": 28399,
+    "migrated_resumptions": 1800,
+    "host_window_s": 837.629407264,
+    "maximum_stop_observation_lag_s": 0.000826545,
+    "functions": {
+      "kernel_trap": {
+        "entries": 1173332,
+        "completed": 1173332,
+        "censored": 0,
+        "cpu_ns": 34507570553,
+        "completed_cpu_ns": 34507570553,
+        "self_cpu_ns": 6280745569,
+        "span_wall_ns": 177509320405,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "switches": 0,
+        "plans": 0,
+        "all_physical_entries": 1175993,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 29.409894687096234,
+        "mean_completed_wall_us": 151.28652453440287
+      },
+      "hal_irq": {
+        "entries": 1412684,
+        "completed": 1412684,
+        "censored": 0,
+        "cpu_ns": 47472796131,
+        "completed_cpu_ns": 47472796131,
+        "self_cpu_ns": 17194061499,
+        "span_wall_ns": 174988424349,
+        "irq_dispatch_ns": 35893399127,
+        "irq_return_ns": 11579397004,
+        "switches": 27079,
+        "plans": 0,
+        "all_physical_entries": 1414414,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 33.60468167757262,
+        "mean_completed_wall_us": 123.86947424123159
+      },
+      "timer": {
+        "entries": 402349,
+        "completed": 402349,
+        "censored": 0,
+        "cpu_ns": 19817865294,
+        "completed_cpu_ns": 19817865294,
+        "self_cpu_ns": 19817865294,
+        "span_wall_ns": 20520606378,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "switches": 0,
+        "plans": 0,
+        "all_physical_entries": 402349,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 49.255410834872215,
+        "mean_completed_wall_us": 51.002006660883964
+      },
+      "irq_return_preempt": {
+        "entries": 1412684,
+        "completed": 1412684,
+        "censored": 0,
+        "cpu_ns": 10465642936,
+        "completed_cpu_ns": 10465642936,
+        "self_cpu_ns": 10411030251,
+        "span_wall_ns": 134806746290,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "switches": 0,
+        "plans": 0,
+        "all_physical_entries": 1414414,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 7.40833968247676,
+        "mean_completed_wall_us": 95.42597374218155
+      }
+    },
+    "pgfault_delta": 754206,
+    "diagnostic_elapsed_s": 837.57,
+    "artifact_bytes": 1681000,
+    "cores": 12,
+    "qemu_process_cpu_s_estimate": 3001.10593572367,
+    "observed_vcpu_cpu_plus_probe_s": 2972.7932956669997,
+    "root_scoped_cpu_s": 53.755940738,
+    "outside_scopes_cpu_s": 779.48283981,
+    "boundary_cpu_sum_s": 17.865158663,
+    "remaining_lower_estimate_s": 761.617681147,
+    "stop_tail_wall_upper_s": 0.004501356,
+    "kernel_sha256": "ffd1120e172b9f8d63ecaea80556b89c6423adccc5c9402c941504f3e02ea749",
+    "raw_sha256": "cc492d65e186c817cd97d9c41eb29a1994d9464ce8a11dc9ec5f9b6f0a7038d1"
+  },
+  "la64": {
+    "paths": [
+      {
+        "path_ids": [
+          0
+        ],
+        "path": [
+          "kernel_trap"
+        ],
+        "entries": 3788456,
+        "completed": 3788456,
+        "cpu_ns": 66463492700,
+        "self_cpu_ns": 11823502005,
+        "completed_cpu_ns": 66463492700,
+        "span_wall_ns": 207020342286,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 17.54368869534185,
+        "mean_completed_wall_us": 54.64504333322071
+      },
+      {
+        "path_ids": [
+          0,
+          0
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap"
+        ],
+        "entries": 2374,
+        "completed": 2374,
+        "cpu_ns": 115982602,
+        "self_cpu_ns": 7393360,
+        "completed_cpu_ns": 115982602,
+        "span_wall_ns": 149292711,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 48.85535046335299,
+        "mean_completed_wall_us": 62.886567396798654
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 2374,
+        "completed": 2374,
+        "cpu_ns": 108589242,
+        "self_cpu_ns": 40147065,
+        "completed_cpu_ns": 108589242,
+        "span_wall_ns": 138118927,
+        "irq_dispatch_ns": 75149626,
+        "irq_return_ns": 33439616,
+        "plans": 41,
+        "switches": 40,
+        "censored": 0,
+        "mean_completed_cpu_us": 45.74104549283909,
+        "mean_completed_wall_us": 58.17983445661331
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 888,
+        "completed": 888,
+        "cpu_ns": 36651093,
+        "self_cpu_ns": 36651093,
+        "completed_cpu_ns": 36651093,
+        "span_wall_ns": 38212971,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 41.27375337837838,
+        "mean_completed_wall_us": 43.032625
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 2374,
+        "completed": 2374,
+        "cpu_ns": 31791084,
+        "self_cpu_ns": 31554440,
+        "completed_cpu_ns": 31791084,
+        "span_wall_ns": 54707276,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 13.39135804549284,
+        "mean_completed_wall_us": 23.044345408593095
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap"
+        ],
+        "entries": 20,
+        "completed": 20,
+        "cpu_ns": 236644,
+        "self_cpu_ns": 31147,
+        "completed_cpu_ns": 236644,
+        "span_wall_ns": 341370,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 11.8322,
+        "mean_completed_wall_us": 17.0685
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 20,
+        "completed": 20,
+        "cpu_ns": 205497,
+        "self_cpu_ns": 153185,
+        "completed_cpu_ns": 205497,
+        "span_wall_ns": 279326,
+        "irq_dispatch_ns": 175039,
+        "irq_return_ns": 30458,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 10.27485,
+        "mean_completed_wall_us": 13.966299999999999
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 1,
+        "completed": 1,
+        "cpu_ns": 34904,
+        "self_cpu_ns": 34904,
+        "completed_cpu_ns": 34904,
+        "span_wall_ns": 35657,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 34.904,
+        "mean_completed_wall_us": 35.657
+      },
+      {
+        "path_ids": [
+          0,
+          0,
+          1,
+          3,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 20,
+        "completed": 20,
+        "cpu_ns": 17408,
+        "self_cpu_ns": 17408,
+        "completed_cpu_ns": 17408,
+        "span_wall_ns": 45021,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 0.8704,
+        "mean_completed_wall_us": 2.25105
+      },
+      {
+        "path_ids": [
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 3775912,
+        "completed": 3775912,
+        "cpu_ns": 54524008093,
+        "self_cpu_ns": 32826185509,
+        "completed_cpu_ns": 54524008093,
+        "span_wall_ns": 168232560064,
+        "irq_dispatch_ns": 37493372348,
+        "irq_return_ns": 17030635745,
+        "plans": 41768,
+        "switches": 41498,
+        "censored": 0,
+        "mean_completed_cpu_us": 14.439957311769978,
+        "mean_completed_wall_us": 44.55415276203471
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 175920,
+        "completed": 175920,
+        "cpu_ns": 6865645654,
+        "self_cpu_ns": 6865645654,
+        "completed_cpu_ns": 6865645654,
+        "span_wall_ns": 7052098837,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 39.027089893133244,
+        "mean_completed_wall_us": 40.08696473965439
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 3775912,
+        "completed": 3775912,
+        "cpu_ns": 14832176930,
+        "self_cpu_ns": 14753050288,
+        "completed_cpu_ns": 14832176930,
+        "span_wall_ns": 122158472667,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 3.928104502965111,
+        "mean_completed_wall_us": 32.35204439801563
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap"
+        ],
+        "entries": 4535,
+        "completed": 4535,
+        "cpu_ns": 79126642,
+        "self_cpu_ns": 7819116,
+        "completed_cpu_ns": 79126642,
+        "span_wall_ns": 96096940,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 17.447991620727674,
+        "mean_completed_wall_us": 21.19006394707828
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0,
+          1
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 4535,
+        "completed": 4535,
+        "cpu_ns": 71307526,
+        "self_cpu_ns": 61977522,
+        "completed_cpu_ns": 71307526,
+        "span_wall_ns": 82330382,
+        "irq_dispatch_ns": 63391769,
+        "irq_return_ns": 7915757,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 15.723820507166483,
+        "mean_completed_wall_us": 18.154439250275633
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 220,
+        "completed": 220,
+        "cpu_ns": 4619741,
+        "self_cpu_ns": 4619741,
+        "completed_cpu_ns": 4619741,
+        "span_wall_ns": 4865114,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 20.998822727272728,
+        "mean_completed_wall_us": 22.114154545454547
+      },
+      {
+        "path_ids": [
+          0,
+          1,
+          3,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 4535,
+        "completed": 4535,
+        "cpu_ns": 4710263,
+        "self_cpu_ns": 4710263,
+        "completed_cpu_ns": 4710263,
+        "span_wall_ns": 7857087,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 1.0386467475192944,
+        "mean_completed_wall_us": 1.7325439911797134
+      },
+      {
+        "path_ids": [
+          1
+        ],
+        "path": [
+          "hal_irq"
+        ],
+        "entries": 214825,
+        "completed": 214825,
+        "cpu_ns": 15653556434,
+        "self_cpu_ns": 4659652558,
+        "completed_cpu_ns": 15653556434,
+        "span_wall_ns": 19332749689,
+        "irq_dispatch_ns": 12856437077,
+        "irq_return_ns": 2797119357,
+        "plans": 4986,
+        "switches": 4749,
+        "censored": 0,
+        "mean_completed_cpu_us": 72.86654920982195,
+        "mean_completed_wall_us": 89.9930161247527
+      },
+      {
+        "path_ids": [
+          1,
+          2
+        ],
+        "path": [
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 177749,
+        "completed": 177749,
+        "cpu_ns": 8390222007,
+        "self_cpu_ns": 8390222007,
+        "completed_cpu_ns": 8390222007,
+        "span_wall_ns": 8596455982,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 47.20263971667914,
+        "mean_completed_wall_us": 48.362893642158326
+      },
+      {
+        "path_ids": [
+          1,
+          3
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 214825,
+        "completed": 214825,
+        "cpu_ns": 2603681869,
+        "self_cpu_ns": 2599409806,
+        "completed_cpu_ns": 2603681869,
+        "span_wall_ns": 5482950381,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 12.120013355056441,
+        "mean_completed_wall_us": 25.522869223786802
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap"
+        ],
+        "entries": 357,
+        "completed": 357,
+        "cpu_ns": 4272063,
+        "self_cpu_ns": 724675,
+        "completed_cpu_ns": 4272063,
+        "span_wall_ns": 5696175,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 11.966563025210084,
+        "mean_completed_wall_us": 15.955672268907563
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0,
+          1
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq"
+        ],
+        "entries": 357,
+        "completed": 357,
+        "cpu_ns": 3547388,
+        "self_cpu_ns": 3050592,
+        "completed_cpu_ns": 3547388,
+        "span_wall_ns": 4444676,
+        "irq_dispatch_ns": 2974998,
+        "irq_return_ns": 572390,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 9.93666106442577,
+        "mean_completed_wall_us": 12.450072829131653
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0,
+          1,
+          2
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "timer"
+        ],
+        "entries": 8,
+        "completed": 8,
+        "cpu_ns": 165252,
+        "self_cpu_ns": 165252,
+        "completed_cpu_ns": 165252,
+        "span_wall_ns": 178182,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 20.6565,
+        "mean_completed_wall_us": 22.27275
+      },
+      {
+        "path_ids": [
+          1,
+          3,
+          0,
+          1,
+          3
+        ],
+        "path": [
+          "hal_irq",
+          "irq_return_preempt",
+          "kernel_trap",
+          "hal_irq",
+          "irq_return_preempt"
+        ],
+        "entries": 357,
+        "completed": 357,
+        "cpu_ns": 331544,
+        "self_cpu_ns": 331544,
+        "completed_cpu_ns": 331544,
+        "span_wall_ns": 647002,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "plans": 0,
+        "switches": 0,
+        "censored": 0,
+        "mean_completed_cpu_us": 0.9286946778711485,
+        "mean_completed_wall_us": 1.812330532212885
+      }
+    ],
+    "shorts": {
+      "save_kernel": {
+        "calls": 3795742,
+        "cpu_ns": 2502469240,
+        "mean_cpu_us": 0.6592832811081469
+      },
+      "save_user": {
+        "calls": 2305676,
+        "cpu_ns": 1470572878,
+        "mean_cpu_us": 0.6378055190755336
+      },
+      "restore_kernel": {
+        "calls": 3795742,
+        "cpu_ns": 3062251168,
+        "mean_cpu_us": 0.806759565850366
+      },
+      "restore_user": {
+        "calls": 2305676,
+        "cpu_ns": 1957515813,
+        "mean_cpu_us": 0.84899865072109
+      },
+      "enter_user_including_restore": {
+        "calls": 2305676,
+        "cpu_ns": 2979151741,
+        "mean_cpu_us": 1.2920947006431085
+      },
+      "raw_context_switch": {
+        "calls": 2429036,
+        "cpu_ns": 1000740186,
+        "mean_cpu_us": 0.41199067695991326
+      },
+      "return_transition_kernel": {
+        "calls": 3795742,
+        "cpu_ns": 2384002200,
+        "mean_cpu_us": 0.6280727720693345
+      },
+      "return_transition_user": {
+        "calls": 2305676,
+        "cpu_ns": 2069809372,
+        "mean_cpu_us": 0.897701746472618
+      }
+    },
+    "kernel_cpu_s": 1045.90113434,
+    "user_cpu_s": 1622.860699145,
+    "probe_cpu_s": 36.960395247,
+    "contexts": 1893,
+    "censored_frames": 0,
+    "raw_switches": 2429036,
+    "resumed_scopes": 48543,
+    "migrated_resumptions": 3416,
+    "host_window_s": 696.189781491,
+    "maximum_stop_observation_lag_s": 0.001521125,
+    "functions": {
+      "kernel_trap": {
+        "entries": 3788813,
+        "completed": 3788813,
+        "censored": 0,
+        "cpu_ns": 66467764763,
+        "completed_cpu_ns": 66467764763,
+        "self_cpu_ns": 11824226680,
+        "span_wall_ns": 207026038461,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "switches": 0,
+        "plans": 0,
+        "all_physical_entries": 3795742,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 17.54316319200763,
+        "mean_completed_wall_us": 54.6413978364728
+      },
+      "hal_irq": {
+        "entries": 3993111,
+        "completed": 3993111,
+        "censored": 0,
+        "cpu_ns": 70286153769,
+        "completed_cpu_ns": 70286153769,
+        "self_cpu_ns": 37525985132,
+        "span_wall_ns": 187703428680,
+        "irq_dispatch_ns": 50424959051,
+        "irq_return_ns": 19861194718,
+        "switches": 46287,
+        "plans": 46795,
+        "all_physical_entries": 3998023,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 17.601853233982226,
+        "mean_completed_wall_us": 47.006814656542225
+      },
+      "timer": {
+        "entries": 354786,
+        "completed": 354786,
+        "censored": 0,
+        "cpu_ns": 15297338651,
+        "completed_cpu_ns": 15297338651,
+        "self_cpu_ns": 15297338651,
+        "span_wall_ns": 15691846743,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "switches": 0,
+        "plans": 0,
+        "all_physical_entries": 354786,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 43.11708650003101,
+        "mean_completed_wall_us": 44.22904720873992
+      },
+      "irq_return_preempt": {
+        "entries": 3993111,
+        "completed": 3993111,
+        "censored": 0,
+        "cpu_ns": 17467649883,
+        "completed_cpu_ns": 17467649883,
+        "self_cpu_ns": 17384014534,
+        "span_wall_ns": 127696130324,
+        "irq_dispatch_ns": 0,
+        "irq_return_ns": 0,
+        "switches": 0,
+        "plans": 0,
+        "all_physical_entries": 3998023,
+        "recursion_policy": "Exclude same-function ancestors for CPU union and means.",
+        "mean_completed_cpu_us": 4.374446360995224,
+        "mean_completed_wall_us": 31.979108600787704
+      }
+    },
+    "pgfault_delta": 1605606,
+    "diagnostic_elapsed_s": 696.12,
+    "artifact_bytes": 1714568,
+    "cores": 12,
+    "qemu_process_cpu_s_estimate": 2770.7793313250336,
+    "observed_vcpu_cpu_plus_probe_s": 2705.722228732,
+    "root_scoped_cpu_s": 82.117049134,
+    "outside_scopes_cpu_s": 963.784085206,
+    "boundary_cpu_sum_s": 15.468996785,
+    "remaining_lower_estimate_s": 948.315088421,
+    "stop_tail_wall_upper_s": 0.011054145999999999,
+    "kernel_sha256": "9e05017ca2377cccf7b93901052e799ab226bf58cb1ce3e5b299d1960b32928c",
+    "raw_sha256": "f589b2f097ff652e43dabce649df2d5ca11f8f1a4f5da09ecebcc233635bd7e1"
+  },
+  "source_sha256": {
+    "venuos/probes/trap-boundary/plugin.c": "10290e5dc9f175715c4ad1237d9253a7e0756159643ead798dd26a8ee7a19cdc",
+    "venuos/probes/trap-boundary/calibration.S": "041e54b97cef2fc4cc203135ab0b10b2d406ffefb3f42daa87fde0d94df35e01",
+    "venuos/scripts/prepare-trap-boundary.py": "9d1cc9bf7da8cb1d0bad66d2dc3042e084d0b66b13f21c5e996f159e7545b3a8",
+    "venuos/scripts/profile-trap-boundary.py": "4796a0e1ed340a9811dd12ca98a0b6babd9206037453d453d878693b900971b6",
+    "venuos/scripts/check-trap-boundary.py": "2be1b7963182b75694905f023f58f89d82a0f7a68e32ccb3e68583955599d46a",
+    "venuos/scripts/summarize-trap-boundary.py": "bb2a603e292dc7f9285ab6ea15514185447c15fc675b6104bd270723b4be644f"
+  },
+  "limits": [
+    "One instrumented full compile per architecture; no optimization or native hardware latency claim.",
+    "Kernel CPU denotes vCPU execution between observed ordinary trap vectors and user-return TBs; fast TLB refill and firmware before vectors are not separate scopes.",
+    "Return transition includes SRET/ERTN, helpers and lookup or translation before the first resumed TB.",
+    "Global CPU also contains residual TCG instrumentation costs; C callback body cost is subtracted.",
+    "Open scopes are censored at the marked window tail; their attributed CPU remains included, completed-call means exclude them.",
+    "Inclusive paths overlap; nonrecursive function totals remove same-function recursion only.",
+    "Ordinary handler path with no kernel-trap ancestor is normally user-origin; window-start truncation can also remove an ancestor.",
+    "The plans counter observes emitted execute_switch_plan entries only; inlined calls are not counted.",
+    "Raw context-switch assembly excludes FP state preparation, address-space work and runtime switch tails.",
+    "Context keys are trusted kernel TP addresses and may be reused after a lifetime ends; they are not thread counts.",
+    "Probe perturbation is material; interval totals are diagnostic, and Linux was not measured with these same boundaries.",
+    "The boundary CPU sum can overlap enclosing Rust scopes; subtracting it yields a conservative residual estimate, subject to observation-boundary error."
+  ]
+}

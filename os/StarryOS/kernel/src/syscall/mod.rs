@@ -1,3 +1,4 @@
+pub(crate) use self::fs::release_flock_after_last_descriptor;
 mod fs;
 mod io_mpx;
 mod ipc;
@@ -87,8 +88,17 @@ ax_tracepoint::define_event_trace!(
     TP_STRUCT__entry {
         id: i64,
         args: [u64; 6],
+        context: [u64; 4],
+        stack: [u64; 8],
     },
     TP_fast_assign {
+        context: [
+            ax_runtime::task::thread::current::current_thread_id().map_or(0, |id| id.as_u64()),
+            uctx.ip() as u64,
+            uctx.sp() as u64,
+            crate::tracepoint::cpu::user_fp(uctx) as u64
+        ],
+        stack: crate::tracepoint::cpu::syscall_stack(uctx, id),
         id: id,
         args: [
             uctx.arg0() as u64,
@@ -112,6 +122,26 @@ ax_tracepoint::define_event_trace!(
             __entry.args[5],
         )
     })
+);
+
+ax_tracepoint::define_event_trace!(
+    sys_exit,
+    TP_kops(crate::tracepoint::KernelTraceAux),
+    TP_system(raw_syscalls),
+    TP_PROTO(id: i64, ret: i64),
+    TP_STRUCT__entry {
+        id: i64,
+        ret: i64,
+        runtime_id: u64
+    },
+    TP_fast_assign {
+        id: id,
+        ret: ret,
+        runtime_id: ax_runtime::task::thread::current::current_thread_id()
+            .map_or(0, |id| id.as_u64())
+    },
+    TP_ident(__entry),
+    TP_printk({ alloc::format!("NR {} = {}", __entry.id, __entry.ret) })
 );
 
 /// Dispatches one syscall with the scheduler-owned current task capability.

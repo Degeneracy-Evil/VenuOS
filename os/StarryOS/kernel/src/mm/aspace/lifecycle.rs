@@ -21,6 +21,8 @@ use core::{
 
 use ax_memory_addr::{PhysAddr, VirtAddr};
 use ax_runtime::{hal::trap::PageFaultFlags, task::sync::WaitQueue};
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{LockSite, Stage, Timer, measure_lock};
 
 use super::{
     AddrSpace, FaultResult, PageFaultApplyOutcome, PageFaultPlan, TransparentHugePageMode,
@@ -30,6 +32,8 @@ use crate::sync::{Mutex, RawSpinLock};
 #[cfg(all(test, axtest, target_arch = "aarch64"))]
 mod lazy_reclaim_axtest;
 
+#[cfg(feature = "venuos-fault-around")]
+mod fault_around;
 mod populate;
 pub(crate) use populate::PopulateAccess;
 
@@ -988,6 +992,15 @@ impl MmPin {
         self.0.id
     }
 
+    /// Reuses this MM identity while retaining ordinary rmap pin admission.
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn repin_for_rmap(&self) -> Result<Self, RmapMmLookupError> {
+        // This pin keeps the registered MM alive, but retirement may already
+        // have started. Re-enter the lifecycle gate instead of cloning the
+        // pin or treating an old successful lookup as new admission.
+        MmInner::try_pin(&self.0).map_err(|_| RmapMmLookupError::Busy)
+    }
+
     /// Returns the lifecycle state of the pinned process address space.
     ///
     /// LinuxKPI's current-mm adapter uses this to stop user copies as soon as
@@ -1022,14 +1035,16 @@ impl MmPin {
         )
     }
 
+    #[inline(always)]
     fn handle_page_fault_with_available_memory(
         &self,
         vaddr: VirtAddr,
         access_flags: PageFaultFlags,
         available: usize,
     ) -> FaultResult {
-        let plan = {
-            let mut aspace = self.0.aspace.lock();
+        #[cfg(feature = "venuos-fault-metrics")]
+        let timer = Timer::start();
+        let plan = |aspace: &mut AddrSpace| {
             if available < ax_runtime::hal::mem::total_ram_size() / 8 {
                 // Couple reclaim to allocation when the background worker
                 // cannot keep up. Scan only this MM and only one bounded
@@ -1044,22 +1059,87 @@ impl MmPin {
                 }
             }
             let mode = self.0.transparent_huge_page_mode();
-            match aspace.plan_page_fault(vaddr, access_flags, mode) {
-                Ok(plan) => plan,
-                Err(result) => return result,
-            }
+            let plan = aspace.plan_page_fault(vaddr, access_flags, mode);
+            #[cfg(feature = "venuos-fault-around")]
+            let plan = plan.map(|plan| {
+                let window = if available >= ax_runtime::hal::mem::total_ram_size() / 8 {
+                    aspace.fault_around_window(&plan)
+                } else {
+                    None
+                };
+                (plan, window)
+            });
+            plan
         };
-        self.resolve_page_fault_plan(plan, vaddr)
+        #[cfg(feature = "venuos-fault-metrics")]
+        let plan = measure_lock(
+            LockSite::MmPlan,
+            self.id().get(),
+            || self.0.aspace.lock(),
+            plan,
+        );
+        #[cfg(not(feature = "venuos-fault-metrics"))]
+        let plan = plan(&mut self.0.aspace.lock());
+        let result = match plan {
+            #[cfg(feature = "venuos-fault-around")]
+            Ok((plan, window)) => self.resolve_page_fault_around(plan, vaddr, window),
+            #[cfg(not(feature = "venuos-fault-around"))]
+            Ok(plan) => self.resolve_page_fault_plan(plan, vaddr),
+            Err(result) => result,
+        };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = timer {
+            let stage = match result {
+                FaultResult::Handled => Stage::FaultHandled,
+                FaultResult::Retry => Stage::FaultRetry,
+                _ => Stage::FaultFailed,
+            };
+            timer.finish(stage, self.id().get());
+        }
+        result
     }
 
     fn resolve_page_fault_plan(&self, plan: PageFaultPlan, vaddr: VirtAddr) -> FaultResult {
+        self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault)
+    }
+
+    #[inline(always)]
+    fn resolve_page_fault_plan_with(
+        &self,
+        plan: PageFaultPlan,
+        vaddr: VirtAddr,
+        prepare: impl FnOnce(PageFaultPlan) -> Result<super::PreparedPageFault, FaultResult>,
+    ) -> FaultResult {
         // Allocation, file I/O and page-cache reservation happen with no
         // address-space metadata lock held. The apply phase below rechecks the
         // exact VMA epoch and PTE preimage before publishing anything.
         let base_epoch = plan.base_epoch;
         let range_start = plan.range.start;
         let preimage = plan.preimage;
-        let prepared = { AddrSpace::prepare_page_fault(plan) };
+        #[cfg(feature = "venuos-fault-metrics")]
+        let preparation = Timer::start().map(|timer| {
+            let mapped = !matches!(plan.preimage, super::FaultPteSnapshot::NotMapped);
+            let stage = match (
+                plan.swapped.is_some(),
+                plan.operation.is_file_backed(),
+                plan.operation.is_private_anonymous(),
+                mapped,
+            ) {
+                (true, ..) => Stage::PrepareSwap,
+                (_, true, _, false) => Stage::PrepareFileMissing,
+                (_, true, _, true) => Stage::PrepareFileMapped,
+                (_, _, true, false) => Stage::PrepareAnonymousMissing,
+                (_, _, true, true) => Stage::PrepareAnonymousMapped,
+                (_, _, _, false) => Stage::PrepareOtherMissing,
+                (_, _, _, true) => Stage::PrepareOtherMapped,
+            };
+            (timer, stage)
+        });
+        let prepared = prepare(plan);
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some((timer, stage)) = preparation {
+            timer.finish(stage, self.id().get());
+        }
         let prepared = match prepared {
             Ok(prepared) => prepared,
             Err(result) => {
@@ -1077,9 +1157,24 @@ impl MmPin {
             }
         };
         let mut attempt = prepared.into_apply_attempt();
-        let outcome = {
-            let mut aspace = self.0.aspace.lock();
-            aspace.apply_prepared_page_fault(&mut attempt)
+        #[cfg(feature = "venuos-fault-metrics")]
+        let outcome = measure_lock(
+            LockSite::MmApply,
+            self.id().get(),
+            || self.0.aspace.lock(),
+            |aspace| aspace.apply_prepared_page_fault(&mut attempt),
+        );
+        #[cfg(not(feature = "venuos-fault-metrics"))]
+        let outcome = self.0.aspace.lock().apply_prepared_page_fault(&mut attempt);
+        let flush = |request, targets: &Arc<AtomicUsize>| {
+            #[cfg(feature = "venuos-fault-metrics")]
+            let timer = Timer::start();
+            let result = AddrSpace::flush_tlb_requests(core::slice::from_ref(request), targets);
+            #[cfg(feature = "venuos-fault-metrics")]
+            if let Some(timer) = timer {
+                timer.finish(Stage::RemoteTlb, self.id().get());
+            }
+            result
         };
         let result = match outcome {
             PageFaultApplyOutcome::Complete(result) => result,
@@ -1099,18 +1194,14 @@ impl MmPin {
                 // deposits outside the MM lock. Servicing the old receipt is
                 // also lock-external; merely returning Retry would strand it
                 // and make every subsequent refault hit the same blocker.
-                if attempt.cancel().is_ok()
-                    && AddrSpace::flush_tlb_requests(core::slice::from_ref(&request), &targets)
-                        .is_ok()
-                {
+                if attempt.cancel().is_ok() && flush(&request, &targets).is_ok() {
                     let aspace = self.0.aspace.lock();
                     let _ = aspace.acknowledge_tlb_requests(core::slice::from_ref(&request));
                 }
                 FaultResult::Retry
             }
             PageFaultApplyOutcome::PendingTlb { request, targets } => {
-                if AddrSpace::flush_tlb_requests(core::slice::from_ref(&request), &targets).is_err()
-                {
+                if flush(&request, &targets).is_err() {
                     FaultResult::Retry
                 } else {
                     let aspace = self.0.aspace.lock();
@@ -1126,7 +1217,19 @@ impl MmPin {
             }
         };
         if matches!(result, FaultResult::Handled) {
-            ax_cpu::mmu::update_mmu_cache(vaddr);
+            #[cfg(feature = "venuos-fault-metrics")]
+            let timer = Timer::start();
+            // Apply revalidated this preimage under the MM lock. Only fresh
+            // user leaves may rely on bounded visibility instead of a fence.
+            if preimage == super::FaultPteSnapshot::NotMapped {
+                ax_cpu::mmu::update_mmu_cache_new_mapping(vaddr);
+            } else {
+                ax_cpu::mmu::update_mmu_cache(vaddr);
+            }
+            #[cfg(feature = "venuos-fault-metrics")]
+            if let Some(timer) = timer {
+                timer.finish(Stage::LocalTlb, self.id().get());
+            }
         }
         result
     }
@@ -2333,8 +2436,16 @@ mod tests {
         let handle = MmHandle::from_arc(aspace).unwrap();
         let pin = handle.pin().unwrap();
 
+        #[cfg(feature = "venuos-fault-around")]
+        drop(
+            pin.repin_for_rmap()
+                .expect("a live MM permits another rmap pin"),
+        );
+
         assert!(handle.release_user_ref().is_none());
         assert_eq!(handle.state(), MmState::Retiring);
+        #[cfg(feature = "venuos-fault-around")]
+        assert!(matches!(pin.repin_for_rmap(), Err(RmapMmLookupError::Busy)));
         // Invalidation must not wait on this continuation: its fault may need
         // the same cache layout update that the invalidator currently owns.
         assert!(matches!(

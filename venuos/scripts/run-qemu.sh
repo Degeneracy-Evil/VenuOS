@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Boot a kernel in the official competition QEMU (10.0.2 La-patch) and log serial.
+# Boot a kernel in the selected QEMU and log serial (STLBPS repair by default).
 #
 # Usage:
 #   venuos/scripts/run-qemu.sh --arch la64 --kernel starry --image <raw ext4 image> [options]
@@ -20,12 +20,12 @@
 #   --dry-run                 print the QEMU command line only
 #
 # Environment:
-#   QEMU_BIN_DIR  directory holding qemu-system-* (default: ~/opt/qemu-10.0.2/bin)
+#   QEMU_BIN_DIR  directory holding qemu-system-* (default: ~/opt/qemu-10.0.2-stlbps/bin)
 #   OVMF_CODE     LoongArch OVMF code.fd (default: /tmp/ostool/ovmf/loongarch64/code.fd)
 set -euo pipefail
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-qemu_dir="${QEMU_BIN_DIR:-$HOME/opt/qemu-10.0.2/bin}"
+qemu_dir="${QEMU_BIN_DIR:-$HOME/opt/qemu-10.0.2-stlbps/bin}"
 ovmf_code="${OVMF_CODE:-/tmp/ostool/ovmf/loongarch64/code.fd}"
 
 arch=la64
@@ -80,7 +80,7 @@ la64)
 *) die "unsupported --arch: $arch" ;;
 esac
 
-[ -x "$qemu" ] || die "missing $qemu (build the official QEMU first)"
+[ -x "$qemu" ] || die "missing $qemu (see venuos/ENVIRONMENT.md for the selected QEMU installation)"
 [ -n "$image" ] || die "--image is required"
 [ -f "$image" ] || die "image not found: $image"
 

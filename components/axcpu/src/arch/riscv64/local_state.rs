@@ -1,6 +1,6 @@
 //! RISC-V trap state embedded in the architecture-neutral CPU-local reserves.
 
-use core::mem::offset_of;
+use core::{mem::offset_of, sync::atomic::AtomicUsize};
 
 /// CPU-owned state used by user/kernel trap stack handoff.
 #[repr(C)]
@@ -10,6 +10,7 @@ pub struct CpuEntryState {
     user_trap_frame: usize,
     entry_scratch0: usize,
     entry_scratch1: usize,
+    pub(super) timer_compare_available: AtomicUsize,
 }
 
 /// Task-owned scratch needed while recovering the CPU area from `tp`.

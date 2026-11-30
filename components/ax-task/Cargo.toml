@@ -10,12 +10,14 @@ description = "OS-independent IRQ-safe SMP task scheduling core"
 [features]
 default = []
 qperf-metrics = []
+venuos-fault-metrics = ["dep:venuos-fault-metrics"]
 fault-injection = []
 host-test = ["smp"]
 lockdep = ["dep:axpanic"]
 smp = []
 
 [dependencies]
+venuos-fault-metrics = { path = "../../venuos/probes/fault-metrics", optional = true }
 ax-sched.workspace = true
 axpanic = { workspace = true, optional = true }
 cfg-if.workspace = true

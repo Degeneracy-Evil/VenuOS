@@ -1,0 +1,22 @@
+# StarryOS build config for the QEMU RISC-V64 competition shape.
+#
+# Same driver set as the generated default config, plus `ax-driver/virtio-blk`:
+# the published OS competition grader wires the contest disk as
+# `-device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0`, while the
+# checked-in StarryOS config only enables the NVMe driver.
+features = [
+  "starry-kernel/venuos-fault-around",
+  "starry-kernel/venuos-fault-around-batch",
+  "starry-kernel/venuos-fault-around-wide",
+  "ax-runtime/display",
+  "ax-runtime/rtc",
+  "ax-driver/serial",
+  "ax-driver/nvme",
+  "ax-driver/virtio-blk",
+  "ax-driver/virtio-net",
+  "ax-driver/virtio-gpu",
+  "ax-driver/virtio-input",
+  "ax-driver/virtio-socket",
+]
+log = "Warn"
+target = "riscv64gc-unknown-none-elf"

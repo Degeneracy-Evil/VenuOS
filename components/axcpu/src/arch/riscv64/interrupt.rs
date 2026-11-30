@@ -6,6 +6,24 @@ pub use super::asm::{
     disable_irqs, enable_irqs, halt, irqs_enabled, wait_for_irqs, wait_for_irqs_disabled,
 };
 
+#[inline]
+pub(crate) fn save_and_disable_irqs_native() -> bool {
+    const SSTATUS_SIE: usize = 1 << 1;
+    let previous: usize;
+    // SAFETY: as with the other supervisor IRQ primitives, this runs in S-mode.
+    // The immediate clears only SIE and returns the complete prior status.
+    // Keep the memory clobber to order critical-section accesses at the boundary.
+    unsafe {
+        core::arch::asm!(
+            "csrrci {previous}, sstatus, {sie}",
+            previous = out(reg) previous,
+            sie = const SSTATUS_SIE,
+            options(nostack),
+        );
+    }
+    previous & SSTATUS_SIE != 0
+}
+
 /// Enables a CPU-local supervisor interrupt source.
 ///
 /// # Safety

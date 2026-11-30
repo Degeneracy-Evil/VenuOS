@@ -1,0 +1,218 @@
+{
+  "state": "failed",
+  "qemu_pid": 231513,
+  "launcher_pid": 231512,
+  "node": 1,
+  "vcpu_cpus": [
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112
+  ],
+  "emulator_cpus": [
+    114,
+    116
+  ],
+  "reserved_cpus": [
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117
+  ],
+  "cores": [
+    {
+      "socket": 1,
+      "core": 0,
+      "node": 1,
+      "siblings": [
+        90,
+        91
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 1,
+      "node": 1,
+      "siblings": [
+        92,
+        93
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 2,
+      "node": 1,
+      "siblings": [
+        94,
+        95
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 3,
+      "node": 1,
+      "siblings": [
+        96,
+        97
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 4,
+      "node": 1,
+      "siblings": [
+        98,
+        99
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 5,
+      "node": 1,
+      "siblings": [
+        100,
+        101
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 6,
+      "node": 1,
+      "siblings": [
+        102,
+        103
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 7,
+      "node": 1,
+      "siblings": [
+        104,
+        105
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 8,
+      "node": 1,
+      "siblings": [
+        106,
+        107
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 9,
+      "node": 1,
+      "siblings": [
+        108,
+        109
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 10,
+      "node": 1,
+      "siblings": [
+        110,
+        111
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 11,
+      "node": 1,
+      "siblings": [
+        112,
+        113
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 12,
+      "node": 1,
+      "siblings": [
+        114,
+        115
+      ]
+    },
+    {
+      "socket": 1,
+      "core": 13,
+      "node": 1,
+      "siblings": [
+        116,
+        117
+      ]
+    }
+  ],
+  "command": [
+    "/opt/venv/bin/python3",
+    "/home/wzy/Venuos/venuos/experiments/cpu-mm-probes/qemu-exec.py",
+    "/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/qemu-control-la64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "la464",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/rootfs-la64.img,snapshot=on",
+    "-device",
+    "virtio-blk-pci,drive=disk0",
+    "-device",
+    "virtio-net-pci,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-kernel",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64/assets/la64/linux.kernel",
+    "-append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "-gdb",
+    "tcp:127.0.0.1:54277",
+    "-accel",
+    "tcg,thread=multi",
+    "-S",
+    "-qmp",
+    "unix:/tmp/venuos-qmp-zwhtbxyq/qmp,server=on,wait=off"
+  ],
+  "memory_policy": "host default; NUMA memory binding not enforced",
+  "error": "[Errno 104] Connection reset by peer"
+}

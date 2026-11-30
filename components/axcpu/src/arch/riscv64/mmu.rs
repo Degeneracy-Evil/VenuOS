@@ -1,6 +1,29 @@
 //! Supervisor translation mode, root and hardware-ASID installation.
 
+use core::sync::atomic::{AtomicBool, Ordering};
+
 pub use riscv::register::satp::{Mode as SatpMode, Satp};
+
+static SVVPTC_AVAILABLE: AtomicBool = AtomicBool::new(false);
+
+/// Enables bounded new-PTE visibility for all harts running this kernel.
+/// Unknown firmware keeps the initial conservative policy. This changes only
+/// preventive page-fault updates, not invalidation of existing translations.
+///
+/// # Safety
+/// Boot code must prove that every hart which can execute this kernel supports
+/// Svvptc, including harts brought online later, before releasing secondaries.
+pub unsafe fn enable_svvptc() {
+    // This is one immutable capability bit, not a publication of other data.
+    // A reader seeing the old false value only performs an extra safe fence.
+    SVVPTC_AVAILABLE.store(true, Ordering::Relaxed);
+}
+
+/// Returns whether boot firmware proved Svvptc for the complete hart set.
+#[inline]
+pub fn svvptc_available() -> bool {
+    SVVPTC_AVAILABLE.load(Ordering::Relaxed)
+}
 
 /// Reads the current supervisor translation register, including mode and ASID.
 pub fn read_satp() -> Satp {

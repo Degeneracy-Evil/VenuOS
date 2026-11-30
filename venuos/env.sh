@@ -36,6 +36,14 @@ fi
 TGOS_IMAGE_DOWNLOAD_DIR="${TGOS_IMAGE_DOWNLOAD_DIR:-/tmp/tgosimages}"
 export TGOS_IMAGE_DOWNLOAD_DIR
 
+# Prefer the measured STLBPS repair for tuning; callers can select competition QEMU.
+QEMU_BIN_DIR="${QEMU_BIN_DIR:-$HOME/opt/qemu-10.0.2-stlbps/bin}"
+case "$PATH" in
+"$QEMU_BIN_DIR"|"$QEMU_BIN_DIR":*) ;;
+*) PATH="$QEMU_BIN_DIR:$PATH" ;;
+esac
+export QEMU_BIN_DIR PATH
+
 cd "$_venuos_repo_root" || return 1
 
 unset _venuos_repo_root _venuos_arch _venuos_musl_path

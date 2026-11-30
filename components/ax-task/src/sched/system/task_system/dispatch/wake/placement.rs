@@ -50,7 +50,7 @@ impl TaskSystem {
                         )
                     })
             };
-            return self.select_fair_wake_cpu(FairWakeContext {
+            let target = self.select_fair_wake_cpu(FairWakeContext {
                 affinity: &sched.affinity.affinity,
                 waker,
                 previous,
@@ -59,6 +59,17 @@ impl TaskSystem {
                 wakee_is_idle: mode == FairMode::Idle,
                 wake_wide,
             });
+            #[cfg(feature = "venuos-fault-metrics")]
+            if let Some(target) = target {
+                self.observe_fair_wake_placement(
+                    sched,
+                    wakee,
+                    target,
+                    mode,
+                    venuos_fault_metrics::handoff::WakePlacementKind::Selected,
+                );
+            }
+            return target;
         }
         let preferred = previous.or_else(|| {
             waker.or_else(|| {
@@ -182,6 +193,36 @@ impl TaskSystem {
             .iter()
             .find(|cpu| *cpu != target && Some(*cpu) != previous && is_idle(*cpu))
             .unwrap_or(target)
+    }
+
+    #[cfg(feature = "venuos-fault-metrics")]
+    pub(super) fn observe_fair_wake_placement(
+        &self,
+        sched: &ThreadSchedState,
+        wakee: &ThreadCore,
+        target: CpuId,
+        mode: FairMode,
+        kind: venuos_fault_metrics::handoff::WakePlacementKind,
+    ) {
+        use venuos_fault_metrics::handoff::{WakeCpuState, wake_placement};
+
+        wake_placement(
+            wakee.id().as_u64(),
+            target.as_u32(),
+            kind,
+            self.cpu_remotes.iter().enumerate().map(|(index, remote)| {
+                if !sched.affinity.affinity.contains(CpuId::new(index as u32))
+                    || !remote.accepts_placement()
+                    || !remote.is_scheduler_ready()
+                {
+                    WakeCpuState::Unavailable
+                } else if remote.is_fair_idle_placement_target(mode == FairMode::Idle) {
+                    WakeCpuState::Idle
+                } else {
+                    WakeCpuState::Busy
+                }
+            }),
+        );
     }
 
     /// Mirrors Linux Fair `select_task_rq_fair()` for a blocked wake.

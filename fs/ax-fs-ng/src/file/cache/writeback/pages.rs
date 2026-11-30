@@ -33,6 +33,9 @@ impl<'a> WritebackPages<'a> {
                         .as_ref()
                         .is_none_or(|numbers| numbers.binary_search(&number).is_ok())
             };
+            if shared.page_cache.read().dirty_count() == 0 {
+                return Ok(());
+            }
             let count = shared
                 .page_cache
                 .lock()
@@ -47,9 +50,7 @@ impl<'a> WritebackPages<'a> {
             for (&number, mut page) in cache.iter_mut() {
                 if page.dirty && selected(number) {
                     let paddr = page.paddr()?;
-                    let pins = page.pins.checked_add(1).ok_or(VfsError::ValueOverflow)?;
                     page.begin_writeback()?;
-                    page.pins = pins;
                     round.pages.push(WritebackPage {
                         number,
                         paddr,
@@ -102,14 +103,16 @@ impl<'a> WritebackPages<'a> {
 
 impl Drop for WritebackPages<'_> {
     fn drop(&mut self) {
+        if self.pages.is_empty() {
+            return;
+        }
         let mut cache = self.shared.page_cache.lock();
         for tracked in &self.pages {
             if let Some(mut page) = cache.peek_mut(&tracked.number)
                 && page.paddr() == Ok(tracked.paddr)
-                && page.pins != 0
+                && page.is_pinned()
             {
                 page.finish_writeback();
-                page.pins -= 1;
             } else {
                 warn!("writeback reservation lost cached page {}", tracked.number);
             }

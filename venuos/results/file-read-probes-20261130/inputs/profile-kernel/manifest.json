@@ -1,0 +1,31 @@
+{
+  "commit": "46b9be160c3a487f3495dbd969298e3afc820d8f",
+  "started": "2026-11-30T11:55:26+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "3c5c4edef3f1370bc08667d95350d63099d2aca3fd0bb640fcef1eac6e09a8c1",
+        "starryos.bin": "bc4d69c3e233e8bed8064756619cb9a39eed6bb537a7aac01ba67332a5fc6cf1",
+        "starryos.axbt": "3cbd0685a4caa665048854e1d267a2bb3172e9ea45c4d6488ea14a8089ce55c3",
+        "starryos.axks": "8abf881d5bebb36811a7d5ffbe7b38784ed30472f2b96bf831cc39936c32662b",
+        "starryos.initramfs.cpio": "aa0576e72ca53d658bb67217cde875b31b2cfb91ac338ea663c702cb4cc3a626"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/sdcard-rv-pub.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 8,
+      "memory": "8G"
+    }
+  },
+  "measurement": "Diagnostic only: unchanged current production source plus existing fault-stage metrics feature",
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/experiments/file-read-probes/build-riscv64-metrics.toml",
+    "sha256": "591d291aaa64c3cc0f58be17b2c357ac7ac3b54548fc2e8f724a6cccc4700844"
+  },
+  "preflight_note": "Initial freeze began after ELF/BIN conversion but before xtask completed symbol-sidecar generation. No VM launched. After successful build exit, re-copied all four release artifacts and repacked/verified matching AXBT/AXKS archive."
+}

@@ -1,0 +1,82 @@
+{
+  "state": "superseded",
+  "started": "2026-11-30T10:03:44.135427+08:00",
+  "scale": 4,
+  "policy": "default",
+  "schedule": [
+    [
+      1,
+      "rv64",
+      "linux"
+    ],
+    [
+      1,
+      "rv64",
+      "venuos"
+    ],
+    [
+      1,
+      "la64",
+      "venuos"
+    ],
+    [
+      1,
+      "la64",
+      "linux"
+    ],
+    [
+      2,
+      "rv64",
+      "venuos"
+    ],
+    [
+      2,
+      "rv64",
+      "linux"
+    ],
+    [
+      2,
+      "la64",
+      "linux"
+    ],
+    [
+      2,
+      "la64",
+      "venuos"
+    ],
+    [
+      3,
+      "rv64",
+      "linux"
+    ],
+    [
+      3,
+      "rv64",
+      "venuos"
+    ],
+    [
+      3,
+      "la64",
+      "venuos"
+    ],
+    [
+      3,
+      "la64",
+      "linux"
+    ]
+  ],
+  "completed": [
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rv64-linux-default-1"
+  ],
+  "current": {
+    "sample": 1,
+    "arch": "rv64",
+    "system": "venuos"
+  },
+  "error": "KeyboardInterrupt()",
+  "reason": "Bind before exec so the new benchmark MM is initially activated only on CPU0; in-process pinning can retain other-CPU MM footprint. Correction is methodological and made before inspecting paired results. Preserve all prior runs; exclude from final matrix.",
+  "relocated_runs": {
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rv64-linux-default-1": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/before-preexec-rv64-linux-default-1",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rv64-venuos-default-1": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/before-preexec-rv64-venuos-default-1"
+  }
+}

@@ -1,0 +1,1039 @@
+{
+  "source_head": "52007b7",
+  "kernel_source_commit": "14181b70ae3b5fadde77f3879b9fd81fff9045ea",
+  "native_times_s": {
+    "venuos": {
+      "off": 675.66,
+      "on": 617.95
+    },
+    "linux": {
+      "off": 561.91,
+      "on": 568.93
+    }
+  },
+  "native_gaps": {
+    "off": {
+      "extra_s": 113.75,
+      "extra_percent": 20.243455357619556
+    },
+    "on": {
+      "extra_s": 49.020000000000095,
+      "extra_percent": 8.616174221784778
+    }
+  },
+  "gap_change_s": 64.7299999999999,
+  "diagnostic_only": true,
+  "native_comparison": {
+    "venuos": {
+      "samples_s": {
+        "off": [
+          675.66
+        ],
+        "on": [
+          617.95
+        ]
+      },
+      "time_reduction_s": 57.70999999999992,
+      "time_reduction_percent": 8.541278157653242
+    },
+    "linux": {
+      "samples_s": {
+        "off": [
+          561.91
+        ],
+        "on": [
+          568.93
+        ]
+      },
+      "time_reduction_s": -7.019999999999982,
+      "time_reduction_percent": -1.249310387784508
+    }
+  },
+  "host_cpu": [
+    {
+      "system": "venuos",
+      "mode": "off",
+      "cpu_s": 2474.409180867463,
+      "observed_host_window_s": 677.4557152483612,
+      "mean_cores": 3.6525032192847067,
+      "scope": "QEMU host CPU interval integration; one-second samples, host output boundaries; not guest-process CPU time."
+    },
+    {
+      "system": "venuos",
+      "mode": "on",
+      "cpu_s": 2313.669763204514,
+      "observed_host_window_s": 619.5925986990333,
+      "mean_cores": 3.734179149432315,
+      "scope": "QEMU host CPU interval integration; one-second samples, host output boundaries; not guest-process CPU time."
+    },
+    {
+      "system": "linux",
+      "mode": "on",
+      "cpu_s": 1961.629696354866,
+      "observed_host_window_s": 569.2227540612221,
+      "mean_cores": 3.4461547476085,
+      "scope": "QEMU host CPU interval integration; one-second samples, host output boundaries; not guest-process CPU time."
+    },
+    {
+      "system": "linux",
+      "mode": "off",
+      "cpu_s": 2013.9198262267496,
+      "observed_host_window_s": 562.1991469878703,
+      "mean_cores": 3.582217861796579,
+      "scope": "QEMU host CPU interval integration; one-second samples, host output boundaries; not guest-process CPU time."
+    }
+  ],
+  "profiles": {
+    "venuos": {
+      "syscalls": [
+        {
+          "nr": 226,
+          "count": 413508
+        },
+        {
+          "nr": 98,
+          "count": 191123
+        },
+        {
+          "nr": 291,
+          "count": 67579
+        },
+        {
+          "nr": 78,
+          "count": 66229
+        },
+        {
+          "nr": 56,
+          "count": 35931
+        },
+        {
+          "nr": 63,
+          "count": 23476
+        },
+        {
+          "nr": 57,
+          "count": 20944
+        },
+        {
+          "nr": 113,
+          "count": 16759
+        },
+        {
+          "nr": 222,
+          "count": 15519
+        },
+        {
+          "nr": 215,
+          "count": 9483
+        },
+        {
+          "nr": 64,
+          "count": 8767
+        },
+        {
+          "nr": 135,
+          "count": 8527
+        },
+        {
+          "nr": 80,
+          "count": 5457
+        },
+        {
+          "nr": 132,
+          "count": 5257
+        },
+        {
+          "nr": 61,
+          "count": 5087
+        },
+        {
+          "nr": 62,
+          "count": 3161
+        },
+        {
+          "nr": 214,
+          "count": 2691
+        },
+        {
+          "nr": 134,
+          "count": 2429
+        },
+        {
+          "nr": 25,
+          "count": 2231
+        },
+        {
+          "nr": 17,
+          "count": 2198
+        },
+        {
+          "nr": 79,
+          "count": 2111
+        },
+        {
+          "nr": 99,
+          "count": 2037
+        },
+        {
+          "nr": 123,
+          "count": 1983
+        },
+        {
+          "nr": 178,
+          "count": 1823
+        },
+        {
+          "nr": 29,
+          "count": 1760
+        },
+        {
+          "nr": 435,
+          "count": 1679
+        },
+        {
+          "nr": 233,
+          "count": 1490
+        },
+        {
+          "nr": 93,
+          "count": 1249
+        },
+        {
+          "nr": 35,
+          "count": 1226
+        },
+        {
+          "nr": 73,
+          "count": 1223
+        },
+        {
+          "nr": 34,
+          "count": 1049
+        },
+        {
+          "nr": 167,
+          "count": 1048
+        },
+        {
+          "nr": 278,
+          "count": 785
+        },
+        {
+          "nr": 258,
+          "count": 757
+        },
+        {
+          "nr": 124,
+          "count": 645
+        },
+        {
+          "nr": 261,
+          "count": 623
+        },
+        {
+          "nr": 24,
+          "count": 597
+        },
+        {
+          "nr": 439,
+          "count": 536
+        },
+        {
+          "nr": 172,
+          "count": 527
+        },
+        {
+          "nr": 59,
+          "count": 397
+        },
+        {
+          "nr": 48,
+          "count": 352
+        },
+        {
+          "nr": 139,
+          "count": 296
+        },
+        {
+          "nr": 131,
+          "count": 277
+        },
+        {
+          "nr": 276,
+          "count": 277
+        },
+        {
+          "nr": 221,
+          "count": 254
+        },
+        {
+          "nr": 260,
+          "count": 234
+        },
+        {
+          "nr": 216,
+          "count": 231
+        },
+        {
+          "nr": 96,
+          "count": 225
+        },
+        {
+          "nr": 293,
+          "count": 225
+        },
+        {
+          "nr": 94,
+          "count": 217
+        },
+        {
+          "nr": 220,
+          "count": 178
+        },
+        {
+          "nr": 49,
+          "count": 169
+        },
+        {
+          "nr": 199,
+          "count": 160
+        },
+        {
+          "nr": 88,
+          "count": 159
+        },
+        {
+          "nr": 207,
+          "count": 159
+        },
+        {
+          "nr": 67,
+          "count": 126
+        },
+        {
+          "nr": 32,
+          "count": 54
+        },
+        {
+          "nr": 175,
+          "count": 49
+        },
+        {
+          "nr": 174,
+          "count": 44
+        },
+        {
+          "nr": 68,
+          "count": 44
+        },
+        {
+          "nr": 43,
+          "count": 38
+        },
+        {
+          "nr": 160,
+          "count": 29
+        },
+        {
+          "nr": 176,
+          "count": 23
+        },
+        {
+          "nr": 177,
+          "count": 23
+        },
+        {
+          "nr": 21,
+          "count": 11
+        },
+        {
+          "nr": 19,
+          "count": 10
+        },
+        {
+          "nr": 20,
+          "count": 10
+        },
+        {
+          "nr": 22,
+          "count": 10
+        },
+        {
+          "nr": 173,
+          "count": 9
+        },
+        {
+          "nr": 82,
+          "count": 8
+        },
+        {
+          "nr": 223,
+          "count": 4
+        },
+        {
+          "nr": 166,
+          "count": 4
+        },
+        {
+          "nr": 155,
+          "count": 2
+        },
+        {
+          "nr": 46,
+          "count": 2
+        },
+        {
+          "nr": 55,
+          "count": 2
+        },
+        {
+          "nr": 53,
+          "count": 2
+        },
+        {
+          "nr": 95,
+          "count": 2
+        },
+        {
+          "nr": 37,
+          "count": 1
+        },
+        {
+          "nr": 52,
+          "count": 1
+        },
+        {
+          "nr": 107,
+          "count": 1
+        },
+        {
+          "nr": 110,
+          "count": 1
+        },
+        {
+          "nr": 133,
+          "count": 1
+        },
+        {
+          "nr": 154,
+          "count": 1
+        }
+      ],
+      "ecall_by_priv": [
+        933826,
+        869883,
+        0,
+        0
+      ],
+      "instructions_by_priv": {
+        "user": {
+          "sfence_all": 0,
+          "sfence_page": 0,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 0
+        },
+        "supervisor": {
+          "sfence_all": 39955,
+          "sfence_page": 6182969,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 2763157
+        },
+        "reserved": {
+          "sfence_all": 0,
+          "sfence_page": 0,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 0
+        },
+        "machine": {
+          "sfence_all": 0,
+          "sfence_page": 0,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 0
+        }
+      },
+      "sfence_total": 6222924,
+      "sfence_sinval_total": 6222924,
+      "clone_outcomes": [
+        {
+          "nr": 220,
+          "flags": "0x4111",
+          "entries": 5,
+          "successes": 5,
+          "failures": 0,
+          "errors": []
+        },
+        {
+          "nr": 220,
+          "flags": "0x1200011",
+          "entries": 173,
+          "successes": 173,
+          "failures": 0,
+          "errors": []
+        },
+        {
+          "nr": 435,
+          "flags": "0x3d0f00",
+          "entries": 1639,
+          "successes": 1639,
+          "failures": 0,
+          "errors": []
+        },
+        {
+          "nr": 435,
+          "flags": "0x100004100",
+          "entries": 40,
+          "successes": 40,
+          "failures": 0,
+          "errors": []
+        }
+      ],
+      "clone_success_categories": {
+        "shared_mm_processes": 45,
+        "vfork_successes": 45,
+        "private_mm_processes": 173,
+        "threads": 1639
+      },
+      "category_counts_known_flags_only": true,
+      "parent_return_matching_complete": true,
+      "unknown_clone3_flags": 0,
+      "pending": 0,
+      "collisions": 0,
+      "mmap_prot_flags": [
+        {
+          "prot": 1,
+          "flags": "0x2",
+          "count": 4288
+        },
+        {
+          "prot": 3,
+          "flags": "0x22",
+          "count": 3284
+        },
+        {
+          "prot": 3,
+          "flags": "0x20022",
+          "count": 1865
+        },
+        {
+          "prot": 3,
+          "flags": "0x812",
+          "count": 1621
+        },
+        {
+          "prot": 5,
+          "flags": "0x802",
+          "count": 1621
+        },
+        {
+          "prot": 0,
+          "flags": "0x22",
+          "count": 1091
+        },
+        {
+          "prot": 0,
+          "flags": "0x20022",
+          "count": 1066
+        },
+        {
+          "prot": 3,
+          "flags": "0x32",
+          "count": 580
+        },
+        {
+          "prot": 1,
+          "flags": "0x4002",
+          "count": 101
+        },
+        {
+          "prot": 3,
+          "flags": "0x4001",
+          "count": 2
+        }
+      ],
+      "counts_sha256": "94e3901cb0831c1d881a8d2e3c8aff875166bca81aa4c6113d8fcb78eb1934dc"
+    },
+    "linux": {
+      "syscalls": [
+        {
+          "nr": 226,
+          "count": 416151
+        },
+        {
+          "nr": 98,
+          "count": 183526
+        },
+        {
+          "nr": 291,
+          "count": 67575
+        },
+        {
+          "nr": 78,
+          "count": 66186
+        },
+        {
+          "nr": 56,
+          "count": 35876
+        },
+        {
+          "nr": 63,
+          "count": 24596
+        },
+        {
+          "nr": 57,
+          "count": 20918
+        },
+        {
+          "nr": 222,
+          "count": 15675
+        },
+        {
+          "nr": 215,
+          "count": 9456
+        },
+        {
+          "nr": 64,
+          "count": 8766
+        },
+        {
+          "nr": 135,
+          "count": 8504
+        },
+        {
+          "nr": 80,
+          "count": 5454
+        },
+        {
+          "nr": 132,
+          "count": 5246
+        },
+        {
+          "nr": 61,
+          "count": 4401
+        },
+        {
+          "nr": 62,
+          "count": 3162
+        },
+        {
+          "nr": 79,
+          "count": 2710
+        },
+        {
+          "nr": 214,
+          "count": 2685
+        },
+        {
+          "nr": 25,
+          "count": 2513
+        },
+        {
+          "nr": 134,
+          "count": 2417
+        },
+        {
+          "nr": 17,
+          "count": 2195
+        },
+        {
+          "nr": 99,
+          "count": 2033
+        },
+        {
+          "nr": 123,
+          "count": 1979
+        },
+        {
+          "nr": 293,
+          "count": 1860
+        },
+        {
+          "nr": 178,
+          "count": 1819
+        },
+        {
+          "nr": 29,
+          "count": 1719
+        },
+        {
+          "nr": 435,
+          "count": 1675
+        },
+        {
+          "nr": 233,
+          "count": 1490
+        },
+        {
+          "nr": 93,
+          "count": 1248
+        },
+        {
+          "nr": 35,
+          "count": 1226
+        },
+        {
+          "nr": 73,
+          "count": 1063
+        },
+        {
+          "nr": 34,
+          "count": 1049
+        },
+        {
+          "nr": 167,
+          "count": 1046
+        },
+        {
+          "nr": 278,
+          "count": 783
+        },
+        {
+          "nr": 261,
+          "count": 616
+        },
+        {
+          "nr": 24,
+          "count": 594
+        },
+        {
+          "nr": 439,
+          "count": 535
+        },
+        {
+          "nr": 172,
+          "count": 522
+        },
+        {
+          "nr": 124,
+          "count": 521
+        },
+        {
+          "nr": 59,
+          "count": 394
+        },
+        {
+          "nr": 48,
+          "count": 351
+        },
+        {
+          "nr": 139,
+          "count": 292
+        },
+        {
+          "nr": 276,
+          "count": 277
+        },
+        {
+          "nr": 131,
+          "count": 273
+        },
+        {
+          "nr": 221,
+          "count": 253
+        },
+        {
+          "nr": 260,
+          "count": 233
+        },
+        {
+          "nr": 216,
+          "count": 230
+        },
+        {
+          "nr": 96,
+          "count": 224
+        },
+        {
+          "nr": 94,
+          "count": 216
+        },
+        {
+          "nr": 220,
+          "count": 178
+        },
+        {
+          "nr": 49,
+          "count": 169
+        },
+        {
+          "nr": 199,
+          "count": 160
+        },
+        {
+          "nr": 88,
+          "count": 159
+        },
+        {
+          "nr": 207,
+          "count": 159
+        },
+        {
+          "nr": 67,
+          "count": 126
+        },
+        {
+          "nr": 32,
+          "count": 54
+        },
+        {
+          "nr": 175,
+          "count": 49
+        },
+        {
+          "nr": 68,
+          "count": 44
+        },
+        {
+          "nr": 174,
+          "count": 44
+        },
+        {
+          "nr": 43,
+          "count": 38
+        },
+        {
+          "nr": 160,
+          "count": 29
+        },
+        {
+          "nr": 176,
+          "count": 23
+        },
+        {
+          "nr": 177,
+          "count": 23
+        },
+        {
+          "nr": 21,
+          "count": 11
+        },
+        {
+          "nr": 22,
+          "count": 10
+        },
+        {
+          "nr": 19,
+          "count": 10
+        },
+        {
+          "nr": 20,
+          "count": 10
+        },
+        {
+          "nr": 173,
+          "count": 9
+        },
+        {
+          "nr": 82,
+          "count": 8
+        },
+        {
+          "nr": 223,
+          "count": 4
+        },
+        {
+          "nr": 198,
+          "count": 4
+        },
+        {
+          "nr": 203,
+          "count": 4
+        },
+        {
+          "nr": 166,
+          "count": 4
+        },
+        {
+          "nr": 55,
+          "count": 2
+        },
+        {
+          "nr": 46,
+          "count": 2
+        },
+        {
+          "nr": 53,
+          "count": 2
+        },
+        {
+          "nr": 155,
+          "count": 2
+        },
+        {
+          "nr": 95,
+          "count": 2
+        },
+        {
+          "nr": 37,
+          "count": 1
+        },
+        {
+          "nr": 52,
+          "count": 1
+        },
+        {
+          "nr": 107,
+          "count": 1
+        },
+        {
+          "nr": 110,
+          "count": 1
+        },
+        {
+          "nr": 133,
+          "count": 1
+        },
+        {
+          "nr": 154,
+          "count": 1
+        }
+      ],
+      "ecall_by_priv": [
+        913878,
+        167131,
+        0,
+        0
+      ],
+      "instructions_by_priv": {
+        "user": {
+          "sfence_all": 0,
+          "sfence_page": 0,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 0
+        },
+        "supervisor": {
+          "sfence_all": 754,
+          "sfence_page": 34288,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 47383
+        },
+        "reserved": {
+          "sfence_all": 0,
+          "sfence_page": 0,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 0
+        },
+        "machine": {
+          "sfence_all": 61912,
+          "sfence_page": 898714,
+          "sinval_all": 0,
+          "sinval_page": 0,
+          "fence_i": 102662
+        }
+      },
+      "sfence_total": 995668,
+      "sfence_sinval_total": 995668,
+      "clone_outcomes": [
+        {
+          "nr": 220,
+          "flags": "0x4111",
+          "entries": 5,
+          "successes": 5,
+          "failures": 0,
+          "errors": []
+        },
+        {
+          "nr": 220,
+          "flags": "0x1200011",
+          "entries": 173,
+          "successes": 171,
+          "failures": 0,
+          "errors": []
+        },
+        {
+          "nr": 435,
+          "flags": "0x3d0f00",
+          "entries": 1636,
+          "successes": 1289,
+          "failures": 0,
+          "errors": []
+        },
+        {
+          "nr": 435,
+          "flags": "0x100004100",
+          "entries": 39,
+          "successes": 39,
+          "failures": 0,
+          "errors": []
+        }
+      ],
+      "clone_success_categories": {
+        "shared_mm_processes": 44,
+        "vfork_successes": 44,
+        "private_mm_processes": 171,
+        "threads": 1289
+      },
+      "category_counts_known_flags_only": true,
+      "parent_return_matching_complete": false,
+      "unknown_clone3_flags": 0,
+      "pending": 349,
+      "collisions": 0,
+      "mmap_prot_flags": [
+        {
+          "prot": 1,
+          "flags": "0x2",
+          "count": 4287
+        },
+        {
+          "prot": 3,
+          "flags": "0x22",
+          "count": 3471
+        },
+        {
+          "prot": 3,
+          "flags": "0x20022",
+          "count": 1860
+        },
+        {
+          "prot": 3,
+          "flags": "0x812",
+          "count": 1614
+        },
+        {
+          "prot": 5,
+          "flags": "0x802",
+          "count": 1614
+        },
+        {
+          "prot": 0,
+          "flags": "0x22",
+          "count": 1083
+        },
+        {
+          "prot": 0,
+          "flags": "0x20022",
+          "count": 1066
+        },
+        {
+          "prot": 3,
+          "flags": "0x32",
+          "count": 577
+        },
+        {
+          "prot": 1,
+          "flags": "0x4002",
+          "count": 101
+        },
+        {
+          "prot": 3,
+          "flags": "0x4001",
+          "count": 2
+        }
+      ],
+      "counts_sha256": "38dd25b2737ccc6e4b707749220b630e5f619d623e1d170172bb89280fb053c4"
+    }
+  },
+  "limits": [
+    "One native sample per system/model; screening only.",
+    "Diagnostic emulator precision is not a Venuos production optimization or an official competition result.",
+    "The model affects all address-directed SFENCE instructions; it does not assign causal seconds to a single kernel function.",
+    "Profiles use the official QEMU binary and a separate marker image; elapsed times excluded from native timing.",
+    "Clone outcomes require complete machine-context return matching; entry arguments are not a kernel PID lifecycle identity."
+  ]
+}

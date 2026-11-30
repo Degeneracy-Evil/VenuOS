@@ -1,0 +1,76 @@
+{
+  "off": {
+    "manifest_sha256": "44e5da2ab2d6c5b5b29b74581d01fb2627b8d83c3c154944ca14e4d14841902c",
+    "kernel_sha256": {
+      "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+      "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+    },
+    "disk_sha256": "62976fc473e4ae15115cab9e8a4d3769ece0c5c06781e14882527b256e605b0d",
+    "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+    "driver_sha256": "c14e27cd09d336fabdc24dfc1142ad93a187b4038a91111b27a0af74840795f7",
+    "smp": 12,
+    "memory": "8G"
+  },
+  "on": {
+    "manifest_sha256": "44e9a719f7aba5c1aeb690b340c8ae65ea1a959598098b57e9b0fc09d4203eed",
+    "kernel_sha256": {
+      "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+      "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+    },
+    "disk_sha256": "62976fc473e4ae15115cab9e8a4d3769ece0c5c06781e14882527b256e605b0d",
+    "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+    "driver_sha256": "c14e27cd09d336fabdc24dfc1142ad93a187b4038a91111b27a0af74840795f7",
+    "smp": 12,
+    "memory": "8G"
+  },
+  "manifests_match_except": [
+    "start timestamp",
+    "private disk path",
+    "CPU extension property",
+    "pre-timer assertion of target ISA flag"
+  ],
+  "launch_commands_match_except": [
+    "per-run paths",
+    "HMP socket pathname",
+    "CPU extension property"
+  ],
+  "normalized_command": [
+    "python3",
+    "/home/wzy/Venuos/venuos/scripts/qemu_pinning.py",
+    "--vcpus",
+    "12",
+    "--report",
+    "RUN/rv64-1/affinity.json",
+    "--node",
+    "1",
+    "--",
+    "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64,svvptc=TREATMENT",
+    "-bios",
+    "default",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=RUN/rootfs.img,snapshot=on",
+    "-device",
+    "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+    "-device",
+    "virtio-net-device,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-kernel",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64/assets/rv64/linux.kernel",
+    "-append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "-monitor",
+    "unix:MONITOR,server=on,wait=off"
+  ],
+  "passed": true
+}

@@ -1,0 +1,49 @@
+{
+  "source": "venuos/results/flame-20261128/rv64/entry-ranking.json",
+  "source_sha256": "3086cf6240bfc3567bb436158def08f9584404a96272c00379946f1d50b42f64",
+  "entry": {
+    "id": 2162,
+    "function": "<page_table_generic::frame::Frame<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::map_range_recursive",
+    "address": "0xffffffff80389ad6",
+    "calls": 15006228,
+    "calls_per_host_second": 19689.722323828228,
+    "leaf_samples": 515,
+    "has_link_call_instruction": true,
+    "has_internal_branch_to_entry": false,
+    "observed_as_sample_leaf": true,
+    "callers": [
+      {
+        "id": 2162,
+        "function": "<page_table_generic::frame::Frame<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::map_range_recursive",
+        "calls": 10004099,
+        "percent_of_callee": 66.66631347997645
+      },
+      {
+        "id": 6228,
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::try_clone",
+        "calls": 3523582,
+        "percent_of_callee": 23.480797439569756
+      },
+      {
+        "id": 6154,
+        "function": "<starry_kernel::mm::aspace::backend::cow::CowBackend>::alloc_new_at_sized",
+        "calls": 1472597,
+        "percent_of_callee": 9.81323887655179
+      },
+      {
+        "id": 5892,
+        "function": "<starry_kernel::mm::aspace::AddrSpace>::restore_mapping_preimage_ranges",
+        "calls": 5551,
+        "percent_of_callee": 0.0369913078756367
+      },
+      {
+        "id": 6111,
+        "function": "<starry_kernel::mm::aspace::backend::linear::LinearBackend as starry_kernel::mm::aspace::backend::MappingExecution>::map",
+        "calls": 399,
+        "percent_of_callee": 0.002658896026369851
+      }
+    ]
+  },
+  "nonrecursive_calls": 5002129,
+  "scope": "Prior independent same-ELF full-build function-entry count. Edges are callee then RA-1 owner; exclude self recursion. Not an exact allocation of the current SFENCE instruction count."
+}

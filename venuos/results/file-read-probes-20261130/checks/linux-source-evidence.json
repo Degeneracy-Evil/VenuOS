@@ -1,0 +1,69 @@
+[
+  {
+    "path": "/home/wzy/opt/src/linux-6.12.116/mm/memory.c",
+    "sha256": "134b138551e90a3ce3a4d9f79391d11fdec7d2d79dd34a9eca2739a2eea8c64f",
+    "tag": "v6.12.116",
+    "url": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/mm/memory.c?h=v6.12.116",
+    "excerpts": [
+      {
+        "start": 5299,
+        "end": 5332,
+        "text": "\nstatic vm_fault_t do_read_fault(struct vm_fault *vmf)\n{\n\tvm_fault_t ret = 0;\n\tstruct folio *folio;\n\n\t/*\n\t * Let's call ->map_pages() first and use ->fault() as fallback\n\t * if page by the offset is not ready to be mapped (cold cache or\n\t * something).\n\t */\n\tif (should_fault_around(vmf)) {\n\t\tret = do_fault_around(vmf);\n\t\tif (ret)\n\t\t\treturn ret;\n\t}\n\n\tret = vmf_can_call_fault(vmf);\n\tif (ret)\n\t\treturn ret;\n\n\tret = __do_fault(vmf);\n\tif (unlikely(ret & (VM_FAULT_ERROR | VM_FAULT_NOPAGE | VM_FAULT_RETRY)))\n\t\treturn ret;\n\n\tret |= finish_fault(vmf);\n\tfolio = page_folio(vmf->page);\n\tfolio_unlock(folio);\n\tif (unlikely(ret & (VM_FAULT_ERROR | VM_FAULT_NOPAGE | VM_FAULT_RETRY)))\n\t\tfolio_put(folio);\n\treturn ret;\n}\n\nstatic vm_fault_t do_cow_fault(struct vm_fault *vmf)"
+      },
+      {
+        "start": 5448,
+        "end": 5459,
+        "text": "\t\t\telse\n\t\t\t\tret = VM_FAULT_NOPAGE;\n\n\t\t\tpte_unmap_unlock(vmf->pte, vmf->ptl);\n\t\t}\n\t} else if (!(vmf->flags & FAULT_FLAG_WRITE))\n\t\tret = do_read_fault(vmf);\n\telse if (!(vma->vm_flags & VM_SHARED))\n\t\tret = do_cow_fault(vmf);\n\telse\n\t\tret = do_shared_fault(vmf);\n"
+      }
+    ]
+  },
+  {
+    "path": "/home/wzy/opt/src/linux-6.12.116/mm/filemap.c",
+    "sha256": "23769d15ba72c4a85d6d47b28767004e2a874582e043a5f1f0061192a35a50d3",
+    "tag": "v6.12.116",
+    "url": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/mm/filemap.c?h=v6.12.116",
+    "excerpts": [
+      {
+        "start": 3634,
+        "end": 3675,
+        "text": "vm_fault_t filemap_map_pages(struct vm_fault *vmf,\n\t\t\t     pgoff_t start_pgoff, pgoff_t end_pgoff)\n{\n\tstruct vm_area_struct *vma = vmf->vma;\n\tstruct file *file = vma->vm_file;\n\tstruct address_space *mapping = file->f_mapping;\n\tpgoff_t file_end, last_pgoff = start_pgoff;\n\tunsigned long addr;\n\tXA_STATE(xas, &mapping->i_pages, start_pgoff);\n\tstruct folio *folio;\n\tvm_fault_t ret = 0;\n\tunsigned long rss = 0;\n\tunsigned int nr_pages = 0, mmap_miss = 0, mmap_miss_saved, folio_type;\n\tbool can_map_large;\n\n\t/*\n\t * Recalculate end_pgoff based on file_end before calling\n\t * next_uptodate_folio() to avoid races with concurrent\n\t * truncation.\n\t */\n\tfile_end = DIV_ROUND_UP(i_size_read(mapping->host), PAGE_SIZE) - 1;\n\tend_pgoff = min(end_pgoff, file_end);\n\n\trcu_read_lock();\n\tfolio = next_uptodate_folio(&xas, mapping, end_pgoff);\n\tif (!folio)\n\t\tgoto out;\n\n\t/*\n\t * Do not allow to map with PTEs beyond i_size and with PMD\n\t * across i_size to preserve SIGBUS semantics.\n\t *\n\t * Make an exception for shmem/tmpfs that for long time\n\t * intentionally mapped with PMDs across i_size.\n\t */\n\tcan_map_large = shmem_mapping(mapping) ||\n\t\tfile_end >= folio_next_index(folio);\n\n\tif (can_map_large && filemap_map_pmd(vmf, folio, start_pgoff)) {\n\t\tret = VM_FAULT_NOPAGE;\n\t\tgoto out;\n\t}"
+      }
+    ]
+  },
+  {
+    "path": "/home/wzy/opt/src/linux-6.12.116/mm/mincore.c",
+    "sha256": "ded6ff889675f899e51d8e7abe4bf31f15b4abca5c54805e0d49a960798276b6",
+    "tag": "v6.12.116",
+    "url": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/mm/mincore.c?h=v6.12.116",
+    "excerpts": [
+      {
+        "start": 130,
+        "end": 190,
+        "text": "\t\telse { /* pte is a swap entry */\n\t\t\tswp_entry_t entry = pte_to_swp_entry(pte);\n\n\t\t\tif (non_swap_entry(entry)) {\n\t\t\t\t/*\n\t\t\t\t * migration or hwpoison entries are always\n\t\t\t\t * uptodate\n\t\t\t\t */\n\t\t\t\t*vec = 1;\n\t\t\t} else {\n#ifdef CONFIG_SWAP\n\t\t\t\t*vec = mincore_page(swap_address_space(entry),\n\t\t\t\t\t\t    swap_cache_index(entry));\n#else\n\t\t\t\tWARN_ON(1);\n\t\t\t\t*vec = 1;\n#endif\n\t\t\t}\n\t\t}\n\t\tvec++;\n\t}\n\tpte_unmap_unlock(ptep - 1, ptl);\nout:\n\twalk->private += nr;\n\tcond_resched();\n\treturn 0;\n}\n\nstatic inline bool can_do_mincore(struct vm_area_struct *vma)\n{\n\tif (vma_is_anonymous(vma))\n\t\treturn true;\n\tif (!vma->vm_file)\n\t\treturn false;\n\t/*\n\t * Reveal pagecache information only for non-anonymous mappings that\n\t * correspond to the files the calling process could (if tried) open\n\t * for writing; otherwise we'd be including shared non-exclusive\n\t * mappings, which opens a side channel.\n\t */\n\treturn file_owner_or_capable(vma->vm_file) ||\n\t       file_permission(vma->vm_file, MAY_WRITE) == 0;\n}\n\nstatic const struct mm_walk_ops mincore_walk_ops = {\n\t.pmd_entry\t\t= mincore_pte_range,\n\t.pte_hole\t\t= mincore_unmapped_range,\n\t.hugetlb_entry\t\t= mincore_hugetlb,\n\t.walk_lock\t\t= PGWALK_RDLOCK,\n};\n\n/*\n * Do a chunk of \"sys_mincore()\". We've already checked\n * all the arguments, we hold the mmap semaphore: we should\n * just return the amount of info we're asked for.\n */\nstatic long do_mincore(unsigned long addr, unsigned long pages, unsigned char *vec)\n{\n\tstruct vm_area_struct *vma;\n\tunsigned long end;\n\tint err;"
+      },
+      {
+        "start": 231,
+        "end": 280,
+        "text": "SYSCALL_DEFINE3(mincore, unsigned long, start, size_t, len,\n\t\tunsigned char __user *, vec)\n{\n\tlong retval;\n\tunsigned long pages;\n\tunsigned char *tmp;\n\n\tstart = untagged_addr(start);\n\n\t/* Check the start address: needs to be page-aligned.. */\n\tif (start & ~PAGE_MASK)\n\t\treturn -EINVAL;\n\n\t/* ..and we need to be passed a valid user-space range */\n\tif (!access_ok((void __user *) start, len))\n\t\treturn -ENOMEM;\n\n\t/* This also avoids any overflows on PAGE_ALIGN */\n\tpages = len >> PAGE_SHIFT;\n\tpages += (offset_in_page(len)) != 0;\n\n\tif (!access_ok(vec, pages))\n\t\treturn -EFAULT;\n\n\ttmp = (void *) __get_free_page(GFP_USER);\n\tif (!tmp)\n\t\treturn -EAGAIN;\n\n\tretval = 0;\n\twhile (pages) {\n\t\t/*\n\t\t * Do at most PAGE_SIZE entries per iteration, due to\n\t\t * the temporary buffer size.\n\t\t */\n\t\tmmap_read_lock(current->mm);\n\t\tretval = do_mincore(start, min(pages, PAGE_SIZE), tmp);\n\t\tmmap_read_unlock(current->mm);\n\n\t\tif (retval <= 0)\n\t\t\tbreak;\n\t\tif (copy_to_user(vec, tmp, retval)) {\n\t\t\tretval = -EFAULT;\n\t\t\tbreak;\n\t\t}\n\t\tpages -= retval;\n\t\tvec += retval;\n\t\tstart += retval << PAGE_SHIFT;\n\t\tretval = 0;\n\t}\n\tfree_page((unsigned long) tmp);"
+      }
+    ]
+  },
+  {
+    "path": "/home/wzy/opt/src/linux-6.12.116/mm/mmap.c",
+    "sha256": "b1c0dfc5c7f9dbbb1a07737b68ce90fe77473385129d35ecceef64986ccfef84",
+    "tag": "v6.12.116",
+    "url": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/mm/mmap.c?h=v6.12.116",
+    "excerpts": [
+      {
+        "start": 514,
+        "end": 566,
+        "text": "unsigned long ksys_mmap_pgoff(unsigned long addr, unsigned long len,\n\t\t\t      unsigned long prot, unsigned long flags,\n\t\t\t      unsigned long fd, unsigned long pgoff)\n{\n\tstruct file *file = NULL;\n\tunsigned long retval;\n\n\tif (!(flags & MAP_ANONYMOUS)) {\n\t\taudit_mmap_fd(fd, flags);\n\t\tfile = fget(fd);\n\t\tif (!file)\n\t\t\treturn -EBADF;\n\t\tif (is_file_hugepages(file)) {\n\t\t\tlen = ALIGN(len, huge_page_size(hstate_file(file)));\n\t\t} else if (unlikely(flags & MAP_HUGETLB)) {\n\t\t\tretval = -EINVAL;\n\t\t\tgoto out_fput;\n\t\t}\n\t} else if (flags & MAP_HUGETLB) {\n\t\tstruct hstate *hs;\n\n\t\ths = hstate_sizelog((flags >> MAP_HUGE_SHIFT) & MAP_HUGE_MASK);\n\t\tif (!hs)\n\t\t\treturn -EINVAL;\n\n\t\tlen = ALIGN(len, huge_page_size(hs));\n\t\t/*\n\t\t * VM_NORESERVE is used because the reservations will be\n\t\t * taken when vm_ops->mmap() is called\n\t\t */\n\t\tfile = hugetlb_file_setup(HUGETLB_ANON_FILE, len,\n\t\t\t\tVM_NORESERVE,\n\t\t\t\tHUGETLB_ANONHUGE_INODE,\n\t\t\t\t(flags >> MAP_HUGE_SHIFT) & MAP_HUGE_MASK);\n\t\tif (IS_ERR(file))\n\t\t\treturn PTR_ERR(file);\n\t}\n\n\tretval = vm_mmap_pgoff(file, addr, len, prot, flags, pgoff);\nout_fput:\n\tif (file)\n\t\tfput(file);\n\treturn retval;\n}\n\nSYSCALL_DEFINE6(mmap_pgoff, unsigned long, addr, unsigned long, len,\n\t\tunsigned long, prot, unsigned long, flags,\n\t\tunsigned long, fd, unsigned long, pgoff)\n{\n\treturn ksys_mmap_pgoff(addr, len, prot, flags, fd, pgoff);\n}\n\n#ifdef __ARCH_WANT_SYS_OLD_MMAP"
+      },
+      {
+        "start": 1657,
+        "end": 1668,
+        "text": "SYSCALL_DEFINE2(munmap, unsigned long, addr, size_t, len)\n{\n\taddr = untagged_addr(addr);\n\treturn __vm_munmap(addr, len, true);\n}\n\n\n/*\n * Emulation of deprecated remap_file_pages() syscall.\n */\nSYSCALL_DEFINE5(remap_file_pages, unsigned long, start, unsigned long, size,\n\t\tunsigned long, prot, unsigned long, pgoff, unsigned long, flags)"
+      }
+    ]
+  }
+]

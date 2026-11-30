@@ -1,0 +1,31 @@
+{
+  "kernel_kind": "linux",
+  "assets": {
+    "rv64": {
+      "qemu": "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-build/qemu-system-riscv64",
+      "qemu_sha256": "49a07d3e77d940fb42028e349159870531bbcc4cdcb01ed69f32081146404e7d",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/timing/linux-on-1/rootfs.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 12,
+      "memory": "8G",
+      "kernel_sha256": {
+        "linux.kernel": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+        "linux.config": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53"
+      }
+    }
+  },
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "official_workload": true,
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+  "instrumented": false,
+  "diagnostic_emulator": true,
+  "sfence_page": "on",
+  "measurement": "diagnostic QEMU SFENCE model; not an official score",
+  "frozen_input": "/home/wzy/Venuos/venuos/logs/linux-comparison-rv12-20261127/inputs/linux-rv64",
+  "source_manifest_sha256": "85ac4a94432e694957f9fd22e0966dff835bbf01d5850cafe4fe17c4b771c8fc",
+  "firmware": "/home/wzy/opt/qemu-10.0.2/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin",
+  "firmware_sha256": "0e6f495e3313e6e2a6e7d5a5dd613a76623bc65c230b6058bb60c372331ef12c",
+  "linux_version": "6.12.116"
+}

@@ -1,0 +1,29 @@
+{
+  "original_source": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025",
+  "diagnostic_source": "/home/wzy/Venuos/venuos/logs/sfence-residual-20261129/qemu-src",
+  "changes": {
+    "target/riscv/cpu_cfg.h": {
+      "before_sha256": "5438177c358b74a5f99c9b128caf1dadaa83fcc62243e2aec61f2bb7482ca1f4",
+      "after_sha256": "1c62e387d29c03d9f628b97b39d1a0341901dc5cafe4834eb56aaada6b9aada1"
+    },
+    "target/riscv/cpu.c": {
+      "before_sha256": "a5acfd89cbff849b58e8857502633959a86b001853810e02a0d8d306b8c15a78",
+      "after_sha256": "e88a3434247be69c9b611f0d18c7eec35992ec4caaf107541f1ad320b75aea24"
+    },
+    "target/riscv/helper.h": {
+      "before_sha256": "408652ec3802801798067c0b902be233a8083d8db22b4339ccf600cfb377e102",
+      "after_sha256": "72e203ee3d1e52e6c6c466c45b8d62d2612f5ca9e0ebb5b7d7b22cc2e542e1c6"
+    },
+    "target/riscv/insn_trans/trans_privileged.c.inc": {
+      "before_sha256": "5545cc55241d4be2dcb7317c7a3143b2c5dcbfc33568f3a012cb379eb8e8c345",
+      "after_sha256": "a5b5ce15e282b0573cf5aa4487f18621c4ec89690ce553132e1274092949eec2"
+    },
+    "target/riscv/op_helper.c": {
+      "before_sha256": "c516b43681fdceb859f5f273a9619804337f608561cca6ed8b968e5f8f640ebb",
+      "after_sha256": "60629b446d45682c444e8497dd4517068b92c677883e92169c273ee21600a3c9"
+    }
+  },
+  "scope": "Diagnostic QEMU model only. Same binary off/on, all-address SFENCE and all privilege checks preserved, all ASIDs conservatively flushed for one VA, virtualization retains full flush. No kernel changes.",
+  "diagnostic_qemu_sha256": "49a07d3e77d940fb42028e349159870531bbcc4cdcb01ed69f32081146404e7d",
+  "official_qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704"
+}

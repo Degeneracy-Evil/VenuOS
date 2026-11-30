@@ -1,0 +1,31 @@
+{
+  "qemu": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+  "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+  "args": [
+    "-machine",
+    "virt",
+    "-cpu",
+    "la464",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/translation-recovery-20261130/observe/ps14/rootfs-la64.img,snapshot=on",
+    "-device",
+    "virtio-blk-pci,drive=disk0",
+    "-device",
+    "virtio-net-pci,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-kernel",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64/assets/la64/linux.kernel",
+    "-append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "-gdb",
+    "tcp:127.0.0.1:59943"
+  ],
+  "kernel_sha256": "c493aaaa6ad222d7165793bb851dfcf7c21b61831c69fcb34bc8dab6f87f1ea4"
+}

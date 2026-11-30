@@ -1,0 +1,32 @@
+{
+  "snapshots": {
+    "before": {
+      "begin_ns": 16202731018732291,
+      "end_ns": 16202731022016954,
+      "duration_s": 0.003284663,
+      "counters": {
+        "tb_flush": 0,
+        "tb_invalidate": 9208,
+        "tlb_full": 0,
+        "tlb_partial": 12049,
+        "tlb_elided": 170191
+      },
+      "raw": "i\u001b[K\u001b[Din\u001b[K\u001b[D\u001b[Dinf\u001b[K\u001b[D\u001b[D\u001b[Dinfo\u001b[K\u001b[D\u001b[D\u001b[D\u001b[Dinfo \u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo j\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo ji\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo jit\u001b[K\r\nAccelerator settings:\r\none-insn-per-tb: off\r\n\r\nTranslation buffer state:\r\ngen code size       44578307/1073250304\r\nTB count            80066\r\nTB avg target size  15 max=1910 bytes\r\nTB avg host size    302 bytes (expansion ratio: 19.6)\r\ncross page TB count 98 (0%)\r\ndirect jump count   48781 (60%) (2 jumps=41333 51%)\r\nTB hash buckets     29008/32768 (88.53% head buckets used)\r\nTB hash occupancy   48.89% avg chain occ. Histogram: [0,10)%|▃▁▇▁ █▂▆▁▃|[90,100]%\r\nTB hash avg chain   1.089 buckets. Histogram: 1|█▁▁|3\r\n\r\nStatistics:\r\nTB flush count      0\r\nTB invalidate count 9208\r\nTLB full flushes    0\r\nTLB partial flushes 12049\r\nTLB elided flushes  170191\r\n[TCG profiler not compiled]\r\n(qemu) "
+    },
+    "after": {
+      "begin_ns": 16203428854680682,
+      "end_ns": 16203428937563581,
+      "duration_s": 0.082882899,
+      "counters": {
+        "tb_flush": 1,
+        "tb_invalidate": 9208,
+        "tlb_full": 0,
+        "tlb_partial": 10376692,
+        "tlb_elided": 109269228
+      },
+      "raw": "i\u001b[K\u001b[Din\u001b[K\u001b[D\u001b[Dinf\u001b[K\u001b[D\u001b[D\u001b[Dinfo\u001b[K\u001b[D\u001b[D\u001b[D\u001b[Dinfo \u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo j\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo ji\u001b[K\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[D\u001b[Dinfo jit\u001b[K\r\nAccelerator settings:\r\none-insn-per-tb: off\r\n\r\nTranslation buffer state:\r\ngen code size       993690547/1073250304\r\nTB count            1557292\r\nTB avg target size  18 max=1910 bytes\r\nTB avg host size    377 bytes (expansion ratio: 20.1)\r\ncross page TB count 2035 (0%)\r\ndirect jump count   915029 (58%) (2 jumps=731613 46%)\r\nTB hash buckets     810885/1048576 (77.33% head buckets used)\r\nTB hash occupancy   35.93% avg chain occ. Histogram: [0,10)%|▅ █  ▆▁▃▁▁|[90,100]%\r\nTB hash avg chain   1.023 buckets. Histogram: 1|█▁▁|3\r\n\r\nStatistics:\r\nTB flush count      1\r\nTB invalidate count 9208\r\nTLB full flushes    0\r\nTLB partial flushes 10376692\r\nTLB elided flushes  109269228\r\n[TCG profiler not compiled]\r\n(qemu) "
+    }
+  },
+  "errors": [],
+  "run_monotonic_origin_ns": 16202729061966040
+}

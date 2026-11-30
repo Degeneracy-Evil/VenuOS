@@ -74,5 +74,4 @@
   不要直接提交。
 - 缺陷修复属于 `fix(<crate>):` 提交，必须是最小 hunk + 回归测试，保持可 cherry-pick 回上游；
   禁止把内核整体复制到 `venuos/`、用 `build.rs`/`#[path]` 注入模块，或用 LKM 承载驱动与性能路径。
-- 竞赛相关的验证口径（官方镜像、官方 QEMU、固定 `-smp/-m`、profiling 与计时分离）见
-  `venuos/DEVELOPMENT.md` 第 7 节与 `venuos/BUILDSTORM.md`。
+- 日常调优默认使用 `~/opt/qemu-10.0.2-stlbps/bin` 的已测量 STLBPS 修复版，Venuos 与同架构 Linux 使用相同模拟器；阶段节点再显式切回 `~/opt/qemu-10.0.2/bin` 的比赛版本回归，两组结果分开标注，历史冻结输入不改写。安装与切换见 `venuos/ENVIRONMENT.md` 第 4.3 节；官方镜像、固定 `-smp/-m`、profiling 与计时分离等口径见 `venuos/DEVELOPMENT.md` 第 7 节与 `venuos/BUILDSTORM.md`。

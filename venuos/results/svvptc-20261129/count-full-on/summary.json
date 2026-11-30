@@ -1,0 +1,82 @@
+{
+  "system": "venuos",
+  "totals": {
+    "satp_read": 36477,
+    "satp_write_instruction": 17183,
+    "sfence_global_all": 23219,
+    "sfence_global_page": 6171069,
+    "sfence_asid_all": 16602,
+    "sfence_asid_page": 0,
+    "fence_i": 2772688
+  },
+  "result": {
+    "arch": "rv64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": 722.17,
+    "wall_s": 803.1685802731663,
+    "rss_peak": 3098574848,
+    "mean_cpu_percent": 321.48791865692993,
+    "measurement": "translation-instruction-count",
+    "phases": {
+      "compile_begin_s": 78.95860929973423,
+      "compile_end_s": 802.9739668201655
+    }
+  },
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117
+    ],
+    "memory_policy": "host default; NUMA memory binding not enforced"
+  },
+  "counts_sha256": "8e485aae56d37f3a6ee5e34a6348c2ffbc464ac879f43e1b685a9c21d7a1fbc8",
+  "scope": "Explicit guest markers adjacent to official T0/T1; diagnostic time only; not a performance result."
+}

@@ -1,0 +1,6 @@
+args = ["-nographic", "-m", "512M", "-cpu", "rv64", "-smp", "4", "-device", "nvme,serial=deadbeef,drive=nvm,max_ioqpairs=64,msix_qsize=65", "-drive", "id=nvm,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/svvptc-support-20261129/private-cache-rootfs.img"]
+uefi = false
+to_bin = true
+timeout = 300
+shell_check_steps = [{ shell_prefix = "root@starry:", shell_cmd = "/usr/bin/starry-run-system-tests; rc=$?; if [ \"$rc\" -eq 0 ]; then echo SVVPTC_FILE_PASS; else echo SVVPTC_FILE_FAIL:$rc; fi", success_regex = ["(?m)^SVVPTC_FILE_PASS\\s*$"] }]
+fail_regex = ["(?i)panic", "(?m)^STARRY_SYSTEM_TEST_FAILED", "(?m)^STARRY_GROUPED_TEST_FAILED", "(?m)^SVVPTC_FILE_FAIL", "(?m)^STARRY_SYSTEM_TEST_CLEANUP_TIMEOUT", "(?m)^lockdep fatal violation"]

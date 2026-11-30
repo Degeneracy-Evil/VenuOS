@@ -185,6 +185,13 @@ bitflags::bitflags! {
     }
 }
 
+// Keep speculative residency below the smallest anonymous huge-page size.
+const ANONYMOUS_PREFAULT_LIMIT: usize = if cfg!(feature = "venuos-mmap-prefault-wide") {
+    1024 * 1024
+} else {
+    128 * 1024
+};
+
 pub fn sys_mmap(
     current: &crate::task::UserTaskRef,
     addr: usize,
@@ -373,9 +380,34 @@ pub fn sys_mmap(
             .as_usize()
             .saturating_sub(STACK_GUARD_GAP);
         let limit = VirtAddrRange::new(aspace.base(), VirtAddr::from(upper));
-        find_mapping_start(VirtAddr::from(aligned), aspace.base(), |hint| {
-            aspace.find_free_area(hint, length, limit, align)
-        })?
+        // Prefer a THP-sized hole only for unhinted ordinary private anonymous
+        // mappings. An aligned search is optional: fragmented address spaces
+        // retain the original base-page fallback and exact requested length.
+        let prefer_thp_alignment = cfg!(feature = "venuos-thp-aligned")
+            && anonymous
+            && map_type == MmapFlags::PRIVATE
+            && page_size == PAGE_SIZE_4K
+            && addr == 0
+            && (length.is_multiple_of(PAGE_SIZE_2M)
+                || (cfg!(feature = "venuos-thp-aligned-tail") && length >= PAGE_SIZE_2M))
+            && curr_aspace.transparent_huge_page_mode()
+                == crate::mm::TransparentHugePageMode::Enabled;
+        let alignments: &[usize] = if prefer_thp_alignment {
+            &[PAGE_SIZE_2M, PAGE_SIZE_4K]
+        } else {
+            &[align]
+        };
+        find_mapping_start(
+            VirtAddr::from(aligned),
+            aspace.base(),
+            alignments,
+            |hint, align| {
+                // The gap search requires an aligned span. Reserve padding
+                // only in this query; the published VMA keeps its exact length.
+                let search_size = checked_align_up(length, align).ok()?;
+                aspace.find_free_area(hint, search_size, limit, align)
+            },
+        )?
     };
 
     // IonBufferFile 特殊处理：直接线性映射物理地址，跳过通用 file_mmap/device_mmap 路径。
@@ -776,6 +808,20 @@ pub fn sys_mmap(
     let populate = map_flags.intersects(MmapFlags::POPULATE | MmapFlags::LOCKED);
     let replace_existing =
         map_flags.contains(MmapFlags::FIXED) && !map_flags.contains(MmapFlags::FIXED_NOREPLACE);
+    // Bound speculative physical residency without changing the requested
+    // range, explicit population, fixed placement, or stack policy.
+    let optional_prefault = cfg!(feature = "venuos-mmap-prefault")
+        && anonymous
+        && map_type == MmapFlags::PRIVATE
+        && page_size == PAGE_SIZE_4K
+        && addr == 0
+        && length <= ANONYMOUS_PREFAULT_LIMIT
+        && !populate
+        && !map_flags.intersects(
+            MmapFlags::FIXED | MmapFlags::FIXED_NOREPLACE | MmapFlags::STACK | MmapFlags::NORESERVE,
+        )
+        && reported_mapping_flags.contains(MappingFlags::READ | MappingFlags::WRITE)
+        && !reported_mapping_flags.contains(MappingFlags::EXECUTE);
     let maximum_mapping_flags = maximum_mapping_flags_for_backend(&backend, mapping_flags);
     let permissions = crate::mm::MappingPermissions {
         current: mapping_flags,
@@ -787,15 +833,21 @@ pub fn sys_mmap(
         && page_size == PAGE_SIZE_4K
         && !replace_existing
         && !populate
+        && !optional_prefault
         && aspace.try_append_anonymous_mapping(start, length, permissions)?;
     if !appended {
+        let mut publication =
+            MappingPublication::mmap(replace_existing, lock_mode, mapping_memlock_limit);
+        if optional_prefault {
+            publication = publication.with_optional_prefault();
+        }
         aspace.map_with_permissions_publication(
             start,
             length,
             permissions,
             populate,
             backend,
-            MappingPublication::mmap(replace_existing, lock_mode, mapping_memlock_limit),
+            publication,
         )?;
     }
     drop(aspace);

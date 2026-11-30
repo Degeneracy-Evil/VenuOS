@@ -290,6 +290,7 @@ impl PreemptExitOrigin {
 }
 
 #[cfg(not(test))]
+#[inline]
 fn exit_lock_preempt(origin: PreemptExitOrigin, token: cpu_local::PreemptionToken) {
     let irq_return = origin.is_irq_return();
     assert!(
@@ -299,7 +300,13 @@ fn exit_lock_preempt(origin: PreemptExitOrigin, token: cpu_local::PreemptionToke
     let cpu_local::PreemptionExit::Pending(pending) = cpu_local::finish_preemption(token) else {
         return;
     };
+    finish_pending_preempt_exit(origin, pending);
+}
 
+#[cfg(not(test))]
+#[cold]
+fn finish_pending_preempt_exit(origin: PreemptExitOrigin, pending: cpu_local::PendingPreemption) {
+    let irq_return = origin.is_irq_return();
     // Like Linux's preempt_count_dec_and_test(), only the final pending exit
     // enters the IRQ-excluded scheduling path. The retained depth pins this
     // execution until the scheduler baton or pending.release() consumes it.
@@ -376,12 +383,18 @@ fn claim_preempt_exit_scheduler(origin: PreemptExitOrigin, irqs_were_enabled: bo
 #[inline(always)]
 pub(crate) fn enter_lock_preempt() -> Option<cpu_local::PreemptionToken> {
     if !ax_cpu::interrupt::irqs_enabled() {
-        let state = read_state();
-        if state.owns_cpu_context()
-            || (state.irq.is_clear()
-                && state.preempt.is_clear()
-                && with_current_cpu_pin(in_hard_irq_on))
-        {
+        // SAFETY: local IRQs stay disabled throughout this non-escaping
+        // observation. It cannot block or enable IRQs, so it retains this CPU
+        // and excludes ordinary guard-state writers for the complete read.
+        let already_owned = unsafe {
+            cpu_local::with_cpu_pin(|pin| {
+                let state = RUNTIME_GUARD_STATE.with_current(pin, |state| *state);
+                state.owns_cpu_context()
+                    || (state.irq.is_clear() && state.preempt.is_clear() && in_hard_irq_on(pin))
+            })
+        }
+        .unwrap_or_else(|error| panic!("runtime CPU-local state is invalid: {error}"));
+        if already_owned {
             return None;
         }
     }

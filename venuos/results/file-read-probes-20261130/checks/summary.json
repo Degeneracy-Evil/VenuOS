@@ -1,0 +1,6686 @@
+{
+  "rows": [
+    {
+      "case": "pread_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "pread_hot",
+                  "sample": 1,
+                  "ns": 19817000,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 2,
+                  "ns": 19898600,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 3,
+                  "ns": 19926800,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                }
+              ],
+              "median_ms": 19.8986,
+              "range_ms": [
+                19.817,
+                19.9268
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "pread_hot",
+                  "sample": 1,
+                  "ns": 22400600,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 2,
+                  "ns": 22008500,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 3,
+                  "ns": 22100300,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                }
+              ],
+              "median_ms": 22.1003,
+              "range_ms": [
+                22.0085,
+                22.4006
+              ]
+            }
+          },
+          "venuos_over_linux": 0.9003769179603895
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "pread_hot",
+                  "sample": 1,
+                  "ns": 19230520,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 2,
+                  "ns": 19833990,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 3,
+                  "ns": 19121450,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                }
+              ],
+              "median_ms": 19.23052,
+              "range_ms": [
+                19.12145,
+                19.83399
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "pread_hot",
+                  "sample": 1,
+                  "ns": 6738670,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 2,
+                  "ns": 6431310,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                },
+                {
+                  "case": "pread_hot",
+                  "sample": 3,
+                  "ns": 6887370,
+                  "operations": 16777216,
+                  "bytes": 16777216,
+                  "check": "000000000000005a"
+                }
+              ],
+              "median_ms": 6.73867,
+              "range_ms": [
+                6.43131,
+                6.88737
+              ]
+            }
+          },
+          "venuos_over_linux": 2.8537560082330784
+        }
+      }
+    },
+    {
+      "case": "private_rw_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_map",
+                  "sample": 1,
+                  "ns": 261200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 2,
+                  "ns": 242100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 3,
+                  "ns": 236000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.2421,
+              "range_ms": [
+                0.236,
+                0.2612
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_map",
+                  "sample": 1,
+                  "ns": 89800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 2,
+                  "ns": 91200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 3,
+                  "ns": 85300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.0898,
+              "range_ms": [
+                0.0853,
+                0.0912
+              ]
+            }
+          },
+          "venuos_over_linux": 2.6959910913140313
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_map",
+                  "sample": 1,
+                  "ns": 254760,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 2,
+                  "ns": 221820,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 3,
+                  "ns": 227030,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.22703,
+              "range_ms": [
+                0.22182,
+                0.25476
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_map",
+                  "sample": 1,
+                  "ns": 80890,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 2,
+                  "ns": 86650,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_map",
+                  "sample": 3,
+                  "ns": 78530,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.08089,
+              "range_ms": [
+                0.07853,
+                0.08665
+              ]
+            }
+          },
+          "venuos_over_linux": 2.806651007541105
+        }
+      }
+    },
+    {
+      "case": "private_rw_first",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_first",
+                  "sample": 1,
+                  "ns": 151123500,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 2,
+                  "ns": 144403800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 3,
+                  "ns": 145398500,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 145.3985,
+              "range_ms": [
+                144.4038,
+                151.1235
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_first",
+                  "sample": 1,
+                  "ns": 6994700,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 2,
+                  "ns": 6831000,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 3,
+                  "ns": 6950000,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 6.95,
+              "range_ms": [
+                6.831,
+                6.9947
+              ]
+            }
+          },
+          "venuos_over_linux": 20.920647482014388
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_first",
+                  "sample": 1,
+                  "ns": 332710670,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 2,
+                  "ns": 323379220,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 3,
+                  "ns": 329096810,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 329.09681,
+              "range_ms": [
+                323.37922,
+                332.71067
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_first",
+                  "sample": 1,
+                  "ns": 3104250,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 2,
+                  "ns": 3030920,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_first",
+                  "sample": 3,
+                  "ns": 3217270,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 3.10425,
+              "range_ms": [
+                3.03092,
+                3.21727
+              ]
+            }
+          },
+          "venuos_over_linux": 106.014918257228
+        }
+      }
+    },
+    {
+      "case": "private_rw_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_hot",
+                  "sample": 1,
+                  "ns": 811800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 2,
+                  "ns": 831100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 3,
+                  "ns": 842200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 0.8311,
+              "range_ms": [
+                0.8118,
+                0.8422
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_hot",
+                  "sample": 1,
+                  "ns": 1048300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 2,
+                  "ns": 1071700,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 3,
+                  "ns": 1039400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.0483,
+              "range_ms": [
+                1.0394,
+                1.0717
+              ]
+            }
+          },
+          "venuos_over_linux": 0.7928074024611275
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_hot",
+                  "sample": 1,
+                  "ns": 2481080,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 2,
+                  "ns": 2296900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 3,
+                  "ns": 2416060,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 2.41606,
+              "range_ms": [
+                2.2969,
+                2.48108
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_hot",
+                  "sample": 1,
+                  "ns": 1400300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 2,
+                  "ns": 1367700,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_hot",
+                  "sample": 3,
+                  "ns": 1453390,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.4003,
+              "range_ms": [
+                1.3677,
+                1.45339
+              ]
+            }
+          },
+          "venuos_over_linux": 1.725387416982075
+        }
+      }
+    },
+    {
+      "case": "private_rw_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 1,
+                  "ns": 31283900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 2,
+                  "ns": 31699000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 3,
+                  "ns": 31588700,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 31.5887,
+              "range_ms": [
+                31.2839,
+                31.699
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 1,
+                  "ns": 4489000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 2,
+                  "ns": 4219000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 3,
+                  "ns": 4279000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 4.279,
+              "range_ms": [
+                4.219,
+                4.489
+              ]
+            }
+          },
+          "venuos_over_linux": 7.382262210796915
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 1,
+                  "ns": 31771870,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 2,
+                  "ns": 27490810,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 3,
+                  "ns": 27731980,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 27.73198,
+              "range_ms": [
+                27.49081,
+                31.77187
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 1,
+                  "ns": 542990,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 2,
+                  "ns": 505940,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_unmap",
+                  "sample": 3,
+                  "ns": 520140,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.52014,
+              "range_ms": [
+                0.50594,
+                0.54299
+              ]
+            }
+          },
+          "venuos_over_linux": 53.31637636021071
+        }
+      }
+    },
+    {
+      "case": "private_ro_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_map",
+                  "sample": 1,
+                  "ns": 139600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 2,
+                  "ns": 131800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 3,
+                  "ns": 134400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.1344,
+              "range_ms": [
+                0.1318,
+                0.1396
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_map",
+                  "sample": 1,
+                  "ns": 66400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 2,
+                  "ns": 69200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 3,
+                  "ns": 62400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.0664,
+              "range_ms": [
+                0.0624,
+                0.0692
+              ]
+            }
+          },
+          "venuos_over_linux": 2.0240963855421685
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_map",
+                  "sample": 1,
+                  "ns": 165860,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 2,
+                  "ns": 176660,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 3,
+                  "ns": 157030,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.16586,
+              "range_ms": [
+                0.15703,
+                0.17666
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_map",
+                  "sample": 1,
+                  "ns": 61680,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 2,
+                  "ns": 53340,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_map",
+                  "sample": 3,
+                  "ns": 58850,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.05885,
+              "range_ms": [
+                0.05334,
+                0.06168
+              ]
+            }
+          },
+          "venuos_over_linux": 2.818351741716228
+        }
+      }
+    },
+    {
+      "case": "private_ro_first",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_first",
+                  "sample": 1,
+                  "ns": 91533100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 2,
+                  "ns": 91774400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 3,
+                  "ns": 92569900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 91.7744,
+              "range_ms": [
+                91.5331,
+                92.5699
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_first",
+                  "sample": 1,
+                  "ns": 6934200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 2,
+                  "ns": 6802800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 3,
+                  "ns": 6986200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 6.9342,
+              "range_ms": [
+                6.8028,
+                6.9862
+              ]
+            }
+          },
+          "venuos_over_linux": 13.235037927951314
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_first",
+                  "sample": 1,
+                  "ns": 132988980,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 2,
+                  "ns": 123693810,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 3,
+                  "ns": 122671340,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 123.69381,
+              "range_ms": [
+                122.67134,
+                132.98898
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_first",
+                  "sample": 1,
+                  "ns": 2911160,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 2,
+                  "ns": 3051890,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_first",
+                  "sample": 3,
+                  "ns": 3141100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 3.05189,
+              "range_ms": [
+                2.91116,
+                3.1411
+              ]
+            }
+          },
+          "venuos_over_linux": 40.53023208569116
+        }
+      }
+    },
+    {
+      "case": "private_ro_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_hot",
+                  "sample": 1,
+                  "ns": 792300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 2,
+                  "ns": 798500,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 3,
+                  "ns": 821900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 0.7985,
+              "range_ms": [
+                0.7923,
+                0.8219
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_hot",
+                  "sample": 1,
+                  "ns": 987800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 2,
+                  "ns": 999100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 3,
+                  "ns": 1002200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 0.9991,
+              "range_ms": [
+                0.9878,
+                1.0022
+              ]
+            }
+          },
+          "venuos_over_linux": 0.7992192973676309
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_hot",
+                  "sample": 1,
+                  "ns": 1713080,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 2,
+                  "ns": 1778320,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 3,
+                  "ns": 2007700,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.77832,
+              "range_ms": [
+                1.71308,
+                2.0077
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_hot",
+                  "sample": 1,
+                  "ns": 1327900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 2,
+                  "ns": 1350650,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_ro_hot",
+                  "sample": 3,
+                  "ns": 1343720,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.34372,
+              "range_ms": [
+                1.3279,
+                1.35065
+              ]
+            }
+          },
+          "venuos_over_linux": 1.323430476587384
+        }
+      }
+    },
+    {
+      "case": "private_ro_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 1,
+                  "ns": 29871300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 2,
+                  "ns": 30193600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 3,
+                  "ns": 29982900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 29.9829,
+              "range_ms": [
+                29.8713,
+                30.1936
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 1,
+                  "ns": 4283200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 2,
+                  "ns": 4137600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 3,
+                  "ns": 4221500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 4.2215,
+              "range_ms": [
+                4.1376,
+                4.2832
+              ]
+            }
+          },
+          "venuos_over_linux": 7.1024280469027605
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 1,
+                  "ns": 30788320,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 2,
+                  "ns": 26858660,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 3,
+                  "ns": 26832530,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 26.85866,
+              "range_ms": [
+                26.83253,
+                30.78832
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 1,
+                  "ns": 468880,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 2,
+                  "ns": 395950,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_unmap",
+                  "sample": 3,
+                  "ns": 406530,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.40653,
+              "range_ms": [
+                0.39595,
+                0.46888
+              ]
+            }
+          },
+          "venuos_over_linux": 66.06808845595651
+        }
+      }
+    },
+    {
+      "case": "shared_ro_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_map",
+                  "sample": 1,
+                  "ns": 1101400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 2,
+                  "ns": 1135800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 3,
+                  "ns": 1120400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 1.1204,
+              "range_ms": [
+                1.1014,
+                1.1358
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_map",
+                  "sample": 1,
+                  "ns": 169900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 2,
+                  "ns": 167800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 3,
+                  "ns": 189100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.1699,
+              "range_ms": [
+                0.1678,
+                0.1891
+              ]
+            }
+          },
+          "venuos_over_linux": 6.594467333725722
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_map",
+                  "sample": 1,
+                  "ns": 765740,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 2,
+                  "ns": 757570,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 3,
+                  "ns": 761820,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.76182,
+              "range_ms": [
+                0.75757,
+                0.76574
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_map",
+                  "sample": 1,
+                  "ns": 141870,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 2,
+                  "ns": 152220,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_map",
+                  "sample": 3,
+                  "ns": 151710,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.15171,
+              "range_ms": [
+                0.14187,
+                0.15222
+              ]
+            }
+          },
+          "venuos_over_linux": 5.021554281194384
+        }
+      }
+    },
+    {
+      "case": "shared_ro_first",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_first",
+                  "sample": 1,
+                  "ns": 139698700,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 2,
+                  "ns": 134653800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 3,
+                  "ns": 134746600,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 134.7466,
+              "range_ms": [
+                134.6538,
+                139.6987
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_first",
+                  "sample": 1,
+                  "ns": 6949500,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 2,
+                  "ns": 6809600,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 3,
+                  "ns": 7109600,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 6.9495,
+              "range_ms": [
+                6.8096,
+                7.1096
+              ]
+            }
+          },
+          "venuos_over_linux": 19.389394920497878
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_first",
+                  "sample": 1,
+                  "ns": 288039480,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 2,
+                  "ns": 279707470,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 3,
+                  "ns": 284877330,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 284.87733,
+              "range_ms": [
+                279.70747,
+                288.03948
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_first",
+                  "sample": 1,
+                  "ns": 3019430,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 2,
+                  "ns": 3019980,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_first",
+                  "sample": 3,
+                  "ns": 3026940,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 3.01998,
+              "range_ms": [
+                3.01943,
+                3.02694
+              ]
+            }
+          },
+          "venuos_over_linux": 94.330866429579
+        }
+      }
+    },
+    {
+      "case": "shared_ro_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 1,
+                  "ns": 860500,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 2,
+                  "ns": 841200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 3,
+                  "ns": 863800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 0.8605,
+              "range_ms": [
+                0.8412,
+                0.8638
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 1,
+                  "ns": 1033100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 2,
+                  "ns": 1043300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 3,
+                  "ns": 973000,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.0331,
+              "range_ms": [
+                0.973,
+                1.0433
+              ]
+            }
+          },
+          "venuos_over_linux": 0.8329300164553287
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 1,
+                  "ns": 2302250,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 2,
+                  "ns": 2365290,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 3,
+                  "ns": 2329850,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 2.32985,
+              "range_ms": [
+                2.30225,
+                2.36529
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 1,
+                  "ns": 1328720,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 2,
+                  "ns": 1435680,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "shared_ro_hot",
+                  "sample": 3,
+                  "ns": 1338010,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.33801,
+              "range_ms": [
+                1.32872,
+                1.43568
+              ]
+            }
+          },
+          "venuos_over_linux": 1.7412799605384115
+        }
+      }
+    },
+    {
+      "case": "shared_ro_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 1,
+                  "ns": 36383400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 2,
+                  "ns": 36557500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 3,
+                  "ns": 36789100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 36.5575,
+              "range_ms": [
+                36.3834,
+                36.7891
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 1,
+                  "ns": 4303500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 2,
+                  "ns": 4168800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 3,
+                  "ns": 4258900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 4.2589,
+              "range_ms": [
+                4.1688,
+                4.3035
+              ]
+            }
+          },
+          "venuos_over_linux": 8.5837892413534
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 1,
+                  "ns": 34658200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 2,
+                  "ns": 34590040,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 3,
+                  "ns": 34400290,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 34.59004,
+              "range_ms": [
+                34.40029,
+                34.6582
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 1,
+                  "ns": 421030,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 2,
+                  "ns": 420830,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "shared_ro_unmap",
+                  "sample": 3,
+                  "ns": 413420,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.42083,
+              "range_ms": [
+                0.41342,
+                0.42103
+              ]
+            }
+          },
+          "venuos_over_linux": 82.19480550340994
+        }
+      }
+    },
+    {
+      "case": "private_rw_sparse_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 1,
+                  "ns": 129100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 2,
+                  "ns": 131600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 3,
+                  "ns": 125000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.1291,
+              "range_ms": [
+                0.125,
+                0.1316
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 1,
+                  "ns": 68900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 2,
+                  "ns": 73800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 3,
+                  "ns": 87200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.0738,
+              "range_ms": [
+                0.0689,
+                0.0872
+              ]
+            }
+          },
+          "venuos_over_linux": 1.749322493224932
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 1,
+                  "ns": 163130,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 2,
+                  "ns": 162440,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 3,
+                  "ns": 159520,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.16244,
+              "range_ms": [
+                0.15952,
+                0.16313
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 1,
+                  "ns": 58660,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 2,
+                  "ns": 57700,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_map",
+                  "sample": 3,
+                  "ns": 57360,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.0577,
+              "range_ms": [
+                0.05736,
+                0.05866
+              ]
+            }
+          },
+          "venuos_over_linux": 2.8152512998266896
+        }
+      }
+    },
+    {
+      "case": "private_rw_sparse_first",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 1,
+                  "ns": 4966300,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 2,
+                  "ns": 4791900,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 3,
+                  "ns": 4819500,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 4.8195,
+              "range_ms": [
+                4.7919,
+                4.9663
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 1,
+                  "ns": 3013000,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 2,
+                  "ns": 2917000,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 3,
+                  "ns": 3165100,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 3.013,
+              "range_ms": [
+                2.917,
+                3.1651
+              ]
+            }
+          },
+          "venuos_over_linux": 1.5995685363425156
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 1,
+                  "ns": 9901940,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 2,
+                  "ns": 9997670,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 3,
+                  "ns": 10197690,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 9.99767,
+              "range_ms": [
+                9.90194,
+                10.19769
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 1,
+                  "ns": 1164650,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 2,
+                  "ns": 1436600,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_first",
+                  "sample": 3,
+                  "ns": 1182430,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 1.18243,
+              "range_ms": [
+                1.16465,
+                1.4366
+              ]
+            }
+          },
+          "venuos_over_linux": 8.455189736390313
+        }
+      }
+    },
+    {
+      "case": "private_rw_sparse_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 1,
+                  "ns": 34700,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 2,
+                  "ns": 36100,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 3,
+                  "ns": 36400,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.0361,
+              "range_ms": [
+                0.0347,
+                0.0364
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 1,
+                  "ns": 37100,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 2,
+                  "ns": 35600,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 3,
+                  "ns": 36600,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.0366,
+              "range_ms": [
+                0.0356,
+                0.0371
+              ]
+            }
+          },
+          "venuos_over_linux": 0.9863387978142076
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 1,
+                  "ns": 118250,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 2,
+                  "ns": 121680,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 3,
+                  "ns": 133020,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.12168,
+              "range_ms": [
+                0.11825,
+                0.13302
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 1,
+                  "ns": 188520,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 2,
+                  "ns": 195260,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_rw_sparse_hot",
+                  "sample": 3,
+                  "ns": 197820,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.19526,
+              "range_ms": [
+                0.18852,
+                0.19782
+              ]
+            }
+          },
+          "venuos_over_linux": 0.6231691078561917
+        }
+      }
+    },
+    {
+      "case": "private_rw_sparse_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 1,
+                  "ns": 1519300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 2,
+                  "ns": 1495200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 3,
+                  "ns": 1506400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 1.5064,
+              "range_ms": [
+                1.4952,
+                1.5193
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 1,
+                  "ns": 2155200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 2,
+                  "ns": 2206900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 3,
+                  "ns": 2315300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 2.2069,
+              "range_ms": [
+                2.1552,
+                2.3153
+              ]
+            }
+          },
+          "venuos_over_linux": 0.6825864334586976
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 1,
+                  "ns": 1484600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 2,
+                  "ns": 1459760,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 3,
+                  "ns": 1443860,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 1.45976,
+              "range_ms": [
+                1.44386,
+                1.4846
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 1,
+                  "ns": 256290,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 2,
+                  "ns": 250310,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_sparse_unmap",
+                  "sample": 3,
+                  "ns": 251430,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.25143,
+              "range_ms": [
+                0.25031,
+                0.25629
+              ]
+            }
+          },
+          "venuos_over_linux": 5.805830648689496
+        }
+      }
+    },
+    {
+      "case": "private_ro_sparse_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 1,
+                  "ns": 128300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 2,
+                  "ns": 127000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 3,
+                  "ns": 123700,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.127,
+              "range_ms": [
+                0.1237,
+                0.1283
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 1,
+                  "ns": 63400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 2,
+                  "ns": 82100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 3,
+                  "ns": 62100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.0634,
+              "range_ms": [
+                0.0621,
+                0.0821
+              ]
+            }
+          },
+          "venuos_over_linux": 2.003154574132492
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 1,
+                  "ns": 152190,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 2,
+                  "ns": 151240,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 3,
+                  "ns": 155440,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.15219,
+              "range_ms": [
+                0.15124,
+                0.15544
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 1,
+                  "ns": 55020,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 2,
+                  "ns": 49830,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_map",
+                  "sample": 3,
+                  "ns": 54630,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.05463,
+              "range_ms": [
+                0.04983,
+                0.05502
+              ]
+            }
+          },
+          "venuos_over_linux": 2.785831960461285
+        }
+      }
+    },
+    {
+      "case": "private_ro_sparse_first",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 1,
+                  "ns": 90308500,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 2,
+                  "ns": 90224200,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 3,
+                  "ns": 91957900,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 90.3085,
+              "range_ms": [
+                90.2242,
+                91.9579
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 1,
+                  "ns": 3048300,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 2,
+                  "ns": 2956100,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 3,
+                  "ns": 3038900,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 3.0389,
+              "range_ms": [
+                2.9561,
+                3.0483
+              ]
+            }
+          },
+          "venuos_over_linux": 29.717496462535784
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 1,
+                  "ns": 123070910,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 2,
+                  "ns": 122724460,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 3,
+                  "ns": 122463670,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 122.72446,
+              "range_ms": [
+                122.46367,
+                123.07091
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 1,
+                  "ns": 1196510,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 2,
+                  "ns": 1350910,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_first",
+                  "sample": 3,
+                  "ns": 1163470,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 1.19651,
+              "range_ms": [
+                1.16347,
+                1.35091
+              ]
+            }
+          },
+          "venuos_over_linux": 102.56868726546372
+        }
+      }
+    },
+    {
+      "case": "private_ro_sparse_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 1,
+                  "ns": 36000,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 2,
+                  "ns": 36300,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 3,
+                  "ns": 34800,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.036,
+              "range_ms": [
+                0.0348,
+                0.0363
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 1,
+                  "ns": 37000,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 2,
+                  "ns": 36700,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 3,
+                  "ns": 36600,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.0367,
+              "range_ms": [
+                0.0366,
+                0.037
+              ]
+            }
+          },
+          "venuos_over_linux": 0.980926430517711
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 1,
+                  "ns": 132400,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 2,
+                  "ns": 126440,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 3,
+                  "ns": 155670,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.1324,
+              "range_ms": [
+                0.12644,
+                0.15567
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 1,
+                  "ns": 188350,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 2,
+                  "ns": 205790,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                },
+                {
+                  "case": "private_ro_sparse_hot",
+                  "sample": 3,
+                  "ns": 190260,
+                  "operations": 128,
+                  "bytes": 16777216,
+                  "check": "2d2d2d2d2d2d2d00"
+                }
+              ],
+              "median_ms": 0.19026,
+              "range_ms": [
+                0.18835,
+                0.20579
+              ]
+            }
+          },
+          "venuos_over_linux": 0.6958898349626825
+        }
+      }
+    },
+    {
+      "case": "private_ro_sparse_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 1,
+                  "ns": 29605500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 2,
+                  "ns": 30086200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 3,
+                  "ns": 29890500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 29.8905,
+              "range_ms": [
+                29.6055,
+                30.0862
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 1,
+                  "ns": 2181500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 2,
+                  "ns": 2305100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 3,
+                  "ns": 2199900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 2.1999,
+              "range_ms": [
+                2.1815,
+                2.3051
+              ]
+            }
+          },
+          "venuos_over_linux": 13.587208509477703
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 1,
+                  "ns": 27108450,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 2,
+                  "ns": 26734290,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 3,
+                  "ns": 26976160,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 26.97616,
+              "range_ms": [
+                26.73429,
+                27.10845
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 1,
+                  "ns": 257280,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 2,
+                  "ns": 257410,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_ro_sparse_unmap",
+                  "sample": 3,
+                  "ns": 259010,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.25741,
+              "range_ms": [
+                0.25728,
+                0.25901
+              ]
+            }
+          },
+          "venuos_over_linux": 104.798414979993
+        }
+      }
+    },
+    {
+      "case": "private_rw_alias_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 1,
+                  "ns": 111000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 2,
+                  "ns": 121200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 3,
+                  "ns": 104100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.111,
+              "range_ms": [
+                0.1041,
+                0.1212
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 1,
+                  "ns": 90800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 2,
+                  "ns": 88800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 3,
+                  "ns": 89600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.0896,
+              "range_ms": [
+                0.0888,
+                0.0908
+              ]
+            }
+          },
+          "venuos_over_linux": 1.2388392857142858
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 1,
+                  "ns": 179130,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 2,
+                  "ns": 167090,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 3,
+                  "ns": 166610,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.16709,
+              "range_ms": [
+                0.16661,
+                0.17913
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 1,
+                  "ns": 94360,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 2,
+                  "ns": 105440,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_map",
+                  "sample": 3,
+                  "ns": 95810,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.09581,
+              "range_ms": [
+                0.09436,
+                0.10544
+              ]
+            }
+          },
+          "venuos_over_linux": 1.7439724454649825
+        }
+      }
+    },
+    {
+      "case": "private_rw_alias_first",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 1,
+                  "ns": 144860900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 2,
+                  "ns": 138331100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 3,
+                  "ns": 138385900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 138.3859,
+              "range_ms": [
+                138.3311,
+                144.8609
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 1,
+                  "ns": 5545800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 2,
+                  "ns": 5508800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 3,
+                  "ns": 5559800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 5.5458,
+              "range_ms": [
+                5.5088,
+                5.5598
+              ]
+            }
+          },
+          "venuos_over_linux": 24.953279959609073
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 1,
+                  "ns": 311396630,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 2,
+                  "ns": 308026580,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 3,
+                  "ns": 312212060,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 311.39663,
+              "range_ms": [
+                308.02658,
+                312.21206
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 1,
+                  "ns": 2693400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 2,
+                  "ns": 2956790,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_first",
+                  "sample": 3,
+                  "ns": 2812210,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 2.81221,
+              "range_ms": [
+                2.6934,
+                2.95679
+              ]
+            }
+          },
+          "venuos_over_linux": 110.73021929372274
+        }
+      }
+    },
+    {
+      "case": "private_rw_alias_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 1,
+                  "ns": 804500,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 2,
+                  "ns": 785400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 3,
+                  "ns": 811200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 0.8045,
+              "range_ms": [
+                0.7854,
+                0.8112
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 1,
+                  "ns": 989400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 2,
+                  "ns": 1069200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 3,
+                  "ns": 1010200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.0102,
+              "range_ms": [
+                0.9894,
+                1.0692
+              ]
+            }
+          },
+          "venuos_over_linux": 0.7963769550584043
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 1,
+                  "ns": 2264670,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 2,
+                  "ns": 2337420,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 3,
+                  "ns": 2394020,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 2.33742,
+              "range_ms": [
+                2.26467,
+                2.39402
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 1,
+                  "ns": 1302340,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 2,
+                  "ns": 1475980,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_alias_hot",
+                  "sample": 3,
+                  "ns": 1326290,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.32629,
+              "range_ms": [
+                1.30234,
+                1.47598
+              ]
+            }
+          },
+          "venuos_over_linux": 1.7623747445882876
+        }
+      }
+    },
+    {
+      "case": "private_rw_alias_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 1,
+                  "ns": 18462100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 2,
+                  "ns": 19024200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 3,
+                  "ns": 18602200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 18.6022,
+              "range_ms": [
+                18.4621,
+                19.0242
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 1,
+                  "ns": 2778300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 2,
+                  "ns": 2856500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 3,
+                  "ns": 2872800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 2.8565,
+              "range_ms": [
+                2.7783,
+                2.8728
+              ]
+            }
+          },
+          "venuos_over_linux": 6.51223525293191
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 1,
+                  "ns": 18718450,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 2,
+                  "ns": 18067160,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 3,
+                  "ns": 18339680,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 18.33968,
+              "range_ms": [
+                18.06716,
+                18.71845
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 1,
+                  "ns": 271900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 2,
+                  "ns": 292750,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_alias_unmap",
+                  "sample": 3,
+                  "ns": 264570,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.2719,
+              "range_ms": [
+                0.26457,
+                0.29275
+              ]
+            }
+          },
+          "venuos_over_linux": 67.45009194556823
+        }
+      }
+    },
+    {
+      "case": "private_rw_remap_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 1,
+                  "ns": 124600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 2,
+                  "ns": 126500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 3,
+                  "ns": 122100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.1246,
+              "range_ms": [
+                0.1221,
+                0.1265
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 1,
+                  "ns": 69200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 2,
+                  "ns": 75500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 3,
+                  "ns": 67400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.0692,
+              "range_ms": [
+                0.0674,
+                0.0755
+              ]
+            }
+          },
+          "venuos_over_linux": 1.800578034682081
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 1,
+                  "ns": 182140,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 2,
+                  "ns": 159420,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 3,
+                  "ns": 304380,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.18214,
+              "range_ms": [
+                0.15942,
+                0.30438
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 1,
+                  "ns": 58200,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 2,
+                  "ns": 54180,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_map",
+                  "sample": 3,
+                  "ns": 57860,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.05786,
+              "range_ms": [
+                0.05418,
+                0.0582
+              ]
+            }
+          },
+          "venuos_over_linux": 3.14794331144141
+        }
+      }
+    },
+    {
+      "case": "private_rw_remap_first",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 1,
+                  "ns": 150362800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 2,
+                  "ns": 143628000,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 3,
+                  "ns": 144564100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 144.5641,
+              "range_ms": [
+                143.628,
+                150.3628
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 1,
+                  "ns": 6924900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 2,
+                  "ns": 7078100,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 3,
+                  "ns": 7055400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 7.0554,
+              "range_ms": [
+                6.9249,
+                7.0781
+              ]
+            }
+          },
+          "venuos_over_linux": 20.489851744762877
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 1,
+                  "ns": 318581320,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 2,
+                  "ns": 316507720,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 3,
+                  "ns": 326733290,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 318.58132,
+              "range_ms": [
+                316.50772,
+                326.73329
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 1,
+                  "ns": 3032630,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 2,
+                  "ns": 2975790,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_first",
+                  "sample": 3,
+                  "ns": 3299450,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 3.03263,
+              "range_ms": [
+                2.97579,
+                3.29945
+              ]
+            }
+          },
+          "venuos_over_linux": 105.05116680900736
+        }
+      }
+    },
+    {
+      "case": "private_rw_remap_hot",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 1,
+                  "ns": 819400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 2,
+                  "ns": 771400,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 3,
+                  "ns": 846700,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 0.8194,
+              "range_ms": [
+                0.7714,
+                0.8467
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 1,
+                  "ns": 1003200,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 2,
+                  "ns": 24600,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 3,
+                  "ns": 1049900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.0032,
+              "range_ms": [
+                0.0246,
+                1.0499
+              ]
+            }
+          },
+          "venuos_over_linux": 0.816786283891547
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 1,
+                  "ns": 2347920,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 2,
+                  "ns": 2310850,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 3,
+                  "ns": 2338350,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 2.33835,
+              "range_ms": [
+                2.31085,
+                2.34792
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 1,
+                  "ns": 1329250,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 2,
+                  "ns": 34090,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "private_rw_remap_hot",
+                  "sample": 3,
+                  "ns": 1350350,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ms": 1.32925,
+              "range_ms": [
+                0.03409,
+                1.35035
+              ]
+            }
+          },
+          "venuos_over_linux": 1.7591498965582095
+        }
+      }
+    },
+    {
+      "case": "private_rw_remap_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 1,
+                  "ns": 29796000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 2,
+                  "ns": 30398800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 3,
+                  "ns": 29870800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 29.8708,
+              "range_ms": [
+                29.796,
+                30.3988
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 1,
+                  "ns": 4271000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 2,
+                  "ns": 4288400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 3,
+                  "ns": 4275600,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 4.2756,
+              "range_ms": [
+                4.271,
+                4.2884
+              ]
+            }
+          },
+          "venuos_over_linux": 6.986341098325381
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 1,
+                  "ns": 27471220,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 2,
+                  "ns": 26525760,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 3,
+                  "ns": 26890150,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 26.89015,
+              "range_ms": [
+                26.52576,
+                27.47122
+              ]
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 1,
+                  "ns": 426020,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 2,
+                  "ns": 484180,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "private_rw_remap_unmap",
+                  "sample": 3,
+                  "ns": 460520,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ms": 0.46052,
+              "range_ms": [
+                0.42602,
+                0.48418
+              ]
+            }
+          },
+          "venuos_over_linux": 58.39084078867367
+        }
+      }
+    }
+  ],
+  "caches": [
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-1",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-1",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-1",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-2",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-linux-3",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-linux-3",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 1024,
+      "total": 1024
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "run": "la64-venuos-3",
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    }
+  ],
+  "native_runs": [
+    {
+      "run": "rv64-linux-1",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "rv64-venuos-1",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "la64-linux-1",
+      "passed": true,
+      "page_size": 16384
+    },
+    {
+      "run": "la64-venuos-1",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "rv64-venuos-2",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "rv64-linux-2",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "la64-venuos-2",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "la64-linux-2",
+      "passed": true,
+      "page_size": 16384
+    },
+    {
+      "run": "rv64-linux-3",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "rv64-venuos-3",
+      "passed": true,
+      "page_size": 4096
+    },
+    {
+      "run": "la64-linux-3",
+      "passed": true,
+      "page_size": 16384
+    },
+    {
+      "run": "la64-venuos-3",
+      "passed": true,
+      "page_size": 4096
+    }
+  ],
+  "host_clock_checks": [
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_first",
+      "guest_s": 0.0069947,
+      "host_s": 0.007458079606294632,
+      "difference_s": 0.00046337960629463156
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_hot",
+      "guest_s": 0.0010483,
+      "host_s": 0.00145646370947361,
+      "difference_s": 0.00040816370947360987
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_ro_first",
+      "guest_s": 0.0069342,
+      "host_s": 0.007345026358962059,
+      "difference_s": 0.0004108263589620593
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_ro_hot",
+      "guest_s": 0.0009878,
+      "host_s": 0.001485796645283699,
+      "difference_s": 0.000497996645283699
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "shared_ro_first",
+      "guest_s": 0.0069495,
+      "host_s": 0.007382441312074661,
+      "difference_s": 0.0004329413120746613
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "shared_ro_hot",
+      "guest_s": 0.0010331,
+      "host_s": 0.0014282017946243286,
+      "difference_s": 0.0003951017946243287
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.003013,
+      "host_s": 0.0034211985766887665,
+      "difference_s": 0.0004081985766887664
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 3.71e-05,
+      "host_s": 0.0004299003630876541,
+      "difference_s": 0.00039280036308765413
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.0030483,
+      "host_s": 0.003462905064225197,
+      "difference_s": 0.00041460506422519696
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 3.7e-05,
+      "host_s": 0.00044089555740356445,
+      "difference_s": 0.0004038955574035645
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.0055458,
+      "host_s": 0.005987787619233131,
+      "difference_s": 0.0004419876192331314
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.0009894,
+      "host_s": 0.0013893917202949524,
+      "difference_s": 0.0003999917202949523
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.0069249,
+      "host_s": 0.007371598854660988,
+      "difference_s": 0.00044669885466098753
+    },
+    {
+      "run": "rv64-linux-1",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.0010032,
+      "host_s": 0.0013275351375341415,
+      "difference_s": 0.00032433513753414144
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_first",
+      "guest_s": 0.1511235,
+      "host_s": 0.15210670046508312,
+      "difference_s": 0.0009832004650831283
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_hot",
+      "guest_s": 0.0008118,
+      "host_s": 0.010304981842637062,
+      "difference_s": 0.009493181842637062
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_ro_first",
+      "guest_s": 0.0915331,
+      "host_s": 0.09118631482124329,
+      "difference_s": -0.00034678517875672
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_ro_hot",
+      "guest_s": 0.0007923,
+      "host_s": 0.01026281900703907,
+      "difference_s": 0.009470519007039071
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "shared_ro_first",
+      "guest_s": 0.1396987,
+      "host_s": 0.13768156245350838,
+      "difference_s": -0.002017137546491632
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "shared_ro_hot",
+      "guest_s": 0.0008605,
+      "host_s": 0.010626019909977913,
+      "difference_s": 0.009765519909977913
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.0049663,
+      "host_s": 0.010724999010562897,
+      "difference_s": 0.005758699010562897
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 3.47e-05,
+      "host_s": 0.010650083422660828,
+      "difference_s": 0.010615383422660827
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.0903085,
+      "host_s": 0.06819346360862255,
+      "difference_s": -0.02211503639137745
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 3.6e-05,
+      "host_s": 0.010656541213393211,
+      "difference_s": 0.010620541213393212
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.1448609,
+      "host_s": 0.14359661377966404,
+      "difference_s": -0.0012642862203359473
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.0008045,
+      "host_s": 0.010558128356933594,
+      "difference_s": 0.009753628356933594
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.1503628,
+      "host_s": 0.14830856584012508,
+      "difference_s": -0.002054234159874907
+    },
+    {
+      "run": "rv64-venuos-1",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.0008194,
+      "host_s": 0.010431203991174698,
+      "difference_s": 0.009611803991174698
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_first",
+      "guest_s": 0.00310425,
+      "host_s": 0.0034376252442598343,
+      "difference_s": 0.0003333752442598345
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_hot",
+      "guest_s": 0.0014003,
+      "host_s": 0.0016709230840206146,
+      "difference_s": 0.0002706230840206147
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_ro_first",
+      "guest_s": 0.00291116,
+      "host_s": 0.0032883845269680023,
+      "difference_s": 0.00037722452696800244
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_ro_hot",
+      "guest_s": 0.0013279,
+      "host_s": 0.001569647341966629,
+      "difference_s": 0.00024174734196662911
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "shared_ro_first",
+      "guest_s": 0.00301943,
+      "host_s": 0.003257976844906807,
+      "difference_s": 0.00023854684490680692
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "shared_ro_hot",
+      "guest_s": 0.00132872,
+      "host_s": 0.0015605706721544266,
+      "difference_s": 0.00023185067215442654
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.00116465,
+      "host_s": 0.0014257021248340607,
+      "difference_s": 0.00026105212483406074
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 0.00018852,
+      "host_s": 0.00044675543904304504,
+      "difference_s": 0.0002582354390430451
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.00119651,
+      "host_s": 0.0014622900635004044,
+      "difference_s": 0.00026578006350040434
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 0.00018835,
+      "host_s": 0.0004117898643016815,
+      "difference_s": 0.00022343986430168152
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.0026934,
+      "host_s": 0.002946292981505394,
+      "difference_s": 0.0002528929815053941
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.00130234,
+      "host_s": 0.0015558358281850815,
+      "difference_s": 0.00025349582818508156
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.00303263,
+      "host_s": 0.0032610129565000534,
+      "difference_s": 0.00022838295650005327
+    },
+    {
+      "run": "la64-linux-1",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.00132925,
+      "host_s": 0.0015492234379053116,
+      "difference_s": 0.00021997343790531167
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_first",
+      "guest_s": 0.33271067,
+      "host_s": 0.33319648168981075,
+      "difference_s": 0.0004858116898107667
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_hot",
+      "guest_s": 0.00248108,
+      "host_s": 0.011104447767138481,
+      "difference_s": 0.008623367767138481
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_ro_first",
+      "guest_s": 0.13298898,
+      "host_s": 0.1347060687839985,
+      "difference_s": 0.0017170887839984827
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_ro_hot",
+      "guest_s": 0.00171308,
+      "host_s": 0.010545885190367699,
+      "difference_s": 0.008832805190367698
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "shared_ro_first",
+      "guest_s": 0.28803948,
+      "host_s": 0.2882393915206194,
+      "difference_s": 0.000199911520619378
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "shared_ro_hot",
+      "guest_s": 0.00230225,
+      "host_s": 0.011664943769574165,
+      "difference_s": 0.009362693769574165
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.00990194,
+      "host_s": 9.910576045513153e-05,
+      "difference_s": -0.009802834239544868
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 0.00011825,
+      "host_s": 9.895861148834229e-05,
+      "difference_s": -1.9291388511657716e-05
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.12307091,
+      "host_s": 0.1077316589653492,
+      "difference_s": -0.015339251034650808
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 0.0001324,
+      "host_s": 0.01042095199227333,
+      "difference_s": 0.010288551992273331
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.31139663,
+      "host_s": 0.31033601984381676,
+      "difference_s": -0.0010606101561832504
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.00226467,
+      "host_s": 0.010218258947134018,
+      "difference_s": 0.007953588947134018
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.31858132,
+      "host_s": 0.3171350937336683,
+      "difference_s": -0.0014462262663316738
+    },
+    {
+      "run": "la64-venuos-1",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.00234792,
+      "host_s": 0.011488379910588264,
+      "difference_s": 0.009140459910588265
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_first",
+      "guest_s": 0.1444038,
+      "host_s": 0.14593159221112728,
+      "difference_s": 0.0015277922111272824
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_hot",
+      "guest_s": 0.0008311,
+      "host_s": 0.010174311697483063,
+      "difference_s": 0.009343211697483063
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_ro_first",
+      "guest_s": 0.0917744,
+      "host_s": 0.09145812690258026,
+      "difference_s": -0.00031627309741974474
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_ro_hot",
+      "guest_s": 0.0007985,
+      "host_s": 0.010306425392627716,
+      "difference_s": 0.009507925392627715
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "shared_ro_first",
+      "guest_s": 0.1346538,
+      "host_s": 0.13386353105306625,
+      "difference_s": -0.0007902689469337365
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "shared_ro_hot",
+      "guest_s": 0.0008412,
+      "host_s": 0.010479908436536789,
+      "difference_s": 0.009638708436536789
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.0047919,
+      "host_s": 0.010462909936904907,
+      "difference_s": 0.005671009936904907
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 3.61e-05,
+      "host_s": 0.010349690914154053,
+      "difference_s": 0.010313590914154052
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.0902242,
+      "host_s": 0.06887230649590492,
+      "difference_s": -0.021351893504095082
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 3.63e-05,
+      "host_s": 0.010389883071184158,
+      "difference_s": 0.010353583071184159
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.1383311,
+      "host_s": 0.13619700819253922,
+      "difference_s": -0.0021340918074607973
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.0007854,
+      "host_s": 0.01033204048871994,
+      "difference_s": 0.00954664048871994
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.143628,
+      "host_s": 0.1413352768868208,
+      "difference_s": -0.0022927231131792125
+    },
+    {
+      "run": "rv64-venuos-2",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.0007714,
+      "host_s": 0.010435288771986961,
+      "difference_s": 0.009663888771986961
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_first",
+      "guest_s": 0.006831,
+      "host_s": 0.007375042885541916,
+      "difference_s": 0.0005440428855419156
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_hot",
+      "guest_s": 0.0010717,
+      "host_s": 0.00147196464240551,
+      "difference_s": 0.00040026464240550987
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_ro_first",
+      "guest_s": 0.0068028,
+      "host_s": 0.007341412827372551,
+      "difference_s": 0.0005386128273725506
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_ro_hot",
+      "guest_s": 0.0009991,
+      "host_s": 0.001382824033498764,
+      "difference_s": 0.0003837240334987641
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "shared_ro_first",
+      "guest_s": 0.0068096,
+      "host_s": 0.007338056340813637,
+      "difference_s": 0.0005284563408136369
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "shared_ro_hot",
+      "guest_s": 0.0010433,
+      "host_s": 0.0014287512749433517,
+      "difference_s": 0.0003854512749433517
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.002917,
+      "host_s": 0.0033224821090698242,
+      "difference_s": 0.00040548210906982433
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 3.56e-05,
+      "host_s": 0.0002811271697282791,
+      "difference_s": 0.0002455271697282791
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.0029561,
+      "host_s": 0.003354417160153389,
+      "difference_s": 0.00039831716015338884
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 3.67e-05,
+      "host_s": 0.0003488752990961075,
+      "difference_s": 0.0003121752990961075
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.0055088,
+      "host_s": 0.00592750683426857,
+      "difference_s": 0.0004187068342685696
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.0010692,
+      "host_s": 0.00145702064037323,
+      "difference_s": 0.00038782064037323
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.0070781,
+      "host_s": 0.00751025415956974,
+      "difference_s": 0.00043215415956973993
+    },
+    {
+      "run": "rv64-linux-2",
+      "case": "private_rw_remap_hot",
+      "guest_s": 2.46e-05,
+      "host_s": 0.0003952290862798691,
+      "difference_s": 0.0003706290862798691
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_first",
+      "guest_s": 0.32337922,
+      "host_s": 0.32464846037328243,
+      "difference_s": 0.0012692403732824098
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_hot",
+      "guest_s": 0.0022969,
+      "host_s": 0.00937950424849987,
+      "difference_s": 0.00708260424849987
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_ro_first",
+      "guest_s": 0.12369381,
+      "host_s": 0.12400448508560658,
+      "difference_s": 0.00031067508560657375
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_ro_hot",
+      "guest_s": 0.00177832,
+      "host_s": 0.009851178154349327,
+      "difference_s": 0.008072858154349327
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "shared_ro_first",
+      "guest_s": 0.27970747,
+      "host_s": 0.27901450730860233,
+      "difference_s": -0.0006929626913976805
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "shared_ro_hot",
+      "guest_s": 0.00236529,
+      "host_s": 0.01052657887339592,
+      "difference_s": 0.00816128887339592
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.00999767,
+      "host_s": 0.010581323876976967,
+      "difference_s": 0.0005836538769769667
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 0.00012168,
+      "host_s": 0.010209580883383751,
+      "difference_s": 0.01008790088338375
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.12272446,
+      "host_s": 0.10791668854653835,
+      "difference_s": -0.01480777145346164
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 0.00012644,
+      "host_s": 0.010573813691735268,
+      "difference_s": 0.010447373691735267
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.30802658,
+      "host_s": 0.30770696699619293,
+      "difference_s": -0.00031961300380706215
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.00233742,
+      "host_s": 0.010224252939224243,
+      "difference_s": 0.007886832939224243
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.31650772,
+      "host_s": 0.3150449451059103,
+      "difference_s": -0.0014627748940896912
+    },
+    {
+      "run": "la64-venuos-2",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.00231085,
+      "host_s": 0.01021290011703968,
+      "difference_s": 0.00790205011703968
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_first",
+      "guest_s": 0.00303092,
+      "host_s": 0.003427276387810707,
+      "difference_s": 0.0003963563878107072
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_hot",
+      "guest_s": 0.0013677,
+      "host_s": 0.0016543380916118622,
+      "difference_s": 0.0002866380916118623
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_ro_first",
+      "guest_s": 0.00305189,
+      "host_s": 0.003272244706749916,
+      "difference_s": 0.00022035470674991627
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_ro_hot",
+      "guest_s": 0.00135065,
+      "host_s": 0.00159359909594059,
+      "difference_s": 0.00024294909594059
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "shared_ro_first",
+      "guest_s": 0.00301998,
+      "host_s": 0.003284834325313568,
+      "difference_s": 0.0002648543253135683
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "shared_ro_hot",
+      "guest_s": 0.00143568,
+      "host_s": 0.0016699954867362976,
+      "difference_s": 0.00023431548673629767
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.0014366,
+      "host_s": 0.0016807541251182556,
+      "difference_s": 0.0002441541251182557
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 0.00019526,
+      "host_s": 0.00041383132338523865,
+      "difference_s": 0.00021857132338523865
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.00135091,
+      "host_s": 0.001585438847541809,
+      "difference_s": 0.000234528847541809
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 0.00020579,
+      "host_s": 0.0005022305995225906,
+      "difference_s": 0.00029644059952259067
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.00295679,
+      "host_s": 0.003199975937604904,
+      "difference_s": 0.00024318593760490424
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.00147598,
+      "host_s": 0.0017002653330564499,
+      "difference_s": 0.0002242853330564499
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.00297579,
+      "host_s": 0.003188900649547577,
+      "difference_s": 0.00021311064954757705
+    },
+    {
+      "run": "la64-linux-2",
+      "case": "private_rw_remap_hot",
+      "guest_s": 3.409e-05,
+      "host_s": 0.00035460107028484344,
+      "difference_s": 0.0003205110702848434
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_first",
+      "guest_s": 0.00695,
+      "host_s": 0.00748835876584053,
+      "difference_s": 0.0005383587658405308
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_hot",
+      "guest_s": 0.0010394,
+      "host_s": 0.0014431588351726532,
+      "difference_s": 0.0004037588351726532
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_ro_first",
+      "guest_s": 0.0069862,
+      "host_s": 0.007403930649161339,
+      "difference_s": 0.0004177306491613391
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_ro_hot",
+      "guest_s": 0.0010022,
+      "host_s": 0.0012708138674497604,
+      "difference_s": 0.00026861386744976047
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "shared_ro_first",
+      "guest_s": 0.0071096,
+      "host_s": 0.007531769573688507,
+      "difference_s": 0.0004221695736885073
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "shared_ro_hot",
+      "guest_s": 0.000973,
+      "host_s": 0.0013574454933404922,
+      "difference_s": 0.00038444549334049223
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.0031651,
+      "host_s": 0.0035814400762319565,
+      "difference_s": 0.00041634007623195636
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 3.66e-05,
+      "host_s": 0.0005213655531406403,
+      "difference_s": 0.00048476555314064024
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.0030389,
+      "host_s": 0.0034508686512708664,
+      "difference_s": 0.0004119686512708662
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 3.66e-05,
+      "host_s": 0.00042616575956344604,
+      "difference_s": 0.000389565759563446
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.0055598,
+      "host_s": 0.005989467725157738,
+      "difference_s": 0.0004296677251577376
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.0010102,
+      "host_s": 0.0013357903808355331,
+      "difference_s": 0.0003255903808355332
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.0070554,
+      "host_s": 0.007485099136829376,
+      "difference_s": 0.00042969913682937635
+    },
+    {
+      "run": "rv64-linux-3",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.0010499,
+      "host_s": 0.0013592597097158432,
+      "difference_s": 0.0003093597097158431
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_first",
+      "guest_s": 0.1453985,
+      "host_s": 0.1474629882723093,
+      "difference_s": 0.0020644882723092894
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_hot",
+      "guest_s": 0.0008422,
+      "host_s": 0.010503841564059258,
+      "difference_s": 0.009661641564059258
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_ro_first",
+      "guest_s": 0.0925699,
+      "host_s": 0.09132307767868042,
+      "difference_s": -0.0012468223213195767
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_ro_hot",
+      "guest_s": 0.0008219,
+      "host_s": 0.009838106110692024,
+      "difference_s": 0.009016206110692024
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "shared_ro_first",
+      "guest_s": 0.1347466,
+      "host_s": 0.13399852253496647,
+      "difference_s": -0.0007480774650335253
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "shared_ro_hot",
+      "guest_s": 0.0008638,
+      "host_s": 0.009281432256102562,
+      "difference_s": 0.008417632256102562
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.0048195,
+      "host_s": 0.010622844099998474,
+      "difference_s": 0.005803344099998474
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 3.64e-05,
+      "host_s": 0.010607793927192688,
+      "difference_s": 0.010571393927192687
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.0919579,
+      "host_s": 0.0692758597433567,
+      "difference_s": -0.02268204025664329
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 3.48e-05,
+      "host_s": 0.010669013485312462,
+      "difference_s": 0.010634213485312462
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.1383859,
+      "host_s": 0.13659634441137314,
+      "difference_s": -0.0017895555886268677
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.0008112,
+      "host_s": 0.010550901293754578,
+      "difference_s": 0.009739701293754578
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.1445641,
+      "host_s": 0.14205138944089413,
+      "difference_s": -0.002512710559105874
+    },
+    {
+      "run": "rv64-venuos-3",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.0008467,
+      "host_s": 0.010498981922864914,
+      "difference_s": 0.009652281922864913
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_first",
+      "guest_s": 0.00321727,
+      "host_s": 0.0035254135727882385,
+      "difference_s": 0.0003081435727882386
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_hot",
+      "guest_s": 0.00145339,
+      "host_s": 0.0017207339406013489,
+      "difference_s": 0.00026734394060134894
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_ro_first",
+      "guest_s": 0.0031411,
+      "host_s": 0.0035887528210878372,
+      "difference_s": 0.00044765282108783725
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_ro_hot",
+      "guest_s": 0.00134372,
+      "host_s": 0.001592801883816719,
+      "difference_s": 0.000249081883816719
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "shared_ro_first",
+      "guest_s": 0.00302694,
+      "host_s": 0.003280283883213997,
+      "difference_s": 0.0002533438832139968
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "shared_ro_hot",
+      "guest_s": 0.00133801,
+      "host_s": 0.0015502814203500748,
+      "difference_s": 0.00021227142035007483
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.00118243,
+      "host_s": 0.0015273522585630417,
+      "difference_s": 0.00034492225856304175
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 0.00019782,
+      "host_s": 0.0004226807504892349,
+      "difference_s": 0.00022486075048923492
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.00116347,
+      "host_s": 0.0014222078025341034,
+      "difference_s": 0.0002587378025341034
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 0.00019026,
+      "host_s": 0.00040217675268650055,
+      "difference_s": 0.00021191675268650054
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.00281221,
+      "host_s": 0.0030406396836042404,
+      "difference_s": 0.00022842968360424053
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.00132629,
+      "host_s": 0.0015257392078638077,
+      "difference_s": 0.00019944920786380774
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.00329945,
+      "host_s": 0.003532879054546356,
+      "difference_s": 0.000233429054546356
+    },
+    {
+      "run": "la64-linux-3",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.00135035,
+      "host_s": 0.0016594119369983673,
+      "difference_s": 0.00030906193699836737
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_first",
+      "guest_s": 0.32909681,
+      "host_s": 0.3319055959582329,
+      "difference_s": 0.0028087859582328623
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_hot",
+      "guest_s": 0.00241606,
+      "host_s": 0.011027811095118523,
+      "difference_s": 0.008611751095118523
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_ro_first",
+      "guest_s": 0.12267134,
+      "host_s": 0.12450249493122101,
+      "difference_s": 0.0018311549312210046
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_ro_hot",
+      "guest_s": 0.0020077,
+      "host_s": 0.009176315739750862,
+      "difference_s": 0.007168615739750863
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "shared_ro_first",
+      "guest_s": 0.28487733,
+      "host_s": 0.28591333888471127,
+      "difference_s": 0.0010360088847112814
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "shared_ro_hot",
+      "guest_s": 0.00232985,
+      "host_s": 0.011502280831336975,
+      "difference_s": 0.009172430831336975
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_sparse_first",
+      "guest_s": 0.01019769,
+      "host_s": 0.010788457468152046,
+      "difference_s": 0.0005907674681520456
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_sparse_hot",
+      "guest_s": 0.00013302,
+      "host_s": 0.01029299758374691,
+      "difference_s": 0.01015997758374691
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_ro_sparse_first",
+      "guest_s": 0.12246367,
+      "host_s": 0.10860090143978596,
+      "difference_s": -0.01386276856021404
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_ro_sparse_hot",
+      "guest_s": 0.00015567,
+      "host_s": 0.010515429079532623,
+      "difference_s": 0.010359759079532623
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_alias_first",
+      "guest_s": 0.31221206,
+      "host_s": 0.3121723923832178,
+      "difference_s": -3.9667616782201875e-05
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_alias_hot",
+      "guest_s": 0.00239402,
+      "host_s": 0.01083264872431755,
+      "difference_s": 0.00843862872431755
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_remap_first",
+      "guest_s": 0.32673329,
+      "host_s": 0.3250142615288496,
+      "difference_s": -0.0017190284711504078
+    },
+    {
+      "run": "la64-venuos-3",
+      "case": "private_rw_remap_hot",
+      "guest_s": 0.00233835,
+      "host_s": 0.01035744696855545,
+      "difference_s": 0.008019096968555451
+    }
+  ],
+  "scope": "Three serial interleaved pairs per ISA. Identical static binary per ISA, current selected production configs frozen as in CPU/MM baseline. mincore observations are outside timers; they report backing residency, not PTE presence or hardware fault counts. Host spans contain serial and record boundaries; short hot-pass ratios can be layout/translation-sensitive."
+}

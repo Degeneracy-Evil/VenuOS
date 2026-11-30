@@ -135,20 +135,22 @@ impl PageSizePolicy {
     }
 
     /// Selects the preferred leaf for one fault after applying Linux's VMA and
-    /// process-wide THP controls. Starry runs anonymous THP in `madvise` mode:
-    /// default and `MADV_NOHUGEPAGE` use base pages, while `MADV_HUGEPAGE` may
-    /// use the group's PMD order unless the MM is completely disabled.
+    /// process-wide THP controls. Anonymous THP defaults to `madvise` mode;
+    /// the optional always policy also accepts default advice when the MM is
+    /// enabled. `MADV_NOHUGEPAGE` and process disable still force base pages.
     pub fn fault_leaf_size(
         self,
         advice: HugePageAdvice,
         mode: TransparentHugePageMode,
     ) -> Option<usize> {
+        let transparent_allowed = mode != TransparentHugePageMode::Disabled
+            && (advice == HugePageAdvice::Prefer
+                || (cfg!(feature = "venuos-thp-always")
+                    && advice == HugePageAdvice::Default
+                    && mode == TransparentHugePageMode::Enabled));
         let order = match self {
             Self::Base => return Some(ax_memory_addr::PAGE_SIZE_4K),
-            Self::Transparent { .. }
-                if advice != HugePageAdvice::Prefer
-                    || mode == TransparentHugePageMode::Disabled =>
-            {
+            Self::Transparent { .. } if !transparent_allowed => {
                 return Some(ax_memory_addr::PAGE_SIZE_4K);
             }
             Self::Transparent { order } | Self::ExplicitHuge { order } => order,
@@ -763,10 +765,54 @@ impl VmaEntry {
     }
 
     fn fragment(&self, start: VirtAddr, end: VirtAddr, id: VmaId) -> Option<Arc<Self>> {
+        self.fragment_with_permissions(
+            start,
+            end,
+            id,
+            self.snapshot.rights,
+            self.snapshot.reported_rights,
+        )
+    }
+
+    fn fragment_with_permissions(
+        &self,
+        start: VirtAddr,
+        end: VirtAddr,
+        id: VmaId,
+        rights: MappingRights,
+        reported_rights: MappingRights,
+    ) -> Option<Arc<Self>> {
         let range = VirtAddrRange::new(start, end);
-        let snapshot = self.snapshot.fragment(start, end, id)?;
+        let mut snapshot = self.snapshot.fragment(start, end, id)?;
         let operation = self.operation.fragment(self.snapshot.range, range).ok()?;
+        snapshot.rights = rights;
+        snapshot.reported_rights = reported_rights;
         Some(Self::new(snapshot, operation))
+    }
+
+    /// Validates the ordinary fragment before choosing its final owner.
+    /// Returns only a thin entry pointer and whether the predecessor joined;
+    /// no unpublished body entry or snapshot Arc is needed on that path.
+    fn fragment_with_permissions_merging_left(
+        &self,
+        start: VirtAddr,
+        end: VirtAddr,
+        id: VmaId,
+        rights: MappingRights,
+        reported_rights: MappingRights,
+        previous: &Self,
+    ) -> Option<(Arc<Self>, bool)> {
+        let range = VirtAddrRange::new(start, end);
+        let mut snapshot = self.snapshot.fragment(start, end, id)?;
+        let operation = self.operation.fragment(self.snapshot.range, range).ok()?;
+        snapshot.rights = rights;
+        snapshot.reported_rights = reported_rights;
+        if previous.snapshot.can_merge_with(&snapshot) {
+            let merged = previous.snapshot.merge_through(&snapshot)?;
+            Some((Self::new(merged, previous.operation.clone()), true))
+        } else {
+            Some((Self::new(snapshot, operation), false))
+        }
     }
 
     fn extended_right(&self, additional_size: usize) -> Option<Arc<Self>> {
@@ -815,7 +861,7 @@ pub struct VmaMap {
     root: Option<Arc<VmaNode>>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct VmaNode {
     entry: Arc<VmaEntry>,
     left: Option<Arc<VmaNode>>,
@@ -839,6 +885,14 @@ impl VmaNode {
         left: Option<Arc<VmaNode>>,
         right: Option<Arc<VmaNode>>,
     ) -> Arc<Self> {
+        Arc::new(Self::from_children(entry, left, right))
+    }
+
+    fn from_children(
+        entry: Arc<VmaEntry>,
+        left: Option<Arc<VmaNode>>,
+        right: Option<Arc<VmaNode>>,
+    ) -> Self {
         let range = entry.snapshot.range;
         let first_start = left.as_ref().map_or(range.start, |node| node.first_start);
         let last_end = right.as_ref().map_or(range.end, |node| node.last_end);
@@ -869,7 +923,7 @@ impl VmaNode {
             .fold(entry.snapshot.group.id, |maximum, child| {
                 maximum.max(child.max_mapping_id)
             });
-        Arc::new(Self {
+        Self {
             entry,
             height: 1 + node_height(&left).max(node_height(&right)),
             left,
@@ -880,7 +934,13 @@ impl VmaNode {
             subtree_len,
             locked_pages,
             max_mapping_id,
-        })
+        }
+    }
+
+    fn recompute_subtree(&mut self) {
+        let left = self.left.take();
+        let right = self.right.take();
+        *self = Self::from_children(self.entry.clone(), left, right);
     }
 }
 
@@ -1114,6 +1174,90 @@ fn remove_node(
     }
 }
 
+// Consuming a private successor allows uniquely owned intermediate nodes
+// to be reused. Arc::make_mut still path-copies every node visible through a
+// retained root; the existing AVL rotations and summary constructor stay sole
+// owners of balancing and aggregation rules.
+fn insert_node_owned(node: Option<Arc<VmaNode>>, entry: Arc<VmaEntry>) -> Result<Arc<VmaNode>, ()> {
+    let Some(mut current) = node else {
+        return Ok(VmaNode::new(entry));
+    };
+    if entry.snapshot.range.end <= current.entry.snapshot.range.start {
+        let left = Arc::make_mut(&mut current).left.take();
+        let left = insert_node_owned(left, entry)?;
+        let node = Arc::make_mut(&mut current);
+        node.left = Some(left);
+        node.recompute_subtree();
+        return Ok(rebalance(current));
+    }
+    if entry.snapshot.range.start >= current.entry.snapshot.range.end {
+        let right = Arc::make_mut(&mut current).right.take();
+        let right = insert_node_owned(right, entry)?;
+        let node = Arc::make_mut(&mut current);
+        node.right = Some(right);
+        node.recompute_subtree();
+        return Ok(rebalance(current));
+    }
+    Err(())
+}
+
+fn remove_min_owned(mut node: Arc<VmaNode>) -> (Option<Arc<VmaNode>>, Arc<VmaEntry>) {
+    if node.left.is_none() {
+        return (node.right.clone(), node.entry.clone());
+    }
+    let left = Arc::make_mut(&mut node)
+        .left
+        .take()
+        .expect("nonempty left subtree was checked before consuming it");
+    let (left, minimum) = remove_min_owned(left);
+    let root = Arc::make_mut(&mut node);
+    root.left = left;
+    root.recompute_subtree();
+    (Some(rebalance(node)), minimum)
+}
+
+fn remove_node_owned(
+    node: Option<Arc<VmaNode>>,
+    start: VirtAddr,
+) -> (Option<Arc<VmaNode>>, Option<Arc<VmaEntry>>) {
+    let Some(mut current) = node else {
+        return (None, None);
+    };
+    if start < current.entry.snapshot.range.start {
+        let left = Arc::make_mut(&mut current).left.take();
+        let (left, removed) = remove_node_owned(left, start);
+        let node = Arc::make_mut(&mut current);
+        node.left = left;
+        node.recompute_subtree();
+        return (Some(rebalance(current)), removed);
+    }
+    if start > current.entry.snapshot.range.start {
+        let right = Arc::make_mut(&mut current).right.take();
+        let (right, removed) = remove_node_owned(right, start);
+        let node = Arc::make_mut(&mut current);
+        node.right = right;
+        node.recompute_subtree();
+        return (Some(rebalance(current)), removed);
+    }
+    let removed = Some(current.entry.clone());
+    if current.left.is_none() {
+        return (current.right.clone(), removed);
+    }
+    if current.right.is_none() {
+        return (current.left.clone(), removed);
+    }
+    let right = Arc::make_mut(&mut current)
+        .right
+        .take()
+        .expect("both children were checked before consuming the successor");
+    let (right, successor) = remove_min_owned(right);
+    let node = Arc::make_mut(&mut current);
+    node.entry = successor;
+    node.right = right;
+    node.recompute_subtree();
+    (Some(rebalance(current)), removed)
+}
+
 impl VmaMap {
     pub fn len(&self) -> usize {
         self.root.as_ref().map_or(0, |root| root.subtree_len)
@@ -1132,22 +1276,30 @@ impl VmaMap {
     }
 
     pub fn lookup(&self, address: VirtAddr) -> Option<Arc<VmaSnapshot>> {
-        self.lookup_entry(address)
+        self.lookup_entry_ref(address)
             .map(|entry| entry.snapshot.clone())
     }
 
     pub(super) fn lookup_entry(&self, address: VirtAddr) -> Option<Arc<VmaEntry>> {
-        let mut node = self.root.clone();
-        let mut candidate = None;
+        self.lookup_entry_ref(address).cloned()
+    }
+
+    pub(super) fn lookup_entry_ref(&self, address: VirtAddr) -> Option<&Arc<VmaEntry>> {
+        // Disjoint half-open VMAs make a containing node the unique match,
+        // so the descent can return immediately instead of finding a predecessor.
+        // The borrow cannot outlive this immutable root; callers retaining a
+        // plan beyond its guard must clone the required owned references.
+        let mut node = self.root.as_deref();
         while let Some(current) = node {
             if address < current.entry.snapshot.range.start {
-                node = current.left.clone();
+                node = current.left.as_deref();
+            } else if address < current.entry.snapshot.range.end {
+                return Some(&current.entry);
             } else {
-                candidate = Some(current.entry.clone());
-                node = current.right.clone();
+                node = current.right.as_deref();
             }
         }
-        candidate.filter(|entry| entry.snapshot.contains(address))
+        None
     }
 
     /// Visits every VMA intersecting `range` in ascending order, stopping as
@@ -1364,10 +1516,20 @@ impl VmaMap {
         rights: MappingRights,
         reported_rights: MappingRights,
     ) -> Option<Self> {
-        if range.is_empty() || !self.contains_range(range.start, range.size()) {
+        if range.is_empty() {
             return None;
         }
-
+        if let Some(source) = self.lookup_entry_ref(range.start)
+            && range.end <= source.end()
+        {
+            return self
+                .clone()
+                .with_entry_permissions(source, range, rights, reported_rights)?
+                .coalesce_compatible_near(range);
+        }
+        if !self.contains_range(range.start, range.size()) {
+            return None;
+        }
         let mut affected = Vec::new();
         self.for_each_overlapping_entry(range, |entry| {
             affected.push(entry.clone());
@@ -1375,46 +1537,90 @@ impl VmaMap {
         });
         let mut updated = self.clone();
         for source in affected {
-            let (next, removed) = updated.remove_entry(source.snapshot.range.start)?;
-            if removed.snapshot.id != source.snapshot.id {
+            updated = updated.with_entry_permissions(&source, range, rights, reported_rights)?;
+        }
+        updated.coalesce_compatible_near(range)
+    }
+
+    /// Carves one source entry in a private, unpublished successor.
+    fn with_entry_permissions(
+        self,
+        source: &VmaEntry,
+        range: VirtAddrRange,
+        rights: MappingRights,
+        reported_rights: MappingRights,
+    ) -> Option<Self> {
+        let (next, removed) = self.remove_entry_owned(source.snapshot.range.start)?;
+        if removed.snapshot.id != source.snapshot.id {
+            return None;
+        }
+        let mut updated = next;
+
+        let intersection = VirtAddrRange::new(
+            source.snapshot.range.start.max(range.start),
+            source.snapshot.range.end.min(range.end),
+        );
+        let mut retained_id = Some(source.snapshot.id);
+        if source.snapshot.range.start < intersection.start {
+            let head = source.fragment(
+                source.snapshot.range.start,
+                intersection.start,
+                retained_id.take().unwrap_or_else(allocate_vma_id),
+            )?;
+            updated = updated.insert_entry_owned(head)?;
+        }
+
+        let body_id = retained_id.take().unwrap_or_else(allocate_vma_id);
+        // A nonempty predecessor cannot end at source offset zero.
+        let previous =
+            if source.snapshot.source_offset.get() == 0 && intersection.start == source.start() {
+                None
+            } else {
+                intersection
+                    .start
+                    .checked_sub(1)
+                    .and_then(|address| updated.lookup_entry(address))
+            };
+        let (body, merged_left) = if let Some(previous) = previous.as_deref() {
+            source.fragment_with_permissions_merging_left(
+                intersection.start,
+                intersection.end,
+                body_id,
+                rights,
+                reported_rights,
+                previous,
+            )?
+        } else {
+            (
+                source.fragment_with_permissions(
+                    intersection.start,
+                    intersection.end,
+                    body_id,
+                    rights,
+                    reported_rights,
+                )?,
+                false,
+            )
+        };
+        if merged_left {
+            let previous = previous?;
+            let (next, removed) = updated.remove_entry_owned(previous.start())?;
+            if removed.snapshot.id != previous.snapshot.id {
                 return None;
             }
             updated = next;
+        }
+        updated = updated.insert_entry_owned(body)?;
 
-            let intersection = VirtAddrRange::new(
-                source.snapshot.range.start.max(range.start),
-                source.snapshot.range.end.min(range.end),
-            );
-            let mut retained_id = Some(source.snapshot.id);
-            if source.snapshot.range.start < intersection.start {
-                let head = source.fragment(
-                    source.snapshot.range.start,
-                    intersection.start,
-                    retained_id.take().unwrap_or_else(allocate_vma_id),
-                )?;
-                updated = updated.insert_entry(head)?;
-            }
-
-            let body = source.fragment(
-                intersection.start,
+        if intersection.end < source.snapshot.range.end {
+            let tail = source.fragment(
                 intersection.end,
+                source.snapshot.range.end,
                 retained_id.take().unwrap_or_else(allocate_vma_id),
             )?;
-            let mut body_snapshot = (*body.snapshot).clone();
-            body_snapshot.rights = rights;
-            body_snapshot.reported_rights = reported_rights;
-            updated = updated.insert_entry(VmaEntry::new(body_snapshot, body.operation.clone()))?;
-
-            if intersection.end < source.snapshot.range.end {
-                let tail = source.fragment(
-                    intersection.end,
-                    source.snapshot.range.end,
-                    retained_id.take().unwrap_or_else(allocate_vma_id),
-                )?;
-                updated = updated.insert_entry(tail)?;
-            }
+            updated = updated.insert_entry_owned(tail)?;
         }
-        updated.coalesce_compatible_near(range)
+        Some(updated)
     }
 
     /// Returns a successor root with Linux VMA locking policy applied to a
@@ -1541,7 +1747,7 @@ impl VmaMap {
     /// permissions, policy, advice and source coordinates all agree.  The
     /// first fragment's operation starts at the merged range and therefore
     /// remains the executable owner for the combined VMA.
-    fn coalesce_compatible_near(&self, changed: VirtAddrRange) -> Option<Self> {
+    fn coalesce_compatible_near(self, changed: VirtAddrRange) -> Option<Self> {
         let mut first = self.lookup_entry(changed.start)?;
         // Only compatible neighbors can join a run changed by this update.
         // Look them up by address instead of scanning unrelated mappings.
@@ -1554,14 +1760,18 @@ impl VmaMap {
             }
             first = previous;
         }
+        if first.end() >= changed.end
+            && self
+                .lookup_entry(first.end())
+                .is_none_or(|next| !first.snapshot.can_merge_with(&next.snapshot))
+        {
+            return Some(self);
+        }
         let mut ordered = Vec::new();
-        self.for_each_overlapping_entry(
-            VirtAddrRange::new(first.start(), changed.end),
-            |entry| {
-                ordered.push(entry.clone());
-                true
-            },
-        );
+        self.for_each_overlapping_entry(VirtAddrRange::new(first.start(), changed.end), |entry| {
+            ordered.push(entry.clone());
+            true
+        });
         while let Some(last) = ordered.last() {
             let Some(next) = self.lookup_entry(last.end()) else {
                 break;
@@ -1571,7 +1781,7 @@ impl VmaMap {
             }
             ordered.push(next);
         }
-        let mut updated = self.clone();
+        let mut updated = self;
         let mut index = 0;
         while index < ordered.len() {
             let first = index;
@@ -1584,7 +1794,7 @@ impl VmaMap {
             }
             if index > first {
                 for entry in &ordered[first..=index] {
-                    let (next, removed) = updated.remove_entry(entry.snapshot.range.start)?;
+                    let (next, removed) = updated.remove_entry_owned(entry.snapshot.range.start)?;
                     if removed.snapshot.id != entry.snapshot.id {
                         return None;
                     }
@@ -1593,8 +1803,8 @@ impl VmaMap {
                 let merged = ordered[first]
                     .snapshot
                     .merge_through(ordered[index].snapshot.as_ref())?;
-                updated =
-                    updated.insert_with_operation(merged, ordered[first].operation.clone())?;
+                updated = updated
+                    .insert_entry_owned(VmaEntry::new(merged, ordered[first].operation.clone()))?;
             }
             index += 1;
         }
@@ -1648,6 +1858,25 @@ impl VmaMap {
         insert_node(self.root.clone(), entry)
             .ok()
             .map(|root| Self { root: Some(root) })
+    }
+
+    fn insert_entry_owned(self, entry: Arc<VmaEntry>) -> Option<Self> {
+        if cfg!(feature = "venuos-vma-transient") {
+            insert_node_owned(self.root, entry)
+                .ok()
+                .map(|root| Self { root: Some(root) })
+        } else {
+            self.insert_entry(entry)
+        }
+    }
+
+    fn remove_entry_owned(self, start: VirtAddr) -> Option<(Self, Arc<VmaEntry>)> {
+        if cfg!(feature = "venuos-vma-transient") {
+            let (root, removed) = remove_node_owned(self.root, start);
+            removed.map(|removed| (Self { root }, removed))
+        } else {
+            self.remove_entry(start)
+        }
     }
 
     fn group_for_descriptor(&self, descriptor: VmaDescriptor) -> Arc<MappingGroup> {
@@ -1770,6 +1999,7 @@ impl VmaMap {
             .coalesce_compatible_near(grown)
     }
 
+    #[cfg(test)]
     pub(super) fn insert_with_operation(
         &self,
         vma: VmaSnapshot,
@@ -2054,13 +2284,25 @@ mod tests {
         let map = insert(&map_of(64), base, 0x4000).unwrap();
 
         // Left edge, right edge, middle, and the whole VMA.
-        for (offset, size) in [(0usize, 0x1000usize), (0x3000, 0x1000), (0x1000, 0x2000), (0, 0x4000)] {
-            let changed =
-                VirtAddrRange::from_start_size(VirtAddr::from_usize(base + offset), size);
-            let split = map.with_lock_mode(changed, VmaLockMode::LockOnFault).unwrap();
-            let restored = split.with_lock_mode(changed, VmaLockMode::Unlocked).unwrap();
+        for (offset, size) in [
+            (0usize, 0x1000usize),
+            (0x3000, 0x1000),
+            (0x1000, 0x2000),
+            (0, 0x4000),
+        ] {
+            let changed = VirtAddrRange::from_start_size(VirtAddr::from_usize(base + offset), size);
+            let split = map
+                .with_lock_mode(changed, VmaLockMode::LockOnFault)
+                .unwrap();
+            let restored = split
+                .with_lock_mode(changed, VmaLockMode::Unlocked)
+                .unwrap();
 
-            assert_eq!(restored.len(), map.len(), "offset {offset:#x} size {size:#x}");
+            assert_eq!(
+                restored.len(),
+                map.len(),
+                "offset {offset:#x} size {size:#x}"
+            );
             assert_eq!(
                 restored.lookup(VirtAddr::from_usize(base)).unwrap().range,
                 VirtAddrRange::from_start_size(VirtAddr::from_usize(base), 0x4000),
@@ -2074,7 +2316,9 @@ mod tests {
         let split = neighboured
             .with_lock_mode(changed, VmaLockMode::LockOnFault)
             .unwrap();
-        let restored = split.with_lock_mode(changed, VmaLockMode::Unlocked).unwrap();
+        let restored = split
+            .with_lock_mode(changed, VmaLockMode::Unlocked)
+            .unwrap();
         assert_eq!(restored.len(), neighboured.len());
         assert_eq!(
             restored
@@ -2157,8 +2401,32 @@ mod tests {
                 MappingFlags::empty(),
             )
             .unwrap();
+        // Retain the original root while consuming and rebuilding a private
+        // successor. Reverse insertion exercises the ordinary AVL rotations;
+        // independent first-fit checks below cover its rebuilt summaries.
+        let entries: Vec<_> = original.iter_entries().collect();
+        let mut owned = original.clone();
+        for entry in &entries {
+            let (next, removed) = owned.remove_entry_owned(entry.start()).unwrap();
+            assert_eq!(removed.snapshot.id, entry.snapshot.id);
+            owned = next;
+        }
+        assert!(owned.is_empty());
+        for entry in entries.into_iter().rev() {
+            owned = owned.insert_entry_owned(entry).unwrap();
+        }
+        assert_eq!(
+            owned
+                .iter()
+                .map(|vma| (vma.id, vma.range))
+                .collect::<Vec<_>>(),
+            original
+                .iter()
+                .map(|vma| (vma.id, vma.range))
+                .collect::<Vec<_>>()
+        );
         let limit = VirtAddrRange::new(VirtAddr::from_usize(0x800), VirtAddr::from_usize(0x27800));
-        for map in [&original, &removed, &carved, &split] {
+        for map in [&original, &removed, &carved, &split, &owned] {
             for align in [0x800, 0x1000, 0x4000] {
                 for size in [align, align * 2, align * 4] {
                     for hint in (0..0x29000).step_by(0x800) {
@@ -2289,12 +2557,31 @@ mod tests {
         );
     }
 
-    #[test]
+    #[cfg_attr(axtest, axtest::axtest)]
+    #[cfg_attr(not(axtest), test)]
     fn snapshots_are_not_mutated_by_path_copy() {
         let first = insert(&VmaMap::default(), 0x1000, 0x1000).unwrap();
         let second = insert(&first, 0x3000, 0x1000).unwrap();
         assert!(first.lookup(VirtAddr::from_usize(0x3000)).is_none());
         assert!(second.lookup(VirtAddr::from_usize(0x3000)).is_some());
+        for (address, expected) in [
+            (0x0fff, None),
+            (0x1000, Some(0x1000)),
+            (0x1fff, Some(0x1000)),
+            (0x2000, None),
+            (0x2fff, None),
+            (0x3000, Some(0x3000)),
+            (0x3fff, Some(0x3000)),
+            (0x4000, None),
+            (usize::MAX, None),
+        ] {
+            assert_eq!(
+                second
+                    .lookup(VirtAddr::from_usize(address))
+                    .map(|vma| vma.range.start.as_usize()),
+                expected,
+            );
+        }
     }
 
     #[test]
@@ -2397,6 +2684,27 @@ mod tests {
     #[cfg_attr(not(axtest), test)]
     fn protection_successor_changes_only_the_intersection() {
         let original = insert(&VmaMap::default(), 0x1000, 0x4000).unwrap();
+        let before = original.lookup(VirtAddr::from_usize(0x1000)).unwrap();
+        let whole = original
+            .with_permissions(
+                before.range,
+                MappingFlags::READ | MappingFlags::WRITE,
+                MappingFlags::READ,
+            )
+            .unwrap();
+        let replaced = whole.lookup(VirtAddr::from_usize(0x2000)).unwrap();
+        assert_eq!(whole.len(), 1);
+        assert_eq!(replaced.id, before.id);
+        assert_eq!(replaced.range, before.range);
+        assert_eq!(replaced.source_offset, before.source_offset);
+        assert_eq!(replaced.max_rights, before.max_rights);
+        assert_eq!(replaced.huge_page_advice, before.huge_page_advice);
+        assert_eq!(replaced.rights, MappingFlags::READ | MappingFlags::WRITE);
+        assert_eq!(replaced.reported_rights, MappingFlags::READ);
+        assert_eq!(
+            original.lookup(before.range.start).unwrap().rights,
+            MappingFlags::READ
+        );
         let successor = original
             .with_permissions(
                 VirtAddrRange::from_start_size(VirtAddr::from_usize(0x2000), 0x1000),
@@ -2494,18 +2802,40 @@ mod tests {
     }
 
     fn process_thp_disable_overrides_vma_preference_for_test() {
-        assert_eq!(
-            PageSizePolicy::TRANSPARENT_2M
-                .fault_leaf_size(HugePageAdvice::Prefer, TransparentHugePageMode::Disabled,),
-            Some(ax_memory_addr::PAGE_SIZE_4K)
-        );
-        assert_eq!(
-            PageSizePolicy::TRANSPARENT_2M.fault_leaf_size(
-                HugePageAdvice::Prefer,
-                TransparentHugePageMode::ExceptAdvised,
-            ),
-            Some(ax_memory_addr::PAGE_SIZE_2M)
-        );
+        use HugePageAdvice::{Avoid, Default, Prefer};
+        use TransparentHugePageMode::{Disabled, Enabled, ExceptAdvised};
+
+        let base = ax_memory_addr::PAGE_SIZE_4K;
+        let huge = ax_memory_addr::PAGE_SIZE_2M;
+        let default_size = if cfg!(feature = "venuos-thp-always") {
+            huge
+        } else {
+            base
+        };
+        for (mode, advice, expected) in [
+            (Enabled, Default, default_size),
+            (Enabled, Prefer, huge),
+            (Enabled, Avoid, base),
+            (Disabled, Default, base),
+            (Disabled, Prefer, base),
+            (Disabled, Avoid, base),
+            (ExceptAdvised, Default, base),
+            (ExceptAdvised, Prefer, huge),
+            (ExceptAdvised, Avoid, base),
+        ] {
+            assert_eq!(
+                PageSizePolicy::TRANSPARENT_2M.fault_leaf_size(advice, mode),
+                Some(expected)
+            );
+            assert_eq!(
+                PageSizePolicy::Base.fault_leaf_size(advice, mode),
+                Some(base)
+            );
+            assert_eq!(
+                PageSizePolicy::for_size(huge).fault_leaf_size(advice, mode),
+                Some(huge)
+            );
+        }
     }
 
     #[cfg(all(test, not(axtest)))]

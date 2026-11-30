@@ -1,0 +1,324 @@
+{
+  "passed": true,
+  "arch": "rv64",
+  "system": "linux",
+  "sample": 2,
+  "rounds": 1000,
+  "rows": [
+    {
+      "case": "p0_s16384_none",
+      "sample": 2,
+      "ns": 230400,
+      "operations": 1000,
+      "loads": 0,
+      "bytes": 0,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "p0_s16384_getpid",
+      "sample": 2,
+      "ns": 1211800,
+      "operations": 1000,
+      "loads": 0,
+      "bytes": 0,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "p0_s16384_protect",
+      "sample": 2,
+      "ns": 81966600,
+      "operations": 1000,
+      "loads": 0,
+      "bytes": 0,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "p0_s16384_noop",
+      "sample": 2,
+      "ns": 6257800,
+      "operations": 1000,
+      "loads": 0,
+      "bytes": 0,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "p0_s16384_mapnone",
+      "sample": 2,
+      "ns": 20398500,
+      "operations": 1000,
+      "loads": 0,
+      "bytes": 0,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "p0_s16384_thread",
+      "sample": 2,
+      "ns": 31178000,
+      "operations": 1000,
+      "loads": 0,
+      "bytes": 0,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "p0_s16384_process",
+      "sample": 2,
+      "ns": 97385100,
+      "operations": 1000,
+      "loads": 0,
+      "bytes": 0,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "p16_s16384_none",
+      "sample": 2,
+      "ns": 92900,
+      "operations": 1000,
+      "loads": 16000,
+      "bytes": 262144,
+      "check": "0000000000021340"
+    },
+    {
+      "case": "p16_s16384_getpid",
+      "sample": 2,
+      "ns": 1129500,
+      "operations": 1000,
+      "loads": 16000,
+      "bytes": 262144,
+      "check": "0000000000021340"
+    },
+    {
+      "case": "p16_s16384_protect",
+      "sample": 2,
+      "ns": 97835700,
+      "operations": 1000,
+      "loads": 16000,
+      "bytes": 262144,
+      "check": "0000000000021340"
+    },
+    {
+      "case": "p16_s16384_noop",
+      "sample": 2,
+      "ns": 6355800,
+      "operations": 1000,
+      "loads": 16000,
+      "bytes": 262144,
+      "check": "0000000000021340"
+    },
+    {
+      "case": "p16_s16384_mapnone",
+      "sample": 2,
+      "ns": 21247600,
+      "operations": 1000,
+      "loads": 16000,
+      "bytes": 262144,
+      "check": "0000000000021340"
+    },
+    {
+      "case": "p16_s16384_thread",
+      "sample": 2,
+      "ns": 31050600,
+      "operations": 1000,
+      "loads": 16000,
+      "bytes": 262144,
+      "check": "0000000000021340"
+    },
+    {
+      "case": "p16_s16384_process",
+      "sample": 2,
+      "ns": 101699500,
+      "operations": 1000,
+      "loads": 16000,
+      "bytes": 262144,
+      "check": "0000000000021340"
+    },
+    {
+      "case": "p64_s16384_none",
+      "sample": 2,
+      "ns": 17343300,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 1048576,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s16384_getpid",
+      "sample": 2,
+      "ns": 19305700,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 1048576,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s16384_protect",
+      "sample": 2,
+      "ns": 111990200,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 1048576,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s16384_noop",
+      "sample": 2,
+      "ns": 24965900,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 1048576,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s16384_mapnone",
+      "sample": 2,
+      "ns": 40792900,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 1048576,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s16384_thread",
+      "sample": 2,
+      "ns": 48184800,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 1048576,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s16384_process",
+      "sample": 2,
+      "ns": 114797000,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 1048576,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p256_s16384_none",
+      "sample": 2,
+      "ns": 69077000,
+      "operations": 1000,
+      "loads": 256000,
+      "bytes": 4194304,
+      "check": "0000000001f5f400"
+    },
+    {
+      "case": "p256_s16384_getpid",
+      "sample": 2,
+      "ns": 71763600,
+      "operations": 1000,
+      "loads": 256000,
+      "bytes": 4194304,
+      "check": "0000000001f5f400"
+    },
+    {
+      "case": "p256_s16384_protect",
+      "sample": 2,
+      "ns": 164326600,
+      "operations": 1000,
+      "loads": 256000,
+      "bytes": 4194304,
+      "check": "0000000001f5f400"
+    },
+    {
+      "case": "p256_s16384_noop",
+      "sample": 2,
+      "ns": 76851700,
+      "operations": 1000,
+      "loads": 256000,
+      "bytes": 4194304,
+      "check": "0000000001f5f400"
+    },
+    {
+      "case": "p256_s16384_mapnone",
+      "sample": 2,
+      "ns": 95907400,
+      "operations": 1000,
+      "loads": 256000,
+      "bytes": 4194304,
+      "check": "0000000001f5f400"
+    },
+    {
+      "case": "p256_s16384_thread",
+      "sample": 2,
+      "ns": 102696200,
+      "operations": 1000,
+      "loads": 256000,
+      "bytes": 4194304,
+      "check": "0000000001f5f400"
+    },
+    {
+      "case": "p256_s16384_process",
+      "sample": 2,
+      "ns": 167985400,
+      "operations": 1000,
+      "loads": 256000,
+      "bytes": 4194304,
+      "check": "0000000001f5f400"
+    },
+    {
+      "case": "p64_s4096_none",
+      "sample": 2,
+      "ns": 287200,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 262144,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s4096_getpid",
+      "sample": 2,
+      "ns": 1520800,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 262144,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s4096_protect",
+      "sample": 2,
+      "ns": 117496700,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 262144,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s4096_noop",
+      "sample": 2,
+      "ns": 6285300,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 262144,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s4096_mapnone",
+      "sample": 2,
+      "ns": 21296800,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 262144,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s4096_thread",
+      "sample": 2,
+      "ns": 31675100,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 262144,
+      "check": "00000000001fbd00"
+    },
+    {
+      "case": "p64_s4096_process",
+      "sample": 2,
+      "ns": 115110700,
+      "operations": 1000,
+      "loads": 64000,
+      "bytes": 262144,
+      "check": "00000000001fbd00"
+    }
+  ]
+}
