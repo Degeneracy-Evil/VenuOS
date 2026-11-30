@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "native_runs": 12,
+  "native_measurements": 420,
+  "read_only_snapshot_runs": 2,
+  "register_control_runs": 6,
+  "diagnostic_functional_measurements": 280,
+  "source_guards_match": true,
+  "official_parent_and_private_images_unchanged": true,
+  "no_kernel_source_changes": true,
+  "static_identical_binary_per_isa": true,
+  "diagnostic_qemu_bytes_identical_to_official": true,
+  "guest_code_identity_verified": true,
+  "all_owned_emulators_exited": true,
+  "scope": "Native data, debugger-affected read-only snapshots and paired register controls are separate. STLB treatment changes only CPU0 CSR_STLBPS before all case timers; no QEMU/kernel files are patched."
+}

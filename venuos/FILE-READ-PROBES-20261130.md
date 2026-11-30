@@ -142,7 +142,9 @@ map、首次读、第二遍读和 unmap 分开报告，便于检查工作是否�
 | `private_rw_remap_hot` | 0.819 | 1.003 | 0.82 | 2.338 | 1.329 | 1.76 |
 | `private_rw_remap_unmap` | 29.871 | 4.276 | 6.99 | 26.890 | 0.461 | 58.39 |
 
-RV64／LA64 的生产配置和 Linux base page 大小仍不同，这些倍数用于同架构定位。两架构均存在显著文件首次读开销，所以该结果不能单独解释 RV64 的完整 BuildStorm 架构差额；下一轮优先分解 `prepare_read_batch`、`prepare_slot_publication`、`apply_slot_publication` 与普通缺页回滚快照的成本，保持页所有权、COW 和失败回滚语义。
+RV64／LA64 的生产配置和 Linux base page 大小仍不同，这些倍数用于同架构定位。两架构均存在显著文件首次读开销；私有 RW 首次读的 Venuos/Linux 比值为 RV64 20.92、LA64 106.01，其比值之比约 0.197，方向与待解释的 RV64 整编额外差距相反。因此本发现记录为共享缺页事务的成本，不再作为跨架构排查主线。`prepare_read_batch`、`prepare_slot_publication`、`apply_slot_publication` 与普通缺页回滚快照的优化另行评估；跨架构主线改为同地址空间／跨进程切换和映射操作之后的热访问恢复成本，仍以同架构 Linux 为参照。
+
+后续[跨架构热访问实验](TRANSLATION-RECOVERY-20261130.md) 已观察到 LA64 Linux 的 STLB 配置受到当前 QEMU 写入实现影响，并通过计时前寄存器对照验证其性能后果。该参照因素与本轮共享缺页事务成本分别记录，不能仅由 LA64 整编成绩接近 Linux 推断共同路径没有额外开销。
 
 ## 5. 复现与兼容范围
 
