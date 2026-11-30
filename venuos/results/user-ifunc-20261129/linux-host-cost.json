@@ -1,0 +1,74 @@
+{
+  "result": {
+    "source": "venuos/logs/host-cost-20261129/rv64-linux-1/rv64-1",
+    "elapsed_s": 567.93,
+    "compile_envelope_s": 568.2184428311884,
+    "sampled_window_s": 567.8391513042152,
+    "unobserved_window_s": 0.37929152697324753,
+    "qemu_cpu_s_estimate": 2037.0716330472003,
+    "mean_busy_cores": 3.5874096183196356,
+    "below_200_percent_s": 365.77163726463914,
+    "from_200_to_600_percent_s": 71.85729553550482,
+    "at_least_600_percent_s": 130.21021850407124,
+    "host_sha256": "07fe7d72161f79757ad1ecf9745d2686f1180d67698c067196188b471c3477a0",
+    "result_sha256": "8e1ed062ac7870584d23726a0d2e281fc2ec6946ee4477670dde7003f23d5860"
+  },
+  "event_period_ns": 1972939374210,
+  "samples": 195321,
+  "categories": {
+    "tb_dispatch_and_state": {
+      "samples": 81967,
+      "cpu_s_estimate": 827.9494866699998
+    },
+    "mmu_memory_helpers": {
+      "samples": 11994,
+      "cpu_s_estimate": 121.15151393999999
+    },
+    "other_qemu": {
+      "samples": 13133,
+      "cpu_s_estimate": 132.65656432999972
+    },
+    "host_libraries": {
+      "samples": 1536,
+      "cpu_s_estimate": 15.515151359999923
+    },
+    "csr_helpers": {
+      "samples": 371,
+      "cpu_s_estimate": 3.7474747099999997
+    },
+    "generated_or_unknown": {
+      "samples": 86320,
+      "cpu_s_estimate": 871.9191831996773
+    }
+  },
+  "perf_sha256": "4a32f3b8b9fadf79b20ae6c87bca6fd516a9b8d472f6780dd99be12735572776",
+  "window": {
+    "event": "task-clock:u",
+    "frequency": 99,
+    "call_graph": "fp",
+    "scope": "serial compile envelope, all QEMU threads",
+    "started": true,
+    "command": [
+      "/home/wzy/opt/perf-tools/bin/perf",
+      "record",
+      "-e",
+      "task-clock:u",
+      "-F",
+      "99",
+      "-g",
+      "-o",
+      "/home/wzy/Venuos/venuos/logs/host-cost-20261129/rv64-linux-1/host-perf.data",
+      "-p",
+      "4048948"
+    ],
+    "pid": 4048948,
+    "begin_monotonic": 16198653.347142963,
+    "end_monotonic": 16199221.556578131,
+    "returncode": -2,
+    "errors": [
+      "RuntimeError('perf recording failed')"
+    ]
+  },
+  "full_leaf_archive": "linux-host-cost.json.gz",
+  "full_leaf_archive_sha256": "816ab5ba2f5509e794b3fdb062708e9eb0b57f1356663188872049a40ff0ff87"
+}

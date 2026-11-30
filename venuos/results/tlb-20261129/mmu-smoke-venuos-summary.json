@@ -1,0 +1,79 @@
+{
+  "system": "venuos",
+  "totals": {
+    "satp_read": 32,
+    "satp_write_instruction": 13,
+    "sfence_global_all": 14,
+    "sfence_global_page": 636,
+    "sfence_asid_all": 8,
+    "sfence_asid_page": 0,
+    "fence_i": 281
+  },
+  "result": {
+    "arch": "rv64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 3.793196903541684,
+    "rss_peak": 340910080,
+    "mean_cpu_percent": 107.49758630606169,
+    "measurement": "translation-instruction-count",
+    "phases": {}
+  },
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117
+    ],
+    "memory_policy": "host default; NUMA memory binding not enforced"
+  },
+  "counts_sha256": "9db39c23b716e9259af5e0587bc3213dcdd06628517f68a408c801486cdf862d",
+  "scope": "Explicit guest markers adjacent to official T0/T1; diagnostic time only; not a performance result."
+}

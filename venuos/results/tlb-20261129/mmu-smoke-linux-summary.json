@@ -1,0 +1,79 @@
+{
+  "system": "linux",
+  "totals": {
+    "satp_read": 0,
+    "satp_write_instruction": 6,
+    "sfence_global_all": 0,
+    "sfence_global_page": 0,
+    "sfence_asid_all": 6,
+    "sfence_asid_page": 40,
+    "fence_i": 26
+  },
+  "result": {
+    "arch": "rv64",
+    "round": 1,
+    "ok": true,
+    "timeout": false,
+    "script_exit": 0,
+    "elapsed_s": null,
+    "wall_s": 2.931808043271303,
+    "rss_peak": 444960768,
+    "mean_cpu_percent": 98.87871378700268,
+    "measurement": "translation-instruction-count",
+    "phases": {}
+  },
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112
+    ],
+    "emulator_cpus": [
+      114,
+      116
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117
+    ],
+    "memory_policy": "host default; NUMA memory binding not enforced"
+  },
+  "counts_sha256": "748fc0501b1c511ba4c78353f93cdcbb9cce1634bade332bd3bb049fb5f8df4e",
+  "scope": "Explicit guest markers adjacent to official T0/T1; diagnostic time only; not a performance result."
+}

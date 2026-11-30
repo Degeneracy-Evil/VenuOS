@@ -1,0 +1,145 @@
+{
+  "linux": {
+    "result": {
+      "source": "/home/wzy/Venuos/venuos/logs/host-cost-20261129/rv64-linux-1/rv64-1",
+      "elapsed_s": 567.93,
+      "compile_envelope_s": 568.2184428311884,
+      "sampled_window_s": 567.8391513042152,
+      "unobserved_window_s": 0.37929152697324753,
+      "qemu_cpu_s_estimate": 2037.0716330472003,
+      "mean_busy_cores": 3.5874096183196356,
+      "below_200_percent_s": 365.77163726463914,
+      "from_200_to_600_percent_s": 71.85729553550482,
+      "at_least_600_percent_s": 130.21021850407124,
+      "host_sha256": "07fe7d72161f79757ad1ecf9745d2686f1180d67698c067196188b471c3477a0",
+      "result_sha256": "8e1ed062ac7870584d23726a0d2e281fc2ec6946ee4477670dde7003f23d5860"
+    },
+    "event_period_ns": 1972939374210,
+    "samples": 195321,
+    "categories": {
+      "tb_dispatch_and_state": {
+        "samples": 81967,
+        "cpu_s_estimate": 827.9494866699998
+      },
+      "mmu_memory_helpers": {
+        "samples": 11994,
+        "cpu_s_estimate": 121.15151393999999
+      },
+      "other_qemu": {
+        "samples": 13133,
+        "cpu_s_estimate": 132.65656432999972
+      },
+      "host_libraries": {
+        "samples": 1536,
+        "cpu_s_estimate": 15.515151359999923
+      },
+      "csr_helpers": {
+        "samples": 371,
+        "cpu_s_estimate": 3.7474747099999997
+      },
+      "generated_or_unknown": {
+        "samples": 86320,
+        "cpu_s_estimate": 871.9191831996773
+      }
+    },
+    "perf_sha256": "4a32f3b8b9fadf79b20ae6c87bca6fd516a9b8d472f6780dd99be12735572776",
+    "window": {
+      "event": "task-clock:u",
+      "frequency": 99,
+      "call_graph": "fp",
+      "scope": "serial compile envelope, all QEMU threads",
+      "started": true,
+      "command": [
+        "/home/wzy/opt/perf-tools/bin/perf",
+        "record",
+        "-e",
+        "task-clock:u",
+        "-F",
+        "99",
+        "-g",
+        "-o",
+        "/home/wzy/Venuos/venuos/logs/host-cost-20261129/rv64-linux-1/host-perf.data",
+        "-p",
+        "4048948"
+      ],
+      "pid": 4048948,
+      "begin_monotonic": 16198653.347142963,
+      "end_monotonic": 16199221.556578131,
+      "returncode": -2,
+      "errors": [
+        "RuntimeError('perf recording failed')"
+      ]
+    }
+  },
+  "venuos": {
+    "result": {
+      "source": "/home/wzy/Venuos/venuos/logs/host-cost-20261129/rv64-venuos-2/rv64-1",
+      "elapsed_s": 729.09,
+      "compile_envelope_s": 730.8651058506221,
+      "sampled_window_s": 730.8651058506221,
+      "unobserved_window_s": 0.0,
+      "qemu_cpu_s_estimate": 2595.2450449906078,
+      "mean_busy_cores": 3.550922084274519,
+      "below_200_percent_s": 442.48179410398006,
+      "from_200_to_600_percent_s": 127.9172179326415,
+      "at_least_600_percent_s": 160.4660938140005,
+      "host_sha256": "da8cf1c1737fd241249190033b64f3b41d2ff4f1a53ff31fe08e4d9c2081f41f",
+      "result_sha256": "7b63df670c6aea7442c11e49ba1d3aa6ec8619b31435b231ae43650482283272"
+    },
+    "event_period_ns": 2551636338120,
+    "samples": 252612,
+    "categories": {
+      "tb_dispatch_and_state": {
+        "samples": 94518,
+        "cpu_s_estimate": 954.7272631799999
+      },
+      "mmu_memory_helpers": {
+        "samples": 20229,
+        "cpu_s_estimate": 204.33333128999996
+      },
+      "other_qemu": {
+        "samples": 25756,
+        "cpu_s_estimate": 260.16161356000293
+      },
+      "host_libraries": {
+        "samples": 2960,
+        "cpu_s_estimate": 29.89898959999992
+      },
+      "csr_helpers": {
+        "samples": 2067,
+        "cpu_s_estimate": 20.878787670000005
+      },
+      "generated_or_unknown": {
+        "samples": 107082,
+        "cpu_s_estimate": 1081.6363528190805
+      }
+    },
+    "perf_sha256": "fdf94a29f6f65dc9b15afcc9e46383e1fdad022c44da8d8048e755323b8a8d90",
+    "window": {
+      "event": "task-clock:u",
+      "frequency": 99,
+      "call_graph": "fp",
+      "scope": "serial compile envelope, all QEMU threads",
+      "started": true,
+      "command": [
+        "/home/wzy/opt/perf-tools/bin/perf",
+        "record",
+        "-e",
+        "task-clock:u",
+        "-F",
+        "99",
+        "-g",
+        "-o",
+        "/home/wzy/Venuos/venuos/logs/host-cost-20261129/rv64-venuos-2/host-perf.data",
+        "-p",
+        "4050510"
+      ],
+      "pid": 4050510,
+      "begin_monotonic": 16199494.864596007,
+      "end_monotonic": 16200225.695949174,
+      "returncode": -2,
+      "errors": []
+    }
+  },
+  "full_leaf_archive_sha256": "a4c0d730880213138a0bc0f65971263144846d3ccb072a2beaa35d833db4dff5"
+}

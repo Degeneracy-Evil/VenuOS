@@ -1,0 +1,42 @@
+
+/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .plt.got:
+
+Disassembly of section .plt.sec:
+
+Disassembly of section .text:
+
+00000000006747a0 <helper_tlb_flush>:
+  6747a0:	endbr64
+  6747a4:	sub    $0x8,%rsp
+  6747a8:	mov    0x13d0(%rdi),%rax
+  6747af:	cmpb   $0x0,0x13e8(%rdi)
+  6747b6:	jne    6747e0 <helper_tlb_flush+0x40>
+  6747b8:	test   %rax,%rax
+  6747bb:	je     6747cc <helper_tlb_flush+0x2c>
+  6747bd:	cmp    $0x1,%rax
+  6747c1:	jne    6747ee <helper_tlb_flush+0x4e>
+  6747c3:	testb  $0x10,0x140a(%rdi)
+  6747ca:	je     6747ee <helper_tlb_flush+0x4e>
+  6747cc:	mov    0x8(%rsp),%rdx
+  6747d1:	mov    $0x2,%esi
+  6747d6:	call   673820 <riscv_raise_exception>
+  6747db:	nopl   0x0(%rax,%rax,1)
+  6747e0:	test   %rax,%rax
+  6747e3:	je     6747fe <helper_tlb_flush+0x5e>
+  6747e5:	testb  $0x10,0x2d52(%rdi)
+  6747ec:	jne    6747fe <helper_tlb_flush+0x5e>
+  6747ee:	sub    $0x2bc0,%rdi
+  6747f5:	add    $0x8,%rsp
+  6747f9:	jmp    7a0ce0 <tlb_flush>
+  6747fe:	mov    0x8(%rsp),%rdx
+  674803:	mov    $0x16,%esi
+  674808:	call   673820 <riscv_raise_exception>
+
+Disassembly of section .fini:

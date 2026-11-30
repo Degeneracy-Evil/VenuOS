@@ -1,0 +1,190 @@
+
+<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result @ 0xffffffff808ecf5a
+ffffffff808ecf2c:      	auipc	ra, 0xffc9a
+ffffffff808ecf30:      	jalr	-0x39a(ra) <_RNvMs3_NtNtCsbnDUUGvOkGS_7ax_task4sync5mutexNtB5_12MutexBackend9unlock_pi>
+ffffffff808ecf34:      	lw	a0, -0x750(s0)
+
+ffffffff808ecf38 <.Lpcrel_hi156144>:
+ffffffff808ecf38:      	auipc	a1, 0x547
+ffffffff808ecf3c:      	slli	a0, a0, 0x2
+ffffffff808ecf3e:      	addi	a1, a1, 0x574
+ffffffff808ecf42:      	add	a0, a0, a1
+ffffffff808ecf44:      	lw	a0, 0x0(a0)
+ffffffff808ecf46:      	add	a0, a0, a1
+ffffffff808ecf48:      	jr	a0
+ffffffff808ecf4a:      	lwu	s6, -0x74c(s0)
+ffffffff808ecf4e:      	li	a0, 0x4
+ffffffff808ecf50:      	bne	s6, a0, 0xffffffff808eda54 <.Lpcrel_hi156063+0xd0>
+ffffffff808ecf54:      	lui	a0, 0xfffff
+ffffffff808ecf56:      	ld	a1, 0x88(sp)
+ffffffff808ecf58:      	and	a0, a0, a1
+ffffffff808ecf5a:      	sfence.vma	a0
+ffffffff808ecf5e:      	li	s6, 0x4
+ffffffff808ecf60:      	j	0xffffffff808eda54 <.Lpcrel_hi156063+0xd0>
+ffffffff808ecf64:      	li	a0, 0x2
+ffffffff808ecf66:      	bne	a1, a0, 0xffffffff808ecf76 <.Lpcrel_hi156144+0x3e>
+ffffffff808ecf6a:      	ld	a0, 0x160(sp)
+ffffffff808ecf6c:      	addi	a0, a0, 0x50
+ffffffff808ecf70:      	j	0xffffffff808ecf7a <.Lpcrel_hi156144+0x42>
+ffffffff808ecf72:      	addi	a0, sp, 0x170
+ffffffff808ecf74:      	j	0xffffffff808ecf7a <.Lpcrel_hi156144+0x42>
+ffffffff808ecf76:      	ld	a0, 0x160(sp)
+ffffffff808ecf78:      	addi	a0, a0, 0x10
+ffffffff808ecf7a:      	ld	a0, 0x0(a0)
+ffffffff808ecf7c:      	sd	a0, 0x60(sp)
+ffffffff808ecf7e:      	ld	a0, 0xd8(sp)
+ffffffff808ecf80:      	sd	a0, 0x50(sp)
+ffffffff808ecf82:      	ld	a0, 0xe0(sp)
+ffffffff808ecf84:      	sd	a0, 0x58(sp)
+
+<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result @ 0xffffffff808edaba
+ffffffff808eda7c:      	bltu	a1, a0, 0xffffffff808eda8a <.Lpcrel_hi156063+0x106>
+ffffffff808eda80:      	li	a1, 0x2
+ffffffff808eda82:      	beq	a0, a1, 0xffffffff808eda8a <.Lpcrel_hi156063+0x106>
+ffffffff808eda86:      	j	0xffffffff808ebe72 <.Lpcrel_hi156114+0x1a>
+ffffffff808eda8a:      	ld	a0, -0x7a8(s0)
+ffffffff808eda8e:      	ld	a1, -0x7a0(s0)
+ffffffff808eda92:      	ld	a2, -0x798(s0)
+ffffffff808eda96:      	auipc	ra, 0xffa9d
+ffffffff808eda9a:      	jalr	-0x296(ra) <_RNvMs1_NtCsjnYztOpdZAh_18page_table_generic5frameINtB5_5FrameNtNtCs5TdEXU8uFUV_6ax_cpu6paging14ArchPagingMetaNtNtCsTXzW1whfJ8_6ax_hal6paging15PagingAllocatorE20deallocate_recursiveCs1q0IeUJ8z6z_5ax_mm>
+ffffffff808eda9e:      	j	0xffffffff808ebe72 <.Lpcrel_hi156114+0x1a>
+ffffffff808edaa2:      	addi	a0, s0, -0x690
+ffffffff808edaa6:      	auipc	ra, 0xfffa7
+ffffffff808edaaa:      	jalr	-0x5e4(ra) <_RINvNtCs91kngbna7NO_4core3ptr9drop_glueINtNtB4_6result6ResultNtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace19EvictMappingOutcomeNtNtB13_5error11StarryErrorEEB13_>
+ffffffff808edaae:      	li	s6, 0x4
+ffffffff808edab0:      	bne	s1, s6, 0xffffffff808edac2 <.Lpcrel_hi156063+0x13e>
+ffffffff808edab4:      	lui	a0, 0xfffff
+ffffffff808edab6:      	ld	a1, 0x88(sp)
+ffffffff808edab8:      	and	a0, a0, a1
+ffffffff808edaba:      	sfence.vma	a0
+ffffffff808edabe:      	j	0xffffffff808ebe72 <.Lpcrel_hi156114+0x1a>
+ffffffff808edac2:      	mv	s6, s1
+ffffffff808edac4:      	j	0xffffffff808ebe72 <.Lpcrel_hi156114+0x1a>
+ffffffff808edac8:      	addi	a0, s0, -0x800
+ffffffff808edacc:      	addi	a0, a0, -0x468
+ffffffff808edad0:      	auipc	ra, 0xfffa7
+ffffffff808edad4:      	jalr	-0x60e(ra) <_RINvNtCs91kngbna7NO_4core3ptr9drop_glueINtNtB4_6result6ResultNtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace19EvictMappingOutcomeNtNtB13_5error11StarryErrorEEB13_>
+ffffffff808edad8:      	addi	a0, s0, -0x308
+ffffffff808edadc:      	addi	a1, s0, -0x690
+ffffffff808edae0:      	mv	a2, s2
+ffffffff808edae2:      	auipc	ra, 0x3
+ffffffff808edae6:      	jalr	0x258(ra) <_RNCINvMsa_NtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace9lifecycleNtB8_5MmPin28resolve_page_fault_plan_withNCNvMs_NtB8_12fault_aroundB11_25resolve_page_fault_around0E0Be_>
+ffffffff808edaea:      	ld	s3, -0x308(s0)
+ffffffff808edaee:      	addi	a0, s0, -0x308
+ffffffff808edaf2:      	auipc	ra, 0xfffa7
+ffffffff808edaf6:      	jalr	-0x630(ra) <_RINvNtCs91kngbna7NO_4core3ptr9drop_glueINtNtB4_6result6ResultNtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace19EvictMappingOutcomeNtNtB13_5error11StarryErrorEEB13_>
+ffffffff808edafa:      	beq	s3, s1, 0xffffffff808edb02 <.Lpcrel_hi156063+0x17e>
+
+<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result @ 0xffffffff808ee0da
+ffffffff808ee0ac:      	auipc	ra, 0xffc99
+ffffffff808ee0b0:      	jalr	-0x51a(ra) <_RNvMs3_NtNtCsbnDUUGvOkGS_7ax_task4sync5mutexNtB5_12MutexBackend9unlock_pi>
+ffffffff808ee0b4:      	lw	a0, -0x750(s0)
+
+ffffffff808ee0b8 <.Lpcrel_hi156138>:
+ffffffff808ee0b8:      	auipc	a1, 0x546
+ffffffff808ee0bc:      	slli	a0, a0, 0x2
+ffffffff808ee0be:      	addi	a1, a1, 0x408
+ffffffff808ee0c2:      	add	a0, a0, a1
+ffffffff808ee0c4:      	lw	a0, 0x0(a0)
+ffffffff808ee0c6:      	add	a0, a0, a1
+ffffffff808ee0c8:      	jr	a0
+ffffffff808ee0ca:      	lwu	s6, -0x74c(s0)
+ffffffff808ee0ce:      	li	a0, 0x4
+ffffffff808ee0d0:      	bne	s6, a0, 0xffffffff808ee6e4 <.Lpcrel_hi156138+0x62c>
+ffffffff808ee0d4:      	lui	a0, 0xfffff
+ffffffff808ee0d6:      	ld	a1, 0x88(sp)
+ffffffff808ee0d8:      	and	a0, a0, a1
+ffffffff808ee0da:      	sfence.vma	a0
+ffffffff808ee0de:      	li	s6, 0x4
+ffffffff808ee0e0:      	j	0xffffffff808ee6e4 <.Lpcrel_hi156138+0x62c>
+ffffffff808ee0e2:      	lw	s1, -0x74c(s0)
+ffffffff808ee0e6:      	lui	a0, 0x1
+ffffffff808ee0e8:      	sub	a0, s0, a0
+ffffffff808ee0ec:      	ld	s2, 0x620(a0)
+ffffffff808ee0f0:      	addi	a0, s0, -0x800
+ffffffff808ee0f4:      	addi	a0, a0, -0x410
+ffffffff808ee0f8:      	li	a2, 0x228
+ffffffff808ee0fc:      	mv	a1, s7
+ffffffff808ee0fe:      	auipc	ra, 0x535
+ffffffff808ee102:      	jalr	-0x2ea(ra) <memcpy>
+ffffffff808ee106:      	ld	a0, -0x7b0(s0)
+ffffffff808ee10a:      	addi	a0, a0, 0x1
+ffffffff808ee10c:      	li	a1, 0x3
+ffffffff808ee10e:      	bltu	a1, a0, 0xffffffff808ee118 <.Lpcrel_hi156138+0x60>
+ffffffff808ee112:      	li	a1, 0x2
+
+<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result @ 0xffffffff808ee746
+ffffffff808ee70c:      	bltu	a1, a0, 0xffffffff808ee716 <.Lpcrel_hi156138+0x65e>
+ffffffff808ee710:      	li	a1, 0x2
+ffffffff808ee712:      	bne	a0, a1, 0xffffffff808ee74a <.Lpcrel_hi156138+0x692>
+ffffffff808ee716:      	ld	a0, -0x7a8(s0)
+ffffffff808ee71a:      	ld	a1, -0x7a0(s0)
+ffffffff808ee71e:      	ld	a2, -0x798(s0)
+ffffffff808ee722:      	auipc	ra, 0xffa9c
+ffffffff808ee726:      	jalr	0xde(ra) <_RNvMs1_NtCsjnYztOpdZAh_18page_table_generic5frameINtB5_5FrameNtNtCs5TdEXU8uFUV_6ax_cpu6paging14ArchPagingMetaNtNtCsTXzW1whfJ8_6ax_hal6paging15PagingAllocatorE20deallocate_recursiveCs1q0IeUJ8z6z_5ax_mm>
+ffffffff808ee72a:      	ld	s5, 0x80(sp)
+ffffffff808ee72c:      	j	0xffffffff808ee4f8 <.Lpcrel_hi156138+0x440>
+ffffffff808ee72e:      	addi	a0, s0, -0x690
+ffffffff808ee732:      	auipc	ra, 0xfffa6
+ffffffff808ee736:      	jalr	-0x270(ra) <_RINvNtCs91kngbna7NO_4core3ptr9drop_glueINtNtB4_6result6ResultNtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace19EvictMappingOutcomeNtNtB13_5error11StarryErrorEEB13_>
+ffffffff808ee73a:      	li	s6, 0x4
+ffffffff808ee73c:      	bne	s1, s6, 0xffffffff808ee74e <.Lpcrel_hi156138+0x696>
+ffffffff808ee740:      	lui	a0, 0xfffff
+ffffffff808ee742:      	ld	a1, 0x88(sp)
+ffffffff808ee744:      	and	a0, a0, a1
+ffffffff808ee746:      	sfence.vma	a0
+ffffffff808ee74a:      	ld	s5, 0x80(sp)
+ffffffff808ee74c:      	j	0xffffffff808ee4f8 <.Lpcrel_hi156138+0x440>
+ffffffff808ee74e:      	mv	s6, s1
+ffffffff808ee750:      	ld	s5, 0x80(sp)
+ffffffff808ee752:      	j	0xffffffff808ee4f8 <.Lpcrel_hi156138+0x440>
+ffffffff808ee754:      	addi	a0, s0, -0x3b8
+ffffffff808ee758:      	auipc	ra, 0xfffa6
+ffffffff808ee75c:      	jalr	-0x296(ra) <_RINvNtCs91kngbna7NO_4core3ptr9drop_glueINtNtB4_6result6ResultNtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace19EvictMappingOutcomeNtNtB13_5error11StarryErrorEEB13_>
+ffffffff808ee760:      	addi	a0, s0, -0x308
+ffffffff808ee764:      	addi	a1, s0, -0x690
+ffffffff808ee768:      	mv	a2, s2
+ffffffff808ee76a:      	auipc	ra, 0x2
+ffffffff808ee76e:      	jalr	0x5d0(ra) <_RNCINvMsa_NtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace9lifecycleNtB8_5MmPin28resolve_page_fault_plan_withNCNvMs_NtB8_12fault_aroundB11_25resolve_page_fault_around0E0Be_>
+ffffffff808ee772:      	ld	s3, -0x308(s0)
+ffffffff808ee776:      	addi	a0, s0, -0x308
+ffffffff808ee77a:      	auipc	ra, 0xfffa6
+ffffffff808ee77e:      	jalr	-0x2b8(ra) <_RINvNtCs91kngbna7NO_4core3ptr9drop_glueINtNtB4_6result6ResultNtNtNtCsh1cx7UTmYCK_13starry_kernel2mm6aspace19EvictMappingOutcomeNtNtB13_5error11StarryErrorEEB13_>
+
+<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_read_batch @ 0xffffffff808f55d2
+ffffffff808f55a0:      	jalr	0x5f6(ra) <_RNvMs3_NtNtCsbnDUUGvOkGS_7ax_task4sync5mutexNtB5_12MutexBackend9unlock_pi>
+ffffffff808f55a4:      	amoadd.d.rl	a0, s4, (s8)
+ffffffff808f55a8:      	bne	a0, s3, 0xffffffff808f55ba <.Lpcrel_hi156341+0x58e>
+ffffffff808f55ac:      	fence	r, rw
+ffffffff808f55b0:      	mv	a0, s8
+ffffffff808f55b2:      	auipc	ra, 0xffe95
+ffffffff808f55b6:      	jalr	0x6a4(ra) <_RNvMsn_NtCsbJ9AZjaJhqm_5alloc4syncINtB5_3ArcINtNtNtCs91kngbna7NO_4core4sync6atomic6AtomicbEE9drop_slowCseNvEwaxwenb_6rsext4>
+ffffffff808f55ba:      	ld	s2, 0x50(sp)
+ffffffff808f55bc:      	beqz	s7, 0xffffffff808f5634 <.Lpcrel_hi156341+0x608>
+ffffffff808f55c0:      	ld	a0, 0x30(sp)
+ffffffff808f55c2:      	ld	a4, 0x8(sp)
+ffffffff808f55c4:      	beqz	a4, 0xffffffff808f55e0 <.Lpcrel_hi156341+0x5b4>
+ffffffff808f55c6:      	slli	a4, a4, 0x4
+ffffffff808f55c8:      	add	a4, a4, a0
+ffffffff808f55ca:      	lui	a1, 0xfffff
+ffffffff808f55cc:      	mv	a2, a0
+ffffffff808f55ce:      	ld	a3, 0x0(a2)
+ffffffff808f55d0:      	and	a3, a3, a1
+ffffffff808f55d2:      	sfence.vma	a3
+ffffffff808f55d6:      	addi	a3, a2, 0x10
+ffffffff808f55da:      	mv	a2, a3
+ffffffff808f55dc:      	bne	a3, a4, 0xffffffff808f55ce <.Lpcrel_hi156341+0x5a2>
+ffffffff808f55e0:      	ld	a2, 0x58(sp)
+ffffffff808f55e2:      	beqz	a2, 0xffffffff808f55f0 <.Lpcrel_hi156341+0x5c4>
+ffffffff808f55e4:      	slli	a2, a2, 0x4
+ffffffff808f55e6:      	li	a1, 0x8
+ffffffff808f55e8:      	auipc	ra, 0xff72d
+ffffffff808f55ec:      	jalr	-0x188(ra) <_RNvMs2_NtCs1HZ1CPszAiZ_8ax_alloc10buddy_slabNtB5_15GlobalAllocator7dealloc>
+ffffffff808f55f0:      	beqz	s2, 0xffffffff808f5624 <.Lpcrel_hi156341+0x5f8>
+ffffffff808f55f4:      	slli	s2, s2, 0x3
+ffffffff808f55f6:      	li	s1, -0x1
+ffffffff808f55f8:      	add	s2, s2, s6
+ffffffff808f55fa:      	li	s3, 0x1
+ffffffff808f55fc:      	mv	s4, s6
+ffffffff808f55fe:      	j	0xffffffff808f5606 <.Lpcrel_hi156341+0x5da>
+ffffffff808f5600:      	addi	s4, s4, 0x8

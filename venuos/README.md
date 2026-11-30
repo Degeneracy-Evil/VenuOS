@@ -25,6 +25,8 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [LINUX-RV64-IRQ-READ-20261128.md](LINUX-RV64-IRQ-READ-20261128.md) | Linux IRQ 实现对照、原始内核 CSR 次数与重复读取注入实验 |
 | [IRQ-CALLCHAIN-20261129.md](IRQ-CALLCHAIN-20261129.md) | 同轮定时器调用链配对计时、分段 CPU 成本及 IRQ 主因假设复查 |
 | [TRAP-BOUNDARY-20261129.md](TRAP-BOUNDARY-20261129.md) | trap 汇编、IRQ 返回调度与跨 CPU 续体计时，直接 CPU 与等待跨度对照 |
+| [USER-IFUNC-20261129.md](USER-IFUNC-20261129.md) | RV64 用户态 memcpy 分派与同镜像完整编译负结果、宿主 CPU 差额 |
+| [RV64-TLB-20261129.md](RV64-TLB-20261129.md) | QEMU 两层 TLB 差异、Svvptc 开关对照与千万次失效来源 |
 | [FILE-READ-PROBES-20261130.md](FILE-READ-PROBES-20261130.md) | 文件首次读的逐页发布成本、只读邻页批次与稀疏访问放大 |
 | [CPU-MM-PROBES-20261130.md](CPU-MM-PROBES-20261130.md) | 双架构纯计算与内存专项、逐阶段成本及 RV64 页策略对照 |
 | [TRANSLATION-RECOVERY-20261130.md](TRANSLATION-RECOVERY-20261130.md) | 跨架构热访问对照、LA64 STLBPS 写入丢失与寄存器因果实验 |

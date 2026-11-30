@@ -1,0 +1,25 @@
+{
+  "event": "task-clock:u",
+  "frequency": 99,
+  "call_graph": "fp",
+  "scope": "serial compile envelope, all QEMU threads",
+  "started": true,
+  "command": [
+    "/home/wzy/opt/perf-tools/bin/perf",
+    "record",
+    "-e",
+    "task-clock:u",
+    "-F",
+    "99",
+    "-g",
+    "-o",
+    "/home/wzy/Venuos/venuos/logs/host-cost-20261129/rv64-venuos-2/host-perf.data",
+    "-p",
+    "4050510"
+  ],
+  "pid": 4050510,
+  "begin_monotonic": 16199494.864596007,
+  "end_monotonic": 16200225.695949174,
+  "returncode": -2,
+  "errors": []
+}

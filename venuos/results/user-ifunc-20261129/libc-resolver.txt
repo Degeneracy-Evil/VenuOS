@@ -1,0 +1,39 @@
+
+venuos/logs/host-cost-20261129/user-libraries/libc.so.6:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+000000000007e73a <memcpy@@GLIBC_2.27>:
+   7e73a:	c1b9                	beqz	a1,7e780 <memcpy@@GLIBC_2.27+0x46>
+   7e73c:	1101                	addi	sp,sp,-32
+   7e73e:	4815                	li	a6,5
+   7e740:	ec06                	sd	ra,24(sp)
+   7e742:	87ae                	mv	a5,a1
+   7e744:	4701                	li	a4,0
+   7e746:	4681                	li	a3,0
+   7e748:	4601                	li	a2,0
+   7e74a:	4585                	li	a1,1
+   7e74c:	850a                	mv	a0,sp
+   7e74e:	e042                	sd	a6,0(sp)
+   7e750:	9782                	jalr	a5
+   7e752:	e909                	bnez	a0,7e764 <memcpy@@GLIBC_2.27+0x2a>
+   7e754:	6782                	ld	a5,0(sp)
+   7e756:	0007c763          	bltz	a5,7e764 <memcpy@@GLIBC_2.27+0x2a>
+   7e75a:	67a2                	ld	a5,8(sp)
+   7e75c:	470d                	li	a4,3
+   7e75e:	8b9d                	andi	a5,a5,7
+   7e760:	00e78963          	beq	a5,a4,7e772 <memcpy@@GLIBC_2.27+0x38>
+   7e764:	60e2                	ld	ra,24(sp)
+   7e766:	00005517          	auipc	a0,0x5
+   7e76a:	49050513          	addi	a0,a0,1168 # 83bf6 <__xpg_strerror_r@@GLIBC_2.27+0x7a>
+   7e76e:	6105                	addi	sp,sp,32
+   7e770:	8082                	ret
+   7e772:	60e2                	ld	ra,24(sp)
+   7e774:	00005517          	auipc	a0,0x5
+   7e778:	51c50513          	addi	a0,a0,1308 # 83c90 <__xpg_strerror_r@@GLIBC_2.27+0x114>
+   7e77c:	6105                	addi	sp,sp,32
+   7e77e:	8082                	ret
+   7e780:	00005517          	auipc	a0,0x5
+   7e784:	47650513          	addi	a0,a0,1142 # 83bf6 <__xpg_strerror_r@@GLIBC_2.27+0x7a>
+   7e788:	8082                	ret
