@@ -218,10 +218,12 @@
 | --- | --- |
 | Rust 代码 | `cargo fmt`、`cargo xtask clippy --package <受影响包>`、受影响定向测试 |
 | 驱动新增/修改 | 两架构构建；对应 QEMU 接线下的启动与设备探测（RV: virtio-mmio，LA: virtio-pci） |
-| 性能相关 | 官方镜像 + 官方 QEMU + 固定 `-smp/-m`，三次取中位数，profiling 与计时分开 |
+| 性能相关 | 日常调优使用官方镜像 + STLBPS 修复版 QEMU；阶段回归显式切回比赛版。固定 `-smp/-m`，三次取中位数，profiling 与计时分开 |
 | 文档/规范 | 只检查差异、引用与脚本可执行性 |
 
 BuildStorm 计时的固定口径见 `venuos/BUILDSTORM.md` §6。
+
+从 2026-11-30 起，新调优实验默认使用 `~/opt/qemu-10.0.2-stlbps/bin`：LA64 为已完成三轮 BuildStorm 的 STLBPS 修复二进制，RV64 保留原官方二进制。Venuos 与同架构 Linux 必须使用相同模拟器、核数和内存；发展到阶段节点后再用 `QEMU_BIN_DIR=~/opt/qemu-10.0.2/bin` 回归比赛版本。两组结果分别标注，不混算基线。历史冻结 manifest 与已归档驱动不改写，新实验不得未经核对直接继承旧脚本中的官方路径。切换与安装见 [ENVIRONMENT.md](ENVIRONMENT.md#43-调优默认模拟器)。
 
 ## 8. 反模式
 

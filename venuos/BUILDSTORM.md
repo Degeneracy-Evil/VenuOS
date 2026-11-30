@@ -1,5 +1,7 @@
 # BuildStorm 赛题事实与评测环境对照
 
+本文保留比赛脚本、官方环境口径与历史实测。后续日常调优默认使用已测量的 STLBPS 修复版 QEMU，阶段节点再显式切回比赛版，切换与结果标注见 [ENVIRONMENT.md 第 4.3 节](ENVIRONMENT.md#43-调优默认模拟器)。
+
 来源：`https://github.com/oscomp/testsuits-for-oskernel`，分支 `final-2026`，
 commit `b5ec6ef8497e1818cbdec3b54bb722f036e57972`（2026-07-29，`Merge pull request #60
 from Alayfolk64/fix/buildstorm-timed-baseline`）。

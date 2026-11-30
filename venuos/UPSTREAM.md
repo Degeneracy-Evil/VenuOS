@@ -595,3 +595,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 66. RV64 未安装子页表的映射失效
 
 `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 在默认关闭的 `venuos-fork-defer-flush` 下，仅对 RV64 从未安装的 COW 子页表使用既有 `MapConfig::flush=false`。限定在既有 fork 构建调用链，沿用首次安装传入 ASID 的失效；父权限发布、所有者登记、回滚及退休不变。Cargo feature 接线沿用既有接缝，路径已在 `upstream-touched.txt` 登记。设计、审查边界及验证见 `FORK-PTE-FLUSH-20261129.md`。
+
+## 67. Venuos 调优模拟器约定
+
+`AGENTS.md` 的 Venuos 分支约束与 `.agents/skills/arch-platform-porting/SKILL.md` 同步 STLBPS 修复版默认调优环境，以及显式切回比赛版的阶段回归规则。沿用已登记路径，不修改上游启动实现、平台契约或其他项目的默认模拟器；环境与启动入口改动均位于 `venuos/`。性能证据见 `BUILDSTORM-STLB-20261130.md`，安装与选择见 `ENVIRONMENT.md` 第 4.3 节。

@@ -1,0 +1,31 @@
+{
+  "profile": "tuning-stlbps",
+  "prefix": "/home/wzy/opt/qemu-10.0.2-stlbps",
+  "qemu": {
+    "loongarch64": {
+      "path": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64",
+      "resolved": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64",
+      "sha256": "7c5de24013ee5c62357fb316648a33020e2df3bcfc4cea1622c6d9da4826ffc4"
+    },
+    "riscv64": {
+      "path": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-riscv64",
+      "resolved": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704"
+    },
+    "aarch64": {
+      "path": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-aarch64",
+      "resolved": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-aarch64",
+      "sha256": "67de811cf332eb57532649552c5b1c947b30318d9da292679ff2705adde768e4"
+    },
+    "x86_64": {
+      "path": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-x86_64",
+      "resolved": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-x86_64",
+      "sha256": "d3495437b998789c68347a480c6dc7fa2d1324af2545128d1b5dfcf5ef0e8c23"
+    }
+  },
+  "rom_directory": "/home/wzy/opt/qemu-10.0.2/share/qemu",
+  "patch": "venuos/experiments/buildstorm-stlb/qemu-stlbps.patch",
+  "build_provenance": "venuos/results/buildstorm-stlb-20261130/checks/qemu-builds.json",
+  "competition_prefix": "/home/wzy/opt/qemu-10.0.2",
+  "scope": "Only LoongArch is replaced by the measured fixed binary; remaining ISAs and ROMs use the original official installation."
+}

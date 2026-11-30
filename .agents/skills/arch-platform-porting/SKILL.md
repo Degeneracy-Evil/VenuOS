@@ -13,6 +13,8 @@ description: 为 ArceOS、StarryOS、Axvisor、someboot、动态统一可扩展�
 
 ## 初步检查
 
+Venuos 竞赛分支的新调优实验默认使用 `venuos/env.sh` 选择的 `~/opt/qemu-10.0.2-stlbps/bin`。LA64 使用已测量的 STLBPS 写入修复，RV64 保留官方二进制；同架构 Venuos/Linux 使用相同模拟器。阶段回归通过 `QEMU_BIN_DIR=~/opt/qemu-10.0.2/bin` 显式选择比赛版，结果分开标注，历史冻结输入不改写。安装、摘要与切换方式见 [Venuos 环境说明](../../../venuos/ENVIRONMENT.md#43-调优默认模拟器)。此约定只适用于 Venuos，不改变上游其他平台或 Axvisor LVZ 的专用模拟器契约。
+
 Starry AArch64 Linux perf 的 `perf-*` 子用例通过 `grouped_qemu_profiles` 使用独立的 `perf-aarch64.toml`；该配置与 `apps/starry/linux-perf` 使用 `-icount shift=auto,align=off,sleep=on`，避免 QEMU PMU 定时器插入异常返回前后计数基线转换的空窗。不得把 icount 加到整个 system suite：普通时间与设备测试保留默认 MTTCG 配置。保留 guest SMP4，但不把 icount 结果解释成 MTTCG 宿主并行或真实 PMU 性能证明；计数跳变时检查 `docs/design/starry-aarch64-linux-perf.md` 的模拟器边界，不放宽组计数断言。
 
 Starry perf 使用 `ax_cpu::pmu::Pmu` 的有作用域会话；Linux event/cache 与 cluster 策略保留在 `perf::event_map`，不恢复已删除的 `ax_cpu::pmu::counter/cycles/overflow` 自由函数。IRQ 现场由 `ax_cpu::trap::InterruptedContext` 经 HAL 按值保留，AArch64 LR 必须来自入口保存的 x30，不能另建 PMU 专属逐核现场。计数器停止后先结算 pending wrap，再调用会清除标志的 `disable_overflow_irq()`。Starry 的 32 位软件扩展要求首次 reset 后、发布任何事件前选择短计数模式；其他 PMU 消费者继续使用自己的宽度策略。

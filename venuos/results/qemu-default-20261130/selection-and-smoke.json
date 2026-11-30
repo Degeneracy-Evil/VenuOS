@@ -1,0 +1,153 @@
+{
+  "environment_switch": {
+    "passed": true,
+    "outputs": [
+      "/home/wzy/opt/qemu-10.0.2-stlbps/bin",
+      "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64",
+      "/home/wzy/opt/qemu-10.0.2/bin",
+      "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "/home/wzy/opt/qemu-10.0.2-stlbps/bin",
+      "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64"
+    ]
+  },
+  "direct_runner_selection": {
+    "passed": true,
+    "commands": [
+      {
+        "profile": "default",
+        "arch": "la64",
+        "args": [
+          "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "la464",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "12",
+          "-no-reboot",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/wzy/sdcard-la-pub.img,snapshot=on",
+          "-device",
+          "virtio-blk-pci,drive=disk0",
+          "-device",
+          "virtio-net-pci,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-kernel",
+          "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64/assets/la64/linux.kernel"
+        ]
+      },
+      {
+        "profile": "default",
+        "arch": "rv64",
+        "args": [
+          "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64",
+          "-bios",
+          "default",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "12",
+          "-no-reboot",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/wzy/sdcard-rv-pub.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-kernel",
+          "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64/assets/rv64/linux.kernel"
+        ]
+      },
+      {
+        "profile": "competition",
+        "arch": "la64",
+        "args": [
+          "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "la464",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "12",
+          "-no-reboot",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/wzy/sdcard-la-pub.img,snapshot=on",
+          "-device",
+          "virtio-blk-pci,drive=disk0",
+          "-device",
+          "virtio-net-pci,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-kernel",
+          "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64/assets/la64/linux.kernel"
+        ]
+      },
+      {
+        "profile": "competition",
+        "arch": "rv64",
+        "args": [
+          "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64",
+          "-bios",
+          "default",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "12",
+          "-no-reboot",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/wzy/sdcard-rv-pub.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-kernel",
+          "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64/assets/rv64/linux.kernel"
+        ]
+      }
+    ]
+  },
+  "linux-la64": {
+    "passed": true,
+    "marker": "QEMU_DEFAULT_PASS",
+    "guest_arch": "loongarch64"
+  },
+  "linux-rv64": {
+    "passed": true,
+    "marker": "QEMU_DEFAULT_PASS",
+    "guest_arch": "riscv64",
+    "launcher_exit": 0
+  },
+  "starry-la64": {
+    "passed": true,
+    "marker": "QEMU_DEFAULT_PASS",
+    "guest_arch": "loongarch64",
+    "launcher_exit": 0
+  },
+  "relative_fixed_elf_preflight": {
+    "started_vm": false,
+    "exit": 1,
+    "reason": "Initial Starry CLI invocation used a relative fixed ELF; corrected to the required absolute path before boot."
+  },
+  "scope": "Default selection and installed binary boot checks only; no BuildStorm performance rerun or competition regression in this task."
+}

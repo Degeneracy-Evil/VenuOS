@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Freeze competition boot assets and run serial rounds, optionally per architecture."""
+"""Freeze selected boot assets and run serial rounds, optionally per architecture."""
 
 import argparse
 import hashlib
@@ -144,7 +144,10 @@ def freeze(output, arches, pin_vcpus=False, node=None, frozen_from=None):
         for name in ("starryos", "starryos.bin", "starryos.axbt", "starryos.axks"):
             shutil.copy2(release / name, frozen / name)
         pack_symbol_archive(frozen)
-        qemu = Path.home() / "opt/qemu-10.0.2/bin" / f"qemu-system-{qemu_arch}"
+        qemu_dir = Path(
+            os.environ.get("QEMU_BIN_DIR") or (Path.home() / "opt/qemu-10.0.2-stlbps/bin")
+        )
+        qemu = qemu_dir / f"qemu-system-{qemu_arch}"
         image = Path.home() / f"sdcard-{'rv' if arch == 'rv64' else 'la'}-pub.img"
         if arch == "la64":
             boot = frozen / "esp/EFI/BOOT"
