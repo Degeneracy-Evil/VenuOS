@@ -1,0 +1,5485 @@
+{
+  "policy": "default",
+  "scale": 4,
+  "rows": [
+    {
+      "case": "integer",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "integer",
+                  "sample": 1,
+                  "ns": 277800600,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "2984c0d980195444"
+                },
+                {
+                  "case": "integer",
+                  "sample": 2,
+                  "ns": 278595100,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "23be2a4127bac77e"
+                },
+                {
+                  "case": "integer",
+                  "sample": 3,
+                  "ns": 277956700,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "60aba96399874bb9"
+                }
+              ],
+              "median_ns_per_operation": 3.47445875,
+              "min_ns_per_operation": 3.4725075,
+              "max_ns_per_operation": 3.48243875,
+              "median_total_ms": 277.9567
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "integer",
+                  "sample": 1,
+                  "ns": 279967600,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "2984c0d980195444"
+                },
+                {
+                  "case": "integer",
+                  "sample": 2,
+                  "ns": 280247400,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "23be2a4127bac77e"
+                },
+                {
+                  "case": "integer",
+                  "sample": 3,
+                  "ns": 280102100,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "60aba96399874bb9"
+                }
+              ],
+              "median_ns_per_operation": 3.50127625,
+              "min_ns_per_operation": 3.499595,
+              "max_ns_per_operation": 3.5030925,
+              "median_total_ms": 280.1021
+            }
+          },
+          "venuos_over_linux": 0.9923406500700994
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "integer",
+                  "sample": 1,
+                  "ns": 278635020,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "2984c0d980195444"
+                },
+                {
+                  "case": "integer",
+                  "sample": 2,
+                  "ns": 277746600,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "23be2a4127bac77e"
+                },
+                {
+                  "case": "integer",
+                  "sample": 3,
+                  "ns": 279778230,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "60aba96399874bb9"
+                }
+              ],
+              "median_ns_per_operation": 3.48293775,
+              "min_ns_per_operation": 3.4718325,
+              "max_ns_per_operation": 3.497227875,
+              "median_total_ms": 278.63502
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "integer",
+                  "sample": 1,
+                  "ns": 279680430,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "2984c0d980195444"
+                },
+                {
+                  "case": "integer",
+                  "sample": 2,
+                  "ns": 280390030,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "23be2a4127bac77e"
+                },
+                {
+                  "case": "integer",
+                  "sample": 3,
+                  "ns": 278848970,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "60aba96399874bb9"
+                }
+              ],
+              "median_ns_per_operation": 3.496005375,
+              "min_ns_per_operation": 3.485612125,
+              "max_ns_per_operation": 3.504875375,
+              "median_total_ms": 279.68043
+            }
+          },
+          "venuos_over_linux": 0.9962621267422965
+        }
+      },
+      "relative_ratio_rv_over_la": 0.9960638103497721
+    },
+    {
+      "case": "pi",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "pi",
+                  "sample": 1,
+                  "ns": 364606400,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 2,
+                  "ns": 372879900,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 3,
+                  "ns": 372780400,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                }
+              ],
+              "median_ns_per_operation": 23.298775,
+              "min_ns_per_operation": 22.7879,
+              "max_ns_per_operation": 23.30499375,
+              "median_total_ms": 372.7804
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "pi",
+                  "sample": 1,
+                  "ns": 374091000,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 2,
+                  "ns": 368733800,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 3,
+                  "ns": 375112200,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                }
+              ],
+              "median_ns_per_operation": 23.3806875,
+              "min_ns_per_operation": 23.0458625,
+              "max_ns_per_operation": 23.4445125,
+              "median_total_ms": 374.091
+            }
+          },
+          "venuos_over_linux": 0.9964965743629224
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "pi",
+                  "sample": 1,
+                  "ns": 868772940,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 2,
+                  "ns": 864055140,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 3,
+                  "ns": 883052240,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                }
+              ],
+              "median_ns_per_operation": 54.29830875,
+              "min_ns_per_operation": 54.00344625,
+              "max_ns_per_operation": 55.190765,
+              "median_total_ms": 868.77294
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "pi",
+                  "sample": 1,
+                  "ns": 888539130,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 2,
+                  "ns": 882751550,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                },
+                {
+                  "case": "pi",
+                  "sample": 3,
+                  "ns": 883026440,
+                  "operations": 16000000,
+                  "bytes": 0,
+                  "check": "400921fb4be0b130"
+                }
+              ],
+              "median_ns_per_operation": 55.1891525,
+              "min_ns_per_operation": 55.171971875,
+              "max_ns_per_operation": 55.533695625,
+              "median_total_ms": 883.02644
+            }
+          },
+          "venuos_over_linux": 0.9838583542300273
+        }
+      },
+      "relative_ratio_rv_over_la": 1.0128455687534268
+    },
+    {
+      "case": "getpid",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "getpid",
+                  "sample": 1,
+                  "ns": 335874000,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "000000000027ac40"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 2,
+                  "ns": 326958900,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "000000000027ac40"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 3,
+                  "ns": 324467700,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "000000000027ac40"
+                }
+              ],
+              "median_ns_per_operation": 1634.7945,
+              "min_ns_per_operation": 1622.3385,
+              "max_ns_per_operation": 1679.37,
+              "median_total_ms": 326.9589
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "getpid",
+                  "sample": 1,
+                  "ns": 208208100,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "0000000001a831c0"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 2,
+                  "ns": 206522400,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "0000000001ab3f00"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 3,
+                  "ns": 210073300,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "0000000001a21740"
+                }
+              ],
+              "median_ns_per_operation": 1041.0405,
+              "min_ns_per_operation": 1032.612,
+              "max_ns_per_operation": 1050.3665,
+              "median_total_ms": 208.2081
+            }
+          },
+          "venuos_over_linux": 1.5703466868003693
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "getpid",
+                  "sample": 1,
+                  "ns": 161380560,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "0000000000061a80"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 2,
+                  "ns": 158154290,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "0000000000061a80"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 3,
+                  "ns": 153746970,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "0000000000061a80"
+                }
+              ],
+              "median_ns_per_operation": 790.77145,
+              "min_ns_per_operation": 768.73485,
+              "max_ns_per_operation": 806.9028,
+              "median_total_ms": 158.15429
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "getpid",
+                  "sample": 1,
+                  "ns": 94672150,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "00000000020ce700"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 2,
+                  "ns": 99285380,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "000000000203bf40"
+                },
+                {
+                  "case": "getpid",
+                  "sample": 3,
+                  "ns": 91545450,
+                  "operations": 200000,
+                  "bytes": 0,
+                  "check": "000000000206cc80"
+                }
+              ],
+              "median_ns_per_operation": 473.36075,
+              "min_ns_per_operation": 457.72725,
+              "max_ns_per_operation": 496.4269,
+              "median_total_ms": 94.67215
+            }
+          },
+          "venuos_over_linux": 1.6705471461248107
+        }
+      },
+      "relative_ratio_rv_over_la": 0.9400193765516419
+    },
+    {
+      "case": "warm_read_dense",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "warm_read_dense",
+                  "sample": 1,
+                  "ns": 617565600,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 2,
+                  "ns": 605859400,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 3,
+                  "ns": 629451000,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                }
+              ],
+              "median_ns_per_operation": 2.300611138343811,
+              "min_ns_per_operation": 2.257002145051956,
+              "max_ns_per_operation": 2.3448877036571503,
+              "median_total_ms": 617.5656
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "warm_read_dense",
+                  "sample": 1,
+                  "ns": 502227900,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 2,
+                  "ns": 514009600,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 3,
+                  "ns": 506238200,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                }
+              ],
+              "median_ns_per_operation": 1.8858842551708221,
+              "min_ns_per_operation": 1.8709447234869003,
+              "max_ns_per_operation": 1.914834976196289,
+              "median_total_ms": 506.2382
+            }
+          },
+          "venuos_over_linux": 1.2199111011377648
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "warm_read_dense",
+                  "sample": 1,
+                  "ns": 445771190,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 2,
+                  "ns": 440966760,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 3,
+                  "ns": 507672150,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                }
+              ],
+              "median_ns_per_operation": 1.6606270894408226,
+              "min_ns_per_operation": 1.6427291929721832,
+              "max_ns_per_operation": 1.8912261351943016,
+              "median_total_ms": 445.77119
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "warm_read_dense",
+                  "sample": 1,
+                  "ns": 426783530,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 2,
+                  "ns": 485687450,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                },
+                {
+                  "case": "warm_read_dense",
+                  "sample": 3,
+                  "ns": 442757760,
+                  "operations": 268435456,
+                  "bytes": 2147483648,
+                  "check": "1010101010000000"
+                }
+              ],
+              "median_ns_per_operation": 1.6494011878967285,
+              "min_ns_per_operation": 1.5898925438523293,
+              "max_ns_per_operation": 1.809326745569706,
+              "median_total_ms": 442.75776
+            }
+          },
+          "venuos_over_linux": 1.0068060467195425
+        }
+      },
+      "relative_ratio_rv_over_la": 1.211664456240185
+    },
+    {
+      "case": "warm_memcpy",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "warm_memcpy",
+                  "sample": 1,
+                  "ns": 6449736200,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 2,
+                  "ns": 6420234600,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 3,
+                  "ns": 6380840900,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                }
+              ],
+              "median_ns_per_operation": 100316165.625,
+              "min_ns_per_operation": 99700639.0625,
+              "max_ns_per_operation": 100777128.125,
+              "median_total_ms": 6420.2346
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "warm_memcpy",
+                  "sample": 1,
+                  "ns": 6523854500,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 2,
+                  "ns": 6482439000,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 3,
+                  "ns": 6488319200,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                }
+              ],
+              "median_ns_per_operation": 101379987.5,
+              "min_ns_per_operation": 101288109.375,
+              "max_ns_per_operation": 101935226.5625,
+              "median_total_ms": 6488.3192
+            }
+          },
+          "venuos_over_linux": 0.9895065890099858
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "warm_memcpy",
+                  "sample": 1,
+                  "ns": 6669493890,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 2,
+                  "ns": 6827161480,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 3,
+                  "ns": 7072516780,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                }
+              ],
+              "median_ns_per_operation": 106674398.125,
+              "min_ns_per_operation": 104210842.03125,
+              "max_ns_per_operation": 110508074.6875,
+              "median_total_ms": 6827.16148
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "warm_memcpy",
+                  "sample": 1,
+                  "ns": 6391946890,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 2,
+                  "ns": 6412638010,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                },
+                {
+                  "case": "warm_memcpy",
+                  "sample": 3,
+                  "ns": 6355235110,
+                  "operations": 64,
+                  "bytes": 2147483648,
+                  "check": "0202020202020202"
+                }
+              ],
+              "median_ns_per_operation": 99874170.15625,
+              "min_ns_per_operation": 99300548.59375,
+              "max_ns_per_operation": 100197468.90625,
+              "median_total_ms": 6391.94689
+            }
+          },
+          "venuos_over_linux": 1.0680879546544542
+        }
+      },
+      "relative_ratio_rv_over_la": 0.9264280012689677
+    },
+    {
+      "case": "chase_32k",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "chase_32k",
+                  "sample": 1,
+                  "ns": 39867900,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 2,
+                  "ns": 39833100,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 3,
+                  "ns": 39861500,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 4.751861095428467,
+              "min_ns_per_operation": 4.748475551605225,
+              "max_ns_per_operation": 4.752624034881592,
+              "median_total_ms": 39.8615
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "chase_32k",
+                  "sample": 1,
+                  "ns": 46133200,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 2,
+                  "ns": 40004100,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 3,
+                  "ns": 40176300,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 4.789388179779053,
+              "min_ns_per_operation": 4.768860340118408,
+              "max_ns_per_operation": 5.499505996704102,
+              "median_total_ms": 40.1763
+            }
+          },
+          "venuos_over_linux": 0.9921645348128125
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "chase_32k",
+                  "sample": 1,
+                  "ns": 39773440,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 2,
+                  "ns": 56899130,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 3,
+                  "ns": 39805580,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 4.745194911956787,
+              "min_ns_per_operation": 4.741363525390625,
+              "max_ns_per_operation": 6.782904863357544,
+              "median_total_ms": 39.80558
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "chase_32k",
+                  "sample": 1,
+                  "ns": 40034260,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 2,
+                  "ns": 39987090,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "chase_32k",
+                  "sample": 3,
+                  "ns": 40060840,
+                  "operations": 8388608,
+                  "bytes": 32768,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 4.77245569229126,
+              "min_ns_per_operation": 4.766832590103149,
+              "max_ns_per_operation": 4.7756242752075195,
+              "median_total_ms": 40.03426
+            }
+          },
+          "venuos_over_linux": 0.9942878924201421
+        }
+      },
+      "relative_ratio_rv_over_la": 0.9978644438662918
+    },
+    {
+      "case": "chase_32m",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "chase_32m",
+                  "sample": 1,
+                  "ns": 1696087900,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 2,
+                  "ns": 1667091100,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 3,
+                  "ns": 1670651800,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                }
+              ],
+              "median_ns_per_operation": 199.1572141647339,
+              "min_ns_per_operation": 198.73274564743042,
+              "max_ns_per_operation": 202.1894335746765,
+              "median_total_ms": 1670.6518
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "chase_32m",
+                  "sample": 1,
+                  "ns": 2249254700,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 2,
+                  "ns": 2253498600,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 3,
+                  "ns": 2339701200,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                }
+              ],
+              "median_ns_per_operation": 268.6379671096802,
+              "min_ns_per_operation": 268.1320548057556,
+              "max_ns_per_operation": 278.91411781311035,
+              "median_total_ms": 2253.4986
+            }
+          },
+          "venuos_over_linux": 0.7413591470613738
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "chase_32m",
+                  "sample": 1,
+                  "ns": 1347958060,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 2,
+                  "ns": 1342986400,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 3,
+                  "ns": 1328898450,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                }
+              ],
+              "median_ns_per_operation": 160.09645462036133,
+              "min_ns_per_operation": 158.4170401096344,
+              "max_ns_per_operation": 160.68912267684937,
+              "median_total_ms": 1342.9864
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "chase_32m",
+                  "sample": 1,
+                  "ns": 1156731680,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 2,
+                  "ns": 990832290,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                },
+                {
+                  "case": "chase_32m",
+                  "sample": 3,
+                  "ns": 997326280,
+                  "operations": 8388608,
+                  "bytes": 33554432,
+                  "check": "0000000000000305"
+                }
+              ],
+              "median_ns_per_operation": 118.89055728912354,
+              "min_ns_per_operation": 118.11641335487366,
+              "max_ns_per_operation": 137.89316177368164,
+              "median_total_ms": 997.32628
+            }
+          },
+          "venuos_over_linux": 1.3465867960483304
+        }
+      },
+      "relative_ratio_rv_over_la": 0.550546870975531
+    },
+    {
+      "case": "map_none_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "map_none_unmap",
+                  "sample": 1,
+                  "ns": 573046900,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 2,
+                  "ns": 578638100,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 3,
+                  "ns": 595147000,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 144659.525,
+              "min_ns_per_operation": 143261.725,
+              "max_ns_per_operation": 148786.75,
+              "median_total_ms": 578.6381
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "map_none_unmap",
+                  "sample": 1,
+                  "ns": 93727400,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 2,
+                  "ns": 94934900,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 3,
+                  "ns": 89481500,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 23431.85,
+              "min_ns_per_operation": 22370.375,
+              "max_ns_per_operation": 23733.725,
+              "median_total_ms": 93.7274
+            }
+          },
+          "venuos_over_linux": 6.1736279892539425
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "map_none_unmap",
+                  "sample": 1,
+                  "ns": 616147090,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 2,
+                  "ns": 629081410,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 3,
+                  "ns": 609704770,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 154036.7725,
+              "min_ns_per_operation": 152426.1925,
+              "max_ns_per_operation": 157270.3525,
+              "median_total_ms": 616.14709
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "map_none_unmap",
+                  "sample": 1,
+                  "ns": 43058100,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 2,
+                  "ns": 38480200,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "map_none_unmap",
+                  "sample": 3,
+                  "ns": 40471940,
+                  "operations": 4000,
+                  "bytes": 262144000,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 10117.985,
+              "min_ns_per_operation": 9620.05,
+              "max_ns_per_operation": 10764.525,
+              "median_total_ms": 40.47194
+            }
+          },
+          "venuos_over_linux": 15.22405622265698
+        }
+      },
+      "relative_ratio_rv_over_la": 0.4055179446898081
+    },
+    {
+      "case": "anon_cycle",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_cycle",
+                  "sample": 1,
+                  "ns": 80244500,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 2,
+                  "ns": 72719900,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 3,
+                  "ns": 75041900,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 18760475.0,
+              "min_ns_per_operation": 18179975.0,
+              "max_ns_per_operation": 20061125.0,
+              "median_total_ms": 75.0419
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_cycle",
+                  "sample": 1,
+                  "ns": 1405132800,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 2,
+                  "ns": 1374530700,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 3,
+                  "ns": 1378510300,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 344627575.0,
+              "min_ns_per_operation": 343632675.0,
+              "max_ns_per_operation": 351283200.0,
+              "median_total_ms": 1378.5103
+            }
+          },
+          "venuos_over_linux": 0.05443695270176799
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_cycle",
+                  "sample": 1,
+                  "ns": 160216120,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 2,
+                  "ns": 161914500,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 3,
+                  "ns": 159257810,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 40054030.0,
+              "min_ns_per_operation": 39814452.5,
+              "max_ns_per_operation": 40478625.0,
+              "median_total_ms": 160.21612
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_cycle",
+                  "sample": 1,
+                  "ns": 256604090,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 2,
+                  "ns": 255096680,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_cycle",
+                  "sample": 3,
+                  "ns": 251849240,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 63774170.0,
+              "min_ns_per_operation": 62962310.0,
+              "max_ns_per_operation": 64151022.5,
+              "median_total_ms": 255.09668
+            }
+          },
+          "venuos_over_linux": 0.6280603887122326
+        }
+      },
+      "relative_ratio_rv_over_la": 0.08667471103118739
+    },
+    {
+      "case": "anon_map_rw",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_map_rw",
+                  "sample": 1,
+                  "ns": 442900,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 2,
+                  "ns": 447400,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 3,
+                  "ns": 430900,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 110725.0,
+              "min_ns_per_operation": 107725.0,
+              "max_ns_per_operation": 111850.0,
+              "median_total_ms": 0.4429
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_map_rw",
+                  "sample": 1,
+                  "ns": 87800,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 2,
+                  "ns": 86200,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 3,
+                  "ns": 94800,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 21950.0,
+              "min_ns_per_operation": 21550.0,
+              "max_ns_per_operation": 23700.0,
+              "median_total_ms": 0.0878
+            }
+          },
+          "venuos_over_linux": 5.044419134396355
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_map_rw",
+                  "sample": 1,
+                  "ns": 670590,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 2,
+                  "ns": 708730,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 3,
+                  "ns": 706880,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 176720.0,
+              "min_ns_per_operation": 167647.5,
+              "max_ns_per_operation": 177182.5,
+              "median_total_ms": 0.70688
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_map_rw",
+                  "sample": 1,
+                  "ns": 80080,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 2,
+                  "ns": 73840,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_map_rw",
+                  "sample": 3,
+                  "ns": 86950,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 20020.0,
+              "min_ns_per_operation": 18460.0,
+              "max_ns_per_operation": 21737.5,
+              "median_total_ms": 0.08008
+            }
+          },
+          "venuos_over_linux": 8.827172827172827
+        }
+      },
+      "relative_ratio_rv_over_la": 0.5714648657232629
+    },
+    {
+      "case": "anon_first_read",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_first_read",
+                  "sample": 1,
+                  "ns": 62232500,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 2,
+                  "ns": 56755700,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 3,
+                  "ns": 58758800,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 1793.17626953125,
+              "min_ns_per_operation": 1732.0465087890625,
+              "max_ns_per_operation": 1899.1851806640625,
+              "median_total_ms": 58.7588
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_first_read",
+                  "sample": 1,
+                  "ns": 128691800,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 2,
+                  "ns": 120530200,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 3,
+                  "ns": 131924400,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 3927.362060546875,
+              "min_ns_per_operation": 3678.289794921875,
+              "max_ns_per_operation": 4026.01318359375,
+              "median_total_ms": 128.6918
+            }
+          },
+          "venuos_over_linux": 0.45658542346909436
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_first_read",
+                  "sample": 1,
+                  "ns": 71549290,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 2,
+                  "ns": 72411290,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 3,
+                  "ns": 70976790,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 2183.5110473632812,
+              "min_ns_per_operation": 2166.0397338867188,
+              "max_ns_per_operation": 2209.8171997070312,
+              "median_total_ms": 71.54929
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_first_read",
+                  "sample": 1,
+                  "ns": 8612560,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 2,
+                  "ns": 7586110,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_first_read",
+                  "sample": 3,
+                  "ns": 8541090,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 260.65338134765625,
+              "min_ns_per_operation": 231.50970458984375,
+              "max_ns_per_operation": 262.83447265625,
+              "median_total_ms": 8.54109
+            }
+          },
+          "venuos_over_linux": 8.377067798138176
+        }
+      },
+      "relative_ratio_rv_over_la": 0.0545042053462396
+    },
+    {
+      "case": "anon_first_write",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_first_write",
+                  "sample": 1,
+                  "ns": 9242500,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 2,
+                  "ns": 7561200,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 3,
+                  "ns": 7922600,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 241.778564453125,
+              "min_ns_per_operation": 230.74951171875,
+              "max_ns_per_operation": 282.0587158203125,
+              "median_total_ms": 7.9226
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_first_write",
+                  "sample": 1,
+                  "ns": 1170483200,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 2,
+                  "ns": 1147038700,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 3,
+                  "ns": 1143015900,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 35004.84313964844,
+              "min_ns_per_operation": 34882.07702636719,
+              "max_ns_per_operation": 35720.3125,
+              "median_total_ms": 1147.0387
+            }
+          },
+          "venuos_over_linux": 0.006907003224912987
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_first_write",
+                  "sample": 1,
+                  "ns": 66685600,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 2,
+                  "ns": 67231470,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 3,
+                  "ns": 66397040,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 2035.0830078125,
+              "min_ns_per_operation": 2026.27685546875,
+              "max_ns_per_operation": 2051.7416381835938,
+              "median_total_ms": 66.6856
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_first_write",
+                  "sample": 1,
+                  "ns": 229001330,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 2,
+                  "ns": 228911960,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                },
+                {
+                  "case": "anon_first_write",
+                  "sample": 3,
+                  "ns": 224133340,
+                  "operations": 32768,
+                  "bytes": 134217728,
+                  "check": "0000000000000007"
+                }
+              ],
+              "median_ns_per_operation": 6985.838623046875,
+              "min_ns_per_operation": 6840.0067138671875,
+              "max_ns_per_operation": 6988.565979003906,
+              "median_total_ms": 228.91196
+            }
+          },
+          "venuos_over_linux": 0.29131549089877173
+        }
+      },
+      "relative_ratio_rv_over_la": 0.023709701133995235
+    },
+    {
+      "case": "anon_unmap_resident",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 1,
+                  "ns": 1586000,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 2,
+                  "ns": 1582900,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 3,
+                  "ns": 1607200,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 396500.0,
+              "min_ns_per_operation": 395725.0,
+              "max_ns_per_operation": 401800.0,
+              "median_total_ms": 1.586
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 1,
+                  "ns": 96497800,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 2,
+                  "ns": 97740500,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 3,
+                  "ns": 94302200,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 24124450.0,
+              "min_ns_per_operation": 23575550.0,
+              "max_ns_per_operation": 24435125.0,
+              "median_total_ms": 96.4978
+            }
+          },
+          "venuos_over_linux": 0.016435607858417498
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 1,
+                  "ns": 15903850,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 2,
+                  "ns": 16071810,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 3,
+                  "ns": 15659930,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 3975962.5,
+              "min_ns_per_operation": 3914982.5,
+              "max_ns_per_operation": 4017952.5,
+              "median_total_ms": 15.90385
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 1,
+                  "ns": 7371600,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 2,
+                  "ns": 7017130,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "anon_unmap_resident",
+                  "sample": 3,
+                  "ns": 7533110,
+                  "operations": 4,
+                  "bytes": 134217728,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 1842900.0,
+              "min_ns_per_operation": 1754282.5,
+              "max_ns_per_operation": 1883277.5,
+              "median_total_ms": 7.3716
+            }
+          },
+          "venuos_over_linux": 2.157448857778501
+        }
+      },
+      "relative_ratio_rv_over_la": 0.0076180753018363755
+    },
+    {
+      "case": "protect_fresh_rw",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 1,
+                  "ns": 3418100,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 2,
+                  "ns": 3157200,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 3,
+                  "ns": 3216700,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 3216700.0,
+              "min_ns_per_operation": 3157200.0,
+              "max_ns_per_operation": 3418100.0,
+              "median_total_ms": 3.2167
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 1,
+                  "ns": 232900,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 2,
+                  "ns": 227900,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 3,
+                  "ns": 244700,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 232900.0,
+              "min_ns_per_operation": 227900.0,
+              "max_ns_per_operation": 244700.0,
+              "median_total_ms": 0.2329
+            }
+          },
+          "venuos_over_linux": 13.811507084585658
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 1,
+                  "ns": 454300,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 2,
+                  "ns": 491630,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 3,
+                  "ns": 492720,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 491630.0,
+              "min_ns_per_operation": 454300.0,
+              "max_ns_per_operation": 492720.0,
+              "median_total_ms": 0.49163
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 1,
+                  "ns": 125370,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 2,
+                  "ns": 123890,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "protect_fresh_rw",
+                  "sample": 3,
+                  "ns": 118940,
+                  "operations": 1,
+                  "bytes": 33554432,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 123890.0,
+              "min_ns_per_operation": 118940.0,
+              "max_ns_per_operation": 125370.0,
+              "median_total_ms": 0.12389
+            }
+          },
+          "venuos_over_linux": 3.968278311405279
+        }
+      },
+      "relative_ratio_rv_over_la": 3.480478434410669
+    },
+    {
+      "case": "protect_fresh_write",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 1,
+                  "ns": 13945600,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 2,
+                  "ns": 12349400,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 3,
+                  "ns": 12437800,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                }
+              ],
+              "median_ns_per_operation": 1518.2861328125,
+              "min_ns_per_operation": 1507.4951171875,
+              "max_ns_per_operation": 1702.34375,
+              "median_total_ms": 12.4378
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 1,
+                  "ns": 80408000,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 2,
+                  "ns": 77675600,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 3,
+                  "ns": 83386400,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                }
+              ],
+              "median_ns_per_operation": 9815.4296875,
+              "min_ns_per_operation": 9481.884765625,
+              "max_ns_per_operation": 10179.00390625,
+              "median_total_ms": 80.408
+            }
+          },
+          "venuos_over_linux": 0.15468361357078897
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 1,
+                  "ns": 39988090,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 2,
+                  "ns": 43392250,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 3,
+                  "ns": 40689500,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                }
+              ],
+              "median_ns_per_operation": 4966.97998046875,
+              "min_ns_per_operation": 4881.358642578125,
+              "max_ns_per_operation": 5296.905517578125,
+              "median_total_ms": 40.6895
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 1,
+                  "ns": 5273770,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 2,
+                  "ns": 7069380,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                },
+                {
+                  "case": "protect_fresh_write",
+                  "sample": 3,
+                  "ns": 7008310,
+                  "operations": 8192,
+                  "bytes": 33554432,
+                  "check": "000000000000000b"
+                }
+              ],
+              "median_ns_per_operation": 855.506591796875,
+              "min_ns_per_operation": 643.770751953125,
+              "max_ns_per_operation": 862.96142578125,
+              "median_total_ms": 7.00831
+            }
+          },
+          "venuos_over_linux": 5.805893289537706
+        }
+      },
+      "relative_ratio_rv_over_la": 0.026642517500197742
+    },
+    {
+      "case": "protect_resident_64k",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 1,
+                  "ns": 270520800,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 2,
+                  "ns": 263772200,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 3,
+                  "ns": 266954600,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 260697.8515625,
+              "min_ns_per_operation": 257590.0390625,
+              "max_ns_per_operation": 264180.46875,
+              "median_total_ms": 266.9546
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 1,
+                  "ns": 53940700,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 2,
+                  "ns": 51538300,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 3,
+                  "ns": 51836100,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 50621.19140625,
+              "min_ns_per_operation": 50330.37109375,
+              "max_ns_per_operation": 52676.46484375,
+              "median_total_ms": 51.8361
+            }
+          },
+          "venuos_over_linux": 5.14997463157915
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 1,
+                  "ns": 205588090,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 2,
+                  "ns": 205560240,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 3,
+                  "ns": 203777520,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 200742.421875,
+              "min_ns_per_operation": 199001.484375,
+              "max_ns_per_operation": 200769.619140625,
+              "median_total_ms": 205.56024
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 1,
+                  "ns": 22465050,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 2,
+                  "ns": 18731830,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_64k",
+                  "sample": 3,
+                  "ns": 18868860,
+                  "operations": 1024,
+                  "bytes": 67108864,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 18426.62109375,
+              "min_ns_per_operation": 18292.802734375,
+              "max_ns_per_operation": 21938.525390625,
+              "median_total_ms": 18.86886
+            }
+          },
+          "venuos_over_linux": 10.894152587914691
+        }
+      },
+      "relative_ratio_rv_over_la": 0.4727283366025383
+    },
+    {
+      "case": "protect_resident_2m",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 1,
+                  "ns": 21586300,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 2,
+                  "ns": 21655600,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 3,
+                  "ns": 21563900,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 84321.484375,
+              "min_ns_per_operation": 84233.984375,
+              "max_ns_per_operation": 84592.1875,
+              "median_total_ms": 21.5863
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 1,
+                  "ns": 16592400,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 2,
+                  "ns": 16684400,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 3,
+                  "ns": 16507600,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 64814.0625,
+              "min_ns_per_operation": 64482.8125,
+              "max_ns_per_operation": 65173.4375,
+              "median_total_ms": 16.5924
+            }
+          },
+          "venuos_over_linux": 1.3009751452472216
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 1,
+                  "ns": 580571300,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 2,
+                  "ns": 580919770,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 3,
+                  "ns": 583732360,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 2269217.8515625,
+              "min_ns_per_operation": 2267856.640625,
+              "max_ns_per_operation": 2280204.53125,
+              "median_total_ms": 580.91977
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 1,
+                  "ns": 59488640,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 2,
+                  "ns": 58513300,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_2m",
+                  "sample": 3,
+                  "ns": 58938820,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 230229.765625,
+              "min_ns_per_operation": 228567.578125,
+              "max_ns_per_operation": 232377.5,
+              "median_total_ms": 58.93882
+            }
+          },
+          "venuos_over_linux": 9.856318297515967
+        }
+      },
+      "relative_ratio_rv_over_la": 0.13199402717900244
+    },
+    {
+      "case": "protect_resident_16m",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 1,
+                  "ns": 3873600,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 2,
+                  "ns": 3838900,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 3,
+                  "ns": 3877300,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 121050.0,
+              "min_ns_per_operation": 119965.625,
+              "max_ns_per_operation": 121165.625,
+              "median_total_ms": 3.8736
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 1,
+                  "ns": 10447500,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 2,
+                  "ns": 10367800,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 3,
+                  "ns": 10440200,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 326256.25,
+              "min_ns_per_operation": 323993.75,
+              "max_ns_per_operation": 326484.375,
+              "median_total_ms": 10.4402
+            }
+          },
+          "venuos_over_linux": 0.3710273749545028
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 1,
+                  "ns": 78998900,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 2,
+                  "ns": 78567410,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 3,
+                  "ns": 78536180,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 2455231.5625,
+              "min_ns_per_operation": 2454255.625,
+              "max_ns_per_operation": 2468715.625,
+              "median_total_ms": 78.56741
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 1,
+                  "ns": 2223170,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 2,
+                  "ns": 2228620,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_resident_16m",
+                  "sample": 3,
+                  "ns": 2127880,
+                  "operations": 32,
+                  "bytes": 536870912,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 69474.0625,
+              "min_ns_per_operation": 66496.25,
+              "max_ns_per_operation": 69644.375,
+              "median_total_ms": 2.22317
+            }
+          },
+          "venuos_over_linux": 35.3402618783089
+        }
+      },
+      "relative_ratio_rv_over_la": 0.010498716060229068
+    },
+    {
+      "case": "protect_noop_16m",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 1,
+                  "ns": 4565900,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 2,
+                  "ns": 4610400,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 3,
+                  "ns": 4645500,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 4502.34375,
+              "min_ns_per_operation": 4458.88671875,
+              "max_ns_per_operation": 4536.62109375,
+              "median_total_ms": 4.6104
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 1,
+                  "ns": 2842200,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 2,
+                  "ns": 2857800,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 3,
+                  "ns": 2853700,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 2786.81640625,
+              "min_ns_per_operation": 2775.5859375,
+              "max_ns_per_operation": 2790.8203125,
+              "median_total_ms": 2.8537
+            }
+          },
+          "venuos_over_linux": 1.6155867820723973
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 1,
+                  "ns": 2376181920,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 2,
+                  "ns": 2397120800,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 3,
+                  "ns": 2373001060,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 2320490.15625,
+              "min_ns_per_operation": 2317383.84765625,
+              "max_ns_per_operation": 2340938.28125,
+              "median_total_ms": 2376.18192
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 1,
+                  "ns": 1408050,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 2,
+                  "ns": 1441060,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                },
+                {
+                  "case": "protect_noop_16m",
+                  "sample": 3,
+                  "ns": 1470570,
+                  "operations": 1024,
+                  "bytes": 17179869184,
+                  "check": "0000000000000009"
+                }
+              ],
+              "median_ns_per_operation": 1407.28515625,
+              "min_ns_per_operation": 1375.048828125,
+              "max_ns_per_operation": 1436.103515625,
+              "median_total_ms": 1.44106
+            }
+          },
+          "venuos_over_linux": 1648.9125504836718
+        }
+      },
+      "relative_ratio_rv_over_la": 0.0009797892444923782
+    },
+    {
+      "case": "discard_cycle",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_cycle",
+                  "sample": 1,
+                  "ns": 209465500,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 2,
+                  "ns": 191956900,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 3,
+                  "ns": 187736800,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 11997306.25,
+              "min_ns_per_operation": 11733550.0,
+              "max_ns_per_operation": 13091593.75,
+              "median_total_ms": 191.9569
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_cycle",
+                  "sample": 1,
+                  "ns": 5388310600,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 2,
+                  "ns": 5282677400,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 3,
+                  "ns": 5279844300,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 330167337.5,
+              "min_ns_per_operation": 329990268.75,
+              "max_ns_per_operation": 336769412.5,
+              "median_total_ms": 5282.6774
+            }
+          },
+          "venuos_over_linux": 0.036337047573641354
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_cycle",
+                  "sample": 1,
+                  "ns": 1618975930,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 2,
+                  "ns": 1643440130,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 3,
+                  "ns": 1638870540,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 102429408.75,
+              "min_ns_per_operation": 101185995.625,
+              "max_ns_per_operation": 102715008.125,
+              "median_total_ms": 1638.87054
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_cycle",
+                  "sample": 1,
+                  "ns": 1235059490,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 2,
+                  "ns": 1252330290,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_cycle",
+                  "sample": 3,
+                  "ns": 1223798880,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 77191218.125,
+              "min_ns_per_operation": 76487430.0,
+              "max_ns_per_operation": 78270643.125,
+              "median_total_ms": 1235.05949
+            }
+          },
+          "venuos_over_linux": 1.3269567606010622
+        }
+      },
+      "relative_ratio_rv_over_la": 0.027383746518750182
+    },
+    {
+      "case": "discard_advice",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_advice",
+                  "sample": 1,
+                  "ns": 7896500,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 2,
+                  "ns": 7446300,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 3,
+                  "ns": 7561200,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 472575.0,
+              "min_ns_per_operation": 465393.75,
+              "max_ns_per_operation": 493531.25,
+              "median_total_ms": 7.5612
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_advice",
+                  "sample": 1,
+                  "ns": 332359500,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 2,
+                  "ns": 327658100,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 3,
+                  "ns": 314154600,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 20478631.25,
+              "min_ns_per_operation": 19634662.5,
+              "max_ns_per_operation": 20772468.75,
+              "median_total_ms": 327.6581
+            }
+          },
+          "venuos_over_linux": 0.023076493454610155
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_advice",
+                  "sample": 1,
+                  "ns": 47544250,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 2,
+                  "ns": 52000400,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 3,
+                  "ns": 47199520,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 2971515.625,
+              "min_ns_per_operation": 2949970.0,
+              "max_ns_per_operation": 3250025.0,
+              "median_total_ms": 47.54425
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_advice",
+                  "sample": 1,
+                  "ns": 25350360,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 2,
+                  "ns": 26049090,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_advice",
+                  "sample": 3,
+                  "ns": 28085790,
+                  "operations": 16,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 1628068.125,
+              "min_ns_per_operation": 1584397.5,
+              "max_ns_per_operation": 1755361.875,
+              "median_total_ms": 26.04909
+            }
+          },
+          "venuos_over_linux": 1.8251789217972683
+        }
+      },
+      "relative_ratio_rv_over_la": 0.012643414395716639
+    },
+    {
+      "case": "discard_refault_read",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_refault_read",
+                  "sample": 1,
+                  "ns": 199665300,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 2,
+                  "ns": 182524300,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 3,
+                  "ns": 178386000,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 1392.5498962402344,
+              "min_ns_per_operation": 1360.9771728515625,
+              "max_ns_per_operation": 1523.3253479003906,
+              "median_total_ms": 182.5243
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_refault_read",
+                  "sample": 1,
+                  "ns": 509376600,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 2,
+                  "ns": 482011500,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 3,
+                  "ns": 505260100,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 3854.828643798828,
+              "min_ns_per_operation": 3677.4559020996094,
+              "max_ns_per_operation": 3886.2350463867188,
+              "median_total_ms": 505.2601
+            }
+          },
+          "venuos_over_linux": 0.36124819672085723
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_refault_read",
+                  "sample": 1,
+                  "ns": 543475200,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 2,
+                  "ns": 549568690,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 3,
+                  "ns": 543173480,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 4146.38671875,
+              "min_ns_per_operation": 4144.084777832031,
+              "max_ns_per_operation": 4192.876358032227,
+              "median_total_ms": 543.4752
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_refault_read",
+                  "sample": 1,
+                  "ns": 107670270,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 2,
+                  "ns": 116135850,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "discard_refault_read",
+                  "sample": 3,
+                  "ns": 105472320,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 821.4589691162109,
+              "min_ns_per_operation": 804.68994140625,
+              "max_ns_per_operation": 886.0462188720703,
+              "median_total_ms": 107.67027
+            }
+          },
+          "venuos_over_linux": 5.047588345417913
+        }
+      },
+      "relative_ratio_rv_over_la": 0.07156847428907118
+    },
+    {
+      "case": "discard_refault_write",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_refault_write",
+                  "sample": 1,
+                  "ns": 1500900,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 2,
+                  "ns": 1605400,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 3,
+                  "ns": 1424400,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 11.450958251953125,
+              "min_ns_per_operation": 10.8673095703125,
+              "max_ns_per_operation": 12.24822998046875,
+              "median_total_ms": 1.5009
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_refault_write",
+                  "sample": 1,
+                  "ns": 4545946500,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 2,
+                  "ns": 4472482300,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 3,
+                  "ns": 4459888700,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 34122.33200073242,
+              "min_ns_per_operation": 34026.25045776367,
+              "max_ns_per_operation": 34682.81936645508,
+              "median_total_ms": 4472.4823
+            }
+          },
+          "venuos_over_linux": 0.00033558545329514215
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "discard_refault_write",
+                  "sample": 1,
+                  "ns": 1027400300,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 2,
+                  "ns": 1041289050,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 3,
+                  "ns": 1047931610,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 7944.404983520508,
+              "min_ns_per_operation": 7838.442230224609,
+              "max_ns_per_operation": 7995.083694458008,
+              "median_total_ms": 1041.28905
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "discard_refault_write",
+                  "sample": 1,
+                  "ns": 1101884790,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 2,
+                  "ns": 1109954530,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                },
+                {
+                  "case": "discard_refault_write",
+                  "sample": 3,
+                  "ns": 1090075030,
+                  "operations": 131072,
+                  "bytes": 536870912,
+                  "check": "000000000000000d"
+                }
+              ],
+              "median_ns_per_operation": 8406.713790893555,
+              "min_ns_per_operation": 8316.61247253418,
+              "max_ns_per_operation": 8468.281021118164,
+              "median_total_ms": 1101.88479
+            }
+          },
+          "venuos_over_linux": 0.9450071908152938
+        }
+      },
+      "relative_ratio_rv_over_la": 0.00035511417961340565
+    },
+    {
+      "case": "fork_empty",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "fork_empty",
+                  "sample": 1,
+                  "ns": 518172700,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 2,
+                  "ns": 515602700,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 3,
+                  "ns": 515717400,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 4029042.1875,
+              "min_ns_per_operation": 4028146.09375,
+              "max_ns_per_operation": 4048224.21875,
+              "median_total_ms": 515.7174
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "fork_empty",
+                  "sample": 1,
+                  "ns": 130919100,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 2,
+                  "ns": 135890200,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 3,
+                  "ns": 126860100,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 1022805.46875,
+              "min_ns_per_operation": 991094.53125,
+              "max_ns_per_operation": 1061642.1875,
+              "median_total_ms": 130.9191
+            }
+          },
+          "venuos_over_linux": 3.9392067314853216
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "fork_empty",
+                  "sample": 1,
+                  "ns": 535640450,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 2,
+                  "ns": 550151380,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 3,
+                  "ns": 533103600,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 4184691.015625,
+              "min_ns_per_operation": 4164871.875,
+              "max_ns_per_operation": 4298057.65625,
+              "median_total_ms": 535.64045
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "fork_empty",
+                  "sample": 1,
+                  "ns": 102517190,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 2,
+                  "ns": 101001150,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_empty",
+                  "sample": 3,
+                  "ns": 99191440,
+                  "operations": 128,
+                  "bytes": 0,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 789071.484375,
+              "min_ns_per_operation": 774933.125,
+              "max_ns_per_operation": 800915.546875,
+              "median_total_ms": 101.00115
+            }
+          },
+          "venuos_over_linux": 5.303310407851792
+        }
+      },
+      "relative_ratio_rv_over_la": 0.7427826071906233
+    },
+    {
+      "case": "fork_resident",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "fork_resident",
+                  "sample": 1,
+                  "ns": 164139500,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 2,
+                  "ns": 164548200,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 3,
+                  "ns": 163963800,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 5129359.375,
+              "min_ns_per_operation": 5123868.75,
+              "max_ns_per_operation": 5142131.25,
+              "median_total_ms": 164.1395
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "fork_resident",
+                  "sample": 1,
+                  "ns": 290627900,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 2,
+                  "ns": 288115400,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 3,
+                  "ns": 291245700,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 9082121.875,
+              "min_ns_per_operation": 9003606.25,
+              "max_ns_per_operation": 9101428.125,
+              "median_total_ms": 290.6279
+            }
+          },
+          "venuos_over_linux": 0.564775439660129
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "fork_resident",
+                  "sample": 1,
+                  "ns": 374316270,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 2,
+                  "ns": 381717110,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 3,
+                  "ns": 373130250,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 11697383.4375,
+              "min_ns_per_operation": 11660320.3125,
+              "max_ns_per_operation": 11928659.6875,
+              "median_total_ms": 374.31627
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "fork_resident",
+                  "sample": 1,
+                  "ns": 59856080,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 2,
+                  "ns": 60200110,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_resident",
+                  "sample": 3,
+                  "ns": 59356950,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 1870502.5,
+              "min_ns_per_operation": 1854904.6875,
+              "max_ns_per_operation": 1881253.4375,
+              "median_total_ms": 59.85608
+            }
+          },
+          "venuos_over_linux": 6.253604813412439
+        }
+      },
+      "relative_ratio_rv_over_la": 0.09031198109110206
+    },
+    {
+      "case": "fork_cow",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "fork_cow",
+                  "sample": 1,
+                  "ns": 6517260900,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 2,
+                  "ns": 6433162700,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 3,
+                  "ns": 8282852300,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 203664403.125,
+              "min_ns_per_operation": 201036334.375,
+              "max_ns_per_operation": 258839134.375,
+              "median_total_ms": 6517.2609
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "fork_cow",
+                  "sample": 1,
+                  "ns": 10217643900,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 2,
+                  "ns": 10032110900,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 3,
+                  "ns": 10031577500,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 313503465.625,
+              "min_ns_per_operation": 313486796.875,
+              "max_ns_per_operation": 319301371.875,
+              "median_total_ms": 10032.1109
+            }
+          },
+          "venuos_over_linux": 0.6496400373723938
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "fork_cow",
+                  "sample": 1,
+                  "ns": 8243505850,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 2,
+                  "ns": 8125241320,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 3,
+                  "ns": 8165676610,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 255177394.0625,
+              "min_ns_per_operation": 253913791.25,
+              "max_ns_per_operation": 257609557.8125,
+              "median_total_ms": 8165.67661
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "fork_cow",
+                  "sample": 1,
+                  "ns": 2586765130,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 2,
+                  "ns": 2569554200,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                },
+                {
+                  "case": "fork_cow",
+                  "sample": 3,
+                  "ns": 2608053410,
+                  "operations": 32,
+                  "bytes": 1073741824,
+                  "check": "0000000000000011"
+                }
+              ],
+              "median_ns_per_operation": 80836410.3125,
+              "min_ns_per_operation": 80298568.75,
+              "max_ns_per_operation": 81501669.0625,
+              "median_total_ms": 2586.76513
+            }
+          },
+          "venuos_over_linux": 3.156713578398979
+        }
+      },
+      "relative_ratio_rv_over_la": 0.20579631988717775
+    },
+    {
+      "case": "file_private_cycle",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_private_cycle",
+                  "sample": 1,
+                  "ns": 810843900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 2,
+                  "ns": 811615300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 3,
+                  "ns": 829848500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 811615300.0,
+              "min_ns_per_operation": 810843900.0,
+              "max_ns_per_operation": 829848500.0,
+              "median_total_ms": 811.6153
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_private_cycle",
+                  "sample": 1,
+                  "ns": 176811400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 2,
+                  "ns": 173445800,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 3,
+                  "ns": 175219900,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 175219900.0,
+              "min_ns_per_operation": 173445800.0,
+              "max_ns_per_operation": 176811400.0,
+              "median_total_ms": 175.2199
+            }
+          },
+          "venuos_over_linux": 4.631981298927805
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_private_cycle",
+                  "sample": 1,
+                  "ns": 1016428130,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 2,
+                  "ns": 933721780,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 3,
+                  "ns": 936296010,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 936296010.0,
+              "min_ns_per_operation": 933721780.0,
+              "max_ns_per_operation": 1016428130.0,
+              "median_total_ms": 936.29601
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_private_cycle",
+                  "sample": 1,
+                  "ns": 44301370,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 2,
+                  "ns": 44487780,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_cycle",
+                  "sample": 3,
+                  "ns": 46208790,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 44487780.0,
+              "min_ns_per_operation": 44301370.0,
+              "max_ns_per_operation": 46208790.0,
+              "median_total_ms": 44.48778
+            }
+          },
+          "venuos_over_linux": 21.04613918698573
+        }
+      },
+      "relative_ratio_rv_over_la": 0.22008698401995155
+    },
+    {
+      "case": "file_map",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_map",
+                  "sample": 1,
+                  "ns": 896700,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 2,
+                  "ns": 1027700,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 3,
+                  "ns": 908300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 908300.0,
+              "min_ns_per_operation": 896700.0,
+              "max_ns_per_operation": 1027700.0,
+              "median_total_ms": 0.9083
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_map",
+                  "sample": 1,
+                  "ns": 95000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 2,
+                  "ns": 92100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 3,
+                  "ns": 114100,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 95000.0,
+              "min_ns_per_operation": 92100.0,
+              "max_ns_per_operation": 114100.0,
+              "median_total_ms": 0.095
+            }
+          },
+          "venuos_over_linux": 9.561052631578947
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_map",
+                  "sample": 1,
+                  "ns": 315590,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 2,
+                  "ns": 290350,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 3,
+                  "ns": 304410,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 304410.0,
+              "min_ns_per_operation": 290350.0,
+              "max_ns_per_operation": 315590.0,
+              "median_total_ms": 0.30441
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_map",
+                  "sample": 1,
+                  "ns": 97090,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 2,
+                  "ns": 80290,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_map",
+                  "sample": 3,
+                  "ns": 84840,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 84840.0,
+              "min_ns_per_operation": 80290.0,
+              "max_ns_per_operation": 97090.0,
+              "median_total_ms": 0.08484
+            }
+          },
+          "venuos_over_linux": 3.588048090523338
+        }
+      },
+      "relative_ratio_rv_over_la": 2.6646946725244174
+    },
+    {
+      "case": "file_first_read",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_first_read",
+                  "sample": 1,
+                  "ns": 148757300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 2,
+                  "ns": 150998800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 3,
+                  "ns": 158493300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ns_per_operation": 36864.94140625,
+              "min_ns_per_operation": 36317.7001953125,
+              "max_ns_per_operation": 38694.6533203125,
+              "median_total_ms": 150.9988
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_first_read",
+                  "sample": 1,
+                  "ns": 7087300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 2,
+                  "ns": 7113300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 3,
+                  "ns": 7073700,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ns_per_operation": 1730.2978515625,
+              "min_ns_per_operation": 1726.9775390625,
+              "max_ns_per_operation": 1736.6455078125,
+              "median_total_ms": 7.0873
+            }
+          },
+          "venuos_over_linux": 21.305546540995866
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_first_read",
+                  "sample": 1,
+                  "ns": 362975390,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 2,
+                  "ns": 329894130,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 3,
+                  "ns": 332327560,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ns_per_operation": 81134.658203125,
+              "min_ns_per_operation": 80540.55908203125,
+              "max_ns_per_operation": 88617.03857421875,
+              "median_total_ms": 332.32756
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_first_read",
+                  "sample": 1,
+                  "ns": 3347910,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 2,
+                  "ns": 3300720,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                },
+                {
+                  "case": "file_first_read",
+                  "sample": 3,
+                  "ns": 3176070,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "a5a5a5a5a5a5a000"
+                }
+              ],
+              "median_ns_per_operation": 805.83984375,
+              "min_ns_per_operation": 775.40771484375,
+              "max_ns_per_operation": 817.36083984375,
+              "median_total_ms": 3.30072
+            }
+          },
+          "venuos_over_linux": 100.68335393489905
+        }
+      },
+      "relative_ratio_rv_over_la": 0.21160942408386438
+    },
+    {
+      "case": "file_private_write",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_private_write",
+                  "sample": 1,
+                  "ns": 622170500,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 2,
+                  "ns": 621979000,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 3,
+                  "ns": 631815300,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 151897.0947265625,
+              "min_ns_per_operation": 151850.341796875,
+              "max_ns_per_operation": 154251.7822265625,
+              "median_total_ms": 622.1705
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_private_write",
+                  "sample": 1,
+                  "ns": 158007800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 2,
+                  "ns": 154772800,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 3,
+                  "ns": 156934900,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 38314.1845703125,
+              "min_ns_per_operation": 37786.328125,
+              "max_ns_per_operation": 38576.123046875,
+              "median_total_ms": 156.9349
+            }
+          },
+          "venuos_over_linux": 3.964513310933387
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_private_write",
+                  "sample": 1,
+                  "ns": 617871860,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 2,
+                  "ns": 570382790,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 3,
+                  "ns": 570692840,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 139329.306640625,
+              "min_ns_per_operation": 139253.61083984375,
+              "max_ns_per_operation": 150847.6220703125,
+              "median_total_ms": 570.69284
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_private_write",
+                  "sample": 1,
+                  "ns": 38510850,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 2,
+                  "ns": 38715350,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                },
+                {
+                  "case": "file_private_write",
+                  "sample": 3,
+                  "ns": 40523070,
+                  "operations": 4096,
+                  "bytes": 16777216,
+                  "check": "000000000000001d"
+                }
+              ],
+              "median_ns_per_operation": 9451.98974609375,
+              "min_ns_per_operation": 9402.06298828125,
+              "max_ns_per_operation": 9893.32763671875,
+              "median_total_ms": 38.71535
+            }
+          },
+          "venuos_over_linux": 14.740738234317913
+        }
+      },
+      "relative_ratio_rv_over_la": 0.26894944119580144
+    },
+    {
+      "case": "file_unmap",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_unmap",
+                  "sample": 1,
+                  "ns": 38024000,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 2,
+                  "ns": 36547300,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 3,
+                  "ns": 37649400,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 37649400.0,
+              "min_ns_per_operation": 36547300.0,
+              "max_ns_per_operation": 38024000.0,
+              "median_total_ms": 37.6494
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_unmap",
+                  "sample": 1,
+                  "ns": 10416700,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 2,
+                  "ns": 10285500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 3,
+                  "ns": 9815500,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 10285500.0,
+              "min_ns_per_operation": 9815500.0,
+              "max_ns_per_operation": 10416700.0,
+              "median_total_ms": 10.2855
+            }
+          },
+          "venuos_over_linux": 3.6604345923873414
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "file_unmap",
+                  "sample": 1,
+                  "ns": 32705430,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 2,
+                  "ns": 30705370,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 3,
+                  "ns": 30486820,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 30705370.0,
+              "min_ns_per_operation": 30486820.0,
+              "max_ns_per_operation": 32705430.0,
+              "median_total_ms": 30.70537
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "file_unmap",
+                  "sample": 1,
+                  "ns": 863490,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 2,
+                  "ns": 856910,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                },
+                {
+                  "case": "file_unmap",
+                  "sample": 3,
+                  "ns": 864960,
+                  "operations": 1,
+                  "bytes": 16777216,
+                  "check": "0000000000000000"
+                }
+              ],
+              "median_ns_per_operation": 863490.0,
+              "min_ns_per_operation": 856910.0,
+              "max_ns_per_operation": 864960.0,
+              "median_total_ms": 0.86349
+            }
+          },
+          "venuos_over_linux": 35.55961273436866
+        }
+      },
+      "relative_ratio_rv_over_la": 0.1029379768483671
+    },
+    {
+      "case": "protect_remote_2m",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 1,
+                  "ns": 35544700,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000001105"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 2,
+                  "ns": 33946200,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000eff"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 3,
+                  "ns": 34263300,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000fa5"
+                }
+              ],
+              "median_ns_per_operation": 133841.015625,
+              "min_ns_per_operation": 132602.34375,
+              "max_ns_per_operation": 138846.484375,
+              "median_total_ms": 34.2633
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 1,
+                  "ns": 45330800,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "00000000000004ea"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 2,
+                  "ns": 42483400,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000000240"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 3,
+                  "ns": 44734400,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "000000000000028f"
+                }
+              ],
+              "median_ns_per_operation": 174743.75,
+              "min_ns_per_operation": 165950.78125,
+              "max_ns_per_operation": 177073.4375,
+              "median_total_ms": 44.7344
+            }
+          },
+          "venuos_over_linux": 0.7659273400336206
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 1,
+                  "ns": 628542180,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "000000000004f4bf"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 2,
+                  "ns": 620499120,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "000000000004d0cb"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 3,
+                  "ns": 618910230,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "000000000004930d"
+                }
+              ],
+              "median_ns_per_operation": 2423824.6875,
+              "min_ns_per_operation": 2417618.0859375,
+              "max_ns_per_operation": 2455242.890625,
+              "median_total_ms": 620.49912
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 1,
+                  "ns": 95988710,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "0000000000001279"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 2,
+                  "ns": 94496170,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "00000000000011e5"
+                },
+                {
+                  "case": "protect_remote_2m",
+                  "sample": 3,
+                  "ns": 95269840,
+                  "operations": 256,
+                  "bytes": 536870912,
+                  "check": "00000000000011ae"
+                }
+              ],
+              "median_ns_per_operation": 372147.8125,
+              "min_ns_per_operation": 369125.6640625,
+              "max_ns_per_operation": 374955.8984375,
+              "median_total_ms": 95.26984
+            }
+          },
+          "venuos_over_linux": 6.513069823566409
+        }
+      },
+      "relative_ratio_rv_over_la": 0.11759851510607885
+    },
+    {
+      "case": "integer_12_total",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "integer_12_total",
+                  "sample": 1,
+                  "ns": 319961900,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 2,
+                  "ns": 306396400,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 3,
+                  "ns": 311606100,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 0.3245896875,
+              "min_ns_per_operation": 0.3191629166666667,
+              "max_ns_per_operation": 0.3332936458333333,
+              "median_total_ms": 311.6061
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "integer_12_total",
+                  "sample": 1,
+                  "ns": 289539400,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 2,
+                  "ns": 288356900,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 3,
+                  "ns": 290002300,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 0.30160354166666664,
+              "min_ns_per_operation": 0.30037177083333333,
+              "max_ns_per_operation": 0.30208572916666665,
+              "median_total_ms": 289.5394
+            }
+          },
+          "venuos_over_linux": 1.076213116418698
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "integer_12_total",
+                  "sample": 1,
+                  "ns": 294461390,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 2,
+                  "ns": 291728440,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 3,
+                  "ns": 297525080,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 0.30673061458333334,
+              "min_ns_per_operation": 0.3038837916666667,
+              "max_ns_per_operation": 0.30992195833333336,
+              "median_total_ms": 294.46139
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "integer_12_total",
+                  "sample": 1,
+                  "ns": 282713910,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 2,
+                  "ns": 282908300,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_total",
+                  "sample": 3,
+                  "ns": 281480830,
+                  "operations": 960000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 0.29449365625,
+              "min_ns_per_operation": 0.29320919791666666,
+              "max_ns_per_operation": 0.2946961458333333,
+              "median_total_ms": 282.71391
+            }
+          },
+          "venuos_over_linux": 1.0415525362724458
+        }
+      },
+      "relative_ratio_rv_over_la": 1.0332778030288294
+    },
+    {
+      "case": "integer_12_max_work",
+      "architectures": {
+        "rv64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 1,
+                  "ns": 285946500,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 2,
+                  "ns": 283836600,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 3,
+                  "ns": 284887300,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 3.56109125,
+              "min_ns_per_operation": 3.5479575,
+              "max_ns_per_operation": 3.57433125,
+              "median_total_ms": 284.8873
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 1,
+                  "ns": 282977500,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 2,
+                  "ns": 282389000,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 3,
+                  "ns": 285510400,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 3.53721875,
+              "min_ns_per_operation": 3.5298625,
+              "max_ns_per_operation": 3.56888,
+              "median_total_ms": 282.9775
+            }
+          },
+          "venuos_over_linux": 1.006748946471009
+        },
+        "la64": {
+          "systems": {
+            "venuos": {
+              "samples": [
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 1,
+                  "ns": 284479280,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 2,
+                  "ns": 281696460,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 3,
+                  "ns": 282891370,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 3.536142125,
+              "min_ns_per_operation": 3.52120575,
+              "max_ns_per_operation": 3.555991,
+              "median_total_ms": 282.89137
+            },
+            "linux": {
+              "samples": [
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 1,
+                  "ns": 280297650,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "248d3461bd4d863c"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 2,
+                  "ns": 281961400,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "24bdfadaf81db3a3"
+                },
+                {
+                  "case": "integer_12_max_work",
+                  "sample": 3,
+                  "ns": 280045090,
+                  "operations": 80000000,
+                  "bytes": 0,
+                  "check": "d39ca5e305c6ba6b"
+                }
+              ],
+              "median_ns_per_operation": 3.503720625,
+              "min_ns_per_operation": 3.500563625,
+              "max_ns_per_operation": 3.5245175,
+              "median_total_ms": 280.29765
+            }
+          },
+          "venuos_over_linux": 1.0092534489675529
+        }
+      },
+      "relative_ratio_rv_over_la": 0.9975184603043905
+    }
+  ],
+  "metadata": {
+    "rv64-linux-default-1": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 1
+    },
+    "rv64-venuos-default-1": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 1
+    },
+    "la64-venuos-default-1": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 1
+    },
+    "la64-linux-default-1": {
+      "page_size": 16384,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 1
+    },
+    "rv64-venuos-default-2": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 2
+    },
+    "rv64-linux-default-2": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 2
+    },
+    "la64-linux-default-2": {
+      "page_size": 16384,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 2
+    },
+    "la64-venuos-default-2": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 2
+    },
+    "rv64-linux-default-3": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 3
+    },
+    "rv64-venuos-default-3": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 3
+    },
+    "la64-venuos-default-3": {
+      "page_size": 4096,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 3
+    },
+    "la64-linux-default-3": {
+      "page_size": 16384,
+      "stride": 4096,
+      "scale": 4,
+      "policy": "default",
+      "cpu": 0,
+      "sample": 3
+    }
+  },
+  "cpu_host_clock_checks": [
+    {
+      "run": "rv64-linux-default-1",
+      "case": "integer",
+      "guest_s": 0.2799676,
+      "host_s": 0.28072216361761093,
+      "difference_s": 0.0007545636176109483
+    },
+    {
+      "run": "rv64-linux-default-1",
+      "case": "pi",
+      "guest_s": 0.374091,
+      "host_s": 0.3751967679709196,
+      "difference_s": 0.0011057679709196022
+    },
+    {
+      "run": "rv64-linux-default-1",
+      "case": "integer_12_total",
+      "guest_s": 0.2895394,
+      "host_s": 0.29012094996869564,
+      "difference_s": 0.0005815499686956382
+    },
+    {
+      "run": "rv64-venuos-default-1",
+      "case": "integer",
+      "guest_s": 0.2778006,
+      "host_s": 0.280312929302454,
+      "difference_s": 0.002512329302453986
+    },
+    {
+      "run": "rv64-venuos-default-1",
+      "case": "pi",
+      "guest_s": 0.3646064,
+      "host_s": 0.3737384434789419,
+      "difference_s": 0.00913204347894192
+    },
+    {
+      "run": "rv64-venuos-default-1",
+      "case": "integer_12_total",
+      "guest_s": 0.3199619,
+      "host_s": 0.32812587171792984,
+      "difference_s": 0.008163971717929819
+    },
+    {
+      "run": "la64-venuos-default-1",
+      "case": "integer",
+      "guest_s": 0.27863502,
+      "host_s": 0.28212624602019787,
+      "difference_s": 0.0034912260201978573
+    },
+    {
+      "run": "la64-venuos-default-1",
+      "case": "pi",
+      "guest_s": 0.86877294,
+      "host_s": 0.8698839005082846,
+      "difference_s": 0.0011109605082845198
+    },
+    {
+      "run": "la64-venuos-default-1",
+      "case": "integer_12_total",
+      "guest_s": 0.29446139,
+      "host_s": 0.3032011650502682,
+      "difference_s": 0.008739775050268184
+    },
+    {
+      "run": "la64-linux-default-1",
+      "case": "integer",
+      "guest_s": 0.27968043,
+      "host_s": 0.28092403896152973,
+      "difference_s": 0.0012436089615297519
+    },
+    {
+      "run": "la64-linux-default-1",
+      "case": "pi",
+      "guest_s": 0.88853913,
+      "host_s": 0.890031648799777,
+      "difference_s": 0.0014925187997770761
+    },
+    {
+      "run": "la64-linux-default-1",
+      "case": "integer_12_total",
+      "guest_s": 0.28271391,
+      "host_s": 0.28320627845823765,
+      "difference_s": 0.0004923684582376353
+    },
+    {
+      "run": "rv64-venuos-default-2",
+      "case": "integer",
+      "guest_s": 0.2785951,
+      "host_s": 0.2809323687106371,
+      "difference_s": 0.002337268710637108
+    },
+    {
+      "run": "rv64-venuos-default-2",
+      "case": "pi",
+      "guest_s": 0.3728799,
+      "host_s": 0.3858351018279791,
+      "difference_s": 0.012955201827979101
+    },
+    {
+      "run": "rv64-venuos-default-2",
+      "case": "integer_12_total",
+      "guest_s": 0.3063964,
+      "host_s": 0.31472926028072834,
+      "difference_s": 0.008332860280728327
+    },
+    {
+      "run": "rv64-linux-default-2",
+      "case": "integer",
+      "guest_s": 0.2802474,
+      "host_s": 0.280993627384305,
+      "difference_s": 0.0007462273843050204
+    },
+    {
+      "run": "rv64-linux-default-2",
+      "case": "pi",
+      "guest_s": 0.3687338,
+      "host_s": 0.36979355849325657,
+      "difference_s": 0.0010597584932565685
+    },
+    {
+      "run": "rv64-linux-default-2",
+      "case": "integer_12_total",
+      "guest_s": 0.2883569,
+      "host_s": 0.28895337879657745,
+      "difference_s": 0.0005964787965774265
+    },
+    {
+      "run": "la64-linux-default-2",
+      "case": "integer",
+      "guest_s": 0.28039003,
+      "host_s": 0.2815944515168667,
+      "difference_s": 0.0012044215168666716
+    },
+    {
+      "run": "la64-linux-default-2",
+      "case": "pi",
+      "guest_s": 0.88275155,
+      "host_s": 0.8843342997133732,
+      "difference_s": 0.0015827497133731327
+    },
+    {
+      "run": "la64-linux-default-2",
+      "case": "integer_12_total",
+      "guest_s": 0.2829083,
+      "host_s": 0.2833039462566376,
+      "difference_s": 0.0003956462566375718
+    },
+    {
+      "run": "la64-venuos-default-2",
+      "case": "integer",
+      "guest_s": 0.2777466,
+      "host_s": 0.2809746190905571,
+      "difference_s": 0.0032280190905570882
+    },
+    {
+      "run": "la64-venuos-default-2",
+      "case": "pi",
+      "guest_s": 0.86405514,
+      "host_s": 0.8650606870651245,
+      "difference_s": 0.001005547065124457
+    },
+    {
+      "run": "la64-venuos-default-2",
+      "case": "integer_12_total",
+      "guest_s": 0.29172844,
+      "host_s": 0.29967352002859116,
+      "difference_s": 0.007945080028591178
+    },
+    {
+      "run": "rv64-linux-default-3",
+      "case": "integer",
+      "guest_s": 0.2801021,
+      "host_s": 0.28084071911871433,
+      "difference_s": 0.0007386191187143121
+    },
+    {
+      "run": "rv64-linux-default-3",
+      "case": "pi",
+      "guest_s": 0.3751122,
+      "host_s": 0.3762659579515457,
+      "difference_s": 0.0011537579515457086
+    },
+    {
+      "run": "rv64-linux-default-3",
+      "case": "integer_12_total",
+      "guest_s": 0.2900023,
+      "host_s": 0.2907063812017441,
+      "difference_s": 0.000704081201744089
+    },
+    {
+      "run": "rv64-venuos-default-3",
+      "case": "integer",
+      "guest_s": 0.2779567,
+      "host_s": 0.279801519587636,
+      "difference_s": 0.001844819587635993
+    },
+    {
+      "run": "rv64-venuos-default-3",
+      "case": "pi",
+      "guest_s": 0.3727804,
+      "host_s": 0.3828314132988453,
+      "difference_s": 0.01005101329884528
+    },
+    {
+      "run": "rv64-venuos-default-3",
+      "case": "integer_12_total",
+      "guest_s": 0.3116061,
+      "host_s": 0.3197335693985224,
+      "difference_s": 0.00812746939852238
+    },
+    {
+      "run": "la64-venuos-default-3",
+      "case": "integer",
+      "guest_s": 0.27977823,
+      "host_s": 0.28306777216494083,
+      "difference_s": 0.0032895421649408174
+    },
+    {
+      "run": "la64-venuos-default-3",
+      "case": "pi",
+      "guest_s": 0.88305224,
+      "host_s": 0.8822244871407747,
+      "difference_s": -0.0008277528592253169
+    },
+    {
+      "run": "la64-venuos-default-3",
+      "case": "integer_12_total",
+      "guest_s": 0.29752508,
+      "host_s": 0.3064444661140442,
+      "difference_s": 0.008919386114044192
+    },
+    {
+      "run": "la64-linux-default-3",
+      "case": "integer",
+      "guest_s": 0.27884897,
+      "host_s": 0.280121011659503,
+      "difference_s": 0.0012720416595030093
+    },
+    {
+      "run": "la64-linux-default-3",
+      "case": "pi",
+      "guest_s": 0.88302644,
+      "host_s": 0.8843292016535997,
+      "difference_s": 0.001302761653599771
+    },
+    {
+      "run": "la64-linux-default-3",
+      "case": "integer_12_total",
+      "guest_s": 0.28148083,
+      "host_s": 0.2819089777767658,
+      "difference_s": 0.0004281477767658082
+    }
+  ],
+  "worker_wall_spans": [
+    {
+      "run": "rv64-linux-default-1",
+      "ns": [
+        282977500,
+        282150500,
+        282465300,
+        282269400,
+        282159900,
+        282307100,
+        282116100,
+        282249300,
+        282547400,
+        282595700,
+        282658900,
+        282293800
+      ],
+      "maximum_ns": 282977500,
+      "minimum_ns": 282116100
+    },
+    {
+      "run": "rv64-venuos-default-1",
+      "ns": [
+        279299600,
+        281178900,
+        280260100,
+        279475600,
+        280004400,
+        280418300,
+        280565200,
+        281555000,
+        279539000,
+        285946500,
+        278768200,
+        279779700
+      ],
+      "maximum_ns": 285946500,
+      "minimum_ns": 278768200
+    },
+    {
+      "run": "la64-venuos-default-1",
+      "ns": [
+        278290170,
+        279437710,
+        278136000,
+        278824690,
+        278671180,
+        279376790,
+        278804160,
+        278182050,
+        279168180,
+        279724020,
+        279113660,
+        284479280
+      ],
+      "maximum_ns": 284479280,
+      "minimum_ns": 278136000
+    },
+    {
+      "run": "la64-linux-default-1",
+      "ns": [
+        280297650,
+        279944950,
+        279444060,
+        279649970,
+        280115330,
+        279823950,
+        279541580,
+        279757970,
+        280101250,
+        279837330,
+        279832220,
+        279463700
+      ],
+      "maximum_ns": 280297650,
+      "minimum_ns": 279444060
+    },
+    {
+      "run": "rv64-venuos-default-2",
+      "ns": [
+        283836600,
+        280215500,
+        278980900,
+        278976100,
+        281045700,
+        278909800,
+        279159500,
+        278938500,
+        278759400,
+        278993600,
+        278882600,
+        281794300
+      ],
+      "maximum_ns": 283836600,
+      "minimum_ns": 278759400
+    },
+    {
+      "run": "rv64-linux-default-2",
+      "ns": [
+        282270900,
+        281574600,
+        281473300,
+        281613300,
+        281767100,
+        281884000,
+        281818100,
+        282123300,
+        282389000,
+        281883300,
+        281666200,
+        282137800
+      ],
+      "maximum_ns": 282389000,
+      "minimum_ns": 281473300
+    },
+    {
+      "run": "la64-linux-default-2",
+      "ns": [
+        280143620,
+        280009560,
+        280157570,
+        280091640,
+        280401120,
+        281961400,
+        279732700,
+        280094730,
+        279976500,
+        279540470,
+        280061230,
+        280000250
+      ],
+      "maximum_ns": 281961400,
+      "minimum_ns": 279540470
+    },
+    {
+      "run": "la64-venuos-default-2",
+      "ns": [
+        278149600,
+        277987950,
+        277744430,
+        277937830,
+        278254850,
+        277773200,
+        278072210,
+        277782960,
+        281696460,
+        278008530,
+        277780130,
+        277954930
+      ],
+      "maximum_ns": 281696460,
+      "minimum_ns": 277744430
+    },
+    {
+      "run": "rv64-linux-default-3",
+      "ns": [
+        283161900,
+        282259600,
+        284086400,
+        282805600,
+        282697400,
+        282559800,
+        285510400,
+        281789100,
+        282045600,
+        282946300,
+        282546500,
+        282395900
+      ],
+      "maximum_ns": 285510400,
+      "minimum_ns": 281789100
+    },
+    {
+      "run": "rv64-venuos-default-3",
+      "ns": [
+        279216300,
+        279699600,
+        279091200,
+        280152200,
+        279614700,
+        280395100,
+        279224900,
+        279426100,
+        284887300,
+        279621100,
+        279727800,
+        280608900
+      ],
+      "maximum_ns": 284887300,
+      "minimum_ns": 279091200
+    },
+    {
+      "run": "la64-venuos-default-3",
+      "ns": [
+        277858570,
+        278104290,
+        277883660,
+        277962140,
+        278008170,
+        278082410,
+        278141570,
+        277754310,
+        282891370,
+        278810420,
+        278143390,
+        278241300
+      ],
+      "maximum_ns": 282891370,
+      "minimum_ns": 277754310
+    },
+    {
+      "run": "la64-linux-default-3",
+      "ns": [
+        280045090,
+        279984040,
+        279794360,
+        279800880,
+        279757850,
+        280015410,
+        279676660,
+        279714310,
+        279664710,
+        279811830,
+        279663660,
+        279420920
+      ],
+      "maximum_ns": 280045090,
+      "minimum_ns": 279420920
+    }
+  ],
+  "scope": "Three interleaved serial pairs per ISA; identical static executable per ISA and unchanged frozen kernels. Per-operation units differ across cases; consult probe definitions. Ratios locate an operation, not its contribution to BuildStorm. Base page sizes and default population policies may differ."
+}

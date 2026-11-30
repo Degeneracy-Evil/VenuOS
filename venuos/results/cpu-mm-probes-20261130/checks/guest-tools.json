@@ -1,0 +1,19 @@
+{
+  "rv64": {
+    "busybox": "/bin/busybox",
+    "taskset_arguments": [
+      "-c",
+      "0"
+    ],
+    "verified": "Actual first controlled Linux run passed after taskset/exec"
+  },
+  "la64": {
+    "busybox": "/glibc/busybox",
+    "taskset_arguments": [
+      "1"
+    ],
+    "mask_semantics": "Hexadecimal mask1 means CPU0",
+    "usage": "BusyBox v1.33.1 (2026-07-16 05:43:27 Aisa) multi-call binary.\n\nUsage: taskset [-p] [HEXMASK] PID | PROG ARGS\n\nSet or get CPU affinity\n\n\t-p\tOperate on an existing PID\n",
+    "inspection_scope": "User emulator help query only; all measurements use official system emulator"
+  }
+}

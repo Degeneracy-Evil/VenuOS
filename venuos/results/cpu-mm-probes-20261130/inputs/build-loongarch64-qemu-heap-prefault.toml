@@ -1,0 +1,23 @@
+# StarryOS build config for the QEMU LoongArch64 competition shape.
+#
+# Same driver set as the generated default config, plus `ax-driver/virtio-blk-pci`:
+# the published OS competition grader wires the contest disk as
+# `-device virtio-blk-pci,drive=x0`, while the checked-in StarryOS config only
+# enables the NVMe driver. `virtio-blk-pci` already implies `virtio-blk`, which
+# carries the shared block runtime and the VirtIO MMIO transport.
+target = "loongarch64-unknown-none-softfloat"
+log = "Warn"
+features = [
+  "starry-kernel/venuos-heap-prefault",
+  "axplat-dyn/efi",
+  "starry-kernel/venuos-fault-around",
+  "starry-kernel/venuos-fault-around-batch",
+  "starry-kernel/venuos-fault-around-wide",
+  "starry-kernel/venuos-thp-always",
+  "ax-driver/nvme",
+  "ax-driver/virtio-blk-pci",
+  "ax-driver/virtio-net",
+  "ax-driver/virtio-gpu",
+  "ax-driver/virtio-input",
+  "ax-driver/virtio-socket",
+]

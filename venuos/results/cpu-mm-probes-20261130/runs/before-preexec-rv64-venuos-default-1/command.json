@@ -1,0 +1,30 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rv64-venuos-default-1/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rootfs-rv64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+  ],
+  "env_overrides": {
+    "QEMU_BIN_DIR": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/qemu-bin",
+    "MICRO_OUTPUT": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130",
+    "MICRO_RUN_DIR": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rv64-venuos-default-1",
+    "MICRO_ARCH": "rv64",
+    "MICRO_SYSTEM": "venuos"
+  },
+  "arch": "rv64",
+  "system": "venuos",
+  "sample": 1,
+  "scale": 4,
+  "policy": "default",
+  "group": "all"
+}

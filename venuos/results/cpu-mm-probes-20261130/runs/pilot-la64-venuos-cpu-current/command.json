@@ -1,0 +1,30 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/pilot-la64-venuos-cpu-current/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rootfs-la64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/starryos"
+  ],
+  "env_overrides": {
+    "QEMU_BIN_DIR": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/qemu-bin",
+    "MICRO_OUTPUT": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130",
+    "MICRO_RUN_DIR": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/pilot-la64-venuos-cpu-current",
+    "MICRO_ARCH": "la64",
+    "MICRO_SYSTEM": "venuos"
+  },
+  "arch": "la64",
+  "system": "venuos",
+  "sample": 1,
+  "scale": 4,
+  "policy": "default",
+  "group": "cpu"
+}

@@ -1,0 +1,62 @@
+{
+  "pid": 182032,
+  "qmp": "/tmp/venuos-qmp-pw2a3t1s/qmp",
+  "greeting": {
+    "QMP": {
+      "version": {
+        "qemu": {
+          "micro": 2,
+          "minor": 0,
+          "major": 10
+        },
+        "package": ""
+      },
+      "capabilities": [
+        "oob"
+      ]
+    }
+  },
+  "replies": [
+    {
+      "command": {
+        "execute": "qmp_capabilities"
+      },
+      "result": {
+        "return": {}
+      }
+    },
+    {
+      "command": {
+        "execute": "query-status"
+      },
+      "result": {
+        "return": {
+          "status": "running",
+          "running": true
+        }
+      }
+    },
+    {
+      "command": {
+        "execute": "human-monitor-command",
+        "arguments": {
+          "command-line": "info cpus"
+        }
+      },
+      "result": {
+        "return": "* CPU #0: thread_id=182036\r\n  CPU #1: thread_id=182037\r\n  CPU #2: thread_id=182038\r\n  CPU #3: thread_id=182039\r\n  CPU #4: thread_id=182040\r\n  CPU #5: thread_id=182041\r\n  CPU #6: thread_id=182042\r\n  CPU #7: thread_id=182043\r\n  CPU #8: thread_id=182044\r\n  CPU #9: thread_id=182045\r\n  CPU #10: thread_id=182046\r\n  CPU #11: thread_id=182047\r\n"
+      }
+    },
+    {
+      "command": {
+        "execute": "human-monitor-command",
+        "arguments": {
+          "command-line": "info registers"
+        }
+      },
+      "result": {
+        "return": "\r\nCPU#0\r\n V      =   0\r\n pc       ffffffff804d1e82\r\n mhartid  0000000000000000\r\n mstatus  0000000a000420a0\r\n hstatus  0000000200000000\r\n vsstatus 0000000a00000000\r\n mip      0000000000000000\r\n mie      000000000000022a\r\n mideleg  0000000000001666\r\n hideleg  0000000000000000\r\n medeleg  0000000000f0b509\r\n hedeleg  0000000000000000\r\n mtvec    00000000800004f0\r\n stvec    ffffffff80001164\r\n vstvec   0000000000000000\r\n mepc     ffffffff80e24574\r\n sepc     ffffffff8048026c\r\n vsepc    0000000000000000\r\n mcause   8000000000000003\r\n scause   8000000000000001\r\n vscause  0000000000000000\r\n mtval    0000000000000000\r\n stval    0000000000000000\r\n htval    0000000000000000\r\n mtval2   0000000000000000\r\n mscratch 000000008005e000\r\n sscratch 0000000000000000\r\n satp     800000000027fe00\r\n x0/zero  0000000000000000 x1/ra    ffffffff804d1a0c x2/sp    ffffffc000308db0 x3/gp    ffffffff80f91dc0\r\n x4/tp    ffffffc27b5a3200 x5/t0    0000000000000000 x6/t1    00000027a7c0f728 x7/t2    0000000000000001\r\n x8/s0    ffffffc000308ef0 x9/s1    ffffffc27b5a3220 x10/a0   0000000000000002 x11/a1   00000027a84e42a4\r\n x12/a2   0000000000000003 x13/a3   0000000000000003 x14/a4   ffffffc000308e88 x15/a5   ffffffffffffffff\r\n x16/a6   000000003b9aca00 x17/a7   000000003b9aca00 x18/s2   00000027a84e42a4 x19/s3   ffffffc000308de0\r\n x20/s4   000000007fffffff x21/s5   ffffffffffffffff x22/s6   ffffffff80f2bab8 x23/s7   ffffffff80f95ad0\r\n x24/s8   ffffffff80e62f98 x25/s9   00000027a7b64f08 x26/s10  0000000065846212 x27/s11  ffffffff80f2b740\r\n x28/t3   0000000000000000 x29/t4   0000000000000004 x30/t5   ffffffc000d65e90 x31/t6   0000000000000000\r\n fcsr     0000000000000001\r\n f0/ft0   0000000000000000 f1/ft1   0000000000000000 f2/ft2   0000000000000000 f3/ft3   0000000000000000\r\n f4/ft4   0000000000000000 f5/ft5   0000000000000000 f6/ft6   0000000000000000 f7/ft7   0000000000000000\r\n f8/fs0   0000000000000000 f9/fs1   0000000000000000 f10/fa0  0000000000000000 f11/fa1  0000000000000000\r\n f12/fa2  0000000000000000 f13/fa3  0000000000000000 f14/fa4  0000000000000000 f15/fa5  0000000000000000\r\n f16/fa6  0000000000000000 f17/fa7  0000000000000000 f18/fs2  0000000000000000 f19/fs3  0000000000000000\r\n f20/fs4  0000000000000000 f21/fs5  0000000000000000 f22/fs6  0000000000000000 f23/fs7  0000000000000000\r\n f24/fs8  0000000000000000 f25/fs9  0000000000000000 f26/fs10 0000000000000000 f27/fs11 0000000000000000\r\n f28/ft8  0000000000000000 f29/ft9  0000000000000000 f30/ft10 0000000000000000 f31/ft11 0000000000000000\r\n"
+      }
+    }
+  ]
+}
