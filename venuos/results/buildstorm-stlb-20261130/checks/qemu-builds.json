@@ -1,0 +1,14 @@
+{
+  "control": {
+    "path": "/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/qemu-control-la64",
+    "sha256": "55679d78da16025257fcda52c4be103bc949f4c9c83c74210fdd39f5d1013eff"
+  },
+  "fixed": {
+    "path": "/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/qemu-fixed-la64",
+    "sha256": "7c5de24013ee5c62357fb316648a33020e2df3bcfc4cea1622c6d9da4826ffc4"
+  },
+  "patch": "--- a/target/loongarch/tcg/csr_helper.c\n+++ b/target/loongarch/tcg/csr_helper.c\n@@ -25,7 +25,8 @@\n      * The real hardware only supports the min tlb_ps is 12\n      * tlb_ps=0 may cause undefined-behavior.\n      */\n-    uint8_t tlb_ps = FIELD_EX64(env->CSR_STLBPS, CSR_STLBPS, PS);\n+    env->CSR_STLBPS = val;\n+    uint8_t tlb_ps = FIELD_EX64(val, CSR_STLBPS, PS);\n     if (!check_ps(env, tlb_ps)) {\n         qemu_log_mask(LOG_GUEST_ERROR,\n                       \"Attempted set ps %d\\n\", tlb_ps);\n",
+  "helper_before_sha256": "51ad73549ae575d9043ebeee2ca54cb7dcdcc590e6ff8a8714e2f0b84c47450f",
+  "helper_after_sha256": "bd537210b7d2ea9258e4cbd437f438c0998f8ddd3686f8e74fcec24e8da712b8",
+  "scope": "Same source copy and configure invocation; incremental rebuild changes only STLBPS helper. Original source and installed binaries untouched."
+}

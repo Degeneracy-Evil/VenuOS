@@ -1,0 +1,26 @@
+[
+  {
+    "previous_sha256": "0d99a5a18115eaca988b80c5b86dcfc72f45dd6aea8742fe65d36a7ee9a4b82b",
+    "current_sha256": "1d2f54a2d8b1c27f4fae1755a67014f62f085058206129801e0dc5b7958df2a8",
+    "changed_driver": "venuos/experiments/buildstorm-stlb/run.py",
+    "valid_samples_before_change": [
+      "la64-control-linux-1"
+    ],
+    "discarded_timing_samples": [],
+    "failed_attempt": "failed-run-la64-control-venuos-1",
+    "reason": "Terminal command echo matched literal fail sentinel. Change only post-workload marker construction and add prefix-preserving resume. Official workload, QEMU, kernel, disk and timing unchanged; completed Linux sample retained.",
+    "updated": "2026-11-30T16:49:42.767260+08:00"
+  },
+  {
+    "previous_sha256": "1d2f54a2d8b1c27f4fae1755a67014f62f085058206129801e0dc5b7958df2a8",
+    "current_sha256": "732fb2dced408d70bec7a3c2e5e4aa43665b6bc3c5999af1a94101176f090c4f",
+    "changed_driver": "venuos/experiments/buildstorm-stlb/run.py",
+    "valid_samples_before_change": [
+      "la64-control-linux-1"
+    ],
+    "discarded_timing_samples": [],
+    "failed_attempt": "failed-run-panic-crate-la64-control-venuos-1",
+    "reason": "Probe panic regex also matched the legitimate panic_abort crate name. Narrow to actual Rust panic wording; preserve all official BuildStorm success/exit/artifact requirements. Kernels, QEMU, disk, workload and timing remain unchanged.",
+    "updated": "2026-11-30T16:55:57.614497+08:00"
+  }
+]

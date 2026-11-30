@@ -1,0 +1,166 @@
+{
+  "groups": {
+    "la64-control-linux": {
+      "samples_s": [
+        625.18,
+        580.45,
+        596.61
+      ],
+      "median_s": 596.61,
+      "range_s": [
+        580.45,
+        625.18
+      ],
+      "artifact_bytes": 1714568,
+      "host_compile_spans_s": [
+        625.4339027311653,
+        580.7097590770572,
+        596.8792296797037
+      ]
+    },
+    "la64-control-venuos": {
+      "samples_s": [
+        584.16,
+        582.0,
+        563.59
+      ],
+      "median_s": 582.0,
+      "range_s": [
+        563.59,
+        584.16
+      ],
+      "artifact_bytes": 1714568,
+      "host_compile_spans_s": [
+        585.6135667506605,
+        583.4098915923387,
+        564.9628286007792
+      ]
+    },
+    "la64-fixed-linux": {
+      "samples_s": [
+        464.13,
+        458.76,
+        468.88
+      ],
+      "median_s": 464.13,
+      "range_s": [
+        458.76,
+        468.88
+      ],
+      "artifact_bytes": 1714568,
+      "host_compile_spans_s": [
+        464.3989827353507,
+        459.01035404391587,
+        469.1430147141218
+      ]
+    },
+    "la64-fixed-venuos": {
+      "samples_s": [
+        567.28,
+        566.94,
+        570.89
+      ],
+      "median_s": 567.28,
+      "range_s": [
+        566.94,
+        570.89
+      ],
+      "artifact_bytes": 1714568,
+      "host_compile_spans_s": [
+        568.7593981120735,
+        568.4269654173404,
+        572.2603890486062
+      ]
+    },
+    "rv64-fixed-linux": {
+      "samples_s": [
+        557.95,
+        563.0,
+        563.28
+      ],
+      "median_s": 563.0,
+      "range_s": [
+        557.95,
+        563.28
+      ],
+      "artifact_bytes": 1681000,
+      "host_compile_spans_s": [
+        558.2331414986402,
+        563.2902542725205,
+        563.5764480289072
+      ]
+    },
+    "rv64-fixed-venuos": {
+      "samples_s": [
+        663.46,
+        662.18,
+        666.3
+      ],
+      "median_s": 663.46,
+      "range_s": [
+        662.18,
+        666.3
+      ],
+      "artifact_bytes": 1681000,
+      "host_compile_spans_s": [
+        665.1647827308625,
+        663.8618196472526,
+        667.9711977597326
+      ]
+    }
+  },
+  "comparisons": {
+    "la64-control": {
+      "venuos_s": 582.0,
+      "linux_s": 596.61,
+      "venuos_over_linux": 0.9755116407703525,
+      "extra_s": -14.610000000000014,
+      "slower_percent": -2.448835922964754,
+      "pair_ratios": [
+        0.9343868965737868,
+        1.002670341976053,
+        0.9446539615494209
+      ]
+    },
+    "la64-fixed": {
+      "venuos_s": 567.28,
+      "linux_s": 464.13,
+      "venuos_over_linux": 1.2222437679098528,
+      "extra_s": 103.14999999999998,
+      "slower_percent": 22.22437679098528,
+      "pair_ratios": [
+        1.2222437679098528,
+        1.2358095736332724,
+        1.2175609964169938
+      ]
+    },
+    "rv64-fixed": {
+      "venuos_s": 663.46,
+      "linux_s": 563.0,
+      "venuos_over_linux": 1.1784369449378331,
+      "extra_s": 100.46000000000004,
+      "slower_percent": 17.843694493783314,
+      "pair_ratios": [
+        1.1891029662156107,
+        1.1761634103019538,
+        1.1828930549637835
+      ]
+    }
+  },
+  "la64_repair": {
+    "venuos": {
+      "before_s": 582.0,
+      "after_s": 567.28,
+      "saved_s": 14.720000000000027,
+      "reduction_percent": 2.5292096219931337
+    },
+    "linux": {
+      "before_s": 596.61,
+      "after_s": 464.13,
+      "saved_s": 132.48000000000002,
+      "reduction_percent": 22.20546085382411
+    }
+  },
+  "relative_ratio_rv_over_la_fixed": 0.9641586857530611,
+  "scope": "All eighteen native runs. Ratios use medians; paired ratios also retained. LA64 control is a matched local rebuild, not the installed official binary. RV64 uses unchanged official QEMU. All use twelve vCPUs and 8 GiB."
+}

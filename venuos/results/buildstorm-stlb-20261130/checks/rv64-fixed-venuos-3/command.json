@@ -1,0 +1,24 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/rv64-fixed-venuos-3/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/buildstorm-stlb-20261130/rootfs-rv64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos"
+  ],
+  "arch": "rv64",
+  "system": "venuos",
+  "variant": "fixed",
+  "sample": 3,
+  "preflight": false,
+  "guest": "/bin/sh /glibc/buildstorm_testcode.sh; rc=$?; echo BUILDSTORM_SCRIPT_EXIT=$rc; if [ \"$rc\" -eq 0 ]; then printf 'STLB_RUN_%s\\n' PASS; else printf 'STLB_RUN_%s\\n' FAIL; fi",
+  "driver_sha256": "732fb2dced408d70bec7a3c2e5e4aa43665b6bc3c5999af1a94101176f090c4f"
+}

@@ -148,3 +148,5 @@ python3 venuos/experiments/translation-recovery/analyze.py --output venuos/logs/
 两架构 C 以 Werror 构建通过；十二次正常运行及八次独立诊断共 700 条内容／条件判定通过，其中只有 420 条进入原生统计。实际 QEMU、内核、固件、绑定、退出状态、原盘、父实验私有盘和本轮私有盘均由 [最终审计](results/translation-recovery-20261130/checks/final-audit.json) 核对；大镜像、固件和可执行文件不放入仓库。日志无损 gzip，解压摘要在 `compression-index.json`。本轮没有 Rust 或生产内核改动。
 
 归档共 303 个文件，302 项 SHA-256、69 份日志解压摘要、14 个 Python 源文件的语法与实验源文件归档一致性检查通过；文档链接、差异空白与 `venuos/scripts/check-seams.sh` 检查通过。未运行无关的 Rust 构建或 Clippy 矩阵。
+
+后续[完整 BuildStorm 修复对照](BUILDSTORM-STLB-20261130.md) 已完成三轮串行矩阵：LA64 Linux 中位数由 596.61 降至 464.13 秒，Venuos 为 582.00／567.28 秒；修复后 Venuos 相对 Linux 慢 22.22%，同期 RV64 十二核慢 17.84%。这补齐了完整负载的权重证据；具体成对重编译条件、原始样本和解释边界以该报告为准，本报告中的原生专项结果不变。
