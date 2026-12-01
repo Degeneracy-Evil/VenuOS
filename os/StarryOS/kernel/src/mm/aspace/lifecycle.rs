@@ -25,7 +25,7 @@ use ax_runtime::{hal::trap::PageFaultFlags, task::sync::WaitQueue};
 use venuos_fault_metrics::{LockSite, Stage, Timer, measure_lock};
 
 use super::{
-    AddrSpace, FaultResult, PageFaultApplyOutcome, PageFaultPlan, TransparentHugePageMode,
+    AddrSpace, FaultResult, PageFaultApplyOutcome, PageFaultPlan, TransparentHugePageMode, VmaMap,
 };
 use crate::sync::{Mutex, RawSpinLock};
 
@@ -338,7 +338,26 @@ impl MmState {
     }
 }
 
+/// The slot lock covers only acquisition or replacement of an owned root.
+pub(super) struct PublishedVmas(RawSpinLock<Arc<VmaMap>>);
+
+impl PublishedVmas {
+    fn attach(space: &mut AddrSpace) -> Arc<Self> {
+        space
+            .published_vmas
+            .get_or_insert_with(|| Arc::new(Self(RawSpinLock::new(space.vma_root.clone()))))
+            .clone()
+    }
+
+    pub(super) fn replace(&self, root: &Arc<VmaMap>) {
+        let previous = core::mem::replace(&mut *self.0.lock_irqsave(), root.clone());
+        // The last tree reference can release file backings and AVL nodes.
+        drop(previous);
+    }
+}
+
 struct MmInner {
+    published_vmas: Arc<PublishedVmas>,
     aspace: Arc<Mutex<AddrSpace>>,
     id: AddressSpaceId,
     root: AtomicUsize,
@@ -764,14 +783,15 @@ impl MmHandle {
         aspace: Arc<Mutex<AddrSpace>>,
         tag: AddressSpaceTag,
     ) -> Result<Self, MmCreateError> {
-        let (id, root, epoch, epoch_source, active_mask) = {
-            let guard = aspace.lock();
+        let (id, root, epoch, epoch_source, active_mask, published_vmas) = {
+            let mut guard = aspace.lock();
             (
                 guard.address_space_id(),
                 guard.materialized_root().as_usize(),
                 guard.vm_epoch().get(),
                 guard.published_epoch_source(),
                 guard.tlb_targets(),
+                PublishedVmas::attach(&mut guard),
             )
         };
         let tag = if tag.mode == TagMode::FullFlush {
@@ -781,6 +801,7 @@ impl MmHandle {
         };
         let handle = Self {
             inner: Arc::new(MmInner {
+                published_vmas,
                 aspace,
                 id,
                 root: AtomicUsize::new(root),
@@ -1022,6 +1043,11 @@ impl MmPin {
             .store(mode as u8, Ordering::Release);
     }
 
+    /// Acquires a committed VMA root without acquiring the address-space mutex.
+    pub(crate) fn vma_map_snapshot(&self) -> Arc<VmaMap> {
+        self.0.published_vmas.0.lock_irqsave().clone()
+    }
+
     /// Resolves a fault under the MM's process-wide THP policy.
     pub fn handle_page_fault_result(
         &self,
@@ -1044,6 +1070,8 @@ impl MmPin {
     ) -> FaultResult {
         #[cfg(feature = "venuos-fault-metrics")]
         let timer = Timer::start();
+        let root = self.vma_map_snapshot();
+        let entry = root.lookup_entry_ref(vaddr);
         let plan = |aspace: &mut AddrSpace| {
             if available < ax_runtime::hal::mem::total_ram_size() / 8 {
                 // Couple reclaim to allocation when the background worker
@@ -1059,7 +1087,12 @@ impl MmPin {
                 }
             }
             let mode = self.0.transparent_huge_page_mode();
-            let plan = aspace.plan_page_fault(vaddr, access_flags, mode);
+            // A metadata writer may have completed while we waited for the MM.
+            let plan = if Arc::ptr_eq(&root, &aspace.vma_root) {
+                aspace.plan_page_fault_at_entry(vaddr, access_flags, mode, entry)
+            } else {
+                aspace.plan_page_fault(vaddr, access_flags, mode)
+            };
             #[cfg(feature = "venuos-fault-around")]
             let plan = plan.map(|plan| {
                 let window = if available >= ax_runtime::hal::mem::total_ram_size() / 8 {
@@ -1080,6 +1113,7 @@ impl MmPin {
         );
         #[cfg(not(feature = "venuos-fault-metrics"))]
         let plan = plan(&mut self.0.aspace.lock());
+        drop(root);
         let result = match plan {
             #[cfg(feature = "venuos-fault-around")]
             Ok((plan, window)) => self.resolve_page_fault_around(plan, vaddr, window),
@@ -2408,6 +2442,66 @@ mod tests {
             .release_user_ref()
             .expect("the quiescent MM must become reclaimable after the fault");
         permit.reclaim().unwrap();
+    }
+
+    #[axtest::axtest]
+    fn pinned_vma_readers_observe_only_committed_permissions() {
+        use ax_memory_addr::{PAGE_SIZE_4K, VirtAddrRange};
+        use ax_runtime::hal::paging::MappingFlags;
+
+        use super::super::{MutationPublication, TlbRange};
+
+        let va = VirtAddr::from(0x7400_0000);
+        let read = MappingFlags::READ | MappingFlags::USER;
+        let write = read | MappingFlags::WRITE;
+        let mut space = AddrSpace::new_empty(va, PAGE_SIZE_4K).unwrap();
+        space
+            .map(
+                va,
+                PAGE_SIZE_4K,
+                write,
+                false,
+                MappingOperation::new_alloc(va, PAGE_SIZE_4K, "[vma-reader]"),
+            )
+            .unwrap();
+        let handle = MmHandle::from_arc(Arc::new(Mutex::new(space))).unwrap();
+        let pin = handle.pin().unwrap();
+        let old = pin.vma_map_snapshot();
+        let range = VirtAddrRange::from_start_size(va, PAGE_SIZE_4K);
+        let access = PageFaultFlags::WRITE | PageFaultFlags::USER;
+        let plan = {
+            let mut writer = pin.lock();
+            let plan = writer
+                .plan_page_fault(va, access, pin.transparent_huge_page_mode())
+                .unwrap();
+            writer.mutation_gate.fail_next_commit_before_publish();
+            assert!(writer.protect(va, PAGE_SIZE_4K, read).is_err());
+            assert!(Arc::ptr_eq(&old, &pin.vma_map_snapshot()));
+            writer
+                .apply_fresh_anonymous_protection_unpublished(range, read, read)
+                .unwrap();
+            // Same writer lock, after staging the successor and before its receipt.
+            assert_eq!(pin.vma_map_snapshot().lookup(va).unwrap().rights, write);
+            let mut revoke = writer.mutation_gate.begin(writer.id, 1);
+            revoke.add_tlb_range(TlbRange::new(va, PAGE_SIZE_4K).unwrap());
+            let publication = writer.publish_vma_mutation(revoke);
+            assert!(matches!(publication, Ok(MutationPublication::PendingTlb)));
+            assert_eq!(pin.vma_map_snapshot().lookup(va).unwrap().rights, read);
+            assert_eq!(old.lookup(va).unwrap().rights, write);
+            assert_eq!(writer.pending_tlb_obligations(), 1);
+            writer
+                .acknowledge_tlb(writer.id, writer.vm_epoch(), 0)
+                .unwrap();
+            plan
+        };
+        assert_eq!(pin.resolve_page_fault_plan(plan, va), FaultResult::Retry);
+        assert_eq!(
+            pin.handle_page_fault_result(va, access),
+            FaultResult::PermissionDenied
+        );
+        assert!(pin.lock().pt.query(va).is_err());
+        drop(pin);
+        handle.release_user_ref().unwrap().reclaim().unwrap();
     }
 
     #[axtest::axtest]

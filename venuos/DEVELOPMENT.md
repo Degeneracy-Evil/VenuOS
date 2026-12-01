@@ -189,6 +189,7 @@
 76. `os/StarryOS/kernel/src/mm/aspace/backend/file.rs` 可内联保留单个待发布的 `CachedPagePin`，多个发布者仍动态增长；原 page-index mutex、页面身份、epoch、LIFO 消费与最后一次 finish/cancel 边界不变。设计、元数据代价和专项对照见 `FAULT-PUBLICATION-20261130.md`。
 
 77. `os/StarryOS/kernel/src/mm/aspace/{mod.rs,backend/mod.rs,lifecycle.rs,lifecycle/fault_around/batch/apply.rs}` 的缺页发布接缝可记录连续的 4 KiB 空叶安装，供已准备好的匿名或有缓存 backing 的 COW 页在原 MM 锁内重验。权限变更、替换和 pending TLB 继续使用既有事务；验收见 [同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
+78. `os/StarryOS/kernel/src/mm/aspace/{mod.rs,lifecycle.rs,advice.rs}` 的 VMA 提交接缝可向持有 `MmPin` 的读者发布持久树根。元数据事务负责替换已提交根，缺页读者在 MM mutex 外遍历树，在锁内重验。见[同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
 
 ## 5. 登记与检查
 

@@ -609,3 +609,7 @@ LA64 同权限保护仅在 `venuos/` 新配置中启用已有 `venuos-mprotect-u
 ## 69. 异页缺页准备结果复用
 
 `mm/aspace/mod.rs` 在 MM mutex 内记录连续完成的普通 4 KiB 空叶安装，`backend/mod.rs` 标识可在安装点确认 backing 的候选。`lifecycle/fault_around/batch/apply.rs` 复用相同的校验和发布入口；`lifecycle.rs` 的现有真实 MM 测试固定两份计划的交错，并覆盖撤权后恢复原权限的情况。四个文件均在路径清单内。范围与验收见 [同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
+
+## 70. 缺页读取已提交的 VMA 根
+
+`mm/aspace/lifecycle.rs` 在注册 MM 时建立已提交根的读取入口，缺页读者取得快照后可与其他读者并行查找地址。`mod.rs` 将 VMA 提交与纯 PTE 提交区分，权限、范围、策略、子进程映射和退休事务在发布成功后替换根。`advice.rs` 的 fork 清零策略使用同一发布点。读者在 MM 锁内核对根的身份，安装时仍须通过现有的 PTE 和权限校验。验收见[同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。

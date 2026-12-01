@@ -17,7 +17,7 @@
 
 ## 2. 缺页路径的同步边界
 
-`MmPin` 在 MM mutex 内执行 plan，释放锁后准备文件页、物理帧和页表 deposit，再取得同一把锁执行 apply。普通缺页的候选取消和远程 TLB 服务已经能在锁外完成。并发改造可以沿用这些所有权转移点。[缺页入口与完成路径](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)
+基线 `b7a6e3e` 的 `MmPin` 在 MM mutex 内执行 plan，释放锁后准备文件页、物理帧和页表 deposit，再取得同一把锁执行 apply。普通缺页的候选取消和远程 TLB 服务已经能在锁外完成。第 4 节记录准备结果的复用，第 5 节记录随后移到锁外的 VMA 查找。[缺页入口与完成路径](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)
 
 ### 2.1 已提交的 VMA 根
 
@@ -127,3 +127,32 @@ OpenSBI 的启动 hart 在各次启动间会变，StarryOS 将它编为逻辑 CP
 | --- | ---: | --- | ---: | ---: | ---: |
 | RV64 | 8 | 100–119 | 698.83 | 1,681,000 | 180/180 |
 | LA64 | 12 | 120–147 | 542.58 | 1,714,568 | 180/180 |
+
+## 5. 已提交 VMA 根的独立发布
+
+注册 MM 时，`PublishedVmas` 从当时的映射初始化已提交根。写者在 MM mutex 内修改 `AddrSpace::vma_root`，保留当前事务的工作视图；持有 `MmPin` 的读者通过独立的短自旋锁取得已提交根的 `Arc`。AVL 查找在两把锁外进行，旧根的最后一次引用释放也在自旋锁外执行。[根的所有权与缺页入口](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)
+
+### 5.1 提交边界
+
+`publish_vma_mutation()` 在事务回执生效后、同步服务 TLB 之前替换已提交根。提交前失败时读者仍取得旧根。提交后即使还有待确认的 TLB 请求，读者也已可取得新根，旧页的回收继续由原事务约束。只安装 PTE 的事务跳过根发布，因此嵌套的预填页操作也不会提前暴露外层事务的工作根。[事务提交](../os/StarryOS/kernel/src/mm/aspace/mod.rs) · [fork 清零策略](../os/StarryOS/kernel/src/mm/aspace/advice.rs)
+
+`MmPin` 在 MM mutex 外定位目标地址，随后在锁内核对所持根与工作根。根相同时复用查找结果；等待锁期间若遇到新映射、撤权或解除映射，就在当前根重查，包括旧根查无映射的情况。swap、PTE、缺页计划和安装时的权限重验沿用原同步协议。第 3.3 节的异页 apply 仍需处理末级表和映射所有者的并发访问。
+
+### 5.2 验证
+
+`pinned_vma_readers_observe_only_committed_permissions` 在同一把写者 MM mutex 持有期间直接调用读者入口。用例覆盖注入提交失败、已构建只读工作根、撤权提交后等待 TLB 确认三个状态，检查旧快照持续可读，确认后旧写计划被拒绝，目标 PTE 仍为空。[内核用例](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)
+
+RV64 内核测试通过 254 项，LA64 通过 257 项，两者均为零失败、零跳过。两个架构还分别通过私有文件写隔离、跨核 MM 变更和执行页缓存三个用户态回归。`cargo xtask clippy --package starry-kernel` 通过 168 项检查。比赛版 QEMU 10.0.2 使用官方磁盘快照运行 BuildStorm，RV64（8 vCPU）和 LA64（12 vCPU）分别在 688.48 和 534.14 秒完成编译，两者来宾退出码均为 0，自动判分均为 180/180。[判分与绑核记录](results/vma-publication-20261201/summary.json)
+
+### 5.3 热文件首次读
+
+两次启动均使用第 4.3 节的 RV64 程序、冻结 initrd 和修复版 QEMU。12 个 vCPU 绑定同一组高编号宿主核心，每档六次测量均通过内容校验，每轮的 pgfault 增量均为 4096。上一阶段列取自第 4.3 节的六个历史样本。[逐轮结果与内核摘要](results/vma-publication-20261201/summary.json)
+
+| 同一 MM 的线程数 | 上一阶段中位数（ms） | 独立发布根后中位数（ms） | 耗时变化 |
+| ---: | ---: | ---: | ---: |
+| 1 | 154.56 | 143.89 | −6.9% |
+| 2 | 186.26 | 169.39 | −9.1% |
+| 4 | 992.00 | 976.48 | −1.6% |
+| 8 | 1069.52 | 1028.17 | −3.9% |
+
+本轮实际启动镜像中的复制循环仍是第 4.4 节记录的十条指令，链接后的起点为 `0xffffffff80e24aa2`，回跳分支为 `0xffffffff80e24ac0`，同处一个 4 KiB 页。链接自然改变了布局，且两次启动的主 hart 分别为 10 和 6。因此表中记录整版内核的变化，无法单独量化锁外 AVL 查找贡献的时间。八线程完成同一工作量仍需单线程的约 7.1 倍。

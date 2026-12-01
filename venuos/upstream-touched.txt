@@ -88,6 +88,8 @@ fs/ax-fs-ng/src/file/cache/tests/writeback_batches.rs
 os/arceos/modules/axruntime/Cargo.toml
 os/arceos/modules/axsync/Cargo.toml
 os/arceos/modules/axsync/src/mutex/mod.rs
+# Committed VMA root publication includes the fork advice writer (UPSTREAM.md section 70).
+os/StarryOS/kernel/src/mm/aspace/advice.rs
 # Fresh fault reuse spans the registered MM, backend and batch paths (UPSTREAM.md section 69).
 os/StarryOS/kernel/src/mm/aspace/mod.rs
 os/StarryOS/kernel/src/mm/aspace/vma.rs
