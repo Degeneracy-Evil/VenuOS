@@ -1,0 +1,125 @@
+{
+  "baseline_commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "scope": "Guest official BuildStorm compile time, serial cold private competition disk snapshots; samples share vCPU placement, memory and emulator.",
+  "mechanism": "adaptive",
+  "control_elf_sha256": "4a5c65c3aae8e3a531ee5256c4aa948244f629915ebbfd552e88d869e3f2c3e4",
+  "candidate_elf_sha256": "0d1e99ecb5a10f14adb8fe881664d76318902ce725cfde6755b1f2fe84060dfd",
+  "vcpus": 8,
+  "memory": "8G",
+  "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+  "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "node": 1,
+  "vcpu_cpus": [
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104
+  ],
+  "emulator_cpus": [
+    106,
+    108
+  ],
+  "pairs": [
+    {
+      "pair": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "compile_s": {
+        "control": 695.48,
+        "candidate": 689.95
+      },
+      "change_percent": -0.7951342957381868,
+      "evidence": {
+        "control": {
+          "started": "2026-12-02T05:55:33.231550+08:00",
+          "script_exit": 0,
+          "judged_score": 180.0,
+          "judge_sha256": "c0e3e5deed3c48cb44a975eed119b7b2a265480da729f459b8ea1fdd8f6b722e",
+          "console_sha256": "cfc0cf741f15655c849340c454e2dd9e62b053db200e09de23a08d7cc3fd8684"
+        },
+        "candidate": {
+          "started": "2026-12-02T06:08:47.702651+08:00",
+          "script_exit": 0,
+          "judged_score": 180.0,
+          "judge_sha256": "9ad904b8d6a1e1d5b4bd29b53f10df3b3b8e97221e7723b147419bc6c589b897",
+          "console_sha256": "724f861dabbd5f8f370e2677d1185d4008ca837e0abc892c3f5cdf3d1026712d"
+        }
+      }
+    },
+    {
+      "pair": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "compile_s": {
+        "control": 693.54,
+        "candidate": 697.67
+      },
+      "change_percent": 0.5954955734348344,
+      "evidence": {
+        "control": {
+          "started": "2026-12-02T07:09:53.738736+08:00",
+          "script_exit": 0,
+          "judged_score": 180.0,
+          "judge_sha256": "b3f82189da4feb2d4270133c9c77d715f0a0dbc128de19a2367a0d5d560ccb31",
+          "console_sha256": "c06f0268435e17a7b272021594c3d14eda9f74d77a2e7ddf0d0339a0a5408f16"
+        },
+        "candidate": {
+          "started": "2026-12-02T06:56:39.236917+08:00",
+          "script_exit": 0,
+          "judged_score": 180.0,
+          "judge_sha256": "613e1d9e5ffe420248ddc791709ecdd0cf51d668b929adcab5fb6dc2e6566110",
+          "console_sha256": "f8820dce0a969a263125d67a65a1849ee62a70d9eac419859ae79b5a8c96ba7e"
+        }
+      }
+    },
+    {
+      "pair": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "compile_s": {
+        "control": 706.7,
+        "candidate": 698.36
+      },
+      "change_percent": -1.1801330125937537,
+      "evidence": {
+        "control": {
+          "started": "2026-12-02T07:23:06.123861+08:00",
+          "script_exit": 0,
+          "judged_score": 180.0,
+          "judge_sha256": "072e5a9561916ae3f6ffafe40cc7e93a567d88921f6006ee774742eda16859f6",
+          "console_sha256": "0b3981a7c760d0ca8036f893709b489229df01a94fd7f28eaa047c344ea1ebc7"
+        },
+        "candidate": {
+          "started": "2026-12-02T07:36:33.781715+08:00",
+          "script_exit": 0,
+          "judged_score": 180.0,
+          "judge_sha256": "613e1d9e5ffe420248ddc791709ecdd0cf51d668b929adcab5fb6dc2e6566110",
+          "console_sha256": "dd94c513edaf02ec8aa0f664ef3e998fd952666dda83d4ee2e4e417bb3e52d39"
+        }
+      }
+    }
+  ],
+  "median_paired_change_percent": -0.7951342957381868,
+  "excluded_attempts": [
+    {
+      "variant": "candidate",
+      "pair": 2,
+      "reason": "Guest startup overlapped independent host validation; run interrupted, no elapsed time used."
+    },
+    {
+      "variant": "candidate",
+      "pair": 2,
+      "reason": "The host default emulator directory was unavailable during launch preparation; no guest was launched. Retried with the verified manifest emulator."
+    }
+  ]
+}
