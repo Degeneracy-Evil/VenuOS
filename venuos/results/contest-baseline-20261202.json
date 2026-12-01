@@ -1,0 +1,405 @@
+{
+  "commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "log_directory": "venuos/logs/chen-buildstorm-20261202-MWVhkg",
+  "scope": "One baseline run per architecture on the unmodified competition QEMU; local judge.",
+  "architectures": {
+    "rv64": {
+      "config": "venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+      "qemu": "QEMU emulator version 10.0.2",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "disk_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "elf_sha256": "4a5c65c3aae8e3a531ee5256c4aa948244f629915ebbfd552e88d869e3f2c3e4",
+      "smp": 8,
+      "memory": "8G",
+      "buildstorm": {
+        "run": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 700.86,
+          "wall_s": 758.2953538503498,
+          "rss_peak": 2962305024,
+          "mean_cpu_percent": 313.78315048429323,
+          "measurement": "serial-same-core-official",
+          "phases": {
+            "compile_begin_s": 55.617565140128136,
+            "compile_end_s": 758.1811643373221
+          }
+        },
+        "judge": [
+          {
+            "name": "buildstorm env toolchain",
+            "pass": 1,
+            "total": 1,
+            "score": 8.0
+          },
+          {
+            "name": "buildstorm env minibuild",
+            "pass": 1,
+            "total": 1,
+            "score": 12.0
+          },
+          {
+            "name": "buildstorm compile ok",
+            "pass": 1,
+            "total": 1,
+            "score": 40.0
+          },
+          {
+            "name": "buildstorm compile time",
+            "pass": 1,
+            "total": 1,
+            "score": 120.0
+          }
+        ]
+      },
+      "cagent": {
+        "summary": {
+          "arch": "rv64",
+          "commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+          "runner_ok": false,
+          "complete": false,
+          "passed": 7,
+          "total": 10,
+          "score": 125.4
+        },
+        "script_exit": 139,
+        "printed_case_records": [
+          "testcase cagent factorial pass 787",
+          "testcase cagent fs-create pass 791",
+          "testcase cagent fs-usage pass 717",
+          "testcase cagent cpu pass 839",
+          "testcase cagent kernel pass 797",
+          "testcase cagent date pass 894",
+          "testcase cagent network pass 1010"
+        ],
+        "judge": [
+          {
+            "name": "cagent factorial",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 787,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent date",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 894,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent network",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 1010,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent cpu",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 839,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent kernel",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 797,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent fs-create",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 791,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-readwrite",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 0,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-directory",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 0,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-search",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 0,
+            "difficulty": "hard"
+          },
+          {
+            "name": "cagent fs-usage",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 717,
+            "difficulty": "medium"
+          }
+        ]
+      },
+      "nproc_diagnostic": {
+        "initial_soft": 0,
+        "initial_hard": 0,
+        "child_max_initial": 0,
+        "shell_limit_requested_before_exec": 2048,
+        "limits_via_command_substitution": [
+          "NPROC_SOFT_BEFORE=0",
+          "NPROC_HARD_BEFORE=0",
+          "NPROC_SYSCONF_BEFORE=0",
+          "NPROC_SOFT_AFTER=0",
+          "NPROC_HARD_AFTER=0"
+        ],
+        "complete": true,
+        "script_exit": 0,
+        "passed": 8,
+        "rejected": [
+          "cagent fs-readwrite",
+          "cagent fs-directory"
+        ],
+        "scope": "Diagnostic shell changes its own limit before exec. Command substitutions query a forked child."
+      }
+    },
+    "la64": {
+      "config": "venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+      "qemu": "QEMU emulator version 10.0.2",
+      "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+      "disk_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "elf_sha256": "e2f7c391a2057eb7950ab15a3e25aa589dfd50948f2e8dc03f2c250f505211f1",
+      "smp": 12,
+      "memory": "8G",
+      "buildstorm": {
+        "run": {
+          "arch": "la64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 575.39,
+          "wall_s": 630.5880857035518,
+          "rss_peak": 3584778240,
+          "mean_cpu_percent": 360.96405763894984,
+          "measurement": "serial-same-core-official",
+          "phases": {
+            "compile_begin_s": 53.59589873813093,
+            "compile_end_s": 630.3860726673156
+          }
+        },
+        "judge": [
+          {
+            "name": "buildstorm env toolchain",
+            "pass": 1,
+            "total": 1,
+            "score": 8.0
+          },
+          {
+            "name": "buildstorm env minibuild",
+            "pass": 1,
+            "total": 1,
+            "score": 12.0
+          },
+          {
+            "name": "buildstorm compile ok",
+            "pass": 1,
+            "total": 1,
+            "score": 40.0
+          },
+          {
+            "name": "buildstorm compile time",
+            "pass": 1,
+            "total": 1,
+            "score": 120.0
+          }
+        ]
+      },
+      "cagent": {
+        "summary": {
+          "arch": "la64",
+          "commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+          "runner_ok": false,
+          "complete": false,
+          "passed": 6,
+          "total": 10,
+          "score": 103.4
+        },
+        "script_exit": 139,
+        "printed_case_records": [
+          "testcase cagent fs-create pass 541",
+          "testcase cagent date pass 618",
+          "testcase cagent kernel pass 594",
+          "testcase cagent factorial pass 566",
+          "testcase cagent fs-usage pass 514",
+          "testcase cagent cpu pass 603",
+          "testcase cagent fs-readwrite reject 728"
+        ],
+        "judge": [
+          {
+            "name": "cagent factorial",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 566,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent date",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 618,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent network",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 0,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent cpu",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 603,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent kernel",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 594,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent fs-create",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 541,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-readwrite",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 728,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-directory",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 0,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-search",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 0,
+            "difficulty": "hard"
+          },
+          {
+            "name": "cagent fs-usage",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 514,
+            "difficulty": "medium"
+          }
+        ]
+      },
+      "nproc_diagnostic": {
+        "initial_soft": 0,
+        "initial_hard": 0,
+        "child_max_initial": 0,
+        "shell_limit_requested_before_exec": 2048,
+        "limits_via_command_substitution": [
+          "NPROC_SOFT_BEFORE=0",
+          "NPROC_HARD_BEFORE=0",
+          "NPROC_SYSCONF_BEFORE=0",
+          "NPROC_SOFT_AFTER=0",
+          "NPROC_HARD_AFTER=0"
+        ],
+        "complete": true,
+        "script_exit": 0,
+        "passed": 8,
+        "rejected": [
+          "cagent fs-readwrite",
+          "cagent fs-directory"
+        ],
+        "scope": "Diagnostic shell changes its own limit before exec. Command substitutions query a forked child."
+      }
+    }
+  },
+  "diagnostics": {
+    "run": "subsystems/cagent-output-rv64",
+    "scope": "RV64 baseline on a separate snapshot and NUMA node; Bash preserved client outputs before cleanup. Excluded from scores.",
+    "client_output": {
+      "fs-readwrite": {
+        "step1_command_result": "15",
+        "step2_client_error": "No choices in response"
+      },
+      "fs-directory": {
+        "step1_command_result": "3",
+        "step2_client_error": "No choices in response"
+      }
+    },
+    "shell_exit": 139,
+    "server_read_lengths": {
+      "scope": "RV64 diagnostic using a non-PIE instrumented server in a private image; original client and script. Counted body bytes available in the server\u2019s single read.",
+      "requests": 20,
+      "short": [
+        {
+          "received": 1460,
+          "body": 1327,
+          "declared": 1384
+        },
+        {
+          "received": 1460,
+          "body": 1327,
+          "declared": 1377
+        }
+      ]
+    }
+  },
+  "linux_control_rv64": {
+    "version": "6.12.116",
+    "scope": "Correctness control, same competition RV64 disk, QEMU, 8 vCPUs and 8 GiB.",
+    "summary": {
+      "complete": true,
+      "passed": 10,
+      "total": 10,
+      "script_exit": 0,
+      "timeout": false,
+      "runner_ok": true
+    },
+    "log_directory": "venuos/logs/chen-buildstorm-20261202-MWVhkg/subsystems/linux-control/run-pkd8n6t_"
+  }
+}
