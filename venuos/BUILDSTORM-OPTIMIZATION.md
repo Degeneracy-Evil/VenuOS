@@ -57,6 +57,8 @@ RV64 的私有只读文件映射以 32 页窗口处理读缺页。已有测例�
 
 同一候选在原版 CAgent 单轮实测中，RV64 通过 9/10，得 177.1 分，缺少的一项是 `fs-directory`；LA64 通过 10/10，得 199.1 分。每个来宾均自然跑完原脚本。独立的物理网卡路径验证了主动和被动连接的 ACK 超时仍为 10 ms，覆盖 `TCP_NODELAY`、`EAGAIN`、`MSG_PEEK`、EOF、半关闭及已有四组网络 ABI 程序。定向 Clippy 的 15 项配置与标准库测试选中的 17 个包全部通过。实验补丁和探针足以从 `5d2f5819` 重建候选。[冻结补丁](results/loopback-immediate-ack-20261202/candidate.patch.gz) · [复跑入口](experiments/loopback-tcp/run.py) · [判分和样本校验](experiments/loopback-tcp/results.py)
 
+另一个候选仅在连接开始时快速确认。每个方向首次实际读走正数字节后恢复 smoltcp 原有确认延迟。RV64 的 1461、1517 字节收全耗时比为 0.079 和 0.084，256 KiB 的三组耗时却分别增长 34.8%、27.2%、29.9%。这个大流探针的首读中位数为 64 KiB，应用首次读取之前可已有多段到达。真实套件各跑了三次，RV64 分别通过 10、10、9 项，LA64 分别通过 9、10、9 项，六次都执行到末尾。两种快速确认策略均保留为实验补丁。后续单独验证发送端的 Minshall-Nagle 判定能否在保留接收端延迟确认的条件下及时发送短尾。[六轮竞赛成绩、各轮耗时与功能回归](results/loopback-startup-ack-20261202/results.json) · [有界候选补丁](results/loopback-startup-ack-20261202/candidate.patch.gz)
+
 ## 1. 负载与测量边界
 
 BuildStorm 测量客户机内完整编译命令的墙钟时间。分析应区分编译器自身的依赖和串行阶段、
