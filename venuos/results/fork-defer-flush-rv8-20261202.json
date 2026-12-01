@@ -1,0 +1,65 @@
+{
+  "baseline_commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "scope": "Guest official BuildStorm compile time, serial cold private competition disk snapshots; samples share vCPU placement, memory and emulator.",
+  "mechanism": "fork",
+  "control_elf_sha256": "4a5c65c3aae8e3a531ee5256c4aa948244f629915ebbfd552e88d869e3f2c3e4",
+  "candidate_elf_sha256": "9c309ffa2aa405d9183b7ca0d42fb85bccd6a47a82da03ddf235ef784ddc7a3a",
+  "vcpus": 8,
+  "memory": "8G",
+  "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+  "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "node": 1,
+  "vcpu_cpus": [
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104
+  ],
+  "emulator_cpus": [
+    106,
+    108
+  ],
+  "pairs": [
+    {
+      "pair": 1,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "compile_s": {
+        "control": 698.5,
+        "candidate": 693.94
+      },
+      "change_percent": -0.652827487473151
+    },
+    {
+      "pair": 2,
+      "order": [
+        "candidate",
+        "control"
+      ],
+      "compile_s": {
+        "control": 728.07,
+        "candidate": 763.21
+      },
+      "change_percent": 4.826458994327476
+    },
+    {
+      "pair": 3,
+      "order": [
+        "control",
+        "candidate"
+      ],
+      "compile_s": {
+        "control": 729.5,
+        "candidate": 724.96
+      },
+      "change_percent": -0.6223440712816997
+    }
+  ],
+  "median_paired_change_percent": -0.6223440712816997
+}
