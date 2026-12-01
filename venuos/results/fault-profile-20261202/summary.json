@@ -1,0 +1,3060 @@
+{
+  "tested_revision": "494f1c52302a132add7d1382e176c9d3dff36a8b",
+  "implementation": "1f57cc7",
+  "micro_sample_columns": [
+    "threads",
+    "first_read_us",
+    "system_pgfault_delta"
+  ],
+  "native": {
+    "rv64": {
+      "Venuos": {
+        "boots": [
+          {
+            "samples": [
+              [
+                1,
+                87610,
+                130
+              ],
+              [
+                2,
+                65832,
+                131
+              ],
+              [
+                4,
+                121673,
+                133
+              ],
+              [
+                8,
+                132909,
+                137
+              ],
+              [
+                8,
+                151097,
+                137
+              ],
+              [
+                4,
+                118669,
+                133
+              ],
+              [
+                2,
+                67675,
+                131
+              ],
+              [
+                1,
+                86489,
+                130
+              ],
+              [
+                2,
+                68267,
+                131
+              ],
+              [
+                8,
+                152281,
+                137
+              ],
+              [
+                1,
+                86367,
+                130
+              ],
+              [
+                4,
+                124087,
+                133
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 228000,
+                "first": 86204000,
+                "unmap": 28827400,
+                "map_first_unmap": 115259400
+              },
+              "private_rw_sparse": {
+                "map": 142700,
+                "first": 4505100,
+                "unmap": 1610100,
+                "map_first_unmap": 6257900
+              }
+            },
+            "vcpu_cpus": [
+              152,
+              154,
+              156,
+              158,
+              160,
+              162,
+              164,
+              166,
+              168,
+              170,
+              172,
+              174
+            ],
+            "emulator_cpus": [
+              176,
+              178
+            ],
+            "rss_stride_touches_kib_sum": [
+              [
+                1,
+                4096,
+                16384,
+                522240
+              ],
+              [
+                32,
+                128,
+                512,
+                14336
+              ]
+            ],
+            "kernel_sha256": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a"
+          },
+          {
+            "samples": [
+              [
+                1,
+                89925,
+                130
+              ],
+              [
+                2,
+                70846,
+                131
+              ],
+              [
+                4,
+                122651,
+                133
+              ],
+              [
+                8,
+                142595,
+                137
+              ],
+              [
+                8,
+                166877,
+                137
+              ],
+              [
+                4,
+                118176,
+                133
+              ],
+              [
+                2,
+                69354,
+                131
+              ],
+              [
+                1,
+                87145,
+                130
+              ],
+              [
+                2,
+                62433,
+                131
+              ],
+              [
+                8,
+                167367,
+                137
+              ],
+              [
+                1,
+                86386,
+                130
+              ],
+              [
+                4,
+                158077,
+                133
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 256500,
+                "first": 87559400,
+                "unmap": 29616200,
+                "map_first_unmap": 117432100
+              },
+              "private_rw_sparse": {
+                "map": 148300,
+                "first": 4596700,
+                "unmap": 1598500,
+                "map_first_unmap": 6343500
+              }
+            },
+            "vcpu_cpus": [
+              152,
+              154,
+              156,
+              158,
+              160,
+              162,
+              164,
+              166,
+              168,
+              170,
+              172,
+              174
+            ],
+            "emulator_cpus": [
+              176,
+              178
+            ],
+            "rss_stride_touches_kib_sum": [
+              [
+                1,
+                4096,
+                16384,
+                522240
+              ],
+              [
+                32,
+                128,
+                512,
+                14336
+              ]
+            ],
+            "kernel_sha256": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a"
+          }
+        ],
+        "median": {
+          "1": {
+            "us": 86817.0,
+            "pgfault": 130.0
+          },
+          "2": {
+            "us": 67971.0,
+            "pgfault": 131.0
+          },
+          "4": {
+            "us": 122162.0,
+            "pgfault": 133.0
+          },
+          "8": {
+            "us": 151689.0,
+            "pgfault": 137.0
+          }
+        }
+      },
+      "Linux": {
+        "boots": [
+          {
+            "samples": [
+              [
+                1,
+                7379,
+                259
+              ],
+              [
+                2,
+                3685,
+                259
+              ],
+              [
+                4,
+                1960,
+                259
+              ],
+              [
+                8,
+                1065,
+                259
+              ],
+              [
+                8,
+                1064,
+                259
+              ],
+              [
+                4,
+                1880,
+                259
+              ],
+              [
+                2,
+                3768,
+                259
+              ],
+              [
+                1,
+                7178,
+                259
+              ],
+              [
+                2,
+                3793,
+                259
+              ],
+              [
+                8,
+                1231,
+                259
+              ],
+              [
+                1,
+                7242,
+                259
+              ],
+              [
+                4,
+                1858,
+                259
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 95200,
+                "first": 7104400,
+                "unmap": 4371400,
+                "map_first_unmap": 11571000
+              },
+              "private_rw_sparse": {
+                "map": 71900,
+                "first": 2948000,
+                "unmap": 2337200,
+                "map_first_unmap": 5357100
+              }
+            },
+            "vcpu_cpus": [
+              152,
+              154,
+              156,
+              158,
+              160,
+              162,
+              164,
+              166,
+              168,
+              170,
+              172,
+              174
+            ],
+            "emulator_cpus": [
+              176,
+              178
+            ],
+            "kernel_sha256": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+            "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+            "release": "6.12.116"
+          },
+          {
+            "samples": [
+              [
+                1,
+                7472,
+                259
+              ],
+              [
+                2,
+                4232,
+                259
+              ],
+              [
+                4,
+                2022,
+                259
+              ],
+              [
+                8,
+                1000,
+                259
+              ],
+              [
+                8,
+                994,
+                259
+              ],
+              [
+                4,
+                1893,
+                259
+              ],
+              [
+                2,
+                3852,
+                259
+              ],
+              [
+                1,
+                7607,
+                259
+              ],
+              [
+                2,
+                3742,
+                259
+              ],
+              [
+                8,
+                1015,
+                259
+              ],
+              [
+                1,
+                7428,
+                259
+              ],
+              [
+                4,
+                1996,
+                259
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 149900,
+                "first": 7091800,
+                "unmap": 4408000,
+                "map_first_unmap": 11649700
+              },
+              "private_rw_sparse": {
+                "map": 75000,
+                "first": 3086700,
+                "unmap": 2341400,
+                "map_first_unmap": 5503100
+              }
+            },
+            "vcpu_cpus": [
+              152,
+              154,
+              156,
+              158,
+              160,
+              162,
+              164,
+              166,
+              168,
+              170,
+              172,
+              174
+            ],
+            "emulator_cpus": [
+              176,
+              178
+            ],
+            "kernel_sha256": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+            "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+            "release": "6.12.116"
+          }
+        ],
+        "median": {
+          "1": {
+            "us": 7403.5,
+            "pgfault": 259.0
+          },
+          "2": {
+            "us": 3780.5,
+            "pgfault": 259.0
+          },
+          "4": {
+            "us": 1926.5,
+            "pgfault": 259.0
+          },
+          "8": {
+            "us": 1039.5,
+            "pgfault": 259.0
+          }
+        }
+      }
+    },
+    "la64": {
+      "Venuos": {
+        "boots": [
+          {
+            "samples": [
+              [
+                1,
+                120206,
+                131
+              ],
+              [
+                2,
+                67859,
+                132
+              ],
+              [
+                4,
+                118129,
+                134
+              ],
+              [
+                8,
+                126241,
+                138
+              ],
+              [
+                8,
+                119869,
+                138
+              ],
+              [
+                4,
+                105117,
+                134
+              ],
+              [
+                2,
+                65220,
+                132
+              ],
+              [
+                1,
+                109571,
+                131
+              ],
+              [
+                2,
+                65920,
+                132
+              ],
+              [
+                8,
+                119268,
+                138
+              ],
+              [
+                1,
+                108364,
+                131
+              ],
+              [
+                4,
+                105474,
+                134
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 303940,
+                "first": 125128070,
+                "unmap": 27331810,
+                "map_first_unmap": 152763820
+              },
+              "private_rw_sparse": {
+                "map": 187120,
+                "first": 9172830,
+                "unmap": 1547070,
+                "map_first_unmap": 10907020
+              }
+            },
+            "vcpu_cpus": [
+              120,
+              122,
+              124,
+              126,
+              128,
+              130,
+              132,
+              134,
+              136,
+              138,
+              140,
+              142
+            ],
+            "emulator_cpus": [
+              144,
+              146
+            ],
+            "rss_stride_touches_kib_sum": [
+              [
+                1,
+                4096,
+                16384,
+                522240
+              ],
+              [
+                32,
+                128,
+                512,
+                14336
+              ]
+            ]
+          },
+          {
+            "samples": [
+              [
+                1,
+                116440,
+                131
+              ],
+              [
+                2,
+                68928,
+                132
+              ],
+              [
+                4,
+                111911,
+                134
+              ],
+              [
+                8,
+                118355,
+                138
+              ],
+              [
+                8,
+                116951,
+                138
+              ],
+              [
+                4,
+                120912,
+                134
+              ],
+              [
+                2,
+                64974,
+                132
+              ],
+              [
+                1,
+                111110,
+                131
+              ],
+              [
+                2,
+                67015,
+                132
+              ],
+              [
+                8,
+                139769,
+                138
+              ],
+              [
+                1,
+                110429,
+                131
+              ],
+              [
+                4,
+                102619,
+                134
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 365680,
+                "first": 125442540,
+                "unmap": 27437820,
+                "map_first_unmap": 153246040
+              },
+              "private_rw_sparse": {
+                "map": 224600,
+                "first": 9249330,
+                "unmap": 1542490,
+                "map_first_unmap": 11016420
+              }
+            },
+            "vcpu_cpus": [
+              120,
+              122,
+              124,
+              126,
+              128,
+              130,
+              132,
+              134,
+              136,
+              138,
+              140,
+              142
+            ],
+            "emulator_cpus": [
+              144,
+              146
+            ],
+            "rss_stride_touches_kib_sum": [
+              [
+                1,
+                4096,
+                16384,
+                522240
+              ],
+              [
+                32,
+                128,
+                512,
+                14336
+              ]
+            ]
+          }
+        ],
+        "median": {
+          "1": {
+            "us": 110769.5,
+            "pgfault": 131.0
+          },
+          "2": {
+            "us": 66467.5,
+            "pgfault": 132.0
+          },
+          "4": {
+            "us": 108692.5,
+            "pgfault": 134.0
+          },
+          "8": {
+            "us": 119568.5,
+            "pgfault": 138.0
+          }
+        }
+      },
+      "Linux": {
+        "boots": [
+          {
+            "samples": [
+              [
+                1,
+                2580,
+                260
+              ],
+              [
+                2,
+                1578,
+                258
+              ],
+              [
+                4,
+                1322,
+                258
+              ],
+              [
+                8,
+                1379,
+                258
+              ],
+              [
+                8,
+                1456,
+                258
+              ],
+              [
+                4,
+                1236,
+                258
+              ],
+              [
+                2,
+                1338,
+                258
+              ],
+              [
+                1,
+                2503,
+                258
+              ],
+              [
+                2,
+                1375,
+                258
+              ],
+              [
+                8,
+                1356,
+                258
+              ],
+              [
+                1,
+                2505,
+                258
+              ],
+              [
+                4,
+                1428,
+                258
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 99490,
+                "first": 2587920,
+                "unmap": 526080,
+                "map_first_unmap": 3213490
+              },
+              "private_rw_sparse": {
+                "map": 60970,
+                "first": 970760,
+                "unmap": 270130,
+                "map_first_unmap": 1301860
+              }
+            },
+            "vcpu_cpus": [
+              120,
+              122,
+              124,
+              126,
+              128,
+              130,
+              132,
+              134,
+              136,
+              138,
+              140,
+              142
+            ],
+            "emulator_cpus": [
+              144,
+              146
+            ],
+            "kernel_sha256": "c493aaaa6ad222d7165793bb851dfcf7c21b61831c69fcb34bc8dab6f87f1ea4",
+            "qemu_sha256": "7c5de24013ee5c62357fb316648a33020e2df3bcfc4cea1622c6d9da4826ffc4",
+            "release": "6.12.116"
+          },
+          {
+            "samples": [
+              [
+                1,
+                2503,
+                260
+              ],
+              [
+                2,
+                1360,
+                258
+              ],
+              [
+                4,
+                1387,
+                258
+              ],
+              [
+                8,
+                1390,
+                258
+              ],
+              [
+                8,
+                1360,
+                258
+              ],
+              [
+                4,
+                1428,
+                258
+              ],
+              [
+                2,
+                1498,
+                258
+              ],
+              [
+                1,
+                2452,
+                258
+              ],
+              [
+                2,
+                1440,
+                258
+              ],
+              [
+                8,
+                1355,
+                258
+              ],
+              [
+                1,
+                2321,
+                258
+              ],
+              [
+                4,
+                1257,
+                258
+              ]
+            ],
+            "private_file_times_ns": {
+              "private_rw": {
+                "map": 94060,
+                "first": 2559460,
+                "unmap": 444730,
+                "map_first_unmap": 3098250
+              },
+              "private_rw_sparse": {
+                "map": 56130,
+                "first": 1028100,
+                "unmap": 265620,
+                "map_first_unmap": 1349850
+              }
+            },
+            "vcpu_cpus": [
+              120,
+              122,
+              124,
+              126,
+              128,
+              130,
+              132,
+              134,
+              136,
+              138,
+              140,
+              142
+            ],
+            "emulator_cpus": [
+              144,
+              146
+            ],
+            "kernel_sha256": "c493aaaa6ad222d7165793bb851dfcf7c21b61831c69fcb34bc8dab6f87f1ea4",
+            "qemu_sha256": "7c5de24013ee5c62357fb316648a33020e2df3bcfc4cea1622c6d9da4826ffc4",
+            "release": "6.12.116"
+          }
+        ],
+        "median": {
+          "1": {
+            "us": 2503.0,
+            "pgfault": 258.0
+          },
+          "2": {
+            "us": 1407.5,
+            "pgfault": 258.0
+          },
+          "4": {
+            "us": 1354.5,
+            "pgfault": 258.0
+          },
+          "8": {
+            "us": 1369.5,
+            "pgfault": 258.0
+          }
+        }
+      }
+    }
+  },
+  "buildstorm": {
+    "rv64": {
+      "seconds": 690.99,
+      "previous_seconds": 690.61,
+      "vcpus": 8,
+      "artifact_bytes": 1681000,
+      "score": 180,
+      "vcpu_cpus": [
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112,
+        114
+      ]
+    },
+    "la64": {
+      "seconds": 540.01,
+      "previous_seconds": 538.8,
+      "vcpus": 12,
+      "artifact_bytes": 1714568,
+      "score": 180,
+      "vcpu_cpus": [
+        120,
+        122,
+        124,
+        126,
+        128,
+        130,
+        132,
+        134,
+        136,
+        138,
+        140,
+        142
+      ]
+    }
+  },
+  "kernel_tests": {
+    "rv64": 256,
+    "la64": 259
+  },
+  "fault_metrics": [
+    {
+      "threads": 1,
+      "round": 0,
+      "advice": "normal",
+      "instrumented_us": 93944,
+      "pgfault": 130,
+      "window_begin_ns": 2481646100,
+      "window_end_ns": 6481646100,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 136,
+          "sum_ns": 133700,
+          "max_ns": 36000
+        },
+        "mm_plan_hold": {
+          "n": 136,
+          "sum_ns": 1253000,
+          "max_ns": 33100
+        },
+        "mm_apply_wait": {
+          "n": 387,
+          "sum_ns": 341100,
+          "max_ns": 34700
+        },
+        "mm_apply_hold": {
+          "n": 387,
+          "sum_ns": 26385200,
+          "max_ns": 1056400
+        },
+        "cache_publish_wait": {
+          "n": 258,
+          "sum_ns": 96000,
+          "max_ns": 31500
+        },
+        "cache_publish_hold": {
+          "n": 258,
+          "sum_ns": 2101600,
+          "max_ns": 158900
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 130,
+          "sum_ns": 4434700,
+          "max_ns": 524700
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 154200,
+          "max_ns": 120700
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 136,
+          "sum_ns": 92802300,
+          "max_ns": 1734400
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 136,
+          "sum_ns": 89900,
+          "max_ns": 26200
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    },
+    {
+      "threads": 8,
+      "round": 1,
+      "advice": "normal",
+      "instrumented_us": 183906,
+      "pgfault": 137,
+      "window_begin_ns": 7689402100,
+      "window_end_ns": 11689402100,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 143,
+          "sum_ns": 298689600,
+          "max_ns": 8552500
+        },
+        "mm_plan_hold": {
+          "n": 143,
+          "sum_ns": 2989500,
+          "max_ns": 87200
+        },
+        "mm_apply_wait": {
+          "n": 401,
+          "sum_ns": 677608900,
+          "max_ns": 14524000
+        },
+        "mm_apply_hold": {
+          "n": 401,
+          "sum_ns": 65068900,
+          "max_ns": 12716800
+        },
+        "cache_publish_wait": {
+          "n": 265,
+          "sum_ns": 159500,
+          "max_ns": 10800
+        },
+        "cache_publish_hold": {
+          "n": 265,
+          "sum_ns": 5084900,
+          "max_ns": 145000
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 137,
+          "sum_ns": 9748500,
+          "max_ns": 120800
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 41100,
+          "max_ns": 10900
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 143,
+          "sum_ns": 1455112700,
+          "max_ns": 22227500
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 143,
+          "sum_ns": 95800,
+          "max_ns": 20300
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    },
+    {
+      "threads": 8,
+      "round": 2,
+      "advice": "random",
+      "instrumented_us": 1528953,
+      "pgfault": 4096,
+      "window_begin_ns": 13021613800,
+      "window_end_ns": 28021613800,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 4102,
+          "sum_ns": 3945481000,
+          "max_ns": 6180500
+        },
+        "mm_plan_hold": {
+          "n": 4102,
+          "sum_ns": 50061200,
+          "max_ns": 110800
+        },
+        "mm_apply_wait": {
+          "n": 8191,
+          "sum_ns": 7066514200,
+          "max_ns": 7242200
+        },
+        "mm_apply_hold": {
+          "n": 8191,
+          "sum_ns": 146841900,
+          "max_ns": 423400
+        },
+        "cache_publish_wait": {
+          "n": 4096,
+          "sum_ns": 2252200,
+          "max_ns": 11100
+        },
+        "cache_publish_hold": {
+          "n": 4096,
+          "sum_ns": 20729800,
+          "max_ns": 77100
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 4096,
+          "sum_ns": 224578200,
+          "max_ns": 388500
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 49300,
+          "max_ns": 14800
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 4102,
+          "sum_ns": 12130631300,
+          "max_ns": 10090400
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 4102,
+          "sum_ns": 2088400,
+          "max_ns": 217000
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    },
+    {
+      "threads": 1,
+      "round": 3,
+      "advice": "random",
+      "instrumented_us": 266340,
+      "pgfault": 4096,
+      "window_begin_ns": 30777541600,
+      "window_end_ns": 45777541600,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 4102,
+          "sum_ns": 3318300,
+          "max_ns": 44900
+        },
+        "mm_plan_hold": {
+          "n": 4102,
+          "sum_ns": 17679700,
+          "max_ns": 55400
+        },
+        "mm_apply_wait": {
+          "n": 8191,
+          "sum_ns": 5939700,
+          "max_ns": 12900
+        },
+        "mm_apply_hold": {
+          "n": 8191,
+          "sum_ns": 43293500,
+          "max_ns": 149100
+        },
+        "cache_publish_wait": {
+          "n": 4096,
+          "sum_ns": 1259000,
+          "max_ns": 10400
+        },
+        "cache_publish_hold": {
+          "n": 4096,
+          "sum_ns": 4651800,
+          "max_ns": 32800
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 4096,
+          "sum_ns": 100464900,
+          "max_ns": 325400
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 40900,
+          "max_ns": 10400
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 4102,
+          "sum_ns": 235889300,
+          "max_ns": 383100
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 4102,
+          "sum_ns": 1088400,
+          "max_ns": 10400
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    },
+    {
+      "threads": 1,
+      "round": 4,
+      "advice": "random",
+      "instrumented_us": 164218,
+      "pgfault": 4096,
+      "window_begin_ns": 47122629300,
+      "window_end_ns": 62122629300,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 4102,
+          "sum_ns": 2019800,
+          "max_ns": 12400
+        },
+        "mm_plan_hold": {
+          "n": 4102,
+          "sum_ns": 10817000,
+          "max_ns": 27200
+        },
+        "mm_apply_wait": {
+          "n": 8191,
+          "sum_ns": 3644100,
+          "max_ns": 9300
+        },
+        "mm_apply_hold": {
+          "n": 8191,
+          "sum_ns": 27024800,
+          "max_ns": 104200
+        },
+        "cache_publish_wait": {
+          "n": 4096,
+          "sum_ns": 793400,
+          "max_ns": 9800
+        },
+        "cache_publish_hold": {
+          "n": 4096,
+          "sum_ns": 2911500,
+          "max_ns": 21500
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 4096,
+          "sum_ns": 61935700,
+          "max_ns": 515500
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 42100,
+          "max_ns": 11100
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 4102,
+          "sum_ns": 145714500,
+          "max_ns": 540200
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 4102,
+          "sum_ns": 656000,
+          "max_ns": 11300
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    },
+    {
+      "threads": 8,
+      "round": 5,
+      "advice": "random",
+      "instrumented_us": 1474525,
+      "pgfault": 4096,
+      "window_begin_ns": 63375566500,
+      "window_end_ns": 78375566500,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 4102,
+          "sum_ns": 3833198400,
+          "max_ns": 19306700
+        },
+        "mm_plan_hold": {
+          "n": 4102,
+          "sum_ns": 49623200,
+          "max_ns": 56700
+        },
+        "mm_apply_wait": {
+          "n": 8191,
+          "sum_ns": 6778398700,
+          "max_ns": 19449300
+        },
+        "mm_apply_hold": {
+          "n": 8191,
+          "sum_ns": 148724100,
+          "max_ns": 767000
+        },
+        "cache_publish_wait": {
+          "n": 4096,
+          "sum_ns": 2127800,
+          "max_ns": 13000
+        },
+        "cache_publish_hold": {
+          "n": 4096,
+          "sum_ns": 21774700,
+          "max_ns": 52900
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 4096,
+          "sum_ns": 217777900,
+          "max_ns": 141300
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 42900,
+          "max_ns": 10700
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 4102,
+          "sum_ns": 11698064200,
+          "max_ns": 24647500
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 4102,
+          "sum_ns": 1844200,
+          "max_ns": 71300
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    },
+    {
+      "threads": 8,
+      "round": 6,
+      "advice": "normal",
+      "instrumented_us": 161883,
+      "pgfault": 137,
+      "window_begin_ns": 81041233400,
+      "window_end_ns": 85041233400,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 143,
+          "sum_ns": 281040200,
+          "max_ns": 4187500
+        },
+        "mm_plan_hold": {
+          "n": 143,
+          "sum_ns": 3000900,
+          "max_ns": 130200
+        },
+        "mm_apply_wait": {
+          "n": 401,
+          "sum_ns": 566617500,
+          "max_ns": 6450500
+        },
+        "mm_apply_hold": {
+          "n": 401,
+          "sum_ns": 56469000,
+          "max_ns": 5763500
+        },
+        "cache_publish_wait": {
+          "n": 265,
+          "sum_ns": 142600,
+          "max_ns": 1200
+        },
+        "cache_publish_hold": {
+          "n": 265,
+          "sum_ns": 5136800,
+          "max_ns": 167400
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 137,
+          "sum_ns": 10893600,
+          "max_ns": 539000
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 40900,
+          "max_ns": 11000
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 143,
+          "sum_ns": 1268313900,
+          "max_ns": 15433700
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 143,
+          "sum_ns": 88400,
+          "max_ns": 10400
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    },
+    {
+      "threads": 1,
+      "round": 7,
+      "advice": "normal",
+      "instrumented_us": 88768,
+      "pgfault": 130,
+      "window_begin_ns": 86305228300,
+      "window_end_ns": 90305228300,
+      "hist": {
+        "mm_plan_wait": {
+          "n": 136,
+          "sum_ns": 99900,
+          "max_ns": 3500
+        },
+        "mm_plan_hold": {
+          "n": 136,
+          "sum_ns": 1232400,
+          "max_ns": 28100
+        },
+        "mm_apply_wait": {
+          "n": 387,
+          "sum_ns": 231000,
+          "max_ns": 1900
+        },
+        "mm_apply_hold": {
+          "n": 387,
+          "sum_ns": 25096000,
+          "max_ns": 273200
+        },
+        "cache_publish_wait": {
+          "n": 258,
+          "sum_ns": 66800,
+          "max_ns": 1200
+        },
+        "cache_publish_hold": {
+          "n": 258,
+          "sum_ns": 1908700,
+          "max_ns": 27200
+        },
+        "prepare_anon_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_anon_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_file_missing": {
+          "n": 130,
+          "sum_ns": 3687500,
+          "max_ns": 128700
+        },
+        "prepare_file_mapped": {
+          "n": 6,
+          "sum_ns": 40700,
+          "max_ns": 11100
+        },
+        "prepare_swap": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_missing": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "prepare_other_mapped": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_handled": {
+          "n": 136,
+          "sum_ns": 86752800,
+          "max_ns": 963900
+        },
+        "fault_retry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "fault_failed": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "local_tlb": {
+          "n": 136,
+          "sum_ns": 53600,
+          "max_ns": 8000
+        },
+        "remote_tlb": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_paired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_slow_unpaired": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_before_handoff": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_handoff_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_claim_to_return": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_delivery_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_release_to_wake": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_wake_to_runnable": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_dispatch_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_scheduler_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_other_cpu": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_missing_entry": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_selection_out_of_order": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        },
+        "pi_balance_send_to_selected": {
+          "n": 0,
+          "sum_ns": 0,
+          "max_ns": 0
+        }
+      }
+    }
+  ],
+  "advice": {
+    "1-normal": {
+      "raw_us_and_pgfault": [
+        [
+          89477,
+          130
+        ],
+        [
+          86701,
+          130
+        ],
+        [
+          85904,
+          130
+        ],
+        [
+          86573,
+          130
+        ],
+        [
+          85843,
+          130
+        ],
+        [
+          86194,
+          130
+        ],
+        [
+          87615,
+          130
+        ],
+        [
+          84899,
+          130
+        ],
+        [
+          85059,
+          130
+        ],
+        [
+          88176,
+          130
+        ],
+        [
+          84677,
+          130
+        ],
+        [
+          86697,
+          130
+        ]
+      ],
+      "median_us": 86383.5,
+      "median_pgfault": 130.0
+    },
+    "8-normal": {
+      "raw_us_and_pgfault": [
+        [
+          145131,
+          137
+        ],
+        [
+          131312,
+          137
+        ],
+        [
+          149165,
+          137
+        ],
+        [
+          134736,
+          137
+        ],
+        [
+          157423,
+          137
+        ],
+        [
+          135726,
+          137
+        ],
+        [
+          150778,
+          137
+        ],
+        [
+          139298,
+          137
+        ],
+        [
+          153134,
+          137
+        ],
+        [
+          134224,
+          137
+        ],
+        [
+          151428,
+          137
+        ],
+        [
+          137604,
+          137
+        ]
+      ],
+      "median_us": 142214.5,
+      "median_pgfault": 137.0
+    },
+    "8-random": {
+      "raw_us_and_pgfault": [
+        [
+          1299338,
+          4096
+        ],
+        [
+          1486635,
+          4096
+        ],
+        [
+          1373368,
+          4096
+        ],
+        [
+          1397990,
+          4096
+        ],
+        [
+          1384718,
+          4096
+        ],
+        [
+          1477335,
+          4096
+        ],
+        [
+          1389818,
+          4096
+        ],
+        [
+          1491355,
+          4096
+        ],
+        [
+          1366031,
+          4096
+        ],
+        [
+          1504401,
+          4096
+        ],
+        [
+          1384119,
+          4096
+        ],
+        [
+          1398175,
+          4096
+        ]
+      ],
+      "median_us": 1393904.0,
+      "median_pgfault": 4096.0
+    },
+    "1-random": {
+      "raw_us_and_pgfault": [
+        [
+          126042,
+          4096
+        ],
+        [
+          126090,
+          4096
+        ],
+        [
+          126257,
+          4096
+        ],
+        [
+          125069,
+          4096
+        ],
+        [
+          125510,
+          4096
+        ],
+        [
+          125327,
+          4096
+        ],
+        [
+          124432,
+          4096
+        ],
+        [
+          123466,
+          4096
+        ],
+        [
+          123800,
+          4096
+        ],
+        [
+          123863,
+          4096
+        ],
+        [
+          125679,
+          4096
+        ],
+        [
+          123367,
+          4096
+        ]
+      ],
+      "median_us": 125198.0,
+      "median_pgfault": 4096.0
+    }
+  },
+  "std_packages": 26,
+  "raw_log_directory": "venuos/logs/fault-comprehensive-BftnGz",
+  "profile_files": [
+    "rv64/capture.json",
+    "la64/capture.json",
+    "first-read/capture.json"
+  ]
+}

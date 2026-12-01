@@ -1,0 +1,756 @@
+{
+  "elf_sha256": "7707463d09ced03b0b60491e2814699e5ac53ef1c32304cf0c5eb2894ea08a79",
+  "boot_sha256": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+  "plugin_sha256": "f8050641667808e3e80fa4eef873360fbf647f7c82e471416f94fec9790615a2",
+  "qemu_sha256": "9bc7e4f09ae380f195018303aa6fe4268c4cfd7838e4dcd660349f74321910d6",
+  "revision": "494f1c52302a132add7d1382e176c9d3dff36a8b",
+  "qemu_version": "11.1.1",
+  "runtime_link_entry": "0xffffffff805d66ac",
+  "renderer_sha256": "088f82e6848a4f12a56e1e8e8170ee6761fccf12e5615cd64630f6b087c99ea7",
+  "qperf_raw_sha256": "c65b87072e9929496754dd46abc49c7e871006a813e8a6504d7ad13b2a1c0a6d",
+  "qperf_gzip_sha256": "b15dd6849939569f2d2357afe79bd9b37009d2e612c90ddb146430df9e9a93c0",
+  "verified_stats": {
+    "qperf_format_version": "3",
+    "record_timestamp": "elapsed_ns",
+    "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+    "callchain_method": "fp",
+    "callchain_enabled": "true",
+    "samples": "12384",
+    "dropped_samples": "0",
+    "sample_failures": "0",
+    "max_stack_depth": "256",
+    "frequency_hz": "499",
+    "callback_stride": "1024",
+    "exec_callbacks": "1176355",
+    "eligible_executions": "1204593603",
+    "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
+    "arch": "riscv64"
+  },
+  "vcpu_cpus": [
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112,
+    114
+  ],
+  "intervals_since_plugin_install": [
+    [
+      3.702251000329852,
+      3.8343722969293594,
+      "read-1-normal"
+    ],
+    [
+      3.9283210802823305,
+      4.294928018003702,
+      "read-8-normal"
+    ],
+    [
+      4.385883364826441,
+      7.114968504756689,
+      "read-8-random"
+    ],
+    [
+      7.189375966787338,
+      7.362471712753177,
+      "read-1-random"
+    ],
+    [
+      7.432880882173777,
+      7.606554828584194,
+      "read-1-random"
+    ],
+    [
+      7.694275874644518,
+      10.462460273876786,
+      "read-8-random"
+    ],
+    [
+      10.554561784490943,
+      10.909246312454343,
+      "read-8-normal"
+    ],
+    [
+      10.979295164346695,
+      11.108463652431965,
+      "read-1-normal"
+    ],
+    [
+      11.177661681547761,
+      11.302035100758076,
+      "read-1-normal"
+    ],
+    [
+      11.389001004397869,
+      11.746514523401856,
+      "read-8-normal"
+    ],
+    [
+      11.833186628296971,
+      14.528352424502373,
+      "read-8-random"
+    ],
+    [
+      14.599383112043142,
+      14.776146804913878,
+      "read-1-random"
+    ],
+    [
+      14.852198103442788,
+      15.026536915451288,
+      "read-1-random"
+    ],
+    [
+      15.115078307688236,
+      17.905992483720183,
+      "read-8-random"
+    ],
+    [
+      17.996375920251012,
+      18.342872317880392,
+      "read-8-normal"
+    ],
+    [
+      18.413207376375794,
+      18.537793397903442,
+      "read-1-normal"
+    ],
+    [
+      18.60762482136488,
+      18.732226533815265,
+      "read-1-normal"
+    ],
+    [
+      18.819538861513138,
+      19.15914087742567,
+      "read-8-normal"
+    ],
+    [
+      19.246729992330074,
+      21.91531283222139,
+      "read-8-random"
+    ],
+    [
+      21.98693792335689,
+      22.160715388134122,
+      "read-1-random"
+    ],
+    [
+      22.231276784092188,
+      22.402658311650157,
+      "read-1-random"
+    ],
+    [
+      22.490701090544462,
+      25.1914505045861,
+      "read-8-random"
+    ],
+    [
+      25.2799185346812,
+      25.60368793271482,
+      "read-8-normal"
+    ],
+    [
+      25.673208514228463,
+      25.797237692400813,
+      "read-1-normal"
+    ]
+  ],
+  "windows_source": "Host monotonic arrival of guest serial markers relative to plugin install message; approximate window boundaries.",
+  "scope": "Kernel PC only, physical function frames. Global host-clock sampling while kernel execution is eligible.",
+  "profiles": {
+    "read-1-normal": {
+      "selected": 377,
+      "unknown_leaf": 0,
+      "only_leaf": 0,
+      "max_depth": 21,
+      "per_cpu": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "5": 1,
+        "7": 4,
+        "9": 369
+      },
+      "fault_ancestor_samples": 365,
+      "matched_fault_frames": [
+        "handle_user_page_fault",
+        ">::handle_page_fault",
+        ">::resolve_page_fault"
+      ],
+      "top_leaves": [
+        [
+          "memcpy",
+          92
+        ],
+        [
+          "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+          31
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::page_index::CowPageIndex>::insert_reserved",
+          23
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}",
+          19
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::ensure_weak_page_identity",
+          18
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_slot_publication",
+          18
+        ],
+        [
+          "<starry_kernel::mm::aspace::objects::PageObject>::publish_slot_graph_reserved",
+          17
+        ],
+        [
+          "starry_kernel::mm::aspace::backend::cow::page_index::rebalance",
+          16
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::insert",
+          15
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_pi",
+          12
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_read_batch",
+          11
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_read_batch::{closure#1}",
+          10
+        ],
+        [
+          "starry_kernel::mm::aspace::backend::cow::page_index::insert_node",
+          8
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::file::FilePageIndex>::retain_page",
+          8
+        ],
+        [
+          "__MemIf_phys_to_virt",
+          8
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          7
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::MappingOperation>::finish_page_publication",
+          6
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault_at_entry",
+          4
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<u32, starry_kernel::mm::aspace::backend::file::FilePageEntry>>::insert",
+          4
+        ],
+        [
+          "starry_kernel::mm::aspace::lifecycle::queue_if_retired",
+          3
+        ]
+      ],
+      "folded_weight": 377,
+      "interval_count": 6,
+      "memcpy_immediate_physical_callers": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_read_batch",
+          76
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault_at_entry",
+          6
+        ],
+        [
+          "<starry_kernel::mm::aspace::mutation::MutationGate>::commit",
+          5
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_slot_publication",
+          2
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::insert",
+          1
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          1
+        ],
+        [
+          "<<starry_kernel::mm::aspace::AddrSpace>::prepare_page_fault as core::ops::function::FnOnce<(starry_kernel::mm::aspace::PageFaultPlan,)>>::call_once",
+          1
+        ]
+      ],
+      "inclusive_samples": {
+        "::plan_page_fault_at_entry": 18,
+        "::resolve_read_batch": 324
+      },
+      "memcpy_leaf_names": [
+        "memcpy",
+        "compiler_builtins::mem::memcpy"
+      ]
+    },
+    "read-1-random": {
+      "selected": 517,
+      "unknown_leaf": 1,
+      "only_leaf": 0,
+      "max_depth": 23,
+      "per_cpu": {
+        "0": 1,
+        "1": 2,
+        "2": 1,
+        "6": 1,
+        "7": 6,
+        "8": 1,
+        "9": 504,
+        "11": 1
+      },
+      "fault_ancestor_samples": 487,
+      "matched_fault_frames": [
+        "handle_user_page_fault",
+        ">::handle_page_fault",
+        ">::resolve_page_fault"
+      ],
+      "top_leaves": [
+        [
+          "memcpy",
+          118
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_pi",
+          37
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::page_index::CowPageIndex>::insert_reserved",
+          30
+        ],
+        [
+          "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+          23
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::file::FilePageIndex>::retain_page",
+          22
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}",
+          21
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::ensure_weak_page_identity",
+          20
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          15
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::leaf::SharedAddrSpace>::apply_fault",
+          15
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::insert",
+          14
+        ],
+        [
+          "starry_kernel::task::user::new_user_task::{closure#0}",
+          14
+        ],
+        [
+          "starry_kernel::mm::aspace::backend::cow::page_index::rebalance",
+          12
+        ],
+        [
+          "<starry_kernel::mm::aspace::objects::PageObject>::publish_slot_graph_reserved",
+          11
+        ],
+        [
+          "<starry_kernel::mm::aspace::mutation::MutationGate>::commit",
+          9
+        ],
+        [
+          "starry_kernel::mm::aspace::backend::cow::page_index::insert_node",
+          9
+        ],
+        [
+          "<ax_runtime::fs::block::RuntimeTaskOps as ax_block::os::task::BlockRuntimeOps>::can_block",
+          8
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::get::<starry_kernel::mm::aspace::objects::MappingSlotKey>",
+          8
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::MappingOperation>::finish_page_publication",
+          8
+        ],
+        [
+          "starry_kernel::mm::aspace::lifecycle::pin_mm_for_rmap",
+          8
+        ],
+        [
+          "<ax_task::sync::mutex::MutexBackend>::unlock_pi",
+          7
+        ]
+      ],
+      "folded_weight": 517,
+      "interval_count": 6,
+      "memcpy_immediate_physical_callers": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          30
+        ],
+        [
+          "<<starry_kernel::mm::aspace::AddrSpace>::prepare_page_fault as core::ops::function::FnOnce<(starry_kernel::mm::aspace::PageFaultPlan,)>>::call_once",
+          29
+        ],
+        [
+          "<starry_kernel::mm::aspace::mutation::MutationGate>::commit",
+          21
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault_at_entry",
+          20
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::leaf::SharedAddrSpace>::apply_fault",
+          16
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<u32, starry_kernel::mm::aspace::backend::file::FilePageEntry>>::insert",
+          2
+        ]
+      ],
+      "inclusive_samples": {
+        "::plan_page_fault_at_entry": 36
+      },
+      "memcpy_leaf_names": [
+        "memcpy",
+        "compiler_builtins::mem::memcpy"
+      ]
+    },
+    "read-8-normal": {
+      "selected": 1032,
+      "unknown_leaf": 2,
+      "only_leaf": 0,
+      "max_depth": 20,
+      "per_cpu": {
+        "0": 116,
+        "1": 110,
+        "2": 125,
+        "3": 138,
+        "4": 133,
+        "5": 127,
+        "6": 129,
+        "7": 39,
+        "8": 2,
+        "9": 108,
+        "10": 2,
+        "11": 3
+      },
+      "fault_ancestor_samples": 821,
+      "matched_fault_frames": [
+        "handle_user_page_fault",
+        ">::handle_page_fault",
+        ">::resolve_page_fault"
+      ],
+      "top_leaves": [
+        [
+          "memcpy",
+          201
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}",
+          54
+        ],
+        [
+          "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+          43
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::page_index::CowPageIndex>::insert_reserved",
+          42
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_read_batch",
+          34
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::CowBackend>::ensure_weak_page_identity",
+          22
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_pi",
+          22
+        ],
+        [
+          "starry_kernel::mm::aspace::backend::cow::page_index::rebalance",
+          19
+        ],
+        [
+          "ax_ipi::call_on_cpu",
+          19
+        ],
+        [
+          "starry_kernel::mm::aspace::backend::cow::page_index::insert_node",
+          18
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::pi_mutex_lock_slow",
+          17
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::file::FilePageIndex>::retain_page",
+          15
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_wait_for_interrupt",
+          14
+        ],
+        [
+          "ax_task::runtime::switch::dispatch::schedule_current_cpu_with_entry",
+          14
+        ],
+        [
+          "ax_runtime::thread::bootstrap::run_idle",
+          12
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::insert",
+          12
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_contended",
+          12
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          12
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::pick_owner_next_with_rt_eligibility",
+          12
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::prepared_fault_is_current",
+          12
+        ]
+      ],
+      "folded_weight": 1032,
+      "interval_count": 6,
+      "memcpy_immediate_physical_callers": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_read_batch",
+          106
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault_at_entry",
+          12
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_contended",
+          11
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          8
+        ],
+        [
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          7
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::pick_owner_next_with_rt_eligibility",
+          6
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::commit_owner_switch_selection",
+          5
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_switch_context",
+          5
+        ]
+      ],
+      "inclusive_samples": {
+        "::pi_mutex_lock_slow": 55,
+        "::plan_page_fault_at_entry": 36,
+        "::resolve_read_batch": 617
+      },
+      "memcpy_leaf_names": [
+        "memcpy",
+        "compiler_builtins::mem::memcpy"
+      ]
+    },
+    "read-8-random": {
+      "selected": 8060,
+      "unknown_leaf": 44,
+      "only_leaf": 8,
+      "max_depth": 23,
+      "per_cpu": {
+        "0": 1038,
+        "1": 943,
+        "2": 916,
+        "3": 1009,
+        "4": 1016,
+        "5": 1022,
+        "6": 1054,
+        "7": 84,
+        "8": 18,
+        "9": 917,
+        "10": 26,
+        "11": 17
+      },
+      "fault_ancestor_samples": 5847,
+      "matched_fault_frames": [
+        "handle_user_page_fault",
+        ">::handle_page_fault",
+        ">::resolve_page_fault"
+      ],
+      "top_leaves": [
+        [
+          "memcpy",
+          1124
+        ],
+        [
+          "<ax_runtime::thread::runtime_impl::ArceOsTaskRuntime as ax_task::runtime::interface::TaskRuntime>::irq_guard_exit",
+          267
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::pi_mutex_lock_slow",
+          222
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::drain_owner_control_inner",
+          204
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          182
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_pi",
+          177
+        ],
+        [
+          "ax_task::runtime::switch::dispatch::schedule_current_cpu_with_entry",
+          175
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_wait_for_interrupt",
+          157
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::replace_owner_lock_top_locked",
+          157
+        ],
+        [
+          "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+          155
+        ],
+        [
+          "ax_task::runtime::cpu::current_cpu_needs_resched",
+          152
+        ],
+        [
+          "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+          136
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::service_owner_balance",
+          133
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::insert_lock_waiter",
+          133
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::pick_owner_next_with_rt_eligibility",
+          130
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::finish_owner_selection",
+          118
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::refresh_blocked_waiter_key",
+          115
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::pi_mutex_release",
+          110
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}",
+          109
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+          106
+        ]
+      ],
+      "folded_weight": 8060,
+      "interval_count": 6,
+      "memcpy_immediate_physical_callers": [
+        [
+          "<starry_kernel::mm::aspace::mutation::MutationGate>::commit",
+          105
+        ],
+        [
+          "<<starry_kernel::mm::aspace::AddrSpace>::prepare_page_fault as core::ops::function::FnOnce<(starry_kernel::mm::aspace::PageFaultPlan,)>>::call_once",
+          93
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::lock_contended",
+          89
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          84
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::commit_owner_switch_selection",
+          67
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::pick_owner_next_with_rt_eligibility",
+          65
+        ],
+        [
+          "ax_task::runtime::sync::pi::pi_mutex_lock_slow",
+          63
+        ],
+        [
+          "ax_task::runtime::switch::dispatch::schedule_current_cpu_with_entry",
+          59
+        ]
+      ],
+      "inclusive_samples": {
+        "::pi_mutex_lock_slow": 1070,
+        "::plan_page_fault_at_entry": 72
+      },
+      "memcpy_leaf_names": [
+        "memcpy",
+        "compiler_builtins::mem::memcpy"
+      ]
+    }
+  },
+  "symbols": "../symbols-rv64.tsv.gz"
+}

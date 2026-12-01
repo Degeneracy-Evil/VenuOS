@@ -1,0 +1,207 @@
+{
+  "elf_sha256": "d1cca12d550206de4e8a9353ab3cdc2d6e04434a067c8cbfd2c2519a6d20b846",
+  "boot_sha256": "33b6e196823f75b1c1388cefcca662f75d84ac1047d368f118def291b9739759",
+  "plugin_sha256": "f8050641667808e3e80fa4eef873360fbf647f7c82e471416f94fec9790615a2",
+  "qemu_sha256": "28ffd6fe6928b437ccc58183d7d0ff1ae50cad9bb84da5975284f7b8a9066260",
+  "revision": "494f1c52302a132add7d1382e176c9d3dff36a8b",
+  "qemu_version": "11.1.1",
+  "runtime_link_entry": "0xffffffff80457a00",
+  "renderer_sha256": "088f82e6848a4f12a56e1e8e8170ee6761fccf12e5615cd64630f6b087c99ea7",
+  "qperf_raw_sha256": "639141eb9569a6396df5dcb0c60ec15125ab95637370337beb553660622fd4d0",
+  "qperf_gzip_sha256": "01c865e8449483c11e2b2bba66772e43c8550eb71d5d5b5112efc2bd4e843e3b",
+  "verified_stats": {
+    "qperf_format_version": "3",
+    "record_timestamp": "elapsed_ns",
+    "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+    "callchain_method": "fp",
+    "callchain_enabled": "true",
+    "samples": "91407",
+    "dropped_samples": "0",
+    "sample_failures": "0",
+    "max_stack_depth": "256",
+    "frequency_hz": "99",
+    "callback_stride": "1024",
+    "exec_callbacks": "73813232",
+    "eligible_executions": "75584755917",
+    "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
+    "arch": "loongarch64"
+  },
+  "vcpu_cpus": [
+    120,
+    122,
+    124,
+    126,
+    128,
+    130,
+    132,
+    134,
+    136,
+    138,
+    140,
+    142
+  ],
+  "intervals_since_plugin_install": [
+    [
+      66.79097123071551,
+      936.0480041559786,
+      "buildstorm"
+    ]
+  ],
+  "windows_source": "Host monotonic arrival of guest serial markers relative to plugin install message; approximate window boundaries.",
+  "scope": "Kernel PC only, physical function frames. Global host-clock sampling while kernel execution is eligible.",
+  "profiles": {
+    "buildstorm": {
+      "selected": 85294,
+      "unknown_leaf": 192,
+      "only_leaf": 26,
+      "max_depth": 35,
+      "per_cpu": {
+        "0": 22614,
+        "1": 21072,
+        "2": 6105,
+        "3": 8836,
+        "4": 3782,
+        "5": 2892,
+        "6": 2865,
+        "7": 2912,
+        "8": 2793,
+        "9": 2484,
+        "10": 4418,
+        "11": 4521
+      },
+      "fault_ancestor_samples": 27809,
+      "matched_fault_frames": [
+        "handle_user_page_fault",
+        ">::handle_page_fault",
+        ">::resolve_page_fault"
+      ],
+      "top_leaves": [
+        [
+          "compiler_builtins::mem::memcpy",
+          10442
+        ],
+        [
+          "__SpinOps_acquire",
+          8339
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          3498
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_enter",
+          2321
+        ],
+        [
+          "ax_task::thread::current::park::on_clock_event",
+          2100
+        ],
+        [
+          "<alloc::collections::btree::map::IntoIter<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>> as core::ops::drop::Drop>::drop",
+          1986
+        ],
+        [
+          "memset",
+          1851
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_irq_guard_enter",
+          1744
+        ],
+        [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          1543
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_enter",
+          1540
+        ],
+        [
+          "<starry_kernel::mm::aspace::objects::RmapSet>::replace_reserved",
+          1523
+        ],
+        [
+          "<ax_task::sync::mutex::PiMutexAlgorithm>::spin_on_owner",
+          1502
+        ],
+        [
+          "<ax_task::sched::system::cpu::remote::deadline::CpuDeadlineState>::timer_deadline",
+          1273
+        ],
+        [
+          "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+          1160
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          1150
+        ],
+        [
+          "<page_table_generic::frame::Frame<ax_cpu::paging::ArchPagingMeta, ax_hal::paging::PagingAllocator>>::find_occupied_leaf",
+          1051
+        ],
+        [
+          "ax_plat::irq::dispatch_irq_on",
+          1043
+        ],
+        [
+          "<ax_task::sync::irq::cell::IrqWaitCell>::notify",
+          1004
+        ],
+        [
+          "__trait_ffi_v1_61782d7461736b2f305f382f72756e74696d652f2f5461736b52756e74696d65_preempt_guard_exit",
+          977
+        ],
+        [
+          "<ax_task::sched::system::cpu::remote::CpuRemote>::publish_run_queue_load_summary",
+          876
+        ]
+      ],
+      "folded_weight": 85294,
+      "interval_count": 1,
+      "memcpy_immediate_physical_callers": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          2631
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          1509
+        ],
+        [
+          "<ax_task::sched::algorithm::queue::RunQueue>::enqueue_task",
+          510
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::publish_mutation_classified",
+          506
+        ],
+        [
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          467
+        ],
+        [
+          "<ax_task::sched::algorithm::queue::realtime::RealtimeRunQueue>::enqueue",
+          424
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault_at_entry",
+          391
+        ],
+        [
+          "ax_task::thread::current::park::on_clock_event",
+          383
+        ]
+      ],
+      "inclusive_samples": {
+        "::pi_mutex_lock_slow": 526,
+        "::plan_page_fault_at_entry": 2013
+      },
+      "memcpy_leaf_names": [
+        "memcpy",
+        "compiler_builtins::mem::memcpy"
+      ]
+    }
+  },
+  "symbols": "../symbols-la64.tsv.gz"
+}

@@ -1,0 +1,200 @@
+{
+  "elf_sha256": "7707463d09ced03b0b60491e2814699e5ac53ef1c32304cf0c5eb2894ea08a79",
+  "boot_sha256": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+  "plugin_sha256": "f8050641667808e3e80fa4eef873360fbf647f7c82e471416f94fec9790615a2",
+  "qemu_sha256": "9bc7e4f09ae380f195018303aa6fe4268c4cfd7838e4dcd660349f74321910d6",
+  "revision": "494f1c52302a132add7d1382e176c9d3dff36a8b",
+  "qemu_version": "11.1.1",
+  "runtime_link_entry": "0xffffffff805d66ac",
+  "renderer_sha256": "088f82e6848a4f12a56e1e8e8170ee6761fccf12e5615cd64630f6b087c99ea7",
+  "qperf_raw_sha256": "39ac23e25c90267231a1f14c82466a601c861ca8e2fc062f797f931fe58290d5",
+  "qperf_gzip_sha256": "fb14aacae955e9ad18d1be3871d73026c6ee0f5e2f77714107e47b273788434d",
+  "verified_stats": {
+    "qperf_format_version": "3",
+    "record_timestamp": "elapsed_ns",
+    "record_fields": "elapsed_ns,pc,sp,fp,cpu,callchain,trace",
+    "callchain_method": "fp",
+    "callchain_enabled": "true",
+    "samples": "95646",
+    "dropped_samples": "0",
+    "sample_failures": "0",
+    "max_stack_depth": "256",
+    "frequency_hz": "99",
+    "callback_stride": "1024",
+    "exec_callbacks": "44602029",
+    "eligible_executions": "45672483603",
+    "sampling_policy": "global-host-time-with-per-vcpu-execution-gate",
+    "arch": "riscv64"
+  },
+  "vcpu_cpus": [
+    152,
+    154,
+    156,
+    158,
+    160,
+    162,
+    164,
+    166
+  ],
+  "intervals_since_plugin_install": [
+    [
+      70.82468726858497,
+      984.4305138681084,
+      "buildstorm"
+    ]
+  ],
+  "windows_source": "Host monotonic arrival of guest serial markers relative to plugin install message; approximate window boundaries.",
+  "scope": "Kernel PC only, physical function frames. Global host-clock sampling while kernel execution is eligible.",
+  "profiles": {
+    "buildstorm": {
+      "selected": 88727,
+      "unknown_leaf": 639,
+      "only_leaf": 120,
+      "max_depth": 34,
+      "per_cpu": {
+        "0": 27169,
+        "1": 22468,
+        "2": 7093,
+        "3": 13897,
+        "4": 5356,
+        "5": 4377,
+        "6": 4115,
+        "7": 4252
+      },
+      "fault_ancestor_samples": 20461,
+      "matched_fault_frames": [
+        "handle_user_page_fault",
+        ">::handle_page_fault",
+        ">::resolve_page_fault"
+      ],
+      "top_leaves": [
+        [
+          "memcpy",
+          11582
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          3710
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator>::dealloc",
+          3299
+        ],
+        [
+          "ax_task::thread::current::park::on_clock_event",
+          3222
+        ],
+        [
+          "<ax_alloc::buddy_slab::GlobalAllocator>::alloc::{closure#0}",
+          2764
+        ],
+        [
+          "ax_runtime::clock_event_runtime::timer_irq_handler",
+          2627
+        ],
+        [
+          "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::alloc",
+          2554
+        ],
+        [
+          "memset",
+          1926
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::wake_thread_source",
+          1857
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::charge_current_until_with_clock",
+          1823
+        ],
+        [
+          "<ax_alloc::buddy_slab::PercpuSlab as buddy_slab_allocator::slab::SlabTrait>::dealloc_local",
+          1671
+        ],
+        [
+          "ax_plat::irq::dispatch_irq_on",
+          1627
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::publish_run_queue_summary",
+          1515
+        ],
+        [
+          "<starry_kernel::mm::aspace::backend::cow::page_index::CowPageIndex>::insert_reserved",
+          1508
+        ],
+        [
+          "ax_runtime::sync_provider::context_preempt_exit_irq_return",
+          1416
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::apply_slot_publication",
+          1350
+        ],
+        [
+          "__IrqIf_handle",
+          1335
+        ],
+        [
+          "<ax_task::sched::system::cpu::local::CpuLocal>::update_scheduler_deadline_publication_in_base",
+          1294
+        ],
+        [
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          1260
+        ],
+        [
+          "<alloc::collections::btree::map::BTreeMap<starry_kernel::mm::aspace::objects::MappingSlotKey, alloc::sync::Arc<starry_kernel::mm::aspace::objects::MappingSlot>>>::range::<starry_kernel::mm::aspace::objects::MappingSlotKey, core::ops::range::Range<starry_kernel::mm::aspace::objects::MappingSlotKey>>",
+          1169
+        ]
+      ],
+      "folded_weight": 88727,
+      "interval_count": 1,
+      "memcpy_immediate_physical_callers": [
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::resolve_read_batch",
+          2507
+        ],
+        [
+          "ax_task::thread::current::park::on_clock_event",
+          1817
+        ],
+        [
+          "<ax_task::sched::system::cpu::remote::run_queue::CpuRunQueueState>::enqueue_task",
+          1131
+        ],
+        [
+          "<starry_kernel::mm::aspace::AddrSpace>::plan_page_fault_at_entry",
+          799
+        ],
+        [
+          "<starry_kernel::mm::aspace::lifecycle::MmPin>::handle_page_fault_result",
+          715
+        ],
+        [
+          "<ax_task::sched::system::task_system::model::TaskSystem>::activate_waking_thread_locked",
+          561
+        ],
+        [
+          "<starry_kernel::mm::aspace::mutation::MutationGate>::commit",
+          398
+        ],
+        [
+          "starry_kernel::file::release_locks_on_close",
+          374
+        ]
+      ],
+      "inclusive_samples": {
+        "::pi_mutex_lock_slow": 137,
+        "::plan_page_fault_at_entry": 2134,
+        "::resolve_read_batch": 10965
+      },
+      "memcpy_leaf_names": [
+        "memcpy",
+        "compiler_builtins::mem::memcpy"
+      ]
+    }
+  },
+  "symbols": "../symbols-rv64.tsv.gz"
+}
