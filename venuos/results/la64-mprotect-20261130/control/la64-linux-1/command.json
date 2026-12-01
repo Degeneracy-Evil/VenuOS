@@ -1,0 +1,40 @@
+{
+  "command": [
+    "/home/wzy/Venuos/venuos/scripts/run-qemu.sh",
+    "--arch",
+    "la64",
+    "--kernel",
+    "linux",
+    "--kernel-bin",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64/assets/la64/linux.kernel",
+    "--image",
+    "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/control/rootfs-la64.img",
+    "--smp",
+    "12",
+    "--mem",
+    "8G",
+    "--append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "--cmd",
+    "mount -t proc proc /proc; mount -t sysfs sysfs /sys; /glibc/busybox taskset 1 /venuos-micro 1 4 default all; rc=$?; if [ \"$rc\" -eq 0 ]; then printf '\\nMICRO_RUN_%s\\n' PASS; else printf '\\nMICRO_RUN_%s:%s\\n' FAIL \"$rc\"; fi; /glibc/busybox poweroff -f",
+    "--wait",
+    "10",
+    "--timeout",
+    "600",
+    "--log",
+    "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/control/la64-linux-1/serial.log"
+  ],
+  "env_overrides": {
+    "QEMU_BIN_DIR": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/control/qemu-bin",
+    "MICRO_OUTPUT": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/control",
+    "MICRO_RUN_DIR": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/control/la64-linux-1",
+    "MICRO_ARCH": "la64",
+    "MICRO_SYSTEM": "linux"
+  },
+  "arch": "la64",
+  "system": "linux",
+  "sample": 1,
+  "scale": 4,
+  "policy": "default",
+  "group": "all"
+}

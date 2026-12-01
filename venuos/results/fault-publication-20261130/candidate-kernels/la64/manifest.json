@@ -1,0 +1,33 @@
+{
+  "commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "started": "2026-11-30T23:20:53+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "la64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "03136c430dffa400a72ecfd42fd866d337ba1688fa50378b18ff92214d8c5da4",
+        "starryos.bin": "95a420e550c2e81c87967592ef9dad69048e85f9cec40109f08ee000b9a09607",
+        "starryos.axbt": "951ae3c2c1c1c5ea9da01217ce50873a861e9049589e043fd309f2eadeac9fb2",
+        "starryos.axks": "11654a174e1b8a775797c4424acd0bd141d3269236e1b1fa38b2d13b410de9fd",
+        "starryos.initramfs.cpio": "e6fa60c2b89196486ef29ea1d5cba05537e51270411df0f1e5c46cea53365c6e",
+        "vars-template.fd": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "95a420e550c2e81c87967592ef9dad69048e85f9cec40109f08ee000b9a09607"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64",
+      "qemu_sha256": "7c5de24013ee5c62357fb316648a33020e2df3bcfc4cea1622c6d9da4826ffc4",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/sdcard-la-pub.img",
+      "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+    "sha256": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a"
+  },
+  "source_patch_sha256": "14e044ad33d69203248280aabefd67247c69ef2c41273b847b378da946ec9a82"
+}

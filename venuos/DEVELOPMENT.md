@@ -186,6 +186,8 @@
 
 75. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 可通过默认关闭的 `venuos-fork-defer-flush`，仅在 RV64 为从未安装的 fork 子页表复用 `MapConfig::flush=false`；首次安装仍刷新传入 ASID，父 COW 降权和全部回滚/退休义务不变。设计与验证见 `FORK-PTE-FLUSH-20261129.md`。
 
+76. `os/StarryOS/kernel/src/mm/aspace/backend/file.rs` 可内联保留单个待发布的 `CachedPagePin`，多个发布者仍动态增长；原 page-index mutex、页面身份、epoch、LIFO 消费与最后一次 finish/cancel 边界不变。设计、元数据代价和专项对照见 `FAULT-PUBLICATION-20261130.md`。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

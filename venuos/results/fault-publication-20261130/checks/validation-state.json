@@ -1,0 +1,58 @@
+{
+  "state": "complete",
+  "steps": [
+    {
+      "label": "ktest-riscv64",
+      "command": [
+        "cargo",
+        "xtask",
+        "ktest",
+        "qemu",
+        "-p",
+        "starry-kernel",
+        "--arch",
+        "riscv64",
+        "--profile",
+        "release",
+        "--config",
+        "venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/checks/ktest-riscv64.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "ktest-loongarch64",
+      "command": [
+        "cargo",
+        "xtask",
+        "ktest",
+        "qemu",
+        "-p",
+        "starry-kernel",
+        "--arch",
+        "loongarch64",
+        "--profile",
+        "release",
+        "--config",
+        "venuos/configs/build-loongarch64-qemu-mprotect-unchanged.toml",
+        "--qemu-config",
+        "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/checks/ktest-loongarch64.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "clippy",
+      "command": [
+        "cargo",
+        "xtask",
+        "clippy",
+        "--package",
+        "starry-kernel"
+      ],
+      "returncode": 0
+    }
+  ],
+  "pid": 293964,
+  "updated": "2026-12-01T00:11:24.893631+08:00"
+}

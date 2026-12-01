@@ -1,0 +1,98 @@
+{
+  "state": "complete",
+  "completed": [
+    {
+      "arch": "rv64",
+      "system": "linux",
+      "sample": 1,
+      "directory": "rv64-linux-1"
+    },
+    {
+      "arch": "rv64",
+      "system": "venuos",
+      "sample": 1,
+      "directory": "rv64-venuos-1"
+    },
+    {
+      "arch": "la64",
+      "system": "linux",
+      "sample": 1,
+      "directory": "la64-linux-1"
+    },
+    {
+      "arch": "la64",
+      "system": "venuos",
+      "sample": 1,
+      "directory": "la64-venuos-1"
+    },
+    {
+      "arch": "rv64",
+      "system": "venuos",
+      "sample": 2,
+      "directory": "rv64-venuos-2"
+    },
+    {
+      "arch": "rv64",
+      "system": "linux",
+      "sample": 2,
+      "directory": "rv64-linux-2"
+    },
+    {
+      "arch": "la64",
+      "system": "venuos",
+      "sample": 2,
+      "directory": "la64-venuos-2"
+    },
+    {
+      "arch": "la64",
+      "system": "linux",
+      "sample": 2,
+      "directory": "la64-linux-2"
+    },
+    {
+      "arch": "rv64",
+      "system": "linux",
+      "sample": 3,
+      "directory": "rv64-linux-3"
+    },
+    {
+      "arch": "rv64",
+      "system": "venuos",
+      "sample": 3,
+      "directory": "rv64-venuos-3"
+    },
+    {
+      "arch": "la64",
+      "system": "linux",
+      "sample": 3,
+      "directory": "la64-linux-3"
+    },
+    {
+      "arch": "la64",
+      "system": "venuos",
+      "sample": 3,
+      "directory": "la64-venuos-3"
+    }
+  ],
+  "source_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "started": "2026-11-30T23:03:58.529709+08:00",
+  "current": {
+    "arch": "la64",
+    "system": "venuos",
+    "sample": 3,
+    "command": [
+      "/opt/venv/bin/python3",
+      "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+      "--output",
+      "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control",
+      "run",
+      "--arch",
+      "la64",
+      "--system",
+      "venuos",
+      "--sample",
+      "3"
+    ]
+  },
+  "finished": "2026-11-30T23:11:49.037051+08:00"
+}

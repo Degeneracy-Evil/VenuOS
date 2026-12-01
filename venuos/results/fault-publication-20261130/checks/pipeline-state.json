@@ -1,0 +1,188 @@
+{
+  "state": "complete",
+  "steps": [
+    {
+      "label": "freeze-control-rv64",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/rv64",
+        "freeze",
+        "--arch",
+        "rv64",
+        "--config",
+        "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-control-la64",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "build",
+        "--arch",
+        "loongarch64",
+        "-c",
+        "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "freeze-control-la64",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64",
+        "freeze",
+        "--arch",
+        "la64",
+        "--config",
+        "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "prepare-control",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control",
+        "prepare",
+        "--kernels",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels",
+        "--images-from",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "matrix-control",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/matrix.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control",
+        "--include-linux"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "fmt",
+      "command": [
+        "cargo",
+        "fmt"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "rustfmt-file",
+      "command": [
+        "rustfmt",
+        "--edition",
+        "2024",
+        "/home/wzy/Venuos/os/StarryOS/kernel/src/mm/aspace/backend/file.rs"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-candidate-rv64",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "build",
+        "--arch",
+        "riscv64",
+        "-c",
+        "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "freeze-candidate-rv64",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64",
+        "freeze",
+        "--arch",
+        "rv64",
+        "--config",
+        "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-candidate-la64",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "build",
+        "--arch",
+        "loongarch64",
+        "-c",
+        "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "freeze-candidate-la64",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64",
+        "freeze",
+        "--arch",
+        "la64",
+        "--config",
+        "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "prepare-candidate",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate",
+        "prepare",
+        "--kernels",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels",
+        "--images-from",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "matrix-candidate",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/matrix.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "analyze",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/analyze.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130"
+      ],
+      "returncode": 0
+    }
+  ],
+  "pid": 280595,
+  "updated": "2026-11-30T23:25:43.347165+08:00"
+}

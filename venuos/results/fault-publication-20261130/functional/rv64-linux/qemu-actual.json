@@ -1,0 +1,33 @@
+{
+  "qemu": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-riscv64",
+  "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+  "args": [
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64,svvptc=on",
+    "-bios",
+    "default",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/rootfs-rv64.img,snapshot=on",
+    "-device",
+    "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+    "-device",
+    "virtio-net-device,netdev=net",
+    "-netdev",
+    "user,id=net",
+    "-kernel",
+    "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64/assets/rv64/linux.kernel",
+    "-append",
+    "root=/dev/vda rw console=ttyS0,115200 earlycon init=/bin/sh",
+    "-L",
+    "/home/wzy/opt/qemu-10.0.2/share/qemu"
+  ],
+  "kernel_sha256": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca"
+}

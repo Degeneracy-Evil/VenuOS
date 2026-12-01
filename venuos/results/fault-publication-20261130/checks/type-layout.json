@@ -1,0 +1,163 @@
+{
+  "scope": "Offline readelf DWARF byte_size of frozen production ELF types; not a runtime allocator or resident-footprint measurement.",
+  "rows": [
+    {
+      "arch": "rv64",
+      "variant": "control",
+      "elf": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/rv64/assets/rv64/starryos",
+      "types": {
+        "CachedPagePin": {
+          "context_before": [
+            " <7><eeb5f9>: Abbrev Number: 0\n",
+            " <6><eeb5fa>: Abbrev Number: 0\n",
+            " <5><eeb5fb>: Abbrev Number: 0\n",
+            " <4><eeb5fc>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <eeb5fd>   DW_AT_name        : (indirect string, offset: 0xc5ee60): CachedPagePin\n",
+            "    <eeb601>   DW_AT_byte_size   : 32\n"
+          ],
+          "bytes": 32
+        },
+        "FilePageEntry": {
+          "context_before": [
+            "    <3da3cbf>   DW_AT_type        : <0x4e06062>\n",
+            " <8><3da3cc3>: Abbrev Number: 0\n",
+            " <7><3da3cc4>: Abbrev Number: 0\n",
+            " <6><3da3cc5>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <3da3cc6>   DW_AT_name        : (indirect string, offset: 0xf98680): FilePageEntry\n",
+            "    <3da3cca>   DW_AT_byte_size   : 40\n"
+          ],
+          "bytes": 40
+        }
+      }
+    },
+    {
+      "arch": "rv64",
+      "variant": "candidate",
+      "elf": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64/assets/rv64/starryos",
+      "types": {
+        "CachedPagePin": {
+          "context_before": [
+            " <7><eeb5f9>: Abbrev Number: 0\n",
+            " <6><eeb5fa>: Abbrev Number: 0\n",
+            " <5><eeb5fb>: Abbrev Number: 0\n",
+            " <4><eeb5fc>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <eeb5fd>   DW_AT_name        : (indirect string, offset: 0xc5e481): CachedPagePin\n",
+            "    <eeb601>   DW_AT_byte_size   : 32\n"
+          ],
+          "bytes": 32
+        },
+        "FilePageEntry": {
+          "context_before": [
+            "    <3da425d>   DW_AT_type        : <0x4e0666e>\n",
+            " <8><3da4261>: Abbrev Number: 0\n",
+            " <7><3da4262>: Abbrev Number: 0\n",
+            " <6><3da4263>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <3da4264>   DW_AT_name        : (indirect string, offset: 0xf9805b): FilePageEntry\n",
+            "    <3da4268>   DW_AT_byte_size   : 56\n"
+          ],
+          "bytes": 56
+        },
+        "PublicationPins": {
+          "context_before": [
+            "    <3da430a>   DW_AT_type        : <0x51931ca>\n",
+            " <8><3da430e>: Abbrev Number: 0\n",
+            " <7><3da430f>: Abbrev Number: 0\n",
+            " <6><3da4310>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <3da4311>   DW_AT_name        : (indirect string, offset: 0x2962ec7): PublicationPins\n",
+            "    <3da4315>   DW_AT_byte_size   : 40\n"
+          ],
+          "bytes": 40
+        }
+      }
+    },
+    {
+      "arch": "la64",
+      "variant": "control",
+      "elf": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/starryos",
+      "types": {
+        "CachedPagePin": {
+          "context_before": [
+            " <7><a97339>: Abbrev Number: 0\n",
+            " <6><a9733a>: Abbrev Number: 0\n",
+            " <5><a9733b>: Abbrev Number: 0\n",
+            " <4><a9733c>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <a9733d>   DW_AT_name        : (indirect string, offset: 0xc86283): CachedPagePin\n",
+            "    <a97341>   DW_AT_byte_size   : 32\n"
+          ],
+          "bytes": 32
+        },
+        "FilePageEntry": {
+          "context_before": [
+            "    <267953a>   DW_AT_data_member_location: 0\n",
+            "    <267953b>   DW_AT_accessibility: 3\t(private)\n",
+            " <7><267953c>: Abbrev Number: 0\n",
+            " <6><267953d>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <267953e>   DW_AT_name        : (indirect string, offset: 0xfb8e26): FilePageEntry\n",
+            "    <2679542>   DW_AT_byte_size   : 40\n"
+          ],
+          "bytes": 40
+        }
+      }
+    },
+    {
+      "arch": "la64",
+      "variant": "candidate",
+      "elf": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/starryos",
+      "types": {
+        "CachedPagePin": {
+          "context_before": [
+            " <7><a9cd6f>: Abbrev Number: 0\n",
+            " <6><a9cd70>: Abbrev Number: 0\n",
+            " <5><a9cd71>: Abbrev Number: 0\n",
+            " <4><a9cd72>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <a9cd73>   DW_AT_name        : (indirect string, offset: 0xc86801): CachedPagePin\n",
+            "    <a9cd77>   DW_AT_byte_size   : 32\n"
+          ],
+          "bytes": 32
+        },
+        "FilePageEntry": {
+          "context_before": [
+            "    <267e6f5>   DW_AT_data_member_location: 0\n",
+            "    <267e6f6>   DW_AT_accessibility: 3\t(private)\n",
+            " <7><267e6f7>: Abbrev Number: 0\n",
+            " <6><267e6f8>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <267e6f9>   DW_AT_name        : (indirect string, offset: 0xfb984b): FilePageEntry\n",
+            "    <267e6fd>   DW_AT_byte_size   : 56\n"
+          ],
+          "bytes": 56
+        },
+        "PublicationPins": {
+          "context_before": [
+            "    <267e774>   DW_AT_accessibility: 3\t(private)\n",
+            " <8><267e775>: Abbrev Number: 0\n",
+            " <7><267e776>: Abbrev Number: 0\n",
+            " <6><267e777>: Abbrev Number: 5 (DW_TAG_structure_type)\n"
+          ],
+          "context": [
+            "    <267e778>   DW_AT_name        : (indirect string, offset: 0x29dc2e4): PublicationPins\n",
+            "    <267e77c>   DW_AT_byte_size   : 40\n"
+          ],
+          "bytes": 40
+        }
+      }
+    }
+  ]
+}

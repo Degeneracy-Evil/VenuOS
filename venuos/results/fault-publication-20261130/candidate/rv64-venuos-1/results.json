@@ -1,0 +1,327 @@
+{
+  "passed": true,
+  "arch": "rv64",
+  "system": "venuos",
+  "sample": 1,
+  "profile": null,
+  "rows": [
+    {
+      "case": "pread_hot",
+      "sample": 1,
+      "ns": 20751200,
+      "operations": 16777216,
+      "bytes": 16777216,
+      "check": "000000000000005a"
+    },
+    {
+      "case": "private_rw_map",
+      "sample": 1,
+      "ns": 271600,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_first",
+      "sample": 1,
+      "ns": 140312700,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_hot",
+      "sample": 1,
+      "ns": 805100,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_unmap",
+      "sample": 1,
+      "ns": 31563700,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_ro_map",
+      "sample": 1,
+      "ns": 128700,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_ro_first",
+      "sample": 1,
+      "ns": 86247900,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_ro_hot",
+      "sample": 1,
+      "ns": 791000,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_ro_unmap",
+      "sample": 1,
+      "ns": 31452500,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "shared_ro_map",
+      "sample": 1,
+      "ns": 1254900,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "shared_ro_first",
+      "sample": 1,
+      "ns": 133454100,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "shared_ro_hot",
+      "sample": 1,
+      "ns": 1359400,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "shared_ro_unmap",
+      "sample": 1,
+      "ns": 36950100,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_sparse_map",
+      "sample": 1,
+      "ns": 129700,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_sparse_first",
+      "sample": 1,
+      "ns": 4568200,
+      "operations": 128,
+      "bytes": 16777216,
+      "check": "2d2d2d2d2d2d2d00"
+    },
+    {
+      "case": "private_rw_sparse_hot",
+      "sample": 1,
+      "ns": 37400,
+      "operations": 128,
+      "bytes": 16777216,
+      "check": "2d2d2d2d2d2d2d00"
+    },
+    {
+      "case": "private_rw_sparse_unmap",
+      "sample": 1,
+      "ns": 1541600,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_ro_sparse_map",
+      "sample": 1,
+      "ns": 132900,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_ro_sparse_first",
+      "sample": 1,
+      "ns": 86629900,
+      "operations": 128,
+      "bytes": 16777216,
+      "check": "2d2d2d2d2d2d2d00"
+    },
+    {
+      "case": "private_ro_sparse_hot",
+      "sample": 1,
+      "ns": 92200,
+      "operations": 128,
+      "bytes": 16777216,
+      "check": "2d2d2d2d2d2d2d00"
+    },
+    {
+      "case": "private_ro_sparse_unmap",
+      "sample": 1,
+      "ns": 30424100,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_alias_map",
+      "sample": 1,
+      "ns": 102300,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_alias_first",
+      "sample": 1,
+      "ns": 133373600,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_alias_hot",
+      "sample": 1,
+      "ns": 804800,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_alias_unmap",
+      "sample": 1,
+      "ns": 18708100,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_remap_map",
+      "sample": 1,
+      "ns": 133400,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_remap_first",
+      "sample": 1,
+      "ns": 139161600,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_remap_hot",
+      "sample": 1,
+      "ns": 864200,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_remap_unmap",
+      "sample": 1,
+      "ns": 30209600,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    }
+  ],
+  "caches": [
+    {
+      "variant": "private_rw",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_rw",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "shared_ro",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "shared_ro",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_rw_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_rw_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_ro_sparse",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_ro_sparse",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_rw_alias",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_rw_alias",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_rw_remap",
+      "stage": "before",
+      "resident": 4096,
+      "total": 4096
+    },
+    {
+      "variant": "private_rw_remap",
+      "stage": "after",
+      "resident": 4096,
+      "total": 4096
+    }
+  ]
+}

@@ -1,0 +1,794 @@
+{
+  "passed": true,
+  "completed": "2026-11-30T23:59:00.345918+08:00",
+  "files": [
+    {
+      "path": "/home/wzy/Venuos/test-suit/starryos/qemu/system/mm-transition-safety/src/main.c",
+      "sha256": "14a4f68513e9494f4ffdd5a3ab13f6a8fda241c6179b2818e1726b9e0e968452",
+      "size": 17296,
+      "device": 1048772,
+      "inode": 4845420678,
+      "mtime_ns": 1796043027615241912
+    },
+    {
+      "path": "/home/wzy/Venuos/test-suit/starryos/qemu/system/syscall-test-exec-cache/src/main.c",
+      "sha256": "540513ce0bf5fb8a4e27381516d58cd68bbee7537aadbc3d95dce5eff45b0abf",
+      "size": 3289,
+      "device": 1048772,
+      "inode": 4037554587,
+      "mtime_ns": 1796043027615241912
+    },
+    {
+      "path": "/home/wzy/Venuos/test-suit/starryos/qemu/system/test-private-cache-backing/src/main.c",
+      "sha256": "7b1166b9c59a14d1f3ccf22d6f7ff52fed304e7e5d38a1b8251b03c70d28a84a",
+      "size": 9736,
+      "device": 1048772,
+      "inode": 7794706137,
+      "mtime_ns": 1794187799000000000
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+      "sha256": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a",
+      "size": 901,
+      "device": 1048772,
+      "inode": 11499621,
+      "mtime_ns": 1796043027624242083
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-mprotect-unchanged.toml",
+      "sha256": "59ecbeb7bd223d5ebc8615a3a4f0e5782fa9885e3cfbd9469bbaa8b5dafd40d9",
+      "size": 1019,
+      "device": 1048772,
+      "inode": 11499595,
+      "mtime_ns": 1796051712231336957
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+      "sha256": "7d9e1bc4428c022f4c2577ad59856dd6957dd504ec592a709f24f99b3f938a5e",
+      "size": 1521,
+      "device": 1048772,
+      "inode": 13087029,
+      "mtime_ns": 1796043027624242083
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/cpu-mm-probes/probe.c",
+      "sha256": "d2daf51bad5371887c67715ca118b96268ae4c8f5f22e452d72436c5933c975d",
+      "size": 17775,
+      "device": 1048772,
+      "inode": 3764070477,
+      "mtime_ns": 1796043027626242121
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/cpu-mm-probes/qemu-exec.py",
+      "sha256": "823f899138f5f4e61bd07974e9dd5e8fe7f5bea59f7c422f25bec1fcacc2de06",
+      "size": 607,
+      "device": 1048772,
+      "inode": 3764070478,
+      "mtime_ns": 1796043027626242121
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/cpu-mm-probes/qemu-wrapper.py",
+      "sha256": "0a242eb8c447649afc9a9ad98aa7567d2e03368e0387a1cb6bdfd23dc83373ee",
+      "size": 3698,
+      "device": 1048772,
+      "inode": 3764070479,
+      "mtime_ns": 1796043027626242121
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/cpu-mm-probes/run.py",
+      "sha256": "131500774d7b727f420619438eda6dea504cc1649d8815c81fb64ccd98a85da5",
+      "size": 13002,
+      "device": 1048772,
+      "inode": 3764070480,
+      "mtime_ns": 1796043027626242121
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/fault-publication/functional.py",
+      "sha256": "9bfa6acc09bdde57fafd0e94eeedf078e668490e506f778f18cab0bc91417df4",
+      "size": 9124,
+      "device": 1048772,
+      "inode": 3764070417,
+      "mtime_ns": 1796052540600041703
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/fault-publication/qemu-wrapper.py",
+      "sha256": "46e919b5d074101198f8be3d3b84ce00bbff8867d36192daff3498a8ee423cf3",
+      "size": 3879,
+      "device": 1048772,
+      "inode": 3792785466,
+      "mtime_ns": 1796049313666790394
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+      "sha256": "9e649800970c2c929e80b7f7fd3793c1b326024b465796d2dffd76e59b4db12c",
+      "size": 4622,
+      "device": 1048772,
+      "inode": 3783318833,
+      "mtime_ns": 1796049557684424343
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/file-read-probes/probe.c",
+      "sha256": "7a78a73638b2115fcfcc0db15b3b5275e9c85110d562d8ea571dddce46c9bcc0",
+      "size": 7828,
+      "device": 1048772,
+      "inode": 287894806,
+      "mtime_ns": 1796043027627242140
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/file-read-probes/run.py",
+      "sha256": "ea6a876b99f16ee2a74cfe642f556acd78220e9014b28ee832d42c9ea783c378",
+      "size": 9418,
+      "device": 1048772,
+      "inode": 287894807,
+      "mtime_ns": 1796043027627242140
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/experiments/la64-mprotect/run.py",
+      "sha256": "9ab5f5d84136cc90428c851fdf3a3d072a020583893317eef66053dc25ca0d06",
+      "size": 5611,
+      "device": 1048772,
+      "inode": 8329989888,
+      "mtime_ns": 1796051712262337544
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "size": 4194304,
+      "device": 1048772,
+      "inode": 2701679676,
+      "mtime_ns": 1796004026332492354
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "dc31345dca1cba2082a816571ebce149b13db5b6c223f2ae40f416499c85375e",
+      "size": 12263424,
+      "device": 1048772,
+      "inode": 4037729330,
+      "mtime_ns": 1796003934939763568
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/starryos",
+      "sha256": "42f657f442652ae3c3b753adadc5a66e038fc209a221b2cc9cb91b1143ee191d",
+      "size": 246638376,
+      "device": 1048772,
+      "inode": 2701905690,
+      "mtime_ns": 1796003916940423026
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/starryos.axbt",
+      "sha256": "c5e33b92a2df675696821c8ea8b96182c651f13ac14d0c43383a1d1ee9e0b755",
+      "size": 2102720,
+      "device": 1048772,
+      "inode": 2701905454,
+      "mtime_ns": 1796003929741665221
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/starryos.axks",
+      "sha256": "dd34d00115a2fd55e8652cfb4cc4077a94c95d51e8c85b59611f285b15abc653",
+      "size": 2650791,
+      "device": 1048772,
+      "inode": 2701679887,
+      "mtime_ns": 1796003934757760125
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/starryos.bin",
+      "sha256": "dc31345dca1cba2082a816571ebce149b13db5b6c223f2ae40f416499c85375e",
+      "size": 12263424,
+      "device": 1048772,
+      "inode": 2701905692,
+      "mtime_ns": 1796003934939763568
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/starryos.initramfs.cpio",
+      "sha256": "abcfabd925de02c32bc13e4b10cad79f743dbcf6565af91229928aa4f640dd18",
+      "size": 4754132,
+      "device": 1048772,
+      "inode": 2701679671,
+      "mtime_ns": 1796004013399247740
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/candidate-la64/assets/la64/vars-template.fd",
+      "sha256": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+      "size": 786432,
+      "device": 1048772,
+      "inode": 2701679675,
+      "mtime_ns": 1796004026332492354
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/probe-la64",
+      "sha256": "218831ddaba84d7a2efb74a3055f1dfde982db83b46aa24838fe6e1b64e33975",
+      "size": 182736,
+      "device": 1048772,
+      "inode": 4037729282,
+      "mtime_ns": 1796003723591765073
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rootfs-la64.img",
+      "sha256": "9cf389af45e0f9070a9dc85483c7d99379f19a7f8e35e6d88ff1c4983fc974d0",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 4037729283,
+      "mtime_ns": 1796003723596765167
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/cpu-mm-probes-20261130/rootfs-rv64.img",
+      "sha256": "d64e53fda8ffe440898f4aa26c03a59f0214adb72ed44a9cdb90140a1be57302",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 4037729280,
+      "mtime_ns": 1796003707308457023
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "size": 4194304,
+      "device": 1048772,
+      "inode": 4039128870,
+      "mtime_ns": 1759968505000000000
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "95a420e550c2e81c87967592ef9dad69048e85f9cec40109f08ee000b9a09607",
+      "size": 12267520,
+      "device": 1048772,
+      "inode": 5432053435,
+      "mtime_ns": 1796052052991796928
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/starryos",
+      "sha256": "03136c430dffa400a72ecfd42fd866d337ba1688fa50378b18ff92214d8c5da4",
+      "size": 246831856,
+      "device": 1048772,
+      "inode": 4037746731,
+      "mtime_ns": 1796052034993455710
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/starryos.axbt",
+      "sha256": "951ae3c2c1c1c5ea9da01217ce50873a861e9049589e043fd309f2eadeac9fb2",
+      "size": 2096758,
+      "device": 1048772,
+      "inode": 4037746744,
+      "mtime_ns": 1796052047700696617
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/starryos.axks",
+      "sha256": "11654a174e1b8a775797c4424acd0bd141d3269236e1b1fa38b2d13b410de9fd",
+      "size": 2646857,
+      "device": 1048772,
+      "inode": 4037753383,
+      "mtime_ns": 1796052052809793477
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/starryos.bin",
+      "sha256": "95a420e550c2e81c87967592ef9dad69048e85f9cec40109f08ee000b9a09607",
+      "size": 12267520,
+      "device": 1048772,
+      "inode": 4037746743,
+      "mtime_ns": 1796052052991796928
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/starryos.initramfs.cpio",
+      "sha256": "e6fa60c2b89196486ef29ea1d5cba05537e51270411df0f1e5c46cea53365c6e",
+      "size": 4744240,
+      "device": 1048772,
+      "inode": 4037753386,
+      "mtime_ns": 1796052053733810995
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/la64/assets/la64/vars-template.fd",
+      "sha256": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+      "size": 786432,
+      "device": 1048772,
+      "inode": 4037753387,
+      "mtime_ns": 1795521918664088368
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64/assets/rv64/starryos",
+      "sha256": "979abddbe697ab358dbeefa54fe0c6476aa9b4ddd4a852a1766306caeaddb993",
+      "size": 445677696,
+      "device": 1048772,
+      "inode": 5647431453,
+      "mtime_ns": 1796051844466843746
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64/assets/rv64/starryos.axbt",
+      "sha256": "248bc1c58e90ac70f03ab685ce20ccb6c0a4597d9d26d54843a556f5e99bbbd0",
+      "size": 1682091,
+      "device": 1048772,
+      "inode": 5647431455,
+      "mtime_ns": 1796051869697322050
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64/assets/rv64/starryos.axks",
+      "sha256": "021d3f73f58e9068239e6f7e069742dc4306a3a2d47d31111c80f96ae006ded4",
+      "size": 2273812,
+      "device": 1048772,
+      "inode": 5647431456,
+      "mtime_ns": 1796051878625491305
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64/assets/rv64/starryos.bin",
+      "sha256": "a5658643021aa92940aa1fbe3c146b850b5b26cd5ce69f05d8a1456d30cb2176",
+      "size": 16333144,
+      "device": 1048772,
+      "inode": 5647431454,
+      "mtime_ns": 1796051879067499685
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64/assets/rv64/starryos.initramfs.cpio",
+      "sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+      "size": 3956524,
+      "device": 1048772,
+      "inode": 5647431457,
+      "mtime_ns": 1796051879754512709
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate/rootfs-la64.img",
+      "sha256": "8d8b0e5300a1969eba560d05bfc9fab44fdfe069078fea2d6bbe03902bdcf0e2",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191733,
+      "mtime_ns": 1796049351227503693
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate/rootfs-rv64.img",
+      "sha256": "9e1588ad59b3373f88cd24cc3df38ef794ef1f34e9f7eb2b6d584b17ceb8c370",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191731,
+      "mtime_ns": 1796049325598016975
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "size": 4194304,
+      "device": 1048772,
+      "inode": 1083188784,
+      "mtime_ns": 1759968505000000000
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "dc31345dca1cba2082a816571ebce149b13db5b6c223f2ae40f416499c85375e",
+      "size": 12263424,
+      "device": 1048772,
+      "inode": 2422252314,
+      "mtime_ns": 1796050975754360596
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/starryos",
+      "sha256": "42f657f442652ae3c3b753adadc5a66e038fc209a221b2cc9cb91b1143ee191d",
+      "size": 246638376,
+      "device": 1048772,
+      "inode": 1083168000,
+      "mtime_ns": 1796050957776019019
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/starryos.axbt",
+      "sha256": "c5e33b92a2df675696821c8ea8b96182c651f13ac14d0c43383a1d1ee9e0b755",
+      "size": 2102720,
+      "device": 1048772,
+      "inode": 1083168002,
+      "mtime_ns": 1796050970577262235
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/starryos.axks",
+      "sha256": "dd34d00115a2fd55e8652cfb4cc4077a94c95d51e8c85b59611f285b15abc653",
+      "size": 2650791,
+      "device": 1048772,
+      "inode": 1083168003,
+      "mtime_ns": 1796050975566357024
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/starryos.bin",
+      "sha256": "dc31345dca1cba2082a816571ebce149b13db5b6c223f2ae40f416499c85375e",
+      "size": 12263424,
+      "device": 1048772,
+      "inode": 1083168001,
+      "mtime_ns": 1796050975754360596
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/starryos.initramfs.cpio",
+      "sha256": "abcfabd925de02c32bc13e4b10cad79f743dbcf6565af91229928aa4f640dd18",
+      "size": 4754132,
+      "device": 1048772,
+      "inode": 1083168011,
+      "mtime_ns": 1796050976417373193
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/vars-template.fd",
+      "sha256": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+      "size": 786432,
+      "device": 1048772,
+      "inode": 1083188763,
+      "mtime_ns": 1795521918664088368
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/rv64/assets/rv64/starryos",
+      "sha256": "dfd70601eb053c22a90d14df5db3f21759f080c2f0fb5fe6d75cea7b5a60a73b",
+      "size": 445662160,
+      "device": 1048772,
+      "inode": 289470053,
+      "mtime_ns": 1796050733346754847
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/rv64/assets/rv64/starryos.axbt",
+      "sha256": "b5fb69285fd7108b0a0d4b58c8b483e7771dd8985016cc4dd03d00fc7fa2f305",
+      "size": 1682012,
+      "device": 1048772,
+      "inode": 289470055,
+      "mtime_ns": 1796050758615234964
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/rv64/assets/rv64/starryos.axks",
+      "sha256": "0f8288315d6fc14ee8cfc8c971784882b6b98b31ae841ee41c0b7a0752857126",
+      "size": 2273749,
+      "device": 1048772,
+      "inode": 289470056,
+      "mtime_ns": 1796050767849410418
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/rv64/assets/rv64/starryos.bin",
+      "sha256": "a6d738a223aee4de95cb079fbb8266b5e1e85675b5b98dd3d48b27d76299bfd6",
+      "size": 16329048,
+      "device": 1048772,
+      "inode": 289470054,
+      "mtime_ns": 1796050768262418266
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/rv64/assets/rv64/starryos.initramfs.cpio",
+      "sha256": "5352a9db83c2f84f24f33a36b39045297c95798a78bf87f7d2229e21abb15ad7",
+      "size": 3956384,
+      "device": 1048772,
+      "inode": 289470057,
+      "mtime_ns": 1796050793478897390
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control/rootfs-la64.img",
+      "sha256": "8d8b0e5300a1969eba560d05bfc9fab44fdfe069078fea2d6bbe03902bdcf0e2",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191733,
+      "mtime_ns": 1796049351227503693
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control/rootfs-rv64.img",
+      "sha256": "9e1588ad59b3373f88cd24cc3df38ef794ef1f34e9f7eb2b6d584b17ceb8c370",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191731,
+      "mtime_ns": 1796049325598016975
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail-v2/rootfs-la64.img",
+      "sha256": "8d8b0e5300a1969eba560d05bfc9fab44fdfe069078fea2d6bbe03902bdcf0e2",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191733,
+      "mtime_ns": 1796049351227503693
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail-v2/rootfs-rv64.img",
+      "sha256": "9e1588ad59b3373f88cd24cc3df38ef794ef1f34e9f7eb2b6d584b17ceb8c370",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191731,
+      "mtime_ns": 1796049325598016975
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail/rootfs-la64.img",
+      "sha256": "8d8b0e5300a1969eba560d05bfc9fab44fdfe069078fea2d6bbe03902bdcf0e2",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191733,
+      "mtime_ns": 1796049351227503693
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail/rootfs-rv64.img",
+      "sha256": "9e1588ad59b3373f88cd24cc3df38ef794ef1f34e9f7eb2b6d584b17ceb8c370",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191731,
+      "mtime_ns": 1796049325598016975
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/build-la64-exec/syscall-test-exec-cache",
+      "sha256": "e470ebaf119c4f7fb5f207d25e0788e10c471bf1e92ffb1f39c2412654fccd43",
+      "size": 157768,
+      "device": 1048772,
+      "inode": 6449073994,
+      "mtime_ns": 1796052574649687303
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/build-la64-mm/mm-transition-safety",
+      "sha256": "fb71602776b250d68b4d0f6f638d1f0b9506e1c6eeec8b265af2cff416b2277c",
+      "size": 183264,
+      "device": 1048772,
+      "inode": 2700070162,
+      "mtime_ns": 1796052574050675946
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/build-la64-private/test-private-cache-backing",
+      "sha256": "eea04705b9861a23f4f77f5974c428f3708236a4ddedc8c53b15b1069071550b",
+      "size": 178968,
+      "device": 1048772,
+      "inode": 7530781456,
+      "mtime_ns": 1796052573156658994
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/build-rv64-exec/syscall-test-exec-cache",
+      "sha256": "84ca595563cbc70c10d57cfe950c050d4b2dfc2fc6216bf11a3917d9c81d2a12",
+      "size": 133920,
+      "device": 1048772,
+      "inode": 2700070157,
+      "mtime_ns": 1796052543255092044
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/build-rv64-mm/mm-transition-safety",
+      "sha256": "2e4fc0c09688d5d9281538ceff7c9a72c07bf46be85b47399caed60c2d5555ff",
+      "size": 159632,
+      "device": 1048772,
+      "inode": 3231808552,
+      "mtime_ns": 1796052542251073007
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/build-rv64-private/test-private-cache-backing",
+      "sha256": "f37a0c5b9347d0fa8924679dbd7fdab6d367b3a8199dd77b7b252490b2b30a43",
+      "size": 150896,
+      "device": 1048772,
+      "inode": 8071162145,
+      "mtime_ns": 1796052541387056625
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/rootfs-la64.img",
+      "sha256": "c89cf5892a0be11dc5cefca7708bc19b0d769b6f6edb439cedee1658dc5f8bfa",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 7796547338,
+      "mtime_ns": 1796052588878957099
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/rootfs-rv64.img",
+      "sha256": "73cefb83e30d4771442ec69cd17c3b36d01f0328dd3c2415b7f9b8e29524980a",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 7842765903,
+      "mtime_ns": 1796052557790367641
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/probe-la64",
+      "sha256": "5ce4299998828c3b041ce5c2803438551d88c55394f8c9ad6f0a26bca77e84b9",
+      "size": 160832,
+      "device": 1048772,
+      "inode": 554224129,
+      "mtime_ns": 1796010562942993820
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/file-read-probes-20261130/probe-rv64",
+      "sha256": "c7b370a00ebbd05e1074a4b701e512ff403f73929d6089ff4094f61185d7e2d7",
+      "size": 140872,
+      "device": 1048772,
+      "inode": 553240912,
+      "mtime_ns": 1796010535298472299
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos",
+      "sha256": "dfd70601eb053c22a90d14df5db3f21759f080c2f0fb5fe6d75cea7b5a60a73b",
+      "size": 445662160,
+      "device": 1048772,
+      "inode": 5380743217,
+      "mtime_ns": 1795956817233504768
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos.axbt",
+      "sha256": "b5fb69285fd7108b0a0d4b58c8b483e7771dd8985016cc4dd03d00fc7fa2f305",
+      "size": 1682012,
+      "device": 1048772,
+      "inode": 5380743219,
+      "mtime_ns": 1795956842424981618
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos.axks",
+      "sha256": "0f8288315d6fc14ee8cfc8c971784882b6b98b31ae841ee41c0b7a0752857126",
+      "size": 2273749,
+      "device": 1048772,
+      "inode": 5380743220,
+      "mtime_ns": 1795956851640156052
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos.bin",
+      "sha256": "a6d738a223aee4de95cb079fbb8266b5e1e85675b5b98dd3d48b27d76299bfd6",
+      "size": 16329048,
+      "device": 1048772,
+      "inode": 5380743218,
+      "mtime_ns": 1795956852092164608
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/fork-pte-flush-20261129/candidate/assets/rv64/starryos.initramfs.cpio",
+      "sha256": "5352a9db83c2f84f24f33a36b39045297c95798a78bf87f7d2229e21abb15ad7",
+      "size": 3956384,
+      "device": 1048772,
+      "inode": 5380743221,
+      "mtime_ns": 1795956868805480974
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/code.fd",
+      "sha256": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "size": 4194304,
+      "device": 1048772,
+      "inode": 7272729600,
+      "mtime_ns": 1759968505000000000
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/esp/EFI/BOOT/BOOTLOONGARCH64.EFI",
+      "sha256": "4400301cb612bbd70c7681753fabed3e87838e21c5b1344c5efe05685758da73",
+      "size": 12275712,
+      "device": 1048772,
+      "inode": 3266087,
+      "mtime_ns": 1796052704634151924
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/starryos",
+      "sha256": "77239c4e47de17f2f5a2af5d887e7e2781870452cd119d4d6f31a2dba806c575",
+      "size": 246881256,
+      "device": 1048772,
+      "inode": 7269345838,
+      "mtime_ns": 1796052686602810030
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/starryos.axbt",
+      "sha256": "e10948b3ddebd3fe2ffa17ea8225671bcd53f60991e5d9fa902e293b783bf21e",
+      "size": 2096181,
+      "device": 1048772,
+      "inode": 7269361170,
+      "mtime_ns": 1796052699312051011
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/starryos.axks",
+      "sha256": "a87787a9a04a1d978bf81e3b6182e311b77fdebb545cebe476f19901a4ab82df",
+      "size": 2646426,
+      "device": 1048772,
+      "inode": 7272729149,
+      "mtime_ns": 1796052704449148416
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/starryos.bin",
+      "sha256": "4400301cb612bbd70c7681753fabed3e87838e21c5b1344c5efe05685758da73",
+      "size": 12275712,
+      "device": 1048772,
+      "inode": 7269345842,
+      "mtime_ns": 1796052704634151924
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/starryos.initramfs.cpio",
+      "sha256": "d3c118423705b0aec5534b263b796c594235f6f4721d3adf14a90bceb790ee2f",
+      "size": 4743232,
+      "device": 1048772,
+      "inode": 7272729150,
+      "mtime_ns": 1796052778500552527
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate-kernels/la64/assets/la64/vars-template.fd",
+      "sha256": "c04561d2846e24ef2fb32054ffbe2629a7661941d2c9ba05f99c2fddb7526cb5",
+      "size": 786432,
+      "device": 1048772,
+      "inode": 7272729151,
+      "mtime_ns": 1795521918664088368
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/candidate/rootfs-la64.img",
+      "sha256": "8d8b0e5300a1969eba560d05bfc9fab44fdfe069078fea2d6bbe03902bdcf0e2",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191733,
+      "mtime_ns": 1796049351227503693
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/la64-mprotect-20261130/control/rootfs-la64.img",
+      "sha256": "8d8b0e5300a1969eba560d05bfc9fab44fdfe069078fea2d6bbe03902bdcf0e2",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 5381191733,
+      "mtime_ns": 1796049351227503693
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64/assets/la64/linux.config",
+      "sha256": "30b5ee4771d887091a6e45fd213fd071858825e8e4519ea4bb38787b647c5861",
+      "size": 193474,
+      "device": 1048772,
+      "inode": 3266431496,
+      "mtime_ns": 1794238205881725117
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-la64/assets/la64/linux.kernel",
+      "sha256": "c493aaaa6ad222d7165793bb851dfcf7c21b61831c69fcb34bc8dab6f87f1ea4",
+      "size": 40202376,
+      "device": 1048772,
+      "inode": 3266431495,
+      "mtime_ns": 1794238242662414727
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64/assets/rv64/linux.config",
+      "sha256": "aa98ea94bff15349d41fb8c11593c6a96a17e7abee829b75f5c019c341ec5d53",
+      "size": 191382,
+      "device": 1048772,
+      "inode": 4069227834,
+      "mtime_ns": 1794238527818762812
+    },
+    {
+      "path": "/home/wzy/Venuos/venuos/logs/linux-comparison-20261127/inputs/linux-rv64/assets/rv64/linux.kernel",
+      "sha256": "c43ef2f38f2baed99e5fd98abd2fbd15164908210ef58159f24bf3f56abd74ca",
+      "size": 22124032,
+      "device": 1048772,
+      "inode": 4069227831,
+      "mtime_ns": 1794238640577878339
+    },
+    {
+      "path": "/home/wzy/opt/loongarch64-linux-musl-cross/bin/loongarch64-linux-musl-gcc",
+      "sha256": "12a109120082c8e8d24a32cebdbbc8914f12312ba291102806b1bfc26da0fdf9",
+      "size": 2609656,
+      "device": 1048772,
+      "inode": 2961991702,
+      "mtime_ns": 1740557257000000000
+    },
+    {
+      "path": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-loongarch64",
+      "sha256": "7c5de24013ee5c62357fb316648a33020e2df3bcfc4cea1622c6d9da4826ffc4",
+      "size": 64937096,
+      "device": 1048772,
+      "inode": 1088516119,
+      "mtime_ns": 1796027526703788230
+    },
+    {
+      "path": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-riscv64",
+      "sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "size": 69828960,
+      "device": 1048772,
+      "inode": 1352691464,
+      "mtime_ns": 1794225320188305703
+    },
+    {
+      "path": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "size": 64870320,
+      "device": 1048772,
+      "inode": 1352691463,
+      "mtime_ns": 1794225316882243263
+    },
+    {
+      "path": "/home/wzy/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "size": 69828960,
+      "device": 1048772,
+      "inode": 1352691464,
+      "mtime_ns": 1794225320188305703
+    },
+    {
+      "path": "/home/wzy/opt/riscv64-linux-musl-cross/bin/riscv64-linux-musl-gcc",
+      "sha256": "1cfe9ff56527191c293652b4887e363403c32154eaa90f4773e8c02af91359c8",
+      "size": 2194852,
+      "device": 1048772,
+      "inode": 8063108637,
+      "mtime_ns": 1637615741000000000
+    },
+    {
+      "path": "/home/wzy/sdcard-la-pub.img",
+      "sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 2963367484,
+      "mtime_ns": 1794242013588207968
+    },
+    {
+      "path": "/home/wzy/sdcard-rv-pub.img",
+      "sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "size": 15032385536,
+      "device": 1048772,
+      "inode": 2962793373,
+      "mtime_ns": 1794242052641941952
+    }
+  ],
+  "unique_inodes": 89,
+  "functional_environments": 4,
+  "functional_case_executions": 12,
+  "scope_note": "functional/prepared.json inherits the parent file-read scope/binaries fields. Actual functional programs, commands, markers, source hashes and image injection are the programs/functional_sources fields and per-run records; this audit does not rewrite frozen execution metadata."
+}

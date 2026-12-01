@@ -1,0 +1,283 @@
+{
+  "passed": true,
+  "arch": "la64",
+  "system": "venuos",
+  "sample": 1,
+  "scale": 4,
+  "policy": "default",
+  "group": "all",
+  "rows": [
+    {
+      "case": "integer",
+      "sample": 1,
+      "ns": 279489590,
+      "operations": 80000000,
+      "bytes": 0,
+      "check": "2984c0d980195444"
+    },
+    {
+      "case": "pi",
+      "sample": 1,
+      "ns": 877869420,
+      "operations": 16000000,
+      "bytes": 0,
+      "check": "400921fb4be0b130"
+    },
+    {
+      "case": "getpid",
+      "sample": 1,
+      "ns": 169300800,
+      "operations": 200000,
+      "bytes": 0,
+      "check": "0000000000061a80"
+    },
+    {
+      "case": "warm_read_dense",
+      "sample": 1,
+      "ns": 457480070,
+      "operations": 268435456,
+      "bytes": 2147483648,
+      "check": "1010101010000000"
+    },
+    {
+      "case": "warm_memcpy",
+      "sample": 1,
+      "ns": 6404712090,
+      "operations": 64,
+      "bytes": 2147483648,
+      "check": "0202020202020202"
+    },
+    {
+      "case": "chase_32k",
+      "sample": 1,
+      "ns": 39772920,
+      "operations": 8388608,
+      "bytes": 32768,
+      "check": "0000000000000007"
+    },
+    {
+      "case": "chase_32m",
+      "sample": 1,
+      "ns": 1365377130,
+      "operations": 8388608,
+      "bytes": 33554432,
+      "check": "0000000000000305"
+    },
+    {
+      "case": "map_none_unmap",
+      "sample": 1,
+      "ns": 649897480,
+      "operations": 4000,
+      "bytes": 262144000,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_cycle",
+      "sample": 1,
+      "ns": 160998280,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_map_rw",
+      "sample": 1,
+      "ns": 695350,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_first_read",
+      "sample": 1,
+      "ns": 72746780,
+      "operations": 32768,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "anon_first_write",
+      "sample": 1,
+      "ns": 66234540,
+      "operations": 32768,
+      "bytes": 134217728,
+      "check": "0000000000000007"
+    },
+    {
+      "case": "anon_unmap_resident",
+      "sample": 1,
+      "ns": 15745210,
+      "operations": 4,
+      "bytes": 134217728,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "protect_fresh_rw",
+      "sample": 1,
+      "ns": 477090,
+      "operations": 1,
+      "bytes": 33554432,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "protect_fresh_write",
+      "sample": 1,
+      "ns": 40100340,
+      "operations": 8192,
+      "bytes": 33554432,
+      "check": "000000000000000b"
+    },
+    {
+      "case": "protect_resident_64k",
+      "sample": 1,
+      "ns": 208035870,
+      "operations": 1024,
+      "bytes": 67108864,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "protect_resident_2m",
+      "sample": 1,
+      "ns": 578247870,
+      "operations": 256,
+      "bytes": 536870912,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "protect_resident_16m",
+      "sample": 1,
+      "ns": 78201320,
+      "operations": 32,
+      "bytes": 536870912,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "protect_noop_16m",
+      "sample": 1,
+      "ns": 3773720,
+      "operations": 1024,
+      "bytes": 17179869184,
+      "check": "0000000000000009"
+    },
+    {
+      "case": "discard_cycle",
+      "sample": 1,
+      "ns": 1619376470,
+      "operations": 16,
+      "bytes": 536870912,
+      "check": "000000000000000d"
+    },
+    {
+      "case": "discard_advice",
+      "sample": 1,
+      "ns": 47830430,
+      "operations": 16,
+      "bytes": 536870912,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "discard_refault_read",
+      "sample": 1,
+      "ns": 553285010,
+      "operations": 131072,
+      "bytes": 536870912,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "discard_refault_write",
+      "sample": 1,
+      "ns": 1017745870,
+      "operations": 131072,
+      "bytes": 536870912,
+      "check": "000000000000000d"
+    },
+    {
+      "case": "fork_empty",
+      "sample": 1,
+      "ns": 531464780,
+      "operations": 128,
+      "bytes": 0,
+      "check": "0000000000000011"
+    },
+    {
+      "case": "fork_resident",
+      "sample": 1,
+      "ns": 373202950,
+      "operations": 32,
+      "bytes": 1073741824,
+      "check": "0000000000000011"
+    },
+    {
+      "case": "fork_cow",
+      "sample": 1,
+      "ns": 8039795120,
+      "operations": 32,
+      "bytes": 1073741824,
+      "check": "0000000000000011"
+    },
+    {
+      "case": "file_private_cycle",
+      "sample": 1,
+      "ns": 929965400,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "000000000000001d"
+    },
+    {
+      "case": "file_map",
+      "sample": 1,
+      "ns": 309070,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "file_first_read",
+      "sample": 1,
+      "ns": 319856420,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "file_private_write",
+      "sample": 1,
+      "ns": 576285490,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "000000000000001d"
+    },
+    {
+      "case": "file_unmap",
+      "sample": 1,
+      "ns": 31003220,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "protect_remote_2m",
+      "sample": 1,
+      "ns": 620277610,
+      "operations": 256,
+      "bytes": 536870912,
+      "check": "000000000004aa9a"
+    },
+    {
+      "case": "integer_12_total",
+      "sample": 1,
+      "ns": 294196540,
+      "operations": 960000000,
+      "bytes": 0,
+      "check": "248d3461bd4d863c"
+    },
+    {
+      "case": "integer_12_max_work",
+      "sample": 1,
+      "ns": 282098580,
+      "operations": 80000000,
+      "bytes": 0,
+      "check": "248d3461bd4d863c"
+    }
+  ]
+}

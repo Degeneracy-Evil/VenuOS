@@ -599,3 +599,9 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 67. Venuos 调优模拟器约定
 
 `AGENTS.md` 的 Venuos 分支约束与 `.agents/skills/arch-platform-porting/SKILL.md` 同步 STLBPS 修复版默认调优环境，以及显式切回比赛版的阶段回归规则。沿用已登记路径，不修改上游启动实现、平台契约或其他项目的默认模拟器；环境与启动入口改动均位于 `venuos/`。性能证据见 `BUILDSTORM-STLB-20261130.md`，安装与选择见 `ENVIRONMENT.md` 第 4.3 节。
+
+## 68. 文件页单发布者存储
+
+`os/StarryOS/kernel/src/mm/aspace/backend/file.rs` 用私有 `PublicationPins` 内联保存单个待发布 pin，出现多个在途发布者时再分配原可增长 Vec。保留原锁、pin 持有期、LIFO 消费、页面和 epoch 重验、rmap、PTE、回滚及退休协议；增长失败在取出原 pin 之前返回。新路径登记于 `upstream-touched.txt`，较大索引条目的代价和双架构专项证据见 `FAULT-PUBLICATION-20261130.md`。
+
+LA64 同权限保护仅在 `venuos/` 新配置中启用已有 `venuos-mprotect-unchanged`，没有追加上游保护实现，见 `LA64-MPROTECT-20261130.md`。

@@ -1,0 +1,62 @@
+{
+  "state": "complete",
+  "completed": [
+    {
+      "arch": "rv64",
+      "system": "venuos",
+      "sample": 1,
+      "directory": "rv64-venuos-1"
+    },
+    {
+      "arch": "la64",
+      "system": "venuos",
+      "sample": 1,
+      "directory": "la64-venuos-1"
+    },
+    {
+      "arch": "rv64",
+      "system": "venuos",
+      "sample": 2,
+      "directory": "rv64-venuos-2"
+    },
+    {
+      "arch": "la64",
+      "system": "venuos",
+      "sample": 2,
+      "directory": "la64-venuos-2"
+    },
+    {
+      "arch": "rv64",
+      "system": "venuos",
+      "sample": 3,
+      "directory": "rv64-venuos-3"
+    },
+    {
+      "arch": "la64",
+      "system": "venuos",
+      "sample": 3,
+      "directory": "la64-venuos-3"
+    }
+  ],
+  "source_patch_sha256": "d579749c42ee6853566fb51af6ceb4d25126cca645a3d89383d93026f1a080a3",
+  "started": "2026-11-30T23:21:58.598046+08:00",
+  "current": {
+    "arch": "la64",
+    "system": "venuos",
+    "sample": 3,
+    "command": [
+      "/opt/venv/bin/python3",
+      "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+      "--output",
+      "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate",
+      "run",
+      "--arch",
+      "la64",
+      "--system",
+      "venuos",
+      "--sample",
+      "3"
+    ]
+  },
+  "finished": "2026-11-30T23:25:43.269983+08:00"
+}
