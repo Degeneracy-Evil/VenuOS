@@ -103,8 +103,27 @@ B 此时尚未比较 Q 的 PTE。用户态 fault 返回后重试原指令，可�
 | 4 | 2336.17 | 992.00 | -57.5% | 11932.5 | 4096 |
 | 8 | 3839.55 | 1069.52 | -72.1% | 18288.5 | 4096 |
 
-四线程和八线程的收益伴随重复缺页下降；单线程原来就没有跨 epoch 复用机会，本次测到耗时上升。两次启动的结果保留在原始记录中，单线程差额的具体代码来源尚未定位。八线程完成同一工作量仍慢于单线程，MM 锁内的 apply 仍是串行的。
+四线程和八线程的收益伴随重复缺页下降。单线程原来就没有跨 epoch 复用机会，本次测到耗时上升，复测归因见第 4.4 节。八线程完成同一工作量仍慢于单线程，MM 锁内的 apply 仍是串行的。
 
 另在隔离检出中插桩，用宿主 CPU 120–143 分别运行严格 epoch 校验和允许复用的内核。八线程每轮均成功发布 4096 页。严格校验时，三轮中位数为 17646 次 prepare、13550 次 epoch 拒绝；复用时为 4096 次 prepare、3643 次跨 epoch 成功发布，三轮均无 Retry。其余线程数及 PTE/VMA、安装阶段的拒绝计数见同一份摘要。诊断计时不参与原生耗时比较。
 
 RV64 内核测试通过 253 项，LA64 通过 256 项，均无失败和跳过。两架构用户态均通过 `test-private-cache-backing`、`mm-transition-safety` 与 `syscall-test-exec-cache`，覆盖私有写隔离、跨核权限变更、discard、文件截断与执行页重新映射。`cargo xtask clippy --package starry-kernel` 通过 168 项检查。LA64 在本阶段只做功能验证。
+
+### 4.4 RV64 单线程回退
+
+相同 epoch 下，`prepared_fault_is_current()` 会检查 repair 状态和 MM 身份，然后沿用原有的 PTE 与 VMA 校验。4096 页首次读的诊断窗口中，每页都完成首次安装，跨 epoch 的慢路径命中零次。在宿主 CPU 152 上，旧版从进入 apply 到完成校验的中位耗时为 1.31 ms，新版为 2.03 ms。该区间包含函数调用和原有检查。[校验路径](../os/StarryOS/kernel/src/mm/aspace/mod.rs) · [分段测量摘要](results/fault-reuse-20261201/buildstorm-single-thread.json)
+
+最大的已定位差额在 `MutationGate::commit()` 移动事务回执时调用的两次 287 字节 `memcpy`。每次缺页各执行一次，两处合计在旧版两次启动中各耗时 2.12、2.15 ms，在新版各为 9.88、9.81 ms。两版复制循环的 10 条 RV64 指令逐字节相同。旧版循环完全落在一个 4 KiB 代码页内，新版循环从 `0xffffffff80e24fe8` 开始，位于下一页的分支 `0xffffffff80e25006` 向前回跳。QEMU 10.0.2 的 TCG 只对同页目标直接链接翻译块。独立来宾程序把相同指令分别放到这两种页内偏移，同一次启动交替测量，8192 次复制的中位耗时为 0.98 和 8.85 ms。[事务提交](../os/StarryOS/kernel/src/mm/aspace/mutation.rs) · [指令字节、地址与逐项结果](results/fault-reuse-20261201/buildstorm-single-thread.json)
+
+OpenSBI 的启动 hart 在各次启动间会变，StarryOS 将它编为逻辑 CPU 0。复测在启动后把这个 hart 显式绑定到宿主 CPU 152、158、174，在每颗核心各做九次无探针测量。基线和新版恰有一对启动都以 hart 7 为主核，在宿主 152 上分别为 141.53 和 153.67 ms。另一份诊断构建仅将同 epoch 校验内联、跨 epoch 判定移出调用者，保留所有检查和发布记账，复制循环也随链接布局移回同页，两次启动在宿主 152 上测得 143.68 和 144.02 ms。内联属性可用于复核归因，后续构建仍需检查最终 ELF 中的循环地址。[逻辑 CPU 编号](../platforms/someboot/src/smp/cpu_iter.rs) · [各核心与启动的中位数](results/fault-reuse-20261201/buildstorm-single-thread.json)
+
+另一份诊断构建合并了单页 apply 中的发布调用点，在发布完成后按原条件记账。该构建也让复制循环落回同页，两处复制合计降至 2.15 ms，但宿主 152 上的端到端中位数仍为 152.55 ms。代码布局还能改变其余路径的耗时，复制阶段的节省不能直接换算成整个缺页处理的收益。
+
+### 4.5 BuildStorm 正确性
+
+提交 `388c391` 使用比赛版 QEMU 10.0.2、8 GiB 内存和官方磁盘快照执行镜像内的 `/glibc/buildstorm_testcode.sh`。两个架构的工具链检查、小型构建和完整多核编译均成功，来宾脚本退出码均为 0。两台 VM 在互不重叠的高编号宿主核心上同时运行，各运行一次，表中秒数为脚本记录的编译耗时。[判分脚本](upstream/buildstorm/judge_buildstorm-glibc.py) · [镜像、内核与判分记录](results/fault-reuse-20261201/buildstorm-single-thread.json)
+
+| 架构 | vCPU | 宿主 CPU 池 | 编译耗时（s） | 产物（字节） | 自动判分 |
+| --- | ---: | --- | ---: | ---: | ---: |
+| RV64 | 8 | 100–119 | 698.83 | 1,681,000 | 180/180 |
+| LA64 | 12 | 120–147 | 542.58 | 1,714,568 | 180/180 |
