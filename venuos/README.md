@@ -30,6 +30,7 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [FILE-READ-PROBES-20261130.md](FILE-READ-PROBES-20261130.md) | 文件首次读的逐页发布成本、只读邻页批次与稀疏访问放大 |
 | [FAULT-PUBLICATION-20261130.md](FAULT-PUBLICATION-20261130.md) | 文件缺页准备和所有者发布的细分诊断、单 pin 内联试验 |
 | [LA64-MPROTECT-20261130.md](LA64-MPROTECT-20261130.md) | LA64 同权限保护快捷路径的专项对照与回归 |
+| [HOTSPOT-AUDIT-20261201.md](HOTSPOT-AUDIT-20261201.md) | 剩余疑点逐项复核、双架构缺页细分及 LA64 对齐与实际叶子因果对照 |
 | [CPU-MM-PROBES-20261130.md](CPU-MM-PROBES-20261130.md) | 双架构纯计算与内存专项、逐阶段成本及 RV64 页策略对照 |
 | [TRANSLATION-RECOVERY-20261130.md](TRANSLATION-RECOVERY-20261130.md) | 跨架构热访问对照、LA64 STLBPS 写入丢失与寄存器因果实验 |
 | [BUILDSTORM-STLB-20261130.md](BUILDSTORM-STLB-20261130.md) | STLBPS 临时修复后的双架构完整编译、三轮系统对照与参照差距 |

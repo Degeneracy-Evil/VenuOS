@@ -1,0 +1,33 @@
+{
+  "qemu": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-riscv64",
+  "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+  "args": [
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64,svvptc=on",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rootfs-rv64.img,snapshot=on",
+    "-bios",
+    "default",
+    "-device",
+    "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+    "-device",
+    "virtio-net-device,netdev=net0",
+    "-netdev",
+    "user,id=net0",
+    "-kernel",
+    "/home/wzy/Venuos/tmp/axbuild/external-elf/run-hlAmbA/starryos.bin",
+    "-initrd",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels/rv64/assets/rv64/starryos.initramfs.cpio",
+    "-L",
+    "/home/wzy/opt/qemu-10.0.2/share/qemu"
+  ],
+  "kernel_sha256": "447069ec52bd965c21b197ea3f8664bbe254cfdfe4a6be45c8ba568bf1bc72c1",
+  "initrd_sha256": "dbe6633dfeee21a84ccad57cd504bded60c7b0eb936bc67925effbe01379aee9"
+}

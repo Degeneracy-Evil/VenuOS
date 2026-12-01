@@ -1,0 +1,29 @@
+{
+  "state": "complete",
+  "completed": [
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rv64-private_rw",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rv64-protect_64k",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rv64-protect_2m",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rv64-protect_16m",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/la64-private_rw",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/la64-protect_64k",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/la64-protect_2m",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/la64-protect_16m"
+  ],
+  "current": {
+    "arch": "la64",
+    "case": "protect_16m"
+  },
+  "error": "AssertionError()",
+  "resume_history": [
+    {
+      "time": "2026-12-01T18:07:17.019068+08:00",
+      "old_sha256": "bcd0eb536321ed2620259fefec4244e5b4452128530f458f617ff2c7ebde2bde",
+      "new_sha256": "588221bec3f4097540f2bdc6bd993a9df4cc91d94ad897b4140c4a510b55f960",
+      "old_source": "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/driver-before-log-parse.py",
+      "reason": "The complete console has HOTSPOT_ records and a zero exit; the reused capture event stream filters them out. Parse full logs, preserve the initial failure, validate and recover the successful protected case without rerunning it. Later shell commands use a raw Python string for printf escapes.",
+      "recovered_run": "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rv64-protect_64k",
+      "unchanged": "Kernel patch, frozen ELF/firmware, images, program binary, workload argv and completed guest executions."
+    }
+  ]
+}

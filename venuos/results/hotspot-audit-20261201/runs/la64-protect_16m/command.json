@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-loongarch64-metrics.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/la64-protect_16m/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rootfs-la64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels/la64/assets/la64/starryos"
+  ],
+  "guest": "/glibc/busybox taskset 1 /venuos-protect-probe protect_16m; rc=$?; if [ \"$rc\" -eq 0 ]; then printf '\\nMICRO_RUN_%s\\n' PASS; else printf '\\nMICRO_RUN_%s:%s\\n' FAIL \"$rc\"; fi",
+  "arch": "la64",
+  "case": "protect_16m"
+}

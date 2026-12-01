@@ -1,0 +1,25 @@
+{
+  "created": "2026-12-01T18:21:34.445870+08:00",
+  "source_base": "9198b19",
+  "kernel_patch_sha256": "e707c7cb278f6e4b3f4794a2709ef6069cba5ee32b590d82fcbac19f5682d7ba",
+  "changed_feature": "starry-kernel/venuos-thp-aligned",
+  "base_config": "venuos/experiments/hotspot-audit/build-loongarch64-metrics.toml",
+  "candidate_config": "venuos/logs/hotspot-audit-20261201/build-loongarch64-aligned-metrics.toml",
+  "candidate_config_sha256": "b616e9ac6510fc65ebeb794ea2ff26c06e82717617bc184367e909a4386dc732",
+  "workload": "Unchanged protect.c ELF, image, eight mprotect operations per case, same repaired LA64 QEMU and affinity.",
+  "prediction": {
+    "protect_64k": {
+      "base_leaves_per_call": 16,
+      "huge_leaves_per_call": 0
+    },
+    "protect_2m": {
+      "base_leaves_per_call": 0,
+      "huge_leaves_per_call": 1
+    },
+    "protect_16m": {
+      "base_leaves_per_call": 0,
+      "huge_leaves_per_call": 8
+    }
+  },
+  "acceptance": "All 24 calls and their snapshot coverage, content, actual launches and immutable source digests pass. Compare leaf geometry; no native performance speedup claim."
+}

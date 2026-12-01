@@ -1,0 +1,1104 @@
+{
+  "passed": true,
+  "changed_feature": "starry-kernel/venuos-thp-aligned",
+  "rows": [
+    {
+      "arch": "la64",
+      "case": "protect_64k",
+      "measurements": [
+        {
+          "case": "protect_64k",
+          "stage": "protect",
+          "ns": 2824090,
+          "operations": 8
+        },
+        {
+          "case": "protect_64k",
+          "stage": "post_write",
+          "ns": 4229850,
+          "operations": 16,
+          "check": 176
+        }
+      ],
+      "inputs": [
+        {
+          "case": "protect_64k",
+          "length": 65536,
+          "operations": 8,
+          "address_mod_2m": 4096,
+          "page_size": 4096
+        }
+      ],
+      "histograms": {
+        "mm_plan_wait": {
+          "total_ns": 25720,
+          "max_ns": 25150,
+          "samples": 2
+        },
+        "mm_plan_hold": {
+          "total_ns": 38640,
+          "max_ns": 26840,
+          "samples": 2
+        },
+        "mm_apply_wait": {
+          "total_ns": 25630,
+          "max_ns": 25020,
+          "samples": 2
+        },
+        "mm_apply_hold": {
+          "total_ns": 12420,
+          "max_ns": 10780,
+          "samples": 2
+        },
+        "cache_publish_wait": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "cache_publish_hold": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_anon_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_anon_mapped": {
+          "total_ns": 90440,
+          "max_ns": 90440,
+          "samples": 1
+        },
+        "prepare_file_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_file_mapped": {
+          "total_ns": 15780,
+          "max_ns": 15780,
+          "samples": 1
+        },
+        "prepare_swap": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_other_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_other_mapped": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_handled": {
+          "total_ns": 570930,
+          "max_ns": 520650,
+          "samples": 2
+        },
+        "fault_retry": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_failed": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "local_tlb": {
+          "total_ns": 42260,
+          "max_ns": 32100,
+          "samples": 2
+        },
+        "remote_tlb": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_mm_pin": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_domain_ref": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "protect_gate": {
+          "total_ns": 48780,
+          "max_ns": 41500,
+          "samples": 8
+        },
+        "protect_prepare": {
+          "total_ns": 343410,
+          "max_ns": 217480,
+          "samples": 8
+        },
+        "protect_snapshot": {
+          "total_ns": 137440,
+          "max_ns": 50110,
+          "samples": 8
+        },
+        "protect_apply": {
+          "total_ns": 1085490,
+          "max_ns": 215670,
+          "samples": 8
+        },
+        "protect_commit": {
+          "total_ns": 724650,
+          "max_ns": 134760,
+          "samples": 8
+        },
+        "file_read_pin": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_reserve": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "cow_identity": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_finish": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_graph": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_preimage": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_pte_apply": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_prepare": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_apply": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_commit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_slow_paired": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_slow_unpaired": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_before_handoff": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_handoff_to_claim": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_claim_to_return": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_delivery_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_delivery_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_release_to_wake": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_wake_to_runnable": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_dispatch_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_dispatch_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_scheduler_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_other_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_missing_entry": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_out_of_order": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_balance_send_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        }
+      },
+      "counts": {
+        "protect_leaves": 128,
+        "protect_base_pages": 128,
+        "protect_4k_leaves": 128,
+        "protect_huge_leaves": 0
+      },
+      "shape": {
+        "leaves_per_call": 16.0,
+        "base_leaves_per_call": 16.0,
+        "huge_leaves_per_call": 0.0,
+        "represented_base_pages_per_call": 16.0
+      },
+      "directory": "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/aligned-runs/la64-protect_64k"
+    },
+    {
+      "arch": "la64",
+      "case": "protect_2m",
+      "measurements": [
+        {
+          "case": "protect_2m",
+          "stage": "protect",
+          "ns": 2304310,
+          "operations": 8
+        },
+        {
+          "case": "protect_2m",
+          "stage": "post_write",
+          "ns": 659570,
+          "operations": 512,
+          "check": 5632
+        }
+      ],
+      "inputs": [
+        {
+          "case": "protect_2m",
+          "length": 2097152,
+          "operations": 8,
+          "address_mod_2m": 0,
+          "page_size": 4096
+        }
+      ],
+      "histograms": {
+        "mm_plan_wait": {
+          "total_ns": 25350,
+          "max_ns": 24810,
+          "samples": 2
+        },
+        "mm_plan_hold": {
+          "total_ns": 53290,
+          "max_ns": 41640,
+          "samples": 2
+        },
+        "mm_apply_wait": {
+          "total_ns": 23670,
+          "max_ns": 23130,
+          "samples": 2
+        },
+        "mm_apply_hold": {
+          "total_ns": 12030,
+          "max_ns": 10340,
+          "samples": 2
+        },
+        "cache_publish_wait": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "cache_publish_hold": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_anon_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_anon_mapped": {
+          "total_ns": 91170,
+          "max_ns": 91170,
+          "samples": 1
+        },
+        "prepare_file_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_file_mapped": {
+          "total_ns": 15930,
+          "max_ns": 15930,
+          "samples": 1
+        },
+        "prepare_swap": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_other_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_other_mapped": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_handled": {
+          "total_ns": 592540,
+          "max_ns": 542850,
+          "samples": 2
+        },
+        "fault_retry": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_failed": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "local_tlb": {
+          "total_ns": 40110,
+          "max_ns": 30370,
+          "samples": 2
+        },
+        "remote_tlb": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_mm_pin": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_domain_ref": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "protect_gate": {
+          "total_ns": 47020,
+          "max_ns": 39840,
+          "samples": 8
+        },
+        "protect_prepare": {
+          "total_ns": 412990,
+          "max_ns": 216460,
+          "samples": 8
+        },
+        "protect_snapshot": {
+          "total_ns": 157570,
+          "max_ns": 68060,
+          "samples": 8
+        },
+        "protect_apply": {
+          "total_ns": 476690,
+          "max_ns": 134480,
+          "samples": 8
+        },
+        "protect_commit": {
+          "total_ns": 493090,
+          "max_ns": 101350,
+          "samples": 8
+        },
+        "file_read_pin": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_reserve": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "cow_identity": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_finish": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_graph": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_preimage": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_pte_apply": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_prepare": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_apply": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_commit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_slow_paired": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_slow_unpaired": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_before_handoff": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_handoff_to_claim": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_claim_to_return": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_delivery_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_delivery_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_release_to_wake": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_wake_to_runnable": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_dispatch_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_dispatch_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_scheduler_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_other_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_missing_entry": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_out_of_order": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_balance_send_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        }
+      },
+      "counts": {
+        "protect_leaves": 8,
+        "protect_base_pages": 4096,
+        "protect_4k_leaves": 0,
+        "protect_huge_leaves": 8
+      },
+      "shape": {
+        "leaves_per_call": 1.0,
+        "base_leaves_per_call": 0.0,
+        "huge_leaves_per_call": 1.0,
+        "represented_base_pages_per_call": 512.0
+      },
+      "directory": "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/aligned-runs/la64-protect_2m"
+    },
+    {
+      "arch": "la64",
+      "case": "protect_16m",
+      "measurements": [
+        {
+          "case": "protect_16m",
+          "stage": "protect",
+          "ns": 2541690,
+          "operations": 8
+        },
+        {
+          "case": "protect_16m",
+          "stage": "post_write",
+          "ns": 9179430,
+          "operations": 4096,
+          "check": 45056
+        }
+      ],
+      "inputs": [
+        {
+          "case": "protect_16m",
+          "length": 16777216,
+          "operations": 8,
+          "address_mod_2m": 0,
+          "page_size": 4096
+        }
+      ],
+      "histograms": {
+        "mm_plan_wait": {
+          "total_ns": 24630,
+          "max_ns": 24020,
+          "samples": 2
+        },
+        "mm_plan_hold": {
+          "total_ns": 54280,
+          "max_ns": 41610,
+          "samples": 2
+        },
+        "mm_apply_wait": {
+          "total_ns": 24720,
+          "max_ns": 24060,
+          "samples": 2
+        },
+        "mm_apply_hold": {
+          "total_ns": 12500,
+          "max_ns": 10600,
+          "samples": 2
+        },
+        "cache_publish_wait": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "cache_publish_hold": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_anon_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_anon_mapped": {
+          "total_ns": 99050,
+          "max_ns": 99050,
+          "samples": 1
+        },
+        "prepare_file_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_file_mapped": {
+          "total_ns": 15870,
+          "max_ns": 15870,
+          "samples": 1
+        },
+        "prepare_swap": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_other_missing": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "prepare_other_mapped": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_handled": {
+          "total_ns": 614990,
+          "max_ns": 568000,
+          "samples": 2
+        },
+        "fault_retry": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_failed": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "local_tlb": {
+          "total_ns": 31770,
+          "max_ns": 26520,
+          "samples": 2
+        },
+        "remote_tlb": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_mm_pin": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_domain_ref": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "protect_gate": {
+          "total_ns": 59010,
+          "max_ns": 51950,
+          "samples": 8
+        },
+        "protect_prepare": {
+          "total_ns": 443920,
+          "max_ns": 235880,
+          "samples": 8
+        },
+        "protect_snapshot": {
+          "total_ns": 163140,
+          "max_ns": 60150,
+          "samples": 8
+        },
+        "protect_apply": {
+          "total_ns": 725550,
+          "max_ns": 174730,
+          "samples": 8
+        },
+        "protect_commit": {
+          "total_ns": 442420,
+          "max_ns": 98230,
+          "samples": 8
+        },
+        "file_read_pin": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_reserve": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "cow_identity": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "file_finish": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_graph": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_preimage": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_pte_apply": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_prepare": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_owner_apply": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "fault_commit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_slow_paired": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_slow_unpaired": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_before_handoff": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_handoff_to_claim": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_claim_to_return": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_delivery_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_delivery_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_release_to_wake": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_wake_to_runnable": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_on_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_on_cpu_to_claim": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_dispatch_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_dispatch_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selected_to_on_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_scheduler": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_scheduler_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_other_cpu": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_missing_entry": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_selection_out_of_order": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_other_cpu_balance_split": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_other_cpu_balance_unsplit": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_runnable_to_balance_send": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        },
+        "pi_balance_send_to_selected": {
+          "total_ns": 0,
+          "max_ns": 0,
+          "samples": 0
+        }
+      },
+      "counts": {
+        "protect_leaves": 64,
+        "protect_base_pages": 32768,
+        "protect_4k_leaves": 0,
+        "protect_huge_leaves": 64
+      },
+      "shape": {
+        "leaves_per_call": 8.0,
+        "base_leaves_per_call": 0.0,
+        "huge_leaves_per_call": 8.0,
+        "represented_base_pages_per_call": 4096.0
+      },
+      "directory": "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/aligned-runs/la64-protect_16m"
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "protect_64k",
+      "control_shape": {
+        "leaves_per_call": 16.0,
+        "base_leaves_per_call": 16.0,
+        "huge_leaves_per_call": 0.0,
+        "represented_base_pages_per_call": 16.0
+      },
+      "aligned_shape": {
+        "leaves_per_call": 16.0,
+        "base_leaves_per_call": 16.0,
+        "huge_leaves_per_call": 0.0,
+        "represented_base_pages_per_call": 16.0
+      },
+      "control_address_mod_2m": 4096,
+      "aligned_address_mod_2m": 4096
+    },
+    {
+      "case": "protect_2m",
+      "control_shape": {
+        "leaves_per_call": 512.0,
+        "base_leaves_per_call": 512.0,
+        "huge_leaves_per_call": 0.0,
+        "represented_base_pages_per_call": 512.0
+      },
+      "aligned_shape": {
+        "leaves_per_call": 1.0,
+        "base_leaves_per_call": 0.0,
+        "huge_leaves_per_call": 1.0,
+        "represented_base_pages_per_call": 512.0
+      },
+      "control_address_mod_2m": 4096,
+      "aligned_address_mod_2m": 0
+    },
+    {
+      "case": "protect_16m",
+      "control_shape": {
+        "leaves_per_call": 519.0,
+        "base_leaves_per_call": 512.0,
+        "huge_leaves_per_call": 7.0,
+        "represented_base_pages_per_call": 4096.0
+      },
+      "aligned_shape": {
+        "leaves_per_call": 8.0,
+        "base_leaves_per_call": 0.0,
+        "huge_leaves_per_call": 8.0,
+        "represented_base_pages_per_call": 4096.0
+      },
+      "control_address_mod_2m": 4096,
+      "aligned_address_mod_2m": 0
+    }
+  ],
+  "scope": "Same ISA, exact frozen workload and image, only the existing alignment feature added. Validates leaf geometry and contents, not native speedup, all mmap modes or the full BuildStorm gap."
+}

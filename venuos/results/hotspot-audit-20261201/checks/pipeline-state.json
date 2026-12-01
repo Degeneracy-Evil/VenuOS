@@ -1,0 +1,92 @@
+{
+  "state": "failed",
+  "steps": [
+    {
+      "label": "build-rv64",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "build",
+        "--arch",
+        "riscv64",
+        "-c",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-riscv64-metrics.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "freeze-rv64",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels/rv64",
+        "freeze",
+        "--arch",
+        "rv64",
+        "--config",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-riscv64-metrics.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "build-la64",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "build",
+        "--arch",
+        "loongarch64",
+        "-c",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-loongarch64-metrics.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "freeze-la64",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels/la64",
+        "freeze",
+        "--arch",
+        "la64",
+        "--config",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-loongarch64-metrics.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "prepare",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs",
+        "prepare",
+        "--kernels",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels",
+        "--images-from",
+        "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "matrix",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs",
+        "matrix"
+      ],
+      "returncode": 1
+    }
+  ],
+  "pid": 400340,
+  "updated": "2026-12-01T18:04:53.620952+08:00",
+  "error": "RuntimeError(('matrix', 1))"
+}

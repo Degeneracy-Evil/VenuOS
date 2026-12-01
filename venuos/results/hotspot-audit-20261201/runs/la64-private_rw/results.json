@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "arch": "la64",
+  "case": "private_rw",
+  "rows": [
+    {
+      "case": "private_rw_map",
+      "sample": 1,
+      "ns": 302020,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    },
+    {
+      "case": "private_rw_first",
+      "sample": 1,
+      "ns": 446939540,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_hot",
+      "sample": 1,
+      "ns": 2590700,
+      "operations": 4096,
+      "bytes": 16777216,
+      "check": "a5a5a5a5a5a5a000"
+    },
+    {
+      "case": "private_rw_unmap",
+      "sample": 1,
+      "ns": 28764010,
+      "operations": 1,
+      "bytes": 16777216,
+      "check": "0000000000000000"
+    }
+  ],
+  "inputs": []
+}

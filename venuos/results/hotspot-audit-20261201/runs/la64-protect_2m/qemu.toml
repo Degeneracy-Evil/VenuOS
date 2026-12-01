@@ -1,0 +1,6 @@
+args = ["-machine", "virt", "-cpu", "la464", "-nographic", "-m", "8G", "-smp", "12", "-drive", "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs/rootfs-la64.img", "-device", "virtio-blk-pci,drive=disk0", "-device", "virtio-net-pci,netdev=net0", "-netdev", "user,id=net0"]
+uefi = true
+to_bin = true
+timeout = 600
+shell_check_steps = [{ shell_prefix = "# ", shell_cmd = "/glibc/busybox taskset 1 /venuos-protect-probe protect_2m; rc=$?; if [ \"$rc\" -eq 0 ]; then printf '\\nMICRO_RUN_%s\\n' PASS; else printf '\\nMICRO_RUN_%s:%s\\n' FAIL \"$rc\"; fi", success_regex = ["(?m)^MICRO_RUN_PASS\\s*$"] }]
+fail_regex = ["MICRO_FAIL", "(?m)^MICRO_RUN_FAIL", "(?i)panicked at", "(?m)^lockdep fatal violation"]

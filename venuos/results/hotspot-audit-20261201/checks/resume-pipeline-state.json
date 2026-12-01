@@ -1,0 +1,41 @@
+{
+  "state": "complete",
+  "steps": [
+    {
+      "label": "matrix-resume",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs",
+        "resume"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "analyze",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/hotspot-audit/analyze.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "clippy",
+      "command": [
+        "cargo",
+        "xtask",
+        "clippy",
+        "--package",
+        "starry-kernel",
+        "--package",
+        "venuos-fault-metrics"
+      ],
+      "returncode": 0
+    }
+  ],
+  "pid": 404306,
+  "updated": "2026-12-01T18:31:52.700456+08:00"
+}

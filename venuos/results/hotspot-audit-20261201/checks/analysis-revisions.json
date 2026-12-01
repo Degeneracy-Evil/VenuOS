@@ -1,0 +1,5 @@
+{
+  "final_aligned_analyzer": "venuos/experiments/hotspot-audit/analyze-alignment.py",
+  "retained_failure": "analyze-alignment-first.log",
+  "reason": "The initial strict config-path comparison compared the repository-relative plan path with the absolute path in the actual launch. Canonicalize recorded relative paths against the repository; retain the exact config-content/SHA and actual command checks. No guest runs, results or input bytes changed."
+}
