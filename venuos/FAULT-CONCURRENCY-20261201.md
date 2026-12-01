@@ -1,0 +1,79 @@
+# 同一地址空间的缺页并发
+
+在 `b7a6e3e`，StarryOS 已经能在地址空间（MM）锁外准备缺页所需的物理页和页表节点。两个线程访问不同页时，先提交的一方仍会让另一方丢弃准备结果。建议先让无关提交后的计划可以继续使用，再拆分 VMA 根发布与页表安装的同步边界。私有可写文件映射上的首次读另有减少缺页次数的空间，可以独立验证。
+
+## 1. 固定工作量下的并发代价
+
+本次在 RV64 比较 Venuos 与 Linux 6.12.116。两边使用相同的静态程序、ext4 测试数据和 STLBPS 修复版 QEMU，配置为 12 vCPU、8 GiB。每轮先用 `pread` 预热 16 MiB 文件，再建立新的可读写私有映射。工作线程分别绑核，各读互不重叠的一段，共触及 4096 个 4 KiB 页。两个系统各启动一次，每个线程数测三次，24 次内容校验均通过。
+
+| 同一 MM 的线程数 | Venuos 首次读中位数（ms） | Linux 首次读中位数（ms） | Venuos 的 pgfault 增量中位数 | Linux 的 pgfault 增量中位数 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 141.467 | 7.201 | 4096 | 259 |
+| 2 | 197.836 | 3.720 | 7258 | 259 |
+| 4 | 2112.005 | 1.959 | 11931 | 259 |
+| 8 | 3698.736 | 1.037 | 18609 | 259 |
+
+同样的 4096 次读，从一个线程增加到八个线程，Venuos 用时增至 26.1 倍，Linux 获得约 6.9 倍加速。时间从主线程放行计到最后一个工作线程完成读取；`/proc/vmstat` 的 `pgfault` 是全系统计数，采样窗口还包含线程收尾。它能反映缺页放大，区分 epoch 重试、页表路径冲突和锁等待则需要单独计数。本机实验归档为 `venuos/logs/fault-scale-kIzQZ7/`，其中 `summary.json` 保留逐轮数据和二进制摘要。该目录由 Git 忽略。本轮覆盖 RV64 热文件首次读，LA64 和 BuildStorm 的端到端收益仍待测量。
+
+## 2. 缺页路径的同步边界
+
+`MmPin` 在 MM mutex 内执行 plan，释放锁后准备文件页、物理帧和页表 deposit，再取得同一把锁执行 apply。普通缺页的候选取消和远程 TLB 服务已经能在锁外完成。并发改造可以沿用这些所有权转移点。[缺页入口与完成路径](../os/StarryOS/kernel/src/mm/aspace/lifecycle.rs)
+
+### 2.1 已提交的 VMA 根
+
+`AddrSpace::vma_root` 持有 path-copy AVL 的不可变根，旧快照可以跨锁存活。普通 fault 仍须在 MM mutex 内取得根并检查 VMA、swap 状态和 PTE。`MmInner::root` 发布的是调度器安装用的硬件页表根地址。两种根的生命周期和用途不同。部分 writer 会先替换 `vma_root`，提交失败时再恢复旧值；当前 mutex 遮住了这段临时状态。独立读入口只能向读者发布已提交的根。[地址空间与计划](../os/StarryOS/kernel/src/mm/aspace/mod.rs) · [advice 的提交与恢复](../os/StarryOS/kernel/src/mm/aspace/advice.rs)
+
+### 2.2 异页计划相互失效
+
+`page_fault_plan_is_current()` 先比较整个 MM 的 epoch，再重验目标 PTE 和 VMA。下面的交错只需要两个空叶项，即使两页属于不同 VMA 也会发生。[计划校验与安装](../os/StarryOS/kernel/src/mm/aspace/mod.rs)
+
+```mermaid
+sequenceDiagram
+    participant A as 线程 A（页 P）
+    participant M as 同一 MM
+    participant B as 线程 B（页 Q）
+    A->>M: 取得 epoch e 下的 P 计划
+    B->>M: 取得 epoch e 下的 Q 计划
+    Note over A,B: 各自在锁外完成 prepare
+    A->>M: 安装 P，提交到 e+1
+    B->>M: 尝试安装 Q
+    M-->>B: epoch 已变，取消并返回 Retry
+```
+
+B 此时尚未比较 Q 的 PTE。用户态 fault 返回后重试原指令，可能再次经历陷入、取页和取消。全局 epoch 同时供 receipt、TLB 确认和退休使用；需要缩小的是“什么变化会使这份计划失效”的判定范围。[用户态重试入口](../os/StarryOS/kernel/src/task/user.rs) · [MutationGate](../os/StarryOS/kernel/src/mm/aspace/mutation.rs)
+
+### 2.3 页表安装与失败恢复
+
+`apply_prepared_page_fault()` 持有整个 MM mutex。对 `Installed`，已有末级页表中的空叶项也会先取 `lock_structure()`，再取 PTE stripe。只读邻页批次也在 MM mutex 内执行 apply。底层 `try_map_page_with()` 接受独占的页表引用，`Frame::as_slice_mut()` 可以构造覆盖整张页表页的可变切片。两个虚拟地址落在不同 stripe，仍可能修改同一张末级表；放开外锁前必须解决页表页的存活和 Rust 引用的独占范围。[条带锁](../os/StarryOS/kernel/src/mm/aspace/domain.rs) · [deposit 安装](../memory/page-table-generic/src/table.rs) · [页表页访问](../memory/page-table-generic/src/frame.rs)
+
+单页路径在 PTE 安装后才调用 `publish_prepared_fault_owner()` 准备并发布 slot、rmap 与 provider 状态。`restore_mapping_preimage_ranges()` 在恢复目标范围后还会写回整棵 VMA 根和整份 `vm_stat`。若直接允许并行 apply，一个失败事务就可能覆盖另一事务已经提交的状态。邻页批次已经能预备 slot 并按已安装的叶项回退，可作为拆分单页路径的起点。[所有者发布与前像恢复](../os/StarryOS/kernel/src/mm/aspace/mod.rs) · [批次准备](../os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs) · [批次回退](../os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs)
+
+### 2.4 私有文件映射的读缺页
+
+`fault_around_window()` 同时检查本次访问和 VMA 的写权限。因此，即使线程只读，私有 RW 文件映射也会逐页处理。Linux 6.12.116 的 `do_read_fault()` 可以先尝试 `do_fault_around()`。单线程测量中两边的缺页数已相差约 16 倍，扩大邻页窗口又可能为稀疏读取安装大量用不到的页。[StarryOS 邻页条件](../os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs) · [Linux 读缺页路径](https://github.com/gregkh/linux/blob/v6.12.116/mm/memory.c#L5287-L5324) · [密集与稀疏首次读对照](FILE-READ-PROBES-20261130.md)
+
+## 3. 推荐补全顺序
+
+并发主线按以下三个阶段推进。每阶段先证明自己的状态边界，再用第一节的同一负载复测。第 3.4 节的邻页实验可以与主线并行，单独保留开关或对照版本，以便区分减少陷入次数和降低单次提交成本的收益。
+
+### 3.1 复用无关提交后的准备结果
+
+先保留 MM mutex 串行 apply，限定到普通 4 KiB 空叶项的首次安装。计划重验要覆盖映射身份和权限、目标页及父表路径、swap、文件 backing 和重叠的 pending TLB 请求。相同的最终权限或空 PTE 无法证明中间没有撤销、替换再重建；需要能识别目标范围经历过这些变化。全局提交 epoch 继续服务调度器和退休协议。
+
+用确定性交错验收：固定 A、B 在预先存在的末级表中对不同页完成 prepare，A 提交后 B 仍能用原候选成功，两个 slot 和 RSS 均正确。再在 B 提交前分别引入同页替换、撤权、discard 或未确认的 shootdown，确认旧候选被取消或等待确认，已发布的页保持有效。性能对照同时记录 prepare 次数、按原因区分的 Retry、成功叶数和耗时。
+
+### 3.2 发布可独立读取的已提交根
+
+让 writer 私有地构造 successor，在事务提交点发布可安全取得的 `Arc<VmaMap>`。读者取得根后即可查找 VMA；读取 swap 和 PTE 仍须遵守各自的同步协议。提交前失败继续保留旧根；已提交但 TLB 待确认的事务保留新视图和退休义务。读者从快照取得的权限须在安装点重验。
+
+验收时暂停一个已构造 successor 的 writer，让 reader 在提交前、失败回退后和成功发布后分别查找同一地址。读者只能取得对应的已提交版本；持有旧根的 fault 在并发撤权结束后也不能安装旧权限。
+
+### 3.3 开放已有末级表的异页安装
+
+先覆盖已有末级页表、空 4 KiB PTE、无 swap 和无重叠 TLB 义务的路径。为页表页提供可证明生命周期的访问能力，明确同表叶项的互斥粒度；中间表挂接、THP 拆分和页表拆除保留结构同步。把可失败的所有者准备前移，让 slot、rmap、RSS 增量与 receipt 有明确提交点，失败只撤销本事务的增量。硬件可见的 PTE 若须撤回，先完成对应失效再释放资源。
+
+验收需分别覆盖同一末级表和不同末级表的异页提交。用屏障固定一方在途、另一方提交，再向前者注入失败，核对后者的 PTE、slot、RSS、根和退休记录。另与 `munmap`、`mprotect`、fork 降权交错，确认写者能阻止新的重叠安装并等在途访问退出。跨线程进度、远程失效和回收应在 SMP QEMU 上验证。
+
+### 3.4 独立验证私有可写映射的邻页读取
+
+候选范围限定为读缺页、已驻留且 backing 有效的文件页，预装叶项只授予读权限。后续写入仍走 COW，保留 EOF、截断重验和稀疏读取的窗口约束。先核对首次写后私有内容与文件隔离，再分别测密集读取和稀疏读取的首次读耗时、实际安装页数及完整 map/read/unmap 周期。该组结果可独立决定邻页策略是否保留；异页 apply 的验收仍使用相同窗口策略比较。
