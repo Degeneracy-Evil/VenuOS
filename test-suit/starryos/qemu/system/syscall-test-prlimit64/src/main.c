@@ -39,6 +39,7 @@
 #define _GNU_SOURCE
 #include "test_framework.h"
 #include <sys/resource.h>
+#include <sys/syscall.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -71,9 +72,51 @@
 
 int test_rttime_soft_limit(void);
 
-int main(void)
+static void test_nproc(void)
 {
+    struct rlimit original;
+    int ret = syscall(SYS_prlimit64, 0, RLIMIT_NPROC, NULL, &original);
+    CHECK(ret == 0 && original.rlim_cur > 0 && original.rlim_max != RLIM_INFINITY &&
+          original.rlim_cur <= original.rlim_max, "initial NPROC is finite and positive");
+    if (ret != 0 || original.rlim_cur == 0)
+        return;
+
+    struct rlimit reduced = original;
+    reduced.rlim_cur--;
+    ret = syscall(SYS_prlimit64, 0, RLIMIT_NPROC, &reduced, NULL);
+    CHECK(ret == 0, "lower NPROC soft limit");
+    if (ret != 0)
+        return;
+
+    pid_t child = fork();
+    if (child == 0) {
+        struct rlimit inherited;
+        if (syscall(SYS_prlimit64, 0, RLIMIT_NPROC, NULL, &inherited) != 0 ||
+            inherited.rlim_cur != reduced.rlim_cur || inherited.rlim_max != reduced.rlim_max)
+            _exit(1);
+        inherited.rlim_cur = 0;
+        if (syscall(SYS_prlimit64, 0, RLIMIT_NPROC, &inherited, NULL) != 0)
+            _exit(2);
+        execl("/proc/self/exe", "test-prlimit64", "--check-zero-nproc", (char *)NULL);
+        _exit(3);
+    }
+    int status;
+    CHECK(child > 0 && waitpid(child, &status, 0) == child &&
+          WIFEXITED(status) && WEXITSTATUS(status) == 0,
+          "fork inherits NPROC and exec preserves an explicit zero");
+    CHECK_RET(syscall(SYS_prlimit64, 0, RLIMIT_NPROC, &original, NULL), 0,
+              "restore parent NPROC");
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "--check-zero-nproc") == 0) {
+        struct rlimit limit;
+        return syscall(SYS_prlimit64, 0, RLIMIT_NPROC, NULL, &limit) != 0 ||
+               limit.rlim_cur != 0 || limit.rlim_max == 0;
+    }
     TEST_START("prlimit64 enforcement");
+    test_nproc();
     CHECK(test_rttime_soft_limit() == 0,
           "RTTIME advances the shared limit and queues a process SIGXCPU");
 

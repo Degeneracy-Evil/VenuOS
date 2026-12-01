@@ -607,3 +607,9 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `fault_around_window` 在已有地址空间锁内读取 `VmaAdvicePolicy`。顺序建议沿用原窗口，随机建议只处理需求页。普通建议检查同一 VMA、同一对齐窗口内紧邻地址的映射槽，要求映射身份匹配、槽已发布且驻留类型为文件页。每个新窗口独立判断，前一窗口预装的尾页不会让后续每隔 32 页的访问误触发批量安装。此判定借用 `perf/fault-concurrency-20261201` 的邻页思路，把证据限制在当前窗口；现有映射槽和 VMA 提供所需状态，免于分配访问历史或新增锁。邻页仍走原缺页准备、权限及 EOF 校验、发布与竞争取消路径。
 
 普通连续扫描每个新窗口可能增加一次需求缺页，以此换取稀疏访问的低开销。专项验收比较 `private_ro_sparse_first` 和 `private_ro_first`，目标分别为耗时减少至少 50% 和退化至多 5%。接缝沿用 `DEVELOPMENT.md` 第 4 节第 18、31 项及已有台账中的 `kernel/Cargo.toml`、`aspace/vma.rs`、`aspace/lifecycle/fault_around.rs`；针对现有映射槽与文件页的测试接缝为 `aspace/lifecycle/fault_around/batch.rs` 和 `aspace/backend/cow.rs`。
+
+## 69. 初始进程的用户进程数限制
+
+`task/resources.rs::initial_nproc_limit` 复用启动分配器的空闲物理内存区间和 StarryOS 创建用户线程时配置的内核栈大小。总栈预算取内存的八分之一，线程数限制到 20 至 `FUTEX_TID_MASK`，再取一半作为初始软、硬上限。两个比赛架构的内核栈均为 256 KiB。该数值用于资源限制查询；按真实 UID 统计线程并在创建时执行配额是独立的实现工作。[Linux 6.12 初始化规则](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c#L1001)
+
+`entry.rs` 在首个进程发布前设置初值。普通 `clone` 在调用者的资源限制写锁下读取 `RLIMIT_NPROC` 软、硬限值，并在发布子进程前设置其独立副本；同组线程共享同一个进程的资源限制表，`exec` 保留该表。已有 `syscall-test-prlimit64` 用例核对初始查询、子进程继承及显式零经 `exec` 后的结果。变更路径见开发规范第 4 节第 76 项。

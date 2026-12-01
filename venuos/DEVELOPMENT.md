@@ -187,6 +187,8 @@
 
 75. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 可通过默认关闭的 `venuos-fork-defer-flush`，仅在 RV64 为从未安装的 fork 子页表复用 `MapConfig::flush=false`；首次安装仍刷新传入 ASID，父 COW 降权和全部回滚/退休义务不变。设计与验证见 `FORK-PTE-FLUSH-20261129.md`。
 
+76. `os/StarryOS/kernel/src/{entry.rs,task/resources.rs,syscall/task/clone.rs}` 在创建首个用户进程时计算 `RLIMIT_NPROC` 初值，派生新进程时从调用者的既有资源限制表继承软硬限值。回归在 `test-suit/starryos/qemu/system/syscall-test-prlimit64/src/main.c`。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

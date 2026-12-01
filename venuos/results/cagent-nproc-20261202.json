@@ -1,0 +1,259 @@
+{
+  "source_commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "patch_sha256": "f9bce28987879735f0940ac9615958b86e4052bb316f75a87611fa9775d98f69",
+  "scope": "Unmodified contest CAgent on the corrected initial resource limit. Correctness run; concurrent host-only static checks make these case times unsuitable for performance comparison.",
+  "architectures": {
+    "rv64": {
+      "kernel_sha256": "157dfc58400b6df4dc990072334bf762a91cb8c444279ff2cd4723532c16d390",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "cagent": {
+        "arch": "rv64",
+        "commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+        "runner_ok": true,
+        "complete": true,
+        "passed": 8,
+        "total": 10,
+        "score": 155.1,
+        "script_exit": 0
+      },
+      "cases": [
+        {
+          "name": "cagent factorial",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 818,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent date",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 957,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent network",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 1099,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent cpu",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 923,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent kernel",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 944,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent fs-create",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 799,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-readwrite",
+          "pass": 0,
+          "total": 1,
+          "score": 0,
+          "exec_time_ms": 1036,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-directory",
+          "pass": 0,
+          "total": 1,
+          "score": 0,
+          "exec_time_ms": 1090,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-search",
+          "pass": 1,
+          "total": 1,
+          "score": 29.7,
+          "exec_time_ms": 1065,
+          "difficulty": "hard"
+        },
+        {
+          "name": "cagent fs-usage",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 857,
+          "difficulty": "medium"
+        }
+      ],
+      "prlimit64_checks": {
+        "red": {
+          "exit": 1,
+          "passed": 44,
+          "failed": 1,
+          "nproc": [
+            "initial NPROC is finite and positive | errno=0 (No error information)"
+          ]
+        },
+        "green": {
+          "exit": 0,
+          "passed": 48,
+          "failed": 0,
+          "nproc": [
+            "initial NPROC is finite and positive",
+            "lower NPROC soft limit",
+            "fork inherits NPROC and exec preserves an explicit zero",
+            "restore parent NPROC (ret=0)"
+          ]
+        }
+      },
+      "initial_process_limit": {
+        "SOFT": 2034,
+        "HARD": 2034,
+        "SYSCONF": 2034
+      }
+    },
+    "la64": {
+      "kernel_sha256": "da66600a8ffdafe05f204a87f0604590ee313892db0833530e74c7c0621d6d3d",
+      "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+      "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "cagent": {
+        "arch": "la64",
+        "commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+        "runner_ok": true,
+        "complete": true,
+        "passed": 8,
+        "total": 10,
+        "score": 155.1,
+        "script_exit": 0
+      },
+      "cases": [
+        {
+          "name": "cagent factorial",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 537,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent date",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 655,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent network",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 1054,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent cpu",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 655,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent kernel",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 635,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent fs-create",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 552,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-readwrite",
+          "pass": 0,
+          "total": 1,
+          "score": 0,
+          "exec_time_ms": 764,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-directory",
+          "pass": 0,
+          "total": 1,
+          "score": 0,
+          "exec_time_ms": 885,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-search",
+          "pass": 1,
+          "total": 1,
+          "score": 29.7,
+          "exec_time_ms": 787,
+          "difficulty": "hard"
+        },
+        {
+          "name": "cagent fs-usage",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 559,
+          "difficulty": "medium"
+        }
+      ],
+      "prlimit64_checks": {
+        "red": {
+          "exit": 1,
+          "passed": 44,
+          "failed": 1,
+          "nproc": [
+            "initial NPROC is finite and positive | errno=0 (No error information)"
+          ]
+        },
+        "green": {
+          "exit": 0,
+          "passed": 48,
+          "failed": 0,
+          "nproc": [
+            "initial NPROC is finite and positive",
+            "lower NPROC soft limit",
+            "fork inherits NPROC and exec preserves an explicit zero",
+            "restore parent NPROC (ret=0)"
+          ]
+        }
+      },
+      "initial_process_limit": {
+        "SOFT": 1984,
+        "HARD": 1984,
+        "SYSCONF": 1984
+      }
+    }
+  },
+  "clippy": {
+    "package": "starry-kernel",
+    "checks": 168,
+    "failed": 0,
+    "skipped": 0
+  }
+}
