@@ -34,6 +34,8 @@ mod lazy_reclaim_axtest;
 
 #[cfg(feature = "venuos-fault-around")]
 mod fault_around;
+mod leaf;
+pub use leaf::SharedAddrSpace;
 mod populate;
 pub(crate) use populate::PopulateAccess;
 
@@ -358,7 +360,7 @@ impl PublishedVmas {
 
 struct MmInner {
     published_vmas: Arc<PublishedVmas>,
-    aspace: Arc<Mutex<AddrSpace>>,
+    aspace: Arc<SharedAddrSpace>,
     id: AddressSpaceId,
     root: AtomicUsize,
     epoch: Arc<AtomicU64>,
@@ -771,7 +773,7 @@ pub struct MmHandle {
 
 impl MmHandle {
     /// Creates the first user owner for an address space.
-    pub(crate) fn from_arc(aspace: Arc<Mutex<AddrSpace>>) -> Result<Self, MmCreateError> {
+    pub(crate) fn from_arc(aspace: Arc<SharedAddrSpace>) -> Result<Self, MmCreateError> {
         let epoch = aspace.lock().vm_epoch().get();
         Self::from_arc_with_tag(aspace, allocate_default_tag(epoch))
     }
@@ -780,7 +782,7 @@ impl MmHandle {
     /// The default [`Self::from_arc`] path selects tagged or full-flush mode
     /// from the architecture capability probe used by the shared allocator.
     pub(crate) fn from_arc_with_tag(
-        aspace: Arc<Mutex<AddrSpace>>,
+        aspace: Arc<SharedAddrSpace>,
         tag: AddressSpaceTag,
     ) -> Result<Self, MmCreateError> {
         let (id, root, epoch, epoch_source, active_mask, published_vmas) = {
@@ -1191,15 +1193,7 @@ impl MmPin {
             }
         };
         let mut attempt = prepared.into_apply_attempt();
-        #[cfg(feature = "venuos-fault-metrics")]
-        let outcome = measure_lock(
-            LockSite::MmApply,
-            self.id().get(),
-            || self.0.aspace.lock(),
-            |aspace| aspace.apply_prepared_page_fault(&mut attempt),
-        );
-        #[cfg(not(feature = "venuos-fault-metrics"))]
-        let outcome = self.0.aspace.lock().apply_prepared_page_fault(&mut attempt);
+        let outcome = self.0.aspace.apply_fault(&mut attempt);
         let flush = |request, targets: &Arc<AtomicUsize>| {
             #[cfg(feature = "venuos-fault-metrics")]
             let timer = Timer::start();
@@ -1300,7 +1294,7 @@ impl MmPin {
 }
 
 impl Deref for MmPin {
-    type Target = Mutex<AddrSpace>;
+    type Target = SharedAddrSpace;
 
     fn deref(&self) -> &Self::Target {
         &self.0.aspace
@@ -1931,7 +1925,7 @@ mod tests {
 
     #[axtest::axtest]
     fn failed_direct_reclaim_preserves_repair_ownership() {
-        let aspace = Arc::new(Mutex::new(
+        let aspace = Arc::new(SharedAddrSpace::new(
             AddrSpace::new_empty(VirtAddr::from(0x7400_0000), 0x1000).unwrap(),
         ));
         let handle = MmHandle::from_arc(aspace).unwrap();
@@ -1974,7 +1968,9 @@ mod tests {
         use super::super::{MutationError, TlbRange};
 
         let start = VirtAddr::from(0x7500_0000);
-        let aspace = Arc::new(Mutex::new(AddrSpace::new_empty(start, 0x2000).unwrap()));
+        let aspace = Arc::new(SharedAddrSpace::new(
+            AddrSpace::new_empty(start, 0x2000).unwrap(),
+        ));
         let handle = MmHandle::from_arc(aspace).unwrap();
         let pin = handle.pin().unwrap();
         {
@@ -2076,7 +2072,9 @@ mod tests {
         use super::super::{MutationError, TlbRange};
 
         let start = VirtAddr::from(0x7600_0000);
-        let aspace = Arc::new(Mutex::new(AddrSpace::new_empty(start, 0x1000).unwrap()));
+        let aspace = Arc::new(SharedAddrSpace::new(
+            AddrSpace::new_empty(start, 0x1000).unwrap(),
+        ));
         let handle = MmHandle::from_arc(aspace).unwrap();
         let pin = handle.pin().unwrap();
         {
@@ -2132,7 +2130,7 @@ mod tests {
 
     #[axtest::axtest]
     fn abandoned_activation_retains_the_unproved_hardware_root() {
-        let aspace = Arc::new(Mutex::new(
+        let aspace = Arc::new(SharedAddrSpace::new(
             AddrSpace::new_empty(VirtAddr::from(0x7300_0000), 0x1000).unwrap(),
         ));
         let handle = MmHandle::from_arc(aspace).unwrap();
@@ -2302,7 +2300,7 @@ mod tests {
 
     #[axtest::axtest]
     fn activation_and_mutation_share_active_cpu_mask() {
-        let aspace = Arc::new(Mutex::new(
+        let aspace = Arc::new(SharedAddrSpace::new(
             AddrSpace::new_empty(ax_memory_addr::VirtAddr::from_usize(0x1000), 0x1000).unwrap(),
         ));
         let mutation_targets = aspace.lock().tlb_targets();
@@ -2352,7 +2350,9 @@ mod tests {
         let start = VirtAddr::from(0x4000);
         let size = 5 * PAGE_SIZE_4K;
         let rights = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
-        let aspace = Arc::new(Mutex::new(AddrSpace::new_empty(start, size).unwrap()));
+        let aspace = Arc::new(SharedAddrSpace::new(
+            AddrSpace::new_empty(start, size).unwrap(),
+        ));
         let handle = MmHandle::from_arc(aspace.clone()).unwrap();
         aspace
             .lock()
@@ -2464,7 +2464,7 @@ mod tests {
                 MappingOperation::new_alloc(va, PAGE_SIZE_4K, "[vma-reader]"),
             )
             .unwrap();
-        let handle = MmHandle::from_arc(Arc::new(Mutex::new(space))).unwrap();
+        let handle = MmHandle::from_arc(Arc::new(SharedAddrSpace::new(space))).unwrap();
         let pin = handle.pin().unwrap();
         let old = pin.vma_map_snapshot();
         let range = VirtAddrRange::from_start_size(va, PAGE_SIZE_4K);
@@ -2506,7 +2506,7 @@ mod tests {
 
     #[axtest::axtest]
     fn completed_root_switch_is_not_frozen_into_a_new_tlb_obligation() {
-        let aspace = Arc::new(Mutex::new(
+        let aspace = Arc::new(SharedAddrSpace::new(
             AddrSpace::new_empty(ax_memory_addr::VirtAddr::from_usize(0x1000), 0x1000).unwrap(),
         ));
         let handle = MmHandle::from_arc(aspace.clone()).unwrap();
@@ -2531,7 +2531,7 @@ mod tests {
 
     #[axtest::axtest]
     fn last_user_owner_cannot_reclaim_an_active_address_space() {
-        let aspace = Arc::new(Mutex::new(
+        let aspace = Arc::new(SharedAddrSpace::new(
             AddrSpace::new_empty(ax_memory_addr::VirtAddr::from_usize(0x1000), 0x1000).unwrap(),
         ));
         let handle = MmHandle::from_arc(aspace.clone()).unwrap();
@@ -2569,7 +2569,7 @@ mod tests {
 
     #[axtest::axtest]
     fn pinned_exit_continuation_can_run_while_the_mm_is_retiring() {
-        let aspace = Arc::new(Mutex::new(
+        let aspace = Arc::new(SharedAddrSpace::new(
             AddrSpace::new_empty(ax_memory_addr::VirtAddr::from_usize(0x1000), 0x1000).unwrap(),
         ));
         let handle = MmHandle::from_arc(aspace).unwrap();
@@ -2608,7 +2608,7 @@ mod tests {
 
     #[axtest::axtest]
     fn retire_permit_revalidates_quiescence_under_the_lifecycle_gate() {
-        let aspace = Arc::new(Mutex::new(
+        let aspace = Arc::new(SharedAddrSpace::new(
             AddrSpace::new_empty(ax_memory_addr::VirtAddr::from_usize(0x1000), 0x1000).unwrap(),
         ));
         let handle = MmHandle::from_arc(aspace).unwrap();

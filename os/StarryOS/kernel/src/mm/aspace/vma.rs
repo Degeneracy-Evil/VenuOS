@@ -336,6 +336,11 @@ impl VmaAdvicePolicy {
         dont_dump: false,
     };
 
+    #[cfg(feature = "venuos-fault-around")]
+    pub(super) const fn access_pattern(self) -> VmaAccessPattern {
+        self.access_pattern
+    }
+
     pub const fn dont_fork(self) -> bool {
         self.dont_fork
     }

@@ -1676,7 +1676,7 @@ fn futex_publication_guard_is_transactional_for_test() -> bool {
         .expect("futex publication probe must reserve a TGID");
     let mut aspace = crate::mm::new_user_aspace_empty().expect("test MM must be allocated");
     crate::mm::copy_from_kernel(&mut aspace).expect("test MM must retain kernel mappings");
-    let mm = crate::mm::MmHandle::from_arc(Arc::new(crate::sync::Mutex::new(aspace)))
+    let mm = crate::mm::MmHandle::from_arc(Arc::new(crate::mm::SharedAddrSpace::new(aspace)))
         .expect("test MM identity must be unique");
     let parent = TidNumber::from(identity.root_number());
     let process = ProcessData::new(

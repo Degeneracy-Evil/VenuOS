@@ -24,7 +24,7 @@ use crate::{
     StarryError, StarryResult,
     config::USER_HEAP_BASE,
     mm::{ProcessVmStat, ProcessVmStatSnapshot, UserVirtualAddressLayout},
-    sync::{LockdepMutexExt, Mutex, RawSpinLock, try_reserve_irq_vec},
+    sync::{RawSpinLock, try_reserve_irq_vec},
 };
 
 fn complete_page_fault_with(
@@ -3207,6 +3207,15 @@ impl AddrSpace {
         operation: &MappingOperation,
         publication: PreparedSlotPublication,
     ) -> StarryResult {
+        self.apply_slot_publication_with(operation, publication, MappingSlot::publish)
+    }
+
+    fn apply_slot_publication_with(
+        &mut self,
+        operation: &MappingOperation,
+        publication: PreparedSlotPublication,
+        publish: impl FnOnce(&MappingSlot) -> bool,
+    ) -> StarryResult {
         let PreparedSlotPublication {
             key,
             previous,
@@ -3244,7 +3253,7 @@ impl AddrSpace {
             return Err(StarryError::BadState);
         }
 
-        if !replacement.publish() {
+        if !publish(&replacement) {
             if let Some(previous) = previous
                 && (!previous.restore() || self.mapping_slots.insert(key, previous).is_some())
             {
@@ -7649,17 +7658,17 @@ impl AddrSpace {
     /// Memfd shared-writable deltas are prepared while the unpublished child
     /// is built and applied only after the child's receipt is published.
     /// (`CLONE_VM` shares one address space and does not duplicate VMAs here.)
-    pub fn try_clone(&mut self) -> StarryResult<Arc<Mutex<Self>>> {
+    pub fn try_clone(&mut self) -> StarryResult<Arc<SharedAddrSpace>> {
         // Capture every fallible parent-side allocation and PTE preimage before
         // constructing the child. No published parent state changes in this
         // phase, so a child preparation failure is a true abort.
         let parent_mutation = self.prepare_fork_parent_mutation()?;
-        let new_aspace = Arc::new(Mutex::new(Self::new_with_layout(self.layout)?));
+        let new_aspace = Arc::new(SharedAddrSpace::new(Self::new_with_layout(self.layout)?));
 
         // The caller holds the source AddrSpace lock while this fresh AddrSpace
         // is being populated. The new lock is not published yet, so this is a
         // structured source -> cloned-address-space nesting.
-        let mut guard = new_aspace.lock_nested(CLONED_ADDR_SPACE_LOCK_SUBCLASS);
+        let mut guard = new_aspace.lock_unpublished_child(CLONED_ADDR_SPACE_LOCK_SUBCLASS);
         guard.heap = self.heap;
         guard.executable_data = self.executable_data;
         guard.executable_file = self.executable_file.clone();

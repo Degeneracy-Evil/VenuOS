@@ -191,6 +191,9 @@
 77. `os/StarryOS/kernel/src/mm/aspace/{mod.rs,backend/mod.rs,lifecycle.rs,lifecycle/fault_around/batch/apply.rs}` 的缺页发布接缝可记录连续的 4 KiB 空叶安装，供已准备好的匿名或有缓存 backing 的 COW 页在原 MM 锁内重验。权限变更、替换和 pending TLB 继续使用既有事务；验收见 [同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
 78. `os/StarryOS/kernel/src/mm/aspace/{mod.rs,lifecycle.rs,advice.rs}` 的 VMA 提交接缝可向持有 `MmPin` 的读者发布持久树根。元数据事务负责替换已提交根，缺页读者在 MM mutex 外遍历树，在锁内重验。见[同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
 
+79. `memory/page-table-generic` 的 deposit 可在层级受保护时单独访问已有末级表中的一个 4 KiB 描述符。Starry 的 `SharedAddrSpace` 负责普通访问与异页安装之间的互斥，MM 构造、fork、exec 及持有者使用同一入口。映射所有者和回执的提交范围见[异页安装](FAULT-CONCURRENCY-20261201.md#61-安装与撤回)。
+80. Starry 的缓存 COW 后端及缺页窗口可按独立 feature 对私有可写文件映射预装只读邻页，策略依据 VMA 读模式及相邻文件 slot。见[私有文件读窗口](FAULT-CONCURRENCY-20261201.md#62-私有文件读窗口)。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

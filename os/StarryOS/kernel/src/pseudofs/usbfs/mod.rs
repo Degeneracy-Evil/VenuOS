@@ -2368,7 +2368,8 @@ mod reap_tests {
         let mut aspace = crate::mm::new_user_aspace_empty().unwrap();
         // This thread actually installs its MM, unlike metadata-only host tests.
         crate::mm::copy_from_kernel(&mut aspace).unwrap();
-        let mm = crate::mm::MmHandle::from_arc(Arc::new(Mutex::new(aspace))).unwrap();
+        let mm = crate::mm::MmHandle::from_arc(Arc::new(crate::mm::SharedAddrSpace::new(aspace)))
+            .unwrap();
         let process = ProcessData::new(
             Process::new_for_axtest(identity.clone()),
             identity.clone(),

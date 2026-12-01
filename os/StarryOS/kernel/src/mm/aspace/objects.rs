@@ -575,36 +575,44 @@ impl PageObject {
         mappings != 0 && self.rmap.all_mappings_belong_to(mm_id, mappings)
     }
 
+    pub(super) fn reserve_slot_graph(
+        &self,
+    ) -> Result<MappingGraphReservation<'_>, MappingGraphError> {
+        self.rmap.prepare_replace(1)
+    }
+
     fn publish_slot_graph(&self, key: MappingSlotKey) -> bool {
-        let Ok(mut reservation) = self.rmap.prepare_replace(1) else {
+        let Ok(mut reservation) = self.reserve_slot_graph() else {
             return false;
         };
-        let published = {
-            let _graph = self.mapping_graph.lock_irqsave();
-            if !matches!(self.state(), PageState::Present | PageState::LazyFree) {
-                false
-            } else {
-                let current = self.mapping_refs.load(Ordering::Acquire);
-                let Some(next) = current.checked_add(1) else {
-                    return false;
-                };
-                match self.rmap.replace_reserved(&[], &[key], &mut reservation) {
-                    Err(_) => false,
-                    Ok(()) if !matches!(self.state(), PageState::Present | PageState::LazyFree) => {
-                        let _ = self.rmap.replace_reserved(&[key], &[], &mut reservation);
-                        false
-                    }
-                    Ok(()) => {
-                        self.mapping_refs.store(next, Ordering::Release);
-                        true
-                    }
+        self.publish_slot_graph_reserved(key, &mut reservation)
+    }
+
+    fn publish_slot_graph_reserved(
+        &self,
+        key: MappingSlotKey,
+        reservation: &mut MappingGraphReservation<'_>,
+    ) -> bool {
+        let _graph = self.mapping_graph.lock_irqsave();
+        if !matches!(self.state(), PageState::Present | PageState::LazyFree) {
+            false
+        } else {
+            let current = self.mapping_refs.load(Ordering::Acquire);
+            let Some(next) = current.checked_add(1) else {
+                return false;
+            };
+            match self.rmap.replace_reserved(&[], &[key], reservation) {
+                Err(_) => false,
+                Ok(()) if !matches!(self.state(), PageState::Present | PageState::LazyFree) => {
+                    let _ = self.rmap.replace_reserved(&[key], &[], reservation);
+                    false
+                }
+                Ok(()) => {
+                    self.mapping_refs.store(next, Ordering::Release);
+                    true
                 }
             }
-        };
-        // Preparation may leave the old vector allocation in the token.
-        // Release it only after the IRQ-saving graph guard has gone away.
-        drop(reservation);
-        published
+        }
     }
 
     fn detach_slot_graph(&self, key: MappingSlotKey) -> bool {
@@ -1077,6 +1085,13 @@ impl MappingSlot {
     }
 
     pub(crate) fn publish(&self) -> bool {
+        let Ok(mut reservation) = self.page.reserve_slot_graph() else {
+            return false;
+        };
+        self.publish_reserved(&mut reservation)
+    }
+
+    pub(super) fn publish_reserved(&self, reservation: &mut MappingGraphReservation<'_>) -> bool {
         if self
             .state
             .compare_exchange(
@@ -1089,10 +1104,13 @@ impl MappingSlot {
         {
             return false;
         }
-        if self.page.publish_slot_graph(MappingSlotKey {
-            space_id: self.mm_id,
-            va: self.va,
-        }) {
+        if self.page.publish_slot_graph_reserved(
+            MappingSlotKey {
+                space_id: self.mm_id,
+                va: self.va,
+            },
+            reservation,
+        ) {
             true
         } else {
             let _ = self.state.compare_exchange(

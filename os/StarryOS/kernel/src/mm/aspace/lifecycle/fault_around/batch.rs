@@ -7,10 +7,10 @@ use ax_memory_addr::{PAGE_SIZE_4K, VirtAddr, VirtAddrRange};
 use ax_runtime::hal::{paging::MappingFlags, trap::PageFaultFlags};
 
 use crate::mm::aspace::{
-    AddrSpace, FaultPteSnapshot, FaultResult, MappingDelta, MappingSlot, MappingSlotKey, MmPin,
-    PageFaultApplyAttempt, PageFaultApplyOutcome, PageOrder, PreparedPageFault,
-    PreparedSlotPublication, ResidentDelta, RssKind,
-    backend::{MappingMutationContext, ProviderPublication, PteOwnerTransition},
+    AddrSpace, FaultPteSnapshot, FaultResult, MappingDelta, MappingSlotKey, MmPin,
+    PageFaultApplyAttempt, PageFaultApplyOutcome, PreparedPageFault, PreparedSlotPublication,
+    ResidentDelta, RssKind,
+    backend::{MappingMutationContext, ProviderPublication},
     objects::PageObject,
     vma::MappingId,
 };
@@ -34,45 +34,15 @@ struct PreparedReadBatch {
 impl PreparedReadLeaf {
     fn reserve_slot(prepared: &PreparedPageFault) -> Option<PreparedSlotPublication> {
         let owner = prepared.materialization.owner()?;
-        if owner.transition != PteOwnerTransition::Installed
-            || owner.provider_publication != ProviderPublication::Pending
-            || owner.page_size != PAGE_SIZE_4K
-            || owner.va != prepared.plan.range.start
-            || owner.paddr != owner.page.frame().paddr()
-            || owner.page.frame().size() != PAGE_SIZE_4K
+        if owner.provider_publication != ProviderPublication::Pending
             || owner.resident_kind != Some(RssKind::File)
-            || prepared.materialization.satisfied_pages() != 1
-            || prepared.map_deposit.is_none()
             || prepared.materialization.pte_flags().is_none_or(|flags| {
                 !flags.contains(MappingFlags::READ) || flags.contains(MappingFlags::WRITE)
             })
         {
             return None;
         }
-        let slot = MappingSlot::new_with_frame_offset(
-            prepared.plan.operation.mapping_id(),
-            prepared.plan.space_id,
-            owner.va,
-            PageOrder::BASE,
-            owner.page.clone(),
-            0,
-            owner.resident_kind,
-        )?;
-        Some(PreparedSlotPublication {
-            key: MappingSlotKey {
-                space_id: prepared.plan.space_id,
-                va: owner.va,
-            },
-            previous: None,
-            replacement: Some(Arc::new(slot)),
-            resident_kind: owner.resident_kind,
-            provider_publication: owner.provider_publication,
-            mapping_delta: MappingDelta {
-                attached: 1,
-                ..MappingDelta::default()
-            },
-            resident_delta: ResidentDelta::for_pages(owner.resident_kind, 1),
-        })
+        prepared.fresh_slot_publication()
     }
 }
 
@@ -166,7 +136,7 @@ impl MmPin {
                     && plan.swapped.is_none()
                     && plan.range.size() == PAGE_SIZE_4K
                     && plan.vma_flags.contains(MappingFlags::READ)
-                    && !plan.vma_flags.contains(MappingFlags::WRITE)
+                    && plan.can_read_cached_neighbours()
                 {
                     plans.push((plan, pin));
                 }
@@ -271,10 +241,7 @@ mod tests {
     use axfs_ng_vfs::{Location, Mountpoint, NodePermission, VfsError};
 
     use super::*;
-    use crate::{
-        mm::aspace::lifecycle::{MM_REGISTRY, MmHandle},
-        sync::Mutex,
-    };
+    use crate::mm::aspace::lifecycle::{MM_REGISTRY, MmHandle};
 
     #[axtest::axtest]
     fn optional_read_batch_cancellation_preserves_other_publishers() {
@@ -307,7 +274,9 @@ mod tests {
             let start = VirtAddr::from_usize(0x4b00_0000);
             let size = PAGE_SIZE_4K * 3;
             let flags = MappingFlags::READ | MappingFlags::USER;
-            let space = Arc::new(Mutex::new(AddrSpace::new_empty(start, size).unwrap()));
+            let space = Arc::new(crate::mm::SharedAddrSpace::new(
+                AddrSpace::new_empty(start, size).unwrap(),
+            ));
             let owner = MmHandle::from_arc(space.clone()).unwrap();
             let operation = crate::mm::aspace::backend::MappingOperation::new_cow(
                 start,

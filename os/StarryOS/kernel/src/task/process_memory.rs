@@ -331,7 +331,7 @@ fn thread_page_table_lease_follows_task_lifetime_for_test() -> bool {
         return false;
     }
 
-    let mm = MmHandle::from_arc(Arc::new(crate::sync::Mutex::new(aspace))).unwrap();
+    let mm = MmHandle::from_arc(Arc::new(crate::mm::SharedAddrSpace::new(aspace))).unwrap();
     let task_aspace = match scheduler_address_space(&mm) {
         Ok(task_aspace) => task_aspace,
         Err(_) => return false,

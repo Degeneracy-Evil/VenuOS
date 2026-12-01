@@ -613,3 +613,11 @@ LA64 同权限保护仅在 `venuos/` 新配置中启用已有 `venuos-mprotect-u
 ## 70. 缺页读取已提交的 VMA 根
 
 `mm/aspace/lifecycle.rs` 在注册 MM 时建立已提交根的读取入口，缺页读者取得快照后可与其他读者并行查找地址。`mod.rs` 将 VMA 提交与纯 PTE 提交区分，权限、范围、策略、子进程映射和退休事务在发布成功后替换根。`advice.rs` 的 fork 清零策略使用同一发布点。读者在 MM 锁内核对根的身份，安装时仍须通过现有的 PTE 和权限校验。验收见[同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
+
+## 71. 共享地址空间中的异页安装
+
+`memory/page-table-generic/src/table.rs` 增加按单个描述符安装和撤回已有空叶项的 deposit 操作，`tests/huge_split.rs` 检查过期 deposit。`mm/aspace/lifecycle/leaf.rs` 管理安装者和结构写者，`aspace/{mod,objects,lifecycle}.rs` 管理 slot、反向映射、回执与回退。`entry.rs`、`mm/access.rs`、`syscall/task/execve.rs`、`task/{mod,ops,process_memory,futex}.rs`、`pseudofs/usbfs/mod.rs`、`aspace/backend/cow.rs` 和 `lifecycle/lazy_reclaim_axtest.rs` 将共享 MM 的建立、访问和测试迁入同一同步入口。[安装边界与测试](FAULT-CONCURRENCY-20261201.md#61-安装与撤回)
+
+## 72. 私有可写文件映射的读窗口
+
+Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/fault_around.rs,lifecycle/fault_around/batch.rs}` 接入单独启用的读邻页策略。新配置与原调优配置可分别构建，便于比较逐页安装与缓存预装。[私有文件读窗口](FAULT-CONCURRENCY-20261201.md#62-私有文件读窗口)

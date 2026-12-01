@@ -1238,6 +1238,11 @@ impl MappingOperation {
     }
 
     #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn supports_cached_neighbours(&self) -> bool {
+        matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.supports_cached_neighbours())
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
     pub(super) fn prepare_fault_read_window(
         &self,
         space_id: AddressSpaceId,

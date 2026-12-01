@@ -156,3 +156,17 @@ RV64 内核测试通过 254 项，LA64 通过 257 项，两者均为零失败、
 | 8 | 1069.52 | 1028.17 | −3.9% |
 
 本轮实际启动镜像中的复制循环仍是第 4.4 节记录的十条指令，链接后的起点为 `0xffffffff80e24aa2`，回跳分支为 `0xffffffff80e24ac0`，同处一个 4 KiB 页。链接自然改变了布局，且两次启动的主 hart 分别为 10 和 6。因此表中记录整版内核的变化，无法单独量化锁外 AVL 查找贡献的时间。八线程完成同一工作量仍需单线程的约 7.1 倍。
+
+## 6. 异页安装与私有文件读窗口
+
+第 3.3 节的异页安装进入普通缺页路径，第 3.4 节的读窗口由 `venuos-private-read-around` 单独启用。沿用原调优配置可测量逐页安装，两份新增配置同时启用读窗口。[RV64 配置](configs/build-riscv64-qemu-private-read-around.toml) · [LA64 配置](configs/build-loongarch64-qemu-private-read-around.toml)
+
+### 6.1 安装与撤回
+
+`SharedAddrSpace` 在 MM 元数据锁内为已准备的空 4 KiB 叶项取得一个 PTE stripe。不同 stripe 的安装者各自预留反向映射容量并校验 backing，只对目标描述符执行一次写入。deposit 沿受保护的层级检查当前硬件根与末级表身份，再次确认目标为空。普通页表访问及结构变更等待全部在途安装退出，已登记的等待者阻止新安装者进入。[准入与等待](../os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs) · [单项页表操作](../memory/page-table-generic/src/table.rs)
+
+slot、provider、RSS 和 epoch 回执仍在每个 MM 的元数据锁内提交。提交前失败时只还原自己的描述符，同步失效后才解除自己的 slot 或取消候选。无法确认失效的 MM 进入 repair，保留对应资源。内核交错测试分别在同一张和不同末级表内保留一个在途安装，使另一安装先提交，再注入失败并让等待者执行撤权、fork 与解除映射。[反向映射预留](../os/StarryOS/kernel/src/mm/aspace/objects.rs) · [回执与失败路径](../os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs)
+
+### 6.2 私有文件读窗口
+
+私有可写文件映射发生读缺页时，`fault_around_window()` 在普通访问模式下要求同一 VMA 中至少有一个相邻文件页已映射，顺序访问提示可直接打开窗口，随机访问提示逐页处理。邻页只使用缓存已驻留、安装时仍有效的 backing，并沿用 COW 后端的只读 PTE。首次写入随后按原写缺页路径产生私有内容。内核用例核对稀疏访问的驻留页数、随机提示、邻页权限以及写入后的文件内容。[窗口判定与内核用例](../os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs) · [缓存页准备](../os/StarryOS/kernel/src/mm/aspace/backend/cow.rs)
