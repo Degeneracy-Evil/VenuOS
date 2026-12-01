@@ -21,6 +21,16 @@ targets = [
     "loongarch64-unknown-none-softfloat",
 ]
 
+[[package.metadata.clippy.configurations]]
+name = "adaptive-file-read-rv64"
+target = "riscv64gc-unknown-none-elf"
+features = ["venuos-fault-around-adaptive", "venuos-fault-around-wide"]
+
+[[package.metadata.clippy.configurations]]
+name = "adaptive-file-read-la64"
+target = "loongarch64-unknown-none-softfloat"
+features = ["venuos-fault-around-adaptive", "venuos-fault-around-wide"]
+
 [features]
 default = ["dynamic_debug"]
 dev-log = []
@@ -30,6 +40,7 @@ memtrack = ["ax-alloc/tracking"]
 # Select the existing TLSF backend for controlled allocator comparisons.
 tlsf = ["ax-alloc/tlsf"]
 venuos-fault-around = []
+venuos-fault-around-adaptive = ["venuos-fault-around"]
 venuos-fault-around-batch = ["venuos-fault-around"]
 venuos-fault-around-wide = ["venuos-fault-around-batch"]
 venuos-fault-around-64 = ["venuos-fault-around-wide"]

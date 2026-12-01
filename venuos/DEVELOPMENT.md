@@ -83,6 +83,7 @@
 29. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的批量 PTE 所有者重复检查：排序独立键数组并检查相邻项，保留原准备和发布顺序、可失败的预分配及回滚边界；复用 fork/COW 和 MM 生命周期回归。
 30. `components/cpu-local/src/thread.rs` 的原始 CPU 基址读取：通过既有稳定绑定代际返回原始地址，避免为读取地址再次构造区域对象；初始化、安装、绑定、解绑和 typed CPU 区域访问仍由既有边界负责。
 31. 第 18、21 项的邻页接口与批量发布数量可以扩到 32 页，内核通过默认关闭的 `venuos-fault-around-wide` 选择 32 页；默认保留 8 页。缓存窗口位图迁移为 u32，既有 EOF、身份、权限和回滚检查继续执行，测试在原缓存生命周期用例中覆盖完整位图和批量发布。
+    同一接缝上的 `venuos-fault-around-adaptive` 候选可依据 VMA 访问建议及同窗已安装文件页缩减私有只读数据映射的推测集合。读取建议复用 `aspace/vma.rs`，缺页发布与撤回仍由第 18 项维护。
 32. `os/StarryOS/kernel/src/mm/aspace/objects.rs` 与既有 `batch/apply.rs` 可拆分数据侧准备并在批次首个可执行 PTE 之前统一完成指令缓存同步；单页入口不变。增强 `test-suit/starryos/qemu/system/syscall-test-exec-cache/src/main.c` 既有回归，覆盖 32 页共享与私有映射，设计见 `MOSSOS-PERFORMANCE.md` 第 7 节。
 33. `os/StarryOS/kernel/src/mm/aspace/domain.rs` 可提供单页条带闭包临界区，复用同一把 IRQ-save 锁；既有 `mod.rs` 与 `batch/apply.rs` 缺页入口消费它，跨页仍使用按序多条带路径，并增强原有 IRQ 恢复 ktest。
 34. 第 18 项的 VMA 策略可通过默认关闭的 `venuos-thp-always` 对匿名 Default 建议尝试现有透明大页路径，继续服从 Avoid、进程禁用和 ExceptAdvised。`vma.rs` 与 `backend/cow.rs` 增强既有策略和 PMD 证明，原 `mm-transition-safety/src/main.c` 扩展大范围、部分保护/撤销及进程开关；设计见 `MOSSOS-PERFORMANCE.md` 第 9 节。

@@ -33,6 +33,10 @@ impl AddrSpace {
         }
         let entry = self.vma_root.lookup_entry(plan.vaddr)?;
         let block = plan.range.start.as_usize() & !(FAULT_AROUND_PAGES * PAGE_SIZE_4K - 1);
+        #[cfg(feature = "venuos-fault-around-adaptive")]
+        if !self.should_prefault_neighbours(plan, entry.snapshot(), block) {
+            return None;
+        }
         let slot = ((plan.range.start.as_usize() - block) / PAGE_SIZE_4K) as u8;
         let mut wanted = 0_u64;
         for bit in 0..FAULT_AROUND_PAGES {
@@ -45,6 +49,52 @@ impl AddrSpace {
             }
         }
         (wanted & !(1 << slot) != 0).then_some((slot, wanted))
+    }
+
+    #[cfg(feature = "venuos-fault-around-adaptive")]
+    fn should_prefault_neighbours(
+        &self,
+        plan: &PageFaultPlan,
+        vma: &crate::mm::VmaSnapshot,
+        block: usize,
+    ) -> bool {
+        use crate::mm::{MappingSlotKey, MappingSource, RssKind, SlotState, VmaAccessPattern};
+
+        if plan.vma_flags.contains(MappingFlags::EXECUTE)
+            || !matches!(vma.group.source.as_ref(), MappingSource::File(file) if !file.shared)
+        {
+            return true;
+        }
+        match vma.advice_policy.access_pattern() {
+            VmaAccessPattern::Random => false,
+            VmaAccessPattern::Sequential => true,
+            VmaAccessPattern::Normal => {
+                // A speculatively installed page at the edge of the previous window
+                // must not turn one isolated demand per window into a dense scan.
+                let start = plan.range.start.as_usize();
+                let adjacent = [
+                    start.checked_sub(PAGE_SIZE_4K),
+                    start.checked_add(PAGE_SIZE_4K),
+                ];
+                adjacent.into_iter().flatten().any(|address| {
+                    let va = VirtAddr::from_usize(address);
+                    address >= block
+                        && address - block < FAULT_AROUND_PAGES * PAGE_SIZE_4K
+                        && vma.range.contains(va)
+                        && self
+                            .mapping_slots
+                            .get(&MappingSlotKey {
+                                space_id: self.id,
+                                va,
+                            })
+                            .is_some_and(|slot| {
+                                slot.mapping == vma.group.id
+                                    && slot.state() == SlotState::Present
+                                    && slot.resident_kind() == Some(RssKind::File)
+                            })
+                })
+            }
+        }
     }
 
     fn prepare_around_fault(

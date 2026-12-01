@@ -340,6 +340,11 @@ impl VmaAdvicePolicy {
         self.dont_fork
     }
 
+    #[cfg(feature = "venuos-fault-around-adaptive")]
+    pub(super) const fn access_pattern(self) -> VmaAccessPattern {
+        self.access_pattern
+    }
+
     pub const fn wipe_on_fork(self) -> bool {
         self.wipe_on_fork
     }

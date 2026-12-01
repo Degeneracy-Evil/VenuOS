@@ -1,0 +1,44 @@
+{
+  "baseline_commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "red": {
+    "arch": "rv64",
+    "case": "adaptive_cached_reads_batch_only_within_a_dense_mapping_window",
+    "file_pages_after_first_isolated_read": 32,
+    "outcome": "failed as expected"
+  },
+  "green": {
+    "rv64": {
+      "pass": 254,
+      "fail": 0,
+      "skip": 0,
+      "named_checks": [
+        "adaptive_cached_reads_batch_only_within_a_dense_mapping_window",
+        "optional_read_batch_cancellation_preserves_other_publishers",
+        "private_cache_reads_fork_cow_and_truncate_retire_cache_owners",
+        "mprotect_unpublished_commit_restores_pte_and_vma"
+      ]
+    },
+    "la64": {
+      "pass": 257,
+      "fail": 0,
+      "skip": 0,
+      "named_checks": [
+        "adaptive_cached_reads_batch_only_within_a_dense_mapping_window",
+        "optional_read_batch_cancellation_preserves_other_publishers",
+        "private_cache_reads_fork_cow_and_truncate_retire_cache_owners",
+        "mprotect_unpublished_commit_restores_pte_and_vma"
+      ]
+    }
+  },
+  "checks_patch_sha256": "bb3621bce86e15f9e463fc293bdb985df76e612cfedf9cfa15b51d83f8182506",
+  "clippy": {
+    "command": "cargo xtask clippy --package starry-kernel",
+    "checks": 174,
+    "failed": 0,
+    "skipped": 0,
+    "explicit_configurations": [
+      "adaptive-file-read-rv64",
+      "adaptive-file-read-la64"
+    ]
+  }
+}

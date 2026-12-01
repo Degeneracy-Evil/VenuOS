@@ -4043,6 +4043,17 @@ mod tests {
                 .lock()
                 .protect(start, size, flags - MappingFlags::WRITE)
                 .unwrap();
+            // Request sequential access so this lifecycle test exercises neighbour
+            // publication even when the adaptive policy starts sparse reads on demand.
+            use crate::mm::aspace::{VmaAccessPattern, VmaAdviceUpdate};
+            parent
+                .lock()
+                .advise_vma_policy(
+                    start,
+                    size,
+                    VmaAdviceUpdate::AccessPattern(VmaAccessPattern::Sequential),
+                )
+                .unwrap();
             #[cfg(feature = "venuos-fault-around-batch")]
             let before = parent.lock().vm_epoch().get();
             assert!(

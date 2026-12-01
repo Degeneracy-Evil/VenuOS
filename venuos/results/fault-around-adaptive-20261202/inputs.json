@@ -1,0 +1,20 @@
+{
+  "arch": "rv64",
+  "vcpu": 8,
+  "memory": "8G",
+  "guest_cpu": 0,
+  "qemu": "QEMU emulator version 10.0.2",
+  "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+  "official_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "probe_sha256": "c7b370a00ebbd05e1074a4b701e512ff403f73929d6089ff4094f61185d7e2d7",
+  "private_probe_image_sha256": "837eb295455965a2b3773a081b1eff59d965d864e330ab906904feced8ccb3bb",
+  "base_config": "venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+  "additional_candidate_feature": "starry-kernel/venuos-fault-around-adaptive",
+  "source_commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "source_patch": "candidate.patch.gz",
+  "kernel_bin_sha256": {
+    "base": "dab8f34d018a4768204d4ca4105c6bad750a8e38441313a7019fa621e6c804ec",
+    "candidate": "c762bfae51d17d42894eee2259b9823b38e005d2c30e774e0447a2eb9008db66"
+  },
+  "uncompressed_source_patch_sha256": "09b0f4c6c46a3e3afe50b6df1153ec5358d51043e36bce7199d469992078012e"
+}

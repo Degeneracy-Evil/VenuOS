@@ -599,3 +599,11 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 67. Venuos 调优模拟器约定
 
 `AGENTS.md` 的 Venuos 分支约束与 `.agents/skills/arch-platform-porting/SKILL.md` 同步 STLBPS 修复版默认调优环境，以及显式切回比赛版的阶段回归规则。沿用已登记路径，不修改上游启动实现、平台契约或其他项目的默认模拟器；环境与启动入口改动均位于 `venuos/`。性能证据见 `BUILDSTORM-STLB-20261130.md`，安装与选择见 `ENVIRONMENT.md` 第 4.3 节。
+
+## 68. 私有只读文件映射的邻页选择
+
+每隔 128 KiB 读一次时，原 32 页窗口可能为一次 4 KiB 页访问安装整窗。默认关闭的 `starry-kernel/venuos-fault-around-adaptive` 候选保留原窗口大小，只改变私有只读、无执行权限的文件映射何时可以使用邻页。选定构建配置追加该 feature 即可比较，去掉该项即恢复原策略。[原负载与测量](FILE-READ-PROBES-20261130.md)
+
+`fault_around_window` 在已有地址空间锁内读取 `VmaAdvicePolicy`。顺序建议沿用原窗口，随机建议只处理需求页。普通建议检查同一 VMA、同一对齐窗口内紧邻地址的映射槽，要求映射身份匹配、槽已发布且驻留类型为文件页。每个新窗口独立判断，前一窗口预装的尾页不会让后续每隔 32 页的访问误触发批量安装。此判定借用 `perf/fault-concurrency-20261201` 的邻页思路，把证据限制在当前窗口；现有映射槽和 VMA 提供所需状态，免于分配访问历史或新增锁。邻页仍走原缺页准备、权限及 EOF 校验、发布与竞争取消路径。
+
+普通连续扫描每个新窗口可能增加一次需求缺页，以此换取稀疏访问的低开销。专项验收比较 `private_ro_sparse_first` 和 `private_ro_first`，目标分别为耗时减少至少 50% 和退化至多 5%。接缝沿用 `DEVELOPMENT.md` 第 4 节第 18、31 项及已有台账中的 `kernel/Cargo.toml`、`aspace/vma.rs`、`aspace/lifecycle/fault_around.rs`；针对现有映射槽与文件页的测试接缝为 `aspace/lifecycle/fault_around/batch.rs` 和 `aspace/backend/cow.rs`。

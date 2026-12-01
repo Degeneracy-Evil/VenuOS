@@ -276,6 +276,125 @@ mod tests {
         sync::Mutex,
     };
 
+    #[cfg(feature = "venuos-fault-around-adaptive")]
+    #[axtest::axtest]
+    fn adaptive_cached_reads_batch_only_within_a_dense_mapping_window() -> axtest::AxTestResult {
+        use crate::mm::aspace::{MappingOperation, VmaAccessPattern, VmaAdviceUpdate};
+
+        let (filesystem, memory_fs) = crate::pseudofs::MemoryFs::new_with_handle();
+        let entry = memory_fs.create_anonymous_file(
+            "adaptive-read-window",
+            NodePermission::from_bits_truncate(0o600),
+            0,
+            0,
+        );
+        let cache =
+            CachedFile::get_or_create(Location::new(Mountpoint::new_root(&filesystem), entry))
+                .unwrap();
+        let window = super::super::FAULT_AROUND_PAGES;
+        let second_mapping = window + 3;
+        let page_count = second_mapping + 3;
+        // All file pages are cached. Only actual PTEs distinguish demand reads
+        // from speculative aliases here; cache residency is identical in both.
+        let contents = alloc::vec![0x41; page_count * PAGE_SIZE_4K];
+        assert_eq!(cache.write_at(&contents[..], 0).unwrap(), contents.len());
+        let base = VirtAddr::from_usize(0x4c00_0000);
+        let address = |page: usize| base + page * PAGE_SIZE_4K;
+        let size = page_count * PAGE_SIZE_4K;
+        let space = Arc::new(Mutex::new(AddrSpace::new_empty(base, size).unwrap()));
+        let owner = MmHandle::from_arc(space.clone()).unwrap();
+        let pin = owner.pin().unwrap();
+        for (first, end) in [(0, second_mapping), (second_mapping, page_count)] {
+            let operation = MappingOperation::new_cow(
+                address(first),
+                PAGE_SIZE_4K,
+                FileBackend::Cached(cache.clone()),
+                0,
+                None,
+                false,
+            );
+            space
+                .lock()
+                .map(
+                    address(first),
+                    (end - first) * PAGE_SIZE_4K,
+                    MappingFlags::READ | MappingFlags::USER,
+                    false,
+                    operation,
+                )
+                .unwrap();
+        }
+        let read = |page| {
+            assert!(matches!(
+                pin.handle_page_fault_with_available_memory(
+                    address(page),
+                    PageFaultFlags::READ,
+                    usize::MAX
+                ),
+                FaultResult::Handled
+            ));
+        };
+        let mapping = |page| space.lock().query_mapping(address(page));
+        read(0);
+        assert!(mapping(0).is_some());
+        let single_read_resident = space.lock().resident_page_counts().file;
+        if single_read_resident != 1 {
+            space.lock().unmap(base, size).unwrap();
+            axtest::axtest_println!(
+                "isolated read mapped neighbours: {single_read_resident} resident file pages"
+            );
+            return axtest::AxTestResult::Failed;
+        }
+
+        read(1);
+        for page in 0..window {
+            let (physical, flags) = mapping(page).expect("dense read missed a cached page");
+            assert_eq!(
+                physical,
+                cache.pin_cached_page(page as u32).unwrap().paddr()
+            );
+            assert!(!flags.contains(MappingFlags::WRITE));
+        }
+        assert!(mapping(window).is_none());
+        read(window);
+        assert!(
+            mapping(window + 1).is_none(),
+            "previous window trained an isolated read"
+        );
+        read(window + 1);
+        assert!(mapping(window + 2).is_some());
+        assert!(
+            mapping(second_mapping).is_none(),
+            "batch crossed a VMA boundary"
+        );
+
+        // The adjacent VMA names the same file starting again at file offset 0.
+        read(second_mapping);
+        assert_eq!(
+            mapping(second_mapping).unwrap().0,
+            cache.pin_cached_page(0).unwrap().paddr()
+        );
+        assert!(
+            mapping(second_mapping + 1).is_none(),
+            "independent mapping inherited dense reads"
+        );
+        space
+            .lock()
+            .advise_vma_policy(
+                address(second_mapping),
+                3 * PAGE_SIZE_4K,
+                VmaAdviceUpdate::AccessPattern(VmaAccessPattern::Random),
+            )
+            .unwrap();
+        read(second_mapping + 1);
+        assert!(
+            mapping(second_mapping + 2).is_none(),
+            "random advice mapped an untouched page"
+        );
+        space.lock().unmap(base, size).unwrap();
+        axtest::AxTestResult::Ok
+    }
+
     #[axtest::axtest]
     fn optional_read_batch_cancellation_preserves_other_publishers() {
         #[derive(Clone, Copy, Debug)]
