@@ -1271,6 +1271,13 @@ impl MappingOperation {
         }
     }
 
+    /// Anonymous candidates retain their frame. Cached COW candidates check
+    /// the live file backing under cache exclusion immediately before install.
+    pub(super) fn can_revalidate_fault_backing(&self, page: &super::objects::PageObject) -> bool {
+        matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_anonymous()
+            || page.frame().provider::<file::CachedFilePage>().is_some())
+    }
+
     /// Revalidates private cache backing before the caller takes PTE locks.
     /// Provider completion and cleanup must happen after this callback returns.
     pub(super) fn with_current_page_backing<T, E>(

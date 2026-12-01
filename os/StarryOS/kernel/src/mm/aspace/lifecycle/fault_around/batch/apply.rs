@@ -20,7 +20,7 @@ impl AddrSpace {
     ) -> PageFaultApplyOutcome {
         if batch.leaves.iter().any(|leaf| {
             let plan = &leaf.attempt.prepared().plan;
-            !self.page_fault_plan_is_current(plan)
+            !self.prepared_fault_is_current(leaf.attempt.prepared())
                 || self.mapping_slots.contains_key(&MappingSlotKey {
                     space_id: self.id,
                     va: plan.range.start,
@@ -134,7 +134,7 @@ impl AddrSpace {
             Some(RssKind::File),
             i64::from(count),
         ));
-        match self.publish_mutation_classified(mutation) {
+        match self.publish_fresh_base_faults(mutation) {
             Ok(MutationPublication::Complete) => {
                 PageFaultApplyOutcome::Complete(FaultResult::Handled)
             }

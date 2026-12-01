@@ -605,3 +605,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `os/StarryOS/kernel/src/mm/aspace/backend/file.rs` 用私有 `PublicationPins` 内联保存单个待发布 pin，出现多个在途发布者时再分配原可增长 Vec。保留原锁、pin 持有期、LIFO 消费、页面和 epoch 重验、rmap、PTE、回滚及退休协议；增长失败在取出原 pin 之前返回。新路径登记于 `upstream-touched.txt`，较大索引条目的代价和双架构专项证据见 `FAULT-PUBLICATION-20261130.md`。
 
 LA64 同权限保护仅在 `venuos/` 新配置中启用已有 `venuos-mprotect-unchanged`，没有追加上游保护实现，见 `LA64-MPROTECT-20261130.md`。
+
+## 69. 异页缺页准备结果复用
+
+`mm/aspace/mod.rs` 在 MM mutex 内记录连续完成的普通 4 KiB 空叶安装，`backend/mod.rs` 标识可在安装点确认 backing 的候选。`lifecycle/fault_around/batch/apply.rs` 复用相同的校验和发布入口；`lifecycle.rs` 的现有真实 MM 测试固定两份计划的交错，并覆盖撤权后恢复原权限的情况。四个文件均在路径清单内。范围与验收见 [同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。

@@ -771,6 +771,11 @@ pub struct AddrSpace {
     pte_domain: PageTableDomain,
     /// Monotonic publication epoch for VMA/PTE mutations.
     mutation_gate: MutationGate,
+    /// Consecutive commits that only installed previously absent base pages.
+    /// A plan at any epoch in this range can revalidate its own leaf if the
+    /// live epoch still equals the end. Any other intervening commit breaks
+    /// the run, even if it restored identical permissions and PTE contents.
+    fresh_fault_epochs: core::ops::Range<VmEpoch>,
     /// Lock-free scheduler view of the last published mutation epoch.  It is
     /// shared with `MmInner`; every commit updates it before returning so an
     /// activation cannot install a stale generation.
@@ -1675,6 +1680,7 @@ impl AddrSpace {
             pt: PageTable::new(PagingAllocator).map_err(|_| StarryError::NoMemory)?,
             pte_domain: PageTableDomain::new(),
             mutation_gate: MutationGate::new(),
+            fresh_fault_epochs: VmEpoch::default()..VmEpoch::default(),
             published_epoch: Arc::new(core::sync::atomic::AtomicU64::new(0)),
             vm_stat: ProcessVmStat::new(),
             resident_pages: ResidentPageCounts::default(),
@@ -1748,6 +1754,22 @@ impl AddrSpace {
                 Self::map_unpublished_mutation_error(error),
             )),
         }
+    }
+
+    /// Called under the MM mutex only for additive, non-swap fault installs.
+    fn publish_fresh_base_faults(
+        &mut self,
+        mutation: PreparedMutation,
+    ) -> Result<MutationPublication, CommitMutationError> {
+        let base = mutation.receipt().base_epoch;
+        let outcome = self.publish_mutation_classified(mutation)?;
+        if outcome == MutationPublication::Complete {
+            if self.fresh_fault_epochs.end != base {
+                self.fresh_fault_epochs.start = base;
+            }
+            self.fresh_fault_epochs.end = self.vm_epoch();
+        }
+        Ok(outcome)
     }
 
     fn map_unpublished_mutation_error(error: MutationError) -> StarryError {
@@ -6970,8 +6992,29 @@ impl AddrSpace {
         })
     }
 
-    fn page_fault_plan_is_current(&self, plan: &PageFaultPlan) -> bool {
-        if self.vm_epoch() != plan.base_epoch {
+    fn can_reuse_prepared_fault(&self, current: VmEpoch, prepared: &PreparedPageFault) -> bool {
+        let plan = &prepared.plan;
+        // Only an Installed owner carries a deposit. Its apply rewalks the
+        // parent path; two missing leaves can share a stale attachment point.
+        self.fresh_fault_epochs.end == current
+            && self.fresh_fault_epochs.contains(&plan.base_epoch)
+            && prepared.map_deposit.is_some()
+            && plan.range.size() == PAGE_SIZE_4K
+            && plan.swapped.is_none()
+            && !self.swapped_pages.contains_key(&plan.range.start)
+            && prepared
+                .materialization
+                .owner()
+                .is_some_and(|owner| plan.operation.can_revalidate_fault_backing(&owner.page))
+    }
+
+    fn prepared_fault_is_current(&self, prepared: &PreparedPageFault) -> bool {
+        let plan = &prepared.plan;
+        let current = self.vm_epoch();
+        if self.mutation_gate.needs_repair()
+            || plan.space_id != self.id
+            || (current != plan.base_epoch && !self.can_reuse_prepared_fault(current, prepared))
+        {
             return false;
         }
         if !plan.preimage.matches(plan.range.start, &self.pt) {
@@ -6992,7 +7035,7 @@ impl AddrSpace {
         &mut self,
         attempt: &mut PageFaultApplyAttempt,
     ) -> PageFaultApplyOutcome {
-        if !self.page_fault_plan_is_current(&attempt.prepared().plan) {
+        if !self.prepared_fault_is_current(attempt.prepared()) {
             return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
         }
 
@@ -7258,7 +7301,12 @@ impl AddrSpace {
         if let Some(owners) = retired_owners {
             self.park_retired_mapping_owners(retire_epoch, owners);
         }
-        match self.publish_mutation_classified(mutation) {
+        let publication = if fresh_install && owner_page_size == PAGE_SIZE_4K && !was_swapped {
+            self.publish_fresh_base_faults(mutation)
+        } else {
+            self.publish_mutation_classified(mutation)
+        };
+        match publication {
             Ok(MutationPublication::Complete) => {
                 if was_swapped {
                     self.finish_swap_in(owner_va);

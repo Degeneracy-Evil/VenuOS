@@ -1112,7 +1112,7 @@ impl MmPin {
     ) -> FaultResult {
         // Allocation, file I/O and page-cache reservation happen with no
         // address-space metadata lock held. The apply phase below rechecks the
-        // exact VMA epoch and PTE preimage before publishing anything.
+        // VMA, PTE preimage and intervening publications before installing the leaf.
         let base_epoch = plan.base_epoch;
         let range_start = plan.range.start;
         let preimage = plan.preimage;
@@ -2312,37 +2312,60 @@ mod tests {
 
     #[axtest::axtest]
     fn mm_pin_fault_prepares_outside_and_publishes_through_the_live_mm() {
-        let start = ax_memory_addr::VirtAddr::from_usize(0x4000);
-        let aspace = Arc::new(Mutex::new(AddrSpace::new_empty(start, 0x1000).unwrap()));
+        use ax_memory_addr::PAGE_SIZE_4K;
+        use ax_runtime::hal::paging::MappingFlags;
+
+        let start = VirtAddr::from(0x4000);
+        let size = 5 * PAGE_SIZE_4K;
+        let rights = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
+        let aspace = Arc::new(Mutex::new(AddrSpace::new_empty(start, size).unwrap()));
         let handle = MmHandle::from_arc(aspace.clone()).unwrap();
-        {
-            let mut guard = aspace.lock();
-            guard
-                .map(
-                    start,
-                    ax_memory_addr::PAGE_SIZE_4K,
-                    ax_runtime::hal::paging::MappingFlags::READ
-                        | ax_runtime::hal::paging::MappingFlags::WRITE
-                        | ax_runtime::hal::paging::MappingFlags::USER,
-                    false,
-                    MappingOperation::new_alloc(
-                        start,
-                        ax_memory_addr::PAGE_SIZE_4K,
-                        "[mm-pin-fault-test]",
-                    ),
-                )
-                .unwrap();
-        }
+        aspace
+            .lock()
+            .map(
+                start,
+                size,
+                rights,
+                false,
+                MappingOperation::new_alloc(start, PAGE_SIZE_4K, "[mm-pin-fault-test]"),
+            )
+            .unwrap();
 
         let pin = handle.pin().unwrap();
         let activation = handle.activation(2).unwrap();
+        let write = PageFaultFlags::WRITE | PageFaultFlags::USER;
+        // Install the common table path before taking either leaf deposit.
         assert_eq!(
-            pin.handle_page_fault_result(start, PageFaultFlags::WRITE | PageFaultFlags::USER,),
+            pin.handle_page_fault_result(start, write),
             FaultResult::Handled
+        );
+        let first = start + PAGE_SIZE_4K;
+        let second = first + PAGE_SIZE_4K;
+        let plan = |va| {
+            pin.lock()
+                .plan_page_fault(va, write, handle.transparent_huge_page_mode())
+                .unwrap()
+        };
+        let result = pin.resolve_page_fault_plan_with(plan(second), second, |plan| {
+            let prepared = AddrSpace::prepare_page_fault(plan)?;
+            assert_eq!(
+                pin.handle_page_fault_result(first, write),
+                FaultResult::Handled
+            );
+            Ok(prepared)
+        });
+        assert_eq!(
+            result,
+            FaultResult::Handled,
+            "a disjoint install discarded the prepared leaf"
         );
         {
             let guard = aspace.lock();
-            assert_eq!(guard.resident_page_counts().anon, 1);
+            for va in [first, second] {
+                assert!(guard.pt.query(va).unwrap().1.contains(MappingFlags::WRITE));
+            }
+            assert_eq!(guard.resident_page_counts().anon, 3);
+            assert_eq!(guard.mapping_slots.len(), 3);
             assert!(guard.pending_tlb_requests().unwrap().is_empty());
             assert_eq!(
                 guard
@@ -2357,6 +2380,28 @@ mod tests {
         }
 
         activation.release_after_kernel_switch();
+        // Restore identical rights and an empty PTE, then start another run of
+        // fresh installs. A plan from before the protection change stays stale.
+        let third = second + PAGE_SIZE_4K;
+        let fourth = third + PAGE_SIZE_4K;
+        let result = pin.resolve_page_fault_plan_with(plan(third), third, |plan| {
+            let prepared = AddrSpace::prepare_page_fault(plan)?;
+            {
+                let mut space = pin.lock();
+                space
+                    .protect(third, PAGE_SIZE_4K, rights - MappingFlags::WRITE)
+                    .unwrap();
+                space.protect(third, PAGE_SIZE_4K, rights).unwrap();
+            }
+            assert_eq!(
+                pin.handle_page_fault_result(fourth, write),
+                FaultResult::Handled
+            );
+            Ok(prepared)
+        });
+        assert_eq!(result, FaultResult::Retry);
+        assert!(pin.lock().pt.query(third).is_err());
+        assert_eq!(pin.lock().resident_page_counts().anon, 4);
         drop(pin);
         drop(aspace);
         let permit = handle
