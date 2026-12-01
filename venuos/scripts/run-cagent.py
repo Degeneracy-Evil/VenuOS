@@ -4,7 +4,6 @@
 import argparse
 import importlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -48,7 +47,6 @@ def main():
         path = Path(asset[name])
         if baseline.sha256(path) != asset[f"{name}_sha256"]:
             parser.error(f"frozen {name} checksum differs at {path}")
-    os.environ["QEMU_BIN_DIR"] = str(Path(asset["qemu"]).parent)
     output.mkdir()
     (output / "assets").symlink_to(source / "assets", target_is_directory=True)
     manifest = dict(saved, affinity_mode="qmp-vcpu", requested_node=args.node,

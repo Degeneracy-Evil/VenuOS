@@ -3,6 +3,7 @@
 
 import importlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -88,6 +89,31 @@ class ComparisonTests(unittest.TestCase):
                 ab.run_batch(output, *self.inputs, 'la64', 3)
             self.assertEqual(run.call_count, 2)
         self.assertFalse((output / 'comparison.json').exists())
+
+
+class FrozenLauncherTests(unittest.TestCase):
+    def test_frozen_emulator_can_run_with_an_unavailable_host_default(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            assets = root / 'assets/rv64'
+            assets.mkdir(parents=True)
+            for name in ('starryos.bin', 'starryos.initramfs.cpio', 'disk.img'):
+                (assets / name).touch()
+            emulator = root / 'qemu-system-riscv64'
+            emulator.write_text('#!/bin/sh\nprintf "# "\nread -r command\necho\necho BUILDSTORM_SCRIPT_EXIT=0\n')
+            emulator.chmod(0o755)
+            manifest = {
+                'assets': {'rv64': {'qemu': str(emulator), 'image': str(assets / 'disk.img')}},
+                'baseline_cpus': [min(os.sched_getaffinity(0))],
+                'guest_command': 'true',
+                'official_workload': False,
+            }
+            with (
+                patch.dict(os.environ, QEMU_BIN_DIR=str(root / 'unavailable')),
+                patch.object(ab.base, 'sample', side_effect=ProcessLookupError),
+            ):
+                result = ab.base.run_round(root, manifest, 'rv64', 1, timeout=5)
+            self.assertTrue(result['ok'])
 
 
 if __name__ == '__main__':

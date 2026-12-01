@@ -191,6 +191,7 @@ def run_round(output, manifest, arch, number, timeout, *, qemu_command=None):
         env.update(STARRY_ESP=str(directory / "esp"), STARRY_VARS=str(directory / "vars.fd"),
                    OVMF_CODE=str(frozen / "code.fd"))
     if qemu_command is None:
+        env["QEMU_BIN_DIR"] = str(Path(manifest["assets"][arch]["qemu"]).parent)
         command = [str(ROOT / "venuos/scripts/run-qemu.sh"), "--arch", arch,
                    "--image", manifest["assets"][arch]["image"], "--kernel-bin", str(frozen / "starryos.bin"),
                    "--initrd", str(frozen / "starryos.initramfs.cpio"), "--dry-run"]
