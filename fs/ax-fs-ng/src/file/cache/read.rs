@@ -1,6 +1,9 @@
 //! One page traversal with separate resident and faultable destinations.
 
-use core::io::{BorrowedBuf, BorrowedCursor};
+use core::{
+    io::{BorrowedBuf, BorrowedCursor},
+    mem::MaybeUninit,
+};
 
 use ax_io::{IoBufMut, Write};
 use axfs_ng_vfs::{FileNode, VfsResult};
@@ -39,18 +42,21 @@ impl CachedFile {
         let Some(mut reader) = CachedRead::new(self, offset, dst.remaining_mut())? else {
             return Ok(0);
         };
-        let mut scratch = PageCache::new()?;
+        // File headers and short tails fit on the kernel stack. Both paths
+        // finish copying each page to the writer before reading the next one.
+        const INLINE_BYTES: usize = 256;
         let mut total = 0;
-        while reader.current < reader.end {
-            let mut bytes = scratch.data();
-            let mut snapshot = BorrowedBuf::from(&mut *bytes);
-            let copied = reader.read_page(snapshot.unfilled())?;
-            // A Writer may fault, block, or reenter this cache. read_page has
-            // released every cache lock, and short writes consume this same
-            // stable snapshot before the next page is fetched.
-            dst.write_all(snapshot.filled())
-                .map_err(crate::io_error_to_vfs_error)?;
-            total += copied;
+        if reader.end - reader.current <= INLINE_BYTES as u64 {
+            let mut bytes = [MaybeUninit::uninit(); INLINE_BYTES];
+            while reader.current < reader.end {
+                total += reader.copy_to_writer(&mut dst, BorrowedBuf::from(&mut bytes[..]))?;
+            }
+        } else {
+            let mut scratch = PageCache::new()?;
+            while reader.current < reader.end {
+                let mut bytes = scratch.data();
+                total += reader.copy_to_writer(&mut dst, BorrowedBuf::from(&mut *bytes))?;
+            }
         }
         Ok(total)
     }
@@ -76,6 +82,19 @@ impl<'a> CachedRead<'a> {
             end,
             window_pages,
         }))
+    }
+
+    fn copy_to_writer(
+        &mut self,
+        dst: &mut impl Write,
+        mut snapshot: BorrowedBuf<'_, u8>,
+    ) -> VfsResult<usize> {
+        let copied = self.read_page(snapshot.unfilled())?;
+        // The writer may fault, block, reenter, or accept a short prefix.
+        // Finish this stable snapshot after dropping every source cache lock.
+        dst.write_all(snapshot.filled())
+            .map_err(crate::io_error_to_vfs_error)?;
+        Ok(copied)
     }
 
     fn read_page(&mut self, mut dst: BorrowedCursor<'_, u8>) -> VfsResult<usize> {

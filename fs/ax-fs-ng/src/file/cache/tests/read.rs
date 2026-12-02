@@ -150,7 +150,7 @@ fn direct_backend_cursor_handles_short_reads_and_eof_incrementally() {
 
 #[test]
 fn short_user_writer_can_reenter_cache_without_locks_or_lost_bytes() {
-    with_test_page_provider(true, |_| {
+    with_test_page_provider(true, |provider| {
         let contents = (0..PAGE_SIZE + 23)
             .map(|index| index as u8)
             .collect::<Vec<_>>();
@@ -163,6 +163,15 @@ fn short_user_writer_can_reenter_cache_without_locks_or_lost_bytes() {
         };
         assert_eq!(cached.read_at(&mut writer, 0), Ok(contents.len()));
         assert_eq!(writer.received, contents);
+
+        // A short resident tail straddles a page and ends before the writer's
+        // capacity. It must preserve each short-write prefix without allocating.
+        writer.received.clear();
+        let offset = PAGE_SIZE - 7;
+        let allocations = provider.alloc_count();
+        assert_eq!(cached.read_at(&mut writer, offset as u64), Ok(30));
+        assert_eq!(writer.received, contents[offset..]);
+        assert_eq!(provider.alloc_count(), allocations);
     });
 }
 

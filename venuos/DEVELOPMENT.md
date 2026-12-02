@@ -199,6 +199,8 @@
 
 82. `net/ax-net/src/{lib,listen_table,router,tcp}.rs` 和 ax-net、Starry 内核清单可为竞赛选配开启 IPv4 回环连接的 Minshall 发送策略。主动连接按源地址查路由，被动连接保留入接口并核对已接受的端点。开启时协议实现来自 `venuos/patches/smoltcp`，默认仍使用注册表包。
 
+83. `fs/ax-fs-ng/src/file/cache/{read.rs,tests/read.rs}` 可在短用户态读取中使用有界栈上快照，保留跨页、重入与短写进度。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
