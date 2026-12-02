@@ -1,0 +1,641 @@
+{
+  "source_commit": "275002f07bbeb71bcf72647f3216ee77bc6eb1e8",
+  "architecture": "la64",
+  "default_changed": false,
+  "official_buildstorm_pairs": 0,
+  "gate": {
+    "long_waiter_cpu": true,
+    "short_latency": false,
+    "wall_controls": true,
+    "crossed_long_wait": true,
+    "fifo_handoff": false,
+    "long_handoff": false
+  },
+  "candidate_over_control": {
+    "uncontended": {
+      "wall_ns": 0.8962444020751119
+    },
+    "short": {
+      "wall_ns": 1.024489378221628,
+      "waiter_cpu_ns": 0.9969164809394664,
+      "wait_p95_ns": 1.266847405112316,
+      "wake_p95_ns": 1.217605633802817
+    },
+    "long": {
+      "wall_ns": 1.0332354870347318,
+      "waiter_cpu_ns": 0.030001799927307955,
+      "wait_p95_ns": 1.039309816330062,
+      "wake_p95_ns": 4.826775431861805
+    },
+    "fifo": {
+      "wall_ns": 1.0351356069430273,
+      "waiter_cpu_ns": 0.04047925651456246,
+      "wait_p95_ns": 1.0429735964640199,
+      "wake_p95_ns": 3.121734296831573
+    }
+  },
+  "screen": {
+    "source": "275002f07bbeb71bcf72647f3216ee77bc6eb1e8",
+    "diagnostic": "ArceOS real PI mutex with common qperf counters",
+    "pair_order": [
+      [
+        1,
+        "control"
+      ],
+      [
+        1,
+        "candidate"
+      ],
+      [
+        2,
+        "candidate"
+      ],
+      [
+        2,
+        "control"
+      ],
+      [
+        3,
+        "control"
+      ],
+      [
+        3,
+        "candidate"
+      ]
+    ],
+    "rows": [
+      {
+        "pair": 1,
+        "arm": "control",
+        "case": "task-pi-mutex",
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "kernel_sha256": "aa721778a9cdf38c3a4d9b996060561c06963abbc73f9eebbc2eb21d59579aaa",
+        "serial_sha256": "6c032bb286b4232f966c2ef09887f19f9ba53a2432dc762b11d52a7925442764",
+        "rows": {
+          "uncontended": {
+            "n": 4096,
+            "wall_ns": 2914330
+          },
+          "short": {
+            "n": 256,
+            "requested_us": 10,
+            "wall_ns": 8990020,
+            "waiter_cpu_ns": 6654400,
+            "wait_p50_ns": 21140,
+            "wait_p95_ns": 25470,
+            "wake_p95_ns": 13980,
+            "hold_p50_ns": 10360,
+            "hold_p95_ns": 10440,
+            "locked_p50_ns": 15310,
+            "locked_p95_ns": 18050,
+            "registrations": 254,
+            "parks": 0
+          },
+          "long": {
+            "n": 128,
+            "requested_us": 2000,
+            "wall_ns": 260672090,
+            "waiter_cpu_ns": 259010460,
+            "wait_p50_ns": 2019380,
+            "wait_p95_ns": 2022650,
+            "wake_p95_ns": 20840,
+            "hold_p50_ns": 2000370,
+            "hold_p95_ns": 2000480,
+            "locked_p50_ns": 2008700,
+            "locked_p95_ns": 2011960,
+            "registrations": 128,
+            "parks": 0
+          },
+          "fifo": {
+            "n": 64,
+            "requested_us": 2000,
+            "wall_ns": 132984150,
+            "waiter_cpu_ns": 131882610,
+            "wait_p50_ns": 2052560,
+            "wait_p95_ns": 2076640,
+            "wake_p95_ns": 53450,
+            "hold_p50_ns": 2000350,
+            "hold_p95_ns": 2000470,
+            "locked_p50_ns": 2028990,
+            "locked_p95_ns": 2042590,
+            "registrations": 64,
+            "parks": 0
+          }
+        }
+      },
+      {
+        "pair": 1,
+        "arm": "candidate",
+        "case": "task-pi-mutex",
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "kernel_sha256": "c27e65ce40d7286c530ca74117a273a3a15c86bd2c81a642004f13cceca2789d",
+        "serial_sha256": "02cf91b4bbff5791230782016d4c1cb4d933e36052296c2a21d5a58e47bc021c",
+        "rows": {
+          "uncontended": {
+            "n": 4096,
+            "wall_ns": 2583010
+          },
+          "short": {
+            "n": 256,
+            "requested_us": 10,
+            "wall_ns": 9210180,
+            "waiter_cpu_ns": 6632800,
+            "wait_p50_ns": 21080,
+            "wait_p95_ns": 25680,
+            "wake_p95_ns": 14110,
+            "hold_p50_ns": 10330,
+            "hold_p95_ns": 10470,
+            "locked_p50_ns": 15000,
+            "locked_p95_ns": 18680,
+            "registrations": 253,
+            "parks": 2
+          },
+          "long": {
+            "n": 128,
+            "requested_us": 2000,
+            "wall_ns": 269018120,
+            "waiter_cpu_ns": 7770780,
+            "wait_p50_ns": 2082630,
+            "wait_p95_ns": 2102160,
+            "wake_p95_ns": 100590,
+            "hold_p50_ns": 2000380,
+            "hold_p95_ns": 2000490,
+            "locked_p50_ns": 2008960,
+            "locked_p95_ns": 2010960,
+            "registrations": 128,
+            "parks": 128
+          },
+          "fifo": {
+            "n": 64,
+            "requested_us": 2000,
+            "wall_ns": 138420930,
+            "waiter_cpu_ns": 5338510,
+            "wait_p50_ns": 2121970,
+            "wait_p95_ns": 2145050,
+            "wake_p95_ns": 110610,
+            "hold_p50_ns": 2000380,
+            "hold_p95_ns": 2000490,
+            "locked_p50_ns": 2034800,
+            "locked_p95_ns": 2054150,
+            "registrations": 64,
+            "parks": 64
+          }
+        }
+      },
+      {
+        "pair": 2,
+        "arm": "candidate",
+        "case": "task-pi-mutex",
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "kernel_sha256": "c27e65ce40d7286c530ca74117a273a3a15c86bd2c81a642004f13cceca2789d",
+        "serial_sha256": "d20030e69419c58b24eb77e544a0a7787d2c0c2784a32ea60880e933365fd180",
+        "rows": {
+          "uncontended": {
+            "n": 4096,
+            "wall_ns": 2655720
+          },
+          "short": {
+            "n": 256,
+            "requested_us": 10,
+            "wall_ns": 10071470,
+            "waiter_cpu_ns": 7264770,
+            "wait_p50_ns": 21220,
+            "wait_p95_ns": 33560,
+            "wake_p95_ns": 21050,
+            "hold_p50_ns": 10360,
+            "hold_p95_ns": 10440,
+            "locked_p50_ns": 15260,
+            "locked_p95_ns": 23390,
+            "registrations": 246,
+            "parks": 3
+          },
+          "long": {
+            "n": 128,
+            "requested_us": 2000,
+            "wall_ns": 269556480,
+            "waiter_cpu_ns": 8038250,
+            "wait_p50_ns": 2083980,
+            "wait_p95_ns": 2106610,
+            "wake_p95_ns": 104940,
+            "hold_p50_ns": 2000390,
+            "hold_p95_ns": 2000480,
+            "locked_p50_ns": 2009000,
+            "locked_p95_ns": 2011560,
+            "registrations": 128,
+            "parks": 128
+          },
+          "fifo": {
+            "n": 64,
+            "requested_us": 2000,
+            "wall_ns": 137840190,
+            "waiter_cpu_ns": 5543850,
+            "wait_p50_ns": 2123990,
+            "wait_p95_ns": 2155680,
+            "wake_p95_ns": 112320,
+            "hold_p50_ns": 2000400,
+            "hold_p95_ns": 2000510,
+            "locked_p50_ns": 2035650,
+            "locked_p95_ns": 2059770,
+            "registrations": 64,
+            "parks": 64
+          }
+        }
+      },
+      {
+        "pair": 2,
+        "arm": "control",
+        "case": "task-pi-mutex",
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "kernel_sha256": "aa721778a9cdf38c3a4d9b996060561c06963abbc73f9eebbc2eb21d59579aaa",
+        "serial_sha256": "32d5029442355a1ab745b64616a2f219f6a10b4d699be7ef23ca90ebfaf4ef2e",
+        "rows": {
+          "uncontended": {
+            "n": 4096,
+            "wall_ns": 2960020
+          },
+          "short": {
+            "n": 256,
+            "requested_us": 10,
+            "wall_ns": 9116670,
+            "waiter_cpu_ns": 6728130,
+            "wait_p50_ns": 21220,
+            "wait_p95_ns": 26030,
+            "wake_p95_ns": 14220,
+            "hold_p50_ns": 10380,
+            "hold_p95_ns": 10450,
+            "locked_p50_ns": 14930,
+            "locked_p95_ns": 18600,
+            "registrations": 254,
+            "parks": 0
+          },
+          "long": {
+            "n": 128,
+            "requested_us": 2000,
+            "wall_ns": 260698540,
+            "waiter_cpu_ns": 259012470,
+            "wait_p50_ns": 2018490,
+            "wait_p95_ns": 2026670,
+            "wake_p95_ns": 25200,
+            "hold_p50_ns": 2000390,
+            "hold_p95_ns": 2000470,
+            "locked_p50_ns": 2008260,
+            "locked_p95_ns": 2011690,
+            "registrations": 128,
+            "parks": 0
+          },
+          "fifo": {
+            "n": 64,
+            "requested_us": 2000,
+            "wall_ns": 133175860,
+            "waiter_cpu_ns": 132063930,
+            "wait_p50_ns": 2056020,
+            "wait_p95_ns": 2066060,
+            "wake_p95_ns": 35980,
+            "hold_p50_ns": 2000380,
+            "hold_p95_ns": 2000490,
+            "locked_p50_ns": 2030390,
+            "locked_p95_ns": 2041550,
+            "registrations": 64,
+            "parks": 0
+          }
+        }
+      },
+      {
+        "pair": 3,
+        "arm": "control",
+        "case": "task-pi-mutex",
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "kernel_sha256": "aa721778a9cdf38c3a4d9b996060561c06963abbc73f9eebbc2eb21d59579aaa",
+        "serial_sha256": "bbe79dcaf99baa38f6f3653b071d2274f4843f291719251d33cc31c5afbb63b3",
+        "rows": {
+          "uncontended": {
+            "n": 4096,
+            "wall_ns": 2931890
+          },
+          "short": {
+            "n": 256,
+            "requested_us": 10,
+            "wall_ns": 9116200,
+            "waiter_cpu_ns": 6703380,
+            "wait_p50_ns": 21290,
+            "wait_p95_ns": 25820,
+            "wake_p95_ns": 14200,
+            "hold_p50_ns": 10360,
+            "hold_p95_ns": 10450,
+            "locked_p50_ns": 15320,
+            "locked_p95_ns": 18650,
+            "registrations": 252,
+            "parks": 0
+          },
+          "long": {
+            "n": 128,
+            "requested_us": 2000,
+            "wall_ns": 260428860,
+            "waiter_cpu_ns": 258862020,
+            "wait_p50_ns": 2017590,
+            "wait_p95_ns": 2021290,
+            "wake_p95_ns": 18770,
+            "hold_p50_ns": 2000360,
+            "hold_p95_ns": 2000470,
+            "locked_p50_ns": 2008050,
+            "locked_p95_ns": 2011110,
+            "registrations": 128,
+            "parks": 0
+          },
+          "fifo": {
+            "n": 64,
+            "requested_us": 2000,
+            "wall_ns": 132898800,
+            "waiter_cpu_ns": 131773830,
+            "wait_p50_ns": 2052710,
+            "wait_p95_ns": 2063360,
+            "wake_p95_ns": 33690,
+            "hold_p50_ns": 2000380,
+            "hold_p95_ns": 2000480,
+            "locked_p50_ns": 2029700,
+            "locked_p95_ns": 2039660,
+            "registrations": 64,
+            "parks": 0
+          }
+        }
+      },
+      {
+        "pair": 3,
+        "arm": "candidate",
+        "case": "task-pi-mutex",
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104,
+          106,
+          108,
+          110,
+          112
+        ],
+        "emulator_cpus": [
+          114,
+          116
+        ],
+        "kernel_sha256": "c27e65ce40d7286c530ca74117a273a3a15c86bd2c81a642004f13cceca2789d",
+        "serial_sha256": "f356bf74c964302f5ca9c5eec2ad5b6d59112b7651aa3b278811a7534b52da54",
+        "rows": {
+          "uncontended": {
+            "n": 4096,
+            "wall_ns": 2627690
+          },
+          "short": {
+            "n": 256,
+            "requested_us": 10,
+            "wall_ns": 9247490,
+            "waiter_cpu_ns": 6682710,
+            "wait_p50_ns": 20950,
+            "wait_p95_ns": 32710,
+            "wake_p95_ns": 17290,
+            "hold_p50_ns": 10320,
+            "hold_p95_ns": 10430,
+            "locked_p50_ns": 14760,
+            "locked_p95_ns": 18750,
+            "registrations": 254,
+            "parks": 3
+          },
+          "long": {
+            "n": 128,
+            "requested_us": 2000,
+            "wall_ns": 269084340,
+            "waiter_cpu_ns": 7673620,
+            "wait_p50_ns": 2082600,
+            "wait_p95_ns": 2098800,
+            "wake_p95_ns": 97270,
+            "hold_p50_ns": 2000380,
+            "hold_p95_ns": 2000490,
+            "locked_p50_ns": 2009280,
+            "locked_p95_ns": 2010890,
+            "registrations": 128,
+            "parks": 128
+          },
+          "fifo": {
+            "n": 64,
+            "requested_us": 2000,
+            "wall_ns": 137568280,
+            "waiter_cpu_ns": 5325270,
+            "wait_p50_ns": 2122970,
+            "wait_p95_ns": 2152030,
+            "wake_p95_ns": 111170,
+            "hold_p50_ns": 2000370,
+            "hold_p95_ns": 2000500,
+            "locked_p50_ns": 2035260,
+            "locked_p95_ns": 2053140,
+            "registrations": 64,
+            "parks": 64
+          }
+        }
+      }
+    ],
+    "candidate_over_control": {
+      "uncontended": {
+        "wall_ns": [
+          0.88631349229497,
+          0.8971966405632394,
+          0.8962444020751119
+        ]
+      },
+      "short": {
+        "wall_ns": [
+          1.024489378221628,
+          1.104731223133008,
+          1.0144018340975407
+        ],
+        "waiter_cpu_ns": [
+          0.9967540274104352,
+          1.0797606467175873,
+          0.9969164809394664
+        ],
+        "wait_p95_ns": [
+          1.0082449941107186,
+          1.289281598155974,
+          1.266847405112316
+        ],
+        "wake_p95_ns": [
+          1.0092989985693848,
+          1.4803094233473981,
+          1.217605633802817
+        ]
+      },
+      "long": {
+        "wall_ns": [
+          1.032017351761748,
+          1.0339777123416187,
+          1.0332354870347318
+        ],
+        "waiter_cpu_ns": [
+          0.030001799927307955,
+          0.031034220089866716,
+          0.029643668854936696
+        ],
+        "wait_p95_ns": [
+          1.039309816330062,
+          1.0394440140723453,
+          1.0383467983317585
+        ],
+        "wake_p95_ns": [
+          4.826775431861805,
+          4.164285714285715,
+          5.182205647309536
+        ]
+      },
+      "fifo": {
+        "wall_ns": [
+          1.0408829172499128,
+          1.0350238399061211,
+          1.0351356069430273
+        ],
+        "waiter_cpu_ns": [
+          0.04047925651456246,
+          0.04197853266974563,
+          0.04041219717147176
+        ],
+        "wait_p95_ns": [
+          1.0329426381077125,
+          1.0433772494506452,
+          1.0429735964640199
+        ],
+        "wake_p95_ns": [
+          2.0694106641721235,
+          3.121734296831573,
+          3.2997922232116355
+        ]
+      }
+    },
+    "gates": {
+      "long_waiter_cpu": true,
+      "short_latency": false,
+      "wall_controls": true,
+      "crossed_long_wait": true,
+      "fifo_handoff": false,
+      "long_handoff": false
+    },
+    "allow_official": false
+  },
+  "lint": {
+    "baseline": {
+      "commit": "275002f07bbeb71bcf72647f3216ee77bc6eb1e8",
+      "matrix_only_sha256": "924d467678d725ef54d4a9121bc0c1964a4de25d459e6196f017cd28b27ffd9f",
+      "unmodified_rust_cell_sha256": "339479f52e1bd459c684df15ca66db9a7d429a1173a5a556809ec1920eed33c8",
+      "result": "expected-failure",
+      "log_sha256": "20b753be2912b4326bf44ce6a2808e0fb3abaa96170892d42115c446660ed196"
+    },
+    "neutral_patch_sha256": "1768dbae716566b0ea00917812b222a6b49f3523e9470295531b32c3688e5df5",
+    "fixed_source_sha256": "063a5e395bd367076b85ab8f9be12858a5d6b7fe2225ea37d866ee4dd35e99fd",
+    "measured_source_sha256": "a80ad4e5e290d1c9953c32e9a7f794a81f3d22849bc8fd0f41b5f2d665ffb922",
+    "packages": {
+      "ax-task": {
+        "exit": 0,
+        "baseline_la64_smp": true,
+        "candidate_la64_smp": true,
+        "log_sha256": "327d4e3575d46fd2866660593e183604bf4d3885692ba6af3bbf0d694aa23ab8",
+        "passed": true
+      },
+      "ax-runtime": {
+        "exit": 0,
+        "baseline_la64_smp": true,
+        "candidate_la64_smp": true,
+        "log_sha256": "a85e2f762b1a4b7d4ffa7c199f540562df201de9fc5505a5cd23298355d465f5",
+        "passed": true
+      }
+    },
+    "all_passed": true,
+    "attempt": "attempt-a9H8IC"
+  },
+  "original_and_fixed_tree_note": "Micro and regression samples are from the original frozen source. The independent lint-only cleanup uses mem::take on the same raw pointer slot and its identity is recorded separately.",
+  "evidence_tar_sha256": "311ee05e806befccfa257006196718897b885cfcefea0b82bc56ab151585550c"
+}
