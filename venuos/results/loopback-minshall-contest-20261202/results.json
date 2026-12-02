@@ -1,0 +1,287 @@
+{
+  "source_commit": "db4714663fcd8ad47d2ab628b5839ea9784c641b",
+  "frozen_base": "64ccd8e929bab4ce55fafde7a84a51c3f6c3134d",
+  "provenance": {
+    "base": "64ccd8e929bab4ce55fafde7a84a51c3f6c3134d",
+    "product_patch": "9b5bd4be520f60ecf13e62c84ea81be4a1cd138e0b50be7ddf1f0667f5d8adcd",
+    "vendor_manifest": "af98d7dae7f9842623e146fe0578dc86cc03884c7e022afa430820b86586024f",
+    "registry_crate": "5f73d40463bba65efc9adc6370b56df76d563cc46e2482bba58351b4afb7535e",
+    "algorithm": "00584d1e13933eabd9d298bd45f9b109bf36397d7af7533c25d7441f1a09757e"
+  },
+  "frozen": {
+    "rv64": {
+      "control": {
+        "kernel": "0619b13e79094e3e7786fbfa0c5b44fbd1c6944d1de20483ebdfad9fd861a674",
+        "kernel_elf": "85e3f5b76528998a0f435b4fd066e67d0e8592373e1d86b50db25800675caf44",
+        "official_image": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+        "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "vcpus": 8,
+        "memory": "8G",
+        "config": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+      },
+      "candidate": {
+        "kernel": "b9aac60ccbae08dc38a153c5f476a9b055996ef0da602aa1a770a55c4b1db065",
+        "kernel_elf": "c93f45d85b227f6f37dedb634defbbf0e90233b41ff09539c2b921d888cf1875",
+        "official_image": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+        "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "vcpus": 8,
+        "memory": "8G",
+        "config": "2be9cbe24889aef983ef6565c23b562d91bf2545e168592191979d5089e9ee7b"
+      }
+    },
+    "la64": {
+      "control": {
+        "kernel": "1f6ea67ebeff3189d885b2b8418717600e8b4a5bfffcf3c4ee4bb9b2da9a82bc",
+        "kernel_elf": "625dae04dcb0fbc58d651db79b67379009f19df16848dc39d9d415c074d7e057",
+        "official_image": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+        "qemu": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+        "vcpus": 12,
+        "memory": "8G",
+        "config": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a"
+      },
+      "candidate": {
+        "kernel": "6501572f4b0a93224d834e4e65315abb0bf3fccd30a1c125832a3982d4b43ac1",
+        "kernel_elf": "42ee0d21fd806c4fba811f3b98a21dfd1416d7b97a5f546b8dff8d5f0afac454",
+        "official_image": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+        "qemu": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+        "vcpus": 12,
+        "memory": "8G",
+        "config": "f1c63735e8a15eccfd9155c5edc025affc56e2e0081aa1436a713573f3668e40"
+      }
+    }
+  },
+  "method": "\u6bd4\u8d5b QEMU 10.0.2\uff0cNUMA \u8282\u70b9 1\uff0c\u987a\u5e8f AB\u3001BA\u3001AB\uff1b\u4e24\u79cd\u67b6\u6784\u5404 3 \u5bf9\u539f\u59cb CAgent\uff0c\u672a\u6539\u7ade\u8d5b\u955c\u50cf\u548c\u811a\u672c\u3002",
+  "transport": [
+    {
+      "bytes": 1461,
+      "nodelay": 0,
+      "paired_median_ratio": 0.059037297366919976,
+      "control_per_boot_median_ms": [
+        11.0434,
+        10.8681,
+        10.8694
+      ],
+      "candidate_per_boot_median_ms": [
+        0.5428,
+        0.6857,
+        0.6417
+      ]
+    },
+    {
+      "bytes": 1461,
+      "nodelay": 1,
+      "paired_median_ratio": 1.1437233693870863,
+      "control_per_boot_median_ms": [
+        0.5404,
+        0.6102,
+        0.5208
+      ],
+      "candidate_per_boot_median_ms": [
+        0.5189,
+        0.6979,
+        0.6249
+      ]
+    },
+    {
+      "bytes": 1517,
+      "nodelay": 0,
+      "paired_median_ratio": 0.0718562874251497,
+      "control_per_boot_median_ms": [
+        11.0009,
+        10.9218,
+        10.9322
+      ],
+      "candidate_per_boot_median_ms": [
+        0.9275,
+        0.7848,
+        0.5485
+      ]
+    },
+    {
+      "bytes": 1517,
+      "nodelay": 1,
+      "paired_median_ratio": 1.3203342618384402,
+      "control_per_boot_median_ms": [
+        0.5052,
+        0.6103,
+        0.6764
+      ],
+      "candidate_per_boot_median_ms": [
+        0.8273,
+        0.8058,
+        0.6094
+      ]
+    },
+    {
+      "bytes": 262144,
+      "nodelay": 0,
+      "paired_median_ratio": 1.0742128642917925,
+      "control_per_boot_median_ms": [
+        12.62,
+        12.8091,
+        12.2944
+      ],
+      "candidate_per_boot_median_ms": [
+        13.2246,
+        13.7597,
+        13.2069
+      ]
+    },
+    {
+      "bytes": 262144,
+      "nodelay": 1,
+      "paired_median_ratio": 1.0379127861152664,
+      "control_per_boot_median_ms": [
+        12.4911,
+        12.4338,
+        12.6176
+      ],
+      "candidate_per_boot_median_ms": [
+        12.8073,
+        12.9052,
+        13.157
+      ]
+    }
+  ],
+  "default_gate": false,
+  "official_local_cagent": {
+    "rv64": [
+      {
+        "control": {
+          "passed": 8,
+          "score": 155.1
+        },
+        "candidate": {
+          "passed": 10,
+          "score": 199.1
+        },
+        "order": [
+          "control",
+          "candidate"
+        ],
+        "recovered": [
+          "cagent fs-directory",
+          "cagent fs-readwrite"
+        ]
+      },
+      {
+        "candidate": {
+          "passed": 10,
+          "score": 199.1
+        },
+        "control": {
+          "passed": 8,
+          "score": 155.1
+        },
+        "order": [
+          "candidate",
+          "control"
+        ],
+        "recovered": [
+          "cagent fs-directory",
+          "cagent fs-readwrite"
+        ]
+      },
+      {
+        "control": {
+          "passed": 8,
+          "score": 155.1
+        },
+        "candidate": {
+          "passed": 10,
+          "score": 199.1
+        },
+        "order": [
+          "control",
+          "candidate"
+        ],
+        "recovered": [
+          "cagent fs-directory",
+          "cagent fs-readwrite"
+        ]
+      }
+    ],
+    "la64": [
+      {
+        "control": {
+          "passed": 8,
+          "score": 155.1
+        },
+        "candidate": {
+          "passed": 10,
+          "score": 199.1
+        },
+        "order": [
+          "control",
+          "candidate"
+        ],
+        "recovered": [
+          "cagent fs-directory",
+          "cagent fs-readwrite"
+        ]
+      },
+      {
+        "candidate": {
+          "passed": 10,
+          "score": 199.1
+        },
+        "control": {
+          "passed": 8,
+          "score": 155.1
+        },
+        "order": [
+          "candidate",
+          "control"
+        ],
+        "recovered": [
+          "cagent fs-directory",
+          "cagent fs-readwrite"
+        ]
+      },
+      {
+        "control": {
+          "passed": 8,
+          "score": 155.1
+        },
+        "candidate": {
+          "passed": 10,
+          "score": 199.1
+        },
+        "order": [
+          "control",
+          "candidate"
+        ],
+        "recovered": [
+          "cagent fs-directory",
+          "cagent fs-readwrite"
+        ]
+      }
+    ]
+  },
+  "selection": "\u4e24\u7aef\u70b9\u5c5e\u4e8e IPv4 127/8 \u4e14\u771f\u5b9e\u6536\u53d1\u63a5\u53e3\u662f lo \u65f6\u9009\u62e9 Minshall \u53d1\u9001\u7b56\u7565\uff0c\u663e\u5f0f\u7ade\u8d5b\u914d\u7f6e\u5f00\u542f\u3002",
+  "scope": "256 KiB \u9ed8\u8ba4 Nagle \u957f\u6d41\u8017\u65f6\u4e2d\u4f4d\u6570\u56de\u9000 7.42%\uff0c\u901a\u7528\u9ed8\u8ba4\u7ee7\u7eed\u4f7f\u7528\u539f\u6ce8\u518c\u8868\u7248\u672c\u3002\u516d\u6b21\u5b9e\u9645\u9009\u914d CAgent \u6bcf\u6b21\u589e\u52a0 44.0 \u53c2\u8003\u5206\u3002",
+  "build": {
+    "rv64": "cargo xtask starry build --config venuos/configs/build-riscv64-qemu-loopback-minshall.toml",
+    "la64": "cargo xtask starry build --config venuos/configs/build-loongarch64-qemu-loopback-minshall.toml"
+  },
+  "checks": {
+    "lint_configurations": {
+      "ax-net": 13,
+      "starry-kernel": 178
+    },
+    "tcp": 180,
+    "reno": 1,
+    "socket_abi_rv64": {
+      "control": {
+        "local": "e1bd46f598c9ab29d17f66bbb44f84c071f05dfcb657b499919bdb33c684e9ed",
+        "short": "90261da632453b1dd5710309e93403d33506752b84b327fe1aa2d6e19d7bb58a",
+        "external": "81dcc3905e5204cd703d3c0c82045bdf8ff1fb65e644eb8fc8cd0357a59c5336"
+      },
+      "candidate": {
+        "local": "386c07b5228c6ceaf5fe958418b3cf62995a284f01ca22c2153a1b140078d2b5",
+        "short": "4781e11060bdbeae0c6dd2b9b5c1cc91e7dbd6c9927ceb73b8841c4880d1831b",
+        "external": "5bc712c91a3a74ec3289e3ece39aea3a1d21cb6d08bb8600b8ae87e4b24b1465"
+      }
+    }
+  }
+}
