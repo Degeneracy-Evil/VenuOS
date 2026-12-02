@@ -1,0 +1,2 @@
+1. Keep the original name-length gates, reverse boot order in the three new pairs. Preserve the 8/732B guards and guarded-page checks.
+2. Real cargo: new Rust crate, clean independent target directory, execute the resulting binary and check its output, 1 warmup/3 measurements per boot. Require median paired ratio <=0.98 and 2/3 paired wins for moving to complete competition runs. Use the official RV64 QEMU 10.0.2 and equal 8 cores for every arm. No profiler in timings.

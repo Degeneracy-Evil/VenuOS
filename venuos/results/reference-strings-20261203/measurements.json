@@ -1,0 +1,920 @@
+{
+  "base": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "inspiration": {
+    "project": "Anemone",
+    "checkout": "828c9d2c",
+    "design_commit": "1d0a525f9baceeb1b08662b473b52a6a831fd9b2",
+    "source": "report/buildstorm/appendices/page-bounded-c-string-copy.md",
+    "code": "Native implementation against VenuOS Starry VM."
+  },
+  "experiment": "RV64, QEMU 10.0.2, 8 vCPU, 8 GiB, NUMA 1. Fresh snapshot and fresh kernel for every arm. Paths live under /tmp; each verified newfstatat returns size 7. Each of 4 path lengths is sampled 4096 times in each of 5 rounds. Long case includes multiple ./ components. Per-boot median then paired ratios. Guest probes also require correct page-ending NUL, cross-page name, and EFAULT at inaccessible suffix.",
+  "patched_image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+  "suite_source": "93cad1981f20331ed3831e87a26f276cb0541a196db49592faa31fe5af600eb5",
+  "probe_elf": "c21369a15263fce8c1014a8e941aefed48ba13ab7e5618199d6884ec2ebeb9a2",
+  "original_image": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "probe_build": "riscv64-linux-musl-gcc -static -no-pie -O2 -Wall -Wextra -Werror probe.c -o cstring-exec",
+  "disk_setup": "Use a private sparse copy of the original. Replay its EXT4 journal using e2fsck -p before debugfs writes of cstring-exec and reference-mini.sh. Make cstring-exec executable and boot with snapshot=on.",
+  "first_design": {
+    "ratios": {
+      "8": [
+        1.0196607893162586,
+        0.9781456259821897,
+        0.997626586079495
+      ],
+      "96": [
+        0.7472056546082675,
+        0.7230613967658114,
+        0.735013992048323
+      ],
+      "220": [
+        0.6595258732498623,
+        0.6502539675742665,
+        0.6517063940446854
+      ],
+      "732": [
+        1.0994653709337212,
+        1.1139003607088713,
+        1.1068555947103713
+      ]
+    },
+    "eligible": false
+  },
+  "first_samples": [
+    {
+      "pair": 1,
+      "arm": "control",
+      "raw_ns": {
+        "8": [
+          42283700,
+          46554900,
+          46678200,
+          42237600,
+          42292300
+        ],
+        "96": [
+          62827500,
+          62957500,
+          62927200,
+          67903500,
+          62991400
+        ],
+        "220": [
+          81430000,
+          81708900,
+          78867700,
+          79029500,
+          78829600
+        ],
+        "732": [
+          143663400,
+          143649300,
+          143651000,
+          143312700,
+          241001100
+        ]
+      },
+      "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+      "kernel_script": 0,
+      "serial_sha256": "6be1d28a9755ea1174567c9dc7b715d623246600f0ec641a618c5d59a89e1ecc",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "raw_ns": {
+        "8": [
+          45150800,
+          43006200,
+          43165000,
+          42984700,
+          43123800
+        ],
+        "96": [
+          47042200,
+          46928500,
+          47312800,
+          47077200,
+          46947900
+        ],
+        "220": [
+          52052300,
+          51992200,
+          52293500,
+          52122000,
+          54479300
+        ],
+        "732": [
+          157939300,
+          161382900,
+          157883500,
+          161558000,
+          157877900
+        ]
+      },
+      "kernel_sha256": "3b34ab6eb51dda6feb26094c9917391782b2d51708fae88dc7e590a2e117746b",
+      "kernel_script": 0,
+      "serial_sha256": "0b18d7f89c2babc2be6ad822b3114ba0c6ee2cf1379b389f1d8d94590a4eb959",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "raw_ns": {
+        "8": [
+          43184300,
+          42558000,
+          42952500,
+          42607300,
+          45934500
+        ],
+        "96": [
+          63614100,
+          63489200,
+          66573300,
+          63493300,
+          63793000
+        ],
+        "220": [
+          79180000,
+          79399900,
+          79011100,
+          79482800,
+          79442400
+        ],
+        "732": [
+          144435000,
+          146027600,
+          143354000,
+          143467500,
+          143430600
+        ]
+      },
+      "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+      "kernel_script": 0,
+      "serial_sha256": "1c867755952b8105b8126815e4d7c1890902beba54bc622d091101785b88e67c",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "raw_ns": {
+        "8": [
+          41388000,
+          42013800,
+          44233400,
+          41981800,
+          42196600
+        ],
+        "96": [
+          45733900,
+          45961200,
+          46046900,
+          49617100,
+          45996900
+        ],
+        "220": [
+          52099800,
+          51516800,
+          51503900,
+          51634600,
+          51630100
+        ],
+        "732": [
+          160330000,
+          160949400,
+          157306100,
+          157199500,
+          159808500
+        ]
+      },
+      "kernel_sha256": "3b34ab6eb51dda6feb26094c9917391782b2d51708fae88dc7e590a2e117746b",
+      "kernel_script": 0,
+      "serial_sha256": "bcdee8f25e5cc99eff0c49cb31843dd7e764afb5cd5c787069a948a412306eda",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "raw_ns": {
+        "8": [
+          41809700,
+          41719300,
+          41627800,
+          41567500,
+          41618300
+        ],
+        "96": [
+          62079900,
+          61971800,
+          61871100,
+          63340300,
+          61999500
+        ],
+        "220": [
+          77708900,
+          77847000,
+          77792700,
+          77846900,
+          77764600
+        ],
+        "732": [
+          142142300,
+          142172000,
+          142051900,
+          141886100,
+          142187600
+        ]
+      },
+      "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+      "kernel_script": 0,
+      "serial_sha256": "50951e599023a8f28c35432241f19d7d25b115996b87560d0856ac7e3297abe2",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 3,
+      "arm": "candidate",
+      "raw_ns": {
+        "8": [
+          41312600,
+          42155400,
+          41490300,
+          41529000,
+          42091400
+        ],
+        "96": [
+          45468900,
+          45270800,
+          45924300,
+          45858900,
+          45570500
+        ],
+        "220": [
+          50554300,
+          50553100,
+          51939400,
+          51272400,
+          50698000
+        ],
+        "732": [
+          156585300,
+          157331000,
+          157728700,
+          156944600,
+          159550600
+        ]
+      },
+      "kernel_sha256": "3b34ab6eb51dda6feb26094c9917391782b2d51708fae88dc7e590a2e117746b",
+      "kernel_script": 0,
+      "serial_sha256": "264dc85d78cc456f44fc30a2c87db32a6af803af70a9b3b53a0db951c77a18f2",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    }
+  ],
+  "stream_design": {
+    "pairs": [
+      {
+        "8": 0.9816848074288324,
+        "96": 0.8438061522360017,
+        "220": 0.7747999913797584,
+        "732": 0.7481766553027278
+      },
+      {
+        "8": 0.9903178715060612,
+        "96": 0.8622938518766863,
+        "220": 0.7605715057104724,
+        "732": 0.7788815863794916
+      },
+      {
+        "8": 0.9964530288889578,
+        "96": 0.786261788998887,
+        "220": 0.7072604399258872,
+        "732": 0.7233976267802003
+      }
+    ],
+    "median_ratio": {
+      "8": 0.9903178715060612,
+      "96": 0.8438061522360017,
+      "220": 0.7605715057104724,
+      "732": 0.7481766553027278
+    },
+    "eligible": true
+  },
+  "stream_samples": [
+    {
+      "pair": 1,
+      "arm": "control",
+      "suite": "cargo",
+      "raw": {
+        "cargo": [
+          5.58,
+          5.48,
+          5.54
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+          "8b99d16fa3c6c666cb03d8f7fb427778b56e8978400489f64400e0f9f9e171bf"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "control",
+        "suite": "cargo"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "fcc48226d55a4c8c00ace54adb01cc4bcc148d5b350c2a18cb100e3584acf2c1",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 1,
+      "arm": "stream",
+      "suite": "cargo",
+      "raw": {
+        "cargo": [
+          5.48,
+          5.45,
+          5.36
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "09043836e408af1937e5025f5e839484c284a370a6a39da06c18bb3631b9cde2",
+          "77dafe0ca5eacd66f264712e0a84b980d2e48258e93cd44bd66971af8ac9e814"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "stream",
+        "suite": "cargo"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "d64582938c8752318e382d6623501c48bc4375ab2730fba9ff204821a13a5cfc",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "suite": "cargo",
+      "raw": {
+        "cargo": [
+          5.54,
+          5.55,
+          5.47
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+          "8b99d16fa3c6c666cb03d8f7fb427778b56e8978400489f64400e0f9f9e171bf"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "control",
+        "suite": "cargo"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "8726c45db47b21a0ff06e1f262530daef78a1a3e1b1632bb8e49870408e985dd",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 2,
+      "arm": "stream",
+      "suite": "cargo",
+      "raw": {
+        "cargo": [
+          5.68,
+          5.58,
+          5.62
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "09043836e408af1937e5025f5e839484c284a370a6a39da06c18bb3631b9cde2",
+          "77dafe0ca5eacd66f264712e0a84b980d2e48258e93cd44bd66971af8ac9e814"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "stream",
+        "suite": "cargo"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "7cc4f2fd3a78a6aeebb4c4c49793531a872105aeb848b8d1bece3f0c48d45ee2",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "suite": "cargo",
+      "raw": {
+        "cargo": [
+          5.55,
+          5.37,
+          5.36
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+          "8b99d16fa3c6c666cb03d8f7fb427778b56e8978400489f64400e0f9f9e171bf"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "control",
+        "suite": "cargo"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "be84455085fd6506ed9736e1fca45bebf22711b8f215055a8f7ecadcdb2330fc",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 3,
+      "arm": "stream",
+      "suite": "cargo",
+      "raw": {
+        "cargo": [
+          5.44,
+          5.39,
+          5.46
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "09043836e408af1937e5025f5e839484c284a370a6a39da06c18bb3631b9cde2",
+          "77dafe0ca5eacd66f264712e0a84b980d2e48258e93cd44bd66971af8ac9e814"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "stream",
+        "suite": "cargo"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "6b6d3297de53af32826d5c08f78ed7bdb57d0eac6488473f290275dffe66e955",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 1,
+      "arm": "control",
+      "suite": "strings",
+      "raw": {
+        "8": [
+          41816300,
+          42041600,
+          42136900,
+          46014600,
+          42019500
+        ],
+        "96": [
+          63150000,
+          63603800,
+          63544500,
+          63428200,
+          63443600
+        ],
+        "220": [
+          82168500,
+          78858800,
+          78630800,
+          78884100,
+          82210500
+        ],
+        "732": [
+          142007400,
+          143888900,
+          146631000,
+          142384800,
+          142732200
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+          "8b99d16fa3c6c666cb03d8f7fb427778b56e8978400489f64400e0f9f9e171bf"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "control",
+        "suite": "strings"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "5103e59c0709d58602f27731e6cced2862e0f158adc512603969f9356bd0a0f2",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 1,
+      "arm": "stream",
+      "suite": "strings",
+      "raw": {
+        "8": [
+          42875100,
+          41271600,
+          41250600,
+          41313200,
+          41233800
+        ],
+        "96": [
+          54014700,
+          53526400,
+          53534100,
+          53587200,
+          53370000
+        ],
+        "220": [
+          59376700,
+          62117300,
+          61805200,
+          59539300,
+          61119400
+        ],
+        "732": [
+          106918000,
+          106705700,
+          106788900,
+          108778200,
+          106774600
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "09043836e408af1937e5025f5e839484c284a370a6a39da06c18bb3631b9cde2",
+          "77dafe0ca5eacd66f264712e0a84b980d2e48258e93cd44bd66971af8ac9e814"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "stream",
+        "suite": "strings"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "4c4ba9b1a33387c2c7d86892d74c461088a22f4a99d883df79332759caad4eca",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "suite": "strings",
+      "raw": {
+        "8": [
+          41847500,
+          41991100,
+          41922600,
+          42836900,
+          41797400
+        ],
+        "96": [
+          62631900,
+          62779900,
+          62637000,
+          64937200,
+          62580000
+        ],
+        "220": [
+          78562300,
+          78522400,
+          78511900,
+          78372500,
+          81869900
+        ],
+        "732": [
+          144288300,
+          145459600,
+          144365200,
+          142223700,
+          142302300
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+          "8b99d16fa3c6c666cb03d8f7fb427778b56e8978400489f64400e0f9f9e171bf"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "control",
+        "suite": "strings"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "c438d967c6bff468ca5fd8cc3682ced952700c464d9c877c2781c7f2e15a3525",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 2,
+      "arm": "stream",
+      "suite": "strings",
+      "raw": {
+        "8": [
+          41591900,
+          41366700,
+          42478100,
+          41516700,
+          41424800
+        ],
+        "96": [
+          54011500,
+          54163500,
+          55091600,
+          53915400,
+          53953600
+        ],
+        "220": [
+          59622400,
+          59893300,
+          59595200,
+          62258000,
+          59721900
+        ],
+        "732": [
+          112143300,
+          112383500,
+          112333300,
+          113099200,
+          112431000
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "09043836e408af1937e5025f5e839484c284a370a6a39da06c18bb3631b9cde2",
+          "77dafe0ca5eacd66f264712e0a84b980d2e48258e93cd44bd66971af8ac9e814"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "stream",
+        "suite": "strings"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "9c0d5d0013d999e1543302aa564bd3ef744c920450964aabcd998bdad0c765d8",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "suite": "strings",
+      "raw": {
+        "8": [
+          42328800,
+          41841300,
+          41824400,
+          41894900,
+          42058100
+        ],
+        "96": [
+          62576200,
+          68302900,
+          68335400,
+          68284000,
+          68262400
+        ],
+        "220": [
+          78317000,
+          84403300,
+          84240300,
+          84161400,
+          84196000
+        ],
+        "732": [
+          143296900,
+          148985800,
+          149424000,
+          148918600,
+          148936900
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+          "8b99d16fa3c6c666cb03d8f7fb427778b56e8978400489f64400e0f9f9e171bf"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "control",
+        "suite": "strings"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "7f512e08f5b922115fb2b2844f2d4d334dcaf1d997f3da18973d3e95b7eca03c",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    },
+    {
+      "pair": 3,
+      "arm": "stream",
+      "suite": "strings",
+      "raw": {
+        "8": [
+          41766300,
+          41820300,
+          41674400,
+          41663500,
+          41746300
+        ],
+        "96": [
+          53657900,
+          53863000,
+          53596700,
+          53689100,
+          53910100
+        ],
+        "220": [
+          59548500,
+          59569100,
+          59468600,
+          59575900,
+          59507100
+        ],
+        "732": [
+          107938900,
+          107689800,
+          107887500,
+          107716500,
+          107740600
+        ]
+      },
+      "inputs": {
+        "sha256": [
+          "09043836e408af1937e5025f5e839484c284a370a6a39da06c18bb3631b9cde2",
+          "77dafe0ca5eacd66f264712e0a84b980d2e48258e93cd44bd66971af8ac9e814"
+        ],
+        "image": "6c4ba1d885a6a3261a0ddcf2c0f612d863a90ee757742d73f5dfa70bf41d3036",
+        "arm": "stream",
+        "suite": "strings"
+      },
+      "kernel_script": 0,
+      "serial_sha256": "f797179a954650a4bc6b26e63cd2896c4b6b9e06706f5f25858ffe7ef71beaf1",
+      "vcpu": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ]
+    }
+  ],
+  "mini": {
+    "pairs": [
+      {
+        "cargo": 0.983754512635379
+      },
+      {
+        "cargo": 1.0144404332129964
+      },
+      {
+        "cargo": 1.0130353817504656
+      }
+    ],
+    "median_ratio": {
+      "cargo": 1.0130353817504656
+    },
+    "eligible": false
+  },
+  "candidate_sources": {
+    "first-pass.patch.gz": {
+      "uncompressed_sha256": "94f976c0b6586b6414aa829e3b8148dd8e95b13c0985395da25592fd40380e71",
+      "base": "b3c9a40b",
+      "apply": "gzip -dc PATCH.gz | git apply -"
+    },
+    "stream.patch.gz": {
+      "uncompressed_sha256": "dff8d054285b2fd55aa52739f584c0c30c7b2f8448b7d5e8e0d9141033b51e9a",
+      "base": "b3c9a40b",
+      "apply": "gzip -dc PATCH.gz | git apply -"
+    }
+  }
+}
