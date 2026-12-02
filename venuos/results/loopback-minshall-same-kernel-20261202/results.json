@@ -1,0 +1,129 @@
+{
+  "CAgent": {
+    "la64": {
+      "candidate": [
+        {
+          "passed": 10,
+          "rejected": [],
+          "score": 199.1
+        },
+        {
+          "passed": 10,
+          "rejected": [],
+          "score": 199.1
+        },
+        {
+          "passed": 10,
+          "rejected": [],
+          "score": 199.1
+        }
+      ],
+      "control": [
+        {
+          "passed": 8,
+          "rejected": [
+            "fs-readwrite",
+            "fs-directory"
+          ],
+          "score": 155.1
+        },
+        {
+          "passed": 8,
+          "rejected": [
+            "fs-readwrite",
+            "fs-directory"
+          ],
+          "score": 155.1
+        },
+        {
+          "passed": 8,
+          "rejected": [
+            "fs-readwrite",
+            "fs-directory"
+          ],
+          "score": 155.1
+        }
+      ]
+    },
+    "rv64": {
+      "candidate": [
+        {
+          "passed": 10,
+          "rejected": [],
+          "score": 199.1
+        },
+        {
+          "passed": 10,
+          "rejected": [],
+          "score": 199.1
+        },
+        {
+          "passed": 10,
+          "rejected": [],
+          "score": 199.1
+        }
+      ],
+      "control": [
+        {
+          "passed": 8,
+          "rejected": [
+            "fs-readwrite",
+            "fs-directory"
+          ],
+          "score": 155.1
+        },
+        {
+          "passed": 8,
+          "rejected": [
+            "fs-readwrite",
+            "fs-directory"
+          ],
+          "score": 155.1
+        },
+        {
+          "passed": 8,
+          "rejected": [
+            "fs-readwrite",
+            "fs-directory"
+          ],
+          "score": 155.1
+        }
+      ]
+    }
+  },
+  "complete": true,
+  "historical_distinct_ELF": {
+    "default_ratios": {
+      "1461": 0.07422725097299103,
+      "1517": 0.061315322890200884,
+      "262144": 1.0753105952881643
+    },
+    "official_CAgent": "not run under the failed gate",
+    "passed": false
+  },
+  "same_ELF_RV64": {
+    "assets": {
+      "starryos": "5f3b3a6cf376e2779ff550a63639051d96eb4161e6d2f458c3a0df0bd0934ce2",
+      "starryos.axbt": "8ce0f897bf73c1e1ab4308bbf3869ceb521c6d16664d2f5d2701331513ec4534",
+      "starryos.axks": "6732a4d2709d60166ad75862fe52634b3d7fedfb2125fe2b6c7b8d58c80c541f",
+      "starryos.bin": "2b0d81c808726c0d4a1fa32adc1c7e506fa2d0ccd5db9df589b76f285940a2f8",
+      "starryos.initramfs.cpio": "c1f312656b91c7b999b2ded1caa7f99f986e951163193260188cade0501df43e"
+    },
+    "default_time_ratios": {
+      "1461": 0.07773219153564447,
+      "1517": 0.0664931506849315,
+      "262144": 1.018061894871177
+    },
+    "external_and_local_ABI": "passed",
+    "nodelay_time_ratios": {
+      "1461": 1.36272077069041,
+      "1517": 0.7808005003126954,
+      "262144": 1.0202804603783568
+    },
+    "observations": 504,
+    "passed_initial_screen": true
+  },
+  "source": "c69756dc5f110e5164448ff3626dd7b03c29b6b99db10e839c9951d597b95eab",
+  "evidence_tar_sha256": "c593c663524e978b88c04c6ca96148c9bc780a92fa7ccd38c5dafcad18943197",
+  "deployment": "Research kernel, same image in both arms of each ISA. One boot-time write selected the policy before launching the original user programs. Production binaries must be qualified separately."
+}
