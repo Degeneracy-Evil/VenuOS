@@ -1,0 +1,83 @@
+diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs b/os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs
+index 1b1d18e25967580e82d4d3138cbdb51c4517ddd2..dfe2d6e429a6cf605e38f370968600d3cbb778d6 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs
+@@ -159,12 +159,24 @@ impl CowPageIndex {
+     }
+
+     fn first_overlap(&self, start: usize, end: usize) -> Option<&Node> {
+-        if let Some(node) = self.predecessor(start)
+-            && node.entry().end().is_none_or(|after| start < after)
+-        {
+-            return Some(node);
++        // Disjoint, positive-sized extents are ordered by both start and end.
++        // Remember the first successor while descending toward the predecessor.
++        let mut link = self.root.as_deref();
++        let mut next = None;
++        while let Some(node) = link {
++            if node.key() <= start {
++                if node.entry().end().is_none_or(|after| start < after) {
++                    return Some(node);
++                }
++                link = node.right.as_deref();
++            } else {
++                if node.key() < end {
++                    next = Some(node);
++                }
++                link = node.left.as_deref();
++            }
+         }
+-        self.lower_bound(start).filter(|node| node.key() < end)
++        next
+     }
+
+     /// Returns a node count, never storage proportional to the live index.
+@@ -521,6 +533,22 @@ mod tests {
+         }
+         assert!(index.get(0x402000.into()).is_none());
+         assert_eq!(check_tree(&index.root, None, None).1, 1);
++
++        // A range starting in the gap must retain the earliest live owner
++        // even when later intersecting nodes have expired.
++        let later = page(0x408000, PAGE_SIZE_4K);
++        assert!(insert(&mut index, &later).is_ok());
++        let tail = page(0x40c000, PAGE_SIZE_4K);
++        assert!(insert(&mut index, &tail).is_ok());
++        expire(&mut index, later);
++        expire(&mut index, tail);
++        let covering = page(0x3ff000, 16 * PAGE_SIZE_4K);
++        assert!(matches!(
++            insert(&mut index, &covering),
++            Err(CowPageIndexInsertError::Invalid(StarryError::BadState))
++        ));
++        assert!(Arc::ptr_eq(&index.get(0x401fff.into()).unwrap(), &whole));
++        assert_eq!(check_tree(&index.root, None, None).1, 3);
+     }
+
+     #[axtest::axtest]
+diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
+index 558f6ea137863993fba1ee356aec7ef22cd5cf87..af52a30e50981df45a364bf517a4c407a9bfe7e6 100644
+--- a/venuos/DEVELOPMENT.md
++++ b/venuos/DEVELOPMENT.md
+@@ -139,7 +139,7 @@
+
+ 58. 架构启动调试参考中的冻结产物流程同步说明当前 AXBT/AXKS 的符号归档生成与实际内容校验，避免单独 build 后沿用旧 cpio；实现及回归见 `MOSSOS-PERFORMANCE.md` 第 54 节。
+
+-59. `os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs` 可原位替换同起点、同大小区间的失效所有者，沿用 reservation 外部退休与原 prune 规则；扩大区间继续原重叠检查，设计与验证见 `MOSSOS-PERFORMANCE.md` 第 59 节。
++59. `os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs` 可原位替换同起点、同大小区间的失效所有者，沿用 reservation 外部退休与原 prune 规则；扩大区间继续原重叠检查，设计与验证见 `MOSSOS-PERFORMANCE.md` 第 59 节。 区间首次重叠搜索可沿同一 AVL 路径取得覆盖起点的前驱或最左后继。
+
+ 60. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的 MappingPublication 可携带可选预填充意图，复用分类事务的未发布 NoMemory 回退；mmap 入口以默认关闭特征只对有界普通私有匿名映射选择该政策。既有 cow.rs 承载完整失败回归；设计与验证见 `MOSSOS-PERFORMANCE.md` 第 61 节。
+
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index 5159f31f0347e7871aae04800d6725077dba7558..74e4e7437b189c2d4bc062dd26692b0b48a056de 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -460,7 +460,7 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接
+
+ ## 36. COW 新区间免重复树查询
+
+-`aspace/backend/cow/page_index.rs` 在索引锁内保留首次是否重叠的结果，仅对无重叠的新区间跳过必空的 exact 与重复 overlap 查询；原验证、错误顺序、插入、prune 和锁外退休均不变。沿用既有 COW 索引真实内核回归，设计及不变量见 `MOSSOS-PERFORMANCE.md` 第 73 节。
++`aspace/backend/cow/page_index.rs` 在索引锁内保留首次是否重叠的结果，仅对无重叠的新区间跳过必空的 exact 与重复 overlap 查询；原验证、错误顺序、插入、prune 和锁外退休均不变。沿用既有 COW 索引真实内核回归，设计及不变量见 `MOSSOS-PERFORMANCE.md` 第 73 节。 first_overlap 复用区间不重叠且长度为正的不变量，通过一次有序树下降定位第一个重叠项。
+
+
+ ## 37. 缺页计划的定向内联

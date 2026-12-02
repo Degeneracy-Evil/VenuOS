@@ -1,0 +1,25 @@
+{
+  "riscv64": {
+    "summary": "AXTEST_SUMMARY pass=257 fail=0 skip=0 total=257",
+    "cases": [
+      "cow_page_index_rejects_overlapping_frame_owners",
+      "cow_page_index_retires_expired_weak_storage_outside_the_lock",
+      "cow_page_index_revalidates_storage_before_publication",
+      "private_cache_reads_fork_cow_and_truncate_retire_cache_owners"
+    ],
+    "sha256": "3fd389fbb0efe6f9bae1d35e981e44689ff1bdf3c8c1b531442e0a9d0f37e6bc"
+  },
+  "loongarch64": {
+    "summary": "AXTEST_SUMMARY pass=260 fail=0 skip=0 total=260",
+    "cases": [
+      "cow_page_index_rejects_overlapping_frame_owners",
+      "cow_page_index_retires_expired_weak_storage_outside_the_lock",
+      "cow_page_index_revalidates_storage_before_publication",
+      "private_cache_reads_fork_cow_and_truncate_retire_cache_owners"
+    ],
+    "sha256": "b7468cca6bc727e069e2c763cd12725382629769831b38ab131e3953793a1e6d"
+  },
+  "clippy": {
+    "status": "running at initial archival of native timing and both architecture regression boots"
+  }
+}
