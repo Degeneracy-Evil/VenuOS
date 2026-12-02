@@ -1,0 +1,7 @@
+1 MiB、同核、每次写读 4 KiB，容量 64 KiB。Starry 记录两轮 380/355 次用户执行方切换，写者连续完成量的中位数均为 4 KiB；Linux 为 43/45 次，中位数均为 64 KiB。改成 16 KiB 容量时，Linux 中位数变为 16 KiB，Starry 仍为 4 KiB。一页容量下两者中位都为 4 KiB。这一页是边界对照，返回用户态时的执行顺序不等同于每次内核读走和写入的顺序。
+
+两轮 64 KiB 容量 Starry 的 pipe direct-delivery 199/186 次，与实际注册数相等，retry/stale/registration race/poll delivery 都是 0；本次现象不支持从注册重试、EPOLLEXCLUSIVE 或重复 poll 通知着手。全局 context_switches 为 410/380（其中 preempted 202/185）；direct_wake_preemptions 69/40，不能把所有 switch 都归给这条唤醒分支。无顺序打点的 quiet 两轮依然为 410/270 个全局切换，199/137 个 direct-delivery；单任务时有 256 次 wake 调用，但实际 direct-delivery 为 0。
+
+同核 4 KiB 写/32 KiB 读两遍分别 59/468 次执行方交替、30/237 次 direct-delivery，存在不同运行形态，不能凭一个顺序断言必然逐块切换。跨核从 490 到 36 个全局切换变化很大，但 pipe delivery 只有 6/15，进一步说明全局 context_switches 并非全由 pipe 参与进程产生。本轮没有测试真实 8 核竞赛 workload 的 pipe 热度或吞吐收益。
+
+Linux 配置为 CONFIG_PREEMPT_NONE=y，6.12.116 kernel/sched/features.h 默认 HRTICK=false。Starry 遵循另一套 RT/EEVDF 抢占设置；上游 docs/design/ax-task-linux-v7.1-rt-audit.md:3641、4747、4840 明确保留同步唤醒的 Fair 比较和 ordinary queued HRTICK。下一对照覆盖无 qperf 的正常内核，加测既有 Fair/PI/timer 摘要并仅对诊断进程通过公开 API 各自切换 SCHED_BATCH。暂不改变唤醒协议或调度源码。

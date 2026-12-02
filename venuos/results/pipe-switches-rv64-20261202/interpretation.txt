@@ -1,0 +1,32 @@
+归因窗口使用真实 1 MiB，控制只走 eventfd；每种组合 2 次且反转顺序。Starry 与 Linux
+的调度计数范围不同。Starry debugfs 记录同一 guest 所有核实际切换数与原因（runtime/switch/
+dispatch.rs:318 才递增），context_switches_preempted/blocked 在各自计数来源可相加，不能
+与 syscall waits 相加。read_waits/write_waits 对发生至少一次等待的 syscall 计一次，见
+pipe.rs:1073、1337。wait_registrations 可含重试；wake_direct_delivered 是直接 token 成功
+交付，不能等同于立刻切换。idle、single4k 给出这两次全局快照的背景范围。Linux getrusage
+是两个实际参与任务的累计 voluntary/nonvoluntary 上下文切换差值。Starry /proc/PID/status
+的这两个值固定填 0，故不用于对照。两端都保持子进程到父端完成结算以后。
+
+同一物理 guest 核上，relaxed atomic 为每个成功 read/write 完成打序号；相邻的 R/W 完成
+交替给出两个进程真实交接次数的下界。不能识别 A 离开又回到 A、idle 或第三个内核任务，也
+不能还原内核 wake 与返回用户态之间的先后。cross4k 不采这个序列。cap16 的同参数 quiet
+测量不写序号，用于检查观察对交接的扰动。每次短读可返回不同长度；校验字节和正返回调用
+覆盖，而不要求固定首读长度。Linux/Starry 也许会出现生产者完成 write 前读者先返回，这时
+完成序列不表示瞬时内核占用量。
+
+容量从一页扩到四页、十六页，理想完全填充/排空的 writer burst 分别为 4K、16K、64K。
+若两边都呈容量级窗口、真实切换数接近，不把同核差距解释成逐块交接；检查每次 blocked→
+runnable→switch 的固定成本与地址空间切换。若只有 Starry 在 cap16 仍以 4K 为单位来回且
+direct delivery/preempted switch 对应增加，才能继续查 fair wake placement/调度意图。直接
+删除 empty→nonempty 或 full→writable 的唤醒会丢独立单次生产操作；延后 poll/EPOLLET 通知
+会改变 ABI；全局吞掉 preemption 还会破坏高优先级 RT 任务。此轮不更改策略。
+
+历史证据来自 docs/design/ax-task-linux-v7.1-rt-audit.md:4036、4085、4593。上游采用单一
+waitqueue 与共享 readiness 快照，先将单核 hackbench process/20 的 3871 个 wait 降到
+2989，5254 个 context switches 减为 4159；另一个历史版本为 44 waits/499 switches。
+后续已处理 nonempty poll_usage writer 内部循环提前通知、SIGPIPE/部分写、wait 前后和最终
+出口的唤醒分工，仍有 3335 次 read waits、3849 次 blocked switches。这些是 x86/旧
+hackbench、不同版本 Linux 的证据，不能移作本轮 RV64 成绩。pipe.rs:1706、1752、1806、
+1837、1865 的 regression 覆盖非空 poll 通知、共享/独占顺序、注册重试和最终所有权。当前
+诊断附加原套件的 test-pipe-poll-close、bugfix-epoll-rearm、syscall-test-epoll-exclusive；
+任何改变调度语义的后续候选还需单独的高优先级、jobserver 和原版工作负载回归。

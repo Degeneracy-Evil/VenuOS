@@ -1,0 +1,1194 @@
+{
+  "scope": "Starry qperf counters are guest-global relaxed deltas; Linux getrusage is per participant. Same-core completion labels bound actual actor alternations, not scheduler transitions or kernel latency. Eventfd rendezvous can add a bounded control handoff. No diagnostic latency is used as native timing.",
+  "probe_sha256": "ba771870128860b2e3482fe954db82275989021aa3faf62893e4f15d753a16d9",
+  "source_sha256": "47a80215cde204b05fd6357e752003182fe25dca4a1db8272d5d0869490c76d7",
+  "config_sha256": "ce223a8a06529b4f5a9296f3a1f6d4a96cb8f7e910a6f69ea86da50a1586e32c",
+  "source_commit": "99b8f20e0d3ad5a8f6852a7efa5a5fb19e55d806",
+  "linux_sha256": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4",
+  "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+  "disk_sha256": "17ea7942b521fa97f83fe38837db66f3be4d1da4fad770d5001436003d5e2a9f",
+  "original_disk_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104
+    ],
+    "emulator_cpus": [
+      106,
+      108
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ]
+  },
+  "systems": {
+    "starry": {
+      "kernel": {
+        "starryos": "fc3363088f4b3902dd3c2a4dcf800eff478f58ef2bc10c3533e438639792086a",
+        "starryos.bin": "39a78ad319141e808924e0d577e215032ddd480ed825791ba2d9f8c8afbab299",
+        "starryos.axbt": "b54a3b4f330928ddec9ad55238969256dde0eb5b68078f677b7d1f802bccf14d",
+        "starryos.axks": "060006d5801b2b4bf26ea1228f674277b1594f7092b98f9f9d13aec2912ca1e3",
+        "starryos.initramfs.cpio": "0d12e0601673f6385348e3c4ae0c690947a682575928bf49ca767c1b938f8e87"
+      },
+      "console_sha256": "f98e9eed9be362bc3ecdfc46c9543cd5637d00da00b5d44f9055114843dc19fe",
+      "rounds": [
+        {
+          "case": "idle",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 0,
+            "wcalls": 0,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 0,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 0,
+            "context_switches_preempted": 0,
+            "context_switches_blocked": 0,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 0,
+            "pipe_read_calls": 0,
+            "pipe_write_calls": 0,
+            "pipe_read_bytes": 0,
+            "pipe_write_bytes": 0,
+            "pipe_read_waits": 0,
+            "pipe_write_waits": 0,
+            "pipe_wait_registrations": 0,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 0,
+            "pipe_wake_direct_attempts": 0,
+            "pipe_wake_direct_delivered": 0,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 0,
+            "pipe_write_writer_wakes_final": 0
+          }
+        },
+        {
+          "case": "single4k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 2,
+            "context_switches_preempted": 1,
+            "context_switches_blocked": 1,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 0,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 0,
+            "pipe_write_waits": 0,
+            "pipe_wait_registrations": 0,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 256,
+            "pipe_wake_direct_attempts": 0,
+            "pipe_wake_direct_delivered": 0,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 256,
+            "pipe_write_writer_wakes_final": 0
+          }
+        },
+        {
+          "case": "same4k_quiet",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 410,
+            "context_switches_preempted": 202,
+            "context_switches_blocked": 208,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 62,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 137,
+            "pipe_write_waits": 62,
+            "pipe_wait_registrations": 199,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 207,
+            "pipe_wake_direct_attempts": 199,
+            "pipe_wake_direct_delivered": 199,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 138,
+            "pipe_write_writer_wakes_final": 4
+          }
+        },
+        {
+          "case": "same4k_cap16",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 410,
+            "context_switches_preempted": 202,
+            "context_switches_blocked": 208,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 69,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 163,
+            "pipe_write_waits": 36,
+            "pipe_wait_registrations": 199,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 207,
+            "pipe_wake_direct_attempts": 199,
+            "pipe_wake_direct_delivered": 199,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 164,
+            "pipe_write_writer_wakes_final": 4
+          },
+          "observed_user_actor_changes": 380,
+          "median_writer_burst_bytes": 4096
+        },
+        {
+          "case": "same4k_cap4",
+          "rep": 1,
+          "payload": {
+            "cap": 16384,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 522,
+            "context_switches_preempted": 260,
+            "context_switches_blocked": 262,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 135,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 115,
+            "pipe_write_waits": 136,
+            "pipe_wait_registrations": 251,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 255,
+            "pipe_wake_direct_attempts": 251,
+            "pipe_wake_direct_delivered": 251,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 116,
+            "pipe_write_writer_wakes_final": 2
+          },
+          "observed_user_actor_changes": 492,
+          "median_writer_burst_bytes": 4096
+        },
+        {
+          "case": "same4k_cap1",
+          "rep": 1,
+          "payload": {
+            "cap": 4096,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 534,
+            "context_switches_preempted": 265,
+            "context_switches_blocked": 269,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 79,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 120,
+            "pipe_write_waits": 138,
+            "pipe_wait_registrations": 258,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 512,
+            "pipe_wake_direct_attempts": 258,
+            "pipe_wake_direct_delivered": 258,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 256,
+            "pipe_write_writer_wakes_final": 0
+          },
+          "observed_user_actor_changes": 500,
+          "median_writer_burst_bytes": 4096
+        },
+        {
+          "case": "same32k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 32,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 32,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 66,
+            "context_switches_preempted": 33,
+            "context_switches_blocked": 33,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 33,
+            "pipe_read_calls": 32,
+            "pipe_write_calls": 32,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 0,
+            "pipe_write_waits": 30,
+            "pipe_wait_registrations": 30,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 32,
+            "pipe_wake_direct_attempts": 30,
+            "pipe_wake_direct_delivered": 30,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 1,
+            "pipe_write_writer_wakes_final": 0
+          },
+          "observed_user_actor_changes": 59,
+          "median_writer_burst_bytes": 32768.0
+        },
+        {
+          "case": "same4k32k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 32,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 67,
+            "context_switches_preempted": 33,
+            "context_switches_blocked": 34,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 35,
+            "pipe_read_calls": 32,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 0,
+            "pipe_write_waits": 30,
+            "pipe_wait_registrations": 30,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 62,
+            "pipe_wake_direct_attempts": 30,
+            "pipe_wake_direct_delivered": 30,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 1,
+            "pipe_write_writer_wakes_final": 30
+          },
+          "observed_user_actor_changes": 59,
+          "median_writer_burst_bytes": 32768.0
+        },
+        {
+          "case": "cross4k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 490,
+            "context_switches_preempted": 245,
+            "context_switches_blocked": 245,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 245,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 5,
+            "pipe_write_waits": 1,
+            "pipe_wait_registrations": 6,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 20,
+            "pipe_wake_direct_attempts": 6,
+            "pipe_wake_direct_delivered": 6,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 14,
+            "pipe_write_writer_wakes_final": 1
+          }
+        },
+        {
+          "case": "cross4k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 36,
+            "context_switches_preempted": 18,
+            "context_switches_blocked": 18,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 17,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 14,
+            "pipe_write_waits": 1,
+            "pipe_wait_registrations": 15,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 57,
+            "pipe_wake_direct_attempts": 15,
+            "pipe_wake_direct_delivered": 15,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 41,
+            "pipe_write_writer_wakes_final": 1
+          }
+        },
+        {
+          "case": "same4k32k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 238,
+            "rshort": 206,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 488,
+            "context_switches_preempted": 242,
+            "context_switches_blocked": 246,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 56,
+            "pipe_read_calls": 238,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 236,
+            "pipe_write_waits": 1,
+            "pipe_wait_registrations": 237,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 239,
+            "pipe_wake_direct_attempts": 237,
+            "pipe_wake_direct_delivered": 237,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 236,
+            "pipe_write_writer_wakes_final": 1
+          },
+          "observed_user_actor_changes": 468,
+          "median_writer_burst_bytes": 4096.0
+        },
+        {
+          "case": "same32k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 32,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 32,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 62,
+            "context_switches_preempted": 31,
+            "context_switches_blocked": 31,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 33,
+            "pipe_read_calls": 32,
+            "pipe_write_calls": 32,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 0,
+            "pipe_write_waits": 30,
+            "pipe_wait_registrations": 30,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 32,
+            "pipe_wake_direct_attempts": 30,
+            "pipe_wake_direct_delivered": 30,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 1,
+            "pipe_write_writer_wakes_final": 0
+          },
+          "observed_user_actor_changes": 59,
+          "median_writer_burst_bytes": 32768.0
+        },
+        {
+          "case": "same4k_cap1",
+          "rep": 2,
+          "payload": {
+            "cap": 4096,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 532,
+            "context_switches_preempted": 262,
+            "context_switches_blocked": 270,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 38,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 124,
+            "pipe_write_waits": 136,
+            "pipe_wait_registrations": 260,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 512,
+            "pipe_wake_direct_attempts": 260,
+            "pipe_wake_direct_delivered": 260,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 256,
+            "pipe_write_writer_wakes_final": 0
+          },
+          "observed_user_actor_changes": 495,
+          "median_writer_burst_bytes": 4096.0
+        },
+        {
+          "case": "same4k_cap4",
+          "rep": 2,
+          "payload": {
+            "cap": 16384,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 518,
+            "context_switches_preempted": 258,
+            "context_switches_blocked": 260,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 129,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 55,
+            "pipe_write_waits": 196,
+            "pipe_wait_registrations": 251,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 255,
+            "pipe_wake_direct_attempts": 251,
+            "pipe_wake_direct_delivered": 251,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 56,
+            "pipe_write_writer_wakes_final": 2
+          },
+          "observed_user_actor_changes": 492,
+          "median_writer_burst_bytes": 4096
+        },
+        {
+          "case": "same4k_cap16",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 380,
+            "context_switches_preempted": 185,
+            "context_switches_blocked": 195,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 40,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 181,
+            "pipe_write_waits": 5,
+            "pipe_wait_registrations": 186,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 196,
+            "pipe_wake_direct_attempts": 186,
+            "pipe_wake_direct_delivered": 186,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 181,
+            "pipe_write_writer_wakes_final": 5
+          },
+          "observed_user_actor_changes": 355,
+          "median_writer_burst_bytes": 4096.0
+        },
+        {
+          "case": "same4k_quiet",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 270,
+            "context_switches_preempted": 126,
+            "context_switches_blocked": 144,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 29,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 129,
+            "pipe_write_waits": 8,
+            "pipe_wait_registrations": 137,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 154,
+            "pipe_wake_direct_attempts": 137,
+            "pipe_wake_direct_delivered": 137,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 129,
+            "pipe_write_writer_wakes_final": 8
+          }
+        },
+        {
+          "case": "single4k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 4,
+            "context_switches_preempted": 2,
+            "context_switches_blocked": 2,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 2,
+            "pipe_read_calls": 256,
+            "pipe_write_calls": 256,
+            "pipe_read_bytes": 1048576,
+            "pipe_write_bytes": 1048576,
+            "pipe_read_waits": 0,
+            "pipe_write_waits": 0,
+            "pipe_wait_registrations": 0,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 256,
+            "pipe_wake_direct_attempts": 0,
+            "pipe_wake_direct_delivered": 0,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 256,
+            "pipe_write_writer_wakes_final": 0
+          }
+        },
+        {
+          "case": "idle",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 0,
+            "wcalls": 0,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 0,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "global_qperf": {
+            "context_switches": 0,
+            "context_switches_preempted": 0,
+            "context_switches_blocked": 0,
+            "context_switches_yield": 0,
+            "context_switches_exited": 0,
+            "context_switches_migrated": 0,
+            "direct_wake_preemptions": 0,
+            "pipe_read_calls": 0,
+            "pipe_write_calls": 0,
+            "pipe_read_bytes": 0,
+            "pipe_write_bytes": 0,
+            "pipe_read_waits": 0,
+            "pipe_write_waits": 0,
+            "pipe_wait_registrations": 0,
+            "pipe_wait_registration_races": 0,
+            "pipe_wake_calls": 0,
+            "pipe_wake_direct_attempts": 0,
+            "pipe_wake_direct_delivered": 0,
+            "pipe_wake_direct_retry": 0,
+            "pipe_wake_direct_stale": 0,
+            "pipe_wake_poll_delivered": 0,
+            "pipe_write_reader_wakes_before_wait": 0,
+            "pipe_write_reader_wakes_final": 0,
+            "pipe_write_writer_wakes_final": 0
+          }
+        }
+      ],
+      "log": "starry.log.gz"
+    },
+    "linux": {
+      "kernel": {
+        "Image": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4"
+      },
+      "console_sha256": "41c99699d5f6acee99d45d6da0d4341265b35a796bc3af8a38971de6c21e70dc",
+      "rounds": [
+        {
+          "case": "idle",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 0,
+            "wcalls": 0,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 0,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 0,
+            "reader_i": 0,
+            "writer_v": 0,
+            "writer_i": 0
+          }
+        },
+        {
+          "case": "single4k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 0,
+            "reader_i": 0,
+            "writer_v": 0,
+            "writer_i": 0
+          }
+        },
+        {
+          "case": "same4k_quiet",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 24,
+            "reader_i": 2,
+            "writer_v": 16,
+            "writer_i": 9
+          }
+        },
+        {
+          "case": "same4k_cap16",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 18,
+            "reader_i": 6,
+            "writer_v": 20,
+            "writer_i": 3
+          },
+          "observed_user_actor_changes": 43,
+          "median_writer_burst_bytes": 65536.0
+        },
+        {
+          "case": "same4k_cap4",
+          "rep": 1,
+          "payload": {
+            "cap": 16384,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 78,
+            "reader_i": 16,
+            "writer_v": 68,
+            "writer_i": 25
+          },
+          "observed_user_actor_changes": 127,
+          "median_writer_burst_bytes": 16384.0
+        },
+        {
+          "case": "same4k_cap1",
+          "rep": 1,
+          "payload": {
+            "cap": 4096,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 161,
+            "reader_i": 95,
+            "writer_v": 141,
+            "writer_i": 115
+          },
+          "observed_user_actor_changes": 326,
+          "median_writer_burst_bytes": 4096.0
+        },
+        {
+          "case": "same32k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 32,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 32,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 16,
+            "reader_i": 10,
+            "writer_v": 14,
+            "writer_i": 11
+          },
+          "observed_user_actor_changes": 31,
+          "median_writer_burst_bytes": 32768.0
+        },
+        {
+          "case": "same4k32k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 66,
+            "rshort": 34,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 41,
+            "reader_i": 4,
+            "writer_v": 15,
+            "writer_i": 29
+          },
+          "observed_user_actor_changes": 63,
+          "median_writer_burst_bytes": 4096.0
+        },
+        {
+          "case": "cross4k",
+          "rep": 1,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 1,
+            "reader_i": 0,
+            "writer_v": 0,
+            "writer_i": 0
+          }
+        },
+        {
+          "case": "cross4k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 1,
+            "reader_i": 0,
+            "writer_v": 0,
+            "writer_i": 0
+          }
+        },
+        {
+          "case": "same4k32k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 72,
+            "rshort": 40,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 46,
+            "reader_i": 3,
+            "writer_v": 15,
+            "writer_i": 33
+          },
+          "observed_user_actor_changes": 69,
+          "median_writer_burst_bytes": 4096
+        },
+        {
+          "case": "same32k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 32,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 32,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 19,
+            "reader_i": 8,
+            "writer_v": 11,
+            "writer_i": 15
+          },
+          "observed_user_actor_changes": 39,
+          "median_writer_burst_bytes": 32768.0
+        },
+        {
+          "case": "same4k_cap1",
+          "rep": 2,
+          "payload": {
+            "cap": 4096,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 159,
+            "reader_i": 97,
+            "writer_v": 141,
+            "writer_i": 114
+          },
+          "observed_user_actor_changes": 333,
+          "median_writer_burst_bytes": 4096
+        },
+        {
+          "case": "same4k_cap4",
+          "rep": 2,
+          "payload": {
+            "cap": 16384,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 82,
+            "reader_i": 28,
+            "writer_v": 75,
+            "writer_i": 34
+          },
+          "observed_user_actor_changes": 129,
+          "median_writer_burst_bytes": 16384
+        },
+        {
+          "case": "same4k_cap16",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 22,
+            "reader_i": 7,
+            "writer_v": 21,
+            "writer_i": 7
+          },
+          "observed_user_actor_changes": 45,
+          "median_writer_burst_bytes": 65536
+        },
+        {
+          "case": "same4k_quiet",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 17,
+            "reader_i": 1,
+            "writer_v": 15,
+            "writer_i": 2
+          }
+        },
+        {
+          "case": "single4k",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 1048576,
+            "wcalls": 256,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 256,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 0,
+            "reader_i": 0,
+            "writer_v": 0,
+            "writer_i": 0
+          }
+        },
+        {
+          "case": "idle",
+          "rep": 2,
+          "payload": {
+            "cap": 65536,
+            "bytes": 0,
+            "wcalls": 0,
+            "wshort": 0,
+            "wintr": 0,
+            "rcalls": 0,
+            "rshort": 0,
+            "rintr": 0
+          },
+          "process_switches": {
+            "reader_v": 0,
+            "reader_i": 0,
+            "writer_v": 0,
+            "writer_i": 0
+          }
+        }
+      ],
+      "log": "linux.log.gz"
+    }
+  }
+}

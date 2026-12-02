@@ -1,0 +1,7 @@
+RV64 比赛 QEMU，复用 venuos/results/pipe-rv64-20261202 的指定 Starry 99b8f20e、Linux 6.12.116 Image、独立配置和比赛盘。相同的 8 核、8 GiB、NUMA 节点、QMP 绑核、冷盘流程。两次客内重复先分别测量，再在同一次启动内取中位；三个配对单位为三次独立启动。探针只在私有派生盘增加一个程序。
+  python3 "$EXPERIMENT/collect.py" --out "$RESULTS"
+  riscv64-linux-musl-gcc -O2 -static -fno-pie -no-pie -Wall -Wextra -Werror -std=c11 "$EXPERIMENT/probe.c" -o "$WORK/pipe-split"
+  python3 "$EXPERIMENT/run.py" --frozen "$STARRY_FREEZE" --linux "$LINUX_IMAGE" --placement "$REFERENCE_AFFINITY_JSON" --probe "$WORK/pipe-split" --output "$WORK/raw"
+  python3 "$EXPERIMENT/collect.py" --run "$WORK/raw" --out "$WORK/compact"
+
+每格固定 1 MiB，热身 128 KiB；单任务交替填入可容纳批并读出，双进程另取同核、跨核。计时窗口不含 fork、结果检验、child 统计回传；双进程计入一次启动门铃。每一格记录实际 payload syscall 数、短返回、EINTR 和容量。三种块大小双 memcpy 只提供同内核平台用户态对照，不能当成内核 copy 时间扣除。

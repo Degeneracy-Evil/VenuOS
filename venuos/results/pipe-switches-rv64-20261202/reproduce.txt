@@ -1,0 +1,12 @@
+归档复核
+  python3 "$EXPERIMENT/collect.py" --out "$RESULTS"
+这一入口从两份完整 gzip 串口还原全部 36 个客内窗口，包括每个被测参与方 syscall 完成的连续字节数和先后顺序，重新检验状态、字节与计数；精简 JSON 只保留段数和中位连续写量，逐次原始段在串口中。
+
+复现客内诊断
+  在 99b8f20e 的独立检出，source venuos/env.sh，设置比赛 QEMU_BIN_DIR；已有洁净 RV64 Starry freeze 与 Linux 原版 Image 的哈希/配置见 venuos/results/pipe-rv64-20261202。
+  python3 venuos/experiments/loopback-tcp/run.py freeze rv64 "$EXPERIMENT/build.toml" "$METRICS_FREEZE" --node "$NODE"
+  riscv64-linux-musl-gcc -O2 -static -fno-pie -no-pie -Wall -Wextra -Werror -std=c11 "$EXPERIMENT/probe.c" -o "$WORK/pipe-attr"
+  python3 "$EXPERIMENT/run.py" --frozen "$METRICS_FREEZE" --control "$CLEAN_FREEZE" --linux "$LINUX_IMAGE" --placement "$REFERENCE_AFFINITY_JSON" --probe "$WORK/pipe-attr" --output "$WORK/raw"
+  python3 "$EXPERIMENT/collect.py" --run "$WORK/raw" --out "$WORK/compact"
+
+运行器会交叉编译并安装仓库现有 poll-close、epoll-rearm、epoll-exclusive 三个 guest 程序，在 Starry 诊断窗口之后验证。Linux 控制采用 6.12.116。这两次 VM 启动是诊断专用，只观察 8 核/8 GiB RV64 下 qperf 全局差值和 Linux 每进程计数。原主机 CPU 拓扑存放于 measured/results.json。没有对其他架构、优先级或正式评测时长作此测量。
