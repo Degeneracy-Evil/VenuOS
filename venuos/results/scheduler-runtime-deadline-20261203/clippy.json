@@ -1,0 +1,33 @@
+{
+  "command": "cargo xtask clippy --package ax-task",
+  "checks": {
+    "wake-copy": {
+      "source_commit": "c75e3e98a110a57bb88b2c7d4de49ae6c5159394",
+      "raw_log_sha256": "e343241b8cd3e26159b16f3c99c1c0da29b6e4c6955f804379b42725d5c82b36",
+      "profiles": [
+        "ax-task (base)",
+        "ax-task (feature: fault-injection)",
+        "ax-task (feature: lockdep)",
+        "ax-task (feature: qperf-metrics)",
+        "ax-task (feature: smp)",
+        "ax-task (feature: venuos-fault-metrics)",
+        "ax-task (feature: host-test)"
+      ],
+      "summary": "clippy summary: 1 package(s), 7 check(s), 1 package(s) passed, 0 package(s) failed, 0 package(s) skipped"
+    },
+    "rq-deadline": {
+      "source_commit": "4539011e567827480a318a458a1304bee538e5b5",
+      "raw_log_sha256": "2af3d40afc23916c668d30985b3d9325b2eccca03cd5264aebc09c6aa507e92e",
+      "profiles": [
+        "ax-task (base)",
+        "ax-task (feature: fault-injection)",
+        "ax-task (feature: lockdep)",
+        "ax-task (feature: qperf-metrics)",
+        "ax-task (feature: smp)",
+        "ax-task (feature: venuos-fault-metrics)",
+        "ax-task (feature: host-test)"
+      ],
+      "summary": "clippy summary: 1 package(s), 7 check(s), 1 package(s) passed, 0 package(s) failed, 0 package(s) skipped"
+    }
+  }
+}
