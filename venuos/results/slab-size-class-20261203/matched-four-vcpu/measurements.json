@@ -1,0 +1,234 @@
+{
+  "ratios": [
+    {
+      "mini": 1.003960396039604,
+      "four": 0.9673405909797823
+    },
+    {
+      "mini": 0.9785156249999999,
+      "four": 0.9800443458980045
+    },
+    {
+      "mini": 0.984375,
+      "four": 0.9548081975827641
+    }
+  ],
+  "paired_medians": {
+    "mini": 0.984375,
+    "four": 0.9673405909797823
+  },
+  "eligible": true,
+  "guest_sha256": "28ebc97aaa09c73f4014578de02fcc333c516607bea11836d0f8afe660dca716",
+  "order": [
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "method": "Same guest script and first-trial exclusion as the two-vCPU screen. Each new boot starts with an empty host disk cache on its private disk. The separate four-vCPU trial in four-vcpu/ starts with the parallel workload and includes its first trial. These experiments do not isolate the effect of either change individually.",
+  "boots": [
+    {
+      "pair": 1,
+      "arm": "control",
+      "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+      "binary": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "ab925eb3bf2d94828ceb1695e285cc98f79235916d70a986b2f876025da0d72c",
+      "cold_disk_bytes": 0,
+      "vcpu": [
+        170,
+        172,
+        174,
+        176
+      ],
+      "emulator_cpus": [
+        178
+      ],
+      "samples": {
+        "mini": [
+          16.02,
+          5.13,
+          5.05,
+          5.05
+        ],
+        "four": [
+          9.34,
+          9.76,
+          9.53
+        ]
+      },
+      "medians": {
+        "mini": 5.05,
+        "four": 9.645
+      }
+    },
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "source": "67440c58a58a34e2663cba5ba8e9ec065f804b19",
+      "binary": "8456d76697f3488c863fa4c869828c92ca4fdca7a3a7ec7141a076070ddb1651",
+      "serial_sha256": "9aac9f3072aa245dde5d521fb1dd883c63128018575e4b751269d169b17f989b",
+      "cold_disk_bytes": 0,
+      "vcpu": [
+        170,
+        172,
+        174,
+        176
+      ],
+      "emulator_cpus": [
+        178
+      ],
+      "samples": {
+        "mini": [
+          16.17,
+          5.06,
+          5.07,
+          5.14
+        ],
+        "four": [
+          9.22,
+          9.36,
+          9.3
+        ]
+      },
+      "medians": {
+        "mini": 5.07,
+        "four": 9.33
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+      "binary": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "9d25433e262e932f870bca79a68d2e6dcc6d2ef1ff2e06239e79f8990319faab",
+      "cold_disk_bytes": 0,
+      "vcpu": [
+        170,
+        172,
+        174,
+        176
+      ],
+      "emulator_cpus": [
+        178
+      ],
+      "samples": {
+        "mini": [
+          16.55,
+          5.12,
+          5.08,
+          5.22
+        ],
+        "four": [
+          9.25,
+          9.02,
+          9.02
+        ]
+      },
+      "medians": {
+        "mini": 5.12,
+        "four": 9.02
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "source": "67440c58a58a34e2663cba5ba8e9ec065f804b19",
+      "binary": "8456d76697f3488c863fa4c869828c92ca4fdca7a3a7ec7141a076070ddb1651",
+      "serial_sha256": "41e46154a146761340e7aa219172b3dba19532b246a97fa54eeaaf94cd60592a",
+      "cold_disk_bytes": 0,
+      "vcpu": [
+        170,
+        172,
+        174,
+        176
+      ],
+      "emulator_cpus": [
+        178
+      ],
+      "samples": {
+        "mini": [
+          16.44,
+          5.04,
+          4.99,
+          5.01
+        ],
+        "four": [
+          8.95,
+          8.83,
+          8.85
+        ]
+      },
+      "medians": {
+        "mini": 5.01,
+        "four": 8.84
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+      "binary": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "d9bc49574a8e8d09e5dc1f30b31085252a11065369ceb40de14bf8d4053f14a7",
+      "cold_disk_bytes": 0,
+      "vcpu": [
+        170,
+        172,
+        174,
+        176
+      ],
+      "emulator_cpus": [
+        178
+      ],
+      "samples": {
+        "mini": [
+          16.44,
+          5.04,
+          5.12,
+          5.17
+        ],
+        "four": [
+          9.5,
+          9.55,
+          9.48
+        ]
+      },
+      "medians": {
+        "mini": 5.12,
+        "four": 9.515
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "candidate",
+      "source": "67440c58a58a34e2663cba5ba8e9ec065f804b19",
+      "binary": "8456d76697f3488c863fa4c869828c92ca4fdca7a3a7ec7141a076070ddb1651",
+      "serial_sha256": "064fa0a9aa52a0697ff2ce631ae536b35ea5c3def944a5054386e8049329f5f4",
+      "cold_disk_bytes": 0,
+      "vcpu": [
+        170,
+        172,
+        174,
+        176
+      ],
+      "emulator_cpus": [
+        178
+      ],
+      "samples": {
+        "mini": [
+          16.46,
+          5.12,
+          5.04,
+          5.04
+        ],
+        "four": [
+          9.18,
+          8.96,
+          9.21
+        ]
+      },
+      "medians": {
+        "mini": 5.04,
+        "four": 9.085
+      }
+    }
+  ]
+}
