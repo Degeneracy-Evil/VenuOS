@@ -1,0 +1,139 @@
+diff --git a/components/axcpu/src/arch/riscv64/cache.rs b/components/axcpu/src/arch/riscv64/cache.rs
+index b87cfed628ebeab61fabd13b8a05f4a48ee7548a..1951ebcd2696642a0efe7a834f6e8fed21a8c1f0 100644
+--- a/components/axcpu/src/arch/riscv64/cache.rs
++++ b/components/axcpu/src/arch/riscv64/cache.rs
+@@ -57,3 +57,39 @@ pub unsafe fn maintain_thead_dcache(
+         core::arch::asm!(".long 0x01b0000b", options(nostack));
+     }
+ }
++
++/// Clears consecutive 64-byte blocks using only base RV64 integer stores.
++///
++/// # Safety
++///
++/// `start` must be aligned for `u64` and point to at least `blocks * 64`
++/// exclusively writable bytes of normal RAM. The caller excludes observers
++/// until initialization completes. This is not a device-memory operation.
++#[inline]
++pub unsafe fn zero_memory_blocks(start: *mut u8, blocks: usize) {
++    if blocks == 0 {
++        return;
++    }
++    // SAFETY: each iteration writes exactly one caller-owned block. Assembly
++    // retains ordinary store semantics and grants the compiler no memory
++    // reordering permission across the initialization.
++    unsafe {
++        core::arch::asm!(
++            "2:",
++            "sd zero, 0({dst})",
++            "sd zero, 8({dst})",
++            "sd zero, 16({dst})",
++            "sd zero, 24({dst})",
++            "sd zero, 32({dst})",
++            "sd zero, 40({dst})",
++            "sd zero, 48({dst})",
++            "sd zero, 56({dst})",
++            "addi {dst}, {dst}, 64",
++            "addi {count}, {count}, -1",
++            "bnez {count}, 2b",
++            dst = inout(reg) start => _,
++            count = inout(reg) blocks => _,
++            options(nostack),
++        )
++    }
++}
+diff --git a/os/StarryOS/kernel/Cargo.toml b/os/StarryOS/kernel/Cargo.toml
+index 79fdc1aa11d927ed3a4e3a72bc1845a78389fe7a..ab9754c5a2ceb05571f9ccfd441e8cfefd7f20a9 100644
+--- a/os/StarryOS/kernel/Cargo.toml
++++ b/os/StarryOS/kernel/Cargo.toml
+@@ -21,6 +21,11 @@ targets = [
+     "loongarch64-unknown-none-softfloat",
+ ]
+
++[[package.metadata.clippy.configurations]]
++name = "frame-zero-blocks-rv64"
++target = "riscv64gc-unknown-none-elf"
++features = ["venuos-frame-zero-blocks"]
++
+ [[package.metadata.clippy.configurations]]
+ name = "adaptive-file-read-rv64"
+ target = "riscv64gc-unknown-none-elf"
+@@ -50,6 +55,7 @@ venuos-thp-always = []
+ venuos-thp-aligned = ["venuos-thp-always"]
+ venuos-thp-aligned-tail = ["venuos-thp-aligned"]
+ venuos-close-flock-scan = []
++venuos-frame-zero-blocks = []
+ venuos-mprotect-unchanged = []
+ venuos-mprotect-exclusive = []
+ venuos-mprotect-prefault = []
+diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/frame_zero.rs b/os/StarryOS/kernel/src/mm/aspace/backend/frame_zero.rs
+index 1e37aeef8d50a6cd12664ae5144be460db352b03..79f11a27f28cadf6695dcdb851b5658080525517 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/backend/frame_zero.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/backend/frame_zero.rs
+@@ -8,6 +8,13 @@
+ /// Normal RAM allocation spanning `bytes`. It must not name MMIO, DMA-owned
+ /// memory, or a frame already reachable through a published PTE.
+ pub(super) unsafe fn clear_owned(start: *mut u8, bytes: usize) {
++    #[cfg(all(target_arch = "riscv64", feature = "venuos-frame-zero-blocks"))]
++    if (start as usize).is_multiple_of(8) && bytes.is_multiple_of(64) {
++        // SAFETY: the caller owns the entire Normal RAM allocation. The
++        // guard permits exact aligned stores, including an empty allocation.
++        unsafe { ax_cpu::cache::zero_memory_blocks(start, bytes / 64) };
++        return;
++    }
+     #[cfg(target_arch = "aarch64")]
+     {
+         use ax_memory_addr::PAGE_SIZE_4K;
+@@ -49,6 +56,12 @@ mod tests {
+             assert!(bytes[..PAGE_SIZE_4K].iter().all(|byte| *byte == 0x5a));
+             assert!(bytes[PAGE_SIZE_4K..PAGE_SIZE_4K * 2].iter().all(|byte| *byte == 0));
+             assert!(bytes[PAGE_SIZE_4K * 2..].iter().all(|byte| *byte == 0x5a));
++            // A short, unaligned range must leave both adjoining bytes intact.
++            super::clear_owned(address.add(1), 65);
++            let short = core::slice::from_raw_parts(address, 67);
++            assert_eq!(short[0], 0x5a);
++            assert!(short[1..66].iter().all(|byte| *byte == 0));
++            assert_eq!(short[66], 0x5a);
+         }
+         super::super::dealloc_frame(frame, PAGE_SIZE_4K * 4);
+     }
+diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
+index 558f6ea137863993fba1ee356aec7ef22cd5cf87..88483cbe72f7d12b3f3c915bad78d95f8ade38e9 100644
+--- a/venuos/DEVELOPMENT.md
++++ b/venuos/DEVELOPMENT.md
+@@ -37,6 +37,8 @@
+
+ 提交正文用中文说明"问题 → 改动 → 证据"，验证命令与结果要写实际执行过的。
+
++RV64 私有数据页的整页清零实验使用 `backend/frame_zero.rs` 既有独占内存入口，`components/axcpu/src/arch/riscv64/cache.rs` 提供普通整数指令块写入。只在显式选择 `venuos-frame-zero-blocks` 时接入。
++
+ ## 4. 已知接缝清单
+
+ 以下是本仓库实测到的、改上游时应当只动这几类位置：
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index 5159f31f0347e7871aae04800d6725077dba7558..974a231a8f171543bce60cfc7b34b25119f6a236 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -638,3 +638,5 @@ Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/faul
+ `task/resources.rs::initial_nproc_limit` 复用启动分配器的空闲物理内存区间和 StarryOS 创建用户线程时配置的内核栈大小。总栈预算取内存的八分之一，线程数限制到 20 至 `FUTEX_TID_MASK`，再取一半作为初始软、硬上限。两个比赛架构的内核栈均为 256 KiB。该数值用于资源限制查询；按真实 UID 统计线程并在创建时执行配额是独立的实现工作。[Linux 6.12 初始化规则](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c#L1001)
+
+ `entry.rs` 在首个进程发布前设置初值。普通 `clone` 在调用者的资源限制写锁下读取 `RLIMIT_NPROC` 软、硬限值，并在发布子进程前设置其独立副本；同组线程共享同一个进程的资源限制表，`exec` 保留该表。已有 `syscall-test-prlimit64` 用例核对初始查询、子进程继承及显式零经 `exec` 后的结果。变更路径见开发规范第 4 节第 81 项。
++
++RV64 `venuos-frame-zero-blocks` 在 `backend/frame_zero.rs` 确认对齐与长度后，调用 `components/axcpu/src/arch/riscv64/cache.rs` 的基础 ISA 块存储。仅用于已经独占的普通数据帧；发布、写回、物理分配和回收仍由调用方负责。参考 MossOS 的整页清零边界，实现在本项目重写。
+diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
+index 87f955f72b92fb88558fb230c122cab9058cad0b..aa842ae6c606a1f23532c9f677f26eb2e5762fa3 100644
+--- a/venuos/upstream-touched.txt
++++ b/venuos/upstream-touched.txt
+@@ -4,10 +4,12 @@
+ AGENTS.md
+ README.md
+ README_CN.md
++components/axcpu/src/arch/riscv64/cache.rs
+ drivers/ax-driver/Cargo.toml
+ drivers/ax-driver/build.rs
+ drivers/ax-driver/src/pci/mod.rs
+ drivers/ax-driver/src/virtio/block.rs
++os/StarryOS/kernel/src/mm/aspace/backend/frame_zero.rs
+ test-suit/arceos/rust/src/virtio_block_lifecycle/mod.rs
+ test-suit/arceos/rust/src/virtio_block_lifecycle/fault.rs
+ test-suit/arceos/rust/cases/virtio-block-lifecycle/README.md

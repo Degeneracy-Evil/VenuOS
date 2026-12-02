@@ -1,0 +1,31 @@
+{
+  "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "kernel_sha256": {
+    "A": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+    "B": "7ea99ad740e371053c52aad12e868252c58d2cc0aa23586922ea34e737459a74"
+  },
+  "frozen_initrd": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+  "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+  "guest_program_sha256": "4651ed46b0dd0aff5e5cab7eae70dbfd3ab412aca8faefcab5ee1d3fa58a46ad",
+  "original_memset": {
+    "elf_sha256": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+    "start": "0xffffffff80006b70",
+    "len": 118,
+    "code_sha256": "ee726597e2f7309170458a4f03004ff9d0645e3e72fea64cbfe6f48bfacb3c29"
+  },
+  "reference": {
+    "MossOS": "87d4eded51a672c2c988f9c110dd364134fe714a，根 Apache-2.0，kernel/src/mm/aspace/backend/mod.rs:121–185 检查 DT 后使用 Zicboz 按块清零。",
+    "Kairix": "e5d49020e31f7111cd0a5a24a6857b58eecd78f8，根 GPL-3.0，os/src/mm/frame_allocator.rs:1086 完整复制不先清零、部分复制填尾。VenuOS 私有文件和 COW 路径已有这一处理。",
+    "implementation": "本次普通 RV64I store 展开按本项目原有独占帧契约编写，未复制参考内核代码。"
+  },
+  "method": "3次独立S态启动，每次3轮旋转顺序，单vCPU、256MiB、固定物理核；一轮64MiB，每次完整非零毒化验证和两侧保护。真实系统三对8GiB/12vCPU、8G、固定NUMA0；不同质量控制不得合并。CPU型号 rv64,svvptc=on，实际 OpenSBI v1.5.1，DT 中12核全部 Zicboz 64B。原版清零字节直接取自已冻结发布 ELF，所有分支仅在该函数内。",
+  "interpretation": "32MiB匿名默认16个大页，未禁THP时中位快26.8%。禁用THP时8192个基页，整体中位慢2.7%。热文件控制未命中新的清零点，整轮中位慢7.2%，超过预设5%门槛，整体 gate=false。不同 ELF 仍有代码布局差异，未将偏差全部归因为 store。保留原实现。",
+  "early_diagnostics": "首次 QEMU 参数未加 out= 导致输出文件名额外带 =on。第二次发现 QEMU 寄存器读取向缓冲区追加，改为每次主动清空。第三次8/12核测试与校验时间重叠时，绑核入口拒绝启动。第四次真实运行校准每个模式的页数、每次大小和完整内容。此前观测没有计入。",
+  "replay": [
+    "解压 evidence.tar.xz，用 python3 replay.py <解压目录> 校验六个原始串口、绑核、三组指令筛选及六次精确调用点计数。",
+    "在两个 b3c9a40b 工作树中，分别原版或 git apply timed.patch；候选以 cargo xtask starry build --config <归档目录>/timed.toml 构建，原版用 venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml。",
+    "原盘+fault-data镜像制备见9ad101dd的 venuos/results/shared-mm-20261203/replay/prepare.sh，再用 riscv64-linux-musl-gcc -O2 -static -fno-pie -no-pie -Wall -Wextra -Werror probe.c -o fault-plan，将其写入镜像副本根目录并设0755。计数插件使用 QEMU10.0.2 的头文件及 glib-2.0，nm 核对两个用户标记地址；原始 ELF 和探针身份已记录。",
+    "将 run.py、timing.py、gates.json 留在同一个新 $RUNS，python3 timing.py $ROOT $RUNS --control $BASE --candidate $NEW --initrd $INITRD --disk $PRIVATE_DISK。",
+    "指令筛选运行 python3 prepare.py $FROZEN_ELF .，clang --target=riscv64-unknown-elf -march=rv64gc -mabi=lp64d -mcmodel=medany -msmall-data-limit=0 -O2 -ffreestanding -fno-builtin -nostdlib -fuse-ld=lld -Wl,-T,link.ld -Wl,--no-relax start.S bench.c -o screen.elf，固定单核使用 qemu-system-riscv64 -machine virt -cpu rv64,svvptc=on -smp 1 -m 256M -display none -serial stdio -monitor none -no-reboot -kernel screen.elf，三个新启动。"
+  ]
+}
