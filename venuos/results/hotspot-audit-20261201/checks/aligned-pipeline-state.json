@@ -1,0 +1,36 @@
+{
+  "state": "complete",
+  "steps": [
+    {
+      "label": "build-aligned-la64",
+      "command": [
+        "cargo",
+        "xtask",
+        "starry",
+        "build",
+        "--arch",
+        "loongarch64",
+        "-c",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/build-loongarch64-aligned-metrics.toml"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "freeze-aligned-la64",
+      "command": [
+        "/opt/venv/bin/python3",
+        "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+        "--output",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/aligned-kernels/la64",
+        "freeze",
+        "--arch",
+        "la64",
+        "--config",
+        "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/build-loongarch64-aligned-metrics.toml"
+      ],
+      "returncode": 0
+    }
+  ],
+  "pid": 412706,
+  "updated": "2026-12-01T18:37:03.206741+08:00"
+}

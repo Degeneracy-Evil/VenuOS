@@ -1,0 +1,33 @@
+{
+  "qemu": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-riscv64",
+  "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+  "args": [
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64,svvptc=on",
+    "-nographic",
+    "-m",
+    "8G",
+    "-smp",
+    "12",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail/rv64-venuos-1-profile-private_rw/wrapper-inputs/rootfs-rv64.img,snapshot=on",
+    "-bios",
+    "default",
+    "-device",
+    "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+    "-device",
+    "virtio-net-device,netdev=net0",
+    "-netdev",
+    "user,id=net0",
+    "-kernel",
+    "/home/wzy/Venuos/tmp/axbuild/external-elf/run-paLAiL/starryos.bin",
+    "-initrd",
+    "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail/profile-kernel/assets/rv64/starryos.initramfs.cpio",
+    "-L",
+    "/home/wzy/opt/qemu-10.0.2/share/qemu"
+  ],
+  "kernel_sha256": "85516107ad0a6798245acb56ad3b0afaf4abdc95c6670939cf02ecff5efa14d5",
+  "initrd_sha256": "fc438053d7d67bc0f365e40e1f96976f520e891a9d5be69651f784e9dc40d1d7"
+}

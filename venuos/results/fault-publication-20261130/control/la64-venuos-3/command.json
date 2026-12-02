@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control/la64-venuos-3/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control/rootfs-la64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control-kernels/la64/assets/la64/starryos"
+  ],
+  "guest": "/glibc/busybox taskset 1 /venuos-file-read 3; rc=$?; if [ \"$rc\" -eq 0 ]; then printf '\\nMICRO_RUN_%s\\n' PASS; else printf '\\nMICRO_RUN_%s:%s\\n' FAIL \"$rc\"; fi",
+  "arch": "la64",
+  "system": "venuos",
+  "sample": 3,
+  "profile": null,
+  "wrapper_output": "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/control"
+}

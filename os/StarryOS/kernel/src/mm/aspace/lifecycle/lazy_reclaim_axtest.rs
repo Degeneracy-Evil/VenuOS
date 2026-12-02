@@ -8,7 +8,7 @@ use ax_runtime::{
     thread::{TaskAddressSpace, UserContextOptions, builder, prepare_user_thread},
 };
 
-use super::{AddrSpace, MmHandle, MmState, Mutex, VirtAddr, run_reclaimer};
+use super::{AddrSpace, MmHandle, MmState, SharedAddrSpace, VirtAddr, run_reclaimer};
 
 fn wait_until(timeout: Duration, mut ready: impl FnMut() -> bool) -> bool {
     let start = ax_hal::time::monotonic_time();
@@ -31,7 +31,7 @@ fn lazy_mm_failed_notification_retries_on_the_production_reclaimer() {
     let mut target_affinity = CpuSet::empty(ax_hal::cpu_num());
     target_affinity.insert(CpuId::new(1));
 
-    let aspace = Arc::new(Mutex::new(AddrSpace::new_empty(VirtAddr::from_usize(0x1000), 0x1000).unwrap()));
+    let aspace = Arc::new(SharedAddrSpace::new(AddrSpace::new_empty(VirtAddr::from_usize(0x1000), 0x1000).unwrap()));
     let backing = Arc::downgrade(&aspace);
     let mm = MmHandle::from_arc(aspace).unwrap();
     let cpu_state = mm.inner.runtime_cpu_state.clone();

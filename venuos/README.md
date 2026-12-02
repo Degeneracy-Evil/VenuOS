@@ -28,6 +28,10 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | [USER-IFUNC-20261129.md](USER-IFUNC-20261129.md) | RV64 用户态 memcpy 分派与同镜像完整编译负结果、宿主 CPU 差额 |
 | [RV64-TLB-20261129.md](RV64-TLB-20261129.md) | QEMU 两层 TLB 差异、Svvptc 开关对照与千万次失效来源 |
 | [FILE-READ-PROBES-20261130.md](FILE-READ-PROBES-20261130.md) | 文件首次读的逐页发布成本、只读邻页批次与稀疏访问放大 |
+| [FAULT-PUBLICATION-20261130.md](FAULT-PUBLICATION-20261130.md) | 文件缺页准备和所有者发布的细分诊断、单 pin 内联试验 |
+| [FAULT-CONCURRENCY-20261201.md](FAULT-CONCURRENCY-20261201.md) | 同一 MM 异页缺页的 RV64 对照、发布与回滚缺口、分阶段补全顺序 |
+| [LA64-MPROTECT-20261130.md](LA64-MPROTECT-20261130.md) | LA64 同权限保护快捷路径的专项对照与回归 |
+| [HOTSPOT-AUDIT-20261201.md](HOTSPOT-AUDIT-20261201.md) | 剩余疑点逐项复核、双架构缺页细分及 LA64 对齐与实际叶子因果对照 |
 | [CPU-MM-PROBES-20261130.md](CPU-MM-PROBES-20261130.md) | 双架构纯计算与内存专项、逐阶段成本及 RV64 页策略对照 |
 | [TRANSLATION-RECOVERY-20261130.md](TRANSLATION-RECOVERY-20261130.md) | 跨架构热访问对照、LA64 STLBPS 写入丢失与寄存器因果实验 |
 | [BUILDSTORM-STLB-20261130.md](BUILDSTORM-STLB-20261130.md) | STLBPS 临时修复后的双架构完整编译、三轮系统对照与参照差距 |
@@ -46,6 +50,8 @@ Venuos 是面向操作系统比赛（决赛 BuildStorm + CAgent 类负载）的 
 | `configs/` | 竞赛口径的 StarryOS 构建配置 |
 | `env.sh` | 一个 shell 内的开发环境（交叉工具链、libudev、镜像缓存） |
 | `logs/` | 本地运行日志；手动备份到独立 `backup/performance-20261117` 分支，见 [PROFILING.md](PROFILING.md) §6 |
+
+LA64 后续调优可显式选择 [同权限保护配置](configs/build-loongarch64-qemu-mprotect-unchanged.toml)，其相对 heap-prefault 的唯一特征差异及三轮对照见 [专项记录](LA64-MPROTECT-20261130.md)。
 
 提交前先运行：
 

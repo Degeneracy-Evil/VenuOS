@@ -378,7 +378,7 @@ pub(crate) fn new_test_process_data(
                 Default::default(),
                 Default::default(),
             ),
-            MmHandle::from_arc(Arc::new(Mutex::new(
+            MmHandle::from_arc(Arc::new(crate::mm::SharedAddrSpace::new(
                 crate::mm::AddrSpace::new_empty(0x10000.into(), 0x10000).unwrap(),
             )))
             .unwrap(),
@@ -428,7 +428,8 @@ pub(crate) mod process_group_probe {
         ARMED.store(true, Ordering::Release);
         ProbeWindow {
             acquisitions: ACQUISITIONS.load(Ordering::Acquire),
-            acquisitions_with_irqs_disabled: ACQUISITIONS_WITH_IRQS_DISABLED.load(Ordering::Acquire),
+            acquisitions_with_irqs_disabled: ACQUISITIONS_WITH_IRQS_DISABLED
+                .load(Ordering::Acquire),
         }
     }
 

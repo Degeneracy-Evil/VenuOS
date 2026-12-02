@@ -1,0 +1,270 @@
+{
+  "prior_implementation": "388c391",
+  "rv64_first_read": {
+    "scope": "Same RV64 hot ext4 4096-page workload and frozen initrd as stage one, STLBPS QEMU with Svvptc, 12 vCPUs, 8 GiB. Two boots and three trials per worker count per boot. Comparison uses the six archived stage-one samples per worker count.",
+    "source_snapshot_sha256": {
+      "os/StarryOS/kernel/src/mm/aspace/advice.rs": "f3e8ca1ccc1bf1e2b2ec44c5711dc87d1316ea02528b438fcc43deba7b2b3c3e",
+      "os/StarryOS/kernel/src/mm/aspace/lifecycle.rs": "fbb9a4c6bd9acb182f78531ad7b1ff3ec91f8653ce36e83ec6253c1399f27ec6",
+      "os/StarryOS/kernel/src/mm/aspace/mod.rs": "122507345aa1ab6527cd16401b2b5b3a4c322e8c4bb1962a847c26e2db832ad4"
+    },
+    "guest_sha256": "66e728f633e9557df8ffbcbc23073db5db04b065b35c287e7b6c5474e89e0f3a",
+    "boots": [
+      {
+        "kernel_sha256": "6ea1d81abbb51350efd0987103ae26771f8f4006448b9b84a6a7ade7eb1a7d25",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+        "boot_hart": 10,
+        "vcpu_cpus": [
+          152,
+          154,
+          156,
+          158,
+          160,
+          162,
+          164,
+          166,
+          168,
+          170,
+          172,
+          174
+        ],
+        "samples": [
+          {
+            "workers": 1,
+            "elapsed_us": 146435,
+            "pgfault": 4096
+          },
+          {
+            "workers": 2,
+            "elapsed_us": 176028,
+            "pgfault": 4096
+          },
+          {
+            "workers": 4,
+            "elapsed_us": 980934,
+            "pgfault": 4096
+          },
+          {
+            "workers": 8,
+            "elapsed_us": 1044391,
+            "pgfault": 4096
+          },
+          {
+            "workers": 8,
+            "elapsed_us": 1018461,
+            "pgfault": 4096
+          },
+          {
+            "workers": 4,
+            "elapsed_us": 998304,
+            "pgfault": 4096
+          },
+          {
+            "workers": 2,
+            "elapsed_us": 171885,
+            "pgfault": 4096
+          },
+          {
+            "workers": 1,
+            "elapsed_us": 143806,
+            "pgfault": 4096
+          },
+          {
+            "workers": 2,
+            "elapsed_us": 162941,
+            "pgfault": 4096
+          },
+          {
+            "workers": 8,
+            "elapsed_us": 1075868,
+            "pgfault": 4096
+          },
+          {
+            "workers": 1,
+            "elapsed_us": 144016,
+            "pgfault": 4096
+          },
+          {
+            "workers": 4,
+            "elapsed_us": 1019004,
+            "pgfault": 4096
+          }
+        ]
+      },
+      {
+        "kernel_sha256": "6ea1d81abbb51350efd0987103ae26771f8f4006448b9b84a6a7ade7eb1a7d25",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+        "boot_hart": 6,
+        "vcpu_cpus": [
+          152,
+          154,
+          156,
+          158,
+          160,
+          162,
+          164,
+          166,
+          168,
+          170,
+          172,
+          174
+        ],
+        "samples": [
+          {
+            "workers": 1,
+            "elapsed_us": 143970,
+            "pgfault": 4096
+          },
+          {
+            "workers": 2,
+            "elapsed_us": 169972,
+            "pgfault": 4096
+          },
+          {
+            "workers": 4,
+            "elapsed_us": 953929,
+            "pgfault": 4096
+          },
+          {
+            "workers": 8,
+            "elapsed_us": 1025192,
+            "pgfault": 4096
+          },
+          {
+            "workers": 8,
+            "elapsed_us": 1010900,
+            "pgfault": 4096
+          },
+          {
+            "workers": 4,
+            "elapsed_us": 972035,
+            "pgfault": 4096
+          },
+          {
+            "workers": 2,
+            "elapsed_us": 168802,
+            "pgfault": 4096
+          },
+          {
+            "workers": 1,
+            "elapsed_us": 143369,
+            "pgfault": 4096
+          },
+          {
+            "workers": 2,
+            "elapsed_us": 168365,
+            "pgfault": 4096
+          },
+          {
+            "workers": 8,
+            "elapsed_us": 1031141,
+            "pgfault": 4096
+          },
+          {
+            "workers": 1,
+            "elapsed_us": 142509,
+            "pgfault": 4096
+          },
+          {
+            "workers": 4,
+            "elapsed_us": 970682,
+            "pgfault": 4096
+          }
+        ]
+      }
+    ],
+    "medians": {
+      "1": {
+        "previous_us": 154561.5,
+        "current_us": 143888.0,
+        "current_pgfault": 4096.0
+      },
+      "2": {
+        "previous_us": 186265.0,
+        "current_us": 169387.0,
+        "current_pgfault": 4096.0
+      },
+      "4": {
+        "previous_us": 991998.5,
+        "current_us": 976484.5,
+        "current_pgfault": 4096.0
+      },
+      "8": {
+        "previous_us": 1069516.0,
+        "current_us": 1028166.5,
+        "current_pgfault": 4096.0
+      }
+    },
+    "memcpy_loop": {
+      "start": "0xffffffff80e24aa2",
+      "branch": "0xffffffff80e24ac0",
+      "instructions_match_previous": true,
+      "same_4k_page": true
+    }
+  },
+  "kernel_tests": {
+    "rv64": 254,
+    "la64": 257
+  },
+  "userspace_tests_passed_on_both": [
+    "test-private-cache-backing",
+    "mm-transition-safety",
+    "syscall-test-exec-cache"
+  ],
+  "buildstorm": {
+    "rv64": {
+      "arch": "riscv64",
+      "compile_s": 688.48,
+      "vcpus": 8,
+      "artifact_bytes": 1681000,
+      "grade": 180.0,
+      "vcpu_cpus": [
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112,
+        114
+      ],
+      "emulator_cpus": [
+        116,
+        118
+      ]
+    },
+    "la64": {
+      "arch": "loongarch64",
+      "compile_s": 534.14,
+      "vcpus": 12,
+      "artifact_bytes": 1714568,
+      "grade": 180.0,
+      "vcpu_cpus": [
+        120,
+        122,
+        124,
+        126,
+        128,
+        130,
+        132,
+        134,
+        136,
+        138,
+        140,
+        142
+      ],
+      "emulator_cpus": [
+        144,
+        146
+      ]
+    }
+  },
+  "clippy": {
+    "package": "starry-kernel",
+    "passed": 168,
+    "failed": 0,
+    "skipped": 0
+  },
+  "buildstorm_environment": "Official disk snapshots, competition QEMU 10.0.2, 8 GiB RAM per guest. One run per architecture. Grade is the automated subtotal out of 180."
+}

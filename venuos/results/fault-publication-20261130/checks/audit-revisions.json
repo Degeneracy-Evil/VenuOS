@@ -1,0 +1,10 @@
+{
+  "final_audit": "audit.py",
+  "passed": true,
+  "earlier_audit_logs": [
+    "audit-first.log",
+    "audit-metadata.log"
+  ],
+  "explanation": "The first offline audit incorrectly required state=pinned after Linux had exited normally; actual CPU assignments and exit=0 were already recorded. The corrected audit accepts exited with exit=0 while checking every vCPU assignment. A subsequent pre-hash metadata pass was corrected to support the inherited single-command compiler record as well as the functional CMake commands list. Neither issue changed guest runs, images, kernels, workload checks or performance samples.",
+  "analyzer_revision": "analyze.py now excludes the separately validated functional/ directory, whose results have a different schema. Re-analysis reproduces the 18 native timing runs and two diagnostic windows."
+}

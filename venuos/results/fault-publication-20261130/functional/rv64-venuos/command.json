@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "xtask",
+    "starry",
+    "test",
+    "qemu",
+    "--build-config",
+    "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "--qemu-config",
+    "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/rv64-venuos/qemu.toml",
+    "--rootfs",
+    "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/functional/rootfs-rv64.img",
+    "--fixed-elf",
+    "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/candidate-kernels/rv64/assets/rv64/starryos"
+  ],
+  "guest": "status=0; for test_case in private mm exec; do /venuos-check-$test_case; rc=$?; if [ \"$rc\" -ne 0 ]; then printf '\\nFUNCTION_%s:%s:%s\\n' FAIL \"$test_case\" \"$rc\"; status=1; break; fi; done; if [ \"$status\" -eq 0 ]; then printf '\\nFUNCTION_ALL_%s\\n' PASS; fi",
+  "arch": "rv64",
+  "system": "venuos"
+}

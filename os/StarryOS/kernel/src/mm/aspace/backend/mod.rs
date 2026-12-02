@@ -1238,6 +1238,11 @@ impl MappingOperation {
     }
 
     #[cfg(feature = "venuos-fault-around")]
+    pub(super) fn supports_cached_neighbours(&self) -> bool {
+        matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.supports_cached_neighbours())
+    }
+
+    #[cfg(feature = "venuos-fault-around")]
     pub(super) fn prepare_fault_read_window(
         &self,
         space_id: AddressSpaceId,
@@ -1269,6 +1274,13 @@ impl MappingOperation {
             MappingOperationKind::Cow(cow) => cow.prepare_fault_cached_pin(mm, request, flags, pin),
             _ => Err(StarryError::ResourceBusy),
         }
+    }
+
+    /// Anonymous candidates retain their frame. Cached COW candidates check
+    /// the live file backing under cache exclusion immediately before install.
+    pub(super) fn can_revalidate_fault_backing(&self, page: &super::objects::PageObject) -> bool {
+        matches!(&self.kind, MappingOperationKind::Cow(cow) if cow.is_anonymous()
+            || page.frame().provider::<file::CachedFilePage>().is_some())
     }
 
     /// Revalidates private cache backing before the caller takes PTE locks.

@@ -1,0 +1,242 @@
+[
+  {
+    "host_s": 10.134049532935023,
+    "line": "MICRO_META {\"page_size\":4096,\"stride\":4096,\"sample\":2,\"cpu\":0,\"profiling\":0}"
+  },
+  {
+    "host_s": 10.363388072699308,
+    "line": "MICRO_RESULT {\"case\":\"pread_hot\",\"sample\":2,\"ns\":22472900,\"operations\":16777216,\"bytes\":16777216,\"check\":\"000000000000005a\"}"
+  },
+  {
+    "host_s": 10.376199370250106,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_map\",\"sample\":2,\"ns\":100200,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.3784697689116,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw\",\"stage\":\"before\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.378639984875917,
+    "line": "MICRO_BEGIN private_rw_first"
+  },
+  {
+    "host_s": 10.386079676449299,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_first\",\"sample\":2,\"ns\":6992800,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.38644058816135,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw\",\"stage\":\"after\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.38659656047821,
+    "line": "MICRO_BEGIN private_rw_hot"
+  },
+  {
+    "host_s": 10.388213535770774,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_hot\",\"sample\":2,\"ns\":1054700,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.39295208081603,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_unmap\",\"sample\":2,\"ns\":4232100,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.405585492029786,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_map\",\"sample\":2,\"ns\":72500,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.406960314139724,
+    "line": "MICRO_CACHE {\"variant\":\"private_ro\",\"stage\":\"before\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.407086610794067,
+    "line": "MICRO_BEGIN private_ro_first"
+  },
+  {
+    "host_s": 10.414424519985914,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_first\",\"sample\":2,\"ns\":6936200,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.414766293019056,
+    "line": "MICRO_CACHE {\"variant\":\"private_ro\",\"stage\":\"after\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.414890693500638,
+    "line": "MICRO_BEGIN private_ro_hot"
+  },
+  {
+    "host_s": 10.416338173672557,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_hot\",\"sample\":2,\"ns\":1065300,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.42093713581562,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_unmap\",\"sample\":2,\"ns\":4142100,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.433675663545728,
+    "line": "MICRO_RESULT {\"case\":\"shared_ro_map\",\"sample\":2,\"ns\":168000,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.434969827532768,
+    "line": "MICRO_CACHE {\"variant\":\"shared_ro\",\"stage\":\"before\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.43524188362062,
+    "line": "MICRO_BEGIN shared_ro_first"
+  },
+  {
+    "host_s": 10.442426193505526,
+    "line": "MICRO_RESULT {\"case\":\"shared_ro_first\",\"sample\":2,\"ns\":6936300,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.442757971584797,
+    "line": "MICRO_CACHE {\"variant\":\"shared_ro\",\"stage\":\"after\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.442879242822528,
+    "line": "MICRO_BEGIN shared_ro_hot"
+  },
+  {
+    "host_s": 10.444407500326633,
+    "line": "MICRO_RESULT {\"case\":\"shared_ro_hot\",\"sample\":2,\"ns\":1148700,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.449056163430214,
+    "line": "MICRO_RESULT {\"case\":\"shared_ro_unmap\",\"sample\":2,\"ns\":4175700,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.461206045001745,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_sparse_map\",\"sample\":2,\"ns\":75900,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.462534064427018,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw_sparse\",\"stage\":\"before\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.462687328457832,
+    "line": "MICRO_BEGIN private_rw_sparse_first"
+  },
+  {
+    "host_s": 10.466278372332454,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_sparse_first\",\"sample\":2,\"ns\":3158000,\"operations\":128,\"bytes\":16777216,\"check\":\"2d2d2d2d2d2d2d00\"}"
+  },
+  {
+    "host_s": 10.467170219868422,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw_sparse\",\"stage\":\"after\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.467311087995768,
+    "line": "MICRO_BEGIN private_rw_sparse_hot"
+  },
+  {
+    "host_s": 10.467743774875998,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_sparse_hot\",\"sample\":2,\"ns\":37600,\"operations\":128,\"bytes\":16777216,\"check\":\"2d2d2d2d2d2d2d00\"}"
+  },
+  {
+    "host_s": 10.470453836023808,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_sparse_unmap\",\"sample\":2,\"ns\":2243800,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.4822142329067,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_sparse_map\",\"sample\":2,\"ns\":67700,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.483561607077718,
+    "line": "MICRO_CACHE {\"variant\":\"private_ro_sparse\",\"stage\":\"before\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.483715480193496,
+    "line": "MICRO_BEGIN private_ro_sparse_first"
+  },
+  {
+    "host_s": 10.487145584076643,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_sparse_first\",\"sample\":2,\"ns\":3028800,\"operations\":128,\"bytes\":16777216,\"check\":\"2d2d2d2d2d2d2d00\"}"
+  },
+  {
+    "host_s": 10.48825766146183,
+    "line": "MICRO_CACHE {\"variant\":\"private_ro_sparse\",\"stage\":\"after\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.488407351076603,
+    "line": "MICRO_BEGIN private_ro_sparse_hot"
+  },
+  {
+    "host_s": 10.488841200247407,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_sparse_hot\",\"sample\":2,\"ns\":38000,\"operations\":128,\"bytes\":16777216,\"check\":\"2d2d2d2d2d2d2d00\"}"
+  },
+  {
+    "host_s": 10.491468956694007,
+    "line": "MICRO_RESULT {\"case\":\"private_ro_sparse_unmap\",\"sample\":2,\"ns\":2138800,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.510240018367767,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_alias_map\",\"sample\":2,\"ns\":95500,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.51156828738749,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw_alias\",\"stage\":\"before\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.511714234948158,
+    "line": "MICRO_BEGIN private_rw_alias_first"
+  },
+  {
+    "host_s": 10.517761992290616,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_alias_first\",\"sample\":2,\"ns\":5610800,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.518104748800397,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw_alias\",\"stage\":\"after\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.51825674623251,
+    "line": "MICRO_BEGIN private_rw_alias_hot"
+  },
+  {
+    "host_s": 10.519670283421874,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_alias_hot\",\"sample\":2,\"ns\":1037300,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.52299403399229,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_alias_unmap\",\"sample\":2,\"ns\":2837700,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.538949865847826,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_remap_map\",\"sample\":2,\"ns\":73100,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.540343936532736,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw_remap\",\"stage\":\"before\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.540558757260442,
+    "line": "MICRO_BEGIN private_rw_remap_first"
+  },
+  {
+    "host_s": 10.547917461022735,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_remap_first\",\"sample\":2,\"ns\":6903100,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.548257583752275,
+    "line": "MICRO_CACHE {\"variant\":\"private_rw_remap\",\"stage\":\"after\",\"resident\":4096,\"total\":4096}"
+  },
+  {
+    "host_s": 10.548425331711769,
+    "line": "MICRO_BEGIN private_rw_remap_hot"
+  },
+  {
+    "host_s": 10.549838343635201,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_remap_hot\",\"sample\":2,\"ns\":1039700,\"operations\":4096,\"bytes\":16777216,\"check\":\"a5a5a5a5a5a5a000\"}"
+  },
+  {
+    "host_s": 10.554603226482868,
+    "line": "MICRO_RESULT {\"case\":\"private_rw_remap_unmap\",\"sample\":2,\"ns\":4252500,\"operations\":1,\"bytes\":16777216,\"check\":\"0000000000000000\"}"
+  },
+  {
+    "host_s": 10.58212904818356,
+    "line": "MICRO_ALL_PASSED"
+  },
+  {
+    "host_s": 10.587214259430766,
+    "line": "MICRO_RUN_PASS"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "started": "2026-11-30T23:17:59+0800",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "979abddbe697ab358dbeefa54fe0c6476aa9b4ddd4a852a1766306caeaddb993",
+        "starryos.bin": "a5658643021aa92940aa1fbe3c146b850b5b26cd5ce69f05d8a1456d30cb2176",
+        "starryos.axbt": "248bc1c58e90ac70f03ab685ce20ccb6c0a4597d9d26d54843a556f5e99bbbd0",
+        "starryos.axks": "021d3f73f58e9068239e6f7e069742dc4306a3a2d47d31111c80f96ae006ded4",
+        "starryos.initramfs.cpio": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe"
+      },
+      "qemu": "/home/wzy/opt/qemu-10.0.2-stlbps/bin/qemu-system-riscv64",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/wzy/sdcard-rv-pub.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 12,
+      "memory": "8G"
+    }
+  },
+  "build_config": {
+    "path": "/home/wzy/Venuos/venuos/configs/build-riscv64-qemu-fork-defer-flush.toml",
+    "sha256": "7d9e1bc4428c022f4c2577ad59856dd6957dd504ec592a709f24f99b3f938a5e"
+  },
+  "source_patch_sha256": "14e044ad33d69203248280aabefd67247c69ef2c41273b847b378da946ec9a82"
+}

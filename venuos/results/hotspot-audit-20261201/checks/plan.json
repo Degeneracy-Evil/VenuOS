@@ -1,0 +1,25 @@
+{
+  "base": "9198b1925cd06286bcb732675c1c390f38b1845f",
+  "started": "2026-12-01T17:48:54.769721+08:00",
+  "questions": [
+    "Does the LA64 file-read profile differ from RV64 in preparation, owner publication, or TLB phases?",
+    "Do selected native mprotect configurations operate on different actual PTE leaf sizes?",
+    "Which of protection preparation, snapshot, apply and commit dominates each ISA?"
+  ],
+  "scope": "Diagnostic patch only; reuse existing bounded window and original synchronization. Restore production Rust byte-for-byte. No native speedup claim from instrumented runs.",
+  "workloads": {
+    "file": "Unchanged frozen 16-MiB file-read program, private_rw",
+    "protect": "64 KiB / 2 MiB / 16 MiB resident anonymous mappings, four R/RW cycles (eight syscalls), followed by separately timed write/read validation"
+  },
+  "runtime": {
+    "smp": 12,
+    "memory": "8G",
+    "guest_cpu": 0,
+    "qemu": "qemu-10.0.2-stlbps"
+  },
+  "source_backups": [
+    "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs",
+    "os/StarryOS/kernel/src/mm/aspace/mod.rs",
+    "venuos/probes/fault-metrics/src/lib.rs"
+  ]
+}

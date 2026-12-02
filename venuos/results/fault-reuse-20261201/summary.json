@@ -1,0 +1,715 @@
+{
+  "base_commit": "ae8c49b",
+  "guest_sha256": "66e728f633e9557df8ffbcbc23073db5db04b065b35c287e7b6c5474e89e0f3a",
+  "native_scope": "RV64; each boot runs three repetitions per worker count. Host CPUs 152-179, 12 vCPUs, 8 GiB, STLBPS-repaired QEMU with Svvptc. Times cover first reads only.",
+  "diagnostics_scope": "Separate RV64 instrumented runs on host CPUs 120-143. Both builds count preparations, early (epoch/MM/repair), PTE/VMA and backing/install rejections, completed publications, reused publications and final retries. Strict build requires exact epoch. Times excluded.",
+  "results": {
+    "baseline": {
+      "samples": [
+        {
+          "workers": 1,
+          "elapsed_us": 143357,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 193450,
+          "pgfault": 7093
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 2403498,
+          "pgfault": 12530
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 3887424,
+          "pgfault": 18685
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 3281693,
+          "pgfault": 17261
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 2480763,
+          "pgfault": 12788
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 184438,
+          "pgfault": 7153
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 142090,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 184511,
+          "pgfault": 7117
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 3897094,
+          "pgfault": 17578
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 141805,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 2303285,
+          "pgfault": 11534
+        }
+      ],
+      "medians": {
+        "1": {
+          "elapsed_us": 142090,
+          "pgfault": 4096
+        },
+        "2": {
+          "elapsed_us": 184511,
+          "pgfault": 7117
+        },
+        "4": {
+          "elapsed_us": 2403498,
+          "pgfault": 12530
+        },
+        "8": {
+          "elapsed_us": 3887424,
+          "pgfault": 17578
+        }
+      },
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "kernel_sha256": "a5658643021aa92940aa1fbe3c146b850b5b26cd5ce69f05d8a1456d30cb2176",
+      "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+      "vcpu_cpus": [
+        152,
+        154,
+        156,
+        158,
+        160,
+        162,
+        164,
+        166,
+        168,
+        170,
+        172,
+        174
+      ],
+      "emulator_cpus": [
+        176,
+        178
+      ],
+      "confirmation_samples": [
+        {
+          "workers": 1,
+          "elapsed_us": 145968,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 187147,
+          "pgfault": 7433
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 2221818,
+          "pgfault": 11636
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 3868144,
+          "pgfault": 19391
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 3288404,
+          "pgfault": 17892
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 2209914,
+          "pgfault": 11718
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 187484,
+          "pgfault": 7953
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 139516,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 176360,
+          "pgfault": 7452
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 3810953,
+          "pgfault": 19363
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 140282,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 2369059,
+          "pgfault": 12147
+        }
+      ],
+      "combined_medians": {
+        "1": {
+          "elapsed_us": 141947.5,
+          "pgfault": 4096.0
+        },
+        "2": {
+          "elapsed_us": 185829.0,
+          "pgfault": 7293.0
+        },
+        "4": {
+          "elapsed_us": 2336172.0,
+          "pgfault": 11932.5
+        },
+        "8": {
+          "elapsed_us": 3839548.5,
+          "pgfault": 18288.5
+        }
+      }
+    },
+    "candidate": {
+      "samples": [
+        {
+          "workers": 1,
+          "elapsed_us": 156723,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 179308,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 977720,
+          "pgfault": 4096
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 1047509,
+          "pgfault": 4096
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 1015579,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 951125,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 182359,
+          "pgfault": 4096
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 154241,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 178609,
+          "pgfault": 4096
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 1059683,
+          "pgfault": 4096
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 154882,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 982901,
+          "pgfault": 4096
+        }
+      ],
+      "medians": {
+        "1": {
+          "elapsed_us": 154882,
+          "pgfault": 4096
+        },
+        "2": {
+          "elapsed_us": 179308,
+          "pgfault": 4096
+        },
+        "4": {
+          "elapsed_us": 977720,
+          "pgfault": 4096
+        },
+        "8": {
+          "elapsed_us": 1047509,
+          "pgfault": 4096
+        }
+      },
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "kernel_sha256": "e742cabe1a7f9ef19877621959ff05cf67eca77205235066db8f26d2f813cadb",
+      "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+      "vcpu_cpus": [
+        152,
+        154,
+        156,
+        158,
+        160,
+        162,
+        164,
+        166,
+        168,
+        170,
+        172,
+        174
+      ],
+      "emulator_cpus": [
+        176,
+        178
+      ],
+      "confirmation_samples": [
+        {
+          "workers": 1,
+          "elapsed_us": 157131,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 199788,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 1022270,
+          "pgfault": 4096
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 1088482,
+          "pgfault": 4096
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 1079349,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 1001096,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 194922,
+          "pgfault": 4096
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 153973,
+          "pgfault": 4096
+        },
+        {
+          "workers": 2,
+          "elapsed_us": 190171,
+          "pgfault": 4096
+        },
+        {
+          "workers": 8,
+          "elapsed_us": 1115774,
+          "pgfault": 4096
+        },
+        {
+          "workers": 1,
+          "elapsed_us": 154191,
+          "pgfault": 4096
+        },
+        {
+          "workers": 4,
+          "elapsed_us": 1065333,
+          "pgfault": 4096
+        }
+      ],
+      "combined_medians": {
+        "1": {
+          "elapsed_us": 154561.5,
+          "pgfault": 4096.0
+        },
+        "2": {
+          "elapsed_us": 186265.0,
+          "pgfault": 4096.0
+        },
+        "4": {
+          "elapsed_us": 991998.5,
+          "pgfault": 4096.0
+        },
+        "8": {
+          "elapsed_us": 1069516.0,
+          "pgfault": 4096.0
+        }
+      }
+    },
+    "strict_epoch": {
+      "samples": [
+        {
+          "workers": 1,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        {
+          "workers": 2,
+          "prepare": 7478,
+          "early_reject": 3382,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 3382
+        },
+        {
+          "workers": 4,
+          "prepare": 11844,
+          "early_reject": 7748,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 7748
+        },
+        {
+          "workers": 8,
+          "prepare": 17789,
+          "early_reject": 13693,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 13693
+        },
+        {
+          "workers": 8,
+          "prepare": 17646,
+          "early_reject": 13550,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 13550
+        },
+        {
+          "workers": 4,
+          "prepare": 10673,
+          "early_reject": 6577,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 6577
+        },
+        {
+          "workers": 2,
+          "prepare": 7196,
+          "early_reject": 3100,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 3100
+        },
+        {
+          "workers": 1,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        {
+          "workers": 2,
+          "prepare": 7759,
+          "early_reject": 3663,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 3663
+        },
+        {
+          "workers": 8,
+          "prepare": 17424,
+          "early_reject": 13328,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 13328
+        },
+        {
+          "workers": 1,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        {
+          "workers": 4,
+          "prepare": 11264,
+          "early_reject": 7168,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 7168
+        }
+      ],
+      "medians": {
+        "1": {
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        "2": {
+          "prepare": 7478,
+          "early_reject": 3382,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 3382
+        },
+        "4": {
+          "prepare": 11264,
+          "early_reject": 7168,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 7168
+        },
+        "8": {
+          "prepare": 17646,
+          "early_reject": 13550,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 13550
+        }
+      }
+    },
+    "reuse": {
+      "samples": [
+        {
+          "workers": 1,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        {
+          "workers": 2,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 2020,
+          "retry": 0
+        },
+        {
+          "workers": 4,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3739,
+          "retry": 0
+        },
+        {
+          "workers": 8,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3584,
+          "retry": 0
+        },
+        {
+          "workers": 8,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3783,
+          "retry": 0
+        },
+        {
+          "workers": 4,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3663,
+          "retry": 0
+        },
+        {
+          "workers": 2,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 2039,
+          "retry": 0
+        },
+        {
+          "workers": 1,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        {
+          "workers": 2,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 2027,
+          "retry": 0
+        },
+        {
+          "workers": 8,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3643,
+          "retry": 0
+        },
+        {
+          "workers": 1,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        {
+          "workers": 4,
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3127,
+          "retry": 0
+        }
+      ],
+      "medians": {
+        "1": {
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 0,
+          "retry": 0
+        },
+        "2": {
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 2027,
+          "retry": 0
+        },
+        "4": {
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3663,
+          "retry": 0
+        },
+        "8": {
+          "prepare": 4096,
+          "early_reject": 0,
+          "pte_vma_reject": 0,
+          "install_reject": 0,
+          "complete": 4096,
+          "reused": 3643,
+          "retry": 0
+        }
+      }
+    }
+  },
+  "checks": {
+    "red": "RV64 disjoint prepared leaf: Retry instead of Handled",
+    "ktest": {
+      "rv64": 253,
+      "la64": 256
+    },
+    "userspace": [
+      "test-private-cache-backing",
+      "mm-transition-safety",
+      "syscall-test-exec-cache"
+    ],
+    "userspace_arches": [
+      "rv64",
+      "la64"
+    ],
+    "clippy": 168
+  }
+}

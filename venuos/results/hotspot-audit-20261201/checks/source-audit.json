@@ -1,0 +1,90 @@
+{
+  "production_sources": [
+    {
+      "path": "os/StarryOS/kernel/src/mm/aspace/backend/cow/page_index.rs",
+      "source": "9198b19",
+      "sha256": "a4906ab6057ae9f77a1927802b79b4a1cad263c77ec2da08af290c1aa95606fd"
+    },
+    {
+      "path": "os/StarryOS/kernel/src/mm/aspace/backend/cow.rs",
+      "source": "9198b19",
+      "sha256": "ee1a7cbec938b1ba760a1e7f96e36528cec0ea7ccb238ca06b8889899d589332"
+    },
+    {
+      "path": "os/StarryOS/kernel/src/mm/aspace/backend/file.rs",
+      "source": "9198b19",
+      "sha256": "5bc24c23611f8d285bf94abe186408734c8531cb6b0e0e3f785b80f1a328e480"
+    },
+    {
+      "path": "os/StarryOS/kernel/src/mm/aspace/mod.rs",
+      "source": "9198b19",
+      "sha256": "0d504b5abac7d8ec471299e981fa203daa7a59ed62b8c46c88053ec1f1c2483e"
+    },
+    {
+      "path": "os/StarryOS/kernel/src/mm/aspace/lifecycle.rs",
+      "source": "9198b19",
+      "sha256": "bd4a10d30f134df7f39824d7c4ae851c7adc99ac367378a1ce1984571095f66b"
+    },
+    {
+      "path": "components/axcpu/src/mmu.rs",
+      "source": "9198b19",
+      "sha256": "adfa84da35c8c04e13b46aa5352420a3eb2387c753db00f64396d3700efb83fb"
+    },
+    {
+      "path": "components/axcpu/src/paging.rs",
+      "source": "9198b19",
+      "sha256": "b831bc171d3e32175f5aab29fc47a009c7f3bacb76883b64a6e4d1622a3eb099"
+    },
+    {
+      "path": "components/axcpu/src/arch/riscv64/asm.rs",
+      "source": "9198b19",
+      "sha256": "d3be927e8f975c48e4f9c1d31262092f30a9f2d6c8094d884243d1b069c91e85"
+    },
+    {
+      "path": "memory/page-table-generic/src/table.rs",
+      "source": "9198b19",
+      "sha256": "bef086cc5c009e432bde5d8b2f2677611e72ed38b685007b772e57628b646fc1"
+    },
+    {
+      "path": "memory/page-table-generic/src/map.rs",
+      "source": "9198b19",
+      "sha256": "173d6009c2c270483058c3ba996076633d3114ba9516fc88af091d27468ea715"
+    },
+    {
+      "path": "os/arceos/modules/axhal/src/cache.rs",
+      "source": "9198b19",
+      "sha256": "a2ff40fac9d786391ddcc21fc146a86c5b0f96624ef693af1f6af35e9f770c6e"
+    },
+    {
+      "path": "os/arceos/modules/axruntime/src/thread/address_space.rs",
+      "source": "9198b19",
+      "sha256": "aa6bfcc6a0fb9a9d73d46b4a5a05bb04018ca611411df7e8750b52075f63b62c"
+    }
+  ],
+  "qemu_sources": [
+    {
+      "path": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/target/riscv/insn_trans/trans_privileged.c.inc",
+      "function": "trans_sfence_vma",
+      "line": 154,
+      "sha256": "5545cc55241d4be2dcb7317c7a3143b2c5dcbfc33568f3a012cb379eb8e8c345"
+    },
+    {
+      "path": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/target/riscv/insn_trans/trans_rvi.c.inc",
+      "function": "trans_fence_i",
+      "line": 952,
+      "sha256": "4de3cad1837464f524ac34efd191e0c889a02a053b2f4bcb1606146124b1a769"
+    },
+    {
+      "path": "/home/wzy/opt/src/qemu-10.0.2-la-patchJuly142025/target/riscv/cpu_helper.c",
+      "function": "riscv_cpu_set_mode",
+      "line": 1127,
+      "sha256": "fb7d26cb47a65cd308b1c709a08ad63a4987bdc589a23a49bc3c9d1d0ca6771d"
+    }
+  ],
+  "notes": [
+    "References to the contest vendor QEMU source use its exact local source digest, not an assumption that a plain upstream v10.0.2 tag has identical file organization.",
+    "CowPageIndex uses a balanced tree and incremental pruning for this 4-KiB file path.",
+    "Selected RV64 enables THP alignment and additional VMA/mprotect features absent from selected LA64.",
+    "Fault completion local_tlb/remote_tlb histograms do not cover every generic mprotect commit or per-leaf PTE invalidation."
+  ]
+}

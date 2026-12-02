@@ -1,0 +1,191 @@
+{
+  "passed": true,
+  "completed": "2026-12-01T18:46:51.713199+08:00",
+  "production_base": "9198b19",
+  "production_rust_restored": true,
+  "clippy_checks": 169,
+  "diagnostic_windows": 11,
+  "raw_mprotect_calls": 72,
+  "baseline_windows": 8,
+  "aligned_windows": 3,
+  "diagnostic_source_patch_sha256": "e707c7cb278f6e4b3f4794a2709ef6069cba5ee32b590d82fcbac19f5682d7ba",
+  "first_attempt": {
+    "state": "failed",
+    "steps": [
+      {
+        "label": "build-rv64",
+        "command": [
+          "cargo",
+          "xtask",
+          "starry",
+          "build",
+          "--arch",
+          "riscv64",
+          "-c",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-riscv64-metrics.toml"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "freeze-rv64",
+        "command": [
+          "/opt/venv/bin/python3",
+          "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+          "--output",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels/rv64",
+          "freeze",
+          "--arch",
+          "rv64",
+          "--config",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-riscv64-metrics.toml"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "build-la64",
+        "command": [
+          "cargo",
+          "xtask",
+          "starry",
+          "build",
+          "--arch",
+          "loongarch64",
+          "-c",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-loongarch64-metrics.toml"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "freeze-la64",
+        "command": [
+          "/opt/venv/bin/python3",
+          "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+          "--output",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels/la64",
+          "freeze",
+          "--arch",
+          "la64",
+          "--config",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/build-loongarch64-metrics.toml"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "prepare",
+        "command": [
+          "/opt/venv/bin/python3",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/run.py",
+          "--output",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs",
+          "prepare",
+          "--kernels",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/kernels",
+          "--images-from",
+          "/home/wzy/Venuos/venuos/logs/fault-publication-20261130/detail"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "matrix",
+        "command": [
+          "/opt/venv/bin/python3",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/run.py",
+          "--output",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs",
+          "matrix"
+        ],
+        "returncode": 1
+      }
+    ],
+    "pid": 400340,
+    "updated": "2026-12-01T18:04:53.620952+08:00",
+    "error": "RuntimeError(('matrix', 1))"
+  },
+  "recovered_execution": {
+    "state": "complete",
+    "steps": [
+      {
+        "label": "matrix-resume",
+        "command": [
+          "/opt/venv/bin/python3",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/run.py",
+          "--output",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/runs",
+          "resume"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "analyze",
+        "command": [
+          "/opt/venv/bin/python3",
+          "/home/wzy/Venuos/venuos/experiments/hotspot-audit/analyze.py",
+          "--output",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "clippy",
+        "command": [
+          "cargo",
+          "xtask",
+          "clippy",
+          "--package",
+          "starry-kernel",
+          "--package",
+          "venuos-fault-metrics"
+        ],
+        "returncode": 0
+      }
+    ],
+    "pid": 404306,
+    "updated": "2026-12-01T18:31:52.700456+08:00"
+  },
+  "alignment_execution": {
+    "state": "complete",
+    "steps": [
+      {
+        "label": "build-aligned-la64",
+        "command": [
+          "cargo",
+          "xtask",
+          "starry",
+          "build",
+          "--arch",
+          "loongarch64",
+          "-c",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/build-loongarch64-aligned-metrics.toml"
+        ],
+        "returncode": 0
+      },
+      {
+        "label": "freeze-aligned-la64",
+        "command": [
+          "/opt/venv/bin/python3",
+          "/home/wzy/Venuos/venuos/experiments/fault-publication/run.py",
+          "--output",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/aligned-kernels/la64",
+          "freeze",
+          "--arch",
+          "la64",
+          "--config",
+          "/home/wzy/Venuos/venuos/logs/hotspot-audit-20261201/build-loongarch64-aligned-metrics.toml"
+        ],
+        "returncode": 0
+      }
+    ],
+    "pid": 412706,
+    "updated": "2026-12-01T18:37:03.206741+08:00"
+  },
+  "retained_failure_notes": [
+    "capture-recovery.json",
+    "analysis-revisions.json"
+  ],
+  "remaining_owned_qemus": [],
+  "limits": [
+    "No native alignment speedup or new BuildStorm score.",
+    "No new complete aligned-configuration SMP/permission/fragmentation regression matrix.",
+    "The raw resumed matrix retains its historical parser error field; state=complete, retained failure snapshot, resume history and every per-run result are audited independently."
+  ]
+}

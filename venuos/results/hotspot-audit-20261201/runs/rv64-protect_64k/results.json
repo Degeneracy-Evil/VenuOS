@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "arch": "rv64",
+  "case": "protect_64k",
+  "rows": [
+    {
+      "case": "protect_64k",
+      "stage": "protect",
+      "ns": 4762200,
+      "operations": 8
+    },
+    {
+      "case": "protect_64k",
+      "stage": "post_write",
+      "ns": 40700,
+      "operations": 16,
+      "check": 176
+    }
+  ],
+  "inputs": [
+    {
+      "case": "protect_64k",
+      "length": 65536,
+      "operations": 8,
+      "address_mod_2m": 49152,
+      "page_size": 4096
+    }
+  ]
+}

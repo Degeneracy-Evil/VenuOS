@@ -1,0 +1,31 @@
+{
+  "created": "2026-11-30T22:50:19.187342+08:00",
+  "source_commit": "cc196f88511b785d170a715ee5e9dd0d853669b1",
+  "candidate_patch_sha256": "64395b6b2a9ee4adfd5a7d846f83129727ec5109ff4146b6c69a5a2df92b83f5",
+  "candidate": "Only FilePageEntry pending-pin storage: inline one, dynamically grow for multiple publishers. No snapshot, PTE, rmap, invalidation or cache-epoch changes.",
+  "architectures": [
+    "rv64",
+    "la64"
+  ],
+  "native_samples_per_arch_and_system": 3,
+  "conditions": [
+    "control-venuos",
+    "candidate-venuos",
+    "linux"
+  ],
+  "primary": "private_rw_first",
+  "secondary": [
+    "private_ro_first",
+    "shared_ro_first",
+    "private_rw_sparse_first",
+    "private_rw_alias_first",
+    "private_rw_remap_first",
+    "all map/unmap stages"
+  ],
+  "screen": "Retain only for a clear native benefit beyond sample noise; engineering screening target at least 5 percent on the primary first-read case in at least one ISA, with no consistent material regression in the other ISA or complete map/first/hot/unmap cycle. This is not a statistical confidence interval or a BuildStorm claim.",
+  "timing": "Serial native runs with no kernel diagnostics, plugin, GDB, concurrent VM, build or large file hashing. Repaired QEMU per ISA, identical workload and affinity. Block order and sample ranges retained.",
+  "diagnostics": [
+    "detail: temporary stage histograms version 10",
+    "detail-v2: finer temporary stage histograms version 11"
+  ]
+}

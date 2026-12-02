@@ -601,7 +601,29 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 
 `AGENTS.md` 的 Venuos 分支约束与 `.agents/skills/arch-platform-porting/SKILL.md` 同步 STLBPS 修复版默认调优环境，以及显式切回比赛版的阶段回归规则。沿用已登记路径，不修改上游启动实现、平台契约或其他项目的默认模拟器；环境与启动入口改动均位于 `venuos/`。性能证据见 `BUILDSTORM-STLB-20261130.md`，安装与选择见 `ENVIRONMENT.md` 第 4.3 节。
 
-## 68. 私有只读文件映射的邻页选择
+## 68. 文件页单发布者存储
+
+`os/StarryOS/kernel/src/mm/aspace/backend/file.rs` 用私有 `PublicationPins` 内联保存单个待发布 pin，出现多个在途发布者时再分配原可增长 Vec。保留原锁、pin 持有期、LIFO 消费、页面和 epoch 重验、rmap、PTE、回滚及退休协议；增长失败在取出原 pin 之前返回。新路径登记于 `upstream-touched.txt`，较大索引条目的代价和双架构专项证据见 `FAULT-PUBLICATION-20261130.md`。
+
+LA64 同权限保护仅在 `venuos/` 新配置中启用已有 `venuos-mprotect-unchanged`，没有追加上游保护实现，见 `LA64-MPROTECT-20261130.md`。
+
+## 69. 异页缺页准备结果复用
+
+`mm/aspace/mod.rs` 在 MM mutex 内记录连续完成的普通 4 KiB 空叶安装，`backend/mod.rs` 标识可在安装点确认 backing 的候选。`lifecycle/fault_around/batch/apply.rs` 复用相同的校验和发布入口；`lifecycle.rs` 的现有真实 MM 测试固定两份计划的交错，并覆盖撤权后恢复原权限的情况。四个文件均在路径清单内。范围与验收见 [同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
+
+## 70. 缺页读取已提交的 VMA 根
+
+`mm/aspace/lifecycle.rs` 在注册 MM 时建立已提交根的读取入口，缺页读者取得快照后可与其他读者并行查找地址。`mod.rs` 将 VMA 提交与纯 PTE 提交区分，权限、范围、策略、子进程映射和退休事务在发布成功后替换根。`advice.rs` 的 fork 清零策略使用同一发布点。读者在 MM 锁内核对根的身份，安装时仍须通过现有的 PTE 和权限校验。验收见[同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
+
+## 71. 共享地址空间中的异页安装
+
+`memory/page-table-generic/src/table.rs` 增加按单个描述符安装和撤回已有空叶项的 deposit 操作，`tests/huge_split.rs` 检查过期 deposit。`mm/aspace/lifecycle/leaf.rs` 管理安装者和结构写者，`aspace/{mod,objects,lifecycle}.rs` 管理 slot、反向映射、回执与回退。`entry.rs`、`mm/access.rs`、`syscall/task/execve.rs`、`task/{mod,ops,process_memory,futex}.rs`、`pseudofs/usbfs/mod.rs`、`aspace/backend/cow.rs` 和 `lifecycle/lazy_reclaim_axtest.rs` 将共享 MM 的建立、访问和测试迁入同一同步入口。[安装边界与测试](FAULT-CONCURRENCY-20261201.md#61-安装与撤回)
+
+## 72. 私有可写文件映射的读窗口
+
+Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/fault_around.rs,lifecycle/fault_around/batch.rs}` 接入单独启用的读邻页策略。新配置与原调优配置可分别构建，便于比较逐页安装与缓存预装。[私有文件读窗口](FAULT-CONCURRENCY-20261201.md#62-私有文件读窗口)
+
+## 73. 私有只读文件映射的邻页选择
 
 每隔 128 KiB 读一次时，原 32 页窗口可能为一次 4 KiB 页访问安装整窗。默认关闭的 `starry-kernel/venuos-fault-around-adaptive` 候选保留原窗口大小，只改变私有只读、无执行权限的文件映射何时可以使用邻页。选定构建配置追加该 feature 即可比较，去掉该项即恢复原策略。[原负载与测量](FILE-READ-PROBES-20261130.md)
 
@@ -609,8 +631,10 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 
 普通连续扫描每个新窗口可能增加一次需求缺页，以此换取稀疏访问的低开销。专项验收比较 `private_ro_sparse_first` 和 `private_ro_first`，目标分别为耗时减少至少 50% 和退化至多 5%。接缝沿用 `DEVELOPMENT.md` 第 4 节第 18、31 项及已有台账中的 `kernel/Cargo.toml`、`aspace/vma.rs`、`aspace/lifecycle/fault_around.rs`；针对现有映射槽与文件页的测试接缝为 `aspace/lifecycle/fault_around/batch.rs` 和 `aspace/backend/cow.rs`。
 
-## 69. 初始进程的用户进程数限制
+两项读窗口同时启用时，私有可写映射沿用第 72 节的密度判定，可以使用相邻窗口已发布的文件页；私有只读映射按本节规则在当前窗口内取证。双架构的具名 Clippy 配置和缺页内核用例覆盖这一组合。
+
+## 74. 初始进程的用户进程数限制
 
 `task/resources.rs::initial_nproc_limit` 复用启动分配器的空闲物理内存区间和 StarryOS 创建用户线程时配置的内核栈大小。总栈预算取内存的八分之一，线程数限制到 20 至 `FUTEX_TID_MASK`，再取一半作为初始软、硬上限。两个比赛架构的内核栈均为 256 KiB。该数值用于资源限制查询；按真实 UID 统计线程并在创建时执行配额是独立的实现工作。[Linux 6.12 初始化规则](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c#L1001)
 
-`entry.rs` 在首个进程发布前设置初值。普通 `clone` 在调用者的资源限制写锁下读取 `RLIMIT_NPROC` 软、硬限值，并在发布子进程前设置其独立副本；同组线程共享同一个进程的资源限制表，`exec` 保留该表。已有 `syscall-test-prlimit64` 用例核对初始查询、子进程继承及显式零经 `exec` 后的结果。变更路径见开发规范第 4 节第 76 项。
+`entry.rs` 在首个进程发布前设置初值。普通 `clone` 在调用者的资源限制写锁下读取 `RLIMIT_NPROC` 软、硬限值，并在发布子进程前设置其独立副本；同组线程共享同一个进程的资源限制表，`exec` 保留该表。已有 `syscall-test-prlimit64` 用例核对初始查询、子进程继承及显式零经 `exec` 后的结果。变更路径见开发规范第 4 节第 81 项。

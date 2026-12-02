@@ -187,9 +187,17 @@
 
 75. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 可通过默认关闭的 `venuos-fork-defer-flush`，仅在 RV64 为从未安装的 fork 子页表复用 `MapConfig::flush=false`；首次安装仍刷新传入 ASID，父 COW 降权和全部回滚/退休义务不变。设计与验证见 `FORK-PTE-FLUSH-20261129.md`。
 
-76. `os/StarryOS/kernel/src/{entry.rs,task/resources.rs,syscall/task/clone.rs}` 在创建首个用户进程时计算 `RLIMIT_NPROC` 初值，派生新进程时从调用者的既有资源限制表继承软硬限值。回归在 `test-suit/starryos/qemu/system/syscall-test-prlimit64/src/main.c`。
+76. `os/StarryOS/kernel/src/mm/aspace/backend/file.rs` 可内联保留单个待发布的 `CachedPagePin`，多个发布者仍动态增长；原 page-index mutex、页面身份、epoch、LIFO 消费与最后一次 finish/cancel 边界不变。设计、元数据代价和专项对照见 `FAULT-PUBLICATION-20261130.md`。
 
-`net/ax-net/src/{lib,listen_table,router,tcp}.rs` 和 ax-net、Starry 内核清单可为竞赛选配开启 IPv4 回环连接的 Minshall 发送策略。主动连接按源地址查路由，被动连接保留入接口并核对已接受的端点。开启时协议实现来自 `venuos/patches/smoltcp`，默认仍使用注册表包。
+77. `os/StarryOS/kernel/src/mm/aspace/{mod.rs,backend/mod.rs,lifecycle.rs,lifecycle/fault_around/batch/apply.rs}` 的缺页发布接缝可记录连续的 4 KiB 空叶安装，供已准备好的匿名或有缓存 backing 的 COW 页在原 MM 锁内重验。权限变更、替换和 pending TLB 继续使用既有事务；验收见 [同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
+78. `os/StarryOS/kernel/src/mm/aspace/{mod.rs,lifecycle.rs,advice.rs}` 的 VMA 提交接缝可向持有 `MmPin` 的读者发布持久树根。元数据事务负责替换已提交根，缺页读者在 MM mutex 外遍历树，在锁内重验。见[同一地址空间的缺页并发](FAULT-CONCURRENCY-20261201.md)。
+
+79. `memory/page-table-generic` 的 deposit 可在层级受保护时单独访问已有末级表中的一个 4 KiB 描述符。Starry 的 `SharedAddrSpace` 负责普通访问与异页安装之间的互斥，MM 构造、fork、exec 及持有者使用同一入口。映射所有者和回执的提交范围见[异页安装](FAULT-CONCURRENCY-20261201.md#61-安装与撤回)。
+80. Starry 的缓存 COW 后端及缺页窗口可按独立 feature 对私有可写文件映射预装只读邻页，策略依据 VMA 读模式及相邻文件 slot。见[私有文件读窗口](FAULT-CONCURRENCY-20261201.md#62-私有文件读窗口)。
+
+81. `os/StarryOS/kernel/src/{entry.rs,task/resources.rs,syscall/task/clone.rs}` 在创建首个用户进程时计算 `RLIMIT_NPROC` 初值，派生新进程时从调用者的既有资源限制表继承软硬限值。回归在 `test-suit/starryos/qemu/system/syscall-test-prlimit64/src/main.c`。
+
+82. `net/ax-net/src/{lib,listen_table,router,tcp}.rs` 和 ax-net、Starry 内核清单可为竞赛选配开启 IPv4 回环连接的 Minshall 发送策略。主动连接按源地址查路由，被动连接保留入接口并核对已接受的端点。开启时协议实现来自 `venuos/patches/smoltcp`，默认仍使用注册表包。
 
 ## 5. 登记与检查
 

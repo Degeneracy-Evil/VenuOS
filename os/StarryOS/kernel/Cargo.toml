@@ -24,12 +24,12 @@ targets = [
 [[package.metadata.clippy.configurations]]
 name = "adaptive-file-read-rv64"
 target = "riscv64gc-unknown-none-elf"
-features = ["venuos-fault-around-adaptive", "venuos-fault-around-wide"]
+features = ["venuos-fault-around-adaptive", "venuos-fault-around-wide", "venuos-private-read-around"]
 
 [[package.metadata.clippy.configurations]]
 name = "adaptive-file-read-la64"
 target = "loongarch64-unknown-none-softfloat"
-features = ["venuos-fault-around-adaptive", "venuos-fault-around-wide"]
+features = ["venuos-fault-around-adaptive", "venuos-fault-around-wide", "venuos-private-read-around"]
 
 [features]
 venuos-loopback-minshall = ["ax-net/venuos-loopback-minshall"]
@@ -42,6 +42,7 @@ memtrack = ["ax-alloc/tracking"]
 tlsf = ["ax-alloc/tlsf"]
 venuos-fault-around = []
 venuos-fault-around-adaptive = ["venuos-fault-around"]
+venuos-private-read-around = ["venuos-fault-around"]
 venuos-fault-around-batch = ["venuos-fault-around"]
 venuos-fault-around-wide = ["venuos-fault-around-batch"]
 venuos-fault-around-64 = ["venuos-fault-around-wide"]

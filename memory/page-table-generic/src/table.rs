@@ -497,6 +497,67 @@ impl<T: TableMeta, A: FrameAllocator> PageTableMapPlan<T, A> {
 }
 
 impl<T: TableMeta, A: FrameAllocator> PageTableMapDeposit<T, A> {
+    /// Whether this deposit needs only a store in an existing lowest-level table.
+    pub fn targets_existing_base_leaf(&self) -> bool {
+        self.plan.attach_level == 1 && self.plan.target_level == 1 && self.path.is_none()
+    }
+
+    /// Installs one empty base leaf and returns the inverse store for an aborted publication.
+    ///
+    /// # Safety
+    ///
+    /// The caller must own the live root and prevent structural changes, ordinary table
+    /// walks that borrow slices of this leaf table, and other accesses to this entry.
+    /// This exclusion must persist through any invocation of the returned rollback.
+    /// For live hardware walkers the PTE format must support an aligned descriptor
+    /// store of this size. After rollback the caller must
+    /// invalidate translations before releasing the data frame.
+    pub unsafe fn install_existing_base_leaf(
+        &self,
+        live_root: PhysAddr,
+    ) -> PagingResult<impl FnOnce() + '_> {
+        let plan = &self.plan;
+        let stale = || PagingError::stale_map_deposit(plan.vaddr);
+        if !self.targets_existing_base_leaf() || live_root != plan.root_paddr {
+            return Err(stale());
+        }
+        let mut table = live_root;
+        for level in (1..=Frame::<T, A>::PT_LEVEL).rev() {
+            let index = Frame::<T, A>::virt_to_index(plan.vaddr, level);
+            let entries = if level == Frame::<T, A>::PT_LEVEL {
+                Frame::<T, A>::ROOT_LEN
+            } else {
+                Frame::<T, A>::LEN
+            };
+            if index >= entries {
+                return Err(stale());
+            }
+            // SAFETY: the caller pins the hierarchy. virt_to_index selects one
+            // aligned entry in the corresponding (possibly multi-frame) table.
+            let slot = unsafe { plan.allocator.phys_to_virt(table).cast::<T::P>().add(index) };
+            // SAFETY: intermediate entries are frozen and the caller owns this leaf.
+            let previous = unsafe { slot.read_volatile() };
+            if level == 1 {
+                if table != plan.parent_paddr || !previous.unused() {
+                    return Err(stale());
+                }
+                let entry = T::P::new_page(self.paddr, self.config, false);
+                fence(Ordering::Release);
+                // SAFETY: only this caller can change this single leaf.
+                unsafe { slot.write_volatile(entry) };
+                return Ok(move || {
+                    // SAFETY: the caller retains the same exclusion until rollback.
+                    unsafe { slot.write_volatile(previous) };
+                });
+            }
+            if !previous.present() || previous.huge(true) || previous.unused() {
+                return Err(stale());
+            }
+            table = previous.paddr(true);
+        }
+        Err(stale())
+    }
+
     pub const fn vaddr(&self) -> VirtAddr {
         self.plan.vaddr
     }

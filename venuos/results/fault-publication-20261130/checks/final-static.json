@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "commands": [
+    [
+      "rustfmt",
+      "--edition",
+      "2024",
+      "--check",
+      "os/StarryOS/kernel/src/mm/aspace/backend/file.rs"
+    ],
+    [
+      "venuos/scripts/check-seams.sh"
+    ],
+    [
+      "git",
+      "diff",
+      "--check"
+    ]
+  ],
+  "python_ast_scripts": 7
+}

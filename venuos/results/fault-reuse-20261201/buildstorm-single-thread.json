@@ -1,0 +1,461 @@
+{
+  "tested_commit": "388c391edb30c37e391d48e41abe3fb5833f0830",
+  "buildstorm": {
+    "scope": "One correctness run per architecture in parallel, with competition QEMU 10.0.2, raw official disks in snapshot mode, 8 GiB, and the in-image unmodified script. RV64 Svvptc enabled. Elapsed seconds are guest-reported.",
+    "rv64": {
+      "guest_elapsed_s": 698.83,
+      "cores": 8,
+      "artifact_bytes": 1681000,
+      "score": 180,
+      "vcpu_cpus": [
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112,
+        114
+      ],
+      "emulator_cpus": [
+        116,
+        118
+      ],
+      "kernel_sha256": "e742cabe1a7f9ef19877621959ff05cf67eca77205235066db8f26d2f813cadb",
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "script_exit": 0,
+      "rootfs_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "judge_items": [
+        {
+          "name": "buildstorm env toolchain",
+          "pass": 1,
+          "total": 1,
+          "score": 8.0
+        },
+        {
+          "name": "buildstorm env minibuild",
+          "pass": 1,
+          "total": 1,
+          "score": 12.0
+        },
+        {
+          "name": "buildstorm compile ok",
+          "pass": 1,
+          "total": 1,
+          "score": 40.0
+        },
+        {
+          "name": "buildstorm compile time",
+          "pass": 1,
+          "total": 1,
+          "score": 120.0
+        }
+      ]
+    },
+    "la64": {
+      "guest_elapsed_s": 542.58,
+      "cores": 12,
+      "artifact_bytes": 1714568,
+      "score": 180,
+      "vcpu_cpus": [
+        120,
+        122,
+        124,
+        126,
+        128,
+        130,
+        132,
+        134,
+        136,
+        138,
+        140,
+        142
+      ],
+      "emulator_cpus": [
+        144,
+        146
+      ],
+      "kernel_sha256": "c74f93d8028c46fa72c5dd9e1c526970f093cf6d2a1b2aba31a991e1c073e24a",
+      "qemu_sha256": "545e3ea12a0018651f16db3bab751c63e4627ac4c7ce956e855d2b808cbc76ab",
+      "script_exit": 0,
+      "rootfs_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "judge_items": [
+        {
+          "name": "buildstorm env toolchain",
+          "pass": 1,
+          "total": 1,
+          "score": 8.0
+        },
+        {
+          "name": "buildstorm env minibuild",
+          "pass": 1,
+          "total": 1,
+          "score": 12.0
+        },
+        {
+          "name": "buildstorm compile ok",
+          "pass": 1,
+          "total": 1,
+          "score": 40.0
+        },
+        {
+          "name": "buildstorm compile time",
+          "pass": 1,
+          "total": 1,
+          "score": 120.0
+        }
+      ]
+    }
+  },
+  "single_worker": {
+    "scope": "RV64, 12 vCPUs and 8 GiB, 4096 first reads in a warm MAP_PRIVATE RW file mapping. All native runs have checksum 522240 and exactly 4096 additional faults per sample. Two complete boots per main variant, nine samples per host CPU per boot. Guest logical CPU 0 is the boot hart, rebound to the stated host core for each group. No plugin in native runs. Each reported native value is a nine-sample median.",
+    "baseline": "ae8c49b",
+    "candidate": "388c391",
+    "layout": "388c391 with #[inline(always)] on prepared_fault_is_current and #[inline(never)] on can_reuse_prepared_fault. All checks and epoch bookkeeping retained.",
+    "guest_sha256": "ac4984ef8b157e6dd521b3915241ed6b8ddefdf5448c11d484fb17c1d694e526",
+    "native_runs": {
+      "baseline-cross-1": {
+        "boot_hart": 7,
+        "kernel_sha256": "a5658643021aa92940aa1fbe3c146b850b5b26cd5ce69f05d8a1456d30cb2176",
+        "median_ms": {
+          "152": 141.525,
+          "158": 146.035,
+          "174": 143.451
+        },
+        "worker_cpu_order": [
+          152,
+          158,
+          174
+        ]
+      },
+      "baseline-cross-2": {
+        "boot_hart": 8,
+        "kernel_sha256": "a5658643021aa92940aa1fbe3c146b850b5b26cd5ce69f05d8a1456d30cb2176",
+        "median_ms": {
+          "174": 150.235,
+          "158": 149.274,
+          "152": 150.063
+        },
+        "worker_cpu_order": [
+          174,
+          158,
+          152
+        ]
+      },
+      "candidate-cross-1": {
+        "boot_hart": 7,
+        "kernel_sha256": "e742cabe1a7f9ef19877621959ff05cf67eca77205235066db8f26d2f813cadb",
+        "median_ms": {
+          "174": 153.881,
+          "158": 155.265,
+          "152": 153.67
+        },
+        "worker_cpu_order": [
+          174,
+          158,
+          152
+        ]
+      },
+      "candidate-cross-2": {
+        "boot_hart": 0,
+        "kernel_sha256": "e742cabe1a7f9ef19877621959ff05cf67eca77205235066db8f26d2f813cadb",
+        "median_ms": {
+          "152": 153.278,
+          "158": 154.832,
+          "174": 152.717
+        },
+        "worker_cpu_order": [
+          152,
+          158,
+          174
+        ]
+      },
+      "layout-cross-1": {
+        "boot_hart": 9,
+        "kernel_sha256": "91f3469465f69a3fea8f051576c19e8af7c33420c5acc6e89a6d460afe4f0425",
+        "median_ms": {
+          "158": 142.951,
+          "152": 143.678,
+          "174": 144.241
+        },
+        "worker_cpu_order": [
+          158,
+          152,
+          174
+        ]
+      },
+      "layout-cross-2": {
+        "boot_hart": 0,
+        "kernel_sha256": "91f3469465f69a3fea8f051576c19e8af7c33420c5acc6e89a6d460afe4f0425",
+        "median_ms": {
+          "174": 144.267,
+          "152": 144.015,
+          "158": 142.571
+        },
+        "worker_cpu_order": [
+          174,
+          152,
+          158
+        ]
+      },
+      "shared-cross-1": {
+        "boot_hart": 2,
+        "kernel_sha256": "522b6767f63759955a6982e98725bb4250e0ec4f3c0d8701acbd00669991995d",
+        "median_ms": {
+          "152": 152.547,
+          "158": 153.691,
+          "174": 152.325
+        },
+        "worker_cpu_order": [
+          152,
+          158,
+          174
+        ]
+      }
+    },
+    "phase_scope": "Separate QEMU plugin, host CPU 152, nine trials per kernel, per-phase medians. Exactly 4096 hits at each apply/check/publication/return boundary in each trial, zero candidate stale-epoch branch hits.",
+    "phases": {
+      "baseline": {
+        "apply_entry_through_check_ms": 1.312927,
+        "apply_after_check_to_publish_ms": 47.976428,
+        "publish_call_ms": 8.747559,
+        "apply_after_publish_to_return_ms": 2.281925,
+        "outside_apply_ms": 85.774038
+      },
+      "candidate": {
+        "apply_entry_through_check_ms": 2.034179,
+        "apply_after_check_to_publish_ms": 50.73279,
+        "publish_call_ms": 18.116246,
+        "apply_after_publish_to_return_ms": 2.199207,
+        "outside_apply_ms": 91.449596
+      }
+    },
+    "publication_scope": "Separate QEMU plugin, host CPU 120, nine trials per boot. Each trial hits both 287-byte copies exactly 4096 times, once each per completed fault. Per-boot medians in ms. Copy timings are nested inside the gate and publication timings.",
+    "publication_runs": {
+      "baseline-deep-1": {
+        "publication_ms": 11.379659,
+        "transaction_input_copy_ms": 0.91325,
+        "gate_ms": 9.509164,
+        "first_287B_copy_ms": 1.1624,
+        "second_287B_copy_ms": 0.960146,
+        "both_287B_copies_ms": 2.120156
+      },
+      "baseline-deep-2": {
+        "publication_ms": 11.389718,
+        "transaction_input_copy_ms": 0.933611,
+        "gate_ms": 9.467553,
+        "first_287B_copy_ms": 1.167252,
+        "second_287B_copy_ms": 0.982039,
+        "both_287B_copies_ms": 2.15153
+      },
+      "candidate-deep-1": {
+        "publication_ms": 19.987528,
+        "transaction_input_copy_ms": 0.821629,
+        "gate_ms": 18.030297,
+        "first_287B_copy_ms": 4.983119,
+        "second_287B_copy_ms": 4.904399,
+        "both_287B_copies_ms": 9.882236
+      },
+      "candidate-deep-2": {
+        "publication_ms": 19.665747,
+        "transaction_input_copy_ms": 0.808334,
+        "gate_ms": 17.800777,
+        "first_287B_copy_ms": 4.963435,
+        "second_287B_copy_ms": 4.854951,
+        "both_287B_copies_ms": 9.80838
+      },
+      "shared-deep-1": {
+        "publication_ms": 12.037879,
+        "transaction_input_copy_ms": 0.821453,
+        "gate_ms": 10.078817,
+        "first_287B_copy_ms": 1.150082,
+        "second_287B_copy_ms": 1.003132,
+        "both_287B_copies_ms": 2.154369
+      }
+    },
+    "memcpy_loop": {
+      "scope": "The two guest loops and both kernel loops have identical instruction bytes. The isolated guest alternates order for ten rounds on CPU 120 in one boot, checks copied contents, and runs without a plugin. Each sample performs 8192 copies of 35 words with a 1-byte source displacement.",
+      "machine_code": {
+        "guest_in_page": {
+          "start": "0x2e60",
+          "branch": "0x2e7e",
+          "words": [
+            "8e9a",
+            "0083b303",
+            "005edeb3",
+            "03a1",
+            "01c31f33",
+            "01df6eb3",
+            "01078f13",
+            "01d7b023",
+            "07a1",
+            "feef61e3"
+          ]
+        },
+        "guest_crossing": {
+          "start": "0x2fe8",
+          "branch": "0x3006",
+          "words": [
+            "8e9a",
+            "0083b303",
+            "005edeb3",
+            "03a1",
+            "01c31f33",
+            "01df6eb3",
+            "01078f13",
+            "01d7b023",
+            "07a1",
+            "feef61e3"
+          ]
+        },
+        "baseline": {
+          "start": "0xffffffff80e24e60",
+          "branch": "0xffffffff80e24e7e",
+          "words": [
+            "8e9a",
+            "0083b303",
+            "005edeb3",
+            "03a1",
+            "01c31f33",
+            "01df6eb3",
+            "01078f13",
+            "01d7b023",
+            "07a1",
+            "feef61e3"
+          ]
+        },
+        "candidate": {
+          "start": "0xffffffff80e24fe8",
+          "branch": "0xffffffff80e25006",
+          "words": [
+            "8e9a",
+            "0083b303",
+            "005edeb3",
+            "03a1",
+            "01c31f33",
+            "01df6eb3",
+            "01078f13",
+            "01d7b023",
+            "07a1",
+            "feef61e3"
+          ]
+        }
+      },
+      "layout_variant_loop_start": "0xffffffff80e252aa",
+      "layout_variant_branch": "0xffffffff80e252c8",
+      "guest_sha256": "46a68fdd4062be078c09476711d4daf3893e106c33ce8c234de22d3b8e694ef9",
+      "same_page_ms": 0.9791,
+      "cross_page_ms": 8.8521,
+      "trials": [
+        {
+          "round": 0,
+          "across_page": false,
+          "ns": 1201700
+        },
+        {
+          "round": 0,
+          "across_page": true,
+          "ns": 9050400
+        },
+        {
+          "round": 1,
+          "across_page": true,
+          "ns": 8974900
+        },
+        {
+          "round": 1,
+          "across_page": false,
+          "ns": 976200
+        },
+        {
+          "round": 2,
+          "across_page": false,
+          "ns": 1015100
+        },
+        {
+          "round": 2,
+          "across_page": true,
+          "ns": 8823700
+        },
+        {
+          "round": 3,
+          "across_page": true,
+          "ns": 8840700
+        },
+        {
+          "round": 3,
+          "across_page": false,
+          "ns": 1004700
+        },
+        {
+          "round": 4,
+          "across_page": false,
+          "ns": 978900
+        },
+        {
+          "round": 4,
+          "across_page": true,
+          "ns": 8846300
+        },
+        {
+          "round": 5,
+          "across_page": true,
+          "ns": 8851900
+        },
+        {
+          "round": 5,
+          "across_page": false,
+          "ns": 979300
+        },
+        {
+          "round": 6,
+          "across_page": false,
+          "ns": 966300
+        },
+        {
+          "round": 6,
+          "across_page": true,
+          "ns": 8852300
+        },
+        {
+          "round": 7,
+          "across_page": true,
+          "ns": 8873000
+        },
+        {
+          "round": 7,
+          "across_page": false,
+          "ns": 957700
+        },
+        {
+          "round": 8,
+          "across_page": false,
+          "ns": 993400
+        },
+        {
+          "round": 8,
+          "across_page": true,
+          "ns": 8858200
+        },
+        {
+          "round": 9,
+          "across_page": true,
+          "ns": 8839100
+        },
+        {
+          "round": 9,
+          "across_page": false,
+          "ns": 964500
+        }
+      ],
+      "three_offsets_ms": {
+        "within_page": 1.00225,
+        "crosses_page": 8.89115,
+        "branch_at_last_four_bytes": 1.0693
+      },
+      "shared_variant_loop_start": "0xffffffff80e24fde",
+      "shared_variant_branch": "0xffffffff80e24ffc"
+    },
+    "shared": "388c391 with one publish_mutation_classified call in the single-page apply path. The same eligibility and epoch updates run after a complete publication. Diagnostic only, one boot."
+  }
+}

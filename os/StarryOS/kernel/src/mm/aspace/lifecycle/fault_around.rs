@@ -19,22 +19,68 @@ const FAULT_AROUND_PAGES: usize = if cfg!(feature = "venuos-fault-around-64") {
     u8::BITS as usize
 };
 
+impl PageFaultPlan {
+    fn can_read_cached_neighbours(&self) -> bool {
+        self.operation.supports_cached_neighbours()
+            && (cfg!(feature = "venuos-private-read-around")
+                || !self.vma_flags.contains(MappingFlags::WRITE))
+    }
+}
+
 impl AddrSpace {
     pub(super) fn fault_around_window(&self, plan: &PageFaultPlan) -> Option<(u8, u64)> {
         if plan.preimage != FaultPteSnapshot::NotMapped
             || plan.swapped.is_some()
             || plan.range.size() != PAGE_SIZE_4K
-            || !plan.operation.is_file_backed()
-            || plan.vma_flags.contains(MappingFlags::WRITE)
+            || !plan.can_read_cached_neighbours()
             || !plan.vma_flags.contains(MappingFlags::READ)
             || plan.access_flags.contains(MappingFlags::WRITE)
         {
             return None;
         }
         let entry = self.vma_root.lookup_entry(plan.vaddr)?;
+        if plan.vma_flags.contains(MappingFlags::WRITE) {
+            use crate::mm::{MappingSlotKey, RssKind, SlotState, VmaAccessPattern};
+            if !plan.access_flags.contains(MappingFlags::READ) {
+                return None;
+            }
+            let vma = entry.snapshot();
+            match vma.advice_policy.access_pattern() {
+                VmaAccessPattern::Random => return None,
+                VmaAccessPattern::Normal => {
+                    // An isolated touch stays a single fault. A resident file neighbour
+                    // admits dense forward or backward scans within the same VMA.
+                    let start = plan.range.start.as_usize();
+                    let adjacent = [
+                        start.checked_sub(PAGE_SIZE_4K),
+                        start.checked_add(PAGE_SIZE_4K),
+                    ];
+                    if !adjacent.into_iter().flatten().any(|address| {
+                        let va = VirtAddr::from_usize(address);
+                        vma.range.contains(va)
+                            && self
+                                .mapping_slots
+                                .get(&MappingSlotKey {
+                                    space_id: self.id,
+                                    va,
+                                })
+                                .is_some_and(|slot| {
+                                    slot.state() == SlotState::Present
+                                        && slot.mapping == plan.operation.mapping_id()
+                                        && slot.resident_kind() == Some(RssKind::File)
+                                })
+                    }) {
+                        return None;
+                    }
+                }
+                VmaAccessPattern::Sequential => {}
+            }
+        }
         let block = plan.range.start.as_usize() & !(FAULT_AROUND_PAGES * PAGE_SIZE_4K - 1);
         #[cfg(feature = "venuos-fault-around-adaptive")]
-        if !self.should_prefault_neighbours(plan, entry.snapshot(), block) {
+        if !plan.vma_flags.contains(MappingFlags::WRITE)
+            && !self.should_prefault_neighbours(plan, entry.snapshot(), block)
+        {
             return None;
         }
         let slot = ((plan.range.start.as_usize() - block) / PAGE_SIZE_4K) as u8;
@@ -180,7 +226,7 @@ impl MmPin {
                 || plan.preimage != FaultPteSnapshot::NotMapped
                 || plan.swapped.is_some()
                 || plan.range.size() != PAGE_SIZE_4K
-                || plan.vma_flags.contains(MappingFlags::WRITE)
+                || !plan.can_read_cached_neighbours()
                 || !plan.vma_flags.contains(MappingFlags::READ)
             {
                 continue;
@@ -190,5 +236,105 @@ impl MmPin {
             });
         }
         result
+    }
+}
+
+#[cfg(all(test, axtest, feature = "venuos-private-read-around"))]
+mod tests {
+    use alloc::sync::Arc;
+
+    use ax_fs_ng::{file::CachedFile, vfs::FileBackend};
+    use ax_runtime::hal::trap::PageFaultFlags;
+    use axfs_ng_vfs::{Location, Mountpoint, NodePermission};
+
+    use super::*;
+    use crate::mm::{
+        MappingOperation, MmHandle, SharedAddrSpace, VmaAccessPattern, VmaAdviceUpdate,
+    };
+
+    #[axtest::axtest]
+    fn private_read_window_obeys_density_advice_and_cow() {
+        let (fs, memory) = crate::pseudofs::MemoryFs::new_with_handle();
+        let entry = memory.create_anonymous_file(
+            "private-window",
+            NodePermission::from_bits_truncate(0o600),
+            0,
+            0,
+        );
+        let cache =
+            CachedFile::get_or_create(Location::new(Mountpoint::new_root(&fs), entry)).unwrap();
+        let size = (FAULT_AROUND_PAGES + 2) * PAGE_SIZE_4K;
+        cache.write_at(&alloc::vec![0x41; size][..], 0).unwrap();
+        let start = VirtAddr::from_usize(0x4c00_0000);
+        let writable = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
+        let read = PageFaultFlags::READ | PageFaultFlags::USER;
+        let mut space = AddrSpace::new_empty(start, size).unwrap();
+        space
+            .map(
+                start,
+                size,
+                writable,
+                false,
+                MappingOperation::new_cow(
+                    start,
+                    PAGE_SIZE_4K,
+                    FileBackend::Cached(cache.clone()),
+                    0,
+                    None,
+                    false,
+                ),
+            )
+            .unwrap();
+        let handle = MmHandle::from_arc(Arc::new(SharedAddrSpace::new(space))).unwrap();
+        let pin = handle.pin().unwrap();
+        let address = |n: usize| start + n * PAGE_SIZE_4K;
+        let fault = |n| {
+            assert_eq!(
+                pin.handle_page_fault_with_available_memory(address(n), read, usize::MAX),
+                FaultResult::Handled
+            )
+        };
+        fault(0);
+        fault(4);
+        assert_eq!(pin.lock().resident_page_counts().file, 2);
+        let advise = |pattern| {
+            pin.lock()
+                .advise_vma_policy(start, size, VmaAdviceUpdate::AccessPattern(pattern))
+                .unwrap()
+        };
+        advise(VmaAccessPattern::Random);
+        fault(1);
+        assert_eq!(pin.lock().resident_page_counts().file, 3);
+        advise(VmaAccessPattern::Normal);
+        fault(2);
+        // Writable private scans keep using the resident neighbour across windows.
+        fault(FAULT_AROUND_PAGES);
+        assert!(pin.lock().pt.query(address(FAULT_AROUND_PAGES + 1)).is_ok());
+        let original = {
+            let space = pin.lock();
+            let (pa, flags, _) = space
+                .pt
+                .query(address(3))
+                .expect("adjacent cached page must be prefaulted");
+            assert!(flags.contains(MappingFlags::READ) && !flags.contains(MappingFlags::WRITE));
+            pa
+        };
+        assert_eq!(
+            pin.handle_page_fault_result(address(3), PageFaultFlags::WRITE | PageFaultFlags::USER),
+            FaultResult::Handled
+        );
+        let mut space = pin.lock();
+        let (copy, flags, _) = space.pt.query(address(3)).unwrap();
+        assert_ne!(copy, original);
+        assert!(flags.contains(MappingFlags::WRITE));
+        space.write(address(3), &[0x62]).unwrap();
+        drop(space);
+        let mut byte = [0u8];
+        cache
+            .read_at(&mut byte[..], (3 * PAGE_SIZE_4K) as u64)
+            .unwrap();
+        assert_eq!(byte, [0x41]);
+        drop(pin);
+        handle.release_user_ref().unwrap().reclaim().unwrap();
     }
 }

@@ -24,7 +24,7 @@ use crate::{
     StarryError, StarryResult,
     config::USER_HEAP_BASE,
     mm::{ProcessVmStat, ProcessVmStatSnapshot, UserVirtualAddressLayout},
-    sync::{LockdepMutexExt, Mutex, RawSpinLock, try_reserve_irq_vec},
+    sync::{RawSpinLock, try_reserve_irq_vec},
 };
 
 fn complete_page_fault_with(
@@ -754,10 +754,10 @@ pub struct AddrSpace {
     id: AddressSpaceId,
     /// Immutable ABI and hardware address limits captured at MM creation.
     layout: UserVirtualAddressLayout,
-    /// The sole VMA metadata and executable-operation publication owner.
-    /// Readers receive metadata-only snapshots; mutations path-copy a complete
-    /// successor before any PTE apply phase begins.
+    /// Working root, including the current writer's unpublished successor.
     vma_root: Arc<VmaMap>,
+    /// Attached when the first MM handle starts observing committed roots.
+    published_vmas: Option<Arc<PublishedVmas>>,
     /// Heap boundaries owned by this MM and protected by the same lock as its
     /// VMA/PTE mutation.  This is the Rust equivalent of Linux `mm->start_brk`
     /// and `mm->brk`, not a process-side mirror.
@@ -771,6 +771,11 @@ pub struct AddrSpace {
     pte_domain: PageTableDomain,
     /// Monotonic publication epoch for VMA/PTE mutations.
     mutation_gate: MutationGate,
+    /// Consecutive commits that only installed previously absent base pages.
+    /// A plan at any epoch in this range can revalidate its own leaf if the
+    /// live epoch still equals the end. Any other intervening commit breaks
+    /// the run, even if it restored identical permissions and PTE contents.
+    fresh_fault_epochs: core::ops::Range<VmEpoch>,
     /// Lock-free scheduler view of the last published mutation epoch.  It is
     /// shared with `MmInner`; every commit updates it before returning so an
     /// activation cannot install a stale generation.
@@ -1669,12 +1674,14 @@ impl AddrSpace {
             id: AddressSpaceId::allocate(),
             layout,
             vma_root: Arc::new(VmaMap::default()),
+            published_vmas: None,
             heap: HeapState::new(USER_HEAP_BASE),
             executable_data: ExecutableDataLayout::default(),
             executable_file: None,
             pt: PageTable::new(PagingAllocator).map_err(|_| StarryError::NoMemory)?,
             pte_domain: PageTableDomain::new(),
             mutation_gate: MutationGate::new(),
+            fresh_fault_epochs: VmEpoch::default()..VmEpoch::default(),
             published_epoch: Arc::new(core::sync::atomic::AtomicU64::new(0)),
             vm_stat: ProcessVmStat::new(),
             resident_pages: ResidentPageCounts::default(),
@@ -1750,6 +1757,22 @@ impl AddrSpace {
         }
     }
 
+    /// Called under the MM mutex only for additive, non-swap fault installs.
+    fn publish_fresh_base_faults(
+        &mut self,
+        mutation: PreparedMutation,
+    ) -> Result<MutationPublication, CommitMutationError> {
+        let base = mutation.receipt().base_epoch;
+        let outcome = self.publish_mutation_classified(mutation)?;
+        if outcome == MutationPublication::Complete {
+            if self.fresh_fault_epochs.end != base {
+                self.fresh_fault_epochs.start = base;
+            }
+            self.fresh_fault_epochs.end = self.vm_epoch();
+        }
+        Ok(outcome)
+    }
+
     fn map_unpublished_mutation_error(error: MutationError) -> StarryError {
         match error {
             MutationError::ResourceExhausted => StarryError::NoMemory,
@@ -1767,7 +1790,36 @@ impl AddrSpace {
         &mut self,
         mutation: PreparedMutation,
     ) -> Result<(), CommitMutationError> {
-        match self.publish_mutation_classified(mutation)? {
+        let publication = self.publish_mutation_classified(mutation)?;
+        self.finish_mutation_publication(publication)
+    }
+
+    /// Only the transaction that owns the VMA successor may publish it.
+    /// PTE-only commits never acquire the snapshot lock.
+    fn publish_vma_mutation(
+        &mut self,
+        mutation: PreparedMutation,
+    ) -> Result<MutationPublication, CommitMutationError> {
+        let publication = self.publish_mutation_classified(mutation)?;
+        if let Some(published) = &self.published_vmas {
+            published.replace(&self.vma_root);
+        }
+        Ok(publication)
+    }
+
+    fn commit_vma_mutation_classified(
+        &mut self,
+        mutation: PreparedMutation,
+    ) -> Result<(), CommitMutationError> {
+        let publication = self.publish_vma_mutation(mutation)?;
+        self.finish_mutation_publication(publication)
+    }
+
+    fn finish_mutation_publication(
+        &mut self,
+        publication: MutationPublication,
+    ) -> Result<(), CommitMutationError> {
+        match publication {
             MutationPublication::Complete => Ok(()),
             MutationPublication::PendingTlb => {
                 // Compatibility callers still use the synchronous service.
@@ -1781,8 +1833,8 @@ impl AddrSpace {
         }
     }
 
-    fn commit_mutation(&mut self, mutation: PreparedMutation) -> StarryResult {
-        match self.commit_mutation_classified(mutation) {
+    fn commit_vma_mutation(&mut self, mutation: PreparedMutation) -> StarryResult {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => Ok(()),
             Err(CommitMutationError::PublishedPendingTlb(error)) => Err(error),
             Err(CommitMutationError::Unpublished(error)) => {
@@ -2565,7 +2617,7 @@ impl AddrSpace {
         Some((physical.as_usize() & !0xfff, flags))
     }
 
-    /// Publishes an immutable VMA index snapshot for procfs and fault readers.
+    /// Clones the current writer-side index under the address-space lock.
     pub fn vma_map_snapshot(&self) -> Arc<VmaMap> {
         self.vma_root.clone()
     }
@@ -2793,7 +2845,7 @@ impl AddrSpace {
             ..VmaDelta::default()
         });
         self.vma_root = Arc::new(successor);
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => Ok(()),
             Err(CommitMutationError::Unpublished(error)) => {
                 self.vma_root = previous_root;
@@ -3155,6 +3207,15 @@ impl AddrSpace {
         operation: &MappingOperation,
         publication: PreparedSlotPublication,
     ) -> StarryResult {
+        self.apply_slot_publication_with(operation, publication, MappingSlot::publish)
+    }
+
+    fn apply_slot_publication_with(
+        &mut self,
+        operation: &MappingOperation,
+        publication: PreparedSlotPublication,
+        publish: impl FnOnce(&MappingSlot) -> bool,
+    ) -> StarryResult {
         let PreparedSlotPublication {
             key,
             previous,
@@ -3192,7 +3253,7 @@ impl AddrSpace {
             return Err(StarryError::BadState);
         }
 
-        if !replacement.publish() {
+        if !publish(&replacement) {
             if let Some(previous) = previous
                 && (!previous.restore() || self.mapping_slots.insert(key, previous).is_some())
             {
@@ -3981,7 +4042,7 @@ impl AddrSpace {
         {
             return self.abort_unpublished_mapping_mutation(range, preimage, error);
         }
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => Ok(()),
             Err(CommitMutationError::PublishedPendingTlb(error)) => Err(error),
             Err(CommitMutationError::Unpublished(error)) => {
@@ -4340,7 +4401,7 @@ impl AddrSpace {
                 )
                 .map(|()| AddressSpaceMutationOutcome::Complete);
         }
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => {
                 if replace {
                     self.release_retired_mapping_owners(retire_epoch);
@@ -5064,7 +5125,7 @@ impl AddrSpace {
             split: u32::try_from(after_vmas.saturating_sub(before_vmas)).unwrap_or(u32::MAX),
             ..VmaDelta::default()
         });
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => {
                 self.release_retired_mapping_owners(retire_epoch);
                 crate::syscall::memfd_apply_shared_writable_deltas(&memfd_deltas);
@@ -5738,7 +5799,7 @@ impl AddrSpace {
             );
         }
 
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => {
                 self.release_retired_mapping_owners(retire_epoch);
                 crate::syscall::memfd_apply_shared_writable_deltas(&memfd_deltas);
@@ -5882,7 +5943,7 @@ impl AddrSpace {
                 .abort_unpublished_mapping_mutation(grown, preimage, error)
                 .map(|()| AddressSpaceMutationOutcome::Complete);
         }
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => Ok(AddressSpaceMutationOutcome::Complete),
             Err(CommitMutationError::PublishedPendingTlb(error)) => {
                 Ok(AddressSpaceMutationOutcome::PublishedPendingTlb(error))
@@ -6227,7 +6288,7 @@ impl AddrSpace {
             ..VmaDelta::default()
         });
 
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => {
                 crate::syscall::memfd_resync_shared_writable_counts_after_mprotect(
                     self,
@@ -6534,7 +6595,7 @@ impl AddrSpace {
         });
         mutation.set_resident_delta(self.resident_pages.checked_negated_delta()?);
         self.clear_quiescent_contents(true)?;
-        let result = self.commit_mutation(mutation);
+        let result = self.commit_vma_mutation(mutation);
         if self.vm_epoch() != base_epoch {
             crate::syscall::memfd_apply_shared_writable_deltas(&memfd_deltas);
         }
@@ -6654,6 +6715,21 @@ impl AddrSpace {
         access_flags: PageFaultFlags,
         thp_mode: TransparentHugePageMode,
     ) -> Result<PageFaultPlan, FaultResult> {
+        self.plan_page_fault_at_entry(
+            vaddr,
+            access_flags,
+            thp_mode,
+            self.vma_root.lookup_entry_ref(vaddr),
+        )
+    }
+
+    fn plan_page_fault_at_entry(
+        &self,
+        vaddr: VirtAddr,
+        access_flags: PageFaultFlags,
+        thp_mode: TransparentHugePageMode,
+        entry: Option<&Arc<vma::VmaEntry>>,
+    ) -> Result<PageFaultPlan, FaultResult> {
         if self.mutation_gate.needs_repair() {
             // An indeterminate publication retains its owners in quarantine.
             // Neither a present PTE nor another allocation proves it usable.
@@ -6663,7 +6739,7 @@ impl AddrSpace {
             return Err(FaultResult::Unmapped);
         }
         let access_flags = MappingFlags::from(access_flags);
-        let Some(entry) = self.vma_root.lookup_entry_ref(vaddr) else {
+        let Some(entry) = entry else {
             return Err(FaultResult::Unmapped);
         };
         let vma = entry.snapshot();
@@ -6970,8 +7046,29 @@ impl AddrSpace {
         })
     }
 
-    fn page_fault_plan_is_current(&self, plan: &PageFaultPlan) -> bool {
-        if self.vm_epoch() != plan.base_epoch {
+    fn can_reuse_prepared_fault(&self, current: VmEpoch, prepared: &PreparedPageFault) -> bool {
+        let plan = &prepared.plan;
+        // Only an Installed owner carries a deposit. Its apply rewalks the
+        // parent path; two missing leaves can share a stale attachment point.
+        self.fresh_fault_epochs.end == current
+            && self.fresh_fault_epochs.contains(&plan.base_epoch)
+            && prepared.map_deposit.is_some()
+            && plan.range.size() == PAGE_SIZE_4K
+            && plan.swapped.is_none()
+            && !self.swapped_pages.contains_key(&plan.range.start)
+            && prepared
+                .materialization
+                .owner()
+                .is_some_and(|owner| plan.operation.can_revalidate_fault_backing(&owner.page))
+    }
+
+    fn prepared_fault_is_current(&self, prepared: &PreparedPageFault) -> bool {
+        let plan = &prepared.plan;
+        let current = self.vm_epoch();
+        if self.mutation_gate.needs_repair()
+            || plan.space_id != self.id
+            || (current != plan.base_epoch && !self.can_reuse_prepared_fault(current, prepared))
+        {
             return false;
         }
         if !plan.preimage.matches(plan.range.start, &self.pt) {
@@ -6992,7 +7089,7 @@ impl AddrSpace {
         &mut self,
         attempt: &mut PageFaultApplyAttempt,
     ) -> PageFaultApplyOutcome {
-        if !self.page_fault_plan_is_current(&attempt.prepared().plan) {
+        if !self.prepared_fault_is_current(attempt.prepared()) {
             return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
         }
 
@@ -7258,7 +7355,12 @@ impl AddrSpace {
         if let Some(owners) = retired_owners {
             self.park_retired_mapping_owners(retire_epoch, owners);
         }
-        match self.publish_mutation_classified(mutation) {
+        let publication = if fresh_install && owner_page_size == PAGE_SIZE_4K && !was_swapped {
+            self.publish_fresh_base_faults(mutation)
+        } else {
+            self.publish_mutation_classified(mutation)
+        };
+        match publication {
             Ok(MutationPublication::Complete) => {
                 if was_swapped {
                     self.finish_swap_in(owner_va);
@@ -7556,17 +7658,17 @@ impl AddrSpace {
     /// Memfd shared-writable deltas are prepared while the unpublished child
     /// is built and applied only after the child's receipt is published.
     /// (`CLONE_VM` shares one address space and does not duplicate VMAs here.)
-    pub fn try_clone(&mut self) -> StarryResult<Arc<Mutex<Self>>> {
+    pub fn try_clone(&mut self) -> StarryResult<Arc<SharedAddrSpace>> {
         // Capture every fallible parent-side allocation and PTE preimage before
         // constructing the child. No published parent state changes in this
         // phase, so a child preparation failure is a true abort.
         let parent_mutation = self.prepare_fork_parent_mutation()?;
-        let new_aspace = Arc::new(Mutex::new(Self::new_with_layout(self.layout)?));
+        let new_aspace = Arc::new(SharedAddrSpace::new(Self::new_with_layout(self.layout)?));
 
         // The caller holds the source AddrSpace lock while this fresh AddrSpace
         // is being populated. The new lock is not published yet, so this is a
         // structured source -> cloned-address-space nesting.
-        let mut guard = new_aspace.lock_nested(CLONED_ADDR_SPACE_LOCK_SUBCLASS);
+        let mut guard = new_aspace.lock_unpublished_child(CLONED_ADDR_SPACE_LOCK_SUBCLASS);
         guard.heap = self.heap;
         guard.executable_data = self.executable_data;
         guard.executable_file = self.executable_file.clone();
@@ -7686,7 +7788,7 @@ impl AddrSpace {
                     .resident_counts_from_all_slots()?
                     .checked_positive_delta()?,
             );
-            if let Err(error) = guard.commit_mutation(child_mutation) {
+            if let Err(error) = guard.commit_vma_mutation(child_mutation) {
                 if let Err(cleanup_error) = Self::abort_unpublished_clone(&mut guard) {
                     warn!(
                         "fork child publication failed ({error}); unpublished cleanup also failed \

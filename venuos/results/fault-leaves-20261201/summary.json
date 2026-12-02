@@ -1,0 +1,663 @@
+{
+  "implementation": "1f57cc7",
+  "baseline": "c00f6a1",
+  "micro_environment": "RV64 12 vCPU, 8 GiB, STLBPS-fixed QEMU 10.0.2, daily configuration, frozen initrd, 16 MiB hot private writable mapping. Scale tests partition 4096 base pages across pinned guest threads. vmstat pgfault counts system-wide faults. Two boots per configuration.",
+  "baseline_summary": "../vma-publication-20261201/summary.json",
+  "leaves": {
+    "boots": [
+      {
+        "kernel_sha256": "c8c272a84f8f39a545b3913f3f21f8c3392acd0c843589f23407adf51207ef61",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+        "vcpu_cpus": [
+          152,
+          154,
+          156,
+          158,
+          160,
+          162,
+          164,
+          166,
+          168,
+          170,
+          172,
+          174
+        ],
+        "emulator_cpus": [
+          176,
+          178
+        ],
+        "boot_hart": 1,
+        "first_reads": [
+          {
+            "threads": 1,
+            "us": 136855,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 2,
+            "us": 226822,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 4,
+            "us": 1258665,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 8,
+            "us": 1308350,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 8,
+            "us": 1345338,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 4,
+            "us": 1178303,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 2,
+            "us": 222589,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 1,
+            "us": 135583,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 2,
+            "us": 217409,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 8,
+            "us": 1369972,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 1,
+            "us": 136486,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 4,
+            "us": 1223950,
+            "sum": 522240,
+            "pgfault": 4096
+          }
+        ],
+        "file_timings_ns": {
+          "private_rw": {
+            "map": 315200,
+            "first": 137606200,
+            "unmap": 31984000,
+            "map_first_unmap": 169905400
+          },
+          "private_rw_sparse": {
+            "map": 194500,
+            "first": 4716300,
+            "unmap": 1721800,
+            "map_first_unmap": 6632600
+          }
+        },
+        "rss_file": [
+          {
+            "stride_pages": 1,
+            "touches": 4096,
+            "rss_file_kib": 16384,
+            "sum": 522240
+          },
+          {
+            "stride_pages": 32,
+            "touches": 128,
+            "rss_file_kib": 512,
+            "sum": 14336
+          }
+        ]
+      },
+      {
+        "kernel_sha256": "c8c272a84f8f39a545b3913f3f21f8c3392acd0c843589f23407adf51207ef61",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+        "vcpu_cpus": [
+          152,
+          154,
+          156,
+          158,
+          160,
+          162,
+          164,
+          166,
+          168,
+          170,
+          172,
+          174
+        ],
+        "emulator_cpus": [
+          176,
+          178
+        ],
+        "boot_hart": 7,
+        "first_reads": [
+          {
+            "threads": 1,
+            "us": 136819,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 2,
+            "us": 223362,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 4,
+            "us": 1258430,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 8,
+            "us": 1330173,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 8,
+            "us": 1262666,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 4,
+            "us": 1232421,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 2,
+            "us": 216693,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 1,
+            "us": 134090,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 2,
+            "us": 217560,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 8,
+            "us": 1393292,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 1,
+            "us": 133458,
+            "sum": 522240,
+            "pgfault": 4096
+          },
+          {
+            "threads": 4,
+            "us": 1245463,
+            "sum": 522240,
+            "pgfault": 4096
+          }
+        ],
+        "file_timings_ns": {
+          "private_rw": {
+            "map": 217500,
+            "first": 134296800,
+            "unmap": 31744300,
+            "map_first_unmap": 166258600
+          },
+          "private_rw_sparse": {
+            "map": 131900,
+            "first": 4583100,
+            "unmap": 1656400,
+            "map_first_unmap": 6371400
+          }
+        },
+        "rss_file": [
+          {
+            "stride_pages": 1,
+            "touches": 4096,
+            "rss_file_kib": 16384,
+            "sum": 522240
+          },
+          {
+            "stride_pages": 32,
+            "touches": 128,
+            "rss_file_kib": 512,
+            "sum": 14336
+          }
+        ]
+      }
+    ],
+    "medians": {
+      "1": {
+        "us": 136034.5,
+        "pgfault": 4096.0
+      },
+      "2": {
+        "us": 220074.5,
+        "pgfault": 4096.0
+      },
+      "4": {
+        "us": 1238942.0,
+        "pgfault": 4096.0
+      },
+      "8": {
+        "us": 1337755.5,
+        "pgfault": 4096.0
+      }
+    },
+    "file_medians_ns": {
+      "private_rw": {
+        "map": 266350.0,
+        "first": 135951500.0,
+        "unmap": 31864150.0,
+        "map_first_unmap": 168082000.0
+      },
+      "private_rw_sparse": {
+        "map": 163200.0,
+        "first": 4649700.0,
+        "unmap": 1689100.0,
+        "map_first_unmap": 6502000.0
+      }
+    },
+    "memcpy_loop": {
+      "bin_sha256": "c8c272a84f8f39a545b3913f3f21f8c3392acd0c843589f23407adf51207ef61",
+      "start": "0xffffffff80e37ffe",
+      "branch": "0xffffffff80e3801c",
+      "same_4k_page": false
+    }
+  },
+  "combined": {
+    "boots": [
+      {
+        "kernel_sha256": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+        "vcpu_cpus": [
+          152,
+          154,
+          156,
+          158,
+          160,
+          162,
+          164,
+          166,
+          168,
+          170,
+          172,
+          174
+        ],
+        "emulator_cpus": [
+          176,
+          178
+        ],
+        "boot_hart": 0,
+        "first_reads": [
+          {
+            "threads": 1,
+            "us": 89081,
+            "sum": 522240,
+            "pgfault": 130
+          },
+          {
+            "threads": 2,
+            "us": 69349,
+            "sum": 522240,
+            "pgfault": 131
+          },
+          {
+            "threads": 4,
+            "us": 119976,
+            "sum": 522240,
+            "pgfault": 133
+          },
+          {
+            "threads": 8,
+            "us": 134425,
+            "sum": 522240,
+            "pgfault": 137
+          },
+          {
+            "threads": 8,
+            "us": 134989,
+            "sum": 522240,
+            "pgfault": 137
+          },
+          {
+            "threads": 4,
+            "us": 118386,
+            "sum": 522240,
+            "pgfault": 133
+          },
+          {
+            "threads": 2,
+            "us": 67691,
+            "sum": 522240,
+            "pgfault": 131
+          },
+          {
+            "threads": 1,
+            "us": 85611,
+            "sum": 522240,
+            "pgfault": 130
+          },
+          {
+            "threads": 2,
+            "us": 66971,
+            "sum": 522240,
+            "pgfault": 131
+          },
+          {
+            "threads": 8,
+            "us": 163732,
+            "sum": 522240,
+            "pgfault": 137
+          },
+          {
+            "threads": 1,
+            "us": 88816,
+            "sum": 522240,
+            "pgfault": 130
+          },
+          {
+            "threads": 4,
+            "us": 122878,
+            "sum": 522240,
+            "pgfault": 133
+          }
+        ],
+        "file_timings_ns": {
+          "private_rw": {
+            "map": 222200,
+            "first": 86118900,
+            "unmap": 29498600,
+            "map_first_unmap": 115839700
+          },
+          "private_rw_sparse": {
+            "map": 134000,
+            "first": 4314100,
+            "unmap": 1586400,
+            "map_first_unmap": 6034500
+          }
+        },
+        "rss_file": [
+          {
+            "stride_pages": 1,
+            "touches": 4096,
+            "rss_file_kib": 16384,
+            "sum": 522240
+          },
+          {
+            "stride_pages": 32,
+            "touches": 128,
+            "rss_file_kib": 512,
+            "sum": 14336
+          }
+        ]
+      },
+      {
+        "kernel_sha256": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+        "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+        "initrd_sha256": "5348e649c7daabff44acca04a0aa286cd275c64c2e9322858c353d7bcb584abe",
+        "vcpu_cpus": [
+          152,
+          154,
+          156,
+          158,
+          160,
+          162,
+          164,
+          166,
+          168,
+          170,
+          172,
+          174
+        ],
+        "emulator_cpus": [
+          176,
+          178
+        ],
+        "boot_hart": 2,
+        "first_reads": [
+          {
+            "threads": 1,
+            "us": 88221,
+            "sum": 522240,
+            "pgfault": 130
+          },
+          {
+            "threads": 2,
+            "us": 72096,
+            "sum": 522240,
+            "pgfault": 131
+          },
+          {
+            "threads": 4,
+            "us": 125607,
+            "sum": 522240,
+            "pgfault": 133
+          },
+          {
+            "threads": 8,
+            "us": 135118,
+            "sum": 522240,
+            "pgfault": 137
+          },
+          {
+            "threads": 8,
+            "us": 133336,
+            "sum": 522240,
+            "pgfault": 137
+          },
+          {
+            "threads": 4,
+            "us": 115697,
+            "sum": 522240,
+            "pgfault": 133
+          },
+          {
+            "threads": 2,
+            "us": 68453,
+            "sum": 522240,
+            "pgfault": 131
+          },
+          {
+            "threads": 1,
+            "us": 87431,
+            "sum": 522240,
+            "pgfault": 130
+          },
+          {
+            "threads": 2,
+            "us": 69966,
+            "sum": 522240,
+            "pgfault": 131
+          },
+          {
+            "threads": 8,
+            "us": 165915,
+            "sum": 522240,
+            "pgfault": 137
+          },
+          {
+            "threads": 1,
+            "us": 86986,
+            "sum": 522240,
+            "pgfault": 130
+          },
+          {
+            "threads": 4,
+            "us": 125696,
+            "sum": 522240,
+            "pgfault": 133
+          }
+        ],
+        "file_timings_ns": {
+          "private_rw": {
+            "map": 324300,
+            "first": 87695600,
+            "unmap": 30166100,
+            "map_first_unmap": 118186000
+          },
+          "private_rw_sparse": {
+            "map": 187300,
+            "first": 4908000,
+            "unmap": 1795500,
+            "map_first_unmap": 6890800
+          }
+        },
+        "rss_file": [
+          {
+            "stride_pages": 1,
+            "touches": 4096,
+            "rss_file_kib": 16384,
+            "sum": 522240
+          },
+          {
+            "stride_pages": 32,
+            "touches": 128,
+            "rss_file_kib": 512,
+            "sum": 14336
+          }
+        ]
+      }
+    ],
+    "medians": {
+      "1": {
+        "us": 87826.0,
+        "pgfault": 130.0
+      },
+      "2": {
+        "us": 68901.0,
+        "pgfault": 131.0
+      },
+      "4": {
+        "us": 121427.0,
+        "pgfault": 133.0
+      },
+      "8": {
+        "us": 135053.5,
+        "pgfault": 137.0
+      }
+    },
+    "file_medians_ns": {
+      "private_rw": {
+        "map": 273250.0,
+        "first": 86907250.0,
+        "unmap": 29832350.0,
+        "map_first_unmap": 117012850.0
+      },
+      "private_rw_sparse": {
+        "map": 160650.0,
+        "first": 4611050.0,
+        "unmap": 1690950.0,
+        "map_first_unmap": 6462650.0
+      }
+    },
+    "memcpy_loop": {
+      "bin_sha256": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+      "start": "0xffffffff80e38010",
+      "branch": "0xffffffff80e3802e",
+      "same_4k_page": true
+    }
+  },
+  "buildstorm_environment": "Official disk snapshots with competition QEMU 10.0.2, 8 GiB, one run per architecture.",
+  "buildstorm": {
+    "rv64": {
+      "arch": "riscv64",
+      "compile_s": 690.61,
+      "vcpus": 8,
+      "artifact_bytes": 1681000,
+      "auto_score": 180.0,
+      "vcpu_cpus": [
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112,
+        114
+      ],
+      "emulator_cpus": [
+        116,
+        118
+      ]
+    },
+    "la64": {
+      "arch": "loongarch64",
+      "compile_s": 538.8,
+      "vcpus": 12,
+      "artifact_bytes": 1714568,
+      "auto_score": 180.0,
+      "vcpu_cpus": [
+        120,
+        122,
+        124,
+        126,
+        128,
+        130,
+        132,
+        134,
+        136,
+        138,
+        140,
+        142
+      ],
+      "emulator_cpus": [
+        144,
+        146
+      ]
+    }
+  },
+  "kernel_tests": {
+    "rv64": 256,
+    "la64": 259
+  },
+  "userspace_tests": [
+    "test-private-cache-backing",
+    "mm-transition-safety",
+    "syscall-test-exec-cache"
+  ],
+  "clippy_checks": 174,
+  "host_std_packages": 26,
+  "rss_measurement": "RssFile from /proc/self/status after minus before touching the fresh 16 MiB mapping. A second pass with stride 32 pages reads 128 distinct pages. Reported KiB includes the process file RSS delta.",
+  "guest_sha256": {
+    "venuos-count-scale": "66e728f633e9557df8ffbcbc23073db5db04b065b35c287e7b6c5474e89e0f3a",
+    "venuos-file-read": "c7b370a00ebbd05e1074a4b701e512ff403f73929d6089ff4094f61185d7e2d7",
+    "venuos-rss": "70f7e09f8eeaf381091f45713daf64258f24a0e435deeb49b27171da4582027a",
+    "venuos-scale-data": "765b94c2732b892a832d37daa302bcab2eb4138a434b4db2c2cae7522f3de54f"
+  },
+  "file_timing_scope": "Sum of mmap, first read and munmap per boot; excludes the intervening hot verification pass and mincore calls. Median across two independent boots.",
+  "linux_reference": "Historical Linux 6.12.116 reference on the same fixed workload in section 1. Linux was not rerun in this phase."
+}

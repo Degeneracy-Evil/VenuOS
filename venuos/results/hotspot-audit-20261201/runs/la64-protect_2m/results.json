@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "arch": "la64",
+  "case": "protect_2m",
+  "rows": [
+    {
+      "case": "protect_2m",
+      "stage": "protect",
+      "ns": 21449060,
+      "operations": 8
+    },
+    {
+      "case": "protect_2m",
+      "stage": "post_write",
+      "ns": 43876340,
+      "operations": 512,
+      "check": 5632
+    }
+  ],
+  "inputs": [
+    {
+      "case": "protect_2m",
+      "length": 2097152,
+      "operations": 8,
+      "address_mod_2m": 4096,
+      "page_size": 4096
+    }
+  ]
+}
