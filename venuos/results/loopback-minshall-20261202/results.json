@@ -1,0 +1,560 @@
+{
+  "candidate": "Minshall-Nagle sender limited to actual IPv4 loopback",
+  "adopted": false,
+  "original_cagent_executed": false,
+  "reason": "All three 256 KiB default TCP pairs slowed down. The median exceeded the predeclared 1.05 maximum.",
+  "evidence_tar_sha256": "e996796acbc853f5f754e585fd6e3286a8c4032edbefcde3c1508c4631cd89f8",
+  "archive_results_sha256": "3e0079a478063285c9ecf978a71f6119176be3cafc6867b92c89a9944fcf7c7a",
+  "pairs": {
+    "pairs": 3,
+    "per_boot_rounds": 7,
+    "cases": [
+      {
+        "bytes": 1461,
+        "nodelay": 0,
+        "pairs": [
+          {
+            "control": {
+              "first": 1460,
+              "reads": 2,
+              "write_ns": 104500,
+              "first_ns": 543800,
+              "total_ns": 10916200,
+              "tail_ns": 10298000,
+              "throughput_MiB_s": 0.12763765561912857,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 103700,
+              "first_ns": 1024000,
+              "total_ns": 1024000,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.3606622815132141,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 0.09380553672523406
+          },
+          {
+            "candidate": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 52700,
+              "first_ns": 822000,
+              "total_ns": 822000,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.6950342777001597,
+              "partial_first_reads": 0
+            },
+            "control": {
+              "first": 1460,
+              "reads": 2,
+              "write_ns": 118900,
+              "first_ns": 624700,
+              "total_ns": 11074100,
+              "tail_ns": 10412800,
+              "throughput_MiB_s": 0.12581773473867233,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 0.07422725097299103
+          },
+          {
+            "control": {
+              "first": 1460,
+              "reads": 2,
+              "write_ns": 147900,
+              "first_ns": 571600,
+              "total_ns": 11116600,
+              "tail_ns": 10428600,
+              "throughput_MiB_s": 0.12533671952481257,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 94400,
+              "first_ns": 540900,
+              "total_ns": 540900,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.575925635550991,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 0.04865696346005074
+          }
+        ],
+        "paired_median_ratio": 0.07422725097299103
+      },
+      {
+        "bytes": 1461,
+        "nodelay": 1,
+        "pairs": [
+          {
+            "control": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 71500,
+              "first_ns": 620700,
+              "total_ns": 620700,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.2447529825512023,
+              "partial_first_reads": 0
+            },
+            "candidate": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 68300,
+              "first_ns": 515100,
+              "total_ns": 515100,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.7049469545127764,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 0.8298695021749638
+          },
+          {
+            "candidate": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 117200,
+              "first_ns": 774100,
+              "total_ns": 774100,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.7999201346977538,
+              "partial_first_reads": 0
+            },
+            "control": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 52300,
+              "first_ns": 695700,
+              "total_ns": 695700,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.002757188830719,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 1.112692252407647
+          },
+          {
+            "control": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 52500,
+              "first_ns": 522600,
+              "total_ns": 522600,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.6661273943159802,
+              "partial_first_reads": 0
+            },
+            "candidate": {
+              "first": 1461,
+              "reads": 1,
+              "write_ns": 107600,
+              "first_ns": 818400,
+              "total_ns": 818400,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.702490440212037,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 1.56601607347876
+          }
+        ],
+        "paired_median_ratio": 1.112692252407647
+      },
+      {
+        "bytes": 1517,
+        "nodelay": 0,
+        "pairs": [
+          {
+            "control": {
+              "first": 1460,
+              "reads": 2,
+              "write_ns": 79000,
+              "first_ns": 579100,
+              "total_ns": 10941800,
+              "tail_ns": 10351200,
+              "throughput_MiB_s": 0.13221992158404297,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 53300,
+              "first_ns": 670900,
+              "total_ns": 670900,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.1563928126222707,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 0.061315322890200884
+          },
+          {
+            "candidate": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 147800,
+              "first_ns": 825700,
+              "total_ns": 825700,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.7521181276350748,
+              "partial_first_reads": 0
+            },
+            "control": {
+              "first": 1460,
+              "reads": 2,
+              "write_ns": 66600,
+              "first_ns": 721000,
+              "total_ns": 10879900,
+              "tail_ns": 10269700,
+              "throughput_MiB_s": 0.13297217235344821,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 0.07589224165663287
+          },
+          {
+            "control": {
+              "first": 1460,
+              "reads": 2,
+              "write_ns": 54200,
+              "first_ns": 491600,
+              "total_ns": 10844200,
+              "tail_ns": 10313000,
+              "throughput_MiB_s": 0.13340992770220775,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 63500,
+              "first_ns": 569800,
+              "total_ns": 569800,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.5390030501724836,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 0.05254421718522344
+          }
+        ],
+        "paired_median_ratio": 0.061315322890200884
+      },
+      {
+        "bytes": 1517,
+        "nodelay": 1,
+        "pairs": [
+          {
+            "control": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 50000,
+              "first_ns": 628100,
+              "total_ns": 628100,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.3033337653053354,
+              "partial_first_reads": 0
+            },
+            "candidate": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 92000,
+              "first_ns": 724800,
+              "total_ns": 724800,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.996031923273015,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 1.153956376373189
+          },
+          {
+            "candidate": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 94600,
+              "first_ns": 773200,
+              "total_ns": 773200,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.8710863140045024,
+              "partial_first_reads": 0
+            },
+            "control": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 144000,
+              "first_ns": 889800,
+              "total_ns": 889800,
+              "tail_ns": 0,
+              "throughput_MiB_s": 1.625897884904789,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 0.8689593167003821
+          },
+          {
+            "control": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 70100,
+              "first_ns": 682600,
+              "total_ns": 682600,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.1194314942693837,
+              "partial_first_reads": 0
+            },
+            "candidate": {
+              "first": 1517,
+              "reads": 1,
+              "write_ns": 58300,
+              "first_ns": 671600,
+              "total_ns": 671600,
+              "tail_ns": 0,
+              "throughput_MiB_s": 2.1541452322636707,
+              "partial_first_reads": 0
+            },
+            "complete_time_ratio": 0.9838851450336947
+          }
+        ],
+        "paired_median_ratio": 0.9838851450336947
+      },
+      {
+        "bytes": 262144,
+        "nodelay": 0,
+        "pairs": [
+          {
+            "control": {
+              "first": 65536,
+              "reads": 5,
+              "write_ns": 351300,
+              "first_ns": 12954600,
+              "total_ns": 14393400,
+              "tail_ns": 1438800,
+              "throughput_MiB_s": 17.36907193574833,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 65536,
+              "reads": 5,
+              "write_ns": 340100,
+              "first_ns": 14054500,
+              "total_ns": 15674200,
+              "tail_ns": 1619700,
+              "throughput_MiB_s": 15.949777341108318,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 1.0889852293412259
+          },
+          {
+            "candidate": {
+              "first": 65536,
+              "reads": 5,
+              "write_ns": 361900,
+              "first_ns": 14193700,
+              "total_ns": 15751800,
+              "tail_ns": 1653600,
+              "throughput_MiB_s": 15.87120202135629,
+              "partial_first_reads": 7
+            },
+            "control": {
+              "first": 65536,
+              "reads": 5,
+              "write_ns": 421500,
+              "first_ns": 13279400,
+              "total_ns": 14796800,
+              "tail_ns": 1504100,
+              "throughput_MiB_s": 16.89554498269896,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 1.06454098183391
+          },
+          {
+            "control": {
+              "first": 65536,
+              "reads": 5,
+              "write_ns": 456300,
+              "first_ns": 13132300,
+              "total_ns": 14979300,
+              "tail_ns": 1502400,
+              "throughput_MiB_s": 16.689698450528397,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 65536,
+              "reads": 5,
+              "write_ns": 418300,
+              "first_ns": 14173700,
+              "total_ns": 16107400,
+              "tail_ns": 1919200,
+              "throughput_MiB_s": 15.520816519115437,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 1.0753105952881643
+          }
+        ],
+        "paired_median_ratio": 1.0753105952881643
+      },
+      {
+        "bytes": 262144,
+        "nodelay": 1,
+        "pairs": [
+          {
+            "control": {
+              "first": 65536,
+              "reads": 4,
+              "write_ns": 336900,
+              "first_ns": 13114000,
+              "total_ns": 14396600,
+              "tail_ns": 1312700,
+              "throughput_MiB_s": 17.365211230429406,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 65536,
+              "reads": 4,
+              "write_ns": 358600,
+              "first_ns": 14287900,
+              "total_ns": 15721000,
+              "tail_ns": 1436200,
+              "throughput_MiB_s": 15.902296291584506,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 1.0919939430143228
+          },
+          {
+            "candidate": {
+              "first": 65536,
+              "reads": 4,
+              "write_ns": 361000,
+              "first_ns": 13807200,
+              "total_ns": 15179400,
+              "tail_ns": 1372200,
+              "throughput_MiB_s": 16.469689184025718,
+              "partial_first_reads": 7
+            },
+            "control": {
+              "first": 65536,
+              "reads": 4,
+              "write_ns": 379100,
+              "first_ns": 13361300,
+              "total_ns": 14748900,
+              "tail_ns": 1380100,
+              "throughput_MiB_s": 16.95041664124104,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 1.029188617456217
+          },
+          {
+            "control": {
+              "first": 65536,
+              "reads": 4,
+              "write_ns": 449800,
+              "first_ns": 13013300,
+              "total_ns": 14458500,
+              "tail_ns": 1359700,
+              "throughput_MiB_s": 17.29086696406958,
+              "partial_first_reads": 7
+            },
+            "candidate": {
+              "first": 65536,
+              "reads": 4,
+              "write_ns": 412500,
+              "first_ns": 14197800,
+              "total_ns": 15758000,
+              "tail_ns": 1596600,
+              "throughput_MiB_s": 15.86495748191395,
+              "partial_first_reads": 7
+            },
+            "complete_time_ratio": 1.0898779264792338
+          }
+        ],
+        "paired_median_ratio": 1.0898779264792338
+      }
+    ],
+    "default_ratios": {
+      "1461": 0.07422725097299103,
+      "1517": 0.061315322890200884,
+      "262144": 1.0753105952881643
+    },
+    "performance_gate": false
+  },
+  "checks": {
+    "abi": {
+      "external_existing_cases": 4,
+      "local_and_external": "passed",
+      "nodelay": [
+        0,
+        1
+      ],
+      "observed_ato_us": 10000
+    },
+    "screen": {
+      "abi": "separate snapshot",
+      "counts": "bytes of a verified TCP stream; partial first reads are legal",
+      "default_candidate_over_control": {
+        "1461": 0.07422725097299103,
+        "1517": 0.061315322890200884,
+        "262144": 1.0753105952881643
+      },
+      "gate": "failed",
+      "observations": 504,
+      "order": [
+        [
+          "control",
+          "candidate"
+        ],
+        [
+          "candidate",
+          "control"
+        ],
+        [
+          "control",
+          "candidate"
+        ]
+      ],
+      "paired_ratios": {
+        "1461/NODELAY=0": [
+          0.09380553672523406,
+          0.07422725097299103,
+          0.04865696346005074
+        ],
+        "1461/NODELAY=1": [
+          0.8298695021749638,
+          1.112692252407647,
+          1.56601607347876
+        ],
+        "1517/NODELAY=0": [
+          0.061315322890200884,
+          0.07589224165663287,
+          0.05254421718522344
+        ],
+        "1517/NODELAY=1": [
+          1.153956376373189,
+          0.8689593167003821,
+          0.9838851450336947
+        ],
+        "262144/NODELAY=0": [
+          1.0889852293412259,
+          1.06454098183391,
+          1.0753105952881643
+        ],
+        "262144/NODELAY=1": [
+          1.0919939430143228,
+          1.029188617456217,
+          1.0898779264792338
+        ]
+      },
+      "thresholds": {
+        "1461": 0.5,
+        "1517": 0.5,
+        "262144": 1.05
+      }
+    },
+    "source": {
+      "git": "5d2f5819f634a68df8f658a1ca77b293d1869251",
+      "licence": "0BSD",
+      "source_sha256": "8ba4128b1649c65890f6fc59eea64b93434a2632ef8343c69a505cd53d2b1d1f",
+      "strict_compiles": 6,
+      "unit_results": {
+        "green": "test result: ok. 180 passed; 0 failed;",
+        "red": "test result: FAILED. 0 passed; 1 failed;",
+        "reno": "test result: ok. 1 passed; 0 failed;"
+      }
+    }
+  }
+}
