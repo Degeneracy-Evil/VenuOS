@@ -1,0 +1,30 @@
+
+musl-enosys-run-hkkjr2uk/pipe-policy:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000011586 <sched_setscheduler>:
+   11586:	1141                	addi	sp,sp,-16
+   11588:	fda00513          	li	a0,-38
+   1158c:	e406                	sd	ra,8(sp)
+   1158e:	cc5ff0ef          	jal	ra,11252 <__syscall_ret>
+   11592:	60a2                	ld	ra,8(sp)
+   11594:	2501                	sext.w	a0,a0
+   11596:	0141                	addi	sp,sp,16
+   11598:	8082                	ret
+
+musl-enosys-run-hkkjr2uk/pipe-policy:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000011572 <sched_getscheduler>:
+   11572:	1141                	addi	sp,sp,-16
+   11574:	fda00513          	li	a0,-38
+   11578:	e406                	sd	ra,8(sp)
+   1157a:	cd9ff0ef          	jal	ra,11252 <__syscall_ret>
+   1157e:	60a2                	ld	ra,8(sp)
+   11580:	2501                	sext.w	a0,a0
+   11582:	0141                	addi	sp,sp,16
+   11584:	8082                	ret

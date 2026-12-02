@@ -1,0 +1,7 @@
+这里的 SCHED_BATCH 仅由专项进程主动请求，不改变竞赛应用、SCHED_OTHER、RT 优先级或默认内核配置。读进程与写进程分别取 OTHER/BATCH 得到四种组合，每种分别进行带运行段记录和不带记录的四次窗口；这些是同一次启动内重复，不能取代跨启动性能对照。重演方法：
+
+  python3 "$EXPERIMENT/collect.py" --out "$RESULTS"
+  riscv64-linux-musl-gcc -O2 -static -fno-pie -no-pie -Wall -Wextra -Werror -std=c11 "$EXPERIMENT/probe.c" -o "$WORK/pipe-policy"
+  python3 "$EXPERIMENT/run.py" --selected "$PRODUCTION_FREEZE" --metrics "$METRICS_FREEZE" --linux "$LINUX_IMAGE" --probe "$WORK/pipe-policy" --placement "$AFFINITY_JSON" --output "$WORK/raw"
+
+正常、计数和 Linux 的源、配置及哈希选择参见同仓库 pipe-rv64-20261202 和 pipe-switches-rv64-20261202。本地 RV64 musl 交叉工具链（GCC 11.2.1）的原 ELF 中 sched_getscheduler 与 sched_setscheduler 都直接返回 ENOSYS；旧/新反汇编与单一差异的 musl-fix.patch（由 musl-fix.patch.gz 解压） 在本目录（版本号 11.2.1 指 GCC）。要重建旧 probe.c，可在隔离目录把该补丁逆向施加于归档的新源。失败与成功六份原串口均在 measured/；从原私盘再次收集用 collect.py --red 失败目录 --green 成功目录 --out 新归档目录，程序核对注入 ELF 哈希、资源、折算的逐次计量以及原始退出。
