@@ -1,0 +1,821 @@
+{
+  "scope": "Three independently booted trials per mode per binary, same /proc/meminfo2 inputs. Production means the unmodified b3c9a40b frozen competition configuration. Compare requested RustHeap bytes at warm, resident, unmapped and released. Reservation/layout hypothesis was tested previously; this run is a direct production measurement.",
+  "records": {
+    "production": {
+      "one": [
+        {
+          "round": 1,
+          "stages": {
+            "initial": {
+              "free_kb": 8253949,
+              "RustHeap": 64448145,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252087,
+              "RustHeap": 65310021,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251909,
+              "RustHeap": 65492293,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251856,
+              "RustHeap": 65545733,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8252085,
+              "RustHeap": 65311709,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252307,
+              "RustHeap": 65084835,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 235712,
+          "residual_unmapped_minus_warm_heap_bytes": 1688
+        },
+        {
+          "round": 2,
+          "stages": {
+            "initial": {
+              "free_kb": 8253949,
+              "RustHeap": 64448385,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252086,
+              "RustHeap": 65310261,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251908,
+              "RustHeap": 65492533,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251856,
+              "RustHeap": 65545973,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8252085,
+              "RustHeap": 65311949,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252306,
+              "RustHeap": 65085075,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 235712,
+          "residual_unmapped_minus_warm_heap_bytes": 1688
+        },
+        {
+          "round": 3,
+          "stages": {
+            "initial": {
+              "free_kb": 8253949,
+              "RustHeap": 64448321,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252086,
+              "RustHeap": 65310197,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251908,
+              "RustHeap": 65492469,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251856,
+              "RustHeap": 65545909,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8252085,
+              "RustHeap": 65311885,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252306,
+              "RustHeap": 65085011,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 235712,
+          "residual_unmapped_minus_warm_heap_bytes": 1688
+        }
+      ],
+      "many": [
+        {
+          "round": 1,
+          "stages": {
+            "initial": {
+              "free_kb": 8253949,
+              "RustHeap": 64448049,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252087,
+              "RustHeap": 65309925,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251909,
+              "RustHeap": 65492197,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251211,
+              "RustHeap": 66207077,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8251656,
+              "RustHeap": 65750693,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8251878,
+              "RustHeap": 65523819,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 897152,
+          "residual_unmapped_minus_warm_heap_bytes": 440768
+        },
+        {
+          "round": 2,
+          "stages": {
+            "initial": {
+              "free_kb": 8253950,
+              "RustHeap": 64447601,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252087,
+              "RustHeap": 65309477,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251909,
+              "RustHeap": 65491749,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251211,
+              "RustHeap": 66206629,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8251657,
+              "RustHeap": 65750245,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8251878,
+              "RustHeap": 65523371,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 897152,
+          "residual_unmapped_minus_warm_heap_bytes": 440768
+        },
+        {
+          "round": 3,
+          "stages": {
+            "initial": {
+              "free_kb": 8253950,
+              "RustHeap": 64448001,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252087,
+              "RustHeap": 65309877,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251909,
+              "RustHeap": 65492149,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251211,
+              "RustHeap": 66207029,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8251656,
+              "RustHeap": 65750645,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8251878,
+              "RustHeap": 65523771,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 897152,
+          "residual_unmapped_minus_warm_heap_bytes": 440768
+        }
+      ]
+    },
+    "sparse64": {
+      "one": [
+        {
+          "round": 1,
+          "stages": {
+            "initial": {
+              "free_kb": 8253866,
+              "RustHeap": 64529116,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252003,
+              "RustHeap": 65392656,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251825,
+              "RustHeap": 65574928,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251773,
+              "RustHeap": 65627664,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8252003,
+              "RustHeap": 65392808,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252224,
+              "RustHeap": 65165934,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 235008,
+          "residual_unmapped_minus_warm_heap_bytes": 152
+        },
+        {
+          "round": 2,
+          "stages": {
+            "initial": {
+              "free_kb": 8253867,
+              "RustHeap": 64528668,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252003,
+              "RustHeap": 65392208,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251825,
+              "RustHeap": 65574480,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251774,
+              "RustHeap": 65627216,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8252003,
+              "RustHeap": 65392360,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252225,
+              "RustHeap": 65165486,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 235008,
+          "residual_unmapped_minus_warm_heap_bytes": 152
+        },
+        {
+          "round": 3,
+          "stages": {
+            "initial": {
+              "free_kb": 8253867,
+              "RustHeap": 64528572,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252003,
+              "RustHeap": 65392112,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251825,
+              "RustHeap": 65574384,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251774,
+              "RustHeap": 65627120,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8252003,
+              "RustHeap": 65392264,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252225,
+              "RustHeap": 65165390,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 235008,
+          "residual_unmapped_minus_warm_heap_bytes": 152
+        }
+      ],
+      "many": [
+        {
+          "round": 1,
+          "stages": {
+            "initial": {
+              "free_kb": 8253867,
+              "RustHeap": 64528252,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252004,
+              "RustHeap": 65391792,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251826,
+              "RustHeap": 65574064,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251303,
+              "RustHeap": 66108720,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8251957,
+              "RustHeap": 65439344,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252179,
+              "RustHeap": 65212470,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 716928,
+          "residual_unmapped_minus_warm_heap_bytes": 47552
+        },
+        {
+          "round": 2,
+          "stages": {
+            "initial": {
+              "free_kb": 8253867,
+              "RustHeap": 64528892,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252003,
+              "RustHeap": 65392432,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251825,
+              "RustHeap": 65574704,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251303,
+              "RustHeap": 66109360,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8251956,
+              "RustHeap": 65439984,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252178,
+              "RustHeap": 65213110,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 716928,
+          "residual_unmapped_minus_warm_heap_bytes": 47552
+        },
+        {
+          "round": 3,
+          "stages": {
+            "initial": {
+              "free_kb": 8253867,
+              "RustHeap": 64528476,
+              "VirtMem": 495616,
+              "PageCache": 5980160,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "warm": {
+              "free_kb": 8252003,
+              "RustHeap": 65392016,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "mapped": {
+              "free_kb": 8251825,
+              "RustHeap": 65574288,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "resident": {
+              "free_kb": 8251303,
+              "RustHeap": 66108944,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "unmapped": {
+              "free_kb": 8251957,
+              "RustHeap": 65439568,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            },
+            "released": {
+              "free_kb": 8252178,
+              "RustHeap": 65212694,
+              "VirtMem": 495616,
+              "PageCache": 7036928,
+              "PageTable": 1744896,
+              "TaskStack": 11534336,
+              "Dma": 548864,
+              "Global": 0
+            }
+          },
+          "resident_minus_warm_heap_bytes": 716928,
+          "residual_unmapped_minus_warm_heap_bytes": 47552
+        }
+      ]
+    }
+  }
+}
