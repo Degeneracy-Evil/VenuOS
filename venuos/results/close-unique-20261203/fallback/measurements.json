@@ -1,0 +1,291 @@
+{
+  "reference": "MossOS 87d4eded kernel/src/syscall/fs/fd_ops.rs, release_bsd_flocks_for_file_like_if_last. VenuOS uses Rust Arc::get_mut as a sufficient test of exclusive ownership, which also excludes weak aliases. A remaining reference follows the original descriptor scan. The original flock, POSIX and OFD close paths remain responsible for state and wakeups.",
+  "arch": "RV64 stock competition QEMU 10.0.2; local three-guest-CPU subsystem screen",
+  "scenario": "Five rounds per boot, each with 2048 operations against an ext4 file while 12 child processes sleep on a pipe. The timing unit is the total monotonic nanoseconds for 2048 cycles. The kept descriptor stays open while other cycles explicitly read one byte before closing or close a duplicate of the kept description.",
+  "order": [
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "screen": {
+    "pairs": [
+      {
+        "read_close": 1.0772783524444294,
+        "dup_close": 0.9112411505641038
+      },
+      {
+        "read_close": 1.0443175914274883,
+        "dup_close": 1.0830988424360335
+      },
+      {
+        "read_close": 1.0271577077263532,
+        "dup_close": 1.0478583844088962
+      }
+    ],
+    "median": {
+      "read_close": 1.0443175914274883,
+      "dup_close": 1.0478583844088962
+    },
+    "qualified": true
+  },
+  "boots": [
+    {
+      "control": {
+        "rows": {
+          "read_close": [
+            294343600.0,
+            290738600.0,
+            289208600.0,
+            291160900.0,
+            288096000.0
+          ],
+          "dup_close": [
+            81855500.0,
+            82176900.0,
+            81745200.0,
+            81926800.0,
+            81847300.0
+          ]
+        },
+        "medians": {
+          "read_close": 290738600.0,
+          "dup_close": 81855500.0
+        },
+        "inputs": {
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+          "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+          "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+          "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+          "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+        },
+        "code": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "serial_sha256": "cdd60ff83728b1267a18e22c75709e47e8076e32a6bb8b0d5eff2fb3f75bdb45",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      },
+      "candidate": {
+        "rows": {
+          "read_close": [
+            317337800.0,
+            312091400.0,
+            312109300.0,
+            313612500.0,
+            313206400.0
+          ],
+          "dup_close": [
+            74455400.0,
+            74664900.0,
+            74401900.0,
+            90867800.0,
+            74590100.0
+          ]
+        },
+        "medians": {
+          "read_close": 313206400.0,
+          "dup_close": 74590100.0
+        },
+        "inputs": {
+          "starryos": "7ac4c374e490351a7426c79845e43cc1726dcb088996216ba7da8bdfffda9858",
+          "starryos.axbt": "da3906dbb17a5b85b9a16374e071de380819efb17cce0f08d61e9534c7da0b8d",
+          "starryos.axks": "835fc744210b5a030cdc6e50e757f83e0ce9de12addeea01425ba23f0c16a389",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "2853e3fec83f2131df12ab50c54341b3ec4210d57f0c26ed68c0c7affd9318b3",
+          "starryos.bin": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c",
+          "starryos.initramfs.cpio": "37762af19e58cb207a592948377ddb0e278b034cc931d55f94a4dca0579e1320"
+        },
+        "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+        "serial_sha256": "5d53e1d23817f93cb17381a89a2f6a853a3ae3b1185d8c8eeac1e4dcc8ee64c2",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      }
+    },
+    {
+      "control": {
+        "rows": {
+          "read_close": [
+            256560000.0,
+            257751600.0,
+            257578600.0,
+            266684100.0,
+            257726100.0
+          ],
+          "dup_close": [
+            72102300.0,
+            71474300.0,
+            75179900.0,
+            71653000.0,
+            71857800.0
+          ]
+        },
+        "medians": {
+          "read_close": 257726100.0,
+          "dup_close": 71857800.0
+        },
+        "inputs": {
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+          "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+          "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+          "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+          "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+        },
+        "code": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "serial_sha256": "46f5ab762570805060a5beb9940cc282ef10e081be24e281350a4eeca5d8b0ad",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      },
+      "candidate": {
+        "rows": {
+          "read_close": [
+            270538600.0,
+            271836200.0,
+            268724800.0,
+            268863000.0,
+            269147900.0
+          ],
+          "dup_close": [
+            77932700.0,
+            77829100.0,
+            77814100.0,
+            77997200.0,
+            77825800.0
+          ]
+        },
+        "medians": {
+          "read_close": 269147900.0,
+          "dup_close": 77829100.0
+        },
+        "inputs": {
+          "starryos": "7ac4c374e490351a7426c79845e43cc1726dcb088996216ba7da8bdfffda9858",
+          "starryos.axbt": "da3906dbb17a5b85b9a16374e071de380819efb17cce0f08d61e9534c7da0b8d",
+          "starryos.axks": "835fc744210b5a030cdc6e50e757f83e0ce9de12addeea01425ba23f0c16a389",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "2853e3fec83f2131df12ab50c54341b3ec4210d57f0c26ed68c0c7affd9318b3",
+          "starryos.bin": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c",
+          "starryos.initramfs.cpio": "37762af19e58cb207a592948377ddb0e278b034cc931d55f94a4dca0579e1320"
+        },
+        "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+        "serial_sha256": "0ea1a10cd17940352af6a0c1fd2bf26e15bac2e5437b21015c9113e6bf756ef8",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      }
+    },
+    {
+      "control": {
+        "rows": {
+          "read_close": [
+            269503600.0,
+            270352100.0,
+            269200500.0,
+            270390500.0,
+            267420200.0
+          ],
+          "dup_close": [
+            76042600.0,
+            78086000.0,
+            75884300.0,
+            75570300.0,
+            75582000.0
+          ]
+        },
+        "medians": {
+          "read_close": 269503600.0,
+          "dup_close": 75884300.0
+        },
+        "inputs": {
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+          "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+          "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+          "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+          "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+        },
+        "code": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "serial_sha256": "0a16f25f2850950c152fc44c736dc80fa6e625ff462f4a8ca8977dd613014c88",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      },
+      "candidate": {
+        "rows": {
+          "read_close": [
+            282983300.0,
+            276671700.0,
+            296044600.0,
+            276822700.0,
+            276677900.0
+          ],
+          "dup_close": [
+            79504000.0,
+            79516000.0,
+            79460900.0,
+            79703800.0,
+            79568100.0
+          ]
+        },
+        "medians": {
+          "read_close": 276822700.0,
+          "dup_close": 79516000.0
+        },
+        "inputs": {
+          "starryos": "7ac4c374e490351a7426c79845e43cc1726dcb088996216ba7da8bdfffda9858",
+          "starryos.axbt": "da3906dbb17a5b85b9a16374e071de380819efb17cce0f08d61e9534c7da0b8d",
+          "starryos.axks": "835fc744210b5a030cdc6e50e757f83e0ce9de12addeea01425ba23f0c16a389",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "2853e3fec83f2131df12ab50c54341b3ec4210d57f0c26ed68c0c7affd9318b3",
+          "starryos.bin": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c",
+          "starryos.initramfs.cpio": "37762af19e58cb207a592948377ddb0e278b034cc931d55f94a4dca0579e1320"
+        },
+        "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+        "serial_sha256": "95c139d2b5b69f05abf72286a1b9e3dbab23f92c76f776c63f84a09ff9bcc387",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      }
+    }
+  ]
+}
