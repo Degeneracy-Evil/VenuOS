@@ -1,0 +1,759 @@
+diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
+index d7c56a37d3fdccaabeee09ce13937962009bee0e..4de2ca00025b692311473f5e1b70323812fcc230 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
+@@ -386,15 +386,107 @@ impl CowBackend {
+         {
+             return Err(StarryError::ResourceBusy);
+         }
+-        let _mm_pin = mm.repin_for_rmap().map_err(|_| StarryError::ResourceBusy)?;
+-        let domain = self
+-            .cache_domain
+-            .lock()
+-            .clone()
+-            .ok_or(StarryError::ResourceBusy)?;
++        let _mm_pin = {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (address).as_usize(),
++                venuos_fault_metrics::Stage::SamplePrepRepin,
++                mm.id().get(),
++            );
++            mm.repin_for_rmap()
++        }
++        .map_err(|_| StarryError::ResourceBusy)?;
++        let domain = {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (address).as_usize(),
++                venuos_fault_metrics::Stage::SamplePrepDomainLookup,
++                mm.id().get(),
++            );
++            #[cfg(feature = "venuos-fault-metrics")]
++            let selected = {
++                let page = address.as_usize() / 4096;
++                (page & 31) == 1 + (page / 32) % 31
++            };
++            #[cfg(feature = "venuos-fault-metrics")]
++            let trace = selected.then(venuos_fault_metrics::Timer::start).flatten();
++            #[cfg(feature = "venuos-fault-metrics")]
++            let registered = if let Some(trace) = trace {
++                use ax_runtime::{
++                    hal::time::monotonic_time_nanos as now,
++                    task::thread::current::current_thread_handle,
++                };
++                use venuos_fault_metrics::Stage;
++                let task = current_thread_handle()
++                    .ok()
++                    .and_then(|h| h.runtime().ok().map(|r| (h, r.charged_runtime_ns())));
++                let t = now();
++                let (domain, contended) = match self.cache_domain.try_lock() {
++                    Some(guard) => (guard.clone(), false),
++                    None => (self.cache_domain.lock().clone(), true),
++                };
++                let delta = now().saturating_sub(t);
++                let wall_stage = if contended {
++                    Stage::AttributionDomainContended
++                } else {
++                    Stage::AttributionDomainReady
++                };
++                let cpu_stage = if contended {
++                    Stage::AttributionDomainContendedCpu
++                } else {
++                    Stage::AttributionDomainReadyCpu
++                };
++                if let Some((h, start)) = task
++                    && let Ok(end) = h.runtime()
++                {
++                    trace.finish_values(
++                        mm.id().get(),
++                        &[
++                            (wall_stage, delta),
++                            (cpu_stage, end.charged_runtime_ns().saturating_sub(start)),
++                        ],
++                    );
++                } else {
++                    trace.finish_values(mm.id().get(), &[(wall_stage, delta)]);
++                }
++                domain
++            } else {
++                self.cache_domain.lock().clone()
++            };
++            #[cfg(not(feature = "venuos-fault-metrics"))]
++            let registered = self.cache_domain.lock().clone();
++            registered
++        }
++        .ok_or(StarryError::ResourceBusy)?;
+         let number = pin.page_number();
+-        let page = domain.reserve_page(cache.mapping_epoch(), number, pin)?;
+-        if let Err(error) = self.ensure_weak_page_identity(&page) {
++        let page = {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (address).as_usize(),
++                venuos_fault_metrics::Stage::SamplePrepFileReserve,
++                mm.id().get(),
++            );
++            domain.reserve_page(cache.mapping_epoch(), number, pin)
++        }?;
++        if let Err(error) = {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (address).as_usize(),
++                venuos_fault_metrics::Stage::SamplePrepWeakIdentity,
++                mm.id().get(),
++            );
++            #[cfg(feature = "venuos-fault-metrics")]
++            let result = {
++                let vpn = address.as_usize() / 4096;
++                let trace = ((vpn & 31) == 1 + (vpn / 32) % 31)
++                    .then(venuos_fault_metrics::Timer::start)
++                    .flatten();
++                self.ensure_weak_page_identity_observed(&page, trace)
++            };
++            #[cfg(not(feature = "venuos-fault-metrics"))]
++            let result = self.ensure_weak_page_identity(&page);
++            result
++        } {
+             domain.cancel_page_publication(number, &page)?;
+             return Err(error);
+         }
+@@ -407,7 +499,20 @@ impl CowBackend {
+             page.resident_kind(),
+             ProviderPublication::Pending,
+         );
+-        Ok(FaultMaterialization::with_owner(1, owner, pte_flags))
++        let materialization = FaultMaterialization::with_owner(1, owner, pte_flags);
++        #[cfg(feature = "venuos-fault-metrics")]
++        {
++            // Retain the natural reverse declaration order on this successful sample.
++            drop(page);
++            drop(domain);
++            let _sample = venuos_fault_metrics::Span::sample(
++                address.as_usize(),
++                venuos_fault_metrics::Stage::SamplePrepUnpin,
++                mm.id().get(),
++            );
++            drop(_mm_pin);
++        }
++        Ok(materialization)
+     }
+
+     pub(super) fn with_current_page_backing<T, E>(
+@@ -524,6 +629,61 @@ impl CowBackend {
+     }
+
+     fn ensure_weak_page_identity(&self, page: &Arc<PageObject>) -> StarryResult {
++        self.ensure_weak_page_identity_observed(
++            page,
++            #[cfg(feature = "venuos-fault-metrics")]
++            None,
++        )
++    }
++    fn ensure_weak_page_identity_observed(
++        &self,
++        page: &Arc<PageObject>,
++        #[cfg(feature = "venuos-fault-metrics")] mut trace: Option<venuos_fault_metrics::Timer>,
++    ) -> StarryResult {
++        #[cfg(feature = "venuos-fault-metrics")]
++        {
++            if let Some(t) = trace.take() {
++                use ax_runtime::hal::time::monotonic_time_nanos as ns;
++                use venuos_fault_metrics::Stage;
++                let a = ns();
++                let first = self.pages.lock_irqsave();
++                let b = ns();
++                let capacity = first.ensure_published_reservation_capacity(page)?;
++                drop(first);
++                let c = ns();
++                let mut reservation = CowPageIndexReservation::try_with_capacity(capacity)?;
++                let d = ns();
++                let mut second = self.pages.lock_irqsave();
++                let e = ns();
++                let result = second.ensure_published_reserved(page, &mut reservation);
++                drop(second);
++                let f = ns();
++                drop(reservation);
++                let outcome = match result {
++                    Ok(displaced) => {
++                        drop(displaced);
++                        Some(Ok(()))
++                    }
++                    Err(CowPageIndexInsertError::StaleReservation) => None,
++                    Err(CowPageIndexInsertError::Invalid(error)) => Some(Err(error)),
++                };
++                let g = ns();
++                t.finish_values(
++                    page.frame().paddr().as_usize() as u64,
++                    &[
++                        (Stage::AttributionWeakCapacityWait, b - a),
++                        (Stage::AttributionWeakCapacityWork, c - b),
++                        (Stage::AttributionWeakAllocate, d - c),
++                        (Stage::AttributionWeakCommitWait, e - d),
++                        (Stage::AttributionWeakCommitWork, f - e),
++                        (Stage::AttributionWeakDispose, g - f),
++                    ],
++                );
++                if let Some(done) = outcome {
++                    return done;
++                }
++            }
++        }
+         loop {
+             let capacity = {
+                 let pages = self.pages.lock_irqsave();
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
+index 0c1d5547e62e84bdca23d5f35bb8a800ae235e8d..5bf36be461d7a0b186a0d943708323c46b4f8664 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
+@@ -177,7 +177,15 @@ impl MmPin {
+             .operation
+             .prepare_fault_cached_pin(self, plan.request, plan.vma_flags, pin)
+             .map_err(|error| AddrSpace::classify_fault_error(true, error))?;
+-        AddrSpace::prepare_fault_deposit(plan, materialization)
++        {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (plan.vaddr).as_usize(),
++                venuos_fault_metrics::Stage::SamplePrepDeposit,
++                self.id().get(),
++            );
++            AddrSpace::prepare_fault_deposit(plan, materialization)
++        }
+     }
+     pub(super) fn resolve_page_fault_around(
+         &self,
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+index 9eb29e81e2f5a9240d797113bca4d763f840c8b3..d735c51a0f754a081e1f7b3ca7dc7dcaf75c3ecf 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+@@ -5,6 +5,8 @@ use alloc::{sync::Arc, vec::Vec};
+ use ax_fs_ng::file::CachedReadNeighbours;
+ use ax_memory_addr::{PAGE_SIZE_4K, VirtAddr, VirtAddrRange};
+ use ax_runtime::hal::{paging::MappingFlags, trap::PageFaultFlags};
++#[cfg(feature = "venuos-fault-metrics")]
++use venuos_fault_metrics::{LookupSample, Span, Stage};
+
+ use crate::mm::aspace::{
+     AddrSpace, FaultPteSnapshot, FaultResult, MappingDelta, MappingSlotKey, MmPin,
+@@ -14,7 +16,6 @@ use crate::mm::aspace::{
+     objects::PageObject,
+     vma::MappingId,
+ };
+-
+ mod apply;
+
+ struct PreparedReadLeaf {
+@@ -92,7 +93,15 @@ impl MmPin {
+         batch.pages.try_reserve(count).ok()?;
+         batch.ranges.try_reserve(count).ok()?;
+         {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let wait = Span::start(Stage::BatchPlanWait, self.id().get());
+             let aspace = self.0.aspace.lock();
++            #[cfg(feature = "venuos-fault-metrics")]
++            drop(wait);
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _plan = Span::start(Stage::BatchPlanWork, self.id().get());
++            #[cfg(feature = "venuos-fault-metrics")]
++            let mut vma_lookup = LookupSample::start();
+             // The demanded leaf has already installed the table shared by
+             // this aligned window. Stale/moved roots simply skip speculation.
+             if !aspace
+@@ -124,11 +133,20 @@ impl MmPin {
+                 {
+                     continue;
+                 }
+-                let Ok(plan) = aspace.plan_page_fault(
++                #[cfg(feature = "venuos-fault-metrics")]
++                let plan = aspace.plan_page_fault_at_entry(
++                    address,
++                    PageFaultFlags::READ,
++                    self.0.transparent_huge_page_mode(),
++                    vma_lookup.measure(|| aspace.vma_root.lookup_entry_ref(address)),
++                );
++                #[cfg(not(feature = "venuos-fault-metrics"))]
++                let plan = aspace.plan_page_fault(
+                     address,
+                     PageFaultFlags::READ,
+                     self.0.transparent_huge_page_mode(),
+-                ) else {
++                );
++                let Ok(plan) = plan else {
+                     continue;
+                 };
+                 if plan.operation.mapping_id() == mapping
+@@ -141,12 +159,41 @@ impl MmPin {
+                     plans.push((plan, pin));
+                 }
+             }
++            #[cfg(feature = "venuos-fault-metrics")]
++            vma_lookup.finish(
++                Stage::BatchPlanLookup,
++                Stage::BatchPlanClock,
++                self.id().get(),
++            );
+         }
++        #[cfg(feature = "venuos-fault-metrics")]
++        let _prepare = Span::start(Stage::BatchPrepare, self.id().get());
++        #[cfg(feature = "venuos-fault-metrics")]
++        let cpu_sample = venuos_fault_metrics::Timer::start().and_then(|t| {
++            let task = ax_runtime::task::thread::current::current_thread_handle().ok()?;
++            let cpu = task.runtime().ok()?.charged_runtime_ns();
++            Some((t, task, cpu))
++        });
+         for (plan, pin) in plans {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _leaf = venuos_fault_metrics::Span::sample(
++                (plan.vaddr).as_usize(),
++                venuos_fault_metrics::Stage::SamplePrepLeaf,
++                self.id().get(),
++            );
++
+             let Ok(prepared) = self.prepare_pinned_fault(plan, pin) else {
+                 continue;
+             };
+-            let publication = match PreparedReadLeaf::reserve_slot(&prepared) {
++            let publication = match {
++                #[cfg(feature = "venuos-fault-metrics")]
++                let _sample = venuos_fault_metrics::Span::sample(
++                    (prepared.plan.vaddr).as_usize(),
++                    venuos_fault_metrics::Stage::SamplePrepSlot,
++                    self.id().get(),
++                );
++                PreparedReadLeaf::reserve_slot(&prepared)
++            } {
+                 Some(publication) => publication,
+                 None => {
+                     if prepared.cancel().is_err() {
+@@ -169,6 +216,18 @@ impl MmPin {
+                 publication: Some(publication),
+             });
+         }
++        #[cfg(feature = "venuos-fault-metrics")]
++        if let Some((t, task, cpu)) = cpu_sample
++            && let Ok(end) = task.runtime()
++        {
++            t.finish_values(
++                self.id().get(),
++                &[(
++                    Stage::AttributionPrepareCpu,
++                    end.charged_runtime_ns().saturating_sub(cpu),
++                )],
++            );
++        }
+         (!batch.leaves.is_empty()).then_some(batch)
+     }
+
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
+index 56de7757288ec30efee80f496788066b2ca4fea3..5f46160e5f516eb5414013313ff64b8279d02ca1 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
+@@ -1,6 +1,8 @@
+ //! One MM receipt for a bounded set of fresh, optional read-only leaves.
+
+ use ax_runtime::hal::paging::PagingError;
++#[cfg(feature = "venuos-fault-metrics")]
++use venuos_fault_metrics::{LookupSample, Span, Stage};
+
+ #[cfg(all(test, axtest))]
+ use super::TestFailure;
+@@ -18,14 +20,33 @@ impl AddrSpace {
+         &mut self,
+         batch: &mut PreparedReadBatch,
+     ) -> PageFaultApplyOutcome {
+-        if batch.leaves.iter().any(|leaf| {
++        #[cfg(feature = "venuos-fault-metrics")]
++        let validation = Span::start(Stage::BatchValidate, self.id.get());
++        #[cfg(feature = "venuos-fault-metrics")]
++        let mut vma_lookup = LookupSample::start();
++        let conflict = batch.leaves.iter().any(|leaf| {
+             let plan = &leaf.attempt.prepared().plan;
+-            !self.prepared_fault_is_current(leaf.attempt.prepared())
++            #[cfg(feature = "venuos-fault-metrics")]
++            let current = self.prepared_fault_is_current_with(leaf.attempt.prepared(), |p| {
++                vma_lookup.measure(|| self.page_fault_vma_is_current(p))
++            });
++            #[cfg(not(feature = "venuos-fault-metrics"))]
++            let current = self.prepared_fault_is_current(leaf.attempt.prepared());
++            !current
+                 || self.mapping_slots.contains_key(&MappingSlotKey {
+                     space_id: self.id,
+                     va: plan.range.start,
+                 })
+-        }) {
++        });
++        #[cfg(feature = "venuos-fault-metrics")]
++        vma_lookup.finish(
++            Stage::BatchValidateLookup,
++            Stage::BatchValidateClock,
++            self.id.get(),
++        );
++        #[cfg(feature = "venuos-fault-metrics")]
++        drop(validation);
++        if conflict {
+             return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+         }
+         let mut mutation = self.mutation_gate.begin_fresh_mapping(self.id);
+@@ -48,8 +69,12 @@ impl AddrSpace {
+         let mut applied = 0;
+         #[cfg(all(test, axtest))]
+         let failure = batch.failure;
++        #[cfg(feature = "venuos-fault-metrics")]
++        let backing = Span::start(Stage::BatchCachedPte, self.id.get());
+         let result: Result<Option<()>, PagingError> =
+             operation.with_current_page_backings(&batch.pages, || {
++                #[cfg(feature = "venuos-fault-metrics")]
++                let _pte = Span::start(Stage::BatchPte, self.id.get());
+                 let _structure = self.pte_domain.lock_structure();
+                 // Retained backing pins and the IRQ-saving structure lock cover
+                 // every data clean, the instruction sync, and all PTE publication.
+@@ -95,6 +120,8 @@ impl AddrSpace {
+                 }
+                 Ok(())
+             });
++        #[cfg(feature = "venuos-fault-metrics")]
++        drop(backing);
+         if !matches!(result, Ok(Some(()))) {
+             return if applied == 0 {
+                 PageFaultApplyOutcome::Cancel(FaultResult::Retry)
+@@ -102,9 +129,18 @@ impl AddrSpace {
+                 self.rollback_read_batch(batch, applied)
+             };
+         }
++        #[cfg(feature = "venuos-fault-metrics")]
++        let owners = Span::start(Stage::BatchOwner, self.id.get());
+         // All fallible Arc/slot preparation preceded cache exclusion. The
+         // ordinary owner publication and rmap protocol run after it ends.
+         for leaf in &mut batch.leaves {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _leaf = venuos_fault_metrics::Span::sample(
++                (leaf.attempt.prepared().plan.vaddr).as_usize(),
++                venuos_fault_metrics::Stage::SampleOwnerLeaf,
++                self.id.get(),
++            );
++
+             let publication = leaf
+                 .publication
+                 .take()
+@@ -115,12 +151,24 @@ impl AddrSpace {
+             {
+                 return self.rollback_read_batch(batch, applied);
+             }
+-            drop(leaf.attempt.take_prepared());
++            {
++                #[cfg(feature = "venuos-fault-metrics")]
++                let _sample = venuos_fault_metrics::Span::sample(
++                    (leaf.attempt.prepared().plan.vaddr).as_usize(),
++                    venuos_fault_metrics::Stage::SampleOwnerDrop,
++                    self.id.get(),
++                );
++                drop(leaf.attempt.take_prepared())
++            };
+             #[cfg(all(test, axtest))]
+             if failure == Some(TestFailure::AfterOwner) {
+                 return self.rollback_read_batch(batch, applied);
+             }
+         }
++        #[cfg(feature = "venuos-fault-metrics")]
++        drop(owners);
++        #[cfg(feature = "venuos-fault-metrics")]
++        let _receipt = Span::start(Stage::BatchReceipt, self.id.get());
+         let count = batch.leaves.len() as u32; // bounded by the aligned window
+         mutation.set_pte_delta(PteDelta {
+             mapped: count,
+diff --git a/os/StarryOS/kernel/src/mm/aspace/mod.rs b/os/StarryOS/kernel/src/mm/aspace/mod.rs
+index 68b8490f5eff0051c09b0e8d0c640087e8a8a354..d33eb28a5a0cc8618f74c70f5be4d59838355e7a 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/mod.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/mod.rs
+@@ -3249,11 +3249,27 @@ impl AddrSpace {
+                 self.mapping_slots.insert(key, current);
+                 return Err(StarryError::BadState);
+             }
+-        } else if self.mapping_slots.contains_key(&key) {
++        } else if {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (key.va).as_usize(),
++                venuos_fault_metrics::Stage::SampleOwnerPrecheck,
++                key.space_id.get(),
++            );
++            self.mapping_slots.contains_key(&key)
++        } {
+             return Err(StarryError::BadState);
+         }
+
+-        if !publish(&replacement) {
++        if !{
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (key.va).as_usize(),
++                venuos_fault_metrics::Stage::SampleOwnerRmap,
++                key.space_id.get(),
++            );
++            publish(&replacement)
++        } {
+             if let Some(previous) = previous
+                 && (!previous.restore() || self.mapping_slots.insert(key, previous).is_some())
+             {
+@@ -3262,7 +3278,15 @@ impl AddrSpace {
+             return Err(StarryError::BadState);
+         }
+         if provider_publication == ProviderPublication::Pending
+-            && let Err(error) = operation.finish_page_publication(key.va, &replacement.page)
++            && let Err(error) = {
++                #[cfg(feature = "venuos-fault-metrics")]
++                let _sample = venuos_fault_metrics::Span::sample(
++                    (key.va).as_usize(),
++                    venuos_fault_metrics::Stage::SampleOwnerFileFinish,
++                    key.space_id.get(),
++                );
++                operation.finish_page_publication(key.va, &replacement.page)
++            }
+         {
+             let replacement_detached = replacement.detach();
+             let previous_restored = previous.is_none_or(|previous| {
+@@ -3274,7 +3298,17 @@ impl AddrSpace {
+             }
+             return Err(error);
+         }
+-        if self.mapping_slots.insert(key, replacement).is_some() {
++        if {
++            #[cfg(feature = "venuos-fault-metrics")]
++            let _sample = venuos_fault_metrics::Span::sample(
++                (key.va).as_usize(),
++                venuos_fault_metrics::Stage::SampleOwnerMapInsert,
++                key.space_id.get(),
++            );
++            self.mapping_slots.insert(key, replacement)
++        }
++        .is_some()
++        {
+             self.mutation_gate.mark_needs_repair();
+             return Err(StarryError::BadState);
+         }
+@@ -7063,6 +7097,14 @@ impl AddrSpace {
+     }
+
+     fn prepared_fault_is_current(&self, prepared: &PreparedPageFault) -> bool {
++        self.prepared_fault_is_current_with(prepared, |plan| self.page_fault_vma_is_current(plan))
++    }
++
++    fn prepared_fault_is_current_with(
++        &self,
++        prepared: &PreparedPageFault,
++        check: impl FnOnce(&PageFaultPlan) -> bool,
++    ) -> bool {
+         let plan = &prepared.plan;
+         let current = self.vm_epoch();
+         if self.mutation_gate.needs_repair()
+@@ -7074,7 +7116,7 @@ impl AddrSpace {
+         if !plan.preimage.matches(plan.range.start, &self.pt) {
+             return false;
+         }
+-        self.page_fault_vma_is_current(plan)
++        check(plan)
+     }
+
+     fn page_fault_vma_is_current(&self, plan: &PageFaultPlan) -> bool {
+diff --git a/venuos/probes/fault-metrics/src/lib.rs b/venuos/probes/fault-metrics/src/lib.rs
+index 5f98b2256cec59410d8e667bf638690e64a3c062..abb45a178a90b0fbdce7465e564387edc80f5ace 100644
+--- a/venuos/probes/fault-metrics/src/lib.rs
++++ b/venuos/probes/fault-metrics/src/lib.rs
+@@ -32,6 +32,46 @@ static DATA: [RawSpinLock<Shard>; SHARDS] = [const { RawSpinLock::new(Shard::new
+ #[derive(Clone, Copy)]
+ #[repr(usize)]
+ pub enum Stage {
++    AttributionPrepareCpu,
++    AttributionDomainReady,
++    AttributionDomainContended,
++    AttributionDomainReadyCpu,
++    AttributionDomainContendedCpu,
++    AttributionWeakCapacityWait,
++    AttributionWeakCapacityWork,
++    AttributionWeakAllocate,
++    AttributionWeakCommitWait,
++    AttributionWeakCommitWork,
++    AttributionWeakDispose,
++
++    SamplePrepLeaf,
++    SamplePrepRepin,
++    SamplePrepUnpin,
++    SamplePrepDomainLookup,
++    SamplePrepFileReserve,
++    SamplePrepWeakIdentity,
++    SamplePrepDeposit,
++    SamplePrepSlot,
++    SampleOwnerLeaf,
++    SampleOwnerPrecheck,
++    SampleOwnerRmap,
++    SampleOwnerFileFinish,
++    SampleOwnerMapInsert,
++    SampleOwnerDrop,
++
++    BatchPlanWait,
++    BatchPlanWork,
++    BatchPlanLookup,
++    BatchPlanClock,
++    BatchPrepare,
++    BatchValidate,
++    BatchValidateLookup,
++    BatchValidateClock,
++    BatchPte,
++    BatchCachedPte,
++    BatchOwner,
++    BatchReceipt,
++
+     MmPlanWait,
+     MmPlanHold,
+     MmApplyWait,
+@@ -79,6 +119,64 @@ pub enum Stage {
+ }
+
+ const STAGES: &[(Stage, &str)] = &[
++    (Stage::AttributionPrepareCpu, "attribution_prepare_cpu"),
++    (Stage::AttributionDomainReady, "attribution_domain_ready"),
++    (
++        Stage::AttributionDomainContended,
++        "attribution_domain_contended",
++    ),
++    (
++        Stage::AttributionDomainReadyCpu,
++        "attribution_domain_ready_cpu",
++    ),
++    (
++        Stage::AttributionDomainContendedCpu,
++        "attribution_domain_contended_cpu",
++    ),
++    (
++        Stage::AttributionWeakCapacityWait,
++        "attribution_weak_capacity_wait",
++    ),
++    (
++        Stage::AttributionWeakCapacityWork,
++        "attribution_weak_capacity_work",
++    ),
++    (Stage::AttributionWeakAllocate, "attribution_weak_allocate"),
++    (
++        Stage::AttributionWeakCommitWait,
++        "attribution_weak_commit_wait",
++    ),
++    (
++        Stage::AttributionWeakCommitWork,
++        "attribution_weak_commit_work",
++    ),
++    (Stage::AttributionWeakDispose, "attribution_weak_dispose"),
++    (Stage::SamplePrepLeaf, "sample_prep_leaf"),
++    (Stage::SamplePrepRepin, "sample_prep_repin"),
++    (Stage::SamplePrepUnpin, "sample_prep_unpin"),
++    (Stage::SamplePrepDomainLookup, "sample_prep_domain_lookup"),
++    (Stage::SamplePrepFileReserve, "sample_prep_file_reserve"),
++    (Stage::SamplePrepWeakIdentity, "sample_prep_weak_identity"),
++    (Stage::SamplePrepDeposit, "sample_prep_deposit"),
++    (Stage::SamplePrepSlot, "sample_prep_slot"),
++    (Stage::SampleOwnerLeaf, "sample_owner_leaf"),
++    (Stage::SampleOwnerPrecheck, "sample_owner_precheck"),
++    (Stage::SampleOwnerRmap, "sample_owner_rmap"),
++    (Stage::SampleOwnerFileFinish, "sample_owner_file_finish"),
++    (Stage::SampleOwnerMapInsert, "sample_owner_map_insert"),
++    (Stage::SampleOwnerDrop, "sample_owner_drop"),
++    (Stage::BatchPlanWait, "batch_plan_wait"),
++    (Stage::BatchPlanWork, "batch_plan_work"),
++    (Stage::BatchPlanLookup, "batch_plan_lookup"),
++    (Stage::BatchPlanClock, "batch_plan_clock"),
++    (Stage::BatchPrepare, "batch_prepare"),
++    (Stage::BatchValidate, "batch_validate"),
++    (Stage::BatchValidateLookup, "batch_validate_lookup"),
++    (Stage::BatchValidateClock, "batch_validate_clock"),
++    (Stage::BatchPte, "batch_pte"),
++    (Stage::BatchCachedPte, "batch_cached_pte"),
++    (Stage::BatchOwner, "batch_owner"),
++    (Stage::BatchReceipt, "batch_receipt"),
+     (Stage::MmPlanWait, "mm_plan_wait"),
+     (Stage::MmPlanHold, "mm_plan_hold"),
+     (Stage::MmApplyWait, "mm_apply_wait"),
+@@ -255,6 +353,69 @@ pub struct Timer {
+     clock: fn() -> u64,
+ }
+
++/// One diagnostic sample for a whole batch phase, including early exits.
++pub struct Span(Option<Timer>, Stage, u64);
++
++impl Span {
++    /// Rotate the sampled non-origin leaf across the 31 optional leaves per window.
++    pub fn sample(address: usize, stage: Stage, key: u64) -> Self {
++        let page = address / 4096;
++        let selected = (page & 31) == 1 + (page / 32) % 31;
++        Self(if selected { Timer::start() } else { None }, stage, key)
++    }
++
++    pub fn start(stage: Stage, key: u64) -> Self {
++        Self(Timer::start(), stage, key)
++    }
++}
++
++impl Drop for Span {
++    fn drop(&mut self) {
++        if let Some(t) = self.0.take() {
++            t.finish(self.1, self.2);
++        }
++    }
++}
++
++/// Sums the nested lookups and adjacent empty clock reads locally; one shard update per batch.
++pub struct LookupSample {
++    window: Option<Timer>,
++    work: u64,
++    clock: u64,
++}
++
++impl LookupSample {
++    pub fn start() -> Self {
++        Self {
++            window: Timer::start(),
++            work: 0,
++            clock: 0,
++        }
++    }
++
++    pub fn measure<R>(&mut self, f: impl FnOnce() -> R) -> R {
++        let Some(t) = &self.window else {
++            return f();
++        };
++        let start = (t.clock)();
++        let result = core::hint::black_box(f());
++        let end = (t.clock)();
++        let empty = (t.clock)();
++        self.work += end.saturating_sub(start);
++        self.clock += empty.saturating_sub(end);
++        result
++    }
++
++    pub fn finish(self, stage: Stage, empty: Stage, key: u64) {
++        if let Some(t) = self.window {
++            t.record(key, (t.clock)(), |shard| {
++                shard.stages[stage as usize].record(self.work);
++                shard.stages[empty as usize].record(self.clock);
++            });
++        }
++    }
++}
++
+ impl Timer {
+     pub fn start() -> Option<Self> {
+         let generation = ACTIVE.load(Ordering::Acquire);
+@@ -270,6 +431,14 @@ impl Timer {
+         })
+     }
+
++    pub fn finish_values(self, key: u64, samples: &[(Stage, u64)]) {
++        self.record(key, (self.clock)(), |shard| {
++            for &(stage, value) in samples {
++                shard.stages[stage as usize].record(value);
++            }
++        });
++    }
++
+     pub fn finish(self, stage: Stage, key: u64) {
+         let end_ns = (self.clock)();
+         self.record(key, end_ns, |shard| {

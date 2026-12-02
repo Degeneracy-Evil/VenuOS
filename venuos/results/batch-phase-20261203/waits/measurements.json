@@ -1,0 +1,550 @@
+[
+  {
+    "workers": 1,
+    "round": 0,
+    "wall_ns": 113370500,
+    "faults": 131,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 129,
+        "total_ns": 113300,
+        "max_ns": 32500
+      },
+      "batch_plan_work": {
+        "count": 129,
+        "total_ns": 11672300,
+        "max_ns": 431500
+      },
+      "batch_plan_lookup": {
+        "count": 129,
+        "total_ns": 761800,
+        "max_ns": 37800
+      },
+      "batch_plan_clock": {
+        "count": 129,
+        "total_ns": 554200,
+        "max_ns": 6000
+      },
+      "batch_prepare": {
+        "count": 129,
+        "total_ns": 54674700,
+        "max_ns": 2167600
+      },
+      "batch_validate": {
+        "count": 129,
+        "total_ns": 3303000,
+        "max_ns": 349400
+      },
+      "batch_validate_lookup": {
+        "count": 129,
+        "total_ns": 915200,
+        "max_ns": 115100
+      },
+      "batch_validate_clock": {
+        "count": 129,
+        "total_ns": 525200,
+        "max_ns": 14100
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 1245700,
+        "max_ns": 27300
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 2670700,
+        "max_ns": 251100
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 21698100,
+        "max_ns": 425200
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 526600,
+        "max_ns": 35600
+      }
+    },
+    "sum_worker_oncpu_ns": 112807100,
+    "attribution": {
+      "attribution_prepare_cpu": {
+        "count": 129,
+        "sum_ns": 53637300,
+        "max_ns": 2158000
+      },
+      "attribution_domain_ready": {
+        "count": 128,
+        "sum_ns": 303600,
+        "max_ns": 145400
+      },
+      "attribution_domain_contended": {
+        "count": 0,
+        "sum_ns": 0,
+        "max_ns": 0
+      },
+      "attribution_domain_ready_cpu": {
+        "count": 128,
+        "sum_ns": 751000,
+        "max_ns": 322600
+      },
+      "attribution_domain_contended_cpu": {
+        "count": 0,
+        "sum_ns": 0,
+        "max_ns": 0
+      },
+      "attribution_weak_capacity_wait": {
+        "count": 128,
+        "sum_ns": 129400,
+        "max_ns": 70600
+      },
+      "attribution_weak_capacity_work": {
+        "count": 128,
+        "sum_ns": 219000,
+        "max_ns": 142900
+      },
+      "attribution_weak_allocate": {
+        "count": 128,
+        "sum_ns": 199600,
+        "max_ns": 61700
+      },
+      "attribution_weak_commit_wait": {
+        "count": 128,
+        "sum_ns": 115100,
+        "max_ns": 62900
+      },
+      "attribution_weak_commit_work": {
+        "count": 128,
+        "sum_ns": 482100,
+        "max_ns": 164900
+      },
+      "attribution_weak_dispose": {
+        "count": 128,
+        "sum_ns": 82100,
+        "max_ns": 52500
+      },
+      "sample_prep_domain_lookup": {
+        "count": 128,
+        "sum_ns": 1437200,
+        "max_ns": 441900
+      },
+      "sample_prep_weak_identity": {
+        "count": 128,
+        "sum_ns": 1954700,
+        "max_ns": 934100
+      }
+    },
+    "prepare_wall_minus_oncpu_ns": 1037400
+  },
+  {
+    "workers": 8,
+    "round": 0,
+    "wall_ns": 165454500,
+    "faults": 140,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 130,
+        "total_ns": 185364500,
+        "max_ns": 2689100
+      },
+      "batch_plan_work": {
+        "count": 130,
+        "total_ns": 14348900,
+        "max_ns": 255900
+      },
+      "batch_plan_lookup": {
+        "count": 130,
+        "total_ns": 1294400,
+        "max_ns": 26000
+      },
+      "batch_plan_clock": {
+        "count": 130,
+        "total_ns": 591300,
+        "max_ns": 15100
+      },
+      "batch_prepare": {
+        "count": 130,
+        "total_ns": 78451800,
+        "max_ns": 858700
+      },
+      "batch_validate": {
+        "count": 130,
+        "total_ns": 5159100,
+        "max_ns": 258700
+      },
+      "batch_validate_lookup": {
+        "count": 130,
+        "total_ns": 1423900,
+        "max_ns": 24200
+      },
+      "batch_validate_clock": {
+        "count": 130,
+        "total_ns": 539500,
+        "max_ns": 15500
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 1800900,
+        "max_ns": 24800
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 4581400,
+        "max_ns": 55100
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 27270300,
+        "max_ns": 430100
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 1086200,
+        "max_ns": 25000
+      }
+    },
+    "sum_worker_oncpu_ns": 276019900,
+    "attribution": {
+      "attribution_prepare_cpu": {
+        "count": 130,
+        "sum_ns": 77288500,
+        "max_ns": 848000
+      },
+      "attribution_domain_ready": {
+        "count": 129,
+        "sum_ns": 363600,
+        "max_ns": 25600
+      },
+      "attribution_domain_contended": {
+        "count": 0,
+        "sum_ns": 0,
+        "max_ns": 0
+      },
+      "attribution_domain_ready_cpu": {
+        "count": 129,
+        "sum_ns": 752200,
+        "max_ns": 28400
+      },
+      "attribution_domain_contended_cpu": {
+        "count": 0,
+        "sum_ns": 0,
+        "max_ns": 0
+      },
+      "attribution_weak_capacity_wait": {
+        "count": 129,
+        "sum_ns": 185000,
+        "max_ns": 28100
+      },
+      "attribution_weak_capacity_work": {
+        "count": 129,
+        "sum_ns": 171500,
+        "max_ns": 2900
+      },
+      "attribution_weak_allocate": {
+        "count": 129,
+        "sum_ns": 515900,
+        "max_ns": 253600
+      },
+      "attribution_weak_commit_wait": {
+        "count": 129,
+        "sum_ns": 172000,
+        "max_ns": 39100
+      },
+      "attribution_weak_commit_work": {
+        "count": 129,
+        "sum_ns": 556800,
+        "max_ns": 21800
+      },
+      "attribution_weak_dispose": {
+        "count": 129,
+        "sum_ns": 90900,
+        "max_ns": 24900
+      },
+      "sample_prep_domain_lookup": {
+        "count": 129,
+        "sum_ns": 1961600,
+        "max_ns": 36500
+      },
+      "sample_prep_weak_identity": {
+        "count": 129,
+        "sum_ns": 2244000,
+        "max_ns": 309400
+      }
+    },
+    "prepare_wall_minus_oncpu_ns": 1163300
+  },
+  {
+    "workers": 8,
+    "round": 1,
+    "wall_ns": 167063300,
+    "faults": 144,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 135,
+        "total_ns": 193836500,
+        "max_ns": 11501600
+      },
+      "batch_plan_work": {
+        "count": 135,
+        "total_ns": 13991500,
+        "max_ns": 150700
+      },
+      "batch_plan_lookup": {
+        "count": 135,
+        "total_ns": 1094200,
+        "max_ns": 50600
+      },
+      "batch_plan_clock": {
+        "count": 135,
+        "total_ns": 618500,
+        "max_ns": 13500
+      },
+      "batch_prepare": {
+        "count": 135,
+        "total_ns": 124848700,
+        "max_ns": 12899100
+      },
+      "batch_validate": {
+        "count": 135,
+        "total_ns": 4400900,
+        "max_ns": 101200
+      },
+      "batch_validate_lookup": {
+        "count": 135,
+        "total_ns": 1210200,
+        "max_ns": 18400
+      },
+      "batch_validate_clock": {
+        "count": 135,
+        "total_ns": 524500,
+        "max_ns": 8800
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 1586100,
+        "max_ns": 20100
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 4205500,
+        "max_ns": 99900
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 36661200,
+        "max_ns": 11324400
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 1007800,
+        "max_ns": 14000
+      }
+    },
+    "sum_worker_oncpu_ns": 272327500,
+    "attribution": {
+      "attribution_prepare_cpu": {
+        "count": 135,
+        "sum_ns": 87200800,
+        "max_ns": 3910500
+      },
+      "attribution_domain_ready": {
+        "count": 128,
+        "sum_ns": 362500,
+        "max_ns": 14600
+      },
+      "attribution_domain_contended": {
+        "count": 6,
+        "sum_ns": 1010800,
+        "max_ns": 413100
+      },
+      "attribution_domain_ready_cpu": {
+        "count": 128,
+        "sum_ns": 737400,
+        "max_ns": 17800
+      },
+      "attribution_domain_contended_cpu": {
+        "count": 6,
+        "sum_ns": 385400,
+        "max_ns": 181100
+      },
+      "attribution_weak_capacity_wait": {
+        "count": 134,
+        "sum_ns": 160300,
+        "max_ns": 7600
+      },
+      "attribution_weak_capacity_work": {
+        "count": 134,
+        "sum_ns": 172600,
+        "max_ns": 2400
+      },
+      "attribution_weak_allocate": {
+        "count": 134,
+        "sum_ns": 199000,
+        "max_ns": 2700
+      },
+      "attribution_weak_commit_wait": {
+        "count": 134,
+        "sum_ns": 148000,
+        "max_ns": 11500
+      },
+      "attribution_weak_commit_work": {
+        "count": 134,
+        "sum_ns": 554400,
+        "max_ns": 17700
+      },
+      "attribution_weak_dispose": {
+        "count": 134,
+        "sum_ns": 72600,
+        "max_ns": 2400
+      },
+      "sample_prep_domain_lookup": {
+        "count": 134,
+        "sum_ns": 3204700,
+        "max_ns": 432000
+      },
+      "sample_prep_weak_identity": {
+        "count": 134,
+        "sum_ns": 1886100,
+        "max_ns": 29800
+      }
+    },
+    "prepare_wall_minus_oncpu_ns": 37647900
+  },
+  {
+    "workers": 1,
+    "round": 1,
+    "wall_ns": 103983700,
+    "faults": 130,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 129,
+        "total_ns": 83600,
+        "max_ns": 1700
+      },
+      "batch_plan_work": {
+        "count": 129,
+        "total_ns": 10930300,
+        "max_ns": 99700
+      },
+      "batch_plan_lookup": {
+        "count": 129,
+        "total_ns": 725000,
+        "max_ns": 6600
+      },
+      "batch_plan_clock": {
+        "count": 129,
+        "total_ns": 573400,
+        "max_ns": 15000
+      },
+      "batch_prepare": {
+        "count": 129,
+        "total_ns": 51651300,
+        "max_ns": 637600
+      },
+      "batch_validate": {
+        "count": 129,
+        "total_ns": 2887500,
+        "max_ns": 34000
+      },
+      "batch_validate_lookup": {
+        "count": 129,
+        "total_ns": 816300,
+        "max_ns": 7700
+      },
+      "batch_validate_clock": {
+        "count": 129,
+        "total_ns": 501700,
+        "max_ns": 12900
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 1333100,
+        "max_ns": 51600
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 2571600,
+        "max_ns": 61100
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 21908000,
+        "max_ns": 214900
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 489000,
+        "max_ns": 9100
+      }
+    },
+    "sum_worker_oncpu_ns": 103798600,
+    "attribution": {
+      "attribution_prepare_cpu": {
+        "count": 129,
+        "sum_ns": 51052900,
+        "max_ns": 633200
+      },
+      "attribution_domain_ready": {
+        "count": 128,
+        "sum_ns": 165600,
+        "max_ns": 4300
+      },
+      "attribution_domain_contended": {
+        "count": 0,
+        "sum_ns": 0,
+        "max_ns": 0
+      },
+      "attribution_domain_ready_cpu": {
+        "count": 128,
+        "sum_ns": 447900,
+        "max_ns": 14100
+      },
+      "attribution_domain_contended_cpu": {
+        "count": 0,
+        "sum_ns": 0,
+        "max_ns": 0
+      },
+      "attribution_weak_capacity_wait": {
+        "count": 128,
+        "sum_ns": 102500,
+        "max_ns": 43400
+      },
+      "attribution_weak_capacity_work": {
+        "count": 128,
+        "sum_ns": 62600,
+        "max_ns": 2300
+      },
+      "attribution_weak_allocate": {
+        "count": 128,
+        "sum_ns": 143600,
+        "max_ns": 10900
+      },
+      "attribution_weak_commit_wait": {
+        "count": 128,
+        "sum_ns": 53700,
+        "max_ns": 1900
+      },
+      "attribution_weak_commit_work": {
+        "count": 128,
+        "sum_ns": 314900,
+        "max_ns": 4300
+      },
+      "attribution_weak_dispose": {
+        "count": 128,
+        "sum_ns": 27900,
+        "max_ns": 900
+      },
+      "sample_prep_domain_lookup": {
+        "count": 128,
+        "sum_ns": 1030600,
+        "max_ns": 18500
+      },
+      "sample_prep_weak_identity": {
+        "count": 128,
+        "sum_ns": 974300,
+        "max_ns": 51300
+      }
+    },
+    "prepare_wall_minus_oncpu_ns": 598400
+  }
+]

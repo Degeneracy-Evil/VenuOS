@@ -1,0 +1,22 @@
+{
+  "base": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "patch_sha256": "67308bfe49e7e7ccd753bdfc06a526f840d07b39a8f5746bae21b842c6493542",
+  "diagnostic_kernel_sha256": "da1ee2976f10e61e71c1980d86a442bfa2c7c5c8c385912ea256dc9176cb8ac3",
+  "serial_sha256": "f0a0d933619f71715914748344718eb933887a81b1595397cb8e98311cc29891",
+  "same_inputs": "上一级记录的固定 guest、原盘增量、initrd、12vCPU、QEMU、NUMA0 与 CPU60–85。",
+  "interpretation": {
+    "batch_precpu": "批次在锁外逐页准备前后用当前 ThreadHandle::runtime() 取得累计调度时间。对运行线程读取时刷新 runqueue 时钟。线程经过时间减其 CPU 时间可估计未上 CPU 的区间；两端计时开销、宿主调度和 CPU 记账精度影响绝对值。",
+    "domain_wait": "在抽样页对映射级域 mutex 的首次获取用 try_lock：成功使用返回的 guard，失败才进入原 lock。ready/contended 分别有单调时钟和调度 CPU（含额外采样开销）。后者证明观察到了争用，不断言每次均实际睡眠。",
+    "weak": "仅抽样页在 CowPageIndex 两个 IRQ-safe guard 边界、一次堆分配和释放时读取时钟，待 guard 解开才发布统计。commit_work 包含 ensure_published_reserved 的整段查重、重叠验证、平衡插入、清理；包含树搜索之外的工作，不据此将全部时长分配给单次 first_overlap。",
+    "io": "准备步骤消费已提前 pread 读热并持有的 CachedPagePin，本段没有块设备读请求。"
+  },
+  "replay": [
+    "在 BASE 上仅应用本目录 diagnostic.patch，使用上一级 profile.toml、guest.py 和相同环境运行。",
+    "解压 evidence.tar.xz 后 python3 ../phase-report.py \"$ROOT\" --offline \"$EXTRACT/profile-1\" 0；python3 wait-report.py \"$EXTRACT/profile-1\"。"
+  ],
+  "results": {
+    "8_threads": "两窗各含130/135次 prepare，线程累计经过78.4518/124.8487 ms，调度运行77.2885/87.2008 ms，差1.1633/37.6479 ms。客体用户端墙钟165.4545/167.0633 ms。",
+    "mutex": "抽样129/134页中，第一次 try_lock 失败0/6次。后窗6次等待经过1.011 ms，运行 .385 ms，各间隔含测量开销。",
+    "index": "每页两次IRQ锁获取累计 .185/.160 和 .172/.148 ms；锁内最终校验、AVL修改和清理 .557/.554 ms（129/134页）。不将统计外推为整个运行的临界路径，不把未运行时间归为单一锁或磁盘等待。"
+  }
+}
