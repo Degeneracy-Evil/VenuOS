@@ -1,0 +1,39 @@
+{
+  "require_for_capacity": "remaining sampled mean wait >=65% of native-index control and >10x independent-file wait in both same-file modes",
+  "observed": {
+    "one": {
+      "original_mean_wait_us": [
+        65.52549019607842,
+        46.67588235294118
+      ],
+      "high16_mean_wait_us": [
+        56.54352941176471,
+        45.271568627450975
+      ],
+      "median_ratio": 0.9164188385387995
+    },
+    "open": {
+      "original_mean_wait_us": [
+        63.691372549019604,
+        53.781176470588235
+      ],
+      "high16_mean_wait_us": [
+        46.08333333333333,
+        49.88372549019608
+      ],
+      "median_ratio": 0.8255362684475804
+    },
+    "many": {
+      "original_mean_wait_us": [
+        0.735686274509804,
+        0.7376470588235294
+      ],
+      "high16_mean_wait_us": [
+        0.6011764705882353,
+        0.6764705882352942
+      ],
+      "median_ratio": 0.8671147849270394
+    }
+  },
+  "proceed_with_capacity_probe": true
+}

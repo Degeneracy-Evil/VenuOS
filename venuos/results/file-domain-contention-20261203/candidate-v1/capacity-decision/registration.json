@@ -1,0 +1,5 @@
+{
+  "condition": "Start only after comparing the high-bit 16-way diagnostic. If reserve/finish contention drops materially while native wall time is unchanged, switch to investigating residual non-lock work. If still >10x separate files and >=65% of the previous same-file mean, test capacity.",
+  "single_change": "Change FilePageDomain.pages length from 16 to 64 on exactly the multiply-high v1 branch. Identical 32-bit multiplication, key, lock protocol and BTreeMap state machine. Array length is the only delta vs v1 and sets the high-bit extraction width by ilog2.",
+  "primary_gate": "Three paired native boots against multiply-high/16. Require both eight-process same-inode modes median <=0.90, single-process and eight-process many-inode median <=1.05. Adjacent/37/64 each additionally required not to regress >5%. If accepted on its microbenchmark, directly recompare against original production before considering any default. Quantify incremental RustHeap use for 255 extra independent one-page inodes. A performance result with excessive small-file cost is a research result and does not alone authorize fixed-size production allocation."
+}

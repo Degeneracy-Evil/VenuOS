@@ -1,0 +1,37 @@
+{
+  "decision": "reject 16-way multiply-high for product",
+  "primary_median_paired_ratio": {
+    "one/1": 1.0072375989369953,
+    "many/1": 0.9948667010916011,
+    "open/1": 0.9903238972787708,
+    "many/2": 1.0249282285466572,
+    "open/2": 1.0168852055931992,
+    "one/2": 1.0023477957825273,
+    "open/4": 1.0379523162382454,
+    "one/4": 0.9699801603332345,
+    "many/4": 1.0219253168893456,
+    "one/8": 1.0009796482581945,
+    "many/8": 1.0120636963165515,
+    "open/8": 1.0041845190986909
+  },
+  "shape_median_paired_ratio": {
+    "one-1/8": 1.0606344810703712,
+    "many-1/8": 1.0148839769300582,
+    "many-37/8": 0.9668718667283142,
+    "one-37/8": 1.0211369563094082,
+    "one-64/8": 0.9721430091051508,
+    "many-64/8": 0.9712020965034466
+  },
+  "successful_native_cases": {
+    "inode8": 24,
+    "inode-open8": 36,
+    "paired_primary": 72,
+    "paired_shapes": 36
+  },
+  "diagnostic_cases": {
+    "native16": 6,
+    "multiply_high16": 6
+  },
+  "shared_inode_wait": "Two independent diagnostic kernels and matched modes. Each window sampled 255 reserve and 255 finish operations; file offsets divisible by 17, with other process/system mappings in bounded window. See fixture/*/summary.json; mean reserve/finish wait of inherited FD remained 91.6%, independent open 82.6% of control (median of two ratios).",
+  "next": "Measure the 64-way capacity as a distinct hypothesis, with 255 extra active small-inode memory tracked."
+}
