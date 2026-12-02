@@ -1,0 +1,34 @@
+{
+  "commit": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "kernel_kind": "starry",
+  "assets": {
+    "rv64": {
+      "symbol_archive_verified": true,
+      "kernel_sha256": {
+        "starryos": "7af8da4995e9bc30414ad67221573de807f933bc48d61b771c3cbfd95c80d4fe",
+        "starryos.bin": "9ea1f11e6552b99e87502bfb77dfafc7b4b3f655ef8ebaf7ea3702cc7059d2d4",
+        "starryos.axbt": "19bb3dc234328e905866240f0b3f7780545a961ea822b3292af01aae9fac5594",
+        "starryos.axks": "e05d77b9c5ffd098822450c2794c2346bafcf7ab21c948317a8be5de7291214e",
+        "starryos.initramfs.cpio": "7f80a18248546adc5697b6b3d06090759d4dbab59a31668dcc2e59378418c812"
+      },
+      "qemu": "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "qemu_version": "QEMU emulator version 10.0.2",
+      "image": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/inode-sparse-official/pair1-candidate/rootfs.img",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "smp": 8,
+      "memory": "8G"
+    }
+  },
+  "started": "2026-12-03T06:59:32.871251+08:00",
+  "affinity_mode": "qmp-vcpu",
+  "requested_node": 1,
+  "measurement": "serial-same-core-official",
+  "guest_command": "/bin/sh /glibc/buildstorm_testcode.sh",
+  "official_workload": true,
+  "frozen_input": {
+    "directory": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/inode-sparse-official/frozen-candidate",
+    "manifest_sha256": "41fbd068e840636eefcfb812eaac8a5a3f353e0f02d4a99a6a97b6d0c54ba68d"
+  },
+  "build_config": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml"
+}

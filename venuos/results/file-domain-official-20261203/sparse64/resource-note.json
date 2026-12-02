@@ -1,0 +1,59 @@
+{
+  "capture": "2026-12-03T07:04:39.906642+08:00",
+  "affinity_snapshot": {
+    "qemu_pid": 3084841,
+    "vcpu_cpus": [
+      120,
+      122,
+      124,
+      126,
+      128,
+      130,
+      132,
+      134
+    ],
+    "emulator_cpus": [
+      136,
+      138
+    ],
+    "reserved_cpus": [
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139
+    ],
+    "node": 1
+  },
+  "active_kernel_thread_allowed_cpus": {
+    "3084841": "136,138",
+    "3084842": "136,138",
+    "3084843": "136,138",
+    "3084844": "136,138",
+    "3084845": "120",
+    "3084846": "122",
+    "3084847": "124",
+    "3084848": "126",
+    "3084849": "128",
+    "3084850": "130",
+    "3084851": "132",
+    "3084852": "134",
+    "3086876": "136,138"
+  },
+  "sharing": "Actual QMP selection uses logical 120..139. The caller admitted 120..143 and the early registration stated 12 host physical cores, but only 10 physical cores were allocated by QMP. The separate 140..147 were released for another team task after the sparse candidate started. No experimental job used those CPUs for QEMU; exclusive host NUMA memory bandwidth is not claimed."
+}

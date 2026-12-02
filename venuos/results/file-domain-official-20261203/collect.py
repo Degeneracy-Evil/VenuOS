@@ -8,6 +8,7 @@ for arm,dirname in [('fixed64','inode-capacity-official'),('sparse64','inode-spa
  if a.arm not in ('both',arm):continue
  s=d/dirname;dst=out/arm;dst.mkdir(exist_ok=True)
  cp(s/'registration.json',dst/'registration.json')
+ if (s/'resource-note.json').is_file():cp(s/'resource-note.json',dst/'resource-note.json')
  if (s/'deferred').exists():
   cp(s/'deferred',dst/'deferred.txt');continue
  data=json.loads((s/'results.json').read_text());assert sorted(data['arms'])==['candidate','control']
@@ -36,5 +37,5 @@ for arm,dirname in [('fixed64','inode-capacity-official'),('sparse64','inode-spa
    b=f.read_bytes();i=tarfile.TarInfo(n);i.size=len(b);i.mode=0o644;tf.addfile(i,io.BytesIO(b))
 cp(Path(__file__).resolve(),out/'collect.py')
 cp(d/'inode-capacity-official/expansion.json',out/'expansion.json')
-write=dict(workload='Complete original RV64 BuildStorm 8 vCPUs/8GiB with competition QEMU, untouched official BuildStorm guest script and public self-check judge, not the one-crate screen. Each candidate has its own preceding cold production run.',interpretation='Each independently timed two-boot pair is exploratory. Compare elapsed_s ratios and scores separately. Raw checksummed serial and individual judge rows retained.')
+write=dict(workload='Complete original RV64 BuildStorm 8 vCPUs/8GiB with competition QEMU, untouched official BuildStorm guest script and public self-check judge, not the one-crate screen. Each candidate has its own preceding cold production run.',interpretation='Each independently timed two-boot pair is exploratory. Compare elapsed_s ratios and scores separately. Raw checksummed serial and individual judge rows retained.',runtime='The measured kernels use b3c9a40b plus each archived patch. Product candidate d788ac4c34cd6a45d38008f8349a9f26b142c857 is the identical sparse64 file.rs on a different team baseline, 31ec9c070ef43d7a16e0561149480e76a08e5d76; the full base differences were not timed in these pairs.')
 (out/'scope.json').write_text(json.dumps(write,indent=2)+'\n')
