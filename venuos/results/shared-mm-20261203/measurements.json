@@ -1,0 +1,1372 @@
+{
+  "primary8": {
+    "moss": {
+      "thread": {
+        "1": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot1",
+              "mode": "thread",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "thread",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 20006700,
+                "active_ns": 19840200,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot2",
+              "mode": "thread",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "thread",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 20106700,
+                "active_ns": 20096000,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot2",
+              "mode": "thread",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "thread",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 19978500,
+                "active_ns": 19710700,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 20.0067
+        },
+        "2": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot1",
+              "mode": "thread",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "thread",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 10433600,
+                "active_ns": 10421800,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot2",
+              "mode": "thread",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "thread",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 10343800,
+                "active_ns": 10332900,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot1",
+              "mode": "thread",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "thread",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 10843900,
+                "active_ns": 10681500,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 10.4336
+        },
+        "4": {
+          "pass": 1,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot1",
+              "mode": "thread",
+              "workers": 4,
+              "outcome": "guest panic"
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot2",
+              "mode": "thread",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "thread",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 5967700,
+                "active_ns": 5790100,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot2",
+              "mode": "thread",
+              "workers": 4,
+              "outcome": "guest panic"
+            }
+          ],
+          "median_ms_all_three": null
+        },
+        "8": {
+          "pass": 0,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot2",
+              "mode": "thread",
+              "workers": 8,
+              "outcome": "guest panic"
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot1",
+              "mode": "thread",
+              "workers": 8,
+              "outcome": "guest panic"
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot1",
+              "mode": "thread",
+              "workers": 8,
+              "outcome": "guest panic"
+            }
+          ],
+          "median_ms_all_three": null
+        }
+      },
+      "process": {
+        "1": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot1",
+              "mode": "process",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 18817800,
+                "active_ns": 18803500,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot2",
+              "mode": "process",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 20156800,
+                "active_ns": 20143700,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot2",
+              "mode": "process",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 18816400,
+                "active_ns": 18802800,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 18.8178
+        },
+        "2": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot1",
+              "mode": "process",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 9816000,
+                "active_ns": 9802700,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot2",
+              "mode": "process",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 9842800,
+                "active_ns": 9829800,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot1",
+              "mode": "process",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 9834100,
+                "active_ns": 9819800,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 9.8341
+        },
+        "4": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot2",
+              "mode": "process",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 5696600,
+                "active_ns": 5513500,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot2",
+              "mode": "process",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 5062000,
+                "active_ns": 5048300,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot2",
+              "mode": "process",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 6261400,
+                "active_ns": 6247900,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 5.6966
+        },
+        "8": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "moss-r1-boot2",
+              "mode": "process",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 2886200,
+                "active_ns": 2871000,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "moss-r2-boot1",
+              "mode": "process",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 3438700,
+                "active_ns": 3257700,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "moss-r3-boot1",
+              "mode": "process",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 2959600,
+                "active_ns": 2943100,
+                "vmfault": -1,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 0,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 2.9596
+        }
+      }
+    },
+    "venuos": {
+      "thread": {
+        "1": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "thread",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "thread",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 87868500,
+                "active_ns": 87757800,
+                "vmfault": 131,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 1,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "thread",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "thread",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 86624800,
+                "active_ns": 86615700,
+                "vmfault": 130,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 1,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "thread",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "thread",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 88337700,
+                "active_ns": 88328500,
+                "vmfault": 130,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 1,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 87.8685
+        },
+        "2": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "thread",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "thread",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 70903200,
+                "active_ns": 70894800,
+                "vmfault": 131,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 2,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "thread",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "thread",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 86919500,
+                "active_ns": 86910200,
+                "vmfault": 131,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 2,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "thread",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "thread",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 71539400,
+                "active_ns": 71433800,
+                "vmfault": 132,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 2,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 71.5394
+        },
+        "4": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "thread",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "thread",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 124883000,
+                "active_ns": 124874600,
+                "vmfault": 133,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 4,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "thread",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "thread",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 122642800,
+                "active_ns": 122633500,
+                "vmfault": 133,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 4,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "thread",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "thread",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 114577500,
+                "active_ns": 114568100,
+                "vmfault": 133,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 4,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 122.6428
+        },
+        "8": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "thread",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "thread",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 139017600,
+                "active_ns": 139005300,
+                "vmfault": 137,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 8,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "thread",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "thread",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 138050800,
+                "active_ns": 138041300,
+                "vmfault": 137,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 8,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "thread",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "thread",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 133300800,
+                "active_ns": 133286400,
+                "vmfault": 137,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 8,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 138.0508
+        }
+      },
+      "process": {
+        "1": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "process",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 88475200,
+                "active_ns": 88427000,
+                "vmfault": 130,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 1,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "process",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 85724900,
+                "active_ns": 85715500,
+                "vmfault": 130,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 1,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "process",
+              "workers": 1,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 1,
+                "pages": 4096,
+                "ns": 87069800,
+                "active_ns": 87060600,
+                "vmfault": 130,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 1,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 87.0698
+        },
+        "2": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "process",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 54052900,
+                "active_ns": 54044000,
+                "vmfault": 132,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 2,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "process",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 47618600,
+                "active_ns": 47609000,
+                "vmfault": 132,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 2,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "process",
+              "workers": 2,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 2,
+                "pages": 4096,
+                "ns": 48002000,
+                "active_ns": 47992600,
+                "vmfault": 132,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 2,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 48.002
+        },
+        "4": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "process",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 31556700,
+                "active_ns": 31548000,
+                "vmfault": 136,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 4,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "process",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 34070600,
+                "active_ns": 34061400,
+                "vmfault": 136,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 4,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "process",
+              "workers": 4,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 4,
+                "pages": 4096,
+                "ns": 33511800,
+                "active_ns": 33501200,
+                "vmfault": 136,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 4,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 33.5118
+        },
+        "8": {
+          "pass": 3,
+          "samples": [
+            {
+              "round": 1,
+              "boot": "venuos-r1-boot1",
+              "mode": "process",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 1,
+                "mode": "process",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 71485000,
+                "active_ns": 71476300,
+                "vmfault": 144,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 8,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 2,
+              "boot": "venuos-r2-boot1",
+              "mode": "process",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 2,
+                "mode": "process",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 76127800,
+                "active_ns": 76008900,
+                "vmfault": 145,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 8,
+                "checksum": 509256
+              }
+            },
+            {
+              "round": 3,
+              "boot": "venuos-r3-boot1",
+              "mode": "process",
+              "workers": 8,
+              "outcome": "pass",
+              "row": {
+                "round": 3,
+                "mode": "process",
+                "workers": 8,
+                "pages": 4096,
+                "ns": 69955900,
+                "active_ns": 69943200,
+                "vmfault": 144,
+                "minflt": 0,
+                "majflt": 0,
+                "cpu_samples": 8,
+                "checksum": 509256
+              }
+            }
+          ],
+          "median_ms_all_three": 71.485
+        }
+      }
+    }
+  },
+  "primary12": {
+    "thread": {
+      "1": {
+        "median_ms": 87.8753,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "thread",
+            "workers": 1,
+            "pages": 4096,
+            "ns": 87887700,
+            "active_ns": 87774200,
+            "vmfault": 131,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 1,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "thread",
+            "workers": 1,
+            "pages": 4096,
+            "ns": 86127600,
+            "active_ns": 86119100,
+            "vmfault": 130,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 1,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "thread",
+            "workers": 1,
+            "pages": 4096,
+            "ns": 87875300,
+            "active_ns": 87866900,
+            "vmfault": 130,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 1,
+            "checksum": 509256
+          }
+        ]
+      },
+      "2": {
+        "median_ms": 73.4306,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "thread",
+            "workers": 2,
+            "pages": 4096,
+            "ns": 74754900,
+            "active_ns": 74746400,
+            "vmfault": 131,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 2,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "thread",
+            "workers": 2,
+            "pages": 4096,
+            "ns": 73430600,
+            "active_ns": 73421100,
+            "vmfault": 131,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 2,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "thread",
+            "workers": 2,
+            "pages": 4096,
+            "ns": 73166900,
+            "active_ns": 73038600,
+            "vmfault": 132,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 2,
+            "checksum": 509256
+          }
+        ]
+      },
+      "4": {
+        "median_ms": 124.928,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "thread",
+            "workers": 4,
+            "pages": 4096,
+            "ns": 125359800,
+            "active_ns": 125351400,
+            "vmfault": 133,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 4,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "thread",
+            "workers": 4,
+            "pages": 4096,
+            "ns": 111039400,
+            "active_ns": 111030800,
+            "vmfault": 133,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 4,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "thread",
+            "workers": 4,
+            "pages": 4096,
+            "ns": 124928000,
+            "active_ns": 124918900,
+            "vmfault": 133,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 4,
+            "checksum": 509256
+          }
+        ]
+      },
+      "8": {
+        "median_ms": 143.0675,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "thread",
+            "workers": 8,
+            "pages": 4096,
+            "ns": 143067500,
+            "active_ns": 143058200,
+            "vmfault": 137,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 8,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "thread",
+            "workers": 8,
+            "pages": 4096,
+            "ns": 144443300,
+            "active_ns": 144434900,
+            "vmfault": 137,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 8,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "thread",
+            "workers": 8,
+            "pages": 4096,
+            "ns": 130525500,
+            "active_ns": 130516900,
+            "vmfault": 137,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 8,
+            "checksum": 509256
+          }
+        ]
+      }
+    },
+    "process": {
+      "1": {
+        "median_ms": 85.9773,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "process",
+            "workers": 1,
+            "pages": 4096,
+            "ns": 89510000,
+            "active_ns": 89500600,
+            "vmfault": 130,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 1,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "process",
+            "workers": 1,
+            "pages": 4096,
+            "ns": 85797400,
+            "active_ns": 85788900,
+            "vmfault": 130,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 1,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "process",
+            "workers": 1,
+            "pages": 4096,
+            "ns": 85977300,
+            "active_ns": 85968300,
+            "vmfault": 130,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 1,
+            "checksum": 509256
+          }
+        ]
+      },
+      "2": {
+        "median_ms": 47.9527,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "process",
+            "workers": 2,
+            "pages": 4096,
+            "ns": 51056400,
+            "active_ns": 51046700,
+            "vmfault": 132,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 2,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "process",
+            "workers": 2,
+            "pages": 4096,
+            "ns": 47038500,
+            "active_ns": 47029400,
+            "vmfault": 132,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 2,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "process",
+            "workers": 2,
+            "pages": 4096,
+            "ns": 47952700,
+            "active_ns": 47943800,
+            "vmfault": 132,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 2,
+            "checksum": 509256
+          }
+        ]
+      },
+      "4": {
+        "median_ms": 33.5498,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "process",
+            "workers": 4,
+            "pages": 4096,
+            "ns": 30881200,
+            "active_ns": 30872100,
+            "vmfault": 136,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 4,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "process",
+            "workers": 4,
+            "pages": 4096,
+            "ns": 33549800,
+            "active_ns": 33541000,
+            "vmfault": 136,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 4,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "process",
+            "workers": 4,
+            "pages": 4096,
+            "ns": 50979100,
+            "active_ns": 50970500,
+            "vmfault": 136,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 4,
+            "checksum": 509256
+          }
+        ]
+      },
+      "8": {
+        "median_ms": 60.4415,
+        "rows": [
+          {
+            "round": 1,
+            "mode": "process",
+            "workers": 8,
+            "pages": 4096,
+            "ns": 60288300,
+            "active_ns": 60279100,
+            "vmfault": 144,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 8,
+            "checksum": 509256
+          },
+          {
+            "round": 2,
+            "mode": "process",
+            "workers": 8,
+            "pages": 4096,
+            "ns": 64892700,
+            "active_ns": 64775600,
+            "vmfault": 145,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 8,
+            "checksum": 509256
+          },
+          {
+            "round": 3,
+            "mode": "process",
+            "workers": 8,
+            "pages": 4096,
+            "ns": 60441500,
+            "active_ns": 60432800,
+            "vmfault": 144,
+            "minflt": 0,
+            "majflt": 0,
+            "cpu_samples": 8,
+            "checksum": 509256
+          }
+        ]
+      }
+    }
+  },
+  "accounting": {
+    "probe_then_timing": "Warm 16 MiB, independent 4096 page reads, 12-core and 8-core results must remain separate.",
+    "vmfault": "guest global /proc/vmstat pgfault if available; absent=-1",
+    "rusage": "all available ru_minflt/ru_majflt returned 0 on both kernels; cannot infer no faults",
+    "cpu_mask": "all successful workers set and read singleton; Moss getcpu unavailable, so cpu_samples=0; VenuOS all observed.",
+    "ms": "time from release to final worker read completion, including launch skew; full active_ns in raw rows"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "inputs": {
+    "kernel": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+    "initrd": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+    "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "disk": "be0679fae4d561ce87f120e8313ae951b815df59a6211d799b1a59d3e3969e4d",
+    "probe": "a3961a88b187627972f77568750e7d5cf1d376c97de65590dc912a1d40efb419",
+    "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+    "node": 1,
+    "cpus": "120-147",
+    "round": 1,
+    "cpu": "rv64,svvptc=on",
+    "vcpus": 12,
+    "memory": "8G"
+  },
+  "vcpu_cpus": [
+    120,
+    122,
+    124,
+    126,
+    128,
+    130,
+    132,
+    134,
+    136,
+    138,
+    140,
+    142
+  ],
+  "emulator_cpus": [
+    144
+  ],
+  "rows": [
+    {
+      "round": 1,
+      "mode": "thread",
+      "workers": 1,
+      "pages": 4096,
+      "ns": 87887700,
+      "active_ns": 87774200,
+      "vmfault": 131,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 1,
+      "checksum": 509256
+    },
+    {
+      "round": 1,
+      "mode": "process",
+      "workers": 1,
+      "pages": 4096,
+      "ns": 89510000,
+      "active_ns": 89500600,
+      "vmfault": 130,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 1,
+      "checksum": 509256
+    },
+    {
+      "round": 1,
+      "mode": "process",
+      "workers": 2,
+      "pages": 4096,
+      "ns": 51056400,
+      "active_ns": 51046700,
+      "vmfault": 132,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 2,
+      "checksum": 509256
+    },
+    {
+      "round": 1,
+      "mode": "thread",
+      "workers": 2,
+      "pages": 4096,
+      "ns": 74754900,
+      "active_ns": 74746400,
+      "vmfault": 131,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 2,
+      "checksum": 509256
+    },
+    {
+      "round": 1,
+      "mode": "thread",
+      "workers": 4,
+      "pages": 4096,
+      "ns": 125359800,
+      "active_ns": 125351400,
+      "vmfault": 133,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 4,
+      "checksum": 509256
+    },
+    {
+      "round": 1,
+      "mode": "process",
+      "workers": 4,
+      "pages": 4096,
+      "ns": 30881200,
+      "active_ns": 30872100,
+      "vmfault": 136,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 4,
+      "checksum": 509256
+    },
+    {
+      "round": 1,
+      "mode": "process",
+      "workers": 8,
+      "pages": 4096,
+      "ns": 60288300,
+      "active_ns": 60279100,
+      "vmfault": 144,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 8,
+      "checksum": 509256
+    },
+    {
+      "round": 1,
+      "mode": "thread",
+      "workers": 8,
+      "pages": 4096,
+      "ns": 143067500,
+      "active_ns": 143058200,
+      "vmfault": 137,
+      "minflt": 0,
+      "majflt": 0,
+      "cpu_samples": 8,
+      "checksum": 509256
+    }
+  ],
+  "console_sha256": "2a29bd5d936a9ded1995d0789f88ad91df26afe84c43ee94d55177a35f1a48c7"
+}

@@ -1,0 +1,51 @@
+{
+  "stop": "T05thread:09;",
+  "thread": "09",
+  "pc": "0xffffffc080449870",
+  "elf_sha256": "83bb436e17138d0af082692736d2cc4192dac778317e1348e14d3319bddfefe7",
+  "kernel_sha256": "69d6f5ba0143ab9eff1a57e5ed05bc9017a3762ceb1e36a8b1c94f65155650b4",
+  "chain": [
+    [
+      "0xffffffc080449870",
+      "core::option::expect_failed"
+    ],
+    [
+      "0xffffffc08042aa14",
+      "axtask::api::current"
+    ]
+  ],
+  "stack_code_addresses_only": [
+    [
+      "0xffffffc08044254c",
+      "axcpu::riscv::trap::handle_page_fault"
+    ],
+    [
+      "0xffffffc080442852",
+      "riscv_trap_handler"
+    ],
+    [
+      "0xffffffc080441fbc",
+      "enter_user"
+    ],
+    [
+      "0xffffffc0804383f6",
+      "axplat_riscv64_qemu_virt::irq::init_percpu"
+    ],
+    [
+      "0xffffffc0804420c0",
+      "$x"
+    ],
+    [
+      "0xffffffc08042b1c4",
+      "axtask::api::set_current_affinity"
+    ],
+    [
+      "0xffffffc0804420ce",
+      "$x"
+    ],
+    [
+      "0xffffffc080439afc",
+      "riscv_plic::Plic::init_by_context"
+    ]
+  ]
+}

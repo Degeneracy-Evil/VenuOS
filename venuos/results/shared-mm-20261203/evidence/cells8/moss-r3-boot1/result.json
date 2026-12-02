@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "mode": "thread",
+      "workers": 2,
+      "outcome": "pass",
+      "row": {
+        "round": 3,
+        "mode": "thread",
+        "workers": 2,
+        "pages": 4096,
+        "ns": 10843900,
+        "active_ns": 10681500,
+        "vmfault": -1,
+        "minflt": 0,
+        "majflt": 0,
+        "cpu_samples": 0,
+        "checksum": 509256
+      }
+    },
+    {
+      "mode": "process",
+      "workers": 2,
+      "outcome": "pass",
+      "row": {
+        "round": 3,
+        "mode": "process",
+        "workers": 2,
+        "pages": 4096,
+        "ns": 9834100,
+        "active_ns": 9819800,
+        "vmfault": -1,
+        "minflt": 0,
+        "majflt": 0,
+        "cpu_samples": 0,
+        "checksum": 509256
+      }
+    },
+    {
+      "mode": "process",
+      "workers": 8,
+      "outcome": "pass",
+      "row": {
+        "round": 3,
+        "mode": "process",
+        "workers": 8,
+        "pages": 4096,
+        "ns": 2959600,
+        "active_ns": 2943100,
+        "vmfault": -1,
+        "minflt": 0,
+        "majflt": 0,
+        "cpu_samples": 0,
+        "checksum": 509256
+      }
+    },
+    {
+      "mode": "thread",
+      "workers": 8,
+      "outcome": "guest panic"
+    }
+  ],
+  "round": 3,
+  "arm": "moss",
+  "entered_shell": true,
+  "console_sha256": "e26c4568874f288e8038f1ab9b1507a9eb893527b4989ad075ad8ace36f2230e"
+}
