@@ -1,0 +1,118 @@
+{
+  "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+  "kernel_bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+  "qemu": "Original QEMU 10.0.2 RV64, NUMA 1, eight vCPUs on CPUs 90 to 104 in steps of two. The probe counts emitted instruction executions while one global guest marker window is active. Markers can bisect a critical section on another vCPU.",
+  "inputs": {
+    "alloc_gate_entry": {
+      "pc": "0xffffffff8001d4d4",
+      "size": 4,
+      "opcode": "10017bf3",
+      "instruction": "csrrci\ts7,sstatus,2"
+    },
+    "alloc_atomic_attempt": {
+      "pc": "0xffffffff8001d4e2",
+      "size": 4,
+      "opcode": "44c5a6af",
+      "instruction": "amoor.w.aq\ta3,a2,(a1)"
+    },
+    "alloc_gate_won": {
+      "pc": "0xffffffff8001d4ec",
+      "size": 2,
+      "opcode": "a809",
+      "instruction": "j\tffffffff8001d4fe"
+    },
+    "alloc_retry_after_busy": {
+      "pc": "0xffffffff8001d4fc",
+      "size": 2,
+      "opcode": "b7dd",
+      "instruction": "j\tffffffff8001d4e2"
+    },
+    "free_gate_entry": {
+      "pc": "0xffffffff80021d86",
+      "size": 4,
+      "opcode": "10017b73",
+      "instruction": "csrrci\ts6,sstatus,2"
+    },
+    "free_atomic_attempt": {
+      "pc": "0xffffffff80021d94",
+      "size": 4,
+      "opcode": "44b5272f",
+      "instruction": "amoor.w.aq\ta4,a1,(a0)"
+    },
+    "free_gate_won": {
+      "pc": "0xffffffff80021d9e",
+      "size": 2,
+      "opcode": "a809",
+      "instruction": "j\tffffffff80021db0"
+    },
+    "free_retry_after_busy": {
+      "pc": "0xffffffff80021dae",
+      "size": 2,
+      "opcode": "b7dd",
+      "instruction": "j\tffffffff80021d94"
+    }
+  },
+  "workloads": {
+    "empty": {
+      "raw": {
+        "alloc_gate_entry": 455,
+        "alloc_atomic_attempt": 461,
+        "alloc_gate_won": 455,
+        "alloc_retry_after_busy": 6,
+        "free_gate_entry": 289,
+        "free_atomic_attempt": 306,
+        "free_gate_won": 289,
+        "free_retry_after_busy": 17
+      },
+      "retry_per_entry": {
+        "alloc": 0.013186813186813187,
+        "free": 0.058823529411764705
+      },
+      "raw_sha256": {
+        "entries.json": "bb962b565b27ad4ed7b16a3dbd7382a82cdb7dba2a2aed1261ce6de8e8e6dac3",
+        "console.log": "5a8846fc046a0c9dca55f3437f19817876c103ae88ed30f4c226512623c01296"
+      }
+    },
+    "mini": {
+      "raw": {
+        "alloc_gate_entry": 3443214,
+        "alloc_atomic_attempt": 3527111,
+        "alloc_gate_won": 3443214,
+        "alloc_retry_after_busy": 83897,
+        "free_gate_entry": 3382789,
+        "free_atomic_attempt": 3611573,
+        "free_gate_won": 3382788,
+        "free_retry_after_busy": 228784
+      },
+      "retry_per_entry": {
+        "alloc": 0.024365897675834264,
+        "free": 0.06763176775140277
+      },
+      "raw_sha256": {
+        "entries.json": "3e6e97da75acdeeabd33da6ad803b4b1143a21446f5eb5c44c9975e733af516e",
+        "console.log": "21e6763fb60404652ff760f88fda66ce0a4343f13fa3c57613ae03a964ec6ef8"
+      }
+    },
+    "four": {
+      "raw": {
+        "alloc_gate_entry": 3317424,
+        "alloc_atomic_attempt": 4781780,
+        "alloc_gate_won": 3317424,
+        "alloc_retry_after_busy": 1464356,
+        "free_gate_entry": 3048643,
+        "free_atomic_attempt": 4180449,
+        "free_gate_won": 3048643,
+        "free_retry_after_busy": 1131806
+      },
+      "retry_per_entry": {
+        "alloc": 0.44141357872855563,
+        "free": 0.3712491098498578
+      },
+      "raw_sha256": {
+        "entries.json": "a3c31c77a4641d4fd399a3ec14ffbce15acef8504a7ae52650e4ae880078f213",
+        "console.log": "3744cb1a37a4447900bed619bc3697406718c5bd63486f2af273488e410b4a59"
+      }
+    }
+  },
+  "interpretation": "Attempts that observed the heap gate busy eventually retry. A single acquisition can retry repeatedly. Retry-to-entry ratios are not fractions of blocked callers or elapsed CPU time. Four concurrent one-crate compilations use separate workspaces and targets. No code change or scoreboard claim."
+}
