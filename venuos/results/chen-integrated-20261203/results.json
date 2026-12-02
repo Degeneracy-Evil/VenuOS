@@ -1,0 +1,220 @@
+{
+  "commit": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+  "qemu": "Original competition QEMU 10.0.2",
+  "timing": "Functional replay on a private guest disk. Wall times from smoke tests are not a performance baseline.",
+  "architectures": {
+    "rv64": {
+      "asset_sha256": {
+        "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+        "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+        "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+        "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+        "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+        "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+        "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+      },
+      "cagent": {
+        "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "arch": "rv64",
+        "passed": 10,
+        "total": 10,
+        "score": 199.1,
+        "guest_exit": 0,
+        "complete": true,
+        "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+        "serial_sha256": "f9a0193c39e945e250ef868120e74da58b6e8d07879537e69f0bc12a55b1f88d",
+        "rows": [
+          {
+            "name": "cagent factorial",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 747,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent date",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 856,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent network",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 1044,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent cpu",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 852,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent kernel",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 858,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent fs-create",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 777,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-readwrite",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 1054,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-directory",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 1130,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-search",
+            "pass": 1,
+            "total": 1,
+            "score": 29.7,
+            "exec_time_ms": 1108,
+            "difficulty": "hard"
+          },
+          {
+            "name": "cagent fs-usage",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 808,
+            "difficulty": "medium"
+          }
+        ],
+        "attempt": "boot-pzs_o37k"
+      }
+    },
+    "la64": {
+      "asset_sha256": {
+        "build.toml": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+        "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+        "starryos": "6c175c1d8591fb48c8c788c4e8f05e88632a7f7fe37ca94db88a84d457802066",
+        "starryos.axbt": "eb0ae2a812da4537d08d0c3934e6ec2fadb13bc6169009d555e7453d90bdcff2",
+        "starryos.axks": "da83c53cf7d4acab20a69ae1cf0b1517def108ce3cd0d7671c628824ce684e83",
+        "starryos.bin": "eb51a061798e23a638ef7c238d44bca257981d36701cf71474c58c9e598ea8cc",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+        "starryos.initramfs.cpio": "867279524fda0d7ec0fb5e984a6e8d46adb7642b16bfb07fca16b451a0d0cd24",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "eb51a061798e23a638ef7c238d44bca257981d36701cf71474c58c9e598ea8cc"
+      },
+      "cagent": {
+        "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "arch": "la64",
+        "passed": 10,
+        "total": 10,
+        "score": 199.1,
+        "guest_exit": 0,
+        "complete": true,
+        "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+        "serial_sha256": "bebaf721dd38ac4b48f4ac5a061e7a8425aedafb2e69d93ac24f103946559774",
+        "rows": [
+          {
+            "name": "cagent factorial",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 517,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent date",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 661,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent network",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 1023,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent cpu",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 590,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent kernel",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 582,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent fs-create",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 506,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-readwrite",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 739,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-directory",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 844,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-search",
+            "pass": 1,
+            "total": 1,
+            "score": 29.7,
+            "exec_time_ms": 751,
+            "difficulty": "hard"
+          },
+          {
+            "name": "cagent fs-usage",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 491,
+            "difficulty": "medium"
+          }
+        ],
+        "attempt": "boot-_99au677"
+      }
+    }
+  }
+}
