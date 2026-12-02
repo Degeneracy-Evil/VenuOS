@@ -1,0 +1,282 @@
+diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
+index d7c56a37d3fdccaabeee09ce13937962009bee0e..fcdd5b8421301878d7185b6f24950e8675a44091 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
+@@ -6,6 +6,7 @@ use alloc::{
+ use core::{io::BorrowedBuf, mem::MaybeUninit, slice};
+
+ use ax_fs_ng::vfs::FileBackend;
++use ax_lazyinit::OnceLock;
+ use ax_memory_addr::{
+     MemoryAddr, PAGE_SIZE_2M, PAGE_SIZE_4K, PhysAddr, VirtAddr, VirtAddrRange, align_down_4k,
+ };
+@@ -37,7 +38,7 @@ use super::{
+ };
+ use crate::{
+     StarryError, StarryResult,
+-    sync::{Mutex, RawSpinLock},
++    sync::{PreemptIrqSaveGuard, RawSpinLock},
+ };
+
+ /// Non-owning lookup state scoped to one logical anonymous mapping source.
+@@ -203,12 +204,32 @@ pub struct CowBackend {
+     pages: Arc<RawSpinLock<CowPageIndex>>,
+     /// Lazily registered only for address spaces reachable by the rmap endpoint.
+     /// Forks and VMA fragments retain the same file-cache ownership domain.
+-    cache_domain: Arc<Mutex<Option<Arc<FilePageDomain>>>>,
++    cache_domain: Arc<OnceLock<Arc<FilePageDomain>>>,
+     file: Option<(FileBackend, VirtAddr, u64, Option<u64>)>,
+     name: Option<String>,
+     shared: bool,
+ }
+
++/// File endpoint registration can block or fail. Only the first successfully
++/// registered domain is published, and the mapping owns it through all clones.
++fn registered_cache_domain(
++    owner: &OnceLock<Arc<FilePageDomain>>,
++    register: impl FnOnce() -> StarryResult<Arc<FilePageDomain>>,
++) -> StarryResult<&Arc<FilePageDomain>> {
++    if let Some(domain) = owner.get() {
++        return Ok(domain);
++    }
++    let candidate = register()?;
++    let domain = {
++        // OnceLock spins only while an initializer runs. That initializer
++        // clones an already registered Arc and cannot be preempted or sleep.
++        // Keep our candidate reference until after IRQs are restored.
++        let _local = PreemptIrqSaveGuard::new();
++        owner.call_once(|| candidate.clone())
++    };
++    Ok(domain)
++}
++
+ impl Clone for CowBackend {
+     fn clone(&self) -> Self {
+         Self {
+@@ -289,14 +310,8 @@ impl CowBackend {
+         };
+         let number =
+             u32::try_from(offset / PAGE_SIZE_4K as u64).map_err(|_| StarryError::InvalidInput)?;
+-        let registered = self.cache_domain.lock().clone();
+-        let domain = if let Some(domain) = registered {
+-            domain
+-        } else {
+-            let domain = FilePageDomain::get_or_create(cache)?;
+-            let mut owner = self.cache_domain.lock();
+-            owner.get_or_insert_with(|| domain.clone()).clone()
+-        };
++        let domain =
++            registered_cache_domain(&self.cache_domain, || FilePageDomain::get_or_create(cache))?;
+         let epoch = cache.mapping_epoch();
+         let (pin, neighbours) = match window {
+             Some((slot, wanted)) => cache.pin_read_page_window(number, slot, wanted)?,
+@@ -387,11 +402,7 @@ impl CowBackend {
+             return Err(StarryError::ResourceBusy);
+         }
+         let _mm_pin = mm.repin_for_rmap().map_err(|_| StarryError::ResourceBusy)?;
+-        let domain = self
+-            .cache_domain
+-            .lock()
+-            .clone()
+-            .ok_or(StarryError::ResourceBusy)?;
++        let domain = self.cache_domain.get().ok_or(StarryError::ResourceBusy)?;
+         let number = pin.page_number();
+         let page = domain.reserve_page(cache.mapping_epoch(), number, pin)?;
+         if let Err(error) = self.ensure_weak_page_identity(&page) {
+@@ -486,11 +497,7 @@ impl CowBackend {
+             return Ok(());
+         }
+         if let Some(source) = page.frame().provider::<CachedFilePage>() {
+-            let domain = self
+-                .cache_domain
+-                .lock()
+-                .clone()
+-                .ok_or(StarryError::BadState)?;
++            let domain = self.cache_domain.get().ok_or(StarryError::BadState)?;
+             return domain.finish_page_publication(self.cache_epoch()?, source.page_number, page);
+         }
+         let displaced = {
+@@ -513,11 +520,7 @@ impl CowBackend {
+                 .ok_or(StarryError::BadState);
+         }
+         if let Some(source) = page.frame().provider::<CachedFilePage>() {
+-            let domain = self
+-                .cache_domain
+-                .lock()
+-                .clone()
+-                .ok_or(StarryError::BadState)?;
++            let domain = self.cache_domain.get().ok_or(StarryError::BadState)?;
+             domain.ensure_page_identity(self.cache_epoch()?, source.page_number, page)?;
+         }
+         self.ensure_weak_page_identity(page)
+@@ -555,7 +558,7 @@ impl CowBackend {
+             page_size: self.page_size,
+             mapping_id: allocate_mapping_id(),
+             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
+-            cache_domain: Arc::new(Mutex::new(None)),
++            cache_domain: Arc::new(OnceLock::new()),
+             file: None,
+             name: self.name.clone(),
+             shared: false,
+@@ -684,7 +687,7 @@ impl CowBackend {
+         CowRollbackOwner {
+             pages: self.pages.clone(),
+             page,
+-            cache_domain: self.cache_domain.lock().clone(),
++            cache_domain: self.cache_domain.get().cloned(),
+         }
+     }
+
+@@ -693,11 +696,7 @@ impl CowBackend {
+             return Ok(());
+         }
+         if let Some(source) = page.frame().provider::<CachedFilePage>() {
+-            let domain = self
+-                .cache_domain
+-                .lock()
+-                .clone()
+-                .ok_or(StarryError::BadState)?;
++            let domain = self.cache_domain.get().ok_or(StarryError::BadState)?;
+             return domain.cancel_page_publication(source.page_number, page);
+         }
+         let retired = {
+@@ -1977,7 +1976,7 @@ impl MappingOperation {
+             page_size: size,
+             mapping_id: allocate_mapping_id(),
+             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
+-            cache_domain: Arc::new(Mutex::new(None)),
++            cache_domain: Arc::new(OnceLock::new()),
+             file: Some((file, start, file_start, file_end)),
+             name: None,
+             shared,
+@@ -1990,7 +1989,7 @@ impl MappingOperation {
+             page_size: size,
+             mapping_id: allocate_mapping_id(),
+             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
+-            cache_domain: Arc::new(Mutex::new(None)),
++            cache_domain: Arc::new(OnceLock::new()),
+             file: None,
+             name: Some(name.to_string()),
+             shared: false,
+@@ -2034,7 +2033,7 @@ fn cow_clone_map_failure_restores_resources() -> bool {
+         page_size: PAGE_SIZE_4K,
+         mapping_id: allocate_mapping_id(),
+         pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
+-        cache_domain: Arc::new(Mutex::new(None)),
++        cache_domain: Arc::new(OnceLock::new()),
+         file: None,
+         name: Some("[cow-clone-rollback-test]".to_string()),
+         shared: false,
+@@ -3930,6 +3929,87 @@ mod tests {
+         parent.reset_uninstalled_for_loader().unwrap();
+     }
+
++    #[cfg(axtest)]
++    #[axtest::axtest]
++    fn private_mapping_domain_retries_failed_registration_and_shares_the_winner() {
++        use alloc::sync::Arc;
++        use core::sync::atomic::{AtomicUsize, Ordering};
++
++        use ax_fs_ng::file::{CacheMappingEndpoint, CachedFile};
++        use ax_lazyinit::OnceLock;
++        use ax_std::{
++            thread,
++            time::{Duration, Instant},
++        };
++        use axfs_ng_vfs::{Location, Mountpoint, NodePermission, VfsError};
++
++        use super::{FilePageDomain, registered_cache_domain};
++
++        let (filesystem, memory_fs) = crate::pseudofs::MemoryFs::new_with_handle();
++        let make_file = |name| {
++            let entry = memory_fs.create_anonymous_file(
++                name,
++                NodePermission::from_bits_truncate(0o600),
++                0,
++                0,
++            );
++            CachedFile::get_or_create(Location::new(Mountpoint::new_root(&filesystem), entry))
++                .unwrap()
++        };
++        let cache = make_file("registration-retry");
++        let owner = Arc::new(OnceLock::new());
++        {
++            // A real competing subscription forces EEXIST before publication.
++            let foreign: Arc<dyn CacheMappingEndpoint> =
++                FilePageDomain::get_or_create(&make_file("other-domain")).unwrap();
++            cache.install_mapping_endpoint(&foreign).unwrap();
++            assert!(matches!(
++                registered_cache_domain(&owner, || FilePageDomain::get_or_create(&cache)),
++                Err(crate::error::StarryError::Vfs(VfsError::AlreadyExists))
++            ));
++            assert!(owner.get().is_none());
++        }
++        let phase = Arc::new(AtomicUsize::new(0));
++        let first = {
++            let phase = phase.clone();
++            let cache = cache.clone();
++            let owner = owner.clone();
++            thread::spawn(move || {
++                registered_cache_domain(&owner, || {
++                    let domain = FilePageDomain::get_or_create(&cache)?;
++                    phase.store(1, Ordering::Release);
++                    let started = Instant::now();
++                    while phase.load(Ordering::Acquire) != 2 {
++                        assert!(
++                            started.elapsed() < Duration::from_secs(5),
++                            "other caller stalled in registration"
++                        );
++                        thread::yield_now();
++                    }
++                    Ok(domain)
++                })
++                .unwrap()
++                .clone()
++            })
++        };
++        let started = Instant::now();
++        while phase.load(Ordering::Acquire) != 1 {
++            assert!(
++                started.elapsed() < Duration::from_secs(5),
++                "first registration did not start"
++            );
++            thread::yield_now();
++        }
++        let winner =
++            registered_cache_domain(&owner, || FilePageDomain::get_or_create(&cache)).unwrap();
++        phase.store(2, Ordering::Release);
++        assert!(Arc::ptr_eq(winner, &first.join().unwrap()));
++        assert!(Arc::ptr_eq(
++            winner,
++            registered_cache_domain(&owner, || panic!("repeated subscription")).unwrap()
++        ));
++    }
++
+     #[cfg(axtest)]
+     #[axtest::axtest]
+     fn private_cache_reads_fork_cow_and_truncate_retire_cache_owners() {
+diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
+index 558f6ea137863993fba1ee356aec7ef22cd5cf87..d054d506d36b37ba63e251e44868c54787380de0 100644
+--- a/venuos/DEVELOPMENT.md
++++ b/venuos/DEVELOPMENT.md
+@@ -199,6 +199,8 @@
+
+ 82. `net/ax-net/src/{lib,listen_table,router,tcp}.rs` 和 ax-net、Starry 内核清单可为竞赛选配开启 IPv4 回环连接的 Minshall 发送策略。主动连接按源地址查路由，被动连接保留入接口并核对已接受的端点。开启时协议实现来自 `venuos/patches/smoltcp`，默认仍使用注册表包。
+
++现有 `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 接缝还负责私有文件映射的首次缓存域登记。VMA 分片与 fork 克隆共享一次发布的域，读缺页沿用逐页后备保留和失效检查。
++
+ ## 5. 登记与检查
+
+ - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index 5159f31f0347e7871aae04800d6725077dba7558..162812232aa1ec65ea9b4177d18c8fe2bc0975b5 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -638,3 +638,7 @@ Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/faul
+ `task/resources.rs::initial_nproc_limit` 复用启动分配器的空闲物理内存区间和 StarryOS 创建用户线程时配置的内核栈大小。总栈预算取内存的八分之一，线程数限制到 20 至 `FUTEX_TID_MASK`，再取一半作为初始软、硬上限。两个比赛架构的内核栈均为 256 KiB。该数值用于资源限制查询；按真实 UID 统计线程并在创建时执行配额是独立的实现工作。[Linux 6.12 初始化规则](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c#L1001)
+
+ `entry.rs` 在首个进程发布前设置初值。普通 `clone` 在调用者的资源限制写锁下读取 `RLIMIT_NPROC` 软、硬限值，并在发布子进程前设置其独立副本；同组线程共享同一个进程的资源限制表，`exec` 保留该表。已有 `syscall-test-prlimit64` 用例核对初始查询、子进程继承及显式零经 `exec` 后的结果。变更路径见开发规范第 4 节第 81 项。
++
++### 私有文件映射缓存域登记
++
++`os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 复用工作区的 `ax_lazyinit::OnceLock`。映射先完成可能阻塞或失败的文件缓存失效端点登记，再在短临界区发布首个成功的域。映射克隆共享该单元，回滚记录按原生命周期持有独立引用。初始化竞争与订阅失败可重试由 `private_mapping_domain_retries_failed_registration_and_shares_the_winner` 覆盖。

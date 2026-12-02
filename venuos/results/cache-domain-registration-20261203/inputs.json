@@ -1,0 +1,32 @@
+{
+  "base": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "shared_inputs": {
+    "initrd": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+    "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "disk": "be0679fae4d561ce87f120e8313ae951b815df59a6211d799b1a59d3e3969e4d",
+    "probe": "a3961a88b187627972f77568750e7d5cf1d376c97de65590dc912a1d40efb419",
+    "node": 0,
+    "cpus": "60-85",
+    "cpu": "rv64,svvptc=on",
+    "vcpus": 12,
+    "memory": "8G"
+  },
+  "raw_kernel_sha256": {
+    "control": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+    "candidate": "d2afe54b7055422a698536bf4cefa41419aa76a33b6c6ae01849b89dd77d7500"
+  },
+  "patches": {
+    "timed.patch": "c8c46411ab8cb19e20451b22a173f66daa437a1b6188e8adefc191d4e8408fad",
+    "tested.patch": "c8f9fe9a1b3414a9c301b412499d26ddf2c7b2c9a1957bf95c6c67e505b4414e"
+  },
+  "configuration": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml，两臂相同，无计数。",
+  "source_identity": "timed.patch 固定生产构建开始前的上游源码差异。tested.patch 加入确定性内核回归和接缝说明，生产行为相同。保留两份独立输入；不据此宣称所有构建的 ELF 字节相同。",
+  "decision": "8 线程三对都快，但中位改善2.4%，未达到预注册5%。保持生产实现。1线程中位快3.8%，8独立进程慢2.7%，4独立进程慢6.9%。",
+  "design": "私有文件映射登记成功后只会保留同一 FilePageDomain。候选复用 ax_lazyinit::OnceLock，先在可阻塞上下文完成可能失败的缓存端点注册，再在不可抢占短区间发布 Arc；失效后的 layout epoch、backing、逐页 reserve/finish 以及 MM 活件准入仍由既有所有者核验。",
+  "replay": [
+    "原始盘制备使用 9ad101ddb1af7db1cf97e675d7ec5f63578c3aff 的 venuos/results/shared-mm-20261203/replay/prepare.sh 12 \"$FROZEN_CONTEST_IMG\"。",
+    "在 b3c9a40b 两个独立 checkout 分别选择原码或 git apply \"$ARCHIVE/timed.patch\"，以 cargo xtask starry build --config venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml 构建。",
+    "使用 7918729978b6d0ad59c908aa70939a1b3b7b31f7 的 venuos/results/batch-window-20261203/replay-timing.py 对两个裸内核运行同一三对；将 evidence.tar.xz 解至 $RUNS 后，该脚本 --runs \"$RUNS\" --offline 可仅用串口和绑定复算。",
+    "测试在 b3c9a40b 应用 tested.patch，分别 cargo xtask ktest qemu -p starry-kernel --test axtest_kernel --profile release --arch \"$ARCH\" --config \"venuos/configs/build-$ARCH-qemu-private-read-around-minshall.toml\" --qemu-config \"$QEMU_TOML\" --features starry-kernel/venuos-fault-around-adaptive，QEMU 配置复用 79187299 的 ktest-riscv64.toml、ktest-loongarch64.toml。"
+  ]
+}

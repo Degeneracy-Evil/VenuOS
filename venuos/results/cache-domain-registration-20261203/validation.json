@@ -1,0 +1,25 @@
+{
+  "riscv64": {
+    "summary": "AXTEST_SUMMARY pass=258 fail=0 skip=0 total=258",
+    "cases": [
+      "private_mapping_domain_retries_failed_registration_and_shares_the_winner",
+      "private_cache_reads_fork_cow_and_truncate_retire_cache_owners"
+    ],
+    "sha256": "8326d47e5b40dfb4ef33d051651354a381551940e2d44ac28dce96ea4515e5ea"
+  },
+  "loongarch64": {
+    "summary": "AXTEST_SUMMARY pass=261 fail=0 skip=0 total=261",
+    "cases": [
+      "private_mapping_domain_retries_failed_registration_and_shares_the_winner",
+      "private_cache_reads_fork_cow_and_truncate_retire_cache_owners"
+    ],
+    "sha256": "84a01dcaa7752c63d77edf9ed2195a639a0fd6cc1f530646177cc369f27a5f3e"
+  },
+  "initial_test_build": {
+    "exit": 1,
+    "cause": "axtest 已为无返回类型函数自动补成功返回；首次测试额外写入尾表达式，宏展开失败。修复只删除多余测试语句。"
+  },
+  "clippy": {
+    "status": "running at initial archival of native timing and both architecture regression boots"
+  }
+}
