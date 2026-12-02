@@ -149,7 +149,7 @@
 
 63. `os/StarryOS/kernel/src/mm/aspace/mod.rs` 的保护验证可顺带判断完整同权限覆盖，默认关闭政策仅在无待确认 TLB 和无修复状态时保留原 PTE；原保护回滚用例覆盖 fork/COW 语义，设计见 `MOSSOS-PERFORMANCE.md` 第 72 节。
 
-64. `os/StarryOS/kernel/src/file/mod.rs` 与 `syscall/fs/{lock,mod}.rs`、`syscall/mod.rs` 可复用现有 flock StatePin，将有界状态查询放在关闭路径的全局 FD 扫描之前；新增入口仅 crate-private，公共释放签名及原清理/唤醒顺序不变。默认关闭政策和真实锁生命周期验证见 `MOSSOS-PERFORMANCE.md` 第 75 节。
+64. `os/StarryOS/kernel/src/file/mod.rs` 与 `syscall/fs/{lock,mod}.rs`、`syscall/mod.rs` 可复用现有 flock StatePin，将有界状态查询放在关闭路径的全局 FD 扫描之前；新增入口仅 crate-private，公共释放签名及原清理/唤醒顺序不变。默认关闭政策和真实锁生命周期验证见 `MOSSOS-PERFORMANCE.md` 第 75 节。 同一位置也可在描述符移出表后用 `Arc::get_mut` 判定文件无强弱别名，直接执行既有的最后描述符释放路径。
 
 65. `os/StarryOS/kernel/src/mm/aspace/vma.rs` 的保护更新可在边界完全不变时沿原位置复制更新 payload，并复用原坐标变换减少临时片段；原持久快照、聚合量和邻接合并保持，既有保护 successor 与 MM 回归验证，见 `MOSSOS-PERFORMANCE.md` 第 77 节。
 

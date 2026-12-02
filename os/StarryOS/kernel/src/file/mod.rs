@@ -960,7 +960,7 @@ fn notify_close_write(fd: &FileDescriptor) {
 /// `fd` is taken by value so the `Arc` actually drops before step 3 — a
 /// pre-drop wake would leave the waiter to re-check, see the OFD's
 /// `Weak` still alive, and sleep forever.
-pub fn release_locks_on_close(fd: FileDescriptor) {
+pub fn release_locks_on_close(mut fd: FileDescriptor) {
     let key = fd.inner.inode_key();
     let owner = current_user_task().as_thread().proc_data.identity().id();
     // Linux `filp_flush` runs `f_op->flush` on every fd-closing path (explicit
@@ -975,7 +975,10 @@ pub fn release_locks_on_close(fd: FileDescriptor) {
             crate::syscall::release_flock_after_last_descriptor(k, &fd.inner, || {
                 !fd_tables_contain_file(&fd.inner)
             });
-        } else if !fd_tables_contain_file(&fd.inner) {
+        } else if Arc::get_mut(&mut fd.inner).is_some() || !fd_tables_contain_file(&fd.inner) {
+            // An exclusively owned file description cannot occur in another
+            // descriptor table. With other strong or weak references the
+            // descriptor scan still decides whether this was the last close.
             crate::syscall::release_flock_lock(k, &fd.inner);
         }
     }

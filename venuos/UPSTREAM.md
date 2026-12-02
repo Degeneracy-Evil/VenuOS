@@ -11,6 +11,7 @@
 
 | 路径 | 类别 | 原因 | 引入提交 |
 | --- | --- | --- | --- |
+| `os/StarryOS/kernel/src/file/mod.rs` | perf | 关闭时先检查是否独占打开文件描述；存在强或弱别名时仍以完整 FD 表扫描判定最后一个描述符。借鉴 MossOS `87d4eded` 的关闭路径，在本项目使用标准库独占性检查。 | `perf(starry-kernel): skip the final descriptor scan for unaliased files` |
 | `os/StarryOS/kernel/src/syscall/fs/stat.rs` | perf | `statx` 逐字段填充零初始化输出并一次写回。参考 Anemone 828c9d2c 的 `fs/api/stat/statx.rs` 和 Linux v6.12 的 `cp_statx`，实现复用现有 `write_abi_fields`。 |
 | `fs/ax-fs-ng/src/fs_core/context.rs`、`test-suit/starryos/qemu/system/bugfix-bug-open-trailing-slash/src/main.c` | fix/test | 路径跟踪接口复用已有的目录终止检查，覆盖普通文件和带尾斜杠的符号链接在 fstatat/statx 下的返回值与类型。 | `fix(ax-fs-ng): honor trailing directory requirements in traced lookups` |
 | `Cargo.toml`、`Cargo.lock`、`net/ax-net/{Cargo.toml,src/{lib,listen_table,router,tcp}.rs}`、`os/StarryOS/kernel/Cargo.toml` | 竞赛选配 | 给已核实使用回环接口的 IPv4 TCP 连接选择本地 smoltcp 0.13.1 发送策略，保留默认发布版依赖。发布 SHA、0BSD 许可和改动范围见 `venuos/patches/smoltcp/ORIGIN.json`。选配构建中 ax-net 导出的协议类型来自该本地包。 | `perf(ax-net): enable Minshall TCP on competition loopback connections` |
