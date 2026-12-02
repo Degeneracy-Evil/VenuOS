@@ -1,0 +1,42 @@
+{
+  "original_source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "comparison": "Times are high64/high16 for native micro and original-production/high64 arms for miniCargo (ratio candidate/control). No official contest score was measured.",
+  "primary_gates": {
+    "one/1": 1.0035221157156577,
+    "open/1": 1.0599410356259238,
+    "many/1": 1.0083921052543383,
+    "one/8": 0.48666191299047445,
+    "open/8": 0.4837702889170235,
+    "many/8": 1.004284954175233
+  },
+  "first_gate_pass": false,
+  "open_single_repeat": [
+    1.0385897256828405,
+    0.9957729633679606,
+    0.7375041256260558
+  ],
+  "open_single_all_six_median": 1.0373284309911184,
+  "cargo_gate": {
+    "pairs": [
+      {
+        "cargo": 0.9625850340136055
+      },
+      {
+        "cargo": 1.0311926605504587
+      },
+      {
+        "cargo": 0.9945054945054944
+      }
+    ],
+    "median_ratios": {
+      "cargo": 0.9945054945054944
+    },
+    "eligible": false
+  },
+  "additional_heap_bytes_for_255": [
+    1272960,
+    1272960,
+    1272960
+  ],
+  "memory": "Three boots per mode and build. The recorded allocations count requested RustHeap bytes. /proc/meminfo2 does not identify a specific retaining Weak owner."
+}
