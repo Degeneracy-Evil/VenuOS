@@ -1,0 +1,1875 @@
+{
+  "order": "AB/BA/AB",
+  "count": 64,
+  "systems": [
+    {
+      "arch": "rv64",
+      "inputs": {
+        "source": {
+          "official_disk": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "probe": "1c982c9ed1dd0c8ef8418052c57e9e124eba615c4b0e87747a4c03e06bf25a7b",
+          "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+          "starry_manifest": "cb383748709917ad14eb329650a251445a3e67df9c5a30c1fd503e8488df380a",
+          "linux_manifest": "56aec568f3cde956811c1cd77a041f1f8218877851292d7616bbb150af847cfe",
+          "starry_kernel": {
+            "starryos": "0b1d980554a3ee96b85aa4a345cc944868979750814039ef8f1ac356bcb33651",
+            "starryos.bin": "0619b13e79094e3e7786fbfa0c5b44fbd1c6944d1de20483ebdfad9fd861a674",
+            "starryos.axbt": "4ff60285eb272c167d41551b520be47cb6cb0747cdac84452c1f817ca385cc98",
+            "starryos.axks": "4a913a5e3020f13913069d6db35fe1a41a711aab21dcf747fa969e909f2083bd",
+            "starryos.initramfs.cpio": "05b91208f92c865af498b73f41466944a2b833e601e18c098616d42ad53b7cb6"
+          },
+          "linux_kernel": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4"
+        },
+        "disk_sha256": "5198c416e8eb0f83713a42a063af9aabbc3c58139ed676519d3148e2412fe179"
+      },
+      "runs": [
+        "raw/rv64-1-starry",
+        "raw/rv64-1-linux",
+        "raw/rv64-2-linux",
+        "raw/rv64-2-starry",
+        "raw/rv64-3-starry",
+        "raw/rv64-3-linux"
+      ],
+      "measurements": {
+        "CLOCK/0//elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 3018.75,
+              "linux_ns_op": 2706.25,
+              "ratio": 1.115473441108545
+            },
+            {
+              "starry_ns_op": 2595.3125,
+              "linux_ns_op": 1657.8125,
+              "ratio": 1.5655042412818096
+            },
+            {
+              "starry_ns_op": 2662.5,
+              "linux_ns_op": 1803.125,
+              "ratio": 1.4766031195840554
+            }
+          ],
+          "median_ratio": 1.4766031195840554,
+          "median_starry_ns": 2662.5,
+          "median_linux_ns": 1803.125
+        },
+        "JOINT/16777216/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 118593.75,
+              "linux_ns_op": 22173.4375,
+              "ratio": 5.348460291734198
+            },
+            {
+              "starry_ns_op": 117884.375,
+              "linux_ns_op": 18821.875,
+              "ratio": 6.2631578947368425
+            },
+            {
+              "starry_ns_op": 115309.375,
+              "linux_ns_op": 18110.9375,
+              "ratio": 6.366836338538521
+            }
+          ],
+          "median_ratio": 6.2631578947368425,
+          "median_starry_ns": 117884.375,
+          "median_linux_ns": 18821.875
+        },
+        "JOINT/2097152/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 117512.5,
+              "linux_ns_op": 18485.9375,
+              "ratio": 6.356859098977263
+            },
+            {
+              "starry_ns_op": 118248.4375,
+              "linux_ns_op": 18398.4375,
+              "ratio": 6.427091295116773
+            },
+            {
+              "starry_ns_op": 116789.0625,
+              "linux_ns_op": 18806.25,
+              "ratio": 6.21011964107677
+            }
+          ],
+          "median_ratio": 6.356859098977263,
+          "median_starry_ns": 117512.5,
+          "median_linux_ns": 18485.9375
+        },
+        "JOINT/4096/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 122879.6875,
+              "linux_ns_op": 20468.75,
+              "ratio": 6.003282442748092
+            },
+            {
+              "starry_ns_op": 120592.1875,
+              "linux_ns_op": 18395.3125,
+              "ratio": 6.555593306718763
+            },
+            {
+              "starry_ns_op": 118884.375,
+              "linux_ns_op": 21857.8125,
+              "ratio": 5.4389877761098
+            }
+          ],
+          "median_ratio": 6.003282442748092,
+          "median_starry_ns": 120592.1875,
+          "median_linux_ns": 20468.75
+        },
+        "JOINT/65536/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 191820.3125,
+              "linux_ns_op": 16718.75,
+              "ratio": 11.473364485981309
+            },
+            {
+              "starry_ns_op": 184185.9375,
+              "linux_ns_op": 18096.875,
+              "ratio": 10.177775859091694
+            },
+            {
+              "starry_ns_op": 143101.5625,
+              "linux_ns_op": 15626.5625,
+              "ratio": 9.157584241575842
+            }
+          ],
+          "median_ratio": 10.177775859091694,
+          "median_starry_ns": 184185.9375,
+          "median_linux_ns": 16718.75
+        },
+        "SPLIT/16777216/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 48996.875,
+              "linux_ns_op": 9289.0625,
+              "ratio": 5.274684608915055
+            },
+            {
+              "starry_ns_op": 50914.0625,
+              "linux_ns_op": 10631.25,
+              "ratio": 4.789094650205762
+            },
+            {
+              "starry_ns_op": 48376.5625,
+              "linux_ns_op": 8228.125,
+              "ratio": 5.879415115837448
+            }
+          ],
+          "median_ratio": 5.274684608915055,
+          "median_starry_ns": 48996.875,
+          "median_linux_ns": 9289.0625
+        },
+        "SPLIT/16777216/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 80225.0,
+              "linux_ns_op": 11907.8125,
+              "ratio": 6.737173599265188
+            },
+            {
+              "starry_ns_op": 77403.125,
+              "linux_ns_op": 12495.3125,
+              "ratio": 6.194572964861823
+            },
+            {
+              "starry_ns_op": 77056.25,
+              "linux_ns_op": 15432.8125,
+              "ratio": 4.993014073099119
+            }
+          ],
+          "median_ratio": 6.194572964861823,
+          "median_starry_ns": 77403.125,
+          "median_linux_ns": 12495.3125
+        },
+        "SPLIT/16777216/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 59362.5,
+              "linux_ns_op": 3348.4375,
+              "ratio": 17.728418105459635
+            },
+            {
+              "starry_ns_op": 58687.5,
+              "linux_ns_op": 3090.625,
+              "ratio": 18.98887765419616
+            },
+            {
+              "starry_ns_op": 58471.875,
+              "linux_ns_op": 3200.0,
+              "ratio": 18.2724609375
+            }
+          ],
+          "median_ratio": 18.2724609375,
+          "median_starry_ns": 58687.5,
+          "median_linux_ns": 3200.0
+        },
+        "SPLIT/16777216/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 75096.875,
+              "linux_ns_op": 24846.875,
+              "ratio": 3.0223871211168407
+            },
+            {
+              "starry_ns_op": 74845.3125,
+              "linux_ns_op": 20868.75,
+              "ratio": 3.5864779874213837
+            },
+            {
+              "starry_ns_op": 72142.1875,
+              "linux_ns_op": 20229.6875,
+              "ratio": 3.566154321464432
+            }
+          ],
+          "median_ratio": 3.566154321464432,
+          "median_starry_ns": 74845.3125,
+          "median_linux_ns": 20868.75
+        },
+        "SPLIT/16777216/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 176335.9375,
+              "linux_ns_op": 99551.5625,
+              "ratio": 1.7713025599171284
+            },
+            {
+              "starry_ns_op": 165196.875,
+              "linux_ns_op": 89540.625,
+              "ratio": 1.8449377028583394
+            },
+            {
+              "starry_ns_op": 163221.875,
+              "linux_ns_op": 94100.0,
+              "ratio": 1.734557651434644
+            }
+          ],
+          "median_ratio": 1.7713025599171284,
+          "median_starry_ns": 165196.875,
+          "median_linux_ns": 94100.0
+        },
+        "SPLIT/16777216/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 64698.4375,
+              "linux_ns_op": 6689.0625,
+              "ratio": 9.672272833450128
+            },
+            {
+              "starry_ns_op": 65164.0625,
+              "linux_ns_op": 7954.6875,
+              "ratio": 8.191907287369869
+            },
+            {
+              "starry_ns_op": 62960.9375,
+              "linux_ns_op": 7279.6875,
+              "ratio": 8.648851684910925
+            }
+          ],
+          "median_ratio": 8.648851684910925,
+          "median_starry_ns": 64698.4375,
+          "median_linux_ns": 7279.6875
+        },
+        "SPLIT/16777216/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 50887.5,
+              "linux_ns_op": 10253.125,
+              "ratio": 4.963120999695215
+            },
+            {
+              "starry_ns_op": 56459.375,
+              "linux_ns_op": 9009.375,
+              "ratio": 6.266736038848422
+            },
+            {
+              "starry_ns_op": 49101.5625,
+              "linux_ns_op": 8626.5625,
+              "ratio": 5.691903640644811
+            }
+          ],
+          "median_ratio": 5.691903640644811,
+          "median_starry_ns": 50887.5,
+          "median_linux_ns": 9009.375
+        },
+        "SPLIT/16777216/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 79696.875,
+              "linux_ns_op": 14207.8125,
+              "ratio": 5.609369844935665
+            },
+            {
+              "starry_ns_op": 87056.25,
+              "linux_ns_op": 12928.125,
+              "ratio": 6.733865119651922
+            },
+            {
+              "starry_ns_op": 76118.75,
+              "linux_ns_op": 12910.9375,
+              "ratio": 5.895679535277744
+            }
+          ],
+          "median_ratio": 5.895679535277744,
+          "median_starry_ns": 79696.875,
+          "median_linux_ns": 12928.125
+        },
+        "SPLIT/16777216/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 59320.3125,
+              "linux_ns_op": 3389.0625,
+              "ratio": 17.503457814661136
+            },
+            {
+              "starry_ns_op": 69667.1875,
+              "linux_ns_op": 3145.3125,
+              "ratio": 22.149528067560855
+            },
+            {
+              "starry_ns_op": 56990.625,
+              "linux_ns_op": 3160.9375,
+              "ratio": 18.029658922392485
+            }
+          ],
+          "median_ratio": 18.029658922392485,
+          "median_starry_ns": 59320.3125,
+          "median_linux_ns": 3160.9375
+        },
+        "SPLIT/2097152/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 49401.5625,
+              "linux_ns_op": 9053.125,
+              "ratio": 5.45685191577494
+            },
+            {
+              "starry_ns_op": 49978.125,
+              "linux_ns_op": 9945.3125,
+              "ratio": 5.025294579732915
+            },
+            {
+              "starry_ns_op": 49414.0625,
+              "linux_ns_op": 8435.9375,
+              "ratio": 5.857566215965919
+            }
+          ],
+          "median_ratio": 5.45685191577494,
+          "median_starry_ns": 49414.0625,
+          "median_linux_ns": 9053.125
+        },
+        "SPLIT/2097152/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 77495.3125,
+              "linux_ns_op": 12885.9375,
+              "ratio": 6.013944464653814
+            },
+            {
+              "starry_ns_op": 79139.0625,
+              "linux_ns_op": 12631.25,
+              "ratio": 6.265338941118259
+            },
+            {
+              "starry_ns_op": 76550.0,
+              "linux_ns_op": 11859.375,
+              "ratio": 6.454808959156785
+            }
+          ],
+          "median_ratio": 6.265338941118259,
+          "median_starry_ns": 77495.3125,
+          "median_linux_ns": 12631.25
+        },
+        "SPLIT/2097152/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 58439.0625,
+              "linux_ns_op": 3625.0,
+              "ratio": 16.12112068965517
+            },
+            {
+              "starry_ns_op": 59892.1875,
+              "linux_ns_op": 3368.75,
+              "ratio": 17.778756957328387
+            },
+            {
+              "starry_ns_op": 59625.0,
+              "linux_ns_op": 3440.625,
+              "ratio": 17.329700272479563
+            }
+          ],
+          "median_ratio": 17.329700272479563,
+          "median_starry_ns": 59625.0,
+          "median_linux_ns": 3440.625
+        },
+        "SPLIT/2097152/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 86346.875,
+              "linux_ns_op": 23190.625,
+              "ratio": 3.7233526478911196
+            },
+            {
+              "starry_ns_op": 72120.3125,
+              "linux_ns_op": 22579.6875,
+              "ratio": 3.1940350148778633
+            },
+            {
+              "starry_ns_op": 75715.625,
+              "linux_ns_op": 20235.9375,
+              "ratio": 3.7416415720793763
+            }
+          ],
+          "median_ratio": 3.7233526478911196,
+          "median_starry_ns": 75715.625,
+          "median_linux_ns": 22579.6875
+        },
+        "SPLIT/2097152/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 189915.625,
+              "linux_ns_op": 100445.3125,
+              "ratio": 1.8907365637395972
+            },
+            {
+              "starry_ns_op": 161654.6875,
+              "linux_ns_op": 90001.5625,
+              "ratio": 1.796132011597021
+            },
+            {
+              "starry_ns_op": 170409.375,
+              "linux_ns_op": 100785.9375,
+              "ratio": 1.6908050788335427
+            }
+          ],
+          "median_ratio": 1.796132011597021,
+          "median_starry_ns": 170409.375,
+          "median_linux_ns": 100445.3125
+        },
+        "SPLIT/2097152/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 70704.6875,
+              "linux_ns_op": 6423.4375,
+              "ratio": 11.00729749452688
+            },
+            {
+              "starry_ns_op": 63543.75,
+              "linux_ns_op": 6200.0,
+              "ratio": 10.24899193548387
+            },
+            {
+              "starry_ns_op": 66446.875,
+              "linux_ns_op": 6157.8125,
+              "ratio": 10.790662268459782
+            }
+          ],
+          "median_ratio": 10.790662268459782,
+          "median_starry_ns": 66446.875,
+          "median_linux_ns": 6200.0
+        },
+        "SPLIT/2097152/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 48334.375,
+              "linux_ns_op": 9470.3125,
+              "ratio": 5.103778254413463
+            },
+            {
+              "starry_ns_op": 50737.5,
+              "linux_ns_op": 8921.875,
+              "ratio": 5.686865148861647
+            },
+            {
+              "starry_ns_op": 49615.625,
+              "linux_ns_op": 8771.875,
+              "ratio": 5.6562166013537585
+            }
+          ],
+          "median_ratio": 5.6562166013537585,
+          "median_starry_ns": 49615.625,
+          "median_linux_ns": 8921.875
+        },
+        "SPLIT/2097152/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 79392.1875,
+              "linux_ns_op": 11609.375,
+              "ratio": 6.838627187079408
+            },
+            {
+              "starry_ns_op": 78206.25,
+              "linux_ns_op": 11848.4375,
+              "ratio": 6.600553870499803
+            },
+            {
+              "starry_ns_op": 76435.9375,
+              "linux_ns_op": 14885.9375,
+              "ratio": 5.134774850425107
+            }
+          ],
+          "median_ratio": 6.600553870499803,
+          "median_starry_ns": 78206.25,
+          "median_linux_ns": 11848.4375
+        },
+        "SPLIT/2097152/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 58093.75,
+              "linux_ns_op": 3298.4375,
+              "ratio": 17.61250592136428
+            },
+            {
+              "starry_ns_op": 59770.3125,
+              "linux_ns_op": 3090.625,
+              "ratio": 19.33923154701719
+            },
+            {
+              "starry_ns_op": 59270.3125,
+              "linux_ns_op": 8651.5625,
+              "ratio": 6.850821744627054
+            }
+          ],
+          "median_ratio": 17.61250592136428,
+          "median_starry_ns": 59270.3125,
+          "median_linux_ns": 3298.4375
+        },
+        "SPLIT/4096/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 48657.8125,
+              "linux_ns_op": 10428.125,
+              "ratio": 4.666017380881031
+            },
+            {
+              "starry_ns_op": 49526.5625,
+              "linux_ns_op": 11339.0625,
+              "ratio": 4.367782830370676
+            },
+            {
+              "starry_ns_op": 47967.1875,
+              "linux_ns_op": 8651.5625,
+              "ratio": 5.544338089217988
+            }
+          ],
+          "median_ratio": 4.666017380881031,
+          "median_starry_ns": 48657.8125,
+          "median_linux_ns": 10428.125
+        },
+        "SPLIT/4096/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 80750.0,
+              "linux_ns_op": 14042.1875,
+              "ratio": 5.750528541226216
+            },
+            {
+              "starry_ns_op": 78067.1875,
+              "linux_ns_op": 10070.3125,
+              "ratio": 7.752211016291699
+            },
+            {
+              "starry_ns_op": 75579.6875,
+              "linux_ns_op": 10282.8125,
+              "ratio": 7.350098769184014
+            }
+          ],
+          "median_ratio": 7.350098769184014,
+          "median_starry_ns": 78067.1875,
+          "median_linux_ns": 10282.8125
+        },
+        "SPLIT/4096/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 61601.5625,
+              "linux_ns_op": 4151.5625,
+              "ratio": 14.838163342115168
+            },
+            {
+              "starry_ns_op": 60904.6875,
+              "linux_ns_op": 3859.375,
+              "ratio": 15.780971659919029
+            },
+            {
+              "starry_ns_op": 60446.875,
+              "linux_ns_op": 3693.75,
+              "ratio": 16.364636209813874
+            }
+          ],
+          "median_ratio": 15.780971659919029,
+          "median_starry_ns": 60904.6875,
+          "median_linux_ns": 3859.375
+        },
+        "SPLIT/4096/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 127318.75,
+              "linux_ns_op": 21681.25,
+              "ratio": 5.872297492072644
+            },
+            {
+              "starry_ns_op": 119629.6875,
+              "linux_ns_op": 19592.1875,
+              "ratio": 6.105989313342372
+            },
+            {
+              "starry_ns_op": 120615.625,
+              "linux_ns_op": 21150.0,
+              "ratio": 5.702866430260047
+            }
+          ],
+          "median_ratio": 5.872297492072644,
+          "median_starry_ns": 120615.625,
+          "median_linux_ns": 21150.0
+        },
+        "SPLIT/4096/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 132378.125,
+              "linux_ns_op": 72017.1875,
+              "ratio": 1.8381462758456097
+            },
+            {
+              "starry_ns_op": 125918.75,
+              "linux_ns_op": 66101.5625,
+              "ratio": 1.9049284954497105
+            },
+            {
+              "starry_ns_op": 122895.3125,
+              "linux_ns_op": 67123.4375,
+              "ratio": 1.8308852626923346
+            }
+          ],
+          "median_ratio": 1.8381462758456097,
+          "median_starry_ns": 125918.75,
+          "median_linux_ns": 67123.4375
+        },
+        "SPLIT/4096/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 62187.5,
+              "linux_ns_op": 6168.75,
+              "ratio": 10.081053698074975
+            },
+            {
+              "starry_ns_op": 60882.8125,
+              "linux_ns_op": 5618.75,
+              "ratio": 10.835650723025584
+            },
+            {
+              "starry_ns_op": 59903.125,
+              "linux_ns_op": 5707.8125,
+              "ratio": 10.494935669312893
+            }
+          ],
+          "median_ratio": 10.494935669312893,
+          "median_starry_ns": 60882.8125,
+          "median_linux_ns": 5707.8125
+        },
+        "SPLIT/4096/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 141189.0625,
+              "linux_ns_op": 9584.375,
+              "ratio": 14.731170524942941
+            },
+            {
+              "starry_ns_op": 114210.9375,
+              "linux_ns_op": 9100.0,
+              "ratio": 12.550652472527473
+            },
+            {
+              "starry_ns_op": 115989.0625,
+              "linux_ns_op": 10731.25,
+              "ratio": 10.808532323820618
+            }
+          ],
+          "median_ratio": 12.550652472527473,
+          "median_starry_ns": 115989.0625,
+          "median_linux_ns": 9584.375
+        },
+        "SPLIT/4096/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 139156.25,
+              "linux_ns_op": 12856.25,
+              "ratio": 10.824015556635878
+            },
+            {
+              "starry_ns_op": 118315.625,
+              "linux_ns_op": 9909.375,
+              "ratio": 11.939766635130873
+            },
+            {
+              "starry_ns_op": 113614.0625,
+              "linux_ns_op": 10260.9375,
+              "ratio": 11.072483630272576
+            }
+          ],
+          "median_ratio": 11.072483630272576,
+          "median_starry_ns": 118315.625,
+          "median_linux_ns": 10260.9375
+        },
+        "SPLIT/4096/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 72209.375,
+              "linux_ns_op": 3321.875,
+              "ratio": 21.737535277516464
+            },
+            {
+              "starry_ns_op": 63017.1875,
+              "linux_ns_op": 3096.875,
+              "ratio": 20.348637739656912
+            },
+            {
+              "starry_ns_op": 61639.0625,
+              "linux_ns_op": 3162.5,
+              "ratio": 19.490612648221344
+            }
+          ],
+          "median_ratio": 20.348637739656912,
+          "median_starry_ns": 63017.1875,
+          "median_linux_ns": 3162.5
+        },
+        "SPLIT/65536/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 51610.9375,
+              "linux_ns_op": 9228.125,
+              "ratio": 5.592786996274975
+            },
+            {
+              "starry_ns_op": 51632.8125,
+              "linux_ns_op": 8634.375,
+              "ratio": 5.979913137893594
+            },
+            {
+              "starry_ns_op": 50232.8125,
+              "linux_ns_op": 11864.0625,
+              "ratio": 4.234031344659555
+            }
+          ],
+          "median_ratio": 5.592786996274975,
+          "median_starry_ns": 51610.9375,
+          "median_linux_ns": 9228.125
+        },
+        "SPLIT/65536/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 101137.5,
+              "linux_ns_op": 13542.1875,
+              "ratio": 7.468328141225338
+            },
+            {
+              "starry_ns_op": 102340.625,
+              "linux_ns_op": 9823.4375,
+              "ratio": 10.41800540798473
+            },
+            {
+              "starry_ns_op": 100454.6875,
+              "linux_ns_op": 10326.5625,
+              "ratio": 9.727795430473597
+            }
+          ],
+          "median_ratio": 9.727795430473597,
+          "median_starry_ns": 101137.5,
+          "median_linux_ns": 10326.5625
+        },
+        "SPLIT/65536/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 82635.9375,
+              "linux_ns_op": 3437.5,
+              "ratio": 24.039545454545454
+            },
+            {
+              "starry_ns_op": 83417.1875,
+              "linux_ns_op": 3117.1875,
+              "ratio": 26.760401002506267
+            },
+            {
+              "starry_ns_op": 81917.1875,
+              "linux_ns_op": 3185.9375,
+              "ratio": 25.712113781265327
+            }
+          ],
+          "median_ratio": 25.712113781265327,
+          "median_starry_ns": 82635.9375,
+          "median_linux_ns": 3185.9375
+        },
+        "SPLIT/65536/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 504590.625,
+              "linux_ns_op": 25054.6875,
+              "ratio": 20.13956969130028
+            },
+            {
+              "starry_ns_op": 508528.125,
+              "linux_ns_op": 19542.1875,
+              "ratio": 26.022067642120412
+            },
+            {
+              "starry_ns_op": 514298.4375,
+              "linux_ns_op": 19103.125,
+              "ratio": 26.922214951742188
+            }
+          ],
+          "median_ratio": 26.022067642120412,
+          "median_starry_ns": 508528.125,
+          "median_linux_ns": 19542.1875
+        },
+        "SPLIT/65536/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 283092.1875,
+              "linux_ns_op": 79348.4375,
+              "ratio": 3.5677096666207193
+            },
+            {
+              "starry_ns_op": 282310.9375,
+              "linux_ns_op": 65171.875,
+              "ratio": 4.331790937425078
+            },
+            {
+              "starry_ns_op": 287382.8125,
+              "linux_ns_op": 67756.25,
+              "ratio": 4.241421455585278
+            }
+          ],
+          "median_ratio": 4.241421455585278,
+          "median_starry_ns": 283092.1875,
+          "median_linux_ns": 67756.25
+        },
+        "SPLIT/65536/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 88468.75,
+              "linux_ns_op": 9331.25,
+              "ratio": 9.480910917615539
+            },
+            {
+              "starry_ns_op": 89346.875,
+              "linux_ns_op": 5506.25,
+              "ratio": 16.22644721906924
+            },
+            {
+              "starry_ns_op": 87075.0,
+              "linux_ns_op": 5810.9375,
+              "ratio": 14.984673299273998
+            }
+          ],
+          "median_ratio": 14.984673299273998,
+          "median_starry_ns": 88468.75,
+          "median_linux_ns": 5810.9375
+        },
+        "SPLIT/65536/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 494287.5,
+              "linux_ns_op": 9676.5625,
+              "ratio": 51.080897787824966
+            },
+            {
+              "starry_ns_op": 498904.6875,
+              "linux_ns_op": 9082.8125,
+              "ratio": 54.92843626354722
+            },
+            {
+              "starry_ns_op": 506856.25,
+              "linux_ns_op": 8610.9375,
+              "ratio": 58.861912538559245
+            }
+          ],
+          "median_ratio": 54.92843626354722,
+          "median_starry_ns": 498904.6875,
+          "median_linux_ns": 9082.8125
+        },
+        "SPLIT/65536/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 272565.625,
+              "linux_ns_op": 11073.4375,
+              "ratio": 24.614364329053195
+            },
+            {
+              "starry_ns_op": 268231.25,
+              "linux_ns_op": 10089.0625,
+              "ratio": 26.586340405761188
+            },
+            {
+              "starry_ns_op": 272787.5,
+              "linux_ns_op": 9968.75,
+              "ratio": 27.364263322884014
+            }
+          ],
+          "median_ratio": 26.586340405761188,
+          "median_starry_ns": 272565.625,
+          "median_linux_ns": 10089.0625
+        },
+        "SPLIT/65536/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 89535.9375,
+              "linux_ns_op": 3706.25,
+              "ratio": 24.158094435075885
+            },
+            {
+              "starry_ns_op": 89617.1875,
+              "linux_ns_op": 5556.25,
+              "ratio": 16.129077615298087
+            },
+            {
+              "starry_ns_op": 88740.625,
+              "linux_ns_op": 3317.1875,
+              "ratio": 26.75176636834668
+            }
+          ],
+          "median_ratio": 24.158094435075885,
+          "median_starry_ns": 89535.9375,
+          "median_linux_ns": 3706.25
+        }
+      }
+    },
+    {
+      "arch": "la64",
+      "inputs": {
+        "source": {
+          "official_disk": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+          "probe": "89f2e2c3f6f5859dc42b1e987ec7517aee7a1aa8b0a868ab0c778fc003bcdd97",
+          "qemu": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+          "starry_manifest": "cb383748709917ad14eb329650a251445a3e67df9c5a30c1fd503e8488df380a",
+          "linux_manifest": "c06b76265f327cc1a8cb30d8efe48088970b63c4da0bf69ede53187258439dc2",
+          "starry_kernel": {
+            "starryos": "0fac96415aeef25de9f7d5559ce94ed428ca88beb0ea4889744f46cf5d3a39fa",
+            "starryos.bin": "1f6ea67ebeff3189d885b2b8418717600e8b4a5bfffcf3c4ee4bb9b2da9a82bc",
+            "starryos.axbt": "0edc0b0c7da02a01b7f7e83c7d39f029308bda86ed923dcada7d95e356e18357",
+            "starryos.axks": "01d8653131a09a5d5c3ab3bab72b9ea20b27f06efe05bdab2ce3c7c1673f4e84",
+            "starryos.initramfs.cpio": "6a00e7fc7c2500b53b2019387eb5ec210f645b24a02bbc13d6b3af8745fc2547",
+            "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+            "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+            "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "1f6ea67ebeff3189d885b2b8418717600e8b4a5bfffcf3c4ee4bb9b2da9a82bc"
+          },
+          "linux_kernel": "c080a17a672a8259788c9edf2bb3a705cc54d51460a75e92e2ccd5f53685f2f8"
+        },
+        "disk_sha256": "266134225b086c793eda40757ea03b55207e98a65daa6dec30bb07b53f1dac41"
+      },
+      "runs": [
+        "raw/la64-1-starry",
+        "raw/la64-1-linux",
+        "raw/la64-2-linux",
+        "raw/la64-2-starry",
+        "raw/la64-3-starry",
+        "raw/la64-3-linux"
+      ],
+      "measurements": {
+        "CLOCK/0//elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 1281.875,
+              "linux_ns_op": 318.90625,
+              "ratio": 4.019598236158746
+            },
+            {
+              "starry_ns_op": 1312.65625,
+              "linux_ns_op": 348.28125,
+              "ratio": 3.768954688200987
+            },
+            {
+              "starry_ns_op": 1307.1875,
+              "linux_ns_op": 329.21875,
+              "ratio": 3.970574276222117
+            }
+          ],
+          "median_ratio": 3.970574276222117,
+          "median_starry_ns": 1307.1875,
+          "median_linux_ns": 329.21875
+        },
+        "JOINT/16777216/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 209993.59375,
+              "linux_ns_op": 10212.34375,
+              "ratio": 20.562722807876497
+            },
+            {
+              "starry_ns_op": 211963.90625,
+              "linux_ns_op": 9376.71875,
+              "ratio": 22.60533902117945
+            },
+            {
+              "starry_ns_op": 216700.0,
+              "linux_ns_op": 9917.65625,
+              "ratio": 21.849920438611694
+            }
+          ],
+          "median_ratio": 21.849920438611694,
+          "median_starry_ns": 211963.90625,
+          "median_linux_ns": 9917.65625
+        },
+        "JOINT/2097152/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 210315.625,
+              "linux_ns_op": 9509.0625,
+              "ratio": 22.117388018009137
+            },
+            {
+              "starry_ns_op": 213314.53125,
+              "linux_ns_op": 9536.40625,
+              "ratio": 22.36844002424918
+            },
+            {
+              "starry_ns_op": 214596.71875,
+              "linux_ns_op": 10628.4375,
+              "ratio": 20.190805915733144
+            }
+          ],
+          "median_ratio": 22.117388018009137,
+          "median_starry_ns": 213314.53125,
+          "median_linux_ns": 9536.40625
+        },
+        "JOINT/4096/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 122347.1875,
+              "linux_ns_op": 15055.9375,
+              "ratio": 8.126175304593287
+            },
+            {
+              "starry_ns_op": 111127.03125,
+              "linux_ns_op": 10413.75,
+              "ratio": 10.671182931220741
+            },
+            {
+              "starry_ns_op": 113498.125,
+              "linux_ns_op": 13052.34375,
+              "ratio": 8.695612617465732
+            }
+          ],
+          "median_ratio": 8.695612617465732,
+          "median_starry_ns": 113498.125,
+          "median_linux_ns": 13052.34375
+        },
+        "JOINT/65536/none/elapsed_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 158068.59375,
+              "linux_ns_op": 9261.875,
+              "ratio": 17.06658681422498
+            },
+            {
+              "starry_ns_op": 159822.65625,
+              "linux_ns_op": 10548.75,
+              "ratio": 15.150862068965518
+            },
+            {
+              "starry_ns_op": 160424.6875,
+              "linux_ns_op": 8872.34375,
+              "ratio": 18.08143282320413
+            }
+          ],
+          "median_ratio": 17.06658681422498,
+          "median_starry_ns": 159822.65625,
+          "median_linux_ns": 9261.875
+        },
+        "SPLIT/16777216/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 83865.9375,
+              "linux_ns_op": 4445.9375,
+              "ratio": 18.863498980811134
+            },
+            {
+              "starry_ns_op": 83178.59375,
+              "linux_ns_op": 4301.71875,
+              "ratio": 19.336130180523774
+            },
+            {
+              "starry_ns_op": 86567.1875,
+              "linux_ns_op": 4096.09375,
+              "ratio": 21.134083539958038
+            }
+          ],
+          "median_ratio": 19.336130180523774,
+          "median_starry_ns": 83865.9375,
+          "median_linux_ns": 4301.71875
+        },
+        "SPLIT/16777216/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 139410.15625,
+              "linux_ns_op": 5842.65625,
+              "ratio": 23.86074933811141
+            },
+            {
+              "starry_ns_op": 137502.96875,
+              "linux_ns_op": 4942.8125,
+              "ratio": 27.818770942656634
+            },
+            {
+              "starry_ns_op": 139142.65625,
+              "linux_ns_op": 5367.5,
+              "ratio": 25.923177689799722
+            }
+          ],
+          "median_ratio": 25.923177689799722,
+          "median_starry_ns": 139142.65625,
+          "median_linux_ns": 5367.5
+        },
+        "SPLIT/16777216/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 128243.4375,
+              "linux_ns_op": 3365.625,
+              "ratio": 38.10389972144847
+            },
+            {
+              "starry_ns_op": 131463.59375,
+              "linux_ns_op": 1015.46875,
+              "ratio": 129.46099399907678
+            },
+            {
+              "starry_ns_op": 137170.46875,
+              "linux_ns_op": 1076.71875,
+              "ratio": 127.39674938325352
+            }
+          ],
+          "median_ratio": 127.39674938325352,
+          "median_starry_ns": 131463.59375,
+          "median_linux_ns": 1076.71875
+        },
+        "SPLIT/16777216/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 91459.21875,
+              "linux_ns_op": 13312.96875,
+              "ratio": 6.869934157247984
+            },
+            {
+              "starry_ns_op": 94408.75,
+              "linux_ns_op": 13804.21875,
+              "ratio": 6.839123003610762
+            },
+            {
+              "starry_ns_op": 94222.65625,
+              "linux_ns_op": 10413.59375,
+              "ratio": 9.048044173031045
+            }
+          ],
+          "median_ratio": 6.869934157247984,
+          "median_starry_ns": 94222.65625,
+          "median_linux_ns": 13312.96875
+        },
+        "SPLIT/16777216/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 274193.28125,
+              "linux_ns_op": 756266.40625,
+              "ratio": 0.3625617626063897
+            },
+            {
+              "starry_ns_op": 268304.6875,
+              "linux_ns_op": 731775.15625,
+              "ratio": 0.3666490795819498
+            },
+            {
+              "starry_ns_op": 309150.15625,
+              "linux_ns_op": 60745.9375,
+              "ratio": 5.0892317901917306
+            }
+          ],
+          "median_ratio": 0.3666490795819498,
+          "median_starry_ns": 274193.28125,
+          "median_linux_ns": 731775.15625
+        },
+        "SPLIT/16777216/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 133591.5625,
+              "linux_ns_op": 6920.15625,
+              "ratio": 19.30470319944004
+            },
+            {
+              "starry_ns_op": 136605.0,
+              "linux_ns_op": 3078.125,
+              "ratio": 44.37928934010152
+            },
+            {
+              "starry_ns_op": 138741.40625,
+              "linux_ns_op": 3917.34375,
+              "ratio": 35.417215109090186
+            }
+          ],
+          "median_ratio": 35.417215109090186,
+          "median_starry_ns": 136605.0,
+          "median_linux_ns": 3917.34375
+        },
+        "SPLIT/16777216/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 82890.46875,
+              "linux_ns_op": 4576.71875,
+              "ratio": 18.11133112560172
+            },
+            {
+              "starry_ns_op": 83992.8125,
+              "linux_ns_op": 4505.625,
+              "ratio": 18.641767235400195
+            },
+            {
+              "starry_ns_op": 85737.34375,
+              "linux_ns_op": 4207.8125,
+              "ratio": 20.3757519494987
+            }
+          ],
+          "median_ratio": 18.641767235400195,
+          "median_starry_ns": 83992.8125,
+          "median_linux_ns": 4505.625
+        },
+        "SPLIT/16777216/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 137018.125,
+              "linux_ns_op": 5681.40625,
+              "ratio": 24.116938478039657
+            },
+            {
+              "starry_ns_op": 136033.125,
+              "linux_ns_op": 4965.625,
+              "ratio": 27.39496538703587
+            },
+            {
+              "starry_ns_op": 141407.34375,
+              "linux_ns_op": 5160.625,
+              "ratio": 27.40120503814945
+            }
+          ],
+          "median_ratio": 27.39496538703587,
+          "median_starry_ns": 137018.125,
+          "median_linux_ns": 5160.625
+        },
+        "SPLIT/16777216/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 128756.875,
+              "linux_ns_op": 1050.46875,
+              "ratio": 122.57087609698051
+            },
+            {
+              "starry_ns_op": 130569.53125,
+              "linux_ns_op": 2786.71875,
+              "ratio": 46.85421923184749
+            },
+            {
+              "starry_ns_op": 134527.1875,
+              "linux_ns_op": 1029.84375,
+              "ratio": 130.62873615536338
+            }
+          ],
+          "median_ratio": 122.57087609698051,
+          "median_starry_ns": 130569.53125,
+          "median_linux_ns": 1050.46875
+        },
+        "SPLIT/2097152/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 83046.25,
+              "linux_ns_op": 4479.21875,
+              "ratio": 18.540342554156346
+            },
+            {
+              "starry_ns_op": 85355.78125,
+              "linux_ns_op": 4172.65625,
+              "ratio": 20.45598202583786
+            },
+            {
+              "starry_ns_op": 83844.375,
+              "linux_ns_op": 4255.3125,
+              "ratio": 19.70345891165455
+            }
+          ],
+          "median_ratio": 19.70345891165455,
+          "median_starry_ns": 83844.375,
+          "median_linux_ns": 4255.3125
+        },
+        "SPLIT/2097152/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 134646.5625,
+              "linux_ns_op": 4848.75,
+              "ratio": 27.769334880123743
+            },
+            {
+              "starry_ns_op": 137147.03125,
+              "linux_ns_op": 4649.53125,
+              "ratio": 29.496958698793563
+            },
+            {
+              "starry_ns_op": 139070.9375,
+              "linux_ns_op": 4992.65625,
+              "ratio": 27.855099677651552
+            }
+          ],
+          "median_ratio": 27.855099677651552,
+          "median_starry_ns": 137147.03125,
+          "median_linux_ns": 4848.75
+        },
+        "SPLIT/2097152/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 131043.75,
+              "linux_ns_op": 1056.09375,
+              "ratio": 124.08344429649357
+            },
+            {
+              "starry_ns_op": 129798.59375,
+              "linux_ns_op": 1010.46875,
+              "ratio": 128.45384258543373
+            },
+            {
+              "starry_ns_op": 134487.03125,
+              "linux_ns_op": 1070.15625,
+              "ratio": 125.6704628412907
+            }
+          ],
+          "median_ratio": 125.6704628412907,
+          "median_starry_ns": 131043.75,
+          "median_linux_ns": 1056.09375
+        },
+        "SPLIT/2097152/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 93626.71875,
+              "linux_ns_op": 12747.8125,
+              "ratio": 7.344532150123796
+            },
+            {
+              "starry_ns_op": 93339.375,
+              "linux_ns_op": 12464.21875,
+              "ratio": 7.488586077647265
+            },
+            {
+              "starry_ns_op": 97317.03125,
+              "linux_ns_op": 10382.34375,
+              "ratio": 9.373320089695547
+            }
+          ],
+          "median_ratio": 7.488586077647265,
+          "median_starry_ns": 93626.71875,
+          "median_linux_ns": 12464.21875
+        },
+        "SPLIT/2097152/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 271520.3125,
+              "linux_ns_op": 761103.59375,
+              "ratio": 0.35674553993656005
+            },
+            {
+              "starry_ns_op": 270469.0625,
+              "linux_ns_op": 760152.65625,
+              "ratio": 0.35580887638317715
+            },
+            {
+              "starry_ns_op": 309023.75,
+              "linux_ns_op": 59005.15625,
+              "ratio": 5.237232974872429
+            }
+          ],
+          "median_ratio": 0.35674553993656005,
+          "median_starry_ns": 271520.3125,
+          "median_linux_ns": 760152.65625
+        },
+        "SPLIT/2097152/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 131913.4375,
+              "linux_ns_op": 3149.84375,
+              "ratio": 41.879359095193216
+            },
+            {
+              "starry_ns_op": 135228.125,
+              "linux_ns_op": 3106.875,
+              "ratio": 43.525447596057134
+            },
+            {
+              "starry_ns_op": 138150.15625,
+              "linux_ns_op": 4229.84375,
+              "ratio": 32.66081784935909
+            }
+          ],
+          "median_ratio": 41.879359095193216,
+          "median_starry_ns": 135228.125,
+          "median_linux_ns": 3149.84375
+        },
+        "SPLIT/2097152/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 82513.28125,
+              "linux_ns_op": 4552.96875,
+              "ratio": 18.122962352860426
+            },
+            {
+              "starry_ns_op": 82461.5625,
+              "linux_ns_op": 4315.46875,
+              "ratio": 19.108367428219704
+            },
+            {
+              "starry_ns_op": 86283.59375,
+              "linux_ns_op": 4413.4375,
+              "ratio": 19.550201798484743
+            }
+          ],
+          "median_ratio": 19.108367428219704,
+          "median_starry_ns": 82513.28125,
+          "median_linux_ns": 4413.4375
+        },
+        "SPLIT/2097152/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 136142.65625,
+              "linux_ns_op": 5185.15625,
+              "ratio": 26.25623022449902
+            },
+            {
+              "starry_ns_op": 138751.71875,
+              "linux_ns_op": 4698.59375,
+              "ratio": 29.530477869043263
+            },
+            {
+              "starry_ns_op": 138658.28125,
+              "linux_ns_op": 4799.84375,
+              "ratio": 28.88808229434552
+            }
+          ],
+          "median_ratio": 28.88808229434552,
+          "median_starry_ns": 138658.28125,
+          "median_linux_ns": 4799.84375
+        },
+        "SPLIT/2097152/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 131399.21875,
+              "linux_ns_op": 1060.9375,
+              "ratio": 123.8519882179676
+            },
+            {
+              "starry_ns_op": 132206.71875,
+              "linux_ns_op": 1017.5,
+              "ratio": 129.93289312039312
+            },
+            {
+              "starry_ns_op": 132507.65625,
+              "linux_ns_op": 1043.75,
+              "ratio": 126.95344311377245
+            }
+          ],
+          "median_ratio": 126.95344311377245,
+          "median_starry_ns": 132206.71875,
+          "median_linux_ns": 1043.75
+        },
+        "SPLIT/4096/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 45692.8125,
+              "linux_ns_op": 4747.65625,
+              "ratio": 9.6242883001481
+            },
+            {
+              "starry_ns_op": 47498.28125,
+              "linux_ns_op": 4359.84375,
+              "ratio": 10.894491631724188
+            },
+            {
+              "starry_ns_op": 47627.96875,
+              "linux_ns_op": 4655.46875,
+              "ratio": 10.230542037254573
+            }
+          ],
+          "median_ratio": 10.230542037254573,
+          "median_starry_ns": 47498.28125,
+          "median_linux_ns": 4655.46875
+        },
+        "SPLIT/4096/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 69983.59375,
+              "linux_ns_op": 5251.875,
+              "ratio": 13.325449244317506
+            },
+            {
+              "starry_ns_op": 68109.84375,
+              "linux_ns_op": 4910.625,
+              "ratio": 13.869893088965254
+            },
+            {
+              "starry_ns_op": 70655.625,
+              "linux_ns_op": 5061.875,
+              "ratio": 13.95838992468206
+            }
+          ],
+          "median_ratio": 13.869893088965254,
+          "median_starry_ns": 69983.59375,
+          "median_linux_ns": 5061.875
+        },
+        "SPLIT/4096/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 52818.125,
+              "linux_ns_op": 1660.46875,
+              "ratio": 31.809165333584268
+            },
+            {
+              "starry_ns_op": 51100.625,
+              "linux_ns_op": 1570.15625,
+              "ratio": 32.54492984376555
+            },
+            {
+              "starry_ns_op": 53421.40625,
+              "linux_ns_op": 1493.125,
+              "ratio": 35.778254499790705
+            }
+          ],
+          "median_ratio": 32.54492984376555,
+          "median_starry_ns": 52818.125,
+          "median_linux_ns": 1570.15625
+        },
+        "SPLIT/4096/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 52782.1875,
+              "linux_ns_op": 12515.46875,
+              "ratio": 4.21735602192287
+            },
+            {
+              "starry_ns_op": 55586.875,
+              "linux_ns_op": 12461.5625,
+              "ratio": 4.460666549640144
+            },
+            {
+              "starry_ns_op": 56788.4375,
+              "linux_ns_op": 12491.40625,
+              "ratio": 4.546200512852586
+            }
+          ],
+          "median_ratio": 4.460666549640144,
+          "median_starry_ns": 55586.875,
+          "median_linux_ns": 12491.40625
+        },
+        "SPLIT/4096/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 126052.34375,
+              "linux_ns_op": 760159.53125,
+              "ratio": 0.165823539096748
+            },
+            {
+              "starry_ns_op": 125311.25,
+              "linux_ns_op": 762085.9375,
+              "ratio": 0.1644319148718054
+            },
+            {
+              "starry_ns_op": 127096.71875,
+              "linux_ns_op": 54102.5,
+              "ratio": 2.3491838408576315
+            }
+          ],
+          "median_ratio": 0.165823539096748,
+          "median_starry_ns": 126052.34375,
+          "median_linux_ns": 760159.53125
+        },
+        "SPLIT/4096/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 56708.90625,
+              "linux_ns_op": 3220.3125,
+              "ratio": 17.60975254730713
+            },
+            {
+              "starry_ns_op": 54397.65625,
+              "linux_ns_op": 5115.46875,
+              "ratio": 10.633953388924525
+            },
+            {
+              "starry_ns_op": 55973.75,
+              "linux_ns_op": 4336.09375,
+              "ratio": 12.908796079420561
+            }
+          ],
+          "median_ratio": 12.908796079420561,
+          "median_starry_ns": 55973.75,
+          "median_linux_ns": 4336.09375
+        },
+        "SPLIT/4096/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 46119.53125,
+              "linux_ns_op": 4680.0,
+              "ratio": 9.854600694444445
+            },
+            {
+              "starry_ns_op": 47320.625,
+              "linux_ns_op": 4245.3125,
+              "ratio": 11.146558704453442
+            },
+            {
+              "starry_ns_op": 46891.5625,
+              "linux_ns_op": 4539.53125,
+              "ratio": 10.329604515884762
+            }
+          ],
+          "median_ratio": 10.329604515884762,
+          "median_starry_ns": 46891.5625,
+          "median_linux_ns": 4539.53125
+        },
+        "SPLIT/4096/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 68058.90625,
+              "linux_ns_op": 5227.1875,
+              "ratio": 13.020176959406946
+            },
+            {
+              "starry_ns_op": 69071.5625,
+              "linux_ns_op": 4819.0625,
+              "ratio": 14.332987484598924
+            },
+            {
+              "starry_ns_op": 70260.3125,
+              "linux_ns_op": 4819.53125,
+              "ratio": 14.578246069054952
+            }
+          ],
+          "median_ratio": 14.332987484598924,
+          "median_starry_ns": 69071.5625,
+          "median_linux_ns": 4819.53125
+        },
+        "SPLIT/4096/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 52532.96875,
+              "linux_ns_op": 1050.9375,
+              "ratio": 49.98676776687481
+            },
+            {
+              "starry_ns_op": 51025.15625,
+              "linux_ns_op": 1019.6875,
+              "ratio": 50.03999387067116
+            },
+            {
+              "starry_ns_op": 52229.6875,
+              "linux_ns_op": 1038.90625,
+              "ratio": 50.27372537223643
+            }
+          ],
+          "median_ratio": 50.03999387067116,
+          "median_starry_ns": 52229.6875,
+          "median_linux_ns": 1038.90625
+        },
+        "SPLIT/65536/none/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 44577.03125,
+              "linux_ns_op": 4219.53125,
+              "ratio": 10.564451027587484
+            },
+            {
+              "starry_ns_op": 46614.84375,
+              "linux_ns_op": 4009.53125,
+              "ratio": 11.626008339503526
+            },
+            {
+              "starry_ns_op": 47354.53125,
+              "linux_ns_op": 4317.34375,
+              "ratio": 10.968441243530817
+            }
+          ],
+          "median_ratio": 10.968441243530817,
+          "median_starry_ns": 46614.84375,
+          "median_linux_ns": 4219.53125
+        },
+        "SPLIT/65536/none/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 119438.28125,
+              "linux_ns_op": 5032.96875,
+              "ratio": 23.731178789854397
+            },
+            {
+              "starry_ns_op": 119617.5,
+              "linux_ns_op": 4724.53125,
+              "ratio": 25.318384760392895
+            },
+            {
+              "starry_ns_op": 121738.28125,
+              "linux_ns_op": 4562.5,
+              "ratio": 26.68236301369863
+            }
+          ],
+          "median_ratio": 25.318384760392895,
+          "median_starry_ns": 119617.5,
+          "median_linux_ns": 4724.53125
+        },
+        "SPLIT/65536/none/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 102872.34375,
+              "linux_ns_op": 1050.3125,
+              "ratio": 97.94451056233264
+            },
+            {
+              "starry_ns_op": 101367.96875,
+              "linux_ns_op": 1040.15625,
+              "ratio": 97.45455911071053
+            },
+            {
+              "starry_ns_op": 103530.15625,
+              "linux_ns_op": 1188.75,
+              "ratio": 87.09161409043112
+            }
+          ],
+          "median_ratio": 97.45455911071053,
+          "median_starry_ns": 102872.34375,
+          "median_linux_ns": 1050.3125
+        },
+        "SPLIT/65536/retained_protnone/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 53846.71875,
+              "linux_ns_op": 12407.34375,
+              "ratio": 4.339907061090332
+            },
+            {
+              "starry_ns_op": 57172.34375,
+              "linux_ns_op": 12087.8125,
+              "ratio": 4.72975104056255
+            },
+            {
+              "starry_ns_op": 56222.8125,
+              "linux_ns_op": 10335.15625,
+              "ratio": 5.439957668758032
+            }
+          ],
+          "median_ratio": 4.72975104056255,
+          "median_starry_ns": 56222.8125,
+          "median_linux_ns": 12087.8125
+        },
+        "SPLIT/65536/retained_protnone/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 179411.71875,
+              "linux_ns_op": 736801.5625,
+              "ratio": 0.24350073056475094
+            },
+            {
+              "starry_ns_op": 176888.28125,
+              "linux_ns_op": 736634.84375,
+              "ratio": 0.24013021207293386
+            },
+            {
+              "starry_ns_op": 180745.625,
+              "linux_ns_op": 32012.8125,
+              "ratio": 5.646040159701682
+            }
+          ],
+          "median_ratio": 0.24350073056475094,
+          "median_starry_ns": 179411.71875,
+          "median_linux_ns": 736634.84375
+        },
+        "SPLIT/65536/retained_protnone/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 106000.78125,
+              "linux_ns_op": 3119.6875,
+              "ratio": 33.97801262145648
+            },
+            {
+              "starry_ns_op": 105102.96875,
+              "linux_ns_op": 4951.875,
+              "ratio": 21.2248832512937
+            },
+            {
+              "starry_ns_op": 107015.78125,
+              "linux_ns_op": 2733.28125,
+              "ratio": 39.15286114445778
+            }
+          ],
+          "median_ratio": 33.97801262145648,
+          "median_starry_ns": 106000.78125,
+          "median_linux_ns": 3119.6875
+        },
+        "SPLIT/65536/untouched_rw/mmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 45871.40625,
+              "linux_ns_op": 4522.03125,
+              "ratio": 10.143982585259666
+            },
+            {
+              "starry_ns_op": 45950.0,
+              "linux_ns_op": 4212.1875,
+              "ratio": 10.908821129163885
+            },
+            {
+              "starry_ns_op": 46512.03125,
+              "linux_ns_op": 4418.28125,
+              "ratio": 10.527177564805319
+            }
+          ],
+          "median_ratio": 10.527177564805319,
+          "median_starry_ns": 45950.0,
+          "median_linux_ns": 4418.28125
+        },
+        "SPLIT/65536/untouched_rw/munmap_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 119727.65625,
+              "linux_ns_op": 4886.25,
+              "ratio": 24.502973906369917
+            },
+            {
+              "starry_ns_op": 119175.3125,
+              "linux_ns_op": 4592.34375,
+              "ratio": 25.9508693137355
+            },
+            {
+              "starry_ns_op": 120589.6875,
+              "linux_ns_op": 4734.84375,
+              "ratio": 25.468567468567468
+            }
+          ],
+          "median_ratio": 25.468567468567468,
+          "median_starry_ns": 119727.65625,
+          "median_linux_ns": 4734.84375
+        },
+        "SPLIT/65536/untouched_rw/repeated_hole_ns": {
+          "pairs": [
+            {
+              "starry_ns_op": 103523.59375,
+              "linux_ns_op": 1070.15625,
+              "ratio": 96.73689589721127
+            },
+            {
+              "starry_ns_op": 101752.8125,
+              "linux_ns_op": 1018.125,
+              "ratio": 99.94137507673419
+            },
+            {
+              "starry_ns_op": 104151.71875,
+              "linux_ns_op": 1061.40625,
+              "ratio": 98.12615928161343
+            }
+          ],
+          "median_ratio": 98.12615928161343,
+          "median_starry_ns": 103523.59375,
+          "median_linux_ns": 1061.40625
+        }
+      }
+    }
+  ]
+}

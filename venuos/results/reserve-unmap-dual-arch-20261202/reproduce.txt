@@ -1,0 +1,33 @@
+保留私有匿名区域的建立、首次解除与原址纯洞解除
+
+离线复核
+  cd <本归档目录>
+  sha256sum -c SHA256SUMS
+  python3 verify.py
+离线验证只需 Python 3 标准库。程序重新读取全部 gzip 串口、sha256、调度亲和、退出状态、客体语义检查，核对 12 次运行的 204 行、82 项指标和 246 个配对观测。results.json 的每项为 64 次操作总计除以 64；比值取同一轮的 Starry/Linux，再取三对中位数。raw/ 的 cmd.txt、guest-command.txt、affinity.json 和 result.json 保留当时的真值；identities/ 固定两架构 ELF/引导、QEMU、磁盘、源 manifest 和用户态探针摘要。
+
+重放
+  python3 replay.py --repo <VenuOS检出> --starry-assets <冻结目录下含rv64和la64的assets> \
+    --linux-rv64 <参考Linux的arch/riscv/boot/Image> --linux-la64 <参考Linux的arch/loongarch/boot/vmlinux.elf> \
+    --image-rv64 <sdcard-rv-pub.img> --image-la64 <sdcard-la-pub.img> \
+    --qemu-dir <竞赛QEMU-10.0.2的bin目录> --cross-root <含两套linux-musl-cross的目录> --output <新结果目录>
+可先加 --prepare-only，核对固定输入，重建并验证两个静态探针以及测试启动参数。完整运行需要项目 pinning 脚本支持的 NUMA node 1、QMP、debugfs、e2fsck 和写入两个私有磁盘的空间。各架构三对按 Starry/Linux、Linux/Starry、Starry/Linux 交错，单核客体任务位于 CPU0，RV8 核/LA12 核、8 GiB，原盘和内核保持只读。探针装入每架构相同的私有盘并以 snapshot=on 启动。重建私有盘会生成新的文件系统时间戳，readback 验证相同 guest ELF；SHA 固定的是每次测量的实际镜像。记录比较使用的 Starry 两个 ELF 均源于 99b8f20e0d3ad5a8f6852a7efa5a5fb19e55d806，参考 Linux 6.12.116 的内核输入说明见仓库 venuos/results/cagent-linux-reference-20261202/reproduce.txt。完全一致的重新执行须提供摘要匹配的工件，源码和原始上游镜像不足以代替冻结二进制。
+
+结果（每次操作，µs；三次运行中位数，不扣时钟成本）
+             | 长度       | Starry mmap | 首次解除 | 原址二次纯洞解除 | Linux mmap/首次解除/纯洞
+  RV64       | 4 KiB      | 48.66       | 78.07    | 60.90            | 10.43/10.28/3.86
+             | 64 KiB     | 51.61       | 101.14   | 82.64            | 9.23/10.33/3.19
+             | 2 MiB      | 49.41       | 77.50    | 59.62            | 9.05/12.63/3.44
+             | 16 MiB     | 49.00       | 77.40    | 58.69            | 9.29/12.50/3.20
+  LA64       | 4 KiB      | 47.50       | 69.98    | 52.82            | 4.66/5.06/1.57
+             | 64 KiB     | 46.61       | 119.62   | 102.87           | 4.22/4.72/1.05
+             | 2 MiB      | 83.84       | 137.15   | 131.04           | 4.26/4.85/1.06
+             | 16 MiB     | 83.87       | 139.14   | 131.46           | 4.30/5.37/1.08
+
+第一次调用覆盖刚建立的 PROT_NONE private-anon VMA，未触碰用户字节；第二次调用由同一个单线程进程立即在已经完整撤销的同址同长度区间执行，此时已是 VMA 空洞。没有构造一个整个进程生命周期中从未用过的虚拟地址，也没有记录匹配 PTE 或当前/远端 TLB 的硬件轨迹。SPLIT 是带边界计时和重复 syscall 的独立试验，不能把分段和当成 JOINT。时钟自身中位数为 RV Starry/Linux 2.66/1.80 µs，LA 1.31/0.33 µs；额外 syscall 模式的执行顺序固定。12 次 CHECK 均验证 holes、已驻留的 PROT_NONE、fork/COW、地址复用、2 MiB 对齐区部分解除。两架构的 Starry 各 3/3 接受 MADV_HUGEPAGE，两架构参考 Linux 各 3/3 返回 EINVAL（22）。两者的字节/邻页检查均通过；建议是否被接受不等于已安装巨页，真实巨页撤销见原有内核 ktest。
+
+收益与取舍
+  • 已测得的是两套系统的当前成本。64 KiB 首次解除减同址纯洞解除，RV 中位数相差 18.50 µs，LA 相差 16.75 µs；这还包含 VMA 树更新、backend 所有权和执行顺序的影响，无法将差额计为 empty-scan 的实际收益。重复纯洞时 backend 没有 VMA fragment，依然出现同类高成本。新数据不足以开启 empty-scan 竞争候选。
+  • 单以诊断器的 1000 个连续 64 KiB 纯洞调用计，若完全追平 Linux，观测的耗时差约 RV79.45 ms、LA101.82 ms。完整比赛未记录该种重复纯洞调用次数。历史 RV 的 1091 个普通和 1066 个 MAP_STACK 的 PROT_NONE 映射既可 mprotect 也可先使用，不能作为纯洞次数。
+  • 历史整编 sys_munmap 的可见样本上界 RV1.59%、LA1.92%；在能还原的 apply_unmap_pages_unpublished 路径，排除独立的 validate_unmap_range 后，剩下所有步骤共 RV18/97216 和 LA21/112501，各约0.019%直接可见内核样本，empty-scan 只是其子集。重算见 source/profile.py 与 historical-profile.json。采样不计间接 TLB/cache、未归属调用或 wall time；当前没有比赛得分收益数据。
+  • 当前未引入“纯洞直接成功”或“省略 TLB”。地址范围验证会抛出参数/修复状态错误。地址空间不是只有 VMA：受限区间需要同时核查 retained nonpresent/huge 叶、双向 mapping_slots、匿名 swap 和 backend 所有权。即使它们目前均为空，通用 unmap 仍经 mutation.rs::commit 的 fail-before-publish、needs_repair、分配 pending 槽、更新 active mask、检查相应 precondition、推进 epoch 并服务已发布的义务。已有 fault ticket 可能在锁外准备，也可能需要看到代次变化而重试；出错回滚和未消化的 TLB 义务需要独立证明。缺少一个现成的权威判定同时覆盖这些条件，故维持已有收据与退休顺序。单独的 empty-scan.patch 只短路无消费者的返回值，未编译或采用，见 empty-scan-proof.txt。
