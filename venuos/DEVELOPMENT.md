@@ -203,6 +203,8 @@
 
 `fs/rsext4/src/ext4/fs.rs`。已解析的 inode 查询与完整磁盘记录查询共享 inode 表定位、缓存和错误处理。
 
+* `fs/ax-fs-ng/src/fs_core/context.rs` 的目录跟踪路径解析复用末端目录检查。`test-suit/starryos/qemu/system/bugfix-bug-open-trailing-slash/src/main.c` 使用文件和符号链接验证带尾斜杠的元数据查询。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。
