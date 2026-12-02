@@ -1,0 +1,571 @@
+{
+  "source": "88f8be3f384916212731116dab0598e15c71c01b",
+  "unit": "guest CLOCK_MONOTONIC ns",
+  "metrics": [
+    "elapsed to parent return (includes scheduling)",
+    "elapsed through successful waitpid"
+  ],
+  "execution": "8 GiB, NUMA0 MPOL_BIND, each vCPU pins to its own physical core from CPU36 by steps of two, QEMU I/O on CPU0; guest task and forked child use vCPU0. Each boot uses snapshot=on and the same independent probe image per architecture.",
+  "probe": "10,000 resident 4-KiB pages, THP disabled. Every fork starts with parent PTEs dirtied outside the measurement. Exit child returns immediately. COW child verifies bytes and modifies and rechecks every page. Parent checks its bytes after timing. Empty precedes large mmap.",
+  "gate": "Per boot median of 7 including cold first sample, then paired candidate/control. All three exit through_wait ratios <1 with median <=0.95; empty and COW through_wait median <=1.03.",
+  "base_configs": {
+    "rv64": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml",
+    "la64": "venuos/configs/build-loongarch64-qemu-private-read-around-minshall.toml"
+  },
+  "candidate_only_feature": "starry-kernel/venuos-fork-slot-cursor",
+  "probe_source_sha256": "50c57eab5174d61f9144e65f293f5736f61c69fcd7b2a1c2a18360848f0ecb4c",
+  "measured_diff_sha256": "155169d3a1de48b0091bce57fea46d721d272c6b5a1fc464e94c4f62c08ff8a2",
+  "excluded_before_probe": [
+    {
+      "arch": "la64",
+      "attempt": "initial control launcher",
+      "exit": 127,
+      "error": "The RV /bin/busybox path did not exist in the LA image. Retried the exact same frozen kernel and probe with /glibc/busybox taskset 1.",
+      "serial_sha256": "2525e63dd4fae7fc007fe10cedb8c35b7c156c2a1a1a5e391955499f307a5ea8"
+    }
+  ],
+  "architectures": {
+    "rv64": {
+      "smp": 8,
+      "assets": {
+        "control": {
+          "qemu": "QEMU emulator version 10.0.2",
+          "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+          "official_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "probe_image_sha256": "92ba7c604939d25b5519d040d21f49865619b46e9a7fdd72ce7de35a4d3b020c",
+          "probe_elf_sha256": "8027553f12851e5065dd793c98c20e7bbffa2b20b92ae70cffd830d412e4f68b",
+          "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "kernel_files_sha256": {
+            "starryos": "0aba405b5a11a9099a4155ed709d70001f7b01ae8a46bfedad549bdb274be763",
+            "starryos.bin": "59c73d46ec8dc3fe1ecf75b5271ff9c5c38918e682e15fe276773e70894670dc",
+            "starryos.axbt": "211e989bcc42604d0d3783a79947b108dada7b6f802e3178d013708e02f11a3b",
+            "starryos.axks": "6146bd4ca6c9f6fc5efbede6769c987930481b5cad0a48f5a7b4087e630bbc09",
+            "starryos.initramfs.cpio": "824f9cf818145b831d6c65f6e308ab5b9d49e17f2202a43948426bca3e22487c"
+          }
+        },
+        "candidate": {
+          "qemu": "QEMU emulator version 10.0.2",
+          "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+          "official_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "probe_image_sha256": "92ba7c604939d25b5519d040d21f49865619b46e9a7fdd72ce7de35a4d3b020c",
+          "probe_elf_sha256": "8027553f12851e5065dd793c98c20e7bbffa2b20b92ae70cffd830d412e4f68b",
+          "config_sha256": "b4f8ff4e5f71269432711b0e08c7a649c153833800db8014abc5618fdbf71595",
+          "kernel_files_sha256": {
+            "starryos": "1bf28fc3f7b7f93b0218b6747c9f76a7efc137f47c3af63fe34ad438597d0106",
+            "starryos.bin": "a1fa2dddb233d7b0b671c22228dd62b7d895cddc42045e7930ea13a03751d421",
+            "starryos.axbt": "4f8da700803d484fd3ac2fd05925119a73a6ecff5c8d3ce2e3d2e9c5ad6862a9",
+            "starryos.axks": "c24636bd4631b4763ff1fca6c726df19ceed247181e0108ead94aff7be66b0e5",
+            "starryos.initramfs.cpio": "22449afae998747fbf7b8653f4f68c4e0cb7d8b72d7d0f9499bcb4c249289ea9"
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "boots": {
+            "control": {
+              "median_ns": {
+                "empty": [
+                  2023200,
+                  3440800
+                ],
+                "exit": [
+                  89426400,
+                  92068700
+                ],
+                "cow": [
+                  89711900,
+                  1550577800
+                ]
+              },
+              "serial_sha256": "d76320e7566b3d4c7216ad5f3447047ec9673ccce240fa8d5056fd4b8f29860c"
+            },
+            "candidate": {
+              "median_ns": {
+                "empty": [
+                  1872400,
+                  3433100
+                ],
+                "exit": [
+                  87875800,
+                  88635700
+                ],
+                "cow": [
+                  88028600,
+                  1487837900
+                ]
+              },
+              "serial_sha256": "b02f5d80de2650f8f8bc1ced7f83e7c6344b2098bba97d94d7de7296d9e5caeb"
+            }
+          },
+          "paired_ratios": {
+            "empty": [
+              0.9254646105179913,
+              0.9977621483375959
+            ],
+            "exit": [
+              0.9826606013436748,
+              0.9627126265495223
+            ],
+            "cow": [
+              0.981236602947881,
+              0.9595377284519357
+            ]
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "boots": {
+            "candidate": {
+              "median_ns": {
+                "empty": [
+                  1705300,
+                  3392600
+                ],
+                "exit": [
+                  89150200,
+                  91584500
+                ],
+                "cow": [
+                  88881600,
+                  1520490300
+                ]
+              },
+              "serial_sha256": "d2a8037f015dde6564e6b28642f2e5bee9b43222e68fe7de69930dfc029cc623"
+            },
+            "control": {
+              "median_ns": {
+                "empty": [
+                  1895000,
+                  3302000
+                ],
+                "exit": [
+                  88775800,
+                  90021100
+                ],
+                "cow": [
+                  88149300,
+                  1567867700
+                ]
+              },
+              "serial_sha256": "ca134c1b3469ef4b6b243bc6b24764f5453918a727b1aea39d95b1167f50fd88"
+            }
+          },
+          "paired_ratios": {
+            "empty": [
+              0.8998944591029023,
+              1.0274379164142944
+            ],
+            "exit": [
+              1.0042173655433124,
+              1.0173670395051826
+            ],
+            "cow": [
+              1.0083074964860754,
+              0.9697822718077552
+            ]
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "boots": {
+            "control": {
+              "median_ns": {
+                "empty": [
+                  1624200,
+                  3371200
+                ],
+                "exit": [
+                  83592400,
+                  85731700
+                ],
+                "cow": [
+                  83299600,
+                  1544153500
+                ]
+              },
+              "serial_sha256": "62c2a8e8a344a5f4f89351a7d502a9a02dd52ba237a5c5b73178d2345aa8ef9b"
+            },
+            "candidate": {
+              "median_ns": {
+                "empty": [
+                  1788000,
+                  3504500
+                ],
+                "exit": [
+                  89707900,
+                  92241400
+                ],
+                "cow": [
+                  88859800,
+                  1542499200
+                ]
+              },
+              "serial_sha256": "54a50fb5e4b2ec053978c4e38406ae838aff74705e8ccaf84e8590e11ec86b6a"
+            }
+          },
+          "paired_ratios": {
+            "empty": [
+              1.1008496490579978,
+              1.0395408163265305
+            ],
+            "exit": [
+              1.073158564654203,
+              1.0759310733369336
+            ],
+            "cow": [
+              1.066749420165283,
+              0.9989286686848167
+            ]
+          }
+        }
+      ],
+      "median_paired_ratios": {
+        "empty": [
+          0.9254646105179913,
+          1.0274379164142944
+        ],
+        "exit": [
+          1.0042173655433124,
+          1.0173670395051826
+        ],
+        "cow": [
+          1.0083074964860754,
+          0.9697822718077552
+        ]
+      },
+      "eligible": false,
+      "ktest": {
+        "control": {
+          "log_sha256": "35f2fff91e841661ebf72cc145b8fa5da7106c43298c5e77f4eb4d9d6687d779",
+          "pass": 257,
+          "fail": 0,
+          "named_cases": [
+            "anonymous_zero_reads_share_backing_and_forced_writes_remain_private",
+            "cow_clone_failure_rollback_rules_hold",
+            "cow_try_clone_publishes_parent_and_child",
+            "fork_parent_unpublished_commit_restores_write",
+            "forked_split_thp_write_copies_only_faulting_subpage",
+            "private_cache_reads_fork_cow_and_truncate_retire_cache_owners",
+            "unpublished_fork_rejects_duplicate_then_cleans_failed_prefix"
+          ]
+        },
+        "candidate": {
+          "log_sha256": "9f655ca50e1b7ab4140c2c5c0f4030b86248b048875755a949f69307f2578bf8",
+          "pass": 257,
+          "fail": 0,
+          "named_cases": [
+            "anonymous_zero_reads_share_backing_and_forced_writes_remain_private",
+            "cow_clone_failure_rollback_rules_hold",
+            "cow_try_clone_publishes_parent_and_child",
+            "fork_parent_unpublished_commit_restores_write",
+            "forked_split_thp_write_copies_only_faulting_subpage",
+            "private_cache_reads_fork_cow_and_truncate_retire_cache_owners",
+            "unpublished_fork_rejects_duplicate_then_cleans_failed_prefix"
+          ]
+        }
+      }
+    },
+    "la64": {
+      "smp": 12,
+      "assets": {
+        "control": {
+          "qemu": "QEMU emulator version 10.0.2",
+          "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+          "official_image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+          "probe_image_sha256": "f165a92772e796c0c869121fda90196fee2d0ac09f5223044eb5b79efd6e96d5",
+          "probe_elf_sha256": "6015f89777206b36f423cc73a605e6b97b04bf5d12ee83b9c2554703fee43f03",
+          "config_sha256": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+          "kernel_files_sha256": {
+            "starryos": "e811f627db0c2b21ca40d1856e1d3df1c13bee3b26f1b0d7bb646e63496212f7",
+            "starryos.bin": "f9e5d8e594ccc9d1ef48a82da0a2d6b256e7ca033320a589d05ff73912e42091",
+            "starryos.axbt": "22f5107cfeaf98f3a3d22ec237c0cfde1f2b1cec9d46801f45a679f35b6c7dc7",
+            "starryos.axks": "7c900c5d7a58155f40f3baf8b1eda55cccdcf7c7d2c22cacf1d2c3519eb93021",
+            "starryos.initramfs.cpio": "a96e4025138ee7222297ef1af33e4789d959b88fc97489a2cf2e0158fd9fb42e",
+            "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+            "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+            "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "f9e5d8e594ccc9d1ef48a82da0a2d6b256e7ca033320a589d05ff73912e42091"
+          }
+        },
+        "candidate": {
+          "qemu": "QEMU emulator version 10.0.2",
+          "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+          "official_image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+          "probe_image_sha256": "f165a92772e796c0c869121fda90196fee2d0ac09f5223044eb5b79efd6e96d5",
+          "probe_elf_sha256": "6015f89777206b36f423cc73a605e6b97b04bf5d12ee83b9c2554703fee43f03",
+          "config_sha256": "ade50ea7a3ad48786cb11e261da6f55d252cb55dae50a3663e64829e8dd04e92",
+          "kernel_files_sha256": {
+            "starryos": "b4688a7a222ee6abe3264a35a931fa6feac2e257286e0df7361706423fa880cd",
+            "starryos.bin": "45906e575550e6d99023997f78b4dbd79ff5069be0163465aaf91c1971f7e3a7",
+            "starryos.axbt": "5bf86f5864dcd5f47165badf892385ad968a268adf16887bcd59d1df740fb125",
+            "starryos.axks": "62623d3233458b317a0f01843b347e8857cc628b13a11711823a07bdb6804340",
+            "starryos.initramfs.cpio": "ccb1d18e8ab94a33fd3de3b1ee39d107bd951ae333f6a131d5be2c27d483c8a5",
+            "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+            "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+            "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "45906e575550e6d99023997f78b4dbd79ff5069be0163465aaf91c1971f7e3a7"
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "boots": {
+            "control": {
+              "median_ns": {
+                "empty": [
+                  3055830,
+                  4561400
+                ],
+                "exit": [
+                  176688690,
+                  178815600
+                ],
+                "cow": [
+                  175692020,
+                  1477182890
+                ]
+              },
+              "serial_sha256": "a6ce80ad8919c2def0c1f1d485026423c62cb52dc9b1d5558c0f674dddfb8c78"
+            },
+            "candidate": {
+              "median_ns": {
+                "empty": [
+                  2843320,
+                  4188020
+                ],
+                "exit": [
+                  171851120,
+                  174387590
+                ],
+                "cow": [
+                  172040630,
+                  1503901970
+                ]
+              },
+              "serial_sha256": "fee3114e3bfb6916a4c9d8c6c259fc0633cd944cea4b7e64f3c339f9555aa641"
+            }
+          },
+          "paired_ratios": {
+            "empty": [
+              0.9304575189064836,
+              0.9181435524181173
+            ],
+            "exit": [
+              0.9726209413856653,
+              0.9752370039303059
+            ],
+            "cow": [
+              0.9792170981926214,
+              1.0180878618219034
+            ]
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "candidate",
+            "control"
+          ],
+          "boots": {
+            "candidate": {
+              "median_ns": {
+                "empty": [
+                  2898200,
+                  4206950
+                ],
+                "exit": [
+                  172950460,
+                  175475900
+                ],
+                "cow": [
+                  174417480,
+                  1496720430
+                ]
+              },
+              "serial_sha256": "847802b525e32906326fe4ff5f88be90ac284f427b51f25058567d5b90f727a4"
+            },
+            "control": {
+              "median_ns": {
+                "empty": [
+                  2918230,
+                  4386920
+                ],
+                "exit": [
+                  175154490,
+                  178168070
+                ],
+                "cow": [
+                  175379410,
+                  1492088810
+                ]
+              },
+              "serial_sha256": "40c93739aaac2b361115e80a402bc5a616c96ae7e92664308f5116ff739e9387"
+            }
+          },
+          "paired_ratios": {
+            "empty": [
+              0.993136250398358,
+              0.9589757734355767
+            ],
+            "exit": [
+              0.9874166514372541,
+              0.9848897167713608
+            ],
+            "cow": [
+              0.9945151486140819,
+              1.0031041181791318
+            ]
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "control",
+            "candidate"
+          ],
+          "boots": {
+            "control": {
+              "median_ns": {
+                "empty": [
+                  2933560,
+                  4291640
+                ],
+                "exit": [
+                  175832670,
+                  178400750
+                ],
+                "cow": [
+                  176470560,
+                  1506704830
+                ]
+              },
+              "serial_sha256": "2024910f4c768cd2b1b432177fa980a43fab9de6b4a1aa2452408a520d9ee1ee"
+            },
+            "candidate": {
+              "median_ns": {
+                "empty": [
+                  3032020,
+                  4342010
+                ],
+                "exit": [
+                  171766270,
+                  174277470
+                ],
+                "cow": [
+                  171259350,
+                  1464807340
+                ]
+              },
+              "serial_sha256": "74b084452dae0a2d955e80e5975e9ecce5967cd8b019d1ef4c68145eaf55247f"
+            }
+          },
+          "paired_ratios": {
+            "empty": [
+              1.0335633155619792,
+              1.0117367719566412
+            ],
+            "exit": [
+              0.9768734672572509,
+              0.9768875411117947
+            ],
+            "cow": [
+              0.9704698052751688,
+              0.972192635766622
+            ]
+          }
+        }
+      ],
+      "median_paired_ratios": {
+        "empty": [
+          0.993136250398358,
+          0.9589757734355767
+        ],
+        "exit": [
+          0.9768734672572509,
+          0.9768875411117947
+        ],
+        "cow": [
+          0.9792170981926214,
+          1.0031041181791318
+        ]
+      },
+      "eligible": false,
+      "ktest": {
+        "control": {
+          "log_sha256": "1c7cadc129cec832df294a5fb2774a2cd15af1fc1ffb4ed369d8e9c1a3ea7cf2",
+          "pass": 260,
+          "fail": 0,
+          "named_cases": [
+            "anonymous_zero_reads_share_backing_and_forced_writes_remain_private",
+            "cow_clone_failure_rollback_rules_hold",
+            "cow_try_clone_publishes_parent_and_child",
+            "fork_parent_unpublished_commit_restores_write",
+            "forked_split_thp_write_copies_only_faulting_subpage",
+            "private_cache_reads_fork_cow_and_truncate_retire_cache_owners",
+            "unpublished_fork_rejects_duplicate_then_cleans_failed_prefix"
+          ]
+        },
+        "candidate": {
+          "log_sha256": "0a977537faf54b073014d2a11d3ff153b4762237a90015a1ecd4eaeb7c732c4e",
+          "pass": 260,
+          "fail": 0,
+          "named_cases": [
+            "anonymous_zero_reads_share_backing_and_forced_writes_remain_private",
+            "cow_clone_failure_rollback_rules_hold",
+            "cow_try_clone_publishes_parent_and_child",
+            "fork_parent_unpublished_commit_restores_write",
+            "forked_split_thp_write_copies_only_faulting_subpage",
+            "private_cache_reads_fork_cow_and_truncate_retire_cache_owners",
+            "unpublished_fork_rejects_duplicate_then_cleans_failed_prefix"
+          ]
+        }
+      }
+    }
+  },
+  "clippy": {
+    "passed": 188,
+    "failed": 0,
+    "skipped": 0,
+    "command": "cargo xtask clippy --package starry-kernel --jobs 4",
+    "log_sha256": "daf4763bf2e1b255adbf4811aabaea1354750a4e03522382caf96dfdabf11ce7",
+    "cursor_targets": [
+      "riscv64gc-unknown-none-elf",
+      "loongarch64-unknown-none-softfloat"
+    ]
+  },
+  "seams_log_sha256": {
+    "rv64": "9f501321c0b72fdf012522ffc2aa127b370c8ce39fa1e58dfbe8835749e21bfb",
+    "la64": "9f501321c0b72fdf012522ffc2aa127b370c8ce39fa1e58dfbe8835749e21bfb"
+  },
+  "decision": "Archive the candidate. Both architectures missed the predeclared 5% gate. Keep the measured source as an unapplied patch and use the existing competition configurations.",
+  "reproduce": [
+    "Check out the source commit, then gunzip -c candidate.patch.gz | git apply -. Both arms use that same source.",
+    "Use the indicated base configuration for control. Copy it and insert the single candidate_only_feature as the first entry in features for candidate (two spaces of indent). Use cargo xtask starry build --config per arm and freeze separate current ELF, binary and symbol sidecars. On LA regenerate binary from freshly built ELF and boot with frozen code.fd and vars-template.fd.",
+    "Cross-compile probe.c with <arch>-linux-musl-gcc -std=c11 -O2 -fno-pie -no-pie -static -Wall -Wextra -Werror. Add it as /fork-slot-probe mode 0100755 to a separate copy of the matching official EXT4 image. Launch each boot with venuos/scripts/run-qemu.sh under the stated affinities, -m 8G, snapshot=on and the matching boot assets. RV64 passes the symbol initramfs; LA64 boots the EFI binary without an initrd.",
+    "On RV64 run /bin/busybox taskset -c 0 /fork-slot-probe, and on LA64 run /glibc/busybox taskset 1 /fork-slot-probe; require FORK_PROBE_OK plus exit 0, read FORK_ROW case rep pages parent_return_ns through_wait_ns. Each pair is two independent boots, ordered control/candidate, candidate/control, control/candidate.",
+    "Run cargo xtask ktest qemu -p starry-kernel --test axtest_kernel --profile release --arch <arch> --config <arm>.toml --qemu-config <ktest>.toml; for candidate also use --features starry-kernel/venuos-fork-slot-cursor. See included per-platform test definitions (Alpine rootfs, snapshot=on)."
+  ],
+  "source_review": "AddrSpace::try_clone exclusively owns the unpublished child; every eligible VMA has an empty slot interval including any preceding huge mapping, and only strictly increasing Installed+Complete owners are considered. Existing PTE, frame, page order and RSS preparation still precedes publication. Cursor insertion stages the private slot before MappingSlot::publish; when the graph rejects it, the staged slot is removed and the successful prefix remains available to abort_unpublished_clone. Other transitions, provider callbacks and the parent protection/rollback path retain their original code.",
+  "limits": "The 40,960,000-byte anonymous mapping models already-resident 4-KiB leaves. Real build processes can have file mappings and THPs. The branches are separately linked ELFs, so code layout and host noise can affect the paired timings.",
+  "validation_patch": {
+    "sha256": "d98be6bdd704e22262efb973ad3a5f97cde77375c10df6e2d953075e6a399059",
+    "description": "The first RV64 candidate axtest build exposed E0635: the empty implicit axtest library does not link alloc, which declares the unstable library feature. Its crate-level gate now also requires not(axtest), while the populated standalone axtest target retains its own feature gate. This adjustment affects only the otherwise empty implicit test dependency. All paired benchmarks used the measured_diff_sha256 above. For ktests and Clippy decompress and apply ktest-feature-gate.patch.gz on top of candidate.patch.gz."
+  },
+  "scope": "Fork microbenchmark and kernel tests only. No measured whole BuildStorm effect."
+}
