@@ -1,0 +1,130 @@
+{
+  "base": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+  "candidate": "67440c58a58a34e2663cba5ba8e9ec065f804b19",
+  "screen": {
+    "pairs": [
+      {
+        "parallel_s": 1.002164502164502,
+        "cargo_s": 0.9893203883495146
+      },
+      {
+        "parallel_s": 1.0231277533039647,
+        "cargo_s": 1.013685239491691
+      },
+      {
+        "parallel_s": 1.0099118942731278,
+        "cargo_s": 0.9748305905130688
+      }
+    ],
+    "median": {
+      "parallel_s": 1.0099118942731278,
+      "cargo_s": 0.9893203883495146
+    },
+    "qualified": false
+  },
+  "conditions": "Independent RV64 four-vCPU comparison, pinned to 170/172/174/176 with emulator on 178. Each boot compiles and runs four concurrent projects in each of three fresh directories before four separate serial builds. All trial medians retained. The original two-vCPU screen runs the serial builds first and omits the first trial per group, so the two results cannot isolate vCPU count alone.",
+  "samples": {
+    "pair1-control": {
+      "rows": {
+        "cargo_s": [
+          5.15,
+          5.15,
+          5.21,
+          5.11
+        ],
+        "parallel_s": [
+          35.3,
+          9.24,
+          9.23
+        ]
+      },
+      "kernel": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "d5766493900639af41bd8745e97a1ccb368a9283970b6f26d1c563f9914821e2"
+    },
+    "pair1-candidate": {
+      "rows": {
+        "cargo_s": [
+          5.11,
+          5.16,
+          5.07,
+          5.08
+        ],
+        "parallel_s": [
+          35.36,
+          9.26,
+          8.95
+        ]
+      },
+      "kernel": "8456d76697f3488c863fa4c869828c92ca4fdca7a3a7ec7141a076070ddb1651",
+      "serial_sha256": "ddb392829f3d75365c39eff9be7d0cc33266810cadced39a2c0a75dc306aa219"
+    },
+    "pair2-control": {
+      "rows": {
+        "cargo_s": [
+          5.09,
+          5.15,
+          5.11,
+          5.12
+        ],
+        "parallel_s": [
+          35.06,
+          8.8,
+          9.08
+        ]
+      },
+      "kernel": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "1195fd6deb4aaa3f5edb08eaed4c333e378ed4b3dd28a456bb3bbf42c7a4cabb"
+    },
+    "pair2-candidate": {
+      "rows": {
+        "cargo_s": [
+          5.19,
+          5.21,
+          5.18,
+          5.11
+        ],
+        "parallel_s": [
+          35.41,
+          9.29,
+          9.06
+        ]
+      },
+      "kernel": "8456d76697f3488c863fa4c869828c92ca4fdca7a3a7ec7141a076070ddb1651",
+      "serial_sha256": "b08ef3e8490a856ce8ded2f394d976f8ab75a938b34376c43978b5f391d9c736"
+    },
+    "pair3-control": {
+      "rows": {
+        "cargo_s": [
+          5.06,
+          5.2,
+          5.19,
+          5.14
+        ],
+        "parallel_s": [
+          34.83,
+          8.91,
+          9.08
+        ]
+      },
+      "kernel": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "c1dfa0e5a3d4c55a0da47344586f044c713999275ce951f7ffb25ffc64a29fc7"
+    },
+    "pair3-candidate": {
+      "rows": {
+        "cargo_s": [
+          5.13,
+          5.07,
+          5.0,
+          4.96
+        ],
+        "parallel_s": [
+          35.09,
+          9.17,
+          8.97
+        ]
+      },
+      "kernel": "8456d76697f3488c863fa4c869828c92ca4fdca7a3a7ec7141a076070ddb1651",
+      "serial_sha256": "703a485646e15516b8a899ac9b7ac9865bdfe89d78f64fafc443301853fc2cea"
+    }
+  }
+}
