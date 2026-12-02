@@ -189,6 +189,8 @@
 
 76. `os/StarryOS/kernel/src/{entry.rs,task/resources.rs,syscall/task/clone.rs}` 在创建首个用户进程时计算 `RLIMIT_NPROC` 初值，派生新进程时从调用者的既有资源限制表继承软硬限值。回归在 `test-suit/starryos/qemu/system/syscall-test-prlimit64/src/main.c`。
 
+`net/ax-net/src/{lib,listen_table,router,tcp}.rs` 和 ax-net、Starry 内核清单可为竞赛选配开启 IPv4 回环连接的 Minshall 发送策略。主动连接按源地址查路由，被动连接保留入接口并核对已接受的端点。开启时协议实现来自 `venuos/patches/smoltcp`，默认仍使用注册表包。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

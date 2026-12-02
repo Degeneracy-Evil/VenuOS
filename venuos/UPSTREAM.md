@@ -11,6 +11,7 @@
 
 | 路径 | 类别 | 原因 | 引入提交 |
 | --- | --- | --- | --- |
+| `Cargo.toml`、`Cargo.lock`、`net/ax-net/{Cargo.toml,src/{lib,listen_table,router,tcp}.rs}`、`os/StarryOS/kernel/Cargo.toml` | 竞赛选配 | 给已核实使用回环接口的 IPv4 TCP 连接选择本地 smoltcp 0.13.1 发送策略，保留默认发布版依赖。发布 SHA、0BSD 许可和改动范围见 `venuos/patches/smoltcp/ORIGIN.json`。选配构建中 ax-net 导出的协议类型来自该本地包。 | `perf(ax-net): enable Minshall TCP on competition loopback connections` |
 | `os/StarryOS/kernel/Cargo.toml` | seam | 增加默认关闭的 `tlsf` feature，转发至已有 `ax-alloc/tlsf`，用于 BS-01 分配器对照；遵循 DEVELOPMENT §4.2 的 Cargo feature 接缝。 | `seam(starry-kernel): expose existing TLSF allocator selection` |
 | `os/StarryOS/kernel/src/mm/loader.rs` | fix | `map_elf` 把 VMA 的 `maximum` 权限位设成初始权限，导致只读代码段无法被 `mprotect` 扩写；官方 BuildStorm 镜像里的 `rustup` 带文本重定位，glibc 依赖该操作，缺了它所有工具链命令都失败。改为用 `backend.maximum_mapping_flags(flags)` 作为信封（与 `sys_mmap` 一致）。 | `95f38bd` |
 | `test-suit/starryos/qemu/system/test-mprotect-maywrite/` | test | 上述修复的回归用例：文本段可临时加写并恢复执行、只读 fd 的私有映射可加写且写入不落盘。未修复内核 13 pass/1 fail，修复后 14 pass/0 fail。 | `95f38bd` |

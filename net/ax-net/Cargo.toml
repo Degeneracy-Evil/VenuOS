@@ -8,6 +8,7 @@ description = "Unified network stack for TGOSKits (ArceOS, StarryOS, Axvisor)"
 license.workspace = true
 
 [features]
+venuos-loopback-minshall = ["dep:smoltcp-venuos"]
 host-test = [
     "ax-hal/host-test",
     "axpoll-set/host-test",
@@ -64,6 +65,33 @@ features = [
   # "fragmentation-buffer-size-65536", "proto-ipv4-fragmentation",
   # "reassembly-buffer-size-65536", "reassembly-buffer-count-32",
   # "assembler-max-segment-count-32",
+]
+
+# Keep normal builds on the published package; only the competition feature
+# exposes the local backend through ax-net's crate-private smoltcp alias.
+[dependencies.smoltcp-venuos]
+package = "smoltcp"
+version = "=0.13.1"
+path = "../../venuos/patches/smoltcp"
+optional = true
+default-features = false
+features = [
+    "alloc",
+    "log",
+    "async",
+    "medium-ethernet",
+    "medium-ip",
+    "proto-ipv4",
+    "proto-ipv6",
+    "auto-icmp-echo-reply",
+    "packetmeta-id",
+    "socket-raw",
+    "socket-icmp",
+    "socket-udp",
+    "socket-tcp",
+    "socket-dhcpv4",
+    "socket-dns",
+    "iface-max-addr-count-8",
 ]
 
 [dev-dependencies]
