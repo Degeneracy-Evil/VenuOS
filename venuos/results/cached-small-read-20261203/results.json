@@ -1,0 +1,1461 @@
+{
+  "workload": "RV64 official QEMU 10.0.2, 8 vCPU, 8 GiB, virtio-blk; CPU0 in guest for warm filesystem and mini-build; full BuildStorm runs unmodified on all vCPUs.",
+  "source": {
+    "control": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+    "candidate": "723d9236410443460cf51cb1908f33492682e3b7"
+  },
+  "inputs": {
+    "control": {
+      "commit": "9f1212dc0eb9db7cfcc132b237c18d6a3ca6b7970a2cfdf9160932c178f539a4",
+      "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+      "starryos": "fb47a742b3ceb2f2da954fe19d97628d9573c29be280bbb8329c16b3e1ba322f",
+      "starryos.axbt": "17cd4a66a6e112a1cdb805850a9facb015b31b4cc6567bcb6ed8c96a52c8ed50",
+      "starryos.axks": "5b56a6d4a478baac24c25638980c83e4ac3ba4b1aced4bf1aae789d420aedc07",
+      "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+      "starryos.initramfs.cpio": "e33ee3c7498fec651bc8817e5f6a687332d268e4079ea741c0cd575993af5901"
+    },
+    "candidate": {
+      "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+      "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+      "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+      "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+      "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+      "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+      "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+    }
+  },
+  "gate": {
+    "base": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+    "paired": [
+      {
+        "64": 0.6388490891546537,
+        "256": 0.656086872550113,
+        "4096": 1.0090576015189263,
+        "open": 1.0049046794694034,
+        "mini_compile": 1.0443698834230235
+      },
+      {
+        "64": 0.6509949186932447,
+        "256": 0.6746042169432908,
+        "4096": 1.0148704078563704,
+        "open": 0.9870546125656785,
+        "mini_compile": 1.0154353964587488
+      },
+      {
+        "64": 0.6786227491795038,
+        "256": 0.6974304843643357,
+        "4096": 1.0213346891323702,
+        "open": 1.002883037061807,
+        "mini_compile": 0.9761617776350797
+      }
+    ],
+    "median_ratios": {
+      "64": 0.6509949186932447,
+      "256": 0.6746042169432908,
+      "4096": 1.0148704078563704,
+      "open": 1.002883037061807,
+      "mini_compile": 1.0154353964587488
+    },
+    "eligible": true,
+    "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "probe_image": "a3f7ff6161e54082ce3f94443434e6fafe3411a32a98ca8b8063724eb91f346e",
+    "probe_elf": "9774a12301584dc3e9d16a2011d53aa86d0f19796a66a11dafa086e904734ec7"
+  },
+  "rounds": [
+    {
+      "control": {
+        "kernel_fingerprint": "9f1cac81dbd3f03389b1ee23b578cb71b61fb28e1ad8b79b2565c54f4ce12d9c",
+        "serial_sha256": "122d220973b377ae48479886b6c6e1e802b0c83f42f779e150ee7966186865ed",
+        "placement_sha256": "a28373fd2e5dc87323acd6e9d03ab55c72971b324e25d28b4e72564f5c2314cf",
+        "guest_exit": 0,
+        "host_cache_precondition": {
+          "history_bytes": [
+            0,
+            0
+          ],
+          "remaining_bytes": 0
+        },
+        "rows": {
+          "64": [
+            [
+              34103100,
+              4096,
+              169357
+            ],
+            [
+              34301400,
+              4096,
+              169452
+            ],
+            [
+              34199000,
+              4096,
+              171928
+            ],
+            [
+              34165300,
+              4096,
+              169357
+            ],
+            [
+              34130400,
+              4096,
+              169452
+            ],
+            [
+              34401400,
+              4096,
+              171928
+            ],
+            [
+              34329800,
+              4096,
+              169357
+            ]
+          ],
+          "256": [
+            [
+              35972700,
+              4096,
+              166471
+            ],
+            [
+              36236600,
+              4096,
+              171670
+            ],
+            [
+              36761900,
+              4096,
+              167410
+            ],
+            [
+              37507000,
+              4096,
+              166471
+            ],
+            [
+              36820300,
+              4096,
+              171670
+            ],
+            [
+              38358200,
+              4096,
+              167410
+            ],
+            [
+              36665200,
+              4096,
+              166471
+            ]
+          ],
+          "4096": [
+            [
+              92594500,
+              4096,
+              160003
+            ],
+            [
+              92723500,
+              4096,
+              156234
+            ],
+            [
+              93645100,
+              4096,
+              158005
+            ],
+            [
+              94114700,
+              4096,
+              160003
+            ],
+            [
+              93729600,
+              4096,
+              156234
+            ],
+            [
+              94362200,
+              4096,
+              158005
+            ],
+            [
+              93639700,
+              4096,
+              160003
+            ]
+          ],
+          "open": [
+            [
+              144526500,
+              1024,
+              44021
+            ],
+            [
+              142517600,
+              1024,
+              44195
+            ],
+            [
+              148686800,
+              1024,
+              44184
+            ],
+            [
+              148705000,
+              1024,
+              44021
+            ],
+            [
+              148572400,
+              1024,
+              44195
+            ],
+            [
+              148527100,
+              1024,
+              44184
+            ],
+            [
+              152536900,
+              1024,
+              44021
+            ]
+          ]
+        },
+        "median_ns": {
+          "64": 34199000,
+          "256": 36761900,
+          "4096": 93645100,
+          "open": 148572400,
+          "mini_compile": 22600131500
+        }
+      },
+      "candidate": {
+        "kernel_fingerprint": "396c0f935664faa721ce18383393c2a76f8a13f7cbaec0f8a798840326462310",
+        "serial_sha256": "d38b43a1b01146b6e3c8622df087e046fb79ff85272cc9986994c3793c9f5cee",
+        "placement_sha256": "2a51f08a8be82088b0ee4a3935a6a6a059b338dfec7e55843353af10d091e340",
+        "guest_exit": 0,
+        "host_cache_precondition": {
+          "history_bytes": [
+            0,
+            0
+          ],
+          "remaining_bytes": 0
+        },
+        "rows": {
+          "64": [
+            [
+              22064700,
+              4096,
+              169357
+            ],
+            [
+              21821900,
+              4096,
+              169452
+            ],
+            [
+              21848000,
+              4096,
+              171928
+            ],
+            [
+              21962900,
+              4096,
+              169357
+            ],
+            [
+              21893300,
+              4096,
+              169452
+            ],
+            [
+              21776100,
+              4096,
+              171928
+            ],
+            [
+              21752900,
+              4096,
+              169357
+            ]
+          ],
+          "256": [
+            [
+              24159600,
+              4096,
+              166471
+            ],
+            [
+              24021100,
+              4096,
+              171670
+            ],
+            [
+              24119000,
+              4096,
+              167410
+            ],
+            [
+              24180500,
+              4096,
+              166471
+            ],
+            [
+              24101500,
+              4096,
+              171670
+            ],
+            [
+              24255600,
+              4096,
+              167410
+            ],
+            [
+              24113500,
+              4096,
+              166471
+            ]
+          ],
+          "4096": [
+            [
+              94107100,
+              4096,
+              160003
+            ],
+            [
+              94364800,
+              4096,
+              156234
+            ],
+            [
+              94537300,
+              4096,
+              158005
+            ],
+            [
+              94847800,
+              4096,
+              160003
+            ],
+            [
+              94493300,
+              4096,
+              156234
+            ],
+            [
+              95118000,
+              4096,
+              158005
+            ],
+            [
+              94457400,
+              4096,
+              160003
+            ]
+          ],
+          "open": [
+            [
+              143764800,
+              1024,
+              44021
+            ],
+            [
+              142017300,
+              1024,
+              44195
+            ],
+            [
+              149301100,
+              1024,
+              44184
+            ],
+            [
+              149633300,
+              1024,
+              44021
+            ],
+            [
+              149306900,
+              1024,
+              44195
+            ],
+            [
+              149519900,
+              1024,
+              44184
+            ],
+            [
+              149237500,
+              1024,
+              44021
+            ]
+          ]
+        },
+        "median_ns": {
+          "64": 21848000,
+          "256": 24119000,
+          "4096": 94493300,
+          "open": 149301100,
+          "mini_compile": 23602896700
+        }
+      }
+    },
+    {
+      "control": {
+        "kernel_fingerprint": "9f1cac81dbd3f03389b1ee23b578cb71b61fb28e1ad8b79b2565c54f4ce12d9c",
+        "serial_sha256": "208ba6ffc4b34a59df414210bc515e6bdb8b980645ef9de790f8c216f94bc1c0",
+        "placement_sha256": "ca592058685385a09e80639af1014aebbf95bdee1de7f8cac84ef2aa1c2c7e01",
+        "guest_exit": 0,
+        "host_cache_precondition": {
+          "history_bytes": [
+            0,
+            0
+          ],
+          "remaining_bytes": 0
+        },
+        "rows": {
+          "64": [
+            [
+              33963500,
+              4096,
+              169357
+            ],
+            [
+              34203800,
+              4096,
+              169452
+            ],
+            [
+              34162700,
+              4096,
+              171928
+            ],
+            [
+              34280400,
+              4096,
+              169357
+            ],
+            [
+              34246800,
+              4096,
+              169452
+            ],
+            [
+              34271600,
+              4096,
+              171928
+            ],
+            [
+              34152100,
+              4096,
+              169357
+            ]
+          ],
+          "256": [
+            [
+              36030800,
+              4096,
+              166471
+            ],
+            [
+              35958400,
+              4096,
+              171670
+            ],
+            [
+              36617400,
+              4096,
+              167410
+            ],
+            [
+              36547800,
+              4096,
+              166471
+            ],
+            [
+              36643500,
+              4096,
+              171670
+            ],
+            [
+              36539900,
+              4096,
+              167410
+            ],
+            [
+              36731100,
+              4096,
+              166471
+            ]
+          ],
+          "4096": [
+            [
+              92855100,
+              4096,
+              160003
+            ],
+            [
+              92768600,
+              4096,
+              156234
+            ],
+            [
+              93989400,
+              4096,
+              158005
+            ],
+            [
+              93763400,
+              4096,
+              160003
+            ],
+            [
+              93803500,
+              4096,
+              156234
+            ],
+            [
+              94096300,
+              4096,
+              158005
+            ],
+            [
+              93761200,
+              4096,
+              160003
+            ]
+          ],
+          "open": [
+            [
+              149790500,
+              1024,
+              44021
+            ],
+            [
+              147749500,
+              1024,
+              44195
+            ],
+            [
+              154996700,
+              1024,
+              44184
+            ],
+            [
+              154717600,
+              1024,
+              44021
+            ],
+            [
+              154978500,
+              1024,
+              44195
+            ],
+            [
+              155276900,
+              1024,
+              44184
+            ],
+            [
+              154750100,
+              1024,
+              44021
+            ]
+          ]
+        },
+        "median_ns": {
+          "64": 34203800,
+          "256": 36547800,
+          "4096": 93763400,
+          "open": 154750100,
+          "mini_compile": 22883934400
+        }
+      },
+      "candidate": {
+        "kernel_fingerprint": "396c0f935664faa721ce18383393c2a76f8a13f7cbaec0f8a798840326462310",
+        "serial_sha256": "822172e2b26080972e57ea71b8c42a3fdae752431889038214362848ac24ce99",
+        "placement_sha256": "3a17fcc2e4b88e5fb53f540c045f613ee5aafd541de08aea312c558723c719e0",
+        "guest_exit": 0,
+        "host_cache_precondition": {
+          "history_bytes": [
+            0,
+            0
+          ],
+          "remaining_bytes": 0
+        },
+        "rows": {
+          "64": [
+            [
+              22266500,
+              4096,
+              169357
+            ],
+            [
+              22401600,
+              4096,
+              169452
+            ],
+            [
+              22264800,
+              4096,
+              171928
+            ],
+            [
+              22274200,
+              4096,
+              169357
+            ],
+            [
+              22676200,
+              4096,
+              169452
+            ],
+            [
+              22230100,
+              4096,
+              171928
+            ],
+            [
+              22182200,
+              4096,
+              169357
+            ]
+          ],
+          "256": [
+            [
+              24275300,
+              4096,
+              166471
+            ],
+            [
+              24383400,
+              4096,
+              171670
+            ],
+            [
+              24606000,
+              4096,
+              167410
+            ],
+            [
+              24759200,
+              4096,
+              166471
+            ],
+            [
+              25388600,
+              4096,
+              171670
+            ],
+            [
+              24655300,
+              4096,
+              167410
+            ],
+            [
+              24747200,
+              4096,
+              166471
+            ]
+          ],
+          "4096": [
+            [
+              94924900,
+              4096,
+              160003
+            ],
+            [
+              94843700,
+              4096,
+              156234
+            ],
+            [
+              95262900,
+              4096,
+              158005
+            ],
+            [
+              95157700,
+              4096,
+              160003
+            ],
+            [
+              95265600,
+              4096,
+              156234
+            ],
+            [
+              95274500,
+              4096,
+              158005
+            ],
+            [
+              95026300,
+              4096,
+              160003
+            ]
+          ],
+          "open": [
+            [
+              149112800,
+              1024,
+              44021
+            ],
+            [
+              146033500,
+              1024,
+              44195
+            ],
+            [
+              153095100,
+              1024,
+              44184
+            ],
+            [
+              152896100,
+              1024,
+              44021
+            ],
+            [
+              152745000,
+              1024,
+              44195
+            ],
+            [
+              152746800,
+              1024,
+              44184
+            ],
+            [
+              152767500,
+              1024,
+              44021
+            ]
+          ]
+        },
+        "median_ns": {
+          "64": 22266500,
+          "256": 24655300,
+          "4096": 95157700,
+          "open": 152746800,
+          "mini_compile": 23237157000
+        }
+      }
+    },
+    {
+      "control": {
+        "kernel_fingerprint": "9f1cac81dbd3f03389b1ee23b578cb71b61fb28e1ad8b79b2565c54f4ce12d9c",
+        "serial_sha256": "62c6766ba61ce61176807109953dd597633a2f637fd6cf6377c65133f17edf6e",
+        "placement_sha256": "e873ce91ed1da9a0b9e3f45e6f2a9fa6f58a8c62b0a8b09b6b5fc6b8c4e5a492",
+        "guest_exit": 0,
+        "host_cache_precondition": {
+          "history_bytes": [
+            0,
+            0
+          ],
+          "remaining_bytes": 0
+        },
+        "rows": {
+          "64": [
+            [
+              34580100,
+              4096,
+              169357
+            ],
+            [
+              34536100,
+              4096,
+              169452
+            ],
+            [
+              33814100,
+              4096,
+              171928
+            ],
+            [
+              33932600,
+              4096,
+              169357
+            ],
+            [
+              33799500,
+              4096,
+              169452
+            ],
+            [
+              33821000,
+              4096,
+              171928
+            ],
+            [
+              33725500,
+              4096,
+              169357
+            ]
+          ],
+          "256": [
+            [
+              36164200,
+              4096,
+              166471
+            ],
+            [
+              36494800,
+              4096,
+              171670
+            ],
+            [
+              36012900,
+              4096,
+              167410
+            ],
+            [
+              36467500,
+              4096,
+              166471
+            ],
+            [
+              36283000,
+              4096,
+              171670
+            ],
+            [
+              36189700,
+              4096,
+              167410
+            ],
+            [
+              36079600,
+              4096,
+              166471
+            ]
+          ],
+          "4096": [
+            [
+              93773100,
+              4096,
+              160003
+            ],
+            [
+              94362900,
+              4096,
+              156234
+            ],
+            [
+              93368100,
+              4096,
+              158005
+            ],
+            [
+              93679700,
+              4096,
+              160003
+            ],
+            [
+              94015900,
+              4096,
+              156234
+            ],
+            [
+              95562600,
+              4096,
+              158005
+            ],
+            [
+              94702300,
+              4096,
+              160003
+            ]
+          ],
+          "open": [
+            [
+              151522800,
+              1024,
+              44021
+            ],
+            [
+              158707400,
+              1024,
+              44195
+            ],
+            [
+              158506800,
+              1024,
+              44184
+            ],
+            [
+              157573100,
+              1024,
+              44021
+            ],
+            [
+              156473700,
+              1024,
+              44195
+            ],
+            [
+              157092500,
+              1024,
+              44184
+            ],
+            [
+              157299400,
+              1024,
+              44021
+            ]
+          ]
+        },
+        "median_ns": {
+          "64": 33821000,
+          "256": 36189700,
+          "4096": 94015900,
+          "open": 157299400,
+          "mini_compile": 23410420100
+        }
+      },
+      "candidate": {
+        "kernel_fingerprint": "396c0f935664faa721ce18383393c2a76f8a13f7cbaec0f8a798840326462310",
+        "serial_sha256": "1877ecd5d8026310926711588146b60736c6cc299b739b7ae823c80e6b9095d2",
+        "placement_sha256": "3db86244313496f24bb8bb9fb1a5fec196b8ed0ba22fe76e8ea0e93c906a8154",
+        "guest_exit": 0,
+        "host_cache_precondition": {
+          "history_bytes": [
+            0,
+            0
+          ],
+          "remaining_bytes": 0
+        },
+        "rows": {
+          "64": [
+            [
+              23304700,
+              4096,
+              169357
+            ],
+            [
+              22996400,
+              4096,
+              169452
+            ],
+            [
+              22894800,
+              4096,
+              171928
+            ],
+            [
+              22951700,
+              4096,
+              169357
+            ],
+            [
+              22887300,
+              4096,
+              169452
+            ],
+            [
+              22986500,
+              4096,
+              171928
+            ],
+            [
+              22923000,
+              4096,
+              169357
+            ]
+          ],
+          "256": [
+            [
+              25229800,
+              4096,
+              166471
+            ],
+            [
+              25239800,
+              4096,
+              171670
+            ],
+            [
+              25235700,
+              4096,
+              167410
+            ],
+            [
+              25128500,
+              4096,
+              166471
+            ],
+            [
+              25431800,
+              4096,
+              171670
+            ],
+            [
+              25358500,
+              4096,
+              167410
+            ],
+            [
+              25322100,
+              4096,
+              166471
+            ]
+          ],
+          "4096": [
+            [
+              96021700,
+              4096,
+              160003
+            ],
+            [
+              95870300,
+              4096,
+              156234
+            ],
+            [
+              95840300,
+              4096,
+              158005
+            ],
+            [
+              96430000,
+              4096,
+              160003
+            ],
+            [
+              96023300,
+              4096,
+              156234
+            ],
+            [
+              95988300,
+              4096,
+              158005
+            ],
+            [
+              97284800,
+              4096,
+              160003
+            ]
+          ],
+          "open": [
+            [
+              153114700,
+              1024,
+              44021
+            ],
+            [
+              150971100,
+              1024,
+              44195
+            ],
+            [
+              157822100,
+              1024,
+              44184
+            ],
+            [
+              157752900,
+              1024,
+              44021
+            ],
+            [
+              157825500,
+              1024,
+              44195
+            ],
+            [
+              157650200,
+              1024,
+              44184
+            ],
+            [
+              157826800,
+              1024,
+              44021
+            ]
+          ]
+        },
+        "median_ns": {
+          "64": 22951700,
+          "256": 25239800,
+          "4096": 96021700,
+          "open": 157752900,
+          "mini_compile": 22852357300
+        }
+      }
+    }
+  ],
+  "official": [],
+  "nodes": {
+    "host_numa": 0,
+    "memory": "MPOL_BIND 0",
+    "vcpu": [
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50
+    ],
+    "housekeeping": [
+      0
+    ]
+  },
+  "timing_method": "7 within-boot samples, per-boot median, paired candidate/control, AB BA AB on independent guest boots with snapshot-on; pread64/256/4096 each 4096 calls, open+fstat+read64+close 1024 calls. Byte comparisons included. One mini-build per boot. Disk cache evicted with POSIX_FADV_DONTNEED for each full build.",
+  "official_scope": "Only separately frozen, uninstrumented official runs on NUMA1 are used for full BuildStorm time.",
+  "lower_is_better": true,
+  "historical_direct_cost_scenario": {
+    "input": "venuos/results/sfence-residual-20261129/profiles/venuos/counts.json (separate 12-vCPU RV64 window)",
+    "syscall_counts": {
+      "read": 23476,
+      "pread64": 126,
+      "readv": 0,
+      "preadv": 0,
+      "preadv2": 0
+    },
+    "maximum_observed_reduction_us_per_call_in_this_microbenchmark": 3.0866455078125,
+    "scenario_seconds": 0.07285100727539062,
+    "assumption": "All 23,602 historical read-family syscalls are short, hot ordinary file reads with the fastest observed saving and every saving is serial. This excludes secondary effects, is not a real-time bound, and does not predict an official result."
+  },
+  "eligibility": "64B and 256B both have paired median <=0.95 and all three ratios <1.0; 4096B and metadata paired median <=1.03.",
+  "source_inspection": {
+    "anemone": "828c9d2c5a97e00e40dbba9bffd50d8885796835 anemone-kernel/src/fs/dentry/residency.rs",
+    "kairix": {
+      "project": "Kairix",
+      "commit": "e5d49020e31f7111cd0a5a24a6857b58eecd78f8",
+      "source_url": "https://github.com/YAN-516/Kairix/blob/e5d49020e31f7111cd0a5a24a6857b58eecd78f8/os/src/fs/lwext4/file.rs#L1186",
+      "license": "GPL-3.0 (repository LICENSE)",
+      "reference": "os/src/fs/lwext4/file.rs:1186, read_cached_at",
+      "design_observed": "Read a resident page into pre-resolved UserBuffer slices without allocating a request-private scratch page.",
+      "venuos_contribution": "Independently implemented bounded per-page snapshots for ordinary cached reads into a faultable or reentrant writer. The VenuOS authors chose the 256-byte threshold, the stack-backed BorrowedBuf, lock release ordering, the retained longer-read heap path and the allocation regression assertion. Kairix source code, helpers, and its read-ahead policy were not copied."
+    },
+    "venuos": "fs/axfs-ng-vfs/src/node/dir/cache.rs retains positive strong handles. fs/ax-fs-ng/src/file/cache/read.rs previously allocated one request-private page for every nonempty cached read into a faultable writer."
+  },
+  "probe_source_sha256": "ae6f2c69d91d7bee28c37bac4295d67f73e9607d38c39c8b85fe5af774ea4e88",
+  "original_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "la64_correctness": {
+    "source": "723d9236410443460cf51cb1908f33492682e3b7",
+    "kernel": {
+      "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+      "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "build.toml": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+      "starryos": "3931e1d9c0d3282511110aba1736352a425484027bfc50aa8e58511a7ad5e04e",
+      "starryos.axbt": "eff8d9b553ab910d944c406eaccedac904afb56884100d340e40e3e1a2f14d89",
+      "starryos.axks": "583a8ad5af8f04acaf6f12de5a2e8337d92624a8fef582091edc49a48d025cf2",
+      "starryos.bin": "770b7455835fb5859b31e46771b92d7f0dd089eda35a697ebbb2bf34d2a0af61",
+      "starryos.initramfs.cpio": "84db0454febea25586258d7ef6887a7d19a0ba09eb0ace0c5d091f463a46b961"
+    },
+    "firmware": {
+      "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a"
+    },
+    "serial_sha256": "aa06fc292ea26809f14d958ef0e0bf9681793d63d203eb6e526c07ed43e96307",
+    "probe": "3ebdc2b51007add6a102ef4e6111a35ba3134cc4726a307cb42e9748508169c0",
+    "probe_source": "20690736cdc0a347c7e02946f471bcab9739a58cdf72e6115e1bd9016fd2c256",
+    "image": "91262e1832a7b25808a16009f35c0d87bbaf331446312642d018a0a89248b3ff",
+    "qemu": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+    "guest_exit": 0,
+    "namespace_ok": true,
+    "timed_data_verified": 28,
+    "mini_compile_executed": true,
+    "vcpu_cpus": [
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50,
+      52,
+      54,
+      56,
+      58
+    ],
+    "guest_rows": [
+      "SHORT_READ_NAMESPACE_OK",
+      "SHORT_READ 64 0 16033240 4096 165603",
+      "SHORT_READ 256 0 19076230 4096 163083",
+      "SHORT_READ 4096 0 100711560 4096 164111",
+      "SHORT_READ open 0 152854780 1024 42038",
+      "SHORT_READ open 1 150565070 1024 42319",
+      "SHORT_READ 4096 1 100546460 4096 165592",
+      "SHORT_READ 256 1 18718550 4096 166841",
+      "SHORT_READ 64 1 15815460 4096 166850",
+      "SHORT_READ 64 2 15829920 4096 168333",
+      "SHORT_READ 256 2 18826970 4096 165685",
+      "SHORT_READ 4096 2 100652760 4096 168727",
+      "SHORT_READ open 2 150322900 1024 42251",
+      "SHORT_READ open 3 150115670 1024 42038",
+      "SHORT_READ 4096 3 100463770 4096 164111",
+      "SHORT_READ 256 3 18813080 4096 163083",
+      "SHORT_READ 64 3 15704280 4096 165603",
+      "SHORT_READ 64 4 15894920 4096 166850",
+      "SHORT_READ 256 4 18646640 4096 166841",
+      "SHORT_READ 4096 4 101016750 4096 165592",
+      "SHORT_READ open 4 150397840 1024 42319",
+      "SHORT_READ open 5 150014800 1024 42251",
+      "SHORT_READ 4096 5 100880570 4096 168727",
+      "SHORT_READ 256 5 19082610 4096 165685",
+      "SHORT_READ 64 5 15950880 4096 168333",
+      "SHORT_READ 64 6 15830270 4096 165603",
+      "SHORT_READ 256 6 18768550 4096 163083",
+      "SHORT_READ 4096 6 100633370 4096 164111",
+      "SHORT_READ open 6 150404970 1024 42038",
+      "SHORT_READ_COMPILE 23641689510",
+      "SHORT_READ_OK"
+    ]
+  },
+  "official_cagent_candidate": {
+    "rv64": {
+      "arch": "rv64",
+      "source": "723d9236410443460cf51cb1908f33492682e3b7",
+      "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "kernel": {
+        "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+        "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+        "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+        "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+        "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+        "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+        "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+      },
+      "complete": true,
+      "runner_ok": true,
+      "guest_exit": 0,
+      "passed": 10,
+      "total": 10,
+      "score": 199.1,
+      "cases": [
+        {
+          "name": "cagent factorial",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 650,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent date",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 812,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent network",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 962,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent cpu",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 738,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent kernel",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 808,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent fs-create",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 714,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-readwrite",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 951,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-directory",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 1041,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-search",
+          "pass": 1,
+          "total": 1,
+          "score": 29.7,
+          "exec_time_ms": 1011,
+          "difficulty": "hard"
+        },
+        {
+          "name": "cagent fs-usage",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 751,
+          "difficulty": "medium"
+        }
+      ],
+      "vcpu_cpus": [
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50
+      ],
+      "serial_sha256": "4cc72eb0d1d47bde77e5e9a72513ac6d8f3c5873a58cfddec9cd022f436651eb"
+    },
+    "la64": {
+      "arch": "la64",
+      "source": "723d9236410443460cf51cb1908f33492682e3b7",
+      "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+      "kernel": {
+        "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+        "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build.toml": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+        "starryos": "3931e1d9c0d3282511110aba1736352a425484027bfc50aa8e58511a7ad5e04e",
+        "starryos.axbt": "eff8d9b553ab910d944c406eaccedac904afb56884100d340e40e3e1a2f14d89",
+        "starryos.axks": "583a8ad5af8f04acaf6f12de5a2e8337d92624a8fef582091edc49a48d025cf2",
+        "starryos.bin": "770b7455835fb5859b31e46771b92d7f0dd089eda35a697ebbb2bf34d2a0af61",
+        "starryos.initramfs.cpio": "84db0454febea25586258d7ef6887a7d19a0ba09eb0ace0c5d091f463a46b961"
+      },
+      "complete": true,
+      "runner_ok": true,
+      "guest_exit": 0,
+      "passed": 10,
+      "total": 10,
+      "score": 199.1,
+      "cases": [
+        {
+          "name": "cagent factorial",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 553,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent date",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 619,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent network",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 1015,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent cpu",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 595,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent kernel",
+          "pass": 1,
+          "total": 1,
+          "score": 14.85,
+          "exec_time_ms": 589,
+          "difficulty": "easy"
+        },
+        {
+          "name": "cagent fs-create",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 532,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-readwrite",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 732,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-directory",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 872,
+          "difficulty": "medium"
+        },
+        {
+          "name": "cagent fs-search",
+          "pass": 1,
+          "total": 1,
+          "score": 29.7,
+          "exec_time_ms": 742,
+          "difficulty": "hard"
+        },
+        {
+          "name": "cagent fs-usage",
+          "pass": 1,
+          "total": 1,
+          "score": 22.0,
+          "exec_time_ms": 491,
+          "difficulty": "medium"
+        }
+      ],
+      "vcpu_cpus": [
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58
+      ],
+      "serial_sha256": "0bdfa3c3d5fadf567ea0e37f8f5e41e171e1d4aa8ddf5d9a4e29a6e095333ae6"
+    }
+  },
+  "verification_log_sha256": {
+    "source-seams": "a73b369ddc1e1ad203a1f55ace81a5ea3217bd2f0fbcb474f83f8096bace96d3",
+    "std": "2460f5055fc7934646dfcc0013286a593d9237e88398143f3281134ed58c01a8",
+    "clippy": "44d83d083d83aceb9206a92c612e4ac25e8d8302d31ff9ff94472b166c146f50",
+    "ktest-riscv64": "b0eb7bf7e9295a99271e31d918df8f96a05fe365534b0d79d7815054a33b3f33",
+    "ktest-loongarch64": "e38c6161541e5716ca6fb8fd36823f72b82266b9d602eb5d6fade1d41da2a629",
+    "red": "aec5d93c9eed0d8c00d992d12074131140008608e9a5535da3aead68996922a9"
+  }
+}

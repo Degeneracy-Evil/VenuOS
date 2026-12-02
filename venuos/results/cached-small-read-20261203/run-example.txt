@@ -1,0 +1,22 @@
+运行前在独立目录保存两次构建产物。分别检出 results.json 内的 control 和 candidate 提交，进入各自根目录执行以下命令，两次使用同一固定 Rust 工具链和构建配置。
+
+    cargo xtask starry build --config venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml
+
+本次使用参赛版 QEMU 10.0.2 的 RISC-V64 virt、8 个 vCPU、8 GiB、virtio-blk 和 snapshot。每次的实际 ELF、裸内核、辅助符号文件、原盘与探针指纹在 results.json 的 inputs 和 gate 中。读取完整输出可用 python3 replay.py results.json。
+
+静态构建探针后，将其写进官方盘的私有副本。以下命令中的 disk.img 需位于实验目录。e2fsck -p 返回 0 或 1 才继续。原始官方盘由测试者提供。
+
+    riscv64-linux-musl-gcc -O2 -Wall -Wextra -Werror -static -no-pie probe.c -o short-read-probe
+    cp --reflink=auto --sparse=always /path/to/sdcard-rv-pub.img disk.img
+    e2fsck -p disk.img
+    debugfs -w -R "write short-read-probe /short-read-probe" disk.img
+    debugfs -w -R "set_inode_field /short-read-probe mode 0100755" disk.img
+    debugfs -R "cat /short-read-probe" disk.img 2>/dev/null | cmp - short-read-probe
+
+使用仓库的 venuos/scripts/run-qemu.sh --arch rv64 --image disk.img --kernel-bin /path/to/starryos.bin --initrd /path/to/starryos.initramfs.cpio 进入 guest shell。指定 QEMU_BIN_DIR 为同一比赛版的 bin。每次冷启动后在 shell 运行同一份探针。
+
+    /bin/busybox taskset -c 0 /short-read-probe
+
+对照/候选、候选/对照、对照/候选各启动一次。使用仓库的 qemu_pinning.py 绑定宿主物理核，run-frozen-buildstorm.py 的 cool_private_disk 对每次启动核验连续两次 mincore 为零。对应宿主分配在 results.json 的 nodes。六个批次均应打印 SHORT_READ_NAMESPACE_OK、28 行 SHORT_READ、一次 SHORT_READ_COMPILE 和 SHORT_READ_OK，以零退出。LA64 正确性复跑把 probe.c 中路径三元组 riscv64gc-unknown-linux-gnu 改成 loongarch64-unknown-linux-gnu，使用 LA64 编译器和官方盘，在 guest 用 /glibc/busybox taskset 1 运行。实际采纳判断采用 RV64 的三对专项。
+
+双架构原版 CAgent 功能回归使用未注入探针的官方 EXT4 盘与独立快照。进入 /glibc 后执行 /bin/bash ./cagent_testcode.sh。venuos/scripts/run-cagent.py 的 score 会调用仓库内的官方判分器，并检查十项和测试组结束标记。results.json 中记录逐项用时与得分，replay.py 会对两份串口重新送评。validation.json 中另存两架构 ktest、17 个标准库测试软件包、9 组 Clippy 与旧实现红测的日志指纹。完整原版 BuildStorm 配对由单独批次汇总。

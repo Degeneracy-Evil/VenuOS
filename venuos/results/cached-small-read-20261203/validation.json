@@ -1,0 +1,83 @@
+{
+  "std": {
+    "packages_passed": [
+      "ax-hal",
+      "aic8800",
+      "rdif-eth",
+      "ax-fs-ng",
+      "ax-block",
+      "axfs-ng-vfs",
+      "ax-driver",
+      "ax-runtime",
+      "ax-net",
+      "rd-net",
+      "realtek-rtl8125",
+      "ax-display",
+      "axvm",
+      "virtualization-tests",
+      "starry-kernel",
+      "starry-signal",
+      "ax-drm"
+    ],
+    "regression_passes": 4,
+    "sha256": "2460f5055fc7934646dfcc0013286a593d9237e88398143f3281134ed58c01a8"
+  },
+  "clippy": {
+    "profiles_passed": [
+      "ax-fs-ng (base)",
+      "ax-fs-ng (feature: ext4)",
+      "ax-fs-ng (feature: fat)",
+      "ax-fs-ng (feature: lockdep)",
+      "ax-fs-ng (feature: venuos-cache-retention)",
+      "ax-fs-ng (feature: venuos-cache-retention-wide)",
+      "ax-fs-ng (feature: venuos-fault-metrics)",
+      "ax-fs-ng (feature: vfs)",
+      "ax-fs-ng (feature: host-test)"
+    ],
+    "sha256": "44d83d083d83aceb9206a92c612e4ac25e8d8302d31ff9ff94472b166c146f50"
+  },
+  "ktest-riscv64": {
+    "cases_passed": 256,
+    "sha256": "b0eb7bf7e9295a99271e31d918df8f96a05fe365534b0d79d7815054a33b3f33"
+  },
+  "ktest-loongarch64": {
+    "cases_passed": 259,
+    "sha256": "e38c6161541e5716ca6fb8fd36823f72b82266b9d602eb5d6fade1d41da2a629"
+  },
+  "red": {
+    "baseline_with_new_test_failed_as_expected": true,
+    "sha256": "aec5d93c9eed0d8c00d992d12074131140008608e9a5535da3aead68996922a9"
+  },
+  "source-seams": {
+    "all_upstream_paths_registered": true,
+    "sha256": "a73b369ddc1e1ad203a1f55ace81a5ea3217bd2f0fbcb474f83f8096bace96d3"
+  },
+  "la64_frozen_inputs": {
+    "control": {
+      "commit": "9f1212dc0eb9db7cfcc132b237c18d6a3ca6b7970a2cfdf9160932c178f539a4",
+      "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "build.toml": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+      "starryos": "2165deaf25c39f389ac9d039a4cf3a383f20911995bdd4646b39198f9c014055",
+      "starryos.axbt": "2ff42ca006feaa6092ac2650590286040869281e6a14f1f5ac8d70c9b745133f",
+      "starryos.axks": "0e9d2eb45c6515934fa32966d4b62248be8dbe0bf9a1de90774eebaa9e4ab15c",
+      "starryos.bin": "50295ea7c3da373b574f308fc35e04f3073a6987f09955de68fc56ce220b24db",
+      "starryos.initramfs.cpio": "72910cd80244e80fe66de26f4a5c1e3d0efefca1d5c19b9e973091e877d9a523",
+      "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+      "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "50295ea7c3da373b574f308fc35e04f3073a6987f09955de68fc56ce220b24db"
+    },
+    "candidate": {
+      "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+      "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "build.toml": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+      "starryos": "3931e1d9c0d3282511110aba1736352a425484027bfc50aa8e58511a7ad5e04e",
+      "starryos.axbt": "eff8d9b553ab910d944c406eaccedac904afb56884100d340e40e3e1a2f14d89",
+      "starryos.axks": "583a8ad5af8f04acaf6f12de5a2e8337d92624a8fef582091edc49a48d025cf2",
+      "starryos.bin": "770b7455835fb5859b31e46771b92d7f0dd089eda35a697ebbb2bf34d2a0af61",
+      "starryos.initramfs.cpio": "84db0454febea25586258d7ef6887a7d19a0ba09eb0ace0c5d091f463a46b961",
+      "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+      "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+      "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "770b7455835fb5859b31e46771b92d7f0dd089eda35a697ebbb2bf34d2a0af61"
+    }
+  }
+}
