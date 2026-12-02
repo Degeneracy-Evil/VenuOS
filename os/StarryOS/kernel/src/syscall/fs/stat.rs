@@ -17,7 +17,7 @@ use crate::{
         Directory, File, ResolveAtResult, get_file_like, memfd::Memfd, metadata_to_kstat,
         resolve_at, resolve_at_checked, resolve_fd,
     },
-    mm::{UserPtr, VmMutPtr, VmPtr, vm_load_path_string},
+    mm::{AbiFieldWriter, UserPtr, VmMutPtr, VmPtr, vm_load_path_string},
 };
 
 const FILE_HANDLE_BYTES: usize = size_of::<u64>() * 2;
@@ -400,28 +400,21 @@ fn write_stat(
     })
 }
 
-fn write_statx_timestamp(
-    current: &crate::task::UserTaskRef,
-    user: UserPtr<statx>,
+fn put_statx_timestamp(
+    fields: &mut AbiFieldWriter<'_, statx>,
     offset: usize,
     value: linux_raw_sys::general::statx_timestamp,
-) -> crate::StarryResult<()> {
+) -> StarryResult<()> {
     use linux_raw_sys::general::statx_timestamp;
 
-    user.write_field(
-        current,
-        offset + offset_of!(statx_timestamp, tv_sec),
-        value.tv_sec,
-    )?;
-    user.write_field(
-        current,
+    fields.put_field(offset + offset_of!(statx_timestamp, tv_sec), &value.tv_sec)?;
+    fields.put_field(
         offset + offset_of!(statx_timestamp, tv_nsec),
-        value.tv_nsec,
+        &value.tv_nsec,
     )?;
-    user.write_field(
-        current,
+    fields.put_field(
         offset + offset_of!(statx_timestamp, __reserved),
-        value.__reserved,
+        &value.__reserved,
     )
 }
 
@@ -429,91 +422,66 @@ fn write_statx(
     current: &crate::task::UserTaskRef,
     user: *mut statx,
     value: statx,
-) -> crate::StarryResult<()> {
-    let user = UserPtr::from(user);
-    user.write_field(current, offset_of!(statx, stx_mask), value.stx_mask)?;
-    user.write_field(current, offset_of!(statx, stx_blksize), value.stx_blksize)?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_attributes),
-        value.stx_attributes,
-    )?;
-    user.write_field(current, offset_of!(statx, stx_nlink), value.stx_nlink)?;
-    user.write_field(current, offset_of!(statx, stx_uid), value.stx_uid)?;
-    user.write_field(current, offset_of!(statx, stx_gid), value.stx_gid)?;
-    user.write_field(current, offset_of!(statx, stx_mode), value.stx_mode)?;
-    user.write_field(current, offset_of!(statx, __spare0), value.__spare0)?;
-    user.write_field(current, offset_of!(statx, stx_ino), value.stx_ino)?;
-    user.write_field(current, offset_of!(statx, stx_size), value.stx_size)?;
-    user.write_field(current, offset_of!(statx, stx_blocks), value.stx_blocks)?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_attributes_mask),
-        value.stx_attributes_mask,
-    )?;
-    write_statx_timestamp(current, user, offset_of!(statx, stx_atime), value.stx_atime)?;
-    write_statx_timestamp(current, user, offset_of!(statx, stx_btime), value.stx_btime)?;
-    write_statx_timestamp(current, user, offset_of!(statx, stx_ctime), value.stx_ctime)?;
-    write_statx_timestamp(current, user, offset_of!(statx, stx_mtime), value.stx_mtime)?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_rdev_major),
-        value.stx_rdev_major,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_rdev_minor),
-        value.stx_rdev_minor,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_dev_major),
-        value.stx_dev_major,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_dev_minor),
-        value.stx_dev_minor,
-    )?;
-    user.write_field(current, offset_of!(statx, stx_mnt_id), value.stx_mnt_id)?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_dio_mem_align),
-        value.stx_dio_mem_align,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_dio_offset_align),
-        value.stx_dio_offset_align,
-    )?;
-    user.write_field(current, offset_of!(statx, stx_subvol), value.stx_subvol)?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_atomic_write_unit_min),
-        value.stx_atomic_write_unit_min,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_atomic_write_unit_max),
-        value.stx_atomic_write_unit_max,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_atomic_write_segments_max),
-        value.stx_atomic_write_segments_max,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_dio_read_offset_align),
-        value.stx_dio_read_offset_align,
-    )?;
-    user.write_field(
-        current,
-        offset_of!(statx, stx_atomic_write_unit_max_opt),
-        value.stx_atomic_write_unit_max_opt,
-    )?;
-    user.write_field(current, offset_of!(statx, __spare2), value.__spare2)?;
-    user.write_field(current, offset_of!(statx, __spare3), value.__spare3)
+) -> StarryResult<()> {
+    let mut bytes = [0_u8; size_of::<statx>()];
+    UserPtr::from(user).write_abi_fields(current, &mut bytes, |fields| {
+        fields.put_field(offset_of!(statx, stx_mask), &value.stx_mask)?;
+        fields.put_field(offset_of!(statx, stx_blksize), &value.stx_blksize)?;
+        fields.put_field(offset_of!(statx, stx_attributes), &value.stx_attributes)?;
+        fields.put_field(offset_of!(statx, stx_nlink), &value.stx_nlink)?;
+        fields.put_field(offset_of!(statx, stx_uid), &value.stx_uid)?;
+        fields.put_field(offset_of!(statx, stx_gid), &value.stx_gid)?;
+        fields.put_field(offset_of!(statx, stx_mode), &value.stx_mode)?;
+        fields.put_field(offset_of!(statx, __spare0), &value.__spare0)?;
+        fields.put_field(offset_of!(statx, stx_ino), &value.stx_ino)?;
+        fields.put_field(offset_of!(statx, stx_size), &value.stx_size)?;
+        fields.put_field(offset_of!(statx, stx_blocks), &value.stx_blocks)?;
+        fields.put_field(
+            offset_of!(statx, stx_attributes_mask),
+            &value.stx_attributes_mask,
+        )?;
+        put_statx_timestamp(fields, offset_of!(statx, stx_atime), value.stx_atime)?;
+        put_statx_timestamp(fields, offset_of!(statx, stx_btime), value.stx_btime)?;
+        put_statx_timestamp(fields, offset_of!(statx, stx_ctime), value.stx_ctime)?;
+        put_statx_timestamp(fields, offset_of!(statx, stx_mtime), value.stx_mtime)?;
+        fields.put_field(offset_of!(statx, stx_rdev_major), &value.stx_rdev_major)?;
+        fields.put_field(offset_of!(statx, stx_rdev_minor), &value.stx_rdev_minor)?;
+        fields.put_field(offset_of!(statx, stx_dev_major), &value.stx_dev_major)?;
+        fields.put_field(offset_of!(statx, stx_dev_minor), &value.stx_dev_minor)?;
+        fields.put_field(offset_of!(statx, stx_mnt_id), &value.stx_mnt_id)?;
+        fields.put_field(
+            offset_of!(statx, stx_dio_mem_align),
+            &value.stx_dio_mem_align,
+        )?;
+        fields.put_field(
+            offset_of!(statx, stx_dio_offset_align),
+            &value.stx_dio_offset_align,
+        )?;
+        fields.put_field(offset_of!(statx, stx_subvol), &value.stx_subvol)?;
+        fields.put_field(
+            offset_of!(statx, stx_atomic_write_unit_min),
+            &value.stx_atomic_write_unit_min,
+        )?;
+        fields.put_field(
+            offset_of!(statx, stx_atomic_write_unit_max),
+            &value.stx_atomic_write_unit_max,
+        )?;
+        fields.put_field(
+            offset_of!(statx, stx_atomic_write_segments_max),
+            &value.stx_atomic_write_segments_max,
+        )?;
+        fields.put_field(
+            offset_of!(statx, stx_dio_read_offset_align),
+            &value.stx_dio_read_offset_align,
+        )?;
+        fields.put_field(
+            offset_of!(statx, stx_atomic_write_unit_max_opt),
+            &value.stx_atomic_write_unit_max_opt,
+        )?;
+        fields.put_field(offset_of!(statx, __spare2), &value.__spare2)?;
+        fields.put_field(offset_of!(statx, __spare3), &value.__spare3)?;
+        Ok(())
+    })
 }
 
 fn write_statfs(

@@ -203,6 +203,7 @@
 
 `fs/rsext4/src/ext4/fs.rs`。已解析的 inode 查询与完整磁盘记录查询共享 inode 表定位、缓存和错误处理。
 
+* `os/StarryOS/kernel/src/syscall/fs/stat.rs` 的 `statx` 输出复用本内核已有的 ABI 字段编码器，在内核栈中填入字段后一次写回用户空间。
 * `fs/ax-fs-ng/src/fs_core/context.rs` 的目录跟踪路径解析复用末端目录检查。`test-suit/starryos/qemu/system/bugfix-bug-open-trailing-slash/src/main.c` 使用文件和符号链接验证带尾斜杠的元数据查询。
 
 ## 5. 登记与检查

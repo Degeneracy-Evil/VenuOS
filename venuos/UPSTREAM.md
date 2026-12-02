@@ -11,6 +11,7 @@
 
 | 路径 | 类别 | 原因 | 引入提交 |
 | --- | --- | --- | --- |
+| `os/StarryOS/kernel/src/syscall/fs/stat.rs` | perf | `statx` 逐字段填充零初始化输出并一次写回。参考 Anemone 828c9d2c 的 `fs/api/stat/statx.rs` 和 Linux v6.12 的 `cp_statx`，实现复用现有 `write_abi_fields`。 |
 | `fs/ax-fs-ng/src/fs_core/context.rs`、`test-suit/starryos/qemu/system/bugfix-bug-open-trailing-slash/src/main.c` | fix/test | 路径跟踪接口复用已有的目录终止检查，覆盖普通文件和带尾斜杠的符号链接在 fstatat/statx 下的返回值与类型。 | `fix(ax-fs-ng): honor trailing directory requirements in traced lookups` |
 | `Cargo.toml`、`Cargo.lock`、`net/ax-net/{Cargo.toml,src/{lib,listen_table,router,tcp}.rs}`、`os/StarryOS/kernel/Cargo.toml` | 竞赛选配 | 给已核实使用回环接口的 IPv4 TCP 连接选择本地 smoltcp 0.13.1 发送策略，保留默认发布版依赖。发布 SHA、0BSD 许可和改动范围见 `venuos/patches/smoltcp/ORIGIN.json`。选配构建中 ax-net 导出的协议类型来自该本地包。 | `perf(ax-net): enable Minshall TCP on competition loopback connections` |
 | `os/StarryOS/kernel/Cargo.toml` | seam | 增加默认关闭的 `tlsf` feature，转发至已有 `ax-alloc/tlsf`，用于 BS-01 分配器对照；遵循 DEVELOPMENT §4.2 的 Cargo feature 接缝。 | `seam(starry-kernel): expose existing TLSF allocator selection` |
