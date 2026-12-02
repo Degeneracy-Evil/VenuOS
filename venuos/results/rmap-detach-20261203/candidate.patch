@@ -1,0 +1,87 @@
+diff --git a/os/StarryOS/kernel/src/mm/aspace/objects.rs b/os/StarryOS/kernel/src/mm/aspace/objects.rs
+index ff6ac94b..93003fff 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/objects.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/objects.rs
+@@ -383,6 +383,15 @@ impl RmapSet {
+         Ok(())
+     }
+
++    fn remove(&self, key: MappingSlotKey) -> bool {
++        let mut entries = self.entries.lock_irqsave();
++        let Some(index) = entries.keys.iter().position(|entry| *entry == key) else {
++            return false;
++        };
++        entries.keys.swap_remove(index);
++        true
++    }
++
+     pub fn try_snapshot(&self) -> Result<Vec<MappingSlotKey>, MappingGraphError> {
+         let mut snapshot = Vec::new();
+         loop {
+@@ -616,27 +625,18 @@ impl PageObject {
+     }
+
+     fn detach_slot_graph(&self, key: MappingSlotKey) -> bool {
+-        let Ok(mut reservation) = self.rmap.prepare_replace(0) else {
+-            return false;
+-        };
+-        let (detached, became_exclusive) = {
++        let became_exclusive = {
+             let _graph = self.mapping_graph.lock_irqsave();
+             let current = self.mapping_refs.load(Ordering::Acquire);
+             let Some(next) = current.checked_sub(1) else {
+                 return false;
+             };
+-            if self
+-                .rmap
+-                .replace_reserved(&[key], &[], &mut reservation)
+-                .is_err()
+-            {
+-                (false, false)
+-            } else {
+-                self.mapping_refs.store(next, Ordering::Release);
+-                (true, current > 1 && next == 1)
++            if !self.rmap.remove(key) {
++                return false;
+             }
++            self.mapping_refs.store(next, Ordering::Release);
++            next == 1
+         };
+-        drop(reservation);
+         if became_exclusive && self.state() == PageState::LazyFree {
+             // A fork-shared lazy-free page was ineligible during the original
+             // MADV_FREE pass. Its last foreign mapping disappearing is a new
+@@ -644,7 +644,7 @@ impl PageObject {
+             // lazy-free folio back on reclaimable LRU state.
+             super::lifecycle::request_lazy_free_reclaim();
+         }
+-        detached
++        true
+     }
+
+     pub(crate) fn prepare_mapping_graph_replace(
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index ee677f46..8ec16b37 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -647,3 +647,8 @@ Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/faul
+ ## rsext4 结构化 inode 读取
+
+ `get_inode_by_num` 从原有 inode 表缓存返回已解析的 inode。`get_inode_record` 仍复制完整磁盘记录供扩展字段、校验和等调用者使用。两条路径共享原有位置计算、缓存访问与失败处理。时间采样、挂载选项、元数据写入和 journal 提交逻辑均沿用原路径。
++
++
++## 反向映射的单条目删除
++
++`PageObject::detach_slot_graph` 取得映射图锁后检查引用计数，`RmapSet::remove` 在条目锁内定位并移除目标。删除保留向量容量与已预留的发布配额。找到条目后才减少引用计数，进入独占状态的 lazy-free 页面在释放图锁后唤醒回收。
+diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
+index 98c15039..8dbfe487 100644
+--- a/venuos/upstream-touched.txt
++++ b/venuos/upstream-touched.txt
+@@ -106,6 +106,7 @@ os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+ os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
+ test-suit/starryos/venuos-elf-interpreter/
+ components/cpu-local/src/thread.rs
++# Single-slot detach uses the existing reverse mapping and graph ownership seam.
+ os/StarryOS/kernel/src/mm/aspace/objects.rs
+ test-suit/starryos/qemu/system/syscall-test-exec-cache/src/main.c
+ os/StarryOS/kernel/src/mm/aspace/domain.rs

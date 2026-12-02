@@ -1,0 +1,4078 @@
+{
+  "clippy_exit": null,
+  "cpu": {
+    "host": [
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179
+    ],
+    "housekeeping": [
+      178
+    ],
+    "node": 1,
+    "vcpu": [
+      170,
+      172,
+      174,
+      176
+    ]
+  },
+  "emulator": "contest QEMU 10.0.2",
+  "evidence": {
+    "la64": {
+      "boots": [
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "la464",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64.img,snapshot=on",
+              "-device",
+              "virtio-blk-pci,drive=disk0",
+              "-device",
+              "virtio-net-pci,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-drive",
+              "if=pflash,format=raw,unit=0,readonly=on,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/la64/code.fd",
+              "-drive",
+              "if=pflash,format=raw,unit=1,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair1-control/trial-wwxvxm07/vars.fd",
+              "-drive",
+              "format=raw,file=fat:rw:/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair1-control/trial-wwxvxm07/esp",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-ntr2a1qs/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3240971,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3240974,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240974
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240975
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240976
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240977
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240978
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240979
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240980
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240981
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240982
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240983
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240984
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240985
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240986
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3240997
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3240998
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3240999
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3241000
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3241001
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3240998
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3240999
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3241000
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3241001
+              }
+            ]
+          },
+          "arm": "control",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 23699380.0,
+            "alias_wall": 23910300.0,
+            "mini": 6.17,
+            "private": 13103325.0,
+            "private_wall": 13084020.0
+          },
+          "pair": 1,
+          "result": {
+            "arch": "la64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 121.19468453808886,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 807485440,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 49.16486559808254
+          },
+          "rounds": {
+            "alias": [
+              23253550.0,
+              23550850.0,
+              23847910.0,
+              24237820.0,
+              22753300.0
+            ],
+            "alias_wall": [
+              23228670.0,
+              23741470.0,
+              24079130.0,
+              24499820.0,
+              22749510.0
+            ],
+            "mini": [
+              15.8,
+              6.17,
+              6.09,
+              6.2
+            ],
+            "private": [
+              14388690.0,
+              13141370.0,
+              12952030.0,
+              13196160.0,
+              13065280.0
+            ],
+            "private_wall": [
+              14031960.0,
+              13121710.0,
+              12935170.0,
+              13175660.0,
+              13046330.0
+            ]
+          },
+          "serial_sha256": "19fe5d5a4e89f1e4fa101b9c4cc16f793efb87959547eb41828d945d496a1464"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "la464",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64.img,snapshot=on",
+              "-device",
+              "virtio-blk-pci,drive=disk0",
+              "-device",
+              "virtio-net-pci,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-drive",
+              "if=pflash,format=raw,unit=0,readonly=on,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/la64/code.fd",
+              "-drive",
+              "if=pflash,format=raw,unit=1,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair1-candidate/trial-0xkl6575/vars.fd",
+              "-drive",
+              "format=raw,file=fat:rw:/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair1-candidate/trial-0xkl6575/esp",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-vn4wc3wi/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3248551,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3248573,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248573
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248574
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248575
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248576
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248578
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248579
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248580
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248581
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248582
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248583
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248584
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248585
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248586
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3248587
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3248588
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3248590
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3248591
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3248592
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3248588
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3248590
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3248591
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3248592
+              }
+            ]
+          },
+          "arm": "candidate",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 20371625.0,
+            "alias_wall": 20364905.0,
+            "mini": 6.06,
+            "private": 12187670.0,
+            "private_wall": 12175085.0
+          },
+          "pair": 1,
+          "result": {
+            "arch": "la64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 121.31895440210876,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 805629952,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 48.625588204711676
+          },
+          "rounds": {
+            "alias": [
+              22051300.0,
+              20871570.0,
+              20131960.0,
+              20459640.0,
+              20283610.0
+            ],
+            "alias_wall": [
+              22331180.0,
+              20858030.0,
+              20134240.0,
+              20454700.0,
+              20275110.0
+            ],
+            "mini": [
+              15.94,
+              6.06,
+              6.09,
+              5.99
+            ],
+            "private": [
+              17838860.0,
+              12385400.0,
+              12167210.0,
+              12208130.0,
+              12158980.0
+            ],
+            "private_wall": [
+              17449330.0,
+              12376450.0,
+              12153380.0,
+              12196790.0,
+              12147050.0
+            ]
+          },
+          "serial_sha256": "4673e0a9240e50a39089305135b4cd781a401a2b37d3be212abd29337054c023"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "la464",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64.img,snapshot=on",
+              "-device",
+              "virtio-blk-pci,drive=disk0",
+              "-device",
+              "virtio-net-pci,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-drive",
+              "if=pflash,format=raw,unit=0,readonly=on,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/la64/code.fd",
+              "-drive",
+              "if=pflash,format=raw,unit=1,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair2-control/trial-oe6fjifw/vars.fd",
+              "-drive",
+              "format=raw,file=fat:rw:/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair2-control/trial-oe6fjifw/esp",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-4gfcc5ts/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3254932,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3254933,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254933
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254934
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254935
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254936
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254937
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254938
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254939
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254940
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254941
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254942
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254943
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254944
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254945
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3254946
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3254947
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3254948
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3254949
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3254950
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3254947
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3254948
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3254949
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3254950
+              }
+            ]
+          },
+          "arm": "control",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 23640165.0,
+            "alias_wall": 23785880.0,
+            "mini": 6.13,
+            "private": 13389405.0,
+            "private_wall": 13371690.0
+          },
+          "pair": 2,
+          "result": {
+            "arch": "la64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 121.97960181866613,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 807288832,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 49.41232811100781
+          },
+          "rounds": {
+            "alias": [
+              24564910.0,
+              24130100.0,
+              22842600.0,
+              23150230.0,
+              26483040.0
+            ],
+            "alias_wall": [
+              24804600.0,
+              24378890.0,
+              22841550.0,
+              23192870.0,
+              26476050.0
+            ],
+            "mini": [
+              16.1,
+              6.13,
+              6.06,
+              6.39
+            ],
+            "private": [
+              15108070.0,
+              13374480.0,
+              13404330.0,
+              13491490.0,
+              13237490.0
+            ],
+            "private_wall": [
+              14716020.0,
+              13357000.0,
+              13386380.0,
+              13469240.0,
+              13215600.0
+            ]
+          },
+          "serial_sha256": "a4efb68ca69896ed076692a5284cce368cf57be729e6b699d80370b4d7effaf7"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "la464",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64.img,snapshot=on",
+              "-device",
+              "virtio-blk-pci,drive=disk0",
+              "-device",
+              "virtio-net-pci,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-drive",
+              "if=pflash,format=raw,unit=0,readonly=on,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/la64/code.fd",
+              "-drive",
+              "if=pflash,format=raw,unit=1,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair2-candidate/trial-yirwm9iw/vars.fd",
+              "-drive",
+              "format=raw,file=fat:rw:/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair2-candidate/trial-yirwm9iw/esp",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-5cbmep11/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3251295,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3251296,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251296
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251297
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251298
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251299
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251300
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251301
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251302
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251303
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251304
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251305
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251306
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251307
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251308
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3251310
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3251311
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3251312
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3251313
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3251314
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3251311
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3251312
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3251313
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3251314
+              }
+            ]
+          },
+          "arm": "candidate",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 21159090.0,
+            "alias_wall": 21414285.0,
+            "mini": 6.27,
+            "private": 12303080.0,
+            "private_wall": 12284570.0
+          },
+          "pair": 2,
+          "result": {
+            "arch": "la64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 121.26737246807569,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 802127872,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 49.078029872849584
+          },
+          "rounds": {
+            "alias": [
+              21423780.0,
+              19684910.0,
+              21883750.0,
+              21057710.0,
+              21260470.0
+            ],
+            "alias_wall": [
+              21998650.0,
+              19685910.0,
+              22496220.0,
+              21322370.0,
+              21506200.0
+            ],
+            "mini": [
+              15.95,
+              6.17,
+              6.27,
+              6.28
+            ],
+            "private": [
+              13572860.0,
+              12100200.0,
+              12394970.0,
+              12484140.0,
+              12211190.0
+            ],
+            "private_wall": [
+              13201610.0,
+              12063340.0,
+              12376950.0,
+              12464460.0,
+              12192190.0
+            ]
+          },
+          "serial_sha256": "e1c5d122fb8b8008fb257c73fe59bf8534b472c3a8c381f8ed71d59ccfdef7e8"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "la464",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64.img,snapshot=on",
+              "-device",
+              "virtio-blk-pci,drive=disk0",
+              "-device",
+              "virtio-net-pci,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-drive",
+              "if=pflash,format=raw,unit=0,readonly=on,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/la64/code.fd",
+              "-drive",
+              "if=pflash,format=raw,unit=1,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair3-control/trial-k_6g_lqk/vars.fd",
+              "-drive",
+              "format=raw,file=fat:rw:/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair3-control/trial-k_6g_lqk/esp",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-p7i8adwj/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3260183,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3260186,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260186
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260187
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260188
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260189
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260190
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260191
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260192
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260193
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260194
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260195
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260196
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260197
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260198
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3260199
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3260200
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3260201
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3260202
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3260203
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3260200
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3260201
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3260202
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3260203
+              }
+            ]
+          },
+          "arm": "control",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 23935340.0,
+            "alias_wall": 24126970.0,
+            "mini": 6.18,
+            "private": 13074815.0,
+            "private_wall": 13057375.0
+          },
+          "pair": 3,
+          "result": {
+            "arch": "la64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 121.68957432737002,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 813826048,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 49.14947474002838
+          },
+          "rounds": {
+            "alias": [
+              24695210.0,
+              24067460.0,
+              23945040.0,
+              23925640.0,
+              22939140.0
+            ],
+            "alias_wall": [
+              25007610.0,
+              24095400.0,
+              24453200.0,
+              24158540.0,
+              22934070.0
+            ],
+            "mini": [
+              16.02,
+              6.18,
+              6.16,
+              6.21
+            ],
+            "private": [
+              14882460.0,
+              13032450.0,
+              13117180.0,
+              13261090.0,
+              12968320.0
+            ],
+            "private_wall": [
+              14505090.0,
+              13019220.0,
+              13095530.0,
+              13240690.0,
+              12951910.0
+            ]
+          },
+          "serial_sha256": "1782c6daf0bd09ce95d0508a58dd3018c951efcff4112c2073b742fcf124b07b"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "la464",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64.img,snapshot=on",
+              "-device",
+              "virtio-blk-pci,drive=disk0",
+              "-device",
+              "virtio-net-pci,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-drive",
+              "if=pflash,format=raw,unit=0,readonly=on,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/la64/code.fd",
+              "-drive",
+              "if=pflash,format=raw,unit=1,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair3-candidate/trial-_pty49k8/vars.fd",
+              "-drive",
+              "format=raw,file=fat:rw:/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/la64-pair3-candidate/trial-_pty49k8/esp",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-m40vk4a0/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3262644,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3262645,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262645
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262646
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262647
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262648
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262649
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262650
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262651
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262652
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262653
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262654
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262655
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262656
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262657
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3262658
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3262659
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3262660
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3262661
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3262662
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3262659
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3262660
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3262661
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3262662
+              }
+            ]
+          },
+          "arm": "candidate",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 21415605.0,
+            "alias_wall": 21571370.0,
+            "mini": 6.15,
+            "private": 12852100.0,
+            "private_wall": 12820070.0
+          },
+          "pair": 3,
+          "result": {
+            "arch": "la64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 120.91993530030894,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 812163072,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 49.28923824056983
+          },
+          "rounds": {
+            "alias": [
+              22133190.0,
+              22240430.0,
+              20971750.0,
+              21306310.0,
+              21524900.0
+            ],
+            "alias_wall": [
+              23167080.0,
+              22518780.0,
+              20965200.0,
+              21317190.0,
+              21825550.0
+            ],
+            "mini": [
+              15.92,
+              6.12,
+              6.46,
+              6.15
+            ],
+            "private": [
+              13983430.0,
+              13214500.0,
+              12419250.0,
+              12489700.0,
+              13445460.0
+            ],
+            "private_wall": [
+              13601250.0,
+              13171360.0,
+              12406170.0,
+              12468780.0,
+              13429130.0
+            ]
+          },
+          "serial_sha256": "c8eba4fff2b85f37249e8b2f0fe052e3bfad578851ef1e2c0f43ece00d23796e"
+        }
+      ],
+      "ktest": {
+        "exit": null,
+        "summary": []
+      },
+      "ratios": {
+        "medians": {
+          "alias": 0.8947274197901512,
+          "alias_wall": 0.8940770432424793,
+          "mini": 0.9951456310679613,
+          "private": 0.9301204083696314,
+          "private_wall": 0.9305309071676747
+        },
+        "qualified": true,
+        "ratios": [
+          {
+            "alias": 0.8595847233134369,
+            "alias_wall": 0.8517210156292476,
+            "mini": 0.9821717990275526,
+            "private": 0.9301204083696314,
+            "private_wall": 0.9305309071676747
+          },
+          {
+            "alias": 0.8950483213632392,
+            "alias_wall": 0.9002939979517259,
+            "mini": 1.0228384991843393,
+            "private": 0.9188668204449713,
+            "private_wall": 0.9186998801198651
+          },
+          {
+            "alias": 0.8947274197901512,
+            "alias_wall": 0.8940770432424793,
+            "mini": 0.9951456310679613,
+            "private": 0.9829661069774218,
+            "private_wall": 0.9818259795709321
+          }
+        ]
+      },
+      "sha256": {
+        "candidate": {
+          "starryos": "b7b5364014e917a4a3163ae635118acab55adcedf6134707bb526e97e96e61b0",
+          "starryos.axbt": "df338370e03e4fceb504dd58600fe2274628e0c9fc609e171288b29e813a25ea",
+          "starryos.axks": "9a5de10086bad58a07558f493480dad837044000fd9a67aed03d3e89ebd85f85",
+          "starryos.bin": "505f86156e9b7a7b1f9281595dd399e7aa4b2a01619ddcbdc9aa8a0d9355b018",
+          "starryos.initramfs.cpio": "123df4da09e9245611563e0bf65620f70a571e9fe84fc56d4eb44530fe9643d6"
+        },
+        "control": {
+          "build.toml": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+          "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "eb51a061798e23a638ef7c238d44bca257981d36701cf71474c58c9e598ea8cc",
+          "starryos": "6c175c1d8591fb48c8c788c4e8f05e88632a7f7fe37ca94db88a84d457802066",
+          "starryos.axbt": "eb0ae2a812da4537d08d0c3934e6ec2fadb13bc6169009d555e7453d90bdcff2",
+          "starryos.axks": "da83c53cf7d4acab20a69ae1cf0b1517def108ce3cd0d7671c628824ce684e83",
+          "starryos.bin": "eb51a061798e23a638ef7c238d44bca257981d36701cf71474c58c9e598ea8cc",
+          "starryos.initramfs.cpio": "867279524fda0d7ec0fb5e984a6e8d46adb7642b16bfb07fca16b451a0d0cd24",
+          "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a"
+        },
+        "img": "ae4da3e07687c92c05d79d4a9a44af292f7f49b5c69be66dc59e3c17e7d652e6",
+        "probe": "4517485fb4c5d6a6576162a4d991182f3b92707b70e86ec94b82ebcfc7922354",
+        "qemu": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e"
+      }
+    },
+    "rv64": {
+      "boots": [
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "rv64",
+              "-bios",
+              "default",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64.img,snapshot=on",
+              "-device",
+              "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+              "-device",
+              "virtio-net-device,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-kernel",
+              "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/rv64/starryos.bin",
+              "-initrd",
+              "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/rv64/starryos.initramfs.cpio",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-2yr3id7x/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3198654,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3198655,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198655
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198656
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198657
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198658
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198659
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198660
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198661
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198662
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198663
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198664
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198665
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198666
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198667
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3198668
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3198669
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3198670
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3198671
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3198672
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3198669
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3198670
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3198671
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3198672
+              }
+            ]
+          },
+          "arm": "control",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 22298500.0,
+            "alias_wall": 22544550.0,
+            "mini": 5.08,
+            "private": 13167250.0,
+            "private_wall": 13161800.0
+          },
+          "pair": 1,
+          "result": {
+            "arch": "rv64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 135.05745868540703,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 813789184,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 42.652054304257035
+          },
+          "rounds": {
+            "alias": [
+              20938400.0,
+              22150000.0,
+              23090200.0,
+              22447000.0,
+              22113900.0
+            ],
+            "alias_wall": [
+              20936100.0,
+              22342400.0,
+              23766500.0,
+              22746700.0,
+              22105600.0
+            ],
+            "mini": [
+              16.27,
+              5.08,
+              5.08,
+              5.26
+            ],
+            "private": [
+              14533300.0,
+              13182300.0,
+              13084200.0,
+              13152200.0,
+              13423100.0
+            ],
+            "private_wall": [
+              14463200.0,
+              13177800.0,
+              13079000.0,
+              13145800.0,
+              13414700.0
+            ]
+          },
+          "serial_sha256": "afa8391265881aec76801217d25bea2a4c7d84ab876f678817c1e06976260bcd"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "rv64",
+              "-bios",
+              "default",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64.img,snapshot=on",
+              "-device",
+              "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+              "-device",
+              "virtio-net-device,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-kernel",
+              "/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64/starryos.bin",
+              "-initrd",
+              "/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64/starryos.initramfs.cpio",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-csoo_exe/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3202636,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3202637,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202637
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202638
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202639
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202640
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202641
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202642
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202643
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202644
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202645
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202646
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202647
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202648
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202649
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3202650
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3202651
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3202652
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3202653
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3202654
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3202651
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3202652
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3202653
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3202654
+              }
+            ]
+          },
+          "arm": "candidate",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 19878700.0,
+            "alias_wall": 19959650.0,
+            "mini": 4.97,
+            "private": 13433400.0,
+            "private_wall": 13430300.0
+          },
+          "pair": 1,
+          "result": {
+            "arch": "rv64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 135.43908726385072,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 819945472,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 42.54933873191476
+          },
+          "rounds": {
+            "alias": [
+              20516800.0,
+              19163900.0,
+              18668300.0,
+              21842700.0,
+              20593500.0
+            ],
+            "alias_wall": [
+              20839300.0,
+              19156300.0,
+              18658100.0,
+              22261600.0,
+              20763000.0
+            ],
+            "mini": [
+              16.28,
+              5.08,
+              4.94,
+              4.97
+            ],
+            "private": [
+              14209400.0,
+              12912500.0,
+              13176700.0,
+              13690100.0,
+              15288700.0
+            ],
+            "private_wall": [
+              14110100.0,
+              12908300.0,
+              13172700.0,
+              13687900.0,
+              15288200.0
+            ]
+          },
+          "serial_sha256": "69c08252f999518ba5833cdb3308dc3bfc450649278692c7055d9032b140e942"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "rv64",
+              "-bios",
+              "default",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64.img,snapshot=on",
+              "-device",
+              "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+              "-device",
+              "virtio-net-device,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-kernel",
+              "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/rv64/starryos.bin",
+              "-initrd",
+              "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/rv64/starryos.initramfs.cpio",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-g08jnq92/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3212209,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3212225,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212225
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212229
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212232
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212233
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212234
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212235
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212236
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212237
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212238
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212239
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212240
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212241
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212242
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3212245
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3212247
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3212248
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3212249
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3212250
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3212247
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3212248
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3212249
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3212250
+              }
+            ]
+          },
+          "arm": "control",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 21188650.0,
+            "alias_wall": 21521700.0,
+            "mini": 5.03,
+            "private": 13220300.0,
+            "private_wall": 13230150.0
+          },
+          "pair": 2,
+          "result": {
+            "arch": "rv64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 135.7307082526491,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 815628288,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 42.717412021011114
+          },
+          "rounds": {
+            "alias": [
+              20605700.0,
+              20863000.0,
+              21372300.0,
+              22676600.0,
+              21005000.0
+            ],
+            "alias_wall": [
+              20579300.0,
+              21231600.0,
+              21811800.0,
+              23006200.0,
+              20995700.0
+            ],
+            "mini": [
+              16.4,
+              5.04,
+              5.03,
+              4.97
+            ],
+            "private": [
+              14525800.0,
+              13344100.0,
+              13507300.0,
+              13096500.0,
+              12915600.0
+            ],
+            "private_wall": [
+              14433100.0,
+              13367500.0,
+              13500600.0,
+              13092800.0,
+              12911400.0
+            ]
+          },
+          "serial_sha256": "7226ebb7fb8da25b847a9bbda9bcbfd8c51a62e2643bad954e776ba662efca91"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "rv64",
+              "-bios",
+              "default",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64.img,snapshot=on",
+              "-device",
+              "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+              "-device",
+              "virtio-net-device,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-kernel",
+              "/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64/starryos.bin",
+              "-initrd",
+              "/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64/starryos.initramfs.cpio",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-9ey56ej5/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3205214,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3205215,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205215
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205216
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205217
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205218
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205219
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205220
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205221
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205222
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205223
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205224
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205225
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205226
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205227
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3205228
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3205229
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3205230
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3205231
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3205232
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3205229
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3205230
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3205231
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3205232
+              }
+            ]
+          },
+          "arm": "candidate",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 19657950.0,
+            "alias_wall": 19916000.0,
+            "mini": 5.03,
+            "private": 12948300.0,
+            "private_wall": 12943100.0
+          },
+          "pair": 2,
+          "result": {
+            "arch": "rv64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 135.53410794172865,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 819482624,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 42.268709264695644
+          },
+          "rounds": {
+            "alias": [
+              18376200.0,
+              20677700.0,
+              18885900.0,
+              20430000.0,
+              18787300.0
+            ],
+            "alias_wall": [
+              18380400.0,
+              21984000.0,
+              18861500.0,
+              20764900.0,
+              19067100.0
+            ],
+            "mini": [
+              16.32,
+              5.0,
+              5.04,
+              5.03
+            ],
+            "private": [
+              14180100.0,
+              12850300.0,
+              12861000.0,
+              13119800.0,
+              13035600.0
+            ],
+            "private_wall": [
+              14083600.0,
+              12846200.0,
+              12855200.0,
+              13114900.0,
+              13031000.0
+            ]
+          },
+          "serial_sha256": "fadce1167f085984a52b994b9ee73568cd8829fd56fceabbade1300ed4f756ef"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "rv64",
+              "-bios",
+              "default",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64.img,snapshot=on",
+              "-device",
+              "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+              "-device",
+              "virtio-net-device,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-kernel",
+              "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/rv64/starryos.bin",
+              "-initrd",
+              "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/chen-integrated/rv64/starryos.initramfs.cpio",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-yds5sq_t/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3219181,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3219193,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219193
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219194
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219195
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219196
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219197
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219198
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219199
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219200
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219201
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219202
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219203
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219204
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219205
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3219206
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3219207
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3219208
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3219209
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3219210
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3219207
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3219208
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3219209
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3219210
+              }
+            ]
+          },
+          "arm": "control",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 21257300.0,
+            "alias_wall": 21397600.0,
+            "mini": 5.08,
+            "private": 13117800.0,
+            "private_wall": 13109250.0
+          },
+          "pair": 3,
+          "result": {
+            "arch": "rv64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 135.70987115569014,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 819847168,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 42.66686185635626
+          },
+          "rounds": {
+            "alias": [
+              21119600.0,
+              21186500.0,
+              21460300.0,
+              21328100.0,
+              20871400.0
+            ],
+            "alias_wall": [
+              21122100.0,
+              21177900.0,
+              21746600.0,
+              21617300.0,
+              20840800.0
+            ],
+            "mini": [
+              16.41,
+              5.14,
+              5.05,
+              5.08
+            ],
+            "private": [
+              14318600.0,
+              13433500.0,
+              13152700.0,
+              12810400.0,
+              13082900.0
+            ],
+            "private_wall": [
+              14227500.0,
+              13425400.0,
+              13147200.0,
+              12805300.0,
+              13071300.0
+            ]
+          },
+          "serial_sha256": "bbf348b6e08a0bc79268fb05bad2f8f78189d6c26375ff902dfd949ca39e3ed0"
+        },
+        {
+          "affinity": {
+            "command": [
+              "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+              "-machine",
+              "virt",
+              "-cpu",
+              "rv64",
+              "-bios",
+              "default",
+              "-nographic",
+              "-m",
+              "8G",
+              "-smp",
+              "4",
+              "-no-reboot",
+              "-drive",
+              "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64.img,snapshot=on",
+              "-device",
+              "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+              "-device",
+              "virtio-net-device,netdev=net",
+              "-netdev",
+              "user,id=net",
+              "-kernel",
+              "/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64/starryos.bin",
+              "-initrd",
+              "/home/chen/develop/worktrees/venuos-rmap-detach-20261203/venuos/logs/rmap-detach/rv64/starryos.initramfs.cpio",
+              "-accel",
+              "tcg,thread=multi",
+              "-S",
+              "-qmp",
+              "unix:/tmp/venuos-qmp-hcej4ba_/qmp,server=on,wait=off"
+            ],
+            "cores": [
+              {
+                "core": 40,
+                "node": 1,
+                "siblings": [
+                  170,
+                  171
+                ],
+                "socket": 1
+              },
+              {
+                "core": 41,
+                "node": 1,
+                "siblings": [
+                  172,
+                  173
+                ],
+                "socket": 1
+              },
+              {
+                "core": 42,
+                "node": 1,
+                "siblings": [
+                  174,
+                  175
+                ],
+                "socket": 1
+              },
+              {
+                "core": 43,
+                "node": 1,
+                "siblings": [
+                  176,
+                  177
+                ],
+                "socket": 1
+              },
+              {
+                "core": 44,
+                "node": 1,
+                "siblings": [
+                  178,
+                  179
+                ],
+                "socket": 1
+              }
+            ],
+            "emulator_cpus": [
+              178
+            ],
+            "launcher_pid": 3228149,
+            "memory_policy": "host default; NUMA memory binding not enforced",
+            "node": 1,
+            "qemu_pid": 3228169,
+            "reserved_cpus": [
+              170,
+              171,
+              172,
+              173,
+              174,
+              175,
+              176,
+              177,
+              178,
+              179
+            ],
+            "returncode": 0,
+            "state": "exited",
+            "threads": [
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228169
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228170
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228171
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228172
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228173
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228174
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228175
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228176
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228177
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228178
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228179
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228180
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228181
+              },
+              {
+                "cpus": [
+                  178
+                ],
+                "role": "emulator",
+                "tid": 3228184
+              },
+              {
+                "cpus": [
+                  170
+                ],
+                "role": "vcpu",
+                "tid": 3228185
+              },
+              {
+                "cpus": [
+                  172
+                ],
+                "role": "vcpu",
+                "tid": 3228186
+              },
+              {
+                "cpus": [
+                  174
+                ],
+                "role": "vcpu",
+                "tid": 3228187
+              },
+              {
+                "cpus": [
+                  176
+                ],
+                "role": "vcpu",
+                "tid": 3228188
+              }
+            ],
+            "vcpu_cpus": [
+              170,
+              172,
+              174,
+              176
+            ],
+            "vcpus": [
+              {
+                "host_cpu": 170,
+                "index": 0,
+                "tid": 3228185
+              },
+              {
+                "host_cpu": 172,
+                "index": 1,
+                "tid": 3228186
+              },
+              {
+                "host_cpu": 174,
+                "index": 2,
+                "tid": 3228187
+              },
+              {
+                "host_cpu": 176,
+                "index": 3,
+                "tid": 3228188
+              }
+            ]
+          },
+          "arm": "candidate",
+          "cache_precondition": {
+            "history_bytes": [
+              0,
+              0
+            ],
+            "remaining_bytes": 0
+          },
+          "medians": {
+            "alias": 19324100.0,
+            "alias_wall": 19488650.0,
+            "mini": 5.13,
+            "private": 12695650.0,
+            "private_wall": 12690050.0
+          },
+          "pair": 3,
+          "result": {
+            "arch": "rv64",
+            "elapsed_s": null,
+            "mean_cpu_percent": 135.14824782221157,
+            "measurement": "timing",
+            "ok": true,
+            "phases": {},
+            "round": 1,
+            "rss_peak": 818024448,
+            "script_exit": 0,
+            "timeout": false,
+            "wall_s": 43.47327336110175
+          },
+          "rounds": {
+            "alias": [
+              20577100.0,
+              18154100.0,
+              18347000.0,
+              20301200.0,
+              20528500.0
+            ],
+            "alias_wall": [
+              20889900.0,
+              18169900.0,
+              18335200.0,
+              20642100.0,
+              20829900.0
+            ],
+            "mini": [
+              16.83,
+              5.13,
+              5.03,
+              5.16
+            ],
+            "private": [
+              14216300.0,
+              12917500.0,
+              12465400.0,
+              12728400.0,
+              12662900.0
+            ],
+            "private_wall": [
+              14126500.0,
+              12911600.0,
+              12462000.0,
+              12724300.0,
+              12655800.0
+            ]
+          },
+          "serial_sha256": "7ffc330457dfe751845f6c54d78e073460d8999a296053dc641ec208c43a55ee"
+        }
+      ],
+      "ktest": {
+        "exit": null,
+        "summary": []
+      },
+      "ratios": {
+        "medians": {
+          "alias": 0.9090571239056701,
+          "alias_wall": 0.910786723744719,
+          "mini": 1.0,
+          "private": 0.9794255803574805,
+          "private_wall": 0.9783033450112054
+        },
+        "qualified": true,
+        "ratios": [
+          {
+            "alias": 0.8914814897863085,
+            "alias_wall": 0.8853425772525955,
+            "mini": 0.9783464566929133,
+            "private": 1.0202130285367104,
+            "private_wall": 1.020399945296236
+          },
+          {
+            "alias": 0.927758493344314,
+            "alias_wall": 0.9253915815200472,
+            "mini": 1.0,
+            "private": 0.9794255803574805,
+            "private_wall": 0.9783033450112054
+          },
+          {
+            "alias": 0.9090571239056701,
+            "alias_wall": 0.910786723744719,
+            "mini": 1.0098425196850394,
+            "private": 0.9678185366448643,
+            "private_wall": 0.968022579476324
+          }
+        ]
+      },
+      "sha256": {
+        "candidate": {
+          "starryos": "15c5cff48cb6636c6d0cc1893ae801de2278da7c80957b2516e62b83445eb800",
+          "starryos.axbt": "2bcc021e2c520126fcf4148c6cbcb5813006776d75ffc1696064e0d2865ee566",
+          "starryos.axks": "dec07832d6aec80645bed664eae51b570f8cae0854f09e32dc3ab46d964c63d0",
+          "starryos.bin": "85da9d635c6a9cd3bac63fc06db4fffda047e2fbd4c2e75e2ccd590bfd43cbad",
+          "starryos.initramfs.cpio": "4c5321b9bf2b1389b63a058d300febc3d1d11ee957eb7d7147031501481a0b76"
+        },
+        "control": {
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+          "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+          "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+          "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+          "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+        },
+        "img": "0578f8ddeeb067bc61d95fe82c061c30ef4d218c9a4211231968de12e1aec9f1",
+        "probe": "fde79241fdfa55bd1aec30e7a454cd7678ff360214c9d1d874ad183b05ad85cd",
+        "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99"
+      }
+    }
+  },
+  "gate": "Both unmap CPU and wall times and mini <=1.03. At least one of the two CPU times <=0.98 and faster in two of three pairs. No official BuildStorm inference.",
+  "guest_memory": "8G",
+  "samples": "Three independent, snapshot/cold-booted pairs per architecture. Pair order AB, BA, AB. Median of all warm iterations excluding iteration zero, then median of the three candidate/control ratios. Private measures CPU and wall nanoseconds for a 2048-page munmap. Alias measures summed CPU and wall across three child processes sequentially unmapping the same forked private 2048 pages while the parent retains each original byte. Each child first writes a single private sentinel; all other pages remain shared. Mini is seconds per checked Cargo build.",
+  "source": {
+    "MossOS": "87d4eded51a672c2c988f9c110dd364134fe714a",
+    "candidate": "a0e4995bae895b1b05fc4b8ce7f974158d631727",
+    "control": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+    "reference": "kernel/src/mm/aspace/backend/cow.rs::unmap_present_into and backend/mod.rs::UnmapGather; lock-scope adaptation to the local reverse-mapping graph."
+  }
+}
