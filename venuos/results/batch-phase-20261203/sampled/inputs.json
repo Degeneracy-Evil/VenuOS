@@ -1,0 +1,14 @@
+{
+  "base": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "patch_sha256": "32090d354910dfba4ee550180703f805441b42e9da92f41c644652312bd2caf6",
+  "kernel_sha256": "b48106905c779e56d7a18070a233495a8f5d296086f4458452ebe7ec523e1e1f",
+  "raw_sha256": "d3de6ef00f8cdbbd28e9ab0d4307ac1884c1ca4f84783b979a338a7793b1656f",
+  "guest_and_configuration": "沿用上一级 inputs.json 中的 guest、私有盘、模拟器、亲和性、配置和 initrd。未启用并行叶候选。",
+  "selection": "每个32页对齐窗口中，当 (VPN % 32) == 1 + ((VPN / 32) % 31) 时记录。这样窗口内的入选页逐窗轮换；原点、缺口、竞争或错误路径可导致样本数不同。粗分阶段包含所有页面。子区间观测受内部时钟与记录开销影响，线程累计耗时可包含真实阻塞和抢占。",
+  "interpretation": "两次8线程各捕获129个准备叶，128个可选owner。通用owner helper 捕获129次，包含至少一个不同来源的操作，所以不将该分子除以128个可选owner的总量。repin/unpin、FilePageDomain.reserve 和映射私有 CowPageIndex 可分别定位。第二轮对映射 cache_domain 的短 Mutex 获取时长出现长尾，有必要用不带计数的内核另测一次发布。",
+  "verification": "初次外层 zsh 使用只读变量 status 记账失败，shell 退出1；guest 4次checksum=509256、所有 CPU 记录、FAULT_PLAN_PASS 与 EXIT=0 已由运行器和独立离线复核确认。没有因此丢弃或重跑任何计时。",
+  "replay": [
+    "在 BASE checkout 只应用本子目录 diagnostic.patch（已含上一级 coarse 诊断），用上一级相同配置和 guest 启动。",
+    "解开本目录 evidence.tar.xz 后执行 python3 ../phase-report.py \"$ROOT\" --offline \"$EXTRACT/profile-1\" 0 生成 result.json，再执行 python3 sample-report.py \"$EXTRACT/profile-1\" 重算同目录 measurements.json。"
+  ]
+}

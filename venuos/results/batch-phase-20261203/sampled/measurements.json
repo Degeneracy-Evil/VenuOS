@@ -1,0 +1,726 @@
+[
+  {
+    "workers": 1,
+    "round": 0,
+    "wall_ns": 114163500,
+    "faults": 131,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 129,
+        "total_ns": 109600,
+        "max_ns": 34400
+      },
+      "batch_plan_work": {
+        "count": 129,
+        "total_ns": 11795100,
+        "max_ns": 343100
+      },
+      "batch_plan_lookup": {
+        "count": 129,
+        "total_ns": 745100,
+        "max_ns": 36100
+      },
+      "batch_plan_clock": {
+        "count": 129,
+        "total_ns": 546600,
+        "max_ns": 6800
+      },
+      "batch_prepare": {
+        "count": 129,
+        "total_ns": 53120200,
+        "max_ns": 740200
+      },
+      "batch_validate": {
+        "count": 129,
+        "total_ns": 3267300,
+        "max_ns": 343500
+      },
+      "batch_validate_lookup": {
+        "count": 129,
+        "total_ns": 938100,
+        "max_ns": 116300
+      },
+      "batch_validate_clock": {
+        "count": 129,
+        "total_ns": 488300,
+        "max_ns": 5700
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 1459800,
+        "max_ns": 84500
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 3079100,
+        "max_ns": 250500
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 23502400,
+        "max_ns": 487300
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 579400,
+        "max_ns": 38200
+      }
+    },
+    "sum_worker_oncpu_ns": 113601600,
+    "samples": {
+      "prep_leaf": {
+        "count": 128,
+        "total_ns": 2732700,
+        "max_ns": 285200,
+        "mean_ns": 21349.21875
+      },
+      "prep_repin": {
+        "count": 128,
+        "total_ns": 88900,
+        "max_ns": 6400,
+        "mean_ns": 694.53125
+      },
+      "prep_unpin": {
+        "count": 128,
+        "total_ns": 111800,
+        "max_ns": 6200,
+        "mean_ns": 873.4375
+      },
+      "prep_domain_lookup": {
+        "count": 128,
+        "total_ns": 94700,
+        "max_ns": 5000,
+        "mean_ns": 739.84375
+      },
+      "prep_file_reserve": {
+        "count": 128,
+        "total_ns": 800700,
+        "max_ns": 269400,
+        "mean_ns": 6255.46875
+      },
+      "prep_weak_identity": {
+        "count": 128,
+        "total_ns": 490300,
+        "max_ns": 10500,
+        "mean_ns": 3830.46875
+      },
+      "prep_deposit": {
+        "count": 128,
+        "total_ns": 191700,
+        "max_ns": 6900,
+        "mean_ns": 1497.65625
+      },
+      "prep_slot": {
+        "count": 128,
+        "total_ns": 192300,
+        "max_ns": 6200,
+        "mean_ns": 1502.34375
+      },
+      "owner_leaf": {
+        "count": 128,
+        "total_ns": 1496000,
+        "max_ns": 240000,
+        "mean_ns": 11687.5
+      },
+      "owner_precheck": {
+        "count": 129,
+        "total_ns": 93100,
+        "max_ns": 14700,
+        "mean_ns": 721.7054263565891
+      },
+      "owner_rmap": {
+        "count": 129,
+        "total_ns": 338300,
+        "max_ns": 11100,
+        "mean_ns": 2622.4806201550387
+      },
+      "owner_file_finish": {
+        "count": 129,
+        "total_ns": 207500,
+        "max_ns": 8200,
+        "mean_ns": 1608.5271317829458
+      },
+      "owner_map_insert": {
+        "count": 129,
+        "total_ns": 143100,
+        "max_ns": 13400,
+        "mean_ns": 1109.3023255813953
+      },
+      "owner_drop": {
+        "count": 128,
+        "total_ns": 88200,
+        "max_ns": 5300,
+        "mean_ns": 689.0625
+      }
+    },
+    "scope": {
+      "prepare": {
+        "denominator": 128,
+        "matched": true,
+        "same_count_raw_shares": {
+          "prep_repin": 0.03253192812968859,
+          "prep_unpin": 0.04091191861528891,
+          "prep_domain_lookup": 0.03465437113477513,
+          "prep_file_reserve": 0.293006916236689,
+          "prep_weak_identity": 0.1794196216196436,
+          "prep_deposit": 0.07015040070260183,
+          "prep_slot": 0.07036996377209354
+        }
+      },
+      "owner": {
+        "denominator": 128,
+        "matched": false,
+        "same_count_raw_shares": {
+          "owner_precheck": null,
+          "owner_rmap": null,
+          "owner_file_finish": null,
+          "owner_map_insert": null,
+          "owner_drop": 0.0589572192513369
+        }
+      }
+    }
+  },
+  {
+    "workers": 8,
+    "round": 0,
+    "wall_ns": 172003200,
+    "faults": 139,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 130,
+        "total_ns": 204114800,
+        "max_ns": 2839100
+      },
+      "batch_plan_work": {
+        "count": 130,
+        "total_ns": 15552100,
+        "max_ns": 298500
+      },
+      "batch_plan_lookup": {
+        "count": 130,
+        "total_ns": 1109300,
+        "max_ns": 16300
+      },
+      "batch_plan_clock": {
+        "count": 130,
+        "total_ns": 584000,
+        "max_ns": 21100
+      },
+      "batch_prepare": {
+        "count": 130,
+        "total_ns": 83988200,
+        "max_ns": 1031100
+      },
+      "batch_validate": {
+        "count": 130,
+        "total_ns": 5058200,
+        "max_ns": 237300
+      },
+      "batch_validate_lookup": {
+        "count": 130,
+        "total_ns": 1237000,
+        "max_ns": 14600
+      },
+      "batch_validate_clock": {
+        "count": 130,
+        "total_ns": 548900,
+        "max_ns": 5800
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 2002700,
+        "max_ns": 83400
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 5270600,
+        "max_ns": 112900
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 28638100,
+        "max_ns": 323700
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 1256200,
+        "max_ns": 22600
+      }
+    },
+    "sum_worker_oncpu_ns": 289164900,
+    "samples": {
+      "prep_leaf": {
+        "count": 129,
+        "total_ns": 3959600,
+        "max_ns": 203700,
+        "mean_ns": 30694.57364341085
+      },
+      "prep_repin": {
+        "count": 129,
+        "total_ns": 113000,
+        "max_ns": 2600,
+        "mean_ns": 875.968992248062
+      },
+      "prep_unpin": {
+        "count": 129,
+        "total_ns": 151500,
+        "max_ns": 3200,
+        "mean_ns": 1174.4186046511627
+      },
+      "prep_domain_lookup": {
+        "count": 129,
+        "total_ns": 221200,
+        "max_ns": 40700,
+        "mean_ns": 1714.7286821705427
+      },
+      "prep_file_reserve": {
+        "count": 129,
+        "total_ns": 1014100,
+        "max_ns": 176100,
+        "mean_ns": 7861.240310077519
+      },
+      "prep_weak_identity": {
+        "count": 129,
+        "total_ns": 994000,
+        "max_ns": 21400,
+        "mean_ns": 7705.426356589147
+      },
+      "prep_deposit": {
+        "count": 129,
+        "total_ns": 214200,
+        "max_ns": 3900,
+        "mean_ns": 1660.4651162790697
+      },
+      "prep_slot": {
+        "count": 129,
+        "total_ns": 259800,
+        "max_ns": 9600,
+        "mean_ns": 2013.953488372093
+      },
+      "owner_leaf": {
+        "count": 128,
+        "total_ns": 1651100,
+        "max_ns": 35300,
+        "mean_ns": 12899.21875
+      },
+      "owner_precheck": {
+        "count": 129,
+        "total_ns": 94700,
+        "max_ns": 1800,
+        "mean_ns": 734.1085271317829
+      },
+      "owner_rmap": {
+        "count": 129,
+        "total_ns": 381300,
+        "max_ns": 12500,
+        "mean_ns": 2955.813953488372
+      },
+      "owner_file_finish": {
+        "count": 129,
+        "total_ns": 273600,
+        "max_ns": 8700,
+        "mean_ns": 2120.9302325581393
+      },
+      "owner_map_insert": {
+        "count": 129,
+        "total_ns": 171500,
+        "max_ns": 13400,
+        "mean_ns": 1329.4573643410852
+      },
+      "owner_drop": {
+        "count": 128,
+        "total_ns": 125900,
+        "max_ns": 3200,
+        "mean_ns": 983.59375
+      }
+    },
+    "scope": {
+      "prepare": {
+        "denominator": 129,
+        "matched": true,
+        "same_count_raw_shares": {
+          "prep_repin": 0.02853823618547328,
+          "prep_unpin": 0.03826144054955046,
+          "prep_domain_lookup": 0.0558642287099707,
+          "prep_file_reserve": 0.2561117284574199,
+          "prep_weak_identity": 0.25103545812708356,
+          "prep_deposit": 0.05409637337104758,
+          "prep_slot": 0.06561268815031822
+        }
+      },
+      "owner": {
+        "denominator": 128,
+        "matched": false,
+        "same_count_raw_shares": {
+          "owner_precheck": null,
+          "owner_rmap": null,
+          "owner_file_finish": null,
+          "owner_map_insert": null,
+          "owner_drop": 0.07625219550602629
+        }
+      }
+    }
+  },
+  {
+    "workers": 8,
+    "round": 1,
+    "wall_ns": 188887000,
+    "faults": 140,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 130,
+        "total_ns": 221285300,
+        "max_ns": 13750500
+      },
+      "batch_plan_work": {
+        "count": 130,
+        "total_ns": 15377700,
+        "max_ns": 296200
+      },
+      "batch_plan_lookup": {
+        "count": 130,
+        "total_ns": 1223400,
+        "max_ns": 54200
+      },
+      "batch_plan_clock": {
+        "count": 130,
+        "total_ns": 586100,
+        "max_ns": 14400
+      },
+      "batch_prepare": {
+        "count": 130,
+        "total_ns": 159348500,
+        "max_ns": 14712600
+      },
+      "batch_validate": {
+        "count": 130,
+        "total_ns": 4812300,
+        "max_ns": 108000
+      },
+      "batch_validate_lookup": {
+        "count": 130,
+        "total_ns": 1344400,
+        "max_ns": 65900
+      },
+      "batch_validate_clock": {
+        "count": 130,
+        "total_ns": 580000,
+        "max_ns": 12100
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 1855700,
+        "max_ns": 34900
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 4906000,
+        "max_ns": 71100
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 49754300,
+        "max_ns": 12872100
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 1205400,
+        "max_ns": 16000
+      }
+    },
+    "sum_worker_oncpu_ns": 293487800,
+    "samples": {
+      "prep_leaf": {
+        "count": 129,
+        "total_ns": 6116300,
+        "max_ns": 544700,
+        "mean_ns": 47413.17829457364
+      },
+      "prep_repin": {
+        "count": 129,
+        "total_ns": 111400,
+        "max_ns": 2600,
+        "mean_ns": 863.5658914728682
+      },
+      "prep_unpin": {
+        "count": 129,
+        "total_ns": 166400,
+        "max_ns": 14200,
+        "mean_ns": 1289.922480620155
+      },
+      "prep_domain_lookup": {
+        "count": 129,
+        "total_ns": 2709600,
+        "max_ns": 515200,
+        "mean_ns": 21004.6511627907
+      },
+      "prep_file_reserve": {
+        "count": 129,
+        "total_ns": 803600,
+        "max_ns": 64900,
+        "mean_ns": 6229.457364341085
+      },
+      "prep_weak_identity": {
+        "count": 129,
+        "total_ns": 883800,
+        "max_ns": 23500,
+        "mean_ns": 6851.162790697675
+      },
+      "prep_deposit": {
+        "count": 129,
+        "total_ns": 220000,
+        "max_ns": 3800,
+        "mean_ns": 1705.4263565891472
+      },
+      "prep_slot": {
+        "count": 129,
+        "total_ns": 256400,
+        "max_ns": 16600,
+        "mean_ns": 1987.5968992248063
+      },
+      "owner_leaf": {
+        "count": 128,
+        "total_ns": 2127800,
+        "max_ns": 537300,
+        "mean_ns": 16623.4375
+      },
+      "owner_precheck": {
+        "count": 129,
+        "total_ns": 92100,
+        "max_ns": 1600,
+        "mean_ns": 713.953488372093
+      },
+      "owner_rmap": {
+        "count": 129,
+        "total_ns": 380300,
+        "max_ns": 11500,
+        "mean_ns": 2948.062015503876
+      },
+      "owner_file_finish": {
+        "count": 129,
+        "total_ns": 795400,
+        "max_ns": 520400,
+        "mean_ns": 6165.891472868217
+      },
+      "owner_map_insert": {
+        "count": 129,
+        "total_ns": 145000,
+        "max_ns": 6000,
+        "mean_ns": 1124.031007751938
+      },
+      "owner_drop": {
+        "count": 128,
+        "total_ns": 116800,
+        "max_ns": 3000,
+        "mean_ns": 912.5
+      }
+    },
+    "scope": {
+      "prepare": {
+        "denominator": 129,
+        "matched": true,
+        "same_count_raw_shares": {
+          "prep_repin": 0.01821362588493043,
+          "prep_unpin": 0.027205990549842223,
+          "prep_domain_lookup": 0.4430129326553635,
+          "prep_file_reserve": 0.1313866226313294,
+          "prep_weak_identity": 0.14449912528816442,
+          "prep_deposit": 0.03596945865964717,
+          "prep_slot": 0.04192076909242516
+        }
+      },
+      "owner": {
+        "denominator": 128,
+        "matched": false,
+        "same_count_raw_shares": {
+          "owner_precheck": null,
+          "owner_rmap": null,
+          "owner_file_finish": null,
+          "owner_map_insert": null,
+          "owner_drop": 0.05489237710311119
+        }
+      }
+    }
+  },
+  {
+    "workers": 1,
+    "round": 1,
+    "wall_ns": 103117700,
+    "faults": 130,
+    "stages": {
+      "batch_plan_wait": {
+        "count": 129,
+        "total_ns": 77200,
+        "max_ns": 1800
+      },
+      "batch_plan_work": {
+        "count": 129,
+        "total_ns": 11509400,
+        "max_ns": 137000
+      },
+      "batch_plan_lookup": {
+        "count": 129,
+        "total_ns": 720900,
+        "max_ns": 7600
+      },
+      "batch_plan_clock": {
+        "count": 129,
+        "total_ns": 550700,
+        "max_ns": 5200
+      },
+      "batch_prepare": {
+        "count": 129,
+        "total_ns": 50069600,
+        "max_ns": 663800
+      },
+      "batch_validate": {
+        "count": 129,
+        "total_ns": 2873700,
+        "max_ns": 33700
+      },
+      "batch_validate_lookup": {
+        "count": 129,
+        "total_ns": 819300,
+        "max_ns": 15700
+      },
+      "batch_validate_clock": {
+        "count": 129,
+        "total_ns": 506300,
+        "max_ns": 12800
+      },
+      "batch_pte": {
+        "count": 129,
+        "total_ns": 1417500,
+        "max_ns": 61200
+      },
+      "batch_cached_pte": {
+        "count": 129,
+        "total_ns": 2572000,
+        "max_ns": 70400
+      },
+      "batch_owner": {
+        "count": 129,
+        "total_ns": 22122500,
+        "max_ns": 233200
+      },
+      "batch_receipt": {
+        "count": 129,
+        "total_ns": 510100,
+        "max_ns": 13000
+      }
+    },
+    "sum_worker_oncpu_ns": 102815500,
+    "samples": {
+      "prep_leaf": {
+        "count": 128,
+        "total_ns": 2281300,
+        "max_ns": 29500,
+        "mean_ns": 17822.65625
+      },
+      "prep_repin": {
+        "count": 128,
+        "total_ns": 80800,
+        "max_ns": 900,
+        "mean_ns": 631.25
+      },
+      "prep_unpin": {
+        "count": 128,
+        "total_ns": 105300,
+        "max_ns": 1200,
+        "mean_ns": 822.65625
+      },
+      "prep_domain_lookup": {
+        "count": 128,
+        "total_ns": 89400,
+        "max_ns": 900,
+        "mean_ns": 698.4375
+      },
+      "prep_file_reserve": {
+        "count": 128,
+        "total_ns": 502300,
+        "max_ns": 13700,
+        "mean_ns": 3924.21875
+      },
+      "prep_weak_identity": {
+        "count": 128,
+        "total_ns": 476100,
+        "max_ns": 11100,
+        "mean_ns": 3719.53125
+      },
+      "prep_deposit": {
+        "count": 128,
+        "total_ns": 183900,
+        "max_ns": 2100,
+        "mean_ns": 1436.71875
+      },
+      "prep_slot": {
+        "count": 128,
+        "total_ns": 173900,
+        "max_ns": 1900,
+        "mean_ns": 1358.59375
+      },
+      "owner_leaf": {
+        "count": 128,
+        "total_ns": 1239500,
+        "max_ns": 45800,
+        "mean_ns": 9683.59375
+      },
+      "owner_precheck": {
+        "count": 129,
+        "total_ns": 74300,
+        "max_ns": 1600,
+        "mean_ns": 575.968992248062
+      },
+      "owner_rmap": {
+        "count": 129,
+        "total_ns": 323600,
+        "max_ns": 11700,
+        "mean_ns": 2508.5271317829456
+      },
+      "owner_file_finish": {
+        "count": 129,
+        "total_ns": 198000,
+        "max_ns": 4700,
+        "mean_ns": 1534.8837209302326
+      },
+      "owner_map_insert": {
+        "count": 129,
+        "total_ns": 156300,
+        "max_ns": 36900,
+        "mean_ns": 1211.6279069767443
+      },
+      "owner_drop": {
+        "count": 128,
+        "total_ns": 84300,
+        "max_ns": 1000,
+        "mean_ns": 658.59375
+      }
+    },
+    "scope": {
+      "prepare": {
+        "denominator": 128,
+        "matched": true,
+        "same_count_raw_shares": {
+          "prep_repin": 0.03541840178845395,
+          "prep_unpin": 0.04615789242975497,
+          "prep_domain_lookup": 0.039188182176829,
+          "prep_file_reserve": 0.22018147547451014,
+          "prep_weak_identity": 0.20869679568666988,
+          "prep_deposit": 0.08061193179327576,
+          "prep_slot": 0.0762284662253978
+        }
+      },
+      "owner": {
+        "denominator": 128,
+        "matched": false,
+        "same_count_raw_shares": {
+          "owner_precheck": null,
+          "owner_rmap": null,
+          "owner_file_finish": null,
+          "owner_map_insert": null,
+          "owner_drop": 0.06801129487696651
+        }
+      }
+    }
+  }
+]
