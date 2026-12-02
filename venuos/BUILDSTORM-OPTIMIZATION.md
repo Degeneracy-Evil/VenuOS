@@ -71,6 +71,12 @@ RV64 的私有只读文件映射以 32 页窗口处理读缺页。已有测例�
 
 原版 BuildStorm 控制为 573.65 s、候选为 570.09 s，两端各自完整通过本地判分 180/180。单对相差 3.56 s，尚不足以稳定归因。需要缩短重复同权限保护的 LA64 构建可直接运行 `cargo xtask starry build --config venuos/configs/build-loongarch64-qemu-mprotect-unchanged.toml`。[单变量竞赛配置](configs/build-loongarch64-qemu-mprotect-unchanged.toml) · [整编原始结果](results/la64-mprotect-competition-20261202/official.json)
 
+### 0.7 RV64 的范围 TLB 刷新
+
+比赛版 QEMU 10.0.2 在模拟地址形式的 `SFENCE.VMA` 时也调用当前 hart 的 TLB 刷新函数。`ax_cpu::mmu::flush_tlb_range` 原先对 2 至 64 页逐页刷新。候选仅在显式选择的 RV64 比赛配置中，将这些范围改为一次本地全刷，保留原跨核目标、回执与页面回收顺序。一页和超过 64 页的请求走原路径；一次对齐 64 KiB 的请求能少发 15 条指令。[条件工作量上限与来源](results/rv64-range-flush-competition-20261202/source/bounds.json)
+
+RV64 八核三对权限切换的候选／基线中位比分别为单页 1.0341、64 KiB 0.9673、2 MiB 1.0818、跨核 2 MiB 1.0241。目标区间减少 3.27% 用时，低于 10% 专项门槛；2 MiB 对照也超过了 5% 的回退上限。两臂跨核权限回归、253 项内核测试、错位跨页的 ArceOS 分页测试和 222 项定向 Clippy 均通过。本轮保留既有的 64 页阈值，没有为此候选采集正式整编时间。[三对专项与功能检查](results/rv64-range-flush-competition-20261202/results.json) · [复现入口](results/rv64-range-flush-competition-20261202/reproduce.sh)
+
 ## 1. 负载与测量边界
 
 BuildStorm 测量客户机内完整编译命令的墙钟时间。分析应区分编译器自身的依赖和串行阶段、

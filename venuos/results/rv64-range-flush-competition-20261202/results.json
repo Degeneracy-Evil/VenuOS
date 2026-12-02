@@ -1,0 +1,432 @@
+{
+  "source_commit": "5d2f5819f634a68df8f658a1ca77b293d1869251",
+  "source_patch_sha256": "b8c5fdd6221d105575aa0ef225ee5ff1c8cdd178cf6af8b27ca00c16971593c8",
+  "platform": {
+    "smp": 8,
+    "memory": "8G",
+    "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+    "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99"
+  },
+  "affinity": {
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104
+    ],
+    "emulator_cpus": [
+      106,
+      108
+    ]
+  },
+  "arms": {
+    "control": {
+      "kernel_inputs_sha256": {
+        "starryos": "1b44a427f16d553d668e15cfec2cee9ee85a3fe27eae27fd039d9b9bb950028b",
+        "starryos.bin": "0619b13e79094e3e7786fbfa0c5b44fbd1c6944d1de20483ebdfad9fd861a674",
+        "starryos.axbt": "4e0fa838a4680ddb7dd7419555e1429aae5ba45d4b80efbcb5f847a97377148d",
+        "starryos.axks": "769ae479e5cb9b6e864f3aeb8b17a139e3057d345ba6157e25ef16aaad3aaf58",
+        "starryos.initramfs.cpio": "12bbcdacd3d533afef4ce0271f5dc6d58620d41ca12832b77b29a6326c68e3fa"
+      },
+      "config_sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922",
+      "manifest_sha256": "59259ccac2e2dd2ae5fdd041d0079ab406590056b272b1dec6ad8bd90d7f40f0"
+    },
+    "candidate": {
+      "kernel_inputs_sha256": {
+        "starryos": "1fe0fc8a65ef347ac404cfcb069d23e05afd25a6e75c08442a9cedb542823c18",
+        "starryos.bin": "e8d3ce693533700dc43429ef38054411e3878a1fa0cbae7a91dd893a121464fb",
+        "starryos.axbt": "08afe0e75538bd7022e69a6deea2c7e722d9387060c4fcfdcac5a913996c681d",
+        "starryos.axks": "21d8e0ecbba513283b5c0e41c3c6c3cc4b0a5aaeb1e7a4815a68af55730443c4",
+        "starryos.initramfs.cpio": "4bcda55a415569e9bc1942802fab9693dc750d8f1bdd457781734fa87cf7d36e"
+      },
+      "config_sha256": "9f1ac074f76596480762f49c07327d3e96d1708f640816d8e89bf829d6cf9b29",
+      "manifest_sha256": "098de112f4f8f092b885f9805dec8daebc940b3ba91ab915e6a553530cba5508"
+    }
+  },
+  "private_probe_image_sha256": "43623d06846b78ae83dd24170aa72cc7afe9237ea25578ff07a18ffbda6e2f54",
+  "binaries_sha256": {
+    "rv-range": "e922fc869decb514f79ebe6a0f5b69d960bf33952d24886c356755af9026bec1",
+    "mm-transition": "8990c9920efb4cacc2d91cfca4892e0d1155df73e9b97dab3cf5f184c8aff6ac"
+  },
+  "trials": [
+    {
+      "arm": "control",
+      "pair": 1,
+      "rows": [
+        {
+          "case": "protect_1page",
+          "sample": 1,
+          "ns": 93289700,
+          "operations": 1024,
+          "bytes": 4194304,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_64k",
+          "sample": 1,
+          "ns": 272623500,
+          "operations": 1024,
+          "bytes": 67108864,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_2m",
+          "sample": 1,
+          "ns": 21981700,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_remote_2m",
+          "sample": 1,
+          "ns": 31592900,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "000000000000087c"
+        }
+      ],
+      "ns_per_call": {
+        "protect_1page": 91103.22265625,
+        "protect_resident_64k": 266233.88671875,
+        "protect_resident_2m": 85866.015625,
+        "protect_remote_2m": 123409.765625
+      },
+      "host_wall_s": 2.579387789592147,
+      "script_exit": 0,
+      "console": {
+        "file": "evidence/micro-1-control.gz",
+        "sha256": "9221787e439b388c198c0162109cdbb010a2239de93ee72e4d522e0d7005dcee",
+        "size": 6934
+      }
+    },
+    {
+      "arm": "candidate",
+      "pair": 1,
+      "rows": [
+        {
+          "case": "protect_1page",
+          "sample": 1,
+          "ns": 96473100,
+          "operations": 1024,
+          "bytes": 4194304,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_64k",
+          "sample": 1,
+          "ns": 256344000,
+          "operations": 1024,
+          "bytes": 67108864,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_2m",
+          "sample": 1,
+          "ns": 21588800,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_remote_2m",
+          "sample": 1,
+          "ns": 31682900,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000b26"
+        }
+      ],
+      "ns_per_call": {
+        "protect_1page": 94212.01171875,
+        "protect_resident_64k": 250335.9375,
+        "protect_resident_2m": 84331.25,
+        "protect_remote_2m": 123761.328125
+      },
+      "host_wall_s": 2.578371450304985,
+      "script_exit": 0,
+      "console": {
+        "file": "evidence/micro-1-candidate.gz",
+        "sha256": "d7f00370f3a6e4172eaaa38f28a934264b2fc4da61a7b9867783ffdd84be123d",
+        "size": 6934
+      }
+    },
+    {
+      "arm": "candidate",
+      "pair": 2,
+      "rows": [
+        {
+          "case": "protect_1page",
+          "sample": 2,
+          "ns": 100661300,
+          "operations": 1024,
+          "bytes": 4194304,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_64k",
+          "sample": 2,
+          "ns": 273685500,
+          "operations": 1024,
+          "bytes": 67108864,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_2m",
+          "sample": 2,
+          "ns": 25444600,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_remote_2m",
+          "sample": 2,
+          "ns": 34925100,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "00000000000012c6"
+        }
+      ],
+      "ns_per_call": {
+        "protect_1page": 98302.05078125,
+        "protect_resident_64k": 267270.99609375,
+        "protect_resident_2m": 99392.96875,
+        "protect_remote_2m": 136426.171875
+      },
+      "host_wall_s": 2.632881760597229,
+      "script_exit": 0,
+      "console": {
+        "file": "evidence/micro-2-candidate.gz",
+        "sha256": "d98136cc1e572368bff93101e88f68d17497772631f4a31ab3bfdea62a0dcdc5",
+        "size": 6935
+      }
+    },
+    {
+      "arm": "control",
+      "pair": 2,
+      "rows": [
+        {
+          "case": "protect_1page",
+          "sample": 2,
+          "ns": 96184900,
+          "operations": 1024,
+          "bytes": 4194304,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_64k",
+          "sample": 2,
+          "ns": 272255900,
+          "operations": 1024,
+          "bytes": 67108864,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_2m",
+          "sample": 2,
+          "ns": 21624600,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_remote_2m",
+          "sample": 2,
+          "ns": 31262700,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000808"
+        }
+      ],
+      "ns_per_call": {
+        "protect_1page": 93930.56640625,
+        "protect_resident_64k": 265874.90234375,
+        "protect_resident_2m": 84471.09375,
+        "protect_remote_2m": 122119.921875
+      },
+      "host_wall_s": 2.5731733832508326,
+      "script_exit": 0,
+      "console": {
+        "file": "evidence/micro-2-control.gz",
+        "sha256": "c67722705d64eb2ab08534d7a1cac0411d1e6d73b63758b94e0594917cfbd312",
+        "size": 6934
+      }
+    },
+    {
+      "arm": "control",
+      "pair": 3,
+      "rows": [
+        {
+          "case": "protect_1page",
+          "sample": 3,
+          "ns": 95806600,
+          "operations": 1024,
+          "bytes": 4194304,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_64k",
+          "sample": 3,
+          "ns": 263420600,
+          "operations": 1024,
+          "bytes": 67108864,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_2m",
+          "sample": 3,
+          "ns": 20818900,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_remote_2m",
+          "sample": 3,
+          "ns": 32493800,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000770"
+        }
+      ],
+      "ns_per_call": {
+        "protect_1page": 93561.1328125,
+        "protect_resident_64k": 257246.6796875,
+        "protect_resident_2m": 81323.828125,
+        "protect_remote_2m": 126928.90625
+      },
+      "host_wall_s": 2.524339323863387,
+      "script_exit": 0,
+      "console": {
+        "file": "evidence/micro-3-control.gz",
+        "sha256": "1e845bd5978279286abbaeaa2944e4327957c1bc38b76a6e9fe9063e1a80abba",
+        "size": 6934
+      }
+    },
+    {
+      "arm": "candidate",
+      "pair": 3,
+      "rows": [
+        {
+          "case": "protect_1page",
+          "sample": 3,
+          "ns": 98421400,
+          "operations": 1024,
+          "bytes": 4194304,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_64k",
+          "sample": 3,
+          "ns": 254816100,
+          "operations": 1024,
+          "bytes": 67108864,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_resident_2m",
+          "sample": 3,
+          "ns": 22521100,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000009"
+        },
+        {
+          "case": "protect_remote_2m",
+          "sample": 3,
+          "ns": 33275800,
+          "operations": 256,
+          "bytes": 536870912,
+          "check": "0000000000000e3c"
+        }
+      ],
+      "ns_per_call": {
+        "protect_1page": 96114.6484375,
+        "protect_resident_64k": 248843.84765625,
+        "protect_resident_2m": 87973.046875,
+        "protect_remote_2m": 129983.59375
+      },
+      "host_wall_s": 2.52209560200572,
+      "script_exit": 0,
+      "console": {
+        "file": "evidence/micro-3-candidate.gz",
+        "sha256": "b7bd64ccc4018315d81754feed586338a45958c078be2b5e27b03232d6838e40",
+        "size": 6932
+      }
+    }
+  ],
+  "paired_ratio": [
+    {
+      "protect_1page": 1.0341238100240433,
+      "protect_resident_64k": 0.9402857787388101,
+      "protect_resident_2m": 0.982126041207004,
+      "protect_remote_2m": 1.0028487413311218
+    },
+    {
+      "protect_1page": 1.0465395295935225,
+      "protect_resident_64k": 1.0052509422201685,
+      "protect_resident_2m": 1.1766506663707075,
+      "protect_remote_2m": 1.1171491905689528
+    },
+    {
+      "protect_1page": 1.0272924829813395,
+      "protect_resident_64k": 0.9673355083087656,
+      "protect_resident_2m": 1.0817622448832551,
+      "protect_remote_2m": 1.024066129538558
+    }
+  ],
+  "median_paired_ratio": {
+    "protect_1page": 1.0341238100240433,
+    "protect_resident_64k": 0.9673355083087656,
+    "protect_resident_2m": 1.0817622448832551,
+    "protect_remote_2m": 1.024066129538558
+  },
+  "gate": {
+    "target_64k_max": 0.9,
+    "controls_max": 1.05,
+    "eligible": false
+  },
+  "checks": {
+    "abi-control": {
+      "file": "evidence/abi-control.gz",
+      "sha256": "1b90fc8412ed77b5504fc7ccc714b143c470b023dc236f1f8f5ae97936d46c99",
+      "size": 16906
+    },
+    "abi-candidate": {
+      "file": "evidence/abi-candidate.gz",
+      "sha256": "a9d2507480755d93330c38ef2b3e7faf3bccafe84fb63e9abe8a3dda8e09504a",
+      "size": 16972
+    },
+    "paging": {
+      "file": "evidence/paging.gz",
+      "sha256": "46e4bc6466e6c0822b4cdb78ccc18392d31e26a91e3fc52de0dc29ce8bc0b8da",
+      "size": 31921
+    },
+    "ktest": {
+      "file": "evidence/ktest.gz",
+      "sha256": "27dbac967b0b626e7a33138f8c9592336b39ea50cc779d8548e4ed7409a356ab",
+      "size": 133225
+    },
+    "clippy": {
+      "file": "evidence/clippy.gz",
+      "sha256": "77901a1845b2442b62d165ab5e7580415b378ebd74ecf54f5ee60475c89ecde8",
+      "size": 459276
+    },
+    "fmt": {
+      "file": "evidence/fmt.gz",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "seams": {
+      "file": "evidence/seams.gz",
+      "sha256": "be4447f61df40186b9b6f07fe2f6e75ef032902f249f492fce16ec1dfa364aa0",
+      "size": 6972
+    }
+  },
+  "official": {}
+}

@@ -1,0 +1,57 @@
+{
+  "official_assets": {
+    "smp": 8,
+    "memory": "8G",
+    "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+    "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99"
+  },
+  "bios": {
+    "path": "/home/chen/opt/qemu-10.0.2/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin",
+    "sha256": "0e6f495e3313e6e2a6e7d5a5dd613a76623bc65c230b6058bb60c372331ef12c"
+  },
+  "competition_source": {
+    "target/riscv/insn_trans/trans_privileged.c.inc": "5545cc55241d4be2dcb7317c7a3143b2c5dcbfc33568f3a012cb379eb8e8c345",
+    "target/riscv/op_helper.c": "c516b43681fdceb859f5f273a9619804337f608561cca6ed8b968e5f8f640ebb",
+    "accel/tcg/cputlb.c": "c87607ea14f8c17fa7eaa6e3d1c19526a0b6dd3effaf91335448686e43d9e3c5"
+  },
+  "bounds": {
+    "aligned_4k": [
+      1,
+      1
+    ],
+    "unaligned_byte_pair": [
+      2,
+      1
+    ],
+    "aligned_64k": [
+      16,
+      1
+    ],
+    "aligned_2m": [
+      1,
+      1
+    ],
+    "maximum_eliminated_per_target_per_range": 63,
+    "retain_remote_targets": true
+  },
+  "historical_sameQEMU_native_mprotect_ms": {
+    "64k": 266.955,
+    "2m": 21.586,
+    "remote_2m": 34.263
+  },
+  "baseline_shape_note": "Historical CPU/MM used 12 vCPUs. Current official RV64 is 8 vCPUs / 8 GiB.",
+  "control_scope": "Bounds apply per local flush_tlb_range call per selected hart. PTE edits, targeted single-leaf fences, tag/root actions and synchronization are separate. Quiet dirty-index sets may elide work in TCG. No wall-time bound follows from historical global counts or the 57.71 s modified-QEMU result.",
+  "historical_instruction_bound": {
+    "source_file_at_pin": "venuos/results/fork-pte-flush-20261129/checks/count-site-analysis.json",
+    "total_sfence": 2633602,
+    "qualifying_site_sfence": 626047,
+    "by_site": {
+      "ax_hal::cache::flush_tlb_range_thunk": 388494,
+      "ax_hal::cache::flush_tlb_range_on_cpus_with::<ax_hal::cache::AxHalTlbShootdown>": 237553
+    },
+    "max_removable_on_same_workload_trace": 616264,
+    "percent_of_all_sfence": 23.40004298295642,
+    "assumptions": "Same range/target stream, at most 64 address fences per bounded call, at least one surviving fence per nonempty local request. Singleton calls may account for all these sites. This profile uses a different guest build and 12 vCPUs; the current competition screening is 8 vCPUs."
+  },
+  "qemu_tarball_sha256": "253ad322d968acfd974986f826a116cab783bbb049033c91eb7957ccd6555cb5"
+}

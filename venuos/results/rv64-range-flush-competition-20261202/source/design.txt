@@ -1,0 +1,17 @@
+5d2f5819，官方 QEMU 10.0.2 TCG，RV64 8 vCPU / 8 GiB，OpenSBI 默认固件。补丁同时存在两臂，TOML 仅一个 feature 不同。未启用的 RV64 和其余架构沿用原阈值。显式在硬件启用仍会覆盖所需范围，硬件局部翻译缓存的额外损失不在本次验证范围。回退只需换回 control.toml 并重建。候选合入前应由架构及 MM 维护者审核实测与正确性证据。
+
+比赛源码 target/riscv/insn_trans/trans_privileged.c.inc:154 把所有 SFENCE.VMA 操作数形式翻译为同一 helper，target/riscv/op_helper.c:553 做权限检查并传当前 hart 给 tlb_flush。accel/tcg/cputlb.c:366,415 扫描被标记的 MMU 索引，故每条都请求整 hart 失效，实际清表开销还受 dirty 位与中间取指影响。先前真实 Sv39 控制用例与证据见 venuos/SFENCE-RESIDUAL-20261129.md §2。其诊断开关改变模拟器对所有地址 SFENCE 的实现，一对完整编译差值 57.71 秒。该数字不纳入本候选预算。
+
+components/axcpu/src/mmu.rs:53 对包含首末字节的基础页计数，零长度无动作，地址溢出回退全量。RV64 原先 1..64 页逐页 SFENCE.VMA VA,x0，更大范围一次 x0,x0。本候选只令 2..64 页走既有 x0,x0。64 KiB 16→1，1 页 1→1，2 MiB 单次范围 1→1，错位两字节跨两页 2→1。系统调用可能拆成多个请求，mprotect 自身逐叶更新、COW、VMA 和其他局部 SFENCE 都继续执行。硬件架构依据 https://github.com/riscv/riscv-isa-manual/blob/20240411/src/supervisor.adoc 。Linux 6.12.116 也按阈值升级，默认 64，并可选择 SBI RFENCE 或同步 IPI，见 https://github.com/gregkh/linux/blob/v6.12.116/arch/riscv/mm/tlbflush.c 。
+
+Starry AddrSpace::flush_tlb_requests 仍交由 axhal 的目标掩码、online 检查与发起者发布屏障，随后本地执行、远端 run_on_cpu_sync。RV64 somehal::plic::send_ipi_to_cpu 通过 SBI IPI 通知，目标 hart 的同步回调执行原 flush_tlb_range_thunk。这里不调用 SBI RFENCE；本地 x0,x0 只能完成本 hart 的义务。所有目标完成后才向 mutation gate 交回 receipt、退休引用。输出 3 对交错原始时间和每对比值，另有正式 Starry ABI 的共同 MM 单/16 页写保护与恢复、COW，以及 ArceOS 现有未对齐末字节跨页真翻译、Starry ktest 的 receipt/回滚与 COW。当前均待队列运行。
+
+本地全部 refs 检索涵盖 guest RV 后端文件、flush_range_with / TLB_RANGE_PAGE_LIMIT 的 git log --all -G、SFENCE、range 与 shootdown 相关日志和效果归档。git log --all 针对 RV64 mod.rs 在本实验前只有 fork 导入提交。b7a6e3ee 的 HOTSPOT-AUDIT §7.2 提出阈值筛选；该文明确尚未计时。历史完整 BuildStorm 静态地点/动态计数给出条件性指令上界，完整算式和两个站点见 bounds.json。页数分布与全程秒数尚待测量。
+
+用户 ABI 回归目前均为“无法确认”（准备阶段），Linux v6.12.116 对照：
+系统调用/编号 | Linux 基准与稳定链接 | Linux 可观察语义 | StarryOS 入口与调用链 | 实现结论 | 测试与证据
+mprotect/226 RV64 | https://github.com/gregkh/linux/blob/v6.12.116/mm/mprotect.c | 合法范围收紧权限后同一 MM 的远端写受限，恢复后允许写 | sys_mprotect→protect_with_reported_flags→commit→flush_tlb_requests→HAL→acknowledge | 无法确认 | 现有 mm-transition-safety 扩展到 16 页末页，等待双臂运行
+mmap/222 RV64 | https://github.com/gregkh/linux/blob/v6.12.116/mm/mmap.c | MAP_FIXED 替换前像，后续访问新映射 | sys_mmap→地址空间映射→提交与失效回执 | 无法确认 | mm-transition-safety 的原 MAP_FIXED 检查待运行
+munmap/215 RV64 | https://github.com/gregkh/linux/blob/v6.12.116/mm/mmap.c | 撤销目标区间，保持其余页 | sys_munmap→unmap→失效与退休 | 无法确认 | mm-transition-safety 的原 COW/unmap 检查待运行
+madvise/233 RV64 | https://github.com/gregkh/linux/blob/v6.12.116/mm/madvise.c | 私有匿名页 discard 后重新缺页并保持其他页 | sys_madvise→discard→失效与退休 | 无法确认 | mm-transition-safety 的原 discard/refault 检查待运行
+read/63 RV64 | https://github.com/gregkh/linux/blob/v6.12.116/fs/pipe.c | 不可写用户目标导致复制失败，正常目标可接收数据 | sys_read→管道等待与用户复制→线程共享地址空间 | 无法确认 | 跨核阻塞 read 拒绝、后续恢复写检查待运行
