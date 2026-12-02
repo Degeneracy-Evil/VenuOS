@@ -1,0 +1,236 @@
+{
+  "commit": "88f8be3f384916212731116dab0598e15c71c01b",
+  "source_tree_clean": true,
+  "reference_conditions": "合并版本 RV64、LA64 各串行运行一次官方原盘的原版 BuildStorm 和原版 CAgent。使用比赛版 QEMU 10.0.2、8 GiB、原版判分脚本与物理核固定。BuildStorm 每轮私有磁盘的内容哈希与发布镜像一致，启动前实测主机驻留 0 B。BuildStorm QEMU 的 CPU 及匿名内存均在 NUMA node 1。",
+  "historical_comparison": {
+    "commit": "494f1c52302a132add7d1382e176c9d3dff36a8b",
+    "source": "venuos/results/fault-leaves-20261201/summary.json",
+    "sha256": "d403c33154000ecdd8ad4d1ba6fe28c3332f9484f59b0ea9dbc29d0d7b4a7f0a",
+    "runs_per_architecture": 1,
+    "interpretation": "队友阶段按相同比赛架构和设备规格各留一轮。两次日期及宿主 CPU 池不同，差值仅描述两份单次记录。"
+  },
+  "local_evidence_directory": "venuos/logs/chen-team-merge-20261203",
+  "judge_sha256": {
+    "judge_cagent-glibc.py": "86b7460b2b24aa8b50cbaefb39e8cd1f677b6e9e5fcc7ed798151c191e35a74c",
+    "judge_buildstorm-glibc.py": "f9bc3c5c640217947775759b5b02aa4ceedfa76728d25d4f06d94ef5bc9d64dd"
+  },
+  "architectures": {
+    "rv64": {
+      "config": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml",
+      "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+      "qemu": "QEMU emulator version 10.0.2",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "disk_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "kernel_sha256": {
+        "starryos": "f4bb28caaafacdb12083ef5bad4a7b04d03370f369821d19faa0a9610b3b9a8f",
+        "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+        "starryos.axbt": "97d24fb0b21727d1b7d319388ee6c7f19f2a4284b1508007c18eb6942ece255f",
+        "starryos.axks": "df96bfcfe937a0d19cf8bc335826d461e797dc3b0158f6f4b20c598ef034ae90",
+        "starryos.initramfs.cpio": "e0f83a8efefcb3a6fc2bd34798f4d7b0a135d69f2d430a388fd21271f46a1c04"
+      },
+      "frozen_manifest_sha256": "38bec83a70b40fb12342401d672a5bf59b46a65acc800373bd8f4d9d4886828b",
+      "smp": 8,
+      "memory": "8G",
+      "vcpu_cpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ],
+      "buildstorm": {
+        "command": "/bin/sh /glibc/buildstorm_testcode.sh",
+        "run": {
+          "arch": "rv64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 690.59,
+          "wall_s": 745.5200421176851,
+          "rss_peak": 2948718592,
+          "mean_cpu_percent": 310.6294792682778,
+          "measurement": "serial-same-core-official",
+          "phases": {
+            "compile_begin_s": 53.06671139411628,
+            "compile_end_s": 745.3604364208877
+          }
+        },
+        "compile_output_bytes": 1681000,
+        "local_judge": [
+          {
+            "name": "buildstorm env toolchain",
+            "pass": 1,
+            "total": 1,
+            "score": 8.0
+          },
+          {
+            "name": "buildstorm env minibuild",
+            "pass": 1,
+            "total": 1,
+            "score": 12.0
+          },
+          {
+            "name": "buildstorm compile ok",
+            "pass": 1,
+            "total": 1,
+            "score": 40.0
+          },
+          {
+            "name": "buildstorm compile time",
+            "pass": 1,
+            "total": 1,
+            "score": 120.0
+          }
+        ],
+        "score": 180.0,
+        "kernel_stack_quarantine_warning_count": 0,
+        "historical_seconds": 690.61,
+        "difference_seconds": -0.02,
+        "difference_percent": -0.003,
+        "host_disk_resident_bytes_at_launch": 0,
+        "memory_policy": "MPOL_BIND(node=1)",
+        "startup_anonymous_pages": {
+          "N1": 197639
+        },
+        "receipt": "merged-rv64/buildstorm.json",
+        "receipt_sha256": "81d0a4d301c80a8363c26654b1871fa09e90a2f04d70b4b1182cd211b6431968",
+        "console": "merged-rv64/buildstorm-1/rv64-1/console.log",
+        "console_sha256": "5ef6b814bb4bb565de0c9cf782cf69bd2bafa7b3a63102a18e49358ab6d6ab24",
+        "argv_sha256": "21ee2990edffceaf59e4b97bc800e1c93d7dab9d91062c6bfec74d53cc7a7d13",
+        "judge_output_sha256": "115ce9d94327deb0e50b3eda0c40ce35443f8f64391ccb163e2acf95330e6833"
+      },
+      "cagent": {
+        "command": "cd /glibc && /bin/bash ./cagent_testcode.sh",
+        "passed": 10,
+        "total": 10,
+        "score": 199.1,
+        "script_exit": 0,
+        "all_cases_reported": true,
+        "receipt": "merged-rv64/cagent.json",
+        "receipt_sha256": "f4b65e936c9068f54df2cd65842d1d1f783f757d2060f24537d9dd1d8d1432a7",
+        "console": "merged-rv64/cagent-1/rv64-1/console.log",
+        "console_sha256": "dc825a00af76e61350cd2eec6cf6df88bada214038ea964a159dd8087fa50102"
+      }
+    },
+    "la64": {
+      "config": "venuos/configs/build-loongarch64-qemu-private-read-around-minshall.toml",
+      "config_sha256": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce",
+      "qemu": "QEMU emulator version 10.0.2",
+      "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+      "disk_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "kernel_sha256": {
+        "starryos": "c7c7595a148aa01c4b1ca317d5ee83903323d479ab8b18951e3b268c28f5944c",
+        "starryos.bin": "50295ea7c3da373b574f308fc35e04f3073a6987f09955de68fc56ce220b24db",
+        "starryos.axbt": "7a5e7e26ce8b5fba3d022984ffe65eb9449d7a3ca71b377a6e8f8f8a02f4fa8e",
+        "starryos.axks": "5dae4749e6c8d73d36f65b19e04cc46648a22c5bd5d7452eb0b30921d5afba56",
+        "starryos.initramfs.cpio": "c3216c277df028a55df04cb03d8e5dc101a4827b24bd251a7bc5a87e727363ad",
+        "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "50295ea7c3da373b574f308fc35e04f3073a6987f09955de68fc56ce220b24db"
+      },
+      "frozen_manifest_sha256": "41002459c0111ffe4c4e4c37be0e4b96687653dd2f349c4e327d1a06e2a06b68",
+      "smp": 12,
+      "memory": "8G",
+      "vcpu_cpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112
+      ],
+      "emulator_cpus": [
+        114,
+        116
+      ],
+      "buildstorm": {
+        "command": "/bin/sh /glibc/buildstorm_testcode.sh",
+        "run": {
+          "arch": "la64",
+          "round": 1,
+          "ok": true,
+          "timeout": false,
+          "script_exit": 0,
+          "elapsed_s": 540.38,
+          "wall_s": 594.9233965799212,
+          "rss_peak": 3672821760,
+          "mean_cpu_percent": 352.8835271090864,
+          "measurement": "serial-same-core-official",
+          "phases": {
+            "compile_begin_s": 52.96268919482827,
+            "compile_end_s": 594.766229590401
+          }
+        },
+        "compile_output_bytes": 1714568,
+        "local_judge": [
+          {
+            "name": "buildstorm env toolchain",
+            "pass": 1,
+            "total": 1,
+            "score": 8.0
+          },
+          {
+            "name": "buildstorm env minibuild",
+            "pass": 1,
+            "total": 1,
+            "score": 12.0
+          },
+          {
+            "name": "buildstorm compile ok",
+            "pass": 1,
+            "total": 1,
+            "score": 40.0
+          },
+          {
+            "name": "buildstorm compile time",
+            "pass": 1,
+            "total": 1,
+            "score": 120.0
+          }
+        ],
+        "score": 180.0,
+        "kernel_stack_quarantine_warning_count": 1,
+        "historical_seconds": 538.8,
+        "difference_seconds": 1.58,
+        "difference_percent": 0.293,
+        "host_disk_resident_bytes_at_launch": 0,
+        "memory_policy": "MPOL_BIND(node=1)",
+        "startup_anonymous_pages": {
+          "N1": 99555
+        },
+        "receipt": "merged-la64/buildstorm.json",
+        "receipt_sha256": "406e474f3f9d87a6858cff5963dd19ec2132e9e6a7febd74ede0eb530bd5180b",
+        "console": "merged-la64/buildstorm-1/la64-1/console.log",
+        "console_sha256": "e500b0148b3e3e006c7fa7b8ad9de4211fca891d769bb35cdd0778fec8e4d517",
+        "argv_sha256": "31718b03b41c27925ca13bc0c55bd947d49c8978f5bb1e662b82dd3b47579649",
+        "judge_output_sha256": "fea83f97d093a339bbdf9ec30a878be14c08f8a92f91574ee460fd32e4d54849"
+      },
+      "cagent": {
+        "command": "cd /glibc && /bin/bash ./cagent_testcode.sh",
+        "passed": 10,
+        "total": 10,
+        "score": 199.1,
+        "script_exit": 0,
+        "all_cases_reported": true,
+        "receipt": "merged-la64/cagent.json",
+        "receipt_sha256": "6e7560b97d036b60757c66100e90f30ab5aca811112211c94a2391d01741312f",
+        "console": "merged-la64/cagent-1/la64-1/console.log",
+        "console_sha256": "5d70f460f7d783f036644561f991acffab6aec483cf1610860fca67b88582a56"
+      }
+    }
+  }
+}
