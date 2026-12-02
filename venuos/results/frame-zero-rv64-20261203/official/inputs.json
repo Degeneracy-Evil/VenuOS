@@ -1,0 +1,18 @@
+{
+  "script_sha256": "5bfbaa5bd99bec595ccd980fff0ebc002d42c0ce0a7e28af266f0ddad69b7189",
+  "verified_on_test_disk": "5bfbaa5bd99bec595ccd980fff0ebc002d42c0ce0a7e28af266f0ddad69b7189",
+  "original_image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "check": "原脚本从官方盘和工作盘分别导出，逐字节相等。工作盘为官方源 + fault-data/shared-mm/fault-plan 探针。用原本可执行的 /fault-plan begin/end 包围完整的一次原版脚本，初始冻结配对证明页数与字节数。源码唯一 ELF 身份和每个参数寄存器见上一级。",
+  "replay": "在解压目录运行 python3 report.py <解压目录> ../measurements.json，通过已保存的计数重新估算。",
+  "attempts": "首次启动的宿主物理核少于框架默认8 vCPU+2个 housekeeping，所以启动拒绝。第二次只增补标记的私有镜像在 guest 报权限错误，未执行测试。第三次改用前述专项目标已独立验证的工作盘并逐字节核对原脚本；本目录只归档第三次成功运行。",
+  "raw_sha256": {
+    "counts.txt": "1257b08f4fb2e578fb5302d38aeb9186d0c47d606683a2cf0a119c08d3890381",
+    "manifest.json": "0fe9d362374e7b8e4cbc332a60c4b88800260cd76968268214d904de2647bfa1",
+    "rv64-1/console.log": "71e2bce2c574c819aa2ce78f1f0578924e8209a132b1515f4b7bc9b535256dcb",
+    "rv64-1/result.json": "274e53efe5447ecaf6ae4fccfd4ae792fe740948586be69d2799b58796f58c98",
+    "rv64-1/judge.txt": "b792c3a495761fb6c3965d4aced7b6abf1b405657f393402cc325856c2b4793a",
+    "rv64-1/affinity.json": "4a2e660801063d738d6c79ce76aa0f2f7f45b20f6452dad8d7d75e9823171369",
+    "rv64-1/cmd.txt": "2ba221416c91a36be7071cf4df197db71013a0640975d8e40f61c9b4465d1dce",
+    "rv64-1/guest-command.txt": "be0db1fc19e22de6b57e81af1c07fcda6e7450845d87e67dc61dc3fed17459ef"
+  }
+}

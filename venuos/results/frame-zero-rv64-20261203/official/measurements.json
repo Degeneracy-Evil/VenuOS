@@ -1,0 +1,86 @@
+{
+  "source": "b3c9a40b competition baseline; one original full script with markers; never use profiled elapsed time as uninstrumented speed",
+  "official_script_exit": 0,
+  "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=723s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+  "by_site": {
+    "new_anon_frame": {
+      "4096": {
+        "count": 1667071,
+        "bytes": 6828322816
+      },
+      "2097152": {
+        "count": 443,
+        "bytes": 929038336
+      },
+      "other": {
+        "count": 0,
+        "bytes": 0
+      }
+    },
+    "cow_zero_source": {
+      "4096": {
+        "count": 16573,
+        "bytes": 67883008
+      },
+      "2097152": {
+        "count": 0,
+        "bytes": 0
+      },
+      "other": {
+        "count": 0,
+        "bytes": 0
+      }
+    },
+    "file_prefix": {
+      "4096": {
+        "count": 0,
+        "bytes": 0
+      },
+      "2097152": {
+        "count": 0,
+        "bytes": 0
+      },
+      "other": {
+        "count": 527,
+        "bytes": 1574128
+      }
+    },
+    "file_suffix": {
+      "4096": {
+        "count": 700,
+        "bytes": 2867200
+      },
+      "2097152": {
+        "count": 0,
+        "bytes": 0
+      },
+      "other": {
+        "count": 5934,
+        "bytes": 12270945
+      }
+    },
+    "other_memset": {
+      "4096": {
+        "count": 285820,
+        "bytes": 1170718720
+      },
+      "2097152": {
+        "count": 0,
+        "bytes": 0
+      },
+      "other": {
+        "count": 1193245,
+        "bytes": 2376832836
+      }
+    }
+  },
+  "observed_clear_4k": 1683644,
+  "observed_clear_2m": 443,
+  "all_memset_2m_for_coverage_ceiling": 443,
+  "estimated_aggregate_saved_if_observed_2m_clear_optimized_s": {
+    "single_worker_workload": 0.113558896875,
+    "direct_instruction_screen": 0.14306408125
+  },
+  "optimistic_if_every_2m_memset_could_benefit_s": 0.14306408125,
+  "denominator": "All script stages counted, 8 guest harts. Sum of modeled clearing time excludes CPU parallelism, overlap, scheduler behavior, and code layout. Neither an exact wall-clock bound nor an official speedup."
+}
