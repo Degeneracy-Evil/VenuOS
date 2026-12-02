@@ -1,0 +1,90 @@
+{
+  "input": "Private EXT4 template with fixed size, mode, uid, gid and four on-disk timestamps. Three raw statx calls compare the regular file, the symlink itself and its target.",
+  "earlier_order": "When following the symlink before inspecting the symlink itself, only byte 64 differed on both architectures between boots (stx_atime.tv_sec). Following updates link access time. The repeat reads the link object before following so all returned bytes can be compared across boots.",
+  "records": {
+    "rv64": {
+      "earlier_order": {
+        "different_offsets": [
+          [],
+          [],
+          [
+            64
+          ]
+        ],
+        "arm_record_sha256": {
+          "control": [
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954",
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954",
+            "9c33ca72012ad9baf9d676ffc825ae172b5968f8e3cd6e7746c93aeb5af3a4c5"
+          ],
+          "candidate": [
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954",
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954",
+            "534105b0f6d2ba282ec5c3bbf697bd8a98e5953d33a72614f48152686f536a1a"
+          ]
+        }
+      },
+      "final_order": {
+        "different_offsets": [
+          [],
+          [],
+          []
+        ],
+        "arm_record_sha256": {
+          "control": [
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954",
+            "ad3fbe8b05be8c1a6d8cddea2b2e2c2267d3dadbb6672dafea1fc480e77cbd2b",
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954"
+          ],
+          "candidate": [
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954",
+            "ad3fbe8b05be8c1a6d8cddea2b2e2c2267d3dadbb6672dafea1fc480e77cbd2b",
+            "c46f5e740b25c052aee7f5691a89d922870b6a480b03e8b73059576cff9f0954"
+          ]
+        }
+      }
+    },
+    "la64": {
+      "earlier_order": {
+        "different_offsets": [
+          [],
+          [],
+          [
+            64
+          ]
+        ],
+        "arm_record_sha256": {
+          "control": [
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce",
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce",
+            "827076e787a81783bf35001cf3a3683e655ae7180f494be3201316ff34814189"
+          ],
+          "candidate": [
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce",
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce",
+            "821b094e40443f55f3d53cc0272d3ce9be4af002b6ac474002b41a066edf8d80"
+          ]
+        }
+      },
+      "final_order": {
+        "different_offsets": [
+          [],
+          [],
+          []
+        ],
+        "arm_record_sha256": {
+          "control": [
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce",
+            "6105acbd49e70a577af8a548e9f46d7644083d5817b33175a57f85c6b1650af2",
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce"
+          ],
+          "candidate": [
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce",
+            "6105acbd49e70a577af8a548e9f46d7644083d5817b33175a57f85c6b1650af2",
+            "a8ad22f9fcbe82b2ab4379cb857ccd1d2c42c481a8daf3dc5e23ca1d4ab617ce"
+          ]
+        }
+      }
+    }
+  }
+}
