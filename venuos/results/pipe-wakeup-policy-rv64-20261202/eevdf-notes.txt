@@ -1,0 +1,13 @@
+2026-12-02，RV64 管道，同核调度路径审计
+
+证据来自本批次 99b8f20e 的 ax-task 和冻结 Linux 6.12.116 源。7.1 部分使用本仓库 docs/design/ax-task-linux-v7.1-rt-audit.md 的版本审计，不把早先的 hackbench 窗口当作本次管道数据。
+
+1. components/ax-task/src/sched/system/task_system/dispatch/wake/activation.rs 的 off-rq 激活先结算运行者，以结算后的 current 参与实体放置和入队后的 V；队列锁下两次使用的 current 身份和 vruntime 一致。dispatch/wake/on_run_queue.rs 的 delayed 分支先依原 V 做 requeue，再 settle_current，重新获取 current，计算新 V 后判断抢占。运行时间取自同一 owner transaction 的任务时钟。system/cpu/remote/run_queue/current.rs 的 delay_dequeue_unlinked_current 先算入正被阻塞的运行者，然后从 current 槽取走并入队，再用 None 重算队列 V。此处没有同时把同一 current 计入树和快照。
+
+2. algorithm/fair_queue.rs 的 reactivate_delayed 若位置变化，先删除 wakee 的权重并用余下队列和 current 算 V 与 W，按 (W+w)/W 放大 lag 后再插入。update_virtual_time 为队列和 current 计算向负无穷取整的加权平均，rebase 只修正队列的累计和。Linux 6.12.116 kernel/sched/fair.c:763 vruntime_eligible 对有符号差乘权重，结果与整数 vruntime <= floor(weighted mean) 相同。单独运行 python3 audit-eevdf.py 可检查独立算术模型的资格、环绕和错误模型反例。它没有调用内核，不替代真实回归。双任务同权、睡眠实体与 current 均在 110，结算 current 到 112 后 V=111，current 失去资格，原本受保护的 slice 也会让位。该转移符合两版本。
+
+3. Linux 6.12.116 fair.c:6993 只会在 live lag > 0 时把 delayed 实体重置到零；7.1 文档与本树 fair.rs:305 的保存规则是 min(0, max(bounded_live, saved))。对于两个固定成员和权重、lag 未触边界，睡眠者 vruntime 不变且运行者推进，V 单调不减，因此保存的负 lag 下限不会生效。第三个 peer 或成员变化可打破这一稳态；触发硬限也可使保留位置不同。仓库历史文档第 3564 行已有确定性 -100/-134 修复的旧红用例。此类变化能否解释本次真实窗口，取决于窗口内实际实体与触发次数。录制的管道矩阵没有采集 saved-clamp，现有 debugfs 提供 fair_delayed_wake_saved_clamp_count 与 lag_zero/negative；saved-clamp 只计算有界 live 比 saved 更负的次数，无法单独排除绝对硬限。
+
+4. algorithm/queue/class.rs 先比较 current/wakee，system/cpu/remote/run_queue/preemption.rs:103 再要求 wakee 赢得整棵队列，第三个候选胜出返回 QueuedCandidateSelected，在 system/cpu/remote/run_queue.rs:191 不产生抢占请求。Linux 6.12 的 pick_eevdf(cfs_rq)==pse 同样要求 wakee 赢最终选择。测例采用同一 nice 和默认 slice，不能用它判断 PREEMPT_SHORT 的异构 slice 行为。qperf fair_wake_current_ineligible 是一次资格分支的计数，direct_wake_preemptions 只含 off-rq 激活；这两个数字不能代替真实进程切换数。fair_wake_wakee_ineligible 还计入 BATCH 策略门。
+
+5. SCHED_BATCH 只对主动选择后台吞吐策略的任务有证据。将读、写双方都改为 BATCH 的反事实可抑制唤醒抢占，但不能推导出应改变 SCHED_OTHER。另有 periodic receiver 与同核计算者实验用来直接量化交互延迟和吞吐进度。当前未发现支撑修改普通公平调度计费的算法反例。

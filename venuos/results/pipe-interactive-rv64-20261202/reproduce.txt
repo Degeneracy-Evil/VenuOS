@@ -1,0 +1,11 @@
+离线从归档的原串口重新计算每条消息及分位数：
+  python3 collect.py
+
+复跑时使用同架构生产冻结、Linux 6.12.116 PREEMPT_NONE Image、官方 QEMU 和该宿主机的 QMP vCPU 绑核记录：
+  riscv64-linux-musl-gcc -O2 -static -fno-pie -no-pie -Wall -Wextra -Werror -std=c11 probe.c -o "$WORK/pipe-interactive"
+  python3 run.py --frozen "$FROZEN" --linux "$LINUX_IMAGE" --probe "$WORK/pipe-interactive" --placement "$AFFINITY_JSON" --output "$WORK/raw"
+  python3 collect.py --raw "$WORK/raw" --out "$WORK/results"
+
+每个内核一次启动，CPU0 上有持续计算的 SCHED_OTHER 进程和周期接收者，CPU1 上是 SCHED_OTHER 发送者，只有接收者改变策略。每组间隔 12ms，预热 8 条后保存 96 条，三组按 AB/BA/AB 交错。端到端延迟从写之前计至读返回之后，包含 pipe、跨核通知和运行队列等待；发送者偏离预定发送时刻单独记录。read-announced 是用户态宣布即将调用 read，不能单独证明已经睡在内核。竞争者速率用写首条和末条之间完成的迭代数除以实际时间。三窗口来自同一次启动。
+
+按每组中位数计算，BATCH/OTHER 延迟比的中位数在 Starry 为 16.44，在 Linux 为 39.43。Starry 两种策略的 288 条消息合并中位数为 0.149/2.438ms，p95 为 0.306/2.992ms；Linux 合并中位数为 0.076/3.002ms，p95 为 0.096/3.152ms。所有消息在发出前接收者均已宣布读且按序校验通过。两系统两策略都保留了计算者进度。该结果体现主动选择 BATCH 的交互代价。
