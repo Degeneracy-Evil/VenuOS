@@ -1,0 +1,64 @@
+{
+  "base": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "reference": {
+    "project": "MossOS",
+    "commit": "87d4eded51a672c2c988f9c110dd364134fe714a",
+    "license": "Apache-2.0, repository LICENSE and NOTICE",
+    "sources": [
+      "kernel/src/mm/aspace/mod.rs:33",
+      "kernel/src/mm/aspace/backend/cow.rs:847",
+      "kernel/src/mm/aspace/backend/cow.rs:974",
+      "vendor/axfs/src/highlevel/file.rs:1703"
+    ],
+    "use": "参考共享地址空间下不相交叶独立提交和写入期间缓存复核的设计。实现基于 VenuOS 自有 PTE deposit、MappingSlot、mutation receipt 和缓存读保护。没有复制 MossOS 代码。"
+  },
+  "shared_workload_commit": "9ad101ddb1af7db1cf97e675d7ec5f63578c3aff",
+  "runner": "venuos/results/shared-mm-20261203/replay/runner.py",
+  "candidate_feature": "starry-kernel/venuos-batch-leaf-lease",
+  "diagnostic_extra_feature": "starry-kernel/venuos-fault-metrics",
+  "gate": {
+    "thread8_paired_median_max": 0.95,
+    "thread8_pairs_won_min": 2,
+    "thread1_paired_median_max": 1.05,
+    "process8_paired_median_max": 1.05
+  },
+  "safety": {
+    "admission": "同一 metadata mutex 内检查结构写者、单页 stripe 及窗口位。窗口覆盖与独占性在已有最低级页表、同一页表根与同一映射内核验。散列别名回退。结构写者先登记，再等两张位图归零，继续沿用原等待队列。",
+    "cache": "with_current_read_backings 在一次缓存读保护内检查同一 layout epoch、按序页号、EOF 和每页 backing，并维持保护直至最后一次叶写。只发布已有文件后备的只读 PTE，写路径仍走 COW。读保护允许同 inode 的多个发布者。",
+    "commit": "发生在独占 metadata mutex 内。核对 repair，重新构造当前 epoch 的 receipt 并检查 pending overlap，再转移各页 owner、一次提交整批 RSS/epoch。已发布的 TLB obligation 沿用原完成路径。",
+    "rollback": "逆序调用刚完成的原始叶写各自返回的 inverse。等待同步失效后才撤销本窗口的 slot 并取消未提交的 pending shares。失效失败时用 NeedsRepair 保留已转移的 slot 与未转移的 FilePageDomain/CachedPagePin。后者为源码所有权审查，未主动制造硬件 shootdown 失败。",
+    "risks_excluded": [
+      "无最低级表、结构 PTE 写、THP、swap、写缺页、发生 mmap/mprotect/munmap/fork 等非 fresh 代数变化的旧计划，均走原处理。"
+    ]
+  },
+  "reproduction": [
+    "在 BASE 和候选各建独立 checkout，对候选应用本归档的补丁。两臂以各自 checkout 执行 cargo xtask starry build --config 对应文件。原始配置为 venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml。候选执行 python3 prepare-config.py --root \"$CANDIDATE\" --output \"$OUT/candidate.toml\" --arch riscv64。",
+    "从 shared_workload_commit 或包含它的提交取得同名 replay 目录。export SHARED_MM_DATA=$OUT/image。运行 bash \"$SHARED_TREE/venuos/results/shared-mm-20261203/replay/prepare.sh\" 12 \"$FROZEN_CONTEST_IMG\" 构造同一测试盘。用 cp --reflink=auto --sparse=always \"$SHARED_MM_DATA/disk.img\" \"$OUT/private.img\" 创建独立 inode。",
+    "python3 replay-timing.py --root \"$SHARED_TREE\" --data \"$SHARED_MM_DATA\" --private-disk \"$OUT/private.img\" --control \"$CONTROL_BIN\" --candidate \"$CANDIDATE_BIN\" --initrd \"$ORIGINAL_INITRD\" --runs \"$OUT/runs\" --node 0 --cpus 60-85",
+    "双架构正确性使用 cargo xtask ktest qemu -p starry-kernel --test axtest_kernel --profile release --arch $ARCH --config \"$CANDIDATE_TOML\" --qemu-config \"$ARCHIVE/ktest-$ARCH.toml\" --features starry-kernel/venuos-fault-around-adaptive。用 prepare-config.py 根据 --arch 生成对应候选 TOML。",
+    "诊断在单独 boot 运行。用 prepare-config.py --profile 生成额外开启计数的配置并构建。用 debugfs -R 'dump /fault-data corpus' \"$OUT/private.img\" 取得相同的 16MiB 文件，再运行 python3 diagnostic.py --root \"$CANDIDATE\" --source-disk \"$OUT/private.img\" --corpus corpus --out \"$OUT/diag-disk\" --cc riscv64-linux-musl-gcc。",
+    "python3 diagnostic-boot.py \"$CANDIDATE\" --disk \"$OUT/diag-disk/probe.img\" --kernel \"$DIAGNOSTIC_BIN\" --initrd \"$ORIGINAL_INITRD\" --output \"$OUT/profile-1\" --node 0 --cpus 60-85 --profile",
+    "离线解开 evidence.tar.xz 至 $RUNS 后，python3 replay-timing.py --runs \"$RUNS\" --offline 校验六次原始串口、校验和、绑定和记录身份，并重算 paired median。python3 diagnostic-boot.py \"$CANDIDATE\" --offline \"$RUNS/profile-1\" 0 重算诊断次数。"
+  ],
+  "interpretation": "8 线程主指标三对中只赢一对，中位慢 14.2%。保留未采用的补丁和串口供重放，生产内核没有这个 feature。阶段计数为单独诊断启动，已准入缓存内区间不包含回退或其他准备和 owner 提交。",
+  "instrumentation_scope": "fault_metrics_window 的时窗在预热和线程建立后开启。阶段总量为活动时窗内的线程累计，含同期系统活动。工作负载触发的缺页/批次与这组总量不能逐事件一一对应。",
+  "candidate_patch_sha256": "3ee1cd484f095d3f2c36957622dcf1a9fc79d2447ec44913af61d432e422283d",
+  "candidate_tree": "e92d5791781b016a9197bf42d4d9e1192097d0fb",
+  "timing_kernel_sha256": {
+    "control": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+    "candidate": "2d90508d9926b904fc61d1a4ea3f49d7cdb9f6cd6cbb36b595046d30943b0548"
+  },
+  "diagnostic_kernel_sha256": "54727d4b91936720141d5f1a1a3574517eaa3b4d8c8fcb2029cbad9547d14c3d",
+  "diagnostic_guest_sha256": "6feba5ee34336aec2de01eef0905825692ec4c385019c0bffa8146c291e77c21",
+  "common_input": {
+    "initrd": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+    "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "disk": "be0679fae4d561ce87f120e8313ae951b815df59a6211d799b1a59d3e3969e4d",
+    "probe": "a3961a88b187627972f77568750e7d5cf1d376c97de65590dc912a1d40efb419",
+    "node": 0,
+    "cpus": "60-85",
+    "cpu": "rv64,svvptc=on",
+    "vcpus": 12,
+    "memory": "8G"
+  }
+}

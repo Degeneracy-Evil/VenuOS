@@ -1,0 +1,848 @@
+diff --git a/os/StarryOS/kernel/Cargo.toml b/os/StarryOS/kernel/Cargo.toml
+index 79fdc1aa11d927ed3a4e3a72bc1845a78389fe7a..1d9f7a04886d9ad1e29d44fa87295f614731efa8 100644
+--- a/os/StarryOS/kernel/Cargo.toml
++++ b/os/StarryOS/kernel/Cargo.toml
+@@ -31,6 +31,16 @@ name = "adaptive-file-read-la64"
+ target = "loongarch64-unknown-none-softfloat"
+ features = ["venuos-fault-around-adaptive", "venuos-fault-around-wide", "venuos-private-read-around"]
+
++[[package.metadata.clippy.configurations]]
++name = "read-window-lease-rv64"
++target = "riscv64gc-unknown-none-elf"
++features = ["venuos-batch-leaf-lease", "venuos-fault-around-wide", "venuos-private-read-around", "venuos-fault-metrics"]
++
++[[package.metadata.clippy.configurations]]
++name = "read-window-lease-la64"
++target = "loongarch64-unknown-none-softfloat"
++features = ["venuos-batch-leaf-lease", "venuos-fault-around-wide", "venuos-private-read-around"]
++
+ [features]
+ venuos-loopback-minshall = ["ax-net/venuos-loopback-minshall"]
+ default = ["dynamic_debug"]
+@@ -43,6 +53,7 @@ tlsf = ["ax-alloc/tlsf"]
+ venuos-fault-around = []
+ venuos-fault-around-adaptive = ["venuos-fault-around"]
+ venuos-private-read-around = ["venuos-fault-around"]
++venuos-batch-leaf-lease = ["venuos-fault-around-batch"]
+ venuos-fault-around-batch = ["venuos-fault-around"]
+ venuos-fault-around-wide = ["venuos-fault-around-batch"]
+ venuos-fault-around-64 = ["venuos-fault-around-wide"]
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
+index 0c1d5547e62e84bdca23d5f35bb8a800ae235e8d..cee4eddb53ca9180ff0cdd6af6268e97e1ec9136 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
+@@ -11,7 +11,7 @@ use crate::mm::aspace::{FaultPteSnapshot, PreparedPageFault};
+ #[cfg(feature = "venuos-fault-around-batch")]
+ mod batch;
+
+-const FAULT_AROUND_PAGES: usize = if cfg!(feature = "venuos-fault-around-64") {
++pub(super) const FAULT_AROUND_PAGES: usize = if cfg!(feature = "venuos-fault-around-64") {
+     u64::BITS as usize
+ } else if cfg!(feature = "venuos-fault-around-wide") {
+     u32::BITS as usize
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+index 9eb29e81e2f5a9240d797113bca4d763f840c8b3..9338fec8414a0fe828370bc101f2a195384b33d3 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+@@ -16,6 +16,8 @@ use crate::mm::aspace::{
+ };
+
+ mod apply;
++#[cfg(feature = "venuos-batch-leaf-lease")]
++mod lease;
+
+ struct PreparedReadLeaf {
+     attempt: PageFaultApplyAttempt,
+@@ -29,6 +31,8 @@ struct PreparedReadBatch {
+     rollback: Option<MappingMutationContext>,
+     #[cfg(all(test, axtest))]
+     failure: Option<TestFailure>,
++    #[cfg(all(test, axtest, feature = "venuos-batch-leaf-lease"))]
++    after_window_install: Option<alloc::boxed::Box<dyn FnOnce() + Send>>,
+ }
+
+ impl PreparedReadLeaf {
+@@ -56,6 +60,18 @@ impl MmPin {
+         let Some(mut batch) = self.prepare_read_batch(origin, mapping, neighbours) else {
+             return;
+         };
++        #[cfg(feature = "venuos-batch-leaf-lease")]
++        if let Some(outcome) = self.try_apply_read_window(&mut batch) {
++            self.finish_read_batch(batch, outcome);
++            return;
++        }
++        #[cfg(all(feature = "venuos-batch-leaf-lease", feature = "venuos-fault-metrics"))]
++        if let Some(t) = venuos_fault_metrics::Timer::start() {
++            t.finish(
++                venuos_fault_metrics::Stage::BatchLeaseFallback,
++                self.id().get(),
++            );
++        }
+         #[cfg(feature = "venuos-fault-metrics")]
+         let outcome = venuos_fault_metrics::measure_lock(
+             venuos_fault_metrics::LockSite::MmApply,
+@@ -86,6 +102,8 @@ impl MmPin {
+             rollback: Some(MappingMutationContext::for_published_mutation(count).ok()?),
+             #[cfg(all(test, axtest))]
+             failure: None,
++            #[cfg(all(test, axtest, feature = "venuos-batch-leaf-lease"))]
++            after_window_install: None,
+         };
+         plans.try_reserve(count).ok()?;
+         batch.leaves.try_reserve(count).ok()?;
+@@ -230,6 +248,8 @@ impl MmPin {
+ #[cfg(all(test, axtest))]
+ #[derive(Clone, Copy, PartialEq, Eq)]
+ enum TestFailure {
++    #[cfg(feature = "venuos-batch-leaf-lease")]
++    ConcurrentQuarantine,
+     AfterPte,
+     AfterOwner,
+ }
+@@ -372,12 +392,20 @@ mod tests {
+             PartialPte,
+             PartialOwner,
+             Commit,
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            Writer,
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            ConcurrentQuarantine,
+         }
+         for failure in [
+             Failure::Stale,
+             Failure::PartialPte,
+             Failure::PartialOwner,
+             Failure::Commit,
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            Failure::Writer,
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            Failure::ConcurrentQuarantine,
+         ] {
+             let (filesystem, memory_fs) = crate::pseudofs::MemoryFs::new_with_handle();
+             let entry = memory_fs.create_anonymous_file(
+@@ -451,6 +479,66 @@ mod tests {
+             let other = pin
+                 .prepare_pinned_fault(other_plan, cache.pin_read_page(1).unwrap().unwrap())
+                 .unwrap_or_else(|_| panic!("competing preparation failed"));
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            if matches!(failure, Failure::Writer) {
++                use core::sync::atomic::{AtomicUsize, Ordering};
++
++                // Stop this real cached batch between installing its PTEs and
++                // publishing its owners. A structural writer must park here.
++                let stage = Arc::new(AtomicUsize::new(0));
++                let writer_stage = stage.clone();
++                let writer_space = space.clone();
++                let writer = ax_std::thread::spawn(move || {
++                    while writer_stage.load(Ordering::Acquire) == 0 {
++                        ax_std::thread::yield_now();
++                    }
++                    let mut guard = writer_space.lock();
++                    // Check exclusion before touching any hardware PTE.
++                    assert_eq!(writer_stage.swap(3, Ordering::AcqRel), 2);
++                    guard
++                        .protect(start + PAGE_SIZE_4K, PAGE_SIZE_4K, MappingFlags::USER)
++                        .unwrap();
++                    guard.unmap(start + 2 * PAGE_SIZE_4K, PAGE_SIZE_4K).unwrap();
++                });
++                let watched = space.clone();
++                batch.after_window_install = Some(alloc::boxed::Box::new(move || {
++                    stage.store(1, Ordering::Release);
++                    while !watched.has_waiting_writer() {
++                        assert_ne!(
++                            stage.load(Ordering::Acquire),
++                            3,
++                            "writer entered before publication"
++                        );
++                        ax_std::thread::yield_now();
++                    }
++                    stage.store(2, Ordering::Release);
++                }));
++                let outcome = pin
++                    .try_apply_read_window(&mut batch)
++                    .expect("file batch was not admitted");
++                assert!(matches!(
++                    outcome,
++                    PageFaultApplyOutcome::Complete(FaultResult::Handled)
++                ));
++                pin.finish_read_batch(batch, outcome);
++                writer.join().unwrap();
++                let guard = space.lock();
++                assert!(!guard.mutation_gate.needs_repair());
++                assert!(
++                    !guard
++                        .pt
++                        .query(start + PAGE_SIZE_4K)
++                        .is_ok_and(|(_, flags, _)| flags.contains(MappingFlags::READ))
++                );
++                assert!(matches!(
++                    guard.pt.query(start + 2 * PAGE_SIZE_4K),
++                    Err(PagingError::NotMapped)
++                ));
++                drop(guard);
++                other.cancel().unwrap();
++                space.lock().unmap(start, 2 * PAGE_SIZE_4K).unwrap();
++                continue;
++            }
+             {
+                 let mut aspace = space.lock();
+                 match failure {
+@@ -460,11 +548,47 @@ mod tests {
+                     Failure::PartialPte => batch.failure = Some(TestFailure::AfterPte),
+                     Failure::PartialOwner => batch.failure = Some(TestFailure::AfterOwner),
+                     Failure::Commit => aspace.mutation_gate.fail_next_commit_before_publish(),
++                    #[cfg(feature = "venuos-batch-leaf-lease")]
++                    Failure::Writer => unreachable!(),
++                    #[cfg(feature = "venuos-batch-leaf-lease")]
++                    Failure::ConcurrentQuarantine => {
++                        batch.failure = Some(TestFailure::ConcurrentQuarantine)
++                    }
+                 }
+                 let before = aspace.vm_epoch();
++                #[cfg(not(feature = "venuos-batch-leaf-lease"))]
+                 let outcome = aspace.apply_read_batch(&mut batch);
++                #[cfg(feature = "venuos-batch-leaf-lease")]
++                let (outcome, aspace) = {
++                    drop(aspace);
++                    let attempted = pin.try_apply_read_window(&mut batch);
++                    let mut guard = space.lock();
++                    let outcome = if matches!(failure, Failure::Stale) {
++                        assert!(attempted.is_none(), "revoked neighbour admitted");
++                        guard.apply_read_batch(&mut batch)
++                    } else {
++                        attempted.expect(
++                            "partial PTE, owner and receipt failures exercise the window lease",
++                        )
++                    };
++                    (outcome, guard)
++                };
+                 assert!(matches!(outcome, PageFaultApplyOutcome::Cancel(_)));
+                 assert_eq!(aspace.vm_epoch(), before);
++                #[cfg(feature = "venuos-batch-leaf-lease")]
++                if matches!(failure, Failure::ConcurrentQuarantine) {
++                    assert!(
++                        aspace.mutation_gate.needs_repair(),
++                        "another publisher's quarantine was cleared"
++                    );
++                    assert!(
++                        batch.leaves.iter().all(|leaf| leaf.publication.is_some()),
++                        "owner publication started after quarantine"
++                    );
++                    // Only the fixture set this repair bit. Its own inverse PTE
++                    // stores and synchronous shootdown have completed.
++                    aspace.mutation_gate.clear_repair();
++                }
+                 assert!(!aspace.mutation_gate.needs_repair());
+                 assert_eq!(aspace.resident_page_counts().file, 1);
+                 assert!(aspace.pt.query(start).is_ok());
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
+index 56de7757288ec30efee80f496788066b2ca4fea3..13f1b3b437ae591db0e1dcad4dc8322b9b8cbb33 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
+@@ -28,21 +28,9 @@ impl AddrSpace {
+         }) {
+             return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+         }
+-        let mut mutation = self.mutation_gate.begin_fresh_mapping(self.id);
+-        for range in &batch.ranges {
+-            let Some(range) = TlbRange::new(range.start, range.size()) else {
+-                return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+-            };
+-            mutation.add_tlb_range(range);
+-        }
+-        if let Some(request) = self.mutation_gate.pending_overlap_request(&mutation) {
+-            return PageFaultApplyOutcome::CancelPendingTlb {
+-                request,
+-                targets: self.tlb_targets(),
+-            };
+-        }
+-        let Some(epoch) = mutation.receipt().base_epoch.checked_next() else {
+-            return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
++        let (mutation, epoch) = match self.read_batch_mutation(batch) {
++            Ok(value) => value,
++            Err(outcome) => return outcome,
+         };
+         let operation = batch.leaves[0].attempt.prepared().plan.operation.clone();
+         let mut applied = 0;
+@@ -102,6 +90,47 @@ impl AddrSpace {
+                 self.rollback_read_batch(batch, applied)
+             };
+         }
++        self.publish_read_batch(batch, mutation, epoch)
++            .unwrap_or_else(|| self.rollback_read_batch(batch, applied))
++    }
++
++    pub(super) fn read_batch_mutation(
++        &self,
++        batch: &PreparedReadBatch,
++    ) -> Result<
++        (
++            crate::mm::aspace::PreparedMutation,
++            crate::mm::aspace::VmEpoch,
++        ),
++        PageFaultApplyOutcome,
++    > {
++        let mut mutation = self.mutation_gate.begin_fresh_mapping(self.id);
++        for range in &batch.ranges {
++            let Some(range) = TlbRange::new(range.start, range.size()) else {
++                return Err(PageFaultApplyOutcome::Cancel(FaultResult::Retry));
++            };
++            mutation.add_tlb_range(range);
++        }
++        if let Some(request) = self.mutation_gate.pending_overlap_request(&mutation) {
++            return Err(PageFaultApplyOutcome::CancelPendingTlb {
++                request,
++                targets: self.tlb_targets(),
++            });
++        }
++        let Some(epoch) = mutation.receipt().base_epoch.checked_next() else {
++            return Err(PageFaultApplyOutcome::Cancel(FaultResult::Retry));
++        };
++        Ok((mutation, epoch))
++    }
++
++    pub(super) fn publish_read_batch(
++        &mut self,
++        batch: &mut PreparedReadBatch,
++        mut mutation: crate::mm::aspace::PreparedMutation,
++        epoch: crate::mm::aspace::VmEpoch,
++    ) -> Option<PageFaultApplyOutcome> {
++        #[cfg(all(test, axtest))]
++        let failure = batch.failure;
+         // All fallible Arc/slot preparation preceded cache exclusion. The
+         // ordinary owner publication and rmap protocol run after it ends.
+         for leaf in &mut batch.leaves {
+@@ -113,12 +142,12 @@ impl AddrSpace {
+                 .apply_slot_publication(&leaf.attempt.prepared().plan.operation, publication)
+                 .is_err()
+             {
+-                return self.rollback_read_batch(batch, applied);
++                return None;
+             }
+             drop(leaf.attempt.take_prepared());
+             #[cfg(all(test, axtest))]
+             if failure == Some(TestFailure::AfterOwner) {
+-                return self.rollback_read_batch(batch, applied);
++                return None;
+             }
+         }
+         let count = batch.leaves.len() as u32; // bounded by the aligned window
+@@ -134,7 +163,7 @@ impl AddrSpace {
+             Some(RssKind::File),
+             i64::from(count),
+         ));
+-        match self.publish_fresh_base_faults(mutation) {
++        Some(match self.publish_fresh_base_faults(mutation) {
+             Ok(MutationPublication::Complete) => {
+                 PageFaultApplyOutcome::Complete(FaultResult::Handled)
+             }
+@@ -150,8 +179,8 @@ impl AddrSpace {
+                     PageFaultApplyOutcome::NeedsRepair(FaultResult::Retry)
+                 }
+             }
+-            Err(CommitMutationError::Unpublished(_)) => self.rollback_read_batch(batch, applied),
+-        }
++            Err(CommitMutationError::Unpublished(_)) => return None,
++        })
+     }
+
+     fn rollback_read_batch(
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/lease.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/lease.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1cba9d40dce51ebb4a14ad6c5fe820480ca54ee
+--- /dev/null
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/lease.rs
+@@ -0,0 +1,154 @@
++//! Publish fresh base leaves while structural walkers are excluded by a window lease.
++
++use super::*;
++use crate::mm::aspace::MappingSlotKey;
++
++impl MmPin {
++    pub(super) fn try_apply_read_window(
++        &self,
++        batch: &mut PreparedReadBatch,
++    ) -> Option<PageFaultApplyOutcome> {
++        let count = batch.leaves.len();
++        // Keep deposits alive independently of the owner tokens. Successful slot
++        // publication consumes those tokens before the batch receipt is committed.
++        let mut deposits = Vec::new();
++        let mut undo = Vec::new();
++        deposits.try_reserve_exact(count).ok()?;
++        undo.try_reserve_exact(count).ok()?;
++        let mm = self.id();
++        let lease = self
++            .0
++            .aspace
++            .reserve_read_window(mm, &batch.ranges, |space| {
++                if space.id != mm || space.mutation_gate.needs_repair() {
++                    return false;
++                }
++                let epoch = space.vm_epoch();
++                batch.leaves.iter().all(|leaf| {
++                    let prepared = leaf.attempt.prepared();
++                    let plan = &prepared.plan;
++                    plan.space_id == mm
++                        && prepared
++                            .map_deposit
++                            .as_ref()
++                            .is_some_and(|d| d.targets_existing_base_leaf())
++                        && (epoch == plan.base_epoch
++                            || space.can_reuse_prepared_fault(epoch, prepared))
++                        && !space.swapped_pages.contains_key(&plan.range.start)
++                        && space.page_fault_vma_is_current(plan)
++                        && !space.mapping_slots.contains_key(&MappingSlotKey {
++                            space_id: mm,
++                            va: plan.range.start,
++                        })
++                }) && space.read_batch_mutation(batch).is_ok()
++            })?;
++        for leaf in &mut batch.leaves {
++            deposits.push(
++                leaf.attempt
++                    .take_map_deposit()
++                    .expect("admission checked every base-leaf deposit"),
++            );
++        }
++        let operation = batch.leaves[0].attempt.prepared().plan.operation.clone();
++        let installed = operation.with_current_page_backings(&batch.pages, || {
++            let _local = crate::sync::PreemptIrqSaveGuard::new();
++            let mut install = || {
++                let mut needs_instruction_sync = false;
++                for (leaf, deposit) in batch.leaves.iter().zip(&deposits) {
++                    let prepared = leaf.attempt.prepared();
++                    let flags = prepared
++                        .materialization
++                        .pte_flags()
++                        .expect("validated read leaf");
++                    let owner = prepared
++                        .materialization
++                        .owner()
++                        .expect("validated read owner");
++                    needs_instruction_sync |= owner.page.clean_executable_mapping_data(
++                        deposit.paddr(),
++                        PAGE_SIZE_4K,
++                        flags,
++                    );
++                }
++                if needs_instruction_sync {
++                    ax_cpu::cache::flush_icache_all();
++                }
++                for deposit in &deposits {
++                    // SAFETY: admission excludes overlapping window/single-leaf
++                    // accesses and drains all structural walks. Owner pins and
++                    // the cache read guard cover every store. The lease remains
++                    // live through all inverse stores and their shootdown.
++                    undo.push(unsafe { deposit.install_existing_base_leaf(lease.root)? });
++                    #[cfg(all(test, axtest))]
++                    if batch.failure == Some(TestFailure::AfterPte) {
++                        return Err(ax_runtime::hal::paging::PagingError::NoMemory);
++                    }
++                }
++                Ok::<(), ax_runtime::hal::paging::PagingError>(())
++            };
++            #[cfg(feature = "venuos-fault-metrics")]
++            return lease.measure_install(mm, &mut install);
++            #[cfg(not(feature = "venuos-fault-metrics"))]
++            install()
++        });
++        let mut owner_stage = false;
++        let mut failure = PageFaultApplyOutcome::Cancel(FaultResult::Retry);
++        if matches!(installed, Ok(Some(()))) {
++            #[cfg(all(test, axtest))]
++            if let Some(after_install) = batch.after_window_install.take() {
++                after_install();
++            }
++            let published = lease.metadata(mm, |space| {
++                // Another lease can quarantine this MM while our PTEs are in flight.
++                #[cfg(all(test, axtest))]
++                if batch.failure == Some(TestFailure::ConcurrentQuarantine) {
++                    space.mutation_gate.mark_needs_repair();
++                }
++                if space.mutation_gate.needs_repair() {
++                    return None;
++                }
++                // A disjoint publisher may have advanced the epoch while the
++                // hardware stores ran. Reserve the receipt at the current epoch.
++                let (mutation, epoch) = match space.read_batch_mutation(batch) {
++                    Ok(value) => value,
++                    Err(outcome) => {
++                        failure = outcome;
++                        return None;
++                    }
++                };
++                owner_stage = true;
++                space.publish_read_batch(batch, mutation, epoch)
++            });
++            if let Some(outcome) = published {
++                return Some(outcome);
++            }
++        }
++        if undo.is_empty() {
++            return Some(failure);
++        }
++        for inverse in undo.into_iter().rev() {
++            inverse();
++        }
++        let start = batch.ranges.first().expect("nonempty read window").start;
++        let end = batch.ranges.last().expect("nonempty read window").end;
++        let flushed = crate::mm::flush_tlb_range_sync(start, end - start).is_ok();
++        Some(lease.metadata(mm, |space| {
++            // A failed shootdown retains installed slots and pending provider
++            // shares. Do not disturb an indeterminate owner transfer either.
++            if !flushed || (owner_stage && space.mutation_gate.needs_repair()) {
++                space.mutation_gate.mark_needs_repair();
++                return PageFaultApplyOutcome::NeedsRepair(FaultResult::Retry);
++            }
++            if owner_stage
++                && !batch
++                    .ranges
++                    .iter()
++                    .all(|range| space.detach_mapping_slots(*range).is_ok())
++            {
++                space.mutation_gate.mark_needs_repair();
++                return PageFaultApplyOutcome::NeedsRepair(FaultResult::Retry);
++            }
++            failure
++        }))
++    }
++}
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs
+index d1a0dc1b45d6846dbb4355015bf8fbb2e443bd06..45a812ae65ffe763375da9d90b5b464bc7bad844 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs
+@@ -19,6 +19,10 @@ pub struct SharedAddrSpace {
+     space: Mutex<AddrSpace>,
+     /// One bit per PTE stripe. Only admitted installers bypass the writer drain.
+     active: AtomicU64,
++    #[cfg(feature = "venuos-batch-leaf-lease")]
++    batch_windows: AtomicU64,
++    #[cfg(all(feature = "venuos-batch-leaf-lease", feature = "venuos-fault-metrics"))]
++    batch_installers: AtomicUsize,
+     writers: AtomicUsize,
+     drained: WaitQueue,
+ }
+@@ -28,6 +32,10 @@ impl SharedAddrSpace {
+         Self {
+             space: Mutex::new(space),
+             active: AtomicU64::new(0),
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            batch_windows: AtomicU64::new(0),
++            #[cfg(all(feature = "venuos-batch-leaf-lease", feature = "venuos-fault-metrics"))]
++            batch_installers: AtomicUsize::new(0),
+             writers: AtomicUsize::new(0),
+             drained: WaitQueue::new(),
+         }
+@@ -44,20 +52,27 @@ impl SharedAddrSpace {
+         self.lock_with(|| self.space.lock_nested(subclass))
+     }
+
++    fn leaves_drained(&self) -> bool {
++        #[cfg(feature = "venuos-batch-leaf-lease")]
++        if self.batch_windows.load(Ordering::Acquire) != 0 {
++            return false;
++        }
++        self.active.load(Ordering::Acquire) == 0
++    }
++
+     fn lock_with<'a>(
+         &'a self,
+         acquire: impl Fn() -> MutexGuard<'a, AddrSpace>,
+     ) -> MutexGuard<'a, AddrSpace> {
+         let guard = acquire();
+-        if self.active.load(Ordering::Acquire) == 0 {
++        if self.leaves_drained() {
+             return guard;
+         }
+         // Register while holding the admission mutex. A stream of new installers
+         // cannot overtake a waiting structural writer.
+         self.writers.fetch_add(1, Ordering::Relaxed);
+         drop(guard);
+-        self.drained
+-            .wait_until(|| self.active.load(Ordering::Acquire) == 0);
++        self.drained.wait_until(|| self.leaves_drained());
+         let guard = acquire();
+         self.writers.fetch_sub(1, Ordering::Relaxed);
+         guard
+@@ -65,7 +80,12 @@ impl SharedAddrSpace {
+
+     pub fn try_lock(&self) -> Option<MutexGuard<'_, AddrSpace>> {
+         let guard = self.space.try_lock()?;
+-        (self.active.load(Ordering::Acquire) == 0).then_some(guard)
++        self.leaves_drained().then_some(guard)
++    }
++
++    #[cfg(all(test, axtest, feature = "venuos-batch-leaf-lease"))]
++    pub(super) fn has_waiting_writer(&self) -> bool {
++        self.writers.load(Ordering::Acquire) != 0
+     }
+
+     pub(crate) fn is_owned_by_current(&self) -> bool {
+@@ -108,6 +128,10 @@ impl SharedAddrSpace {
+         let publication = prepared.fresh_slot_publication()?;
+         let plan = &prepared.plan;
+         self.with_leaf_metadata(plan.space_id, |space| {
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            if self.batch_windows.load(Ordering::Relaxed) & window_bit(plan.range.start) != 0 {
++                return None;
++            }
+             let bit = 1u64 << space.pte_domain.stripe_index(plan.range.start);
+             if self.writers.load(Ordering::Relaxed) != 0
+                 || self.active.load(Ordering::Relaxed) & bit != 0
+@@ -164,6 +188,118 @@ impl SharedAddrSpace {
+     }
+ }
+
++#[cfg(feature = "venuos-batch-leaf-lease")]
++fn window_bit(address: ax_memory_addr::VirtAddr) -> u64 {
++    let window = address.as_usize() / (PAGE_SIZE_4K * super::fault_around::FAULT_AROUND_PAGES);
++    // Fold high bits so equally spaced windows in different worker ranges can overlap.
++    1u64 << ((window ^ (window >> 6) ^ (window >> 12)) & 63)
++}
++
++#[cfg(feature = "venuos-batch-leaf-lease")]
++pub(super) struct ReadWindowLease<'a> {
++    shared: &'a SharedAddrSpace,
++    bit: u64,
++    pub(super) root: ax_memory_addr::PhysAddr,
++}
++
++#[cfg(feature = "venuos-batch-leaf-lease")]
++impl SharedAddrSpace {
++    pub(super) fn reserve_read_window(
++        &self,
++        mm: super::super::AddressSpaceId,
++        ranges: &[ax_memory_addr::VirtAddrRange],
++        valid: impl FnOnce(&AddrSpace) -> bool,
++    ) -> Option<ReadWindowLease<'_>> {
++        let first = ranges.first()?.start;
++        let size = PAGE_SIZE_4K * super::fault_around::FAULT_AROUND_PAGES;
++        let window = first.as_usize() / size;
++        self.with_leaf_metadata(mm, |space| {
++            let bit = window_bit(first);
++            let active = self.batch_windows.load(Ordering::Relaxed);
++            if self.writers.load(Ordering::Relaxed) != 0 || active & bit != 0 {
++                return None;
++            }
++            let singles = self.active.load(Ordering::Relaxed);
++            if ranges.iter().any(|r| {
++                r.size() != PAGE_SIZE_4K
++                    || !r.start.as_usize().is_multiple_of(PAGE_SIZE_4K)
++                    || r.start.as_usize() / size != window
++                    || singles & (1u64 << space.pte_domain.stripe_index(r.start)) != 0
++            }) || !valid(space)
++            {
++                return None;
++            }
++            self.batch_windows.fetch_or(bit, Ordering::AcqRel);
++            #[cfg(feature = "venuos-fault-metrics")]
++            if let Some(t) = venuos_fault_metrics::Timer::start() {
++                use venuos_fault_metrics::Stage;
++                t.finish(
++                    if active == 0 {
++                        Stage::BatchLeaseAlone
++                    } else {
++                        Stage::BatchLeaseOverlap
++                    },
++                    mm.get(),
++                );
++            }
++            Some(ReadWindowLease {
++                shared: self,
++                bit,
++                root: space.materialized_root(),
++            })
++        })
++    }
++}
++
++#[cfg(feature = "venuos-batch-leaf-lease")]
++impl ReadWindowLease<'_> {
++    pub(super) fn metadata<R>(
++        &self,
++        mm: super::super::AddressSpaceId,
++        work: impl FnOnce(&mut AddrSpace) -> R,
++    ) -> R {
++        self.shared.with_leaf_metadata(mm, work)
++    }
++
++    #[cfg(feature = "venuos-fault-metrics")]
++    pub(super) fn measure_install<R>(
++        &self,
++        mm: super::super::AddressSpaceId,
++        work: impl FnOnce() -> R,
++    ) -> R {
++        use venuos_fault_metrics::{Stage, Timer};
++        let timer = Timer::start();
++        let previous = self.shared.batch_installers.fetch_add(1, Ordering::Relaxed);
++        let result = work();
++        self.shared.batch_installers.fetch_sub(1, Ordering::Relaxed);
++        if let Some(t) = timer {
++            t.finish(
++                if previous == 0 {
++                    Stage::BatchInstallAlone
++                } else {
++                    Stage::BatchInstallOverlap
++                },
++                mm.get(),
++            );
++        }
++        result
++    }
++}
++
++#[cfg(feature = "venuos-batch-leaf-lease")]
++impl Drop for ReadWindowLease<'_> {
++    fn drop(&mut self) {
++        if self
++            .shared
++            .batch_windows
++            .fetch_and(!self.bit, Ordering::AcqRel)
++            == self.bit
++        {
++            self.shared.drained.notify_all();
++        }
++    }
++}
++
+ struct LeafLease<'a, 'fault> {
+     prepared: &'fault PreparedPageFault,
+     publication: Option<PreparedSlotPublication>,
+@@ -386,6 +522,20 @@ mod tests {
+             let b = start + table_offset + 2 * PAGE_SIZE_4K;
+             let first = AddrSpace::prepare_page_fault(plan(a)).unwrap();
+             let other = AddrSpace::prepare_page_fault(plan(b)).unwrap();
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            let reserve_window = |address| {
++                let range = ax_memory_addr::VirtAddrRange::from_start_size(address, PAGE_SIZE_4K);
++                space.reserve_read_window(pin.id(), &[range], |mm| mm.id == pin.id())
++            };
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            {
++                let window = reserve_window(a).unwrap();
++                assert!(
++                    space.admit(&first).is_none(),
++                    "single leaf entered a reserved window"
++                );
++                drop(window);
++            }
+             let lease = space.admit(&first).unwrap_or_else(|| {
+                 panic!(
+                     "base leaf admission failed: offset={table_offset:#x}, preimage={:?}, \
+@@ -395,6 +545,11 @@ mod tests {
+             });
+             assert!(space.try_lock().is_none());
+             assert!(space.admit(&first).is_none(), "same stripe admitted twice");
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            assert!(
++                reserve_window(a).is_none(),
++                "window entered an existing single-leaf stripe"
++            );
+             let peer = space.clone();
+             ax_std::thread::spawn(move || {
+                 let peer_lease = peer
+@@ -411,6 +566,17 @@ mod tests {
+             // Park a structural writer behind the remaining lease. An ordinary
+             // operation may proceed only after rollback and its shootdown finish.
+             let writer_space = space.clone();
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            let additional_window = {
++                let step = super::super::fault_around::FAULT_AROUND_PAGES * PAGE_SIZE_4K;
++                let x = start + 2 * step + 5 * PAGE_SIZE_4K;
++                let window = reserve_window(x).unwrap();
++                assert!(reserve_window(x + PAGE_SIZE_4K).is_none());
++                let adjacent =
++                    reserve_window(x + step).expect("two independent windows can coexist");
++                drop(adjacent);
++                window
++            };
+             let writer = ax_std::thread::spawn(move || {
+                 let mut writer = writer_space.lock();
+                 assert!(writer.pt.query(a).is_err());
+@@ -438,6 +604,18 @@ mod tests {
+                 lease.apply(),
+                 PageFaultApplyOutcome::Complete(FaultResult::Retry)
+             ));
++            #[cfg(feature = "venuos-batch-leaf-lease")]
++            {
++                assert!(
++                    space.try_lock().is_none(),
++                    "writer passed while the window remained active"
++                );
++                assert!(
++                    reserve_window(a).is_none(),
++                    "an admission overtook a queued writer"
++                );
++                drop(additional_window);
++            }
+             writer.join().unwrap();
+             assert!(!space.lock().mutation_gate.needs_repair());
+             drop(pin);
+diff --git a/venuos/DEVELOPMENT.md b/venuos/DEVELOPMENT.md
+index 558f6ea137863993fba1ee356aec7ef22cd5cf87..3086a76c05291e1d649a15b1ee9b2086c3e2b281 100644
+--- a/venuos/DEVELOPMENT.md
++++ b/venuos/DEVELOPMENT.md
+@@ -194,6 +194,7 @@
+
+ 79. `memory/page-table-generic` 的 deposit 可在层级受保护时单独访问已有末级表中的一个 4 KiB 描述符。Starry 的 `SharedAddrSpace` 负责普通访问与异页安装之间的互斥，MM 构造、fork、exec 及持有者使用同一入口。映射所有者和回执的提交范围见[异页安装](FAULT-CONCURRENCY-20261201.md#61-安装与撤回)。
+ 80. Starry 的缓存 COW 后端及缺页窗口可按独立 feature 对私有可写文件映射预装只读邻页，策略依据 VMA 读模式及相邻文件 slot。见[私有文件读窗口](FAULT-CONCURRENCY-20261201.md#62-私有文件读窗口)。
++    可选的缓存邻页批次通过同一 SharedAddrSpace 准入。fault_around/batch/lease.rs 只写入现有末级表中的 4 KiB 空叶，leaf.rs 负责排空在途写入，batch/apply.rs 继续提交原有的所有者与 MM 收据。
+
+ 81. `os/StarryOS/kernel/src/{entry.rs,task/resources.rs,syscall/task/clone.rs}` 在创建首个用户进程时计算 `RLIMIT_NPROC` 初值，派生新进程时从调用者的既有资源限制表继承软硬限值。回归在 `test-suit/starryos/qemu/system/syscall-test-prlimit64/src/main.c`。
+
+diff --git a/venuos/UPSTREAM.md b/venuos/UPSTREAM.md
+index 5159f31f0347e7871aae04800d6725077dba7558..3b3ade0200e7bc8480b0d49931d52cd6573b0ec4 100644
+--- a/venuos/UPSTREAM.md
++++ b/venuos/UPSTREAM.md
+@@ -638,3 +638,10 @@ Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/faul
+ `task/resources.rs::initial_nproc_limit` 复用启动分配器的空闲物理内存区间和 StarryOS 创建用户线程时配置的内核栈大小。总栈预算取内存的八分之一，线程数限制到 20 至 `FUTEX_TID_MASK`，再取一半作为初始软、硬上限。两个比赛架构的内核栈均为 256 KiB。该数值用于资源限制查询；按真实 UID 统计线程并在创建时执行配额是独立的实现工作。[Linux 6.12 初始化规则](https://github.com/torvalds/linux/blob/v6.12/kernel/fork.c#L1001)
+
+ `entry.rs` 在首个进程发布前设置初值。普通 `clone` 在调用者的资源限制写锁下读取 `RLIMIT_NPROC` 软、硬限值，并在发布子进程前设置其独立副本；同组线程共享同一个进程的资源限制表，`exec` 保留该表。已有 `syscall-test-prlimit64` 用例核对初始查询、子进程继承及显式零经 `exec` 后的结果。变更路径见开发规范第 4 节第 81 项。
++
++
++## 缓存邻页批次的并发安装实验
++
++MossOS 提交 87d4eded51a672c2c988f9c110dd364134fe714a 的 kernel/src/mm/aspace/mod.rs 和 backend/cow.rs 展示了先准备缓存页、复核映射后并行发布独立叶的设计。该树根目录的 LICENSE 和 NOTICE 声明 Apache-2.0 及上游署名。本项目独立实现窗口准入与单批回滚，使用 Venuos 已有的 deposit、slot/rmap 和 epoch 收据。参考范围限于设计。
++
++venuos-batch-leaf-lease 依赖原有窄窗口或宽窗口所用的 venuos-fault-around-batch。准入继续在 Starry 的共享 MM 元数据锁内完成，位置为 lifecycle/leaf.rs。缓存逐页身份校验与整批硬件发布共用原有的缓存锁，不同缓存对象的发布可以并行。旧叶、换出页、需要新页表、正在撤权或存在冲突的窗口回到原有入口。结构写者等待所有单页与批次完成，同步 TLB 失效失败时保留发布或待发布的后端所有者。
+diff --git a/venuos/probes/fault-metrics/src/lib.rs b/venuos/probes/fault-metrics/src/lib.rs
+index 5f98b2256cec59410d8e667bf638690e64a3c062..28cc5539e5666b60f0beb927a33e1b6af682d277 100644
+--- a/venuos/probes/fault-metrics/src/lib.rs
++++ b/venuos/probes/fault-metrics/src/lib.rs
+@@ -32,6 +32,12 @@ static DATA: [RawSpinLock<Shard>; SHARDS] = [const { RawSpinLock::new(Shard::new
+ #[derive(Clone, Copy)]
+ #[repr(usize)]
+ pub enum Stage {
++    BatchLeaseAlone,
++    BatchLeaseOverlap,
++    BatchInstallAlone,
++    BatchInstallOverlap,
++    BatchLeaseFallback,
++
+     MmPlanWait,
+     MmPlanHold,
+     MmApplyWait,
+@@ -79,6 +85,11 @@ pub enum Stage {
+ }
+
+ const STAGES: &[(Stage, &str)] = &[
++    (Stage::BatchLeaseAlone, "batch_lease_alone"),
++    (Stage::BatchLeaseOverlap, "batch_lease_overlap"),
++    (Stage::BatchInstallAlone, "batch_install_alone"),
++    (Stage::BatchInstallOverlap, "batch_install_overlap"),
++    (Stage::BatchLeaseFallback, "batch_lease_fallback"),
+     (Stage::MmPlanWait, "mm_plan_wait"),
+     (Stage::MmPlanHold, "mm_plan_hold"),
+     (Stage::MmApplyWait, "mm_apply_wait"),
+diff --git a/venuos/upstream-touched.txt b/venuos/upstream-touched.txt
+index 87f955f72b92fb88558fb230c122cab9058cad0b..3ecb1bc00e04ad2e9861f844e585a91940891c0e 100644
+--- a/venuos/upstream-touched.txt
++++ b/venuos/upstream-touched.txt
+@@ -104,6 +104,7 @@ fs/ax-fs-ng/src/file/mod.rs
+ os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
+ os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+ os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
++os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/lease.rs
+ test-suit/starryos/venuos-elf-interpreter/
+ components/cpu-local/src/thread.rs
+ os/StarryOS/kernel/src/mm/aspace/objects.rs

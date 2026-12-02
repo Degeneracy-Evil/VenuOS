@@ -1,0 +1,110 @@
+{
+  "riscv64": {
+    "summary": "AXTEST_SUMMARY pass=257 fail=0 skip=0 total=257",
+    "cases": [
+      "concurrent_empty_leaves_survive_a_disjoint_abort",
+      "optional_read_batch_cancellation_preserves_other_publishers",
+      "private_cache_reads_fork_cow_and_truncate_retire_cache_owners"
+    ],
+    "log_sha256": "795d97fbcd9f05e6db42e5a96a2eec35a5618b7f9190d0f6536eb0f1ead62c6c"
+  },
+  "loongarch64": {
+    "summary": "AXTEST_SUMMARY pass=260 fail=0 skip=0 total=260",
+    "cases": [
+      "concurrent_empty_leaves_survive_a_disjoint_abort",
+      "optional_read_batch_cancellation_preserves_other_publishers",
+      "private_cache_reads_fork_cow_and_truncate_retire_cache_owners"
+    ],
+    "log_sha256": "b40f59d52747edc71c38f8023eb093b10a7ad0b403c86916cd055a8313594a5b"
+  },
+  "clippy-fault": {
+    "initial_exit": 0,
+    "initial_log_sha256": "f20c4a8ac00ddfef2db88210fd3fd4f75f20a336ec34192537db12bc0b1137c9",
+    "summary": [
+      "passed checks: 1, failed checks: 0, skipped checks: 0",
+      "clippy finished at: 2026-12-03 05:11:27 +0800",
+      "clippy elapsed: 2s",
+      "all clippy checks passed"
+    ]
+  },
+  "clippy-kernel": {
+    "initial_exit": 1,
+    "initial_log_sha256": "f27eda59924c8367ed5cc1398da7bd94454e60d28b51b6e819f5c791760f4d63",
+    "summary": [
+      "error: could not compile `starry-kernel` (lib) due to 1 previous error",
+      "clippy finished at: 2026-12-03 05:16:21 +0800",
+      "clippy elapsed: 4m 53s",
+      "Error: clippy failed for starry-kernel (feature: venuos-batch-leaf-lease, target: aarch64-unknown-none-softfloat): aborting (fail-fast, 168 check(s) remaining)"
+    ]
+  },
+  "seams": "[check-seams] ok: every upstream path is registered",
+  "shootdown": "Failed hardware acknowledgements were not injected. The pending slot and retained backing were audited statically; both architectures ran injected PTE/owner and receipt failures and quarantine between write and publish.",
+  "compatibility": {
+    "headers": [
+      "系统调用/编号",
+      "Linux 基准与稳定链接",
+      "Linux 可观察语义",
+      "StarryOS 入口与调用链",
+      "实现结论",
+      "测试与证据"
+    ],
+    "rows": [
+      [
+        "mmap/RV64、LA64 222",
+        "Linux v6.12.116 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/mm/memory.c?h=v6.12.116#n5300",
+        "读私有文件映射得到文件数据，私有写时复制不写回文件。",
+        "sys_mmap → Cow/file backend → MmPin::resolve_read_batch → AddrSpace PTE/MappingSlot",
+        "无法确认",
+        "RV64 三对八种线程/进程真实 mmap、4,096 页校验正确；两端内核私有缓存读写、fork/截断退役用例另行列出。LA64 未跑该用户探针。"
+      ],
+      [
+        "mprotect/RV64、LA64 226",
+        "Linux v6.12.116 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/mm/mprotect.c?h=v6.12.116#n856",
+        "成功收紧权限后，后续访问受新保护。",
+        "sys_mprotect → SharedAddrSpace::lock → AddrSpace::protect → PTE/TLB",
+        "无法确认",
+        "SMP 内核回归在实际批次 PTE 安装后阻塞结构写者，撤读后从实际页表复核。未单独在候选用户程序内注入该交错。"
+      ],
+      [
+        "munmap/RV64、LA64 215",
+        "Linux v6.12.116 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/mm/mmap.c?h=v6.12.116#n1657",
+        "成功后区间映射消失。",
+        "sys_munmap → SharedAddrSpace::lock → AddrSpace::unmap",
+        "无法确认",
+        "用户探针每轮成功解除映射，内核回归同时验证回收和在途发布两者互斥，未在用户程序复核所有错误路径。"
+      ],
+      [
+        "clone/RV64、LA64 220",
+        "Linux v6.12.116 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/kernel/fork.c?h=v6.12.116#n1739",
+        "CLONE_VM 共享地址空间，独立进程保留私有映射的复制写语义。",
+        "sys_clone → 线程/进程构造 → 共享或复制 MmHandle",
+        "无法确认",
+        "RV64 pthread 与 fork 两类都完成，双架构 ktest 检查私有映射 fork/COW。未做本候选的两个平台完整 clone ABI 矩阵。"
+      ],
+      [
+        "clone3/RV64、LA64 435",
+        "Linux v6.12.116 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/kernel/fork.c?h=v6.12.116#n3112",
+        "以 clone_args 提交 flags，并依 flags 共用或复制地址空间。",
+        "sys_clone3 → 共同任务复制 → 共享或复制 MmHandle",
+        "无法确认",
+        "未发起独立的用户态 clone3 回归。"
+      ],
+      [
+        "truncate/RV64、LA64 45",
+        "Linux v6.12.116 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/fs/open.c?h=v6.12.116#n144",
+        "缩短文件会使文件末尾外页面失效。",
+        "sys_truncate → 查路径 → 文件 set_len → layout epoch/invalidation → 缓存与反向映射",
+        "无法确认",
+        "内核回归验证 private cached backing 退役和 EOF；候选内未按路径直接执行 truncate。"
+      ],
+      [
+        "ftruncate/RV64、LA64 46",
+        "Linux v6.12.116 https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/fs/open.c?h=v6.12.116#n205",
+        "经已打开 fd 缩短文件会使文件末尾外页面失效。",
+        "sys_ftruncate → fd 有效性及写权限 → 文件 set_len → cache mapping 更新",
+        "无法确认",
+        "同一内核缓存层回归覆盖失效，候选内未通过 fd 单独发起系统调用。"
+      ]
+    ]
+  }
+}
