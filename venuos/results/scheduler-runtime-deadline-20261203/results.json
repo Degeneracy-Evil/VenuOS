@@ -1,0 +1,795 @@
+{
+  "ratios": [
+    {
+      "same": 0.9736872553952959,
+      "cross": 1.0091019146414202,
+      "cargo": 1.0020576131687242
+    },
+    {
+      "same": 0.9437910571201032,
+      "cross": 0.9642072732463642,
+      "cargo": 1.0311203319502074
+    },
+    {
+      "same": 1.0295928934641059,
+      "cross": 0.9648612182964532,
+      "cargo": 1.004040404040404
+    }
+  ],
+  "paired_medians": {
+    "same": 0.9736872553952959,
+    "cross": 0.9648612182964532,
+    "cargo": 1.004040404040404
+  },
+  "eligible": false,
+  "scope": "2 vCPU futex ping-pong and four clean Cargo builds; an independent fairness workload checks the OTHER/BATCH policy and actual progress.",
+  "rounds": [
+    {
+      "control": {
+        "arm": "control",
+        "pair": 1,
+        "inputs": {
+          "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+          "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "rows_ns": {
+          "same": [
+            242909400,
+            238639900,
+            239299600,
+            233851300,
+            250711200
+          ],
+          "cross": [
+            180718800,
+            172965200,
+            182970900,
+            170819600,
+            182996700
+          ],
+          "cargo": [
+            16210000000,
+            4910000000,
+            4860000000,
+            4860000000
+          ]
+        },
+        "counters": {
+          "same": [
+            {
+              "waits": 1528,
+              "wakes": 3000,
+              "hits": 1528,
+              "rechecks": 0
+            },
+            {
+              "waits": 1530,
+              "wakes": 3000,
+              "hits": 1530,
+              "rechecks": 0
+            },
+            {
+              "waits": 1532,
+              "wakes": 3000,
+              "hits": 1532,
+              "rechecks": 0
+            },
+            {
+              "waits": 1533,
+              "wakes": 3000,
+              "hits": 1533,
+              "rechecks": 0
+            },
+            {
+              "waits": 1533,
+              "wakes": 3000,
+              "hits": 1533,
+              "rechecks": 0
+            }
+          ],
+          "cross": [
+            {
+              "waits": 2922,
+              "wakes": 3000,
+              "hits": 2907,
+              "rechecks": 15
+            },
+            {
+              "waits": 2855,
+              "wakes": 3000,
+              "hits": 2842,
+              "rechecks": 13
+            },
+            {
+              "waits": 2858,
+              "wakes": 3000,
+              "hits": 2855,
+              "rechecks": 3
+            },
+            {
+              "waits": 2804,
+              "wakes": 3000,
+              "hits": 2800,
+              "rechecks": 4
+            },
+            {
+              "waits": 2966,
+              "wakes": 3000,
+              "hits": 2963,
+              "rechecks": 3
+            }
+          ]
+        },
+        "median_ns": {
+          "same": 238969750.0,
+          "cross": 177968050.0,
+          "cargo": 4860000000
+        },
+        "serial": "ccc8649302c2bd59284fdcf6b624f1e87b87ff12ebcd7289e6ad2eef61f6e206",
+        "vcpu": [
+          110,
+          112
+        ],
+        "exit": 0,
+        "fairness": [
+          "LAT_TRIAL rep=1 policy=0 messages=96 work_blocks=523398 work_ns=1140289300 checksum=3053762155340449585",
+          "LAT_TRIAL rep=1 policy=3 messages=96 work_blocks=537088 work_ns=1140082800 checksum=7386409679825057353",
+          "LAT_TRIAL rep=2 policy=3 messages=96 work_blocks=514938 work_ns=1140011600 checksum=4605837299692506221",
+          "LAT_TRIAL rep=2 policy=0 messages=96 work_blocks=535567 work_ns=1140041800 checksum=9315425232718010656",
+          "LAT_TRIAL rep=3 policy=0 messages=96 work_blocks=533514 work_ns=1140155500 checksum=9644053902730101154",
+          "LAT_TRIAL rep=3 policy=3 messages=96 work_blocks=526982 work_ns=1140065100 checksum=7087439007956090362"
+        ]
+      },
+      "candidate": {
+        "arm": "candidate",
+        "pair": 1,
+        "inputs": {
+          "starryos": "a4e56dce43c564938c21e39964e5e2d10291d7f06f54db5bde78b7b17c52b221",
+          "starryos.bin": "1a29b1a3812292c2c0d43ba3b473a216509cbb1bd46cb011c5e446de2fa16c1c",
+          "starryos.axbt": "2799bec311e81f26a1926b61d063e5e815250a56efd0feb4fc0cb8c7e4952753",
+          "starryos.axks": "3809ff27b8dd61dcec8f104d03e7fedb7ac59c4d60f2d4994d4cbc7ce9aec658",
+          "starryos.initramfs.cpio": "031e015eaed8434a995cbdf75a4b72bf034cc7fd3a0446abc0a7b5604d7231c8",
+          "commit": "3281d2dafc4b0762f93384ec2e4c83917f2c97fadd63d40d37ac72ee56acdefb",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+        },
+        "rows_ns": {
+          "same": [
+            241114700,
+            236306500,
+            231399900,
+            233963700,
+            228921300
+          ],
+          "cross": [
+            188623300,
+            178846200,
+            177920100,
+            180329600,
+            181840000
+          ],
+          "cargo": [
+            16640000000,
+            4920000000,
+            4870000000,
+            4840000000
+          ]
+        },
+        "counters": {
+          "same": [
+            {
+              "waits": 1531,
+              "wakes": 3000,
+              "hits": 1531,
+              "rechecks": 0
+            },
+            {
+              "waits": 1533,
+              "wakes": 3000,
+              "hits": 1533,
+              "rechecks": 0
+            },
+            {
+              "waits": 1528,
+              "wakes": 3000,
+              "hits": 1528,
+              "rechecks": 0
+            },
+            {
+              "waits": 1537,
+              "wakes": 3000,
+              "hits": 1537,
+              "rechecks": 0
+            },
+            {
+              "waits": 1530,
+              "wakes": 3000,
+              "hits": 1530,
+              "rechecks": 0
+            }
+          ],
+          "cross": [
+            {
+              "waits": 2995,
+              "wakes": 3000,
+              "hits": 2987,
+              "rechecks": 8
+            },
+            {
+              "waits": 2965,
+              "wakes": 3000,
+              "hits": 2961,
+              "rechecks": 4
+            },
+            {
+              "waits": 2994,
+              "wakes": 3000,
+              "hits": 2992,
+              "rechecks": 2
+            },
+            {
+              "waits": 2994,
+              "wakes": 3000,
+              "hits": 2992,
+              "rechecks": 2
+            },
+            {
+              "waits": 2994,
+              "wakes": 3000,
+              "hits": 2992,
+              "rechecks": 2
+            }
+          ]
+        },
+        "median_ns": {
+          "same": 232681800.0,
+          "cross": 179587900.0,
+          "cargo": 4870000000
+        },
+        "serial": "711c254efb1a2433126b421c37521ad19f084096530a6c12c1e49ee362c7e986",
+        "vcpu": [
+          110,
+          112
+        ],
+        "exit": 0,
+        "fairness": [
+          "LAT_TRIAL rep=1 policy=0 messages=96 work_blocks=527977 work_ns=1139965500 checksum=8051970157614588707",
+          "LAT_TRIAL rep=1 policy=3 messages=96 work_blocks=526787 work_ns=1140060300 checksum=8277591090798733402",
+          "LAT_TRIAL rep=2 policy=3 messages=96 work_blocks=521904 work_ns=1140029900 checksum=8170552415911682803",
+          "LAT_TRIAL rep=2 policy=0 messages=96 work_blocks=526640 work_ns=1140129400 checksum=9364685255955744684",
+          "LAT_TRIAL rep=3 policy=0 messages=96 work_blocks=522246 work_ns=1140374300 checksum=3640549643717514213",
+          "LAT_TRIAL rep=3 policy=3 messages=96 work_blocks=527062 work_ns=1139977100 checksum=7002170665985858221"
+        ]
+      }
+    },
+    {
+      "control": {
+        "arm": "control",
+        "pair": 2,
+        "inputs": {
+          "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+          "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "rows_ns": {
+          "same": [
+            240957400,
+            242817900,
+            240423700,
+            242257500,
+            238868700
+          ],
+          "cross": [
+            177786800,
+            182593100,
+            176942600,
+            172683800,
+            182426500
+          ],
+          "cargo": [
+            16280000000,
+            4920000000,
+            4800000000,
+            4820000000
+          ]
+        },
+        "counters": {
+          "same": [
+            {
+              "waits": 1532,
+              "wakes": 3000,
+              "hits": 1532,
+              "rechecks": 0
+            },
+            {
+              "waits": 1534,
+              "wakes": 3000,
+              "hits": 1534,
+              "rechecks": 0
+            },
+            {
+              "waits": 1529,
+              "wakes": 3000,
+              "hits": 1529,
+              "rechecks": 0
+            },
+            {
+              "waits": 1534,
+              "wakes": 3000,
+              "hits": 1534,
+              "rechecks": 0
+            },
+            {
+              "waits": 1532,
+              "wakes": 3000,
+              "hits": 1532,
+              "rechecks": 0
+            }
+          ],
+          "cross": [
+            {
+              "waits": 2815,
+              "wakes": 3000,
+              "hits": 2799,
+              "rechecks": 16
+            },
+            {
+              "waits": 2990,
+              "wakes": 3000,
+              "hits": 2988,
+              "rechecks": 2
+            },
+            {
+              "waits": 2906,
+              "wakes": 3000,
+              "hits": 2887,
+              "rechecks": 19
+            },
+            {
+              "waits": 2795,
+              "wakes": 3000,
+              "hits": 2784,
+              "rechecks": 11
+            },
+            {
+              "waits": 2816,
+              "wakes": 3000,
+              "hits": 2787,
+              "rechecks": 29
+            }
+          ]
+        },
+        "median_ns": {
+          "same": 241340600.0,
+          "cross": 179684550.0,
+          "cargo": 4820000000
+        },
+        "serial": "b9bd9003583a2e31b3d8a076aaacac2ac98b0cd8c078e189fd7b6ef324f285b8",
+        "vcpu": [
+          110,
+          112
+        ],
+        "exit": 0,
+        "fairness": [
+          "LAT_TRIAL rep=1 policy=0 messages=96 work_blocks=518646 work_ns=1140056400 checksum=1407500976584052882",
+          "LAT_TRIAL rep=1 policy=3 messages=96 work_blocks=519819 work_ns=1140010000 checksum=12982724026692618469",
+          "LAT_TRIAL rep=2 policy=3 messages=96 work_blocks=508687 work_ns=1140071700 checksum=1122525260792412757",
+          "LAT_TRIAL rep=2 policy=0 messages=96 work_blocks=520798 work_ns=1140066000 checksum=4766921594342214065",
+          "LAT_TRIAL rep=3 policy=0 messages=96 work_blocks=518696 work_ns=1140051100 checksum=2674286481400053996",
+          "LAT_TRIAL rep=3 policy=3 messages=96 work_blocks=523825 work_ns=1140038200 checksum=12864242632654162239"
+        ]
+      },
+      "candidate": {
+        "arm": "candidate",
+        "pair": 2,
+        "inputs": {
+          "starryos": "a4e56dce43c564938c21e39964e5e2d10291d7f06f54db5bde78b7b17c52b221",
+          "starryos.bin": "1a29b1a3812292c2c0d43ba3b473a216509cbb1bd46cb011c5e446de2fa16c1c",
+          "starryos.axbt": "2799bec311e81f26a1926b61d063e5e815250a56efd0feb4fc0cb8c7e4952753",
+          "starryos.axks": "3809ff27b8dd61dcec8f104d03e7fedb7ac59c4d60f2d4994d4cbc7ce9aec658",
+          "starryos.initramfs.cpio": "031e015eaed8434a995cbdf75a4b72bf034cc7fd3a0446abc0a7b5604d7231c8",
+          "commit": "3281d2dafc4b0762f93384ec2e4c83917f2c97fadd63d40d37ac72ee56acdefb",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+        },
+        "rows_ns": {
+          "same": [
+            234830900,
+            228015700,
+            228250000,
+            227534500,
+            226131700
+          ],
+          "cross": [
+            178249200,
+            179694000,
+            167384100,
+            179122200,
+            113795900
+          ],
+          "cargo": [
+            16270000000,
+            4970000000,
+            5080000000,
+            4960000000
+          ]
+        },
+        "counters": {
+          "same": [
+            {
+              "waits": 1532,
+              "wakes": 3000,
+              "hits": 1532,
+              "rechecks": 0
+            },
+            {
+              "waits": 1531,
+              "wakes": 3000,
+              "hits": 1531,
+              "rechecks": 0
+            },
+            {
+              "waits": 1536,
+              "wakes": 3000,
+              "hits": 1536,
+              "rechecks": 0
+            },
+            {
+              "waits": 1522,
+              "wakes": 3000,
+              "hits": 1522,
+              "rechecks": 0
+            },
+            {
+              "waits": 1533,
+              "wakes": 3000,
+              "hits": 1533,
+              "rechecks": 0
+            }
+          ],
+          "cross": [
+            {
+              "waits": 2925,
+              "wakes": 3000,
+              "hits": 2917,
+              "rechecks": 8
+            },
+            {
+              "waits": 2965,
+              "wakes": 3000,
+              "hits": 2954,
+              "rechecks": 11
+            },
+            {
+              "waits": 2709,
+              "wakes": 3000,
+              "hits": 2700,
+              "rechecks": 9
+            },
+            {
+              "waits": 2997,
+              "wakes": 3000,
+              "hits": 2997,
+              "rechecks": 0
+            },
+            {
+              "waits": 1781,
+              "wakes": 3000,
+              "hits": 1761,
+              "rechecks": 20
+            }
+          ]
+        },
+        "median_ns": {
+          "same": 227775100.0,
+          "cross": 173253150.0,
+          "cargo": 4970000000
+        },
+        "serial": "e5e55f1618b53eff590c3e2e643548f6951e79061674684dd0f2b2dc3268327f",
+        "vcpu": [
+          110,
+          112
+        ],
+        "exit": 0,
+        "fairness": [
+          "LAT_TRIAL rep=1 policy=0 messages=96 work_blocks=553289 work_ns=1139760500 checksum=11019325198379027543",
+          "LAT_TRIAL rep=1 policy=3 messages=96 work_blocks=547166 work_ns=1140035400 checksum=2451616377911684170",
+          "LAT_TRIAL rep=2 policy=3 messages=96 work_blocks=534801 work_ns=1140037900 checksum=2756546660338753116",
+          "LAT_TRIAL rep=2 policy=0 messages=96 work_blocks=536126 work_ns=1140046500 checksum=17168089370308881928",
+          "LAT_TRIAL rep=3 policy=0 messages=96 work_blocks=550164 work_ns=1139961900 checksum=12815013314544111336",
+          "LAT_TRIAL rep=3 policy=3 messages=96 work_blocks=547750 work_ns=1140052700 checksum=3384254453753831256"
+        ]
+      }
+    },
+    {
+      "control": {
+        "arm": "control",
+        "pair": 3,
+        "inputs": {
+          "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+          "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "rows_ns": {
+          "same": [
+            242700200,
+            230466600,
+            226978600,
+            232546800,
+            229752000
+          ],
+          "cross": [
+            173580800,
+            181057100,
+            179959600,
+            186806700,
+            182928200
+          ],
+          "cargo": [
+            16610000000,
+            5040000000,
+            4950000000,
+            4880000000
+          ]
+        },
+        "counters": {
+          "same": [
+            {
+              "waits": 1532,
+              "wakes": 3000,
+              "hits": 1532,
+              "rechecks": 0
+            },
+            {
+              "waits": 1529,
+              "wakes": 3000,
+              "hits": 1529,
+              "rechecks": 0
+            },
+            {
+              "waits": 1532,
+              "wakes": 3000,
+              "hits": 1532,
+              "rechecks": 0
+            },
+            {
+              "waits": 1532,
+              "wakes": 3000,
+              "hits": 1532,
+              "rechecks": 0
+            },
+            {
+              "waits": 1524,
+              "wakes": 3000,
+              "hits": 1524,
+              "rechecks": 0
+            }
+          ],
+          "cross": [
+            {
+              "waits": 2908,
+              "wakes": 3000,
+              "hits": 2902,
+              "rechecks": 6
+            },
+            {
+              "waits": 2992,
+              "wakes": 3000,
+              "hits": 2987,
+              "rechecks": 5
+            },
+            {
+              "waits": 2989,
+              "wakes": 3000,
+              "hits": 2985,
+              "rechecks": 4
+            },
+            {
+              "waits": 2820,
+              "wakes": 3000,
+              "hits": 2800,
+              "rechecks": 20
+            },
+            {
+              "waits": 2993,
+              "wakes": 3000,
+              "hits": 2989,
+              "rechecks": 4
+            }
+          ]
+        },
+        "median_ns": {
+          "same": 230109300.0,
+          "cross": 181992650.0,
+          "cargo": 4950000000
+        },
+        "serial": "424797959d50ac74681d23761b6220f7a746c7bf0df7610076ac0a9c2fbc50f9",
+        "vcpu": [
+          110,
+          112
+        ],
+        "exit": 0,
+        "fairness": [
+          "LAT_TRIAL rep=1 policy=0 messages=96 work_blocks=537936 work_ns=1140038900 checksum=13556591331832664836",
+          "LAT_TRIAL rep=1 policy=3 messages=96 work_blocks=527111 work_ns=1140049700 checksum=10496136264685304358",
+          "LAT_TRIAL rep=2 policy=3 messages=96 work_blocks=538402 work_ns=1140055600 checksum=247083825423100972",
+          "LAT_TRIAL rep=2 policy=0 messages=96 work_blocks=540585 work_ns=1140059700 checksum=8311677557691629476",
+          "LAT_TRIAL rep=3 policy=0 messages=96 work_blocks=542738 work_ns=1140046900 checksum=5868769262127053939",
+          "LAT_TRIAL rep=3 policy=3 messages=96 work_blocks=543444 work_ns=1140139700 checksum=9894665634219612851"
+        ]
+      },
+      "candidate": {
+        "arm": "candidate",
+        "pair": 3,
+        "inputs": {
+          "starryos": "a4e56dce43c564938c21e39964e5e2d10291d7f06f54db5bde78b7b17c52b221",
+          "starryos.bin": "1a29b1a3812292c2c0d43ba3b473a216509cbb1bd46cb011c5e446de2fa16c1c",
+          "starryos.axbt": "2799bec311e81f26a1926b61d063e5e815250a56efd0feb4fc0cb8c7e4952753",
+          "starryos.axks": "3809ff27b8dd61dcec8f104d03e7fedb7ac59c4d60f2d4994d4cbc7ce9aec658",
+          "starryos.initramfs.cpio": "031e015eaed8434a995cbdf75a4b72bf034cc7fd3a0446abc0a7b5604d7231c8",
+          "commit": "3281d2dafc4b0762f93384ec2e4c83917f2c97fadd63d40d37ac72ee56acdefb",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+        },
+        "rows_ns": {
+          "same": [
+            244322800,
+            236810600,
+            237131200,
+            237027200,
+            235839200
+          ],
+          "cross": [
+            132226200,
+            170761300,
+            186684000,
+            170448800,
+            180434000
+          ],
+          "cargo": [
+            16640000000,
+            5000000000,
+            4900000000,
+            4970000000
+          ]
+        },
+        "counters": {
+          "same": [
+            {
+              "waits": 1529,
+              "wakes": 3000,
+              "hits": 1529,
+              "rechecks": 0
+            },
+            {
+              "waits": 1528,
+              "wakes": 3000,
+              "hits": 1528,
+              "rechecks": 0
+            },
+            {
+              "waits": 1527,
+              "wakes": 3000,
+              "hits": 1527,
+              "rechecks": 0
+            },
+            {
+              "waits": 1526,
+              "wakes": 3000,
+              "hits": 1526,
+              "rechecks": 0
+            },
+            {
+              "waits": 1529,
+              "wakes": 3000,
+              "hits": 1529,
+              "rechecks": 0
+            }
+          ],
+          "cross": [
+            {
+              "waits": 2062,
+              "wakes": 3000,
+              "hits": 2042,
+              "rechecks": 20
+            },
+            {
+              "waits": 2773,
+              "wakes": 3000,
+              "hits": 2763,
+              "rechecks": 10
+            },
+            {
+              "waits": 2993,
+              "wakes": 3000,
+              "hits": 2991,
+              "rechecks": 2
+            },
+            {
+              "waits": 2820,
+              "wakes": 3000,
+              "hits": 2806,
+              "rechecks": 14
+            },
+            {
+              "waits": 2897,
+              "wakes": 3000,
+              "hits": 2891,
+              "rechecks": 6
+            }
+          ]
+        },
+        "median_ns": {
+          "same": 236918900.0,
+          "cross": 175597650.0,
+          "cargo": 4970000000
+        },
+        "serial": "51b9076df6d5714779414fde1e4ca0551f34e5e45c7afea31a7c83fdf154b816",
+        "vcpu": [
+          110,
+          112
+        ],
+        "exit": 0,
+        "fairness": [
+          "LAT_TRIAL rep=1 policy=0 messages=96 work_blocks=554628 work_ns=1140068300 checksum=11023003879780911953",
+          "LAT_TRIAL rep=1 policy=3 messages=96 work_blocks=543691 work_ns=1140075200 checksum=2909623498871164574",
+          "LAT_TRIAL rep=2 policy=3 messages=96 work_blocks=558373 work_ns=1140016800 checksum=10065358273139160873",
+          "LAT_TRIAL rep=2 policy=0 messages=96 work_blocks=560438 work_ns=1140052000 checksum=2734577744498340108",
+          "LAT_TRIAL rep=3 policy=0 messages=96 work_blocks=559385 work_ns=1140040200 checksum=17522448239425449070",
+          "LAT_TRIAL rep=3 policy=3 messages=96 work_blocks=559264 work_ns=1139988100 checksum=15329208751061610345"
+        ]
+      }
+    }
+  ],
+  "source": {
+    "control": "62c25071551f9a168e1416e1a87d0fe1b86ace7a",
+    "candidate": "4539011e567827480a318a458a1304bee538e5b5"
+  },
+  "control_identity": "The 62c25071 competition naked image is bit-identical to the short-read candidate used for its frozen symbols and initramfs.",
+  "deadline_profile": {
+    "sites": [
+      "ffffffff804ec1c0 0000000000000004 t deadline_entry",
+      "ffffffff804ec1f4 0000000000000004 t first_membership",
+      "ffffffff804ec288 0000000000000004 t repeated_membership"
+    ],
+    "control": {
+      "empty": {
+        "deadline_entry": 22,
+        "first_membership": 14,
+        "repeated_membership": 5
+      },
+      "futex": {
+        "deadline_entry": 45765,
+        "first_membership": 31415,
+        "repeated_membership": 15666
+      },
+      "mini": {
+        "deadline_entry": 140006,
+        "first_membership": 79180,
+        "repeated_membership": 15873
+      }
+    },
+    "scope": "Exact instructions in the duplicate rq-membership lookup. Three external marker windows on the original runtime; measured independently of performance boots."
+  },
+  "references": {
+    "history": "venuos/results/flame-20261128/rv64/entry-ranking.tsv: 1,773,997 current_runtime_deadline entries in an earlier BuildStorm",
+    "local_design": "Independent current-entity borrow under the same rq guard; preserve the separate unconditional delta API used by delayed fair transfers and the runtime-deadline rules for every class."
+  },
+  "guest_probes": {
+    "fairness": "venuos/results/pipe-interactive-rv64-20261202/probe.c",
+    "mini_compile": "venuos/results/ext4-inode-record-20261203/reference-mini.sh"
+  }
+}
