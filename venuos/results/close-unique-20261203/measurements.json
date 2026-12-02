@@ -1,0 +1,295 @@
+{
+  "reference": "MossOS 87d4eded kernel/src/syscall/fs/fd_ops.rs, release_bsd_flocks_for_file_like_if_last. VenuOS uses Rust Arc::get_mut as a sufficient test of exclusive ownership, which also excludes weak aliases. A remaining reference follows the original descriptor scan. The original flock, POSIX and OFD close paths remain responsible for state and wakeups.",
+  "arch": "RV64 stock competition QEMU 10.0.2; local three-guest-CPU subsystem screen",
+  "scenario": "Five rounds per boot, each with 2048 operations against an ext4 file while 12 child processes sleep on a pipe. The timing unit is the total monotonic nanoseconds for 2048 cycles.",
+  "order": [
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "screen": {
+    "pairs": [
+      {
+        "close_ns": 0.30660696771780993,
+        "cargo_s": 1.002002002002002
+      },
+      {
+        "close_ns": 0.3443822854735265,
+        "cargo_s": 0.9583333333333334
+      },
+      {
+        "close_ns": 0.32637556176363414,
+        "cargo_s": 1.0202634245187436
+      }
+    ],
+    "median": {
+      "close_ns": 0.32637556176363414,
+      "cargo_s": 1.002002002002002
+    },
+    "qualified": true
+  },
+  "boots": [
+    {
+      "control": {
+        "rows": {
+          "close_ns": [
+            243658800.0,
+            241746300.0,
+            241562100.0,
+            245603300.0,
+            241547800.0
+          ],
+          "cargo_s": [
+            15.88,
+            5.03,
+            4.96,
+            4.89
+          ]
+        },
+        "medians": {
+          "close_ns": 241746300.0,
+          "cargo_s": 4.995
+        },
+        "inputs": {
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+          "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+          "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+          "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+          "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+        },
+        "code": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "serial_sha256": "d1035e0f9522f26c59c858cd989f27eb9fedc3cf599f84ffcbd6cd20e69c52c2",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      },
+      "candidate": {
+        "rows": {
+          "close_ns": [
+            75743800.0,
+            86763000.0,
+            73917500.0,
+            73948800.0,
+            74121100.0
+          ],
+          "cargo_s": [
+            16.11,
+            5.0,
+            5.01,
+            4.92
+          ]
+        },
+        "medians": {
+          "close_ns": 74121100.0,
+          "cargo_s": 5.005
+        },
+        "inputs": {
+          "starryos": "7ac4c374e490351a7426c79845e43cc1726dcb088996216ba7da8bdfffda9858",
+          "starryos.axbt": "da3906dbb17a5b85b9a16374e071de380819efb17cce0f08d61e9534c7da0b8d",
+          "starryos.axks": "835fc744210b5a030cdc6e50e757f83e0ce9de12addeea01425ba23f0c16a389",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "2853e3fec83f2131df12ab50c54341b3ec4210d57f0c26ed68c0c7affd9318b3",
+          "starryos.bin": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c",
+          "starryos.initramfs.cpio": "37762af19e58cb207a592948377ddb0e278b034cc931d55f94a4dca0579e1320"
+        },
+        "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+        "serial_sha256": "8f26206bf2a4df96c39a05f0067916c667488aaa50bd767cea286cd179f45b13",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      }
+    },
+    {
+      "control": {
+        "rows": {
+          "close_ns": [
+            215291800.0,
+            213657200.0,
+            213305100.0,
+            213610000.0,
+            213445600.0
+          ],
+          "cargo_s": [
+            16.7,
+            5.17,
+            5.07,
+            5.15
+          ]
+        },
+        "medians": {
+          "close_ns": 213610000.0,
+          "cargo_s": 5.16
+        },
+        "inputs": {
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+          "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+          "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+          "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+          "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+        },
+        "code": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "serial_sha256": "803e3de5ddfc1641e5476b5b4eaf14054cd162cbd49b8ea4948692cc2d7c66c3",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      },
+      "candidate": {
+        "rows": {
+          "close_ns": [
+            74937000.0,
+            73352800.0,
+            73581400.0,
+            73538200.0,
+            73563500.0
+          ],
+          "cargo_s": [
+            16.07,
+            4.97,
+            4.92,
+            4.91
+          ]
+        },
+        "medians": {
+          "close_ns": 73563500.0,
+          "cargo_s": 4.945
+        },
+        "inputs": {
+          "starryos": "7ac4c374e490351a7426c79845e43cc1726dcb088996216ba7da8bdfffda9858",
+          "starryos.axbt": "da3906dbb17a5b85b9a16374e071de380819efb17cce0f08d61e9534c7da0b8d",
+          "starryos.axks": "835fc744210b5a030cdc6e50e757f83e0ce9de12addeea01425ba23f0c16a389",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "2853e3fec83f2131df12ab50c54341b3ec4210d57f0c26ed68c0c7affd9318b3",
+          "starryos.bin": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c",
+          "starryos.initramfs.cpio": "37762af19e58cb207a592948377ddb0e278b034cc931d55f94a4dca0579e1320"
+        },
+        "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+        "serial_sha256": "98b44d7f32238f122e245c80cefa6ab0b930bb290ea2ca979eb127ac483d4547",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      }
+    },
+    {
+      "control": {
+        "rows": {
+          "close_ns": [
+            231635300.0,
+            230084000.0,
+            230178100.0,
+            230524000.0,
+            230980900.0
+          ],
+          "cargo_s": [
+            15.95,
+            4.97,
+            4.89,
+            4.9
+          ]
+        },
+        "medians": {
+          "close_ns": 230524000.0,
+          "cargo_s": 4.9350000000000005
+        },
+        "inputs": {
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "616d2e7cee76d4064dec27c9b60b1d65d4eb73bbf0b4da1882f69a3853d1322d",
+          "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+          "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+          "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+          "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+          "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+        },
+        "code": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "serial_sha256": "736def8a2636dd031d4aea800c68854c84497a0154d6c44c8b8c750caa077479",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      },
+      "candidate": {
+        "rows": {
+          "close_ns": [
+            76863800.0,
+            75407000.0,
+            75237400.0,
+            74967100.0,
+            75021900.0
+          ],
+          "cargo_s": [
+            16.31,
+            5.06,
+            4.97,
+            5.01
+          ]
+        },
+        "medians": {
+          "close_ns": 75237400.0,
+          "cargo_s": 5.035
+        },
+        "inputs": {
+          "starryos": "7ac4c374e490351a7426c79845e43cc1726dcb088996216ba7da8bdfffda9858",
+          "starryos.axbt": "da3906dbb17a5b85b9a16374e071de380819efb17cce0f08d61e9534c7da0b8d",
+          "starryos.axks": "835fc744210b5a030cdc6e50e757f83e0ce9de12addeea01425ba23f0c16a389",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "commit": "2853e3fec83f2131df12ab50c54341b3ec4210d57f0c26ed68c0c7affd9318b3",
+          "starryos.bin": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c",
+          "starryos.initramfs.cpio": "37762af19e58cb207a592948377ddb0e278b034cc931d55f94a4dca0579e1320"
+        },
+        "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+        "serial_sha256": "eecadd7fafb087f1478aaf17b9e719a3f1429cde2deee60ce0da6c1b77496c1d",
+        "vcpu": [
+          140,
+          142,
+          144
+        ],
+        "emulator_cpus": [
+          146
+        ],
+        "cold_cache_bytes": 0
+      }
+    }
+  ],
+  "guest_checks": {
+    "rv64": {
+      "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+      "binary_sha256": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c"
+    },
+    "la64": {
+      "code": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+      "binary_sha256": "7a0716c673407d58d59c3b0d3cc911e4c8aca0b77cad57bbd032958ddf68f547"
+    }
+  }
+}
