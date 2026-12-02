@@ -1,0 +1,1281 @@
+{
+  "scope": "One RV64 Linux 6.12.116 PREEMPT_RT reference on the original policy measurement disk. No BuildStorm or CAgent scoring.",
+  "kernel_sha256": "20abfcb1d0dbdba1f50416c978b2672f596613677bc12070b5c2ce6cd8e0be1f",
+  "config_sha256": "83ad0d4bd3b6c385f6f609717cf75166e05919599a2629192227b177d13f965f",
+  "reference_kernel_sha256": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4",
+  "reference_console_sha256": "a1ec5bc6dbc82b1805044059626c631651f8923bb46bcaae6d2a8f24ec0595c3",
+  "original_disk_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "measurement_disk_sha256": "390ff6376571249ac564a73074da6b6f4209fd04f223919aff6a2604044efdee",
+  "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+  "probe_sha256": "6f12a015642eb373080fe513ff533376105445c4d00eaaf58bd15373be2407da",
+  "sched_hrtick_compiled": true,
+  "scheduler_features": {
+    "HRTICK": false,
+    "HRTICK_DL": false
+  },
+  "feature_evidence": "Linux release features.h defaults, sched.h compile-time constant when CONFIG_SCHED_DEBUG=n; no runtime feature file.",
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104
+    ],
+    "emulator_cpus": [
+      106,
+      108
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ]
+  },
+  "console_sha256": "a6bcf8b7f58027c90ffc9bcde5fa52cd2712f89b2e8ce7e75cdfd5b74e50b679",
+  "rows": {
+    "idle": [
+      {
+        "ns": 124000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 0,
+          "wcalls": 0,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 0,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 0,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 3100,
+        "payload": {
+          "cap": 65536,
+          "bytes": 0,
+          "wcalls": 0,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 0,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 0,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 3600,
+        "payload": {
+          "cap": 65536,
+          "bytes": 0,
+          "wcalls": 0,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 0,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 0,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 3000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 0,
+          "wcalls": 0,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 0,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 0,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      }
+    ],
+    "single": [
+      {
+        "ns": 2229800,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 1,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 3672000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 1,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 1980700,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 0,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 2172000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 0,
+          "reader_i": 1,
+          "writer_v": 0,
+          "writer_i": 0
+        }
+      }
+    ],
+    "other_other_quiet": [
+      {
+        "ns": 9288700,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 36,
+          "reader_i": 57,
+          "writer_v": 67,
+          "writer_i": 24
+        }
+      },
+      {
+        "ns": 9593000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 45,
+          "reader_i": 58,
+          "writer_v": 68,
+          "writer_i": 33
+        }
+      },
+      {
+        "ns": 7913900,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 70,
+          "reader_i": 2,
+          "writer_v": 13,
+          "writer_i": 57
+        }
+      },
+      {
+        "ns": 14449400,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 26,
+          "reader_i": 151,
+          "writer_v": 156,
+          "writer_i": 16
+        }
+      }
+    ],
+    "other_other_runs": [
+      {
+        "ns": 6486300,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 42,
+          "reader_i": 9,
+          "writer_v": 21,
+          "writer_i": 28
+        },
+        "actor_changes": 61,
+        "median_writer_burst_bytes": 8192
+      },
+      {
+        "ns": 7965900,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 17,
+          "reader_i": 56,
+          "writer_v": 66,
+          "writer_i": 4
+        },
+        "actor_changes": 79,
+        "median_writer_burst_bytes": 4096.0
+      },
+      {
+        "ns": 9097700,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 27,
+          "reader_i": 65,
+          "writer_v": 76,
+          "writer_i": 14
+        },
+        "actor_changes": 101,
+        "median_writer_burst_bytes": 4096
+      },
+      {
+        "ns": 6194500,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 36,
+          "reader_i": 9,
+          "writer_v": 21,
+          "writer_i": 22
+        },
+        "actor_changes": 51,
+        "median_writer_burst_bytes": 65536.0
+      }
+    ],
+    "other_batch_quiet": [
+      {
+        "ns": 4663300,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 24,
+          "reader_i": 1,
+          "writer_v": 16,
+          "writer_i": 8
+        }
+      },
+      {
+        "ns": 4929300,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 28,
+          "reader_i": 1,
+          "writer_v": 15,
+          "writer_i": 13
+        }
+      },
+      {
+        "ns": 6274000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 52,
+          "reader_i": 0,
+          "writer_v": 14,
+          "writer_i": 37
+        }
+      },
+      {
+        "ns": 7996100,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 59,
+          "reader_i": 2,
+          "writer_v": 14,
+          "writer_i": 46
+        }
+      }
+    ],
+    "other_batch_runs": [
+      {
+        "ns": 8498900,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 78,
+          "reader_i": 1,
+          "writer_v": 14,
+          "writer_i": 65
+        },
+        "actor_changes": 80,
+        "median_writer_burst_bytes": 4096.0
+      },
+      {
+        "ns": 8929400,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 88,
+          "reader_i": 0,
+          "writer_v": 13,
+          "writer_i": 74
+        },
+        "actor_changes": 90,
+        "median_writer_burst_bytes": 4096
+      },
+      {
+        "ns": 8644500,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 83,
+          "reader_i": 0,
+          "writer_v": 13,
+          "writer_i": 70
+        },
+        "actor_changes": 81,
+        "median_writer_burst_bytes": 4096
+      },
+      {
+        "ns": 5430000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 31,
+          "reader_i": 1,
+          "writer_v": 15,
+          "writer_i": 17
+        },
+        "actor_changes": 38,
+        "median_writer_burst_bytes": 65536
+      }
+    ],
+    "batch_other_quiet": [
+      {
+        "ns": 4181900,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 2,
+          "writer_v": 15,
+          "writer_i": 1
+        }
+      },
+      {
+        "ns": 7942400,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 13,
+          "reader_i": 62,
+          "writer_v": 73,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 3794200,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 1,
+          "writer_v": 15,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 3963100,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 0,
+          "writer_v": 15,
+          "writer_i": 0
+        }
+      }
+    ],
+    "batch_other_runs": [
+      {
+        "ns": 4349000,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 2,
+          "writer_v": 15,
+          "writer_i": 1
+        },
+        "actor_changes": 33,
+        "median_writer_burst_bytes": 65536
+      },
+      {
+        "ns": 4818900,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 14,
+          "reader_i": 13,
+          "writer_v": 25,
+          "writer_i": 0
+        },
+        "actor_changes": 37,
+        "median_writer_burst_bytes": 65536
+      },
+      {
+        "ns": 4282400,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 2,
+          "writer_v": 15,
+          "writer_i": 1
+        },
+        "actor_changes": 33,
+        "median_writer_burst_bytes": 65536
+      },
+      {
+        "ns": 4017800,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 0,
+          "writer_v": 15,
+          "writer_i": 0
+        },
+        "actor_changes": 31,
+        "median_writer_burst_bytes": 65536.0
+      }
+    ],
+    "batch_batch_quiet": [
+      {
+        "ns": 4096800,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 1,
+          "writer_v": 16,
+          "writer_i": 0
+        }
+      },
+      {
+        "ns": 4069300,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 17,
+          "reader_i": 0,
+          "writer_v": 15,
+          "writer_i": 1
+        }
+      },
+      {
+        "ns": 4070600,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 17,
+          "reader_i": 0,
+          "writer_v": 15,
+          "writer_i": 1
+        }
+      },
+      {
+        "ns": 4142600,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 1,
+          "writer_v": 16,
+          "writer_i": 0
+        }
+      }
+    ],
+    "batch_batch_runs": [
+      {
+        "ns": 4233900,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 1,
+          "writer_v": 16,
+          "writer_i": 0
+        },
+        "actor_changes": 33,
+        "median_writer_burst_bytes": 65536
+      },
+      {
+        "ns": 4161400,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 1,
+          "writer_v": 16,
+          "writer_i": 0
+        },
+        "actor_changes": 33,
+        "median_writer_burst_bytes": 65536
+      },
+      {
+        "ns": 4210100,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 16,
+          "reader_i": 1,
+          "writer_v": 16,
+          "writer_i": 0
+        },
+        "actor_changes": 33,
+        "median_writer_burst_bytes": 65536
+      },
+      {
+        "ns": 4142600,
+        "payload": {
+          "cap": 65536,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 17,
+          "reader_i": 0,
+          "writer_v": 15,
+          "writer_i": 1
+        },
+        "actor_changes": 31,
+        "median_writer_burst_bytes": 65536.0
+      }
+    ],
+    "other_other_onepage": [
+      {
+        "ns": 36599000,
+        "payload": {
+          "cap": 4096,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 232,
+          "reader_i": 277,
+          "writer_v": 285,
+          "writer_i": 222
+        },
+        "actor_changes": 452,
+        "median_writer_burst_bytes": 4096
+      },
+      {
+        "ns": 36804700,
+        "payload": {
+          "cap": 4096,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 184,
+          "reader_i": 323,
+          "writer_v": 334,
+          "writer_i": 174
+        },
+        "actor_changes": 450,
+        "median_writer_burst_bytes": 4096.0
+      },
+      {
+        "ns": 36916700,
+        "payload": {
+          "cap": 4096,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 230,
+          "reader_i": 276,
+          "writer_v": 289,
+          "writer_i": 216
+        },
+        "actor_changes": 446,
+        "median_writer_burst_bytes": 4096.0
+      },
+      {
+        "ns": 36845700,
+        "payload": {
+          "cap": 4096,
+          "bytes": 1048576,
+          "wcalls": 256,
+          "wshort": 0,
+          "wintr": 0,
+          "rcalls": 256,
+          "rshort": 0,
+          "rintr": 0
+        },
+        "process_switches": {
+          "reader_v": 182,
+          "reader_i": 325,
+          "writer_v": 337,
+          "writer_i": 170
+        },
+        "actor_changes": 453,
+        "median_writer_burst_bytes": 4096
+      }
+    ]
+  },
+  "summary": {
+    "idle": {
+      "duration_median_ns": 3350.0,
+      "per_process_switch_medians": {
+        "reader_v": 0.0,
+        "reader_i": 0.0,
+        "writer_v": 0.0,
+        "writer_i": 0.0
+      }
+    },
+    "single": {
+      "duration_median_ns": 2200900.0,
+      "per_process_switch_medians": {
+        "reader_v": 0.0,
+        "reader_i": 1.0,
+        "writer_v": 0.0,
+        "writer_i": 0.0
+      }
+    },
+    "other_other_quiet": {
+      "duration_median_ns": 9440850.0,
+      "per_process_switch_medians": {
+        "reader_v": 40.5,
+        "reader_i": 57.5,
+        "writer_v": 67.5,
+        "writer_i": 28.5
+      }
+    },
+    "other_other_runs": {
+      "duration_median_ns": 7226100.0,
+      "actor_changes": [
+        61,
+        79,
+        101,
+        51
+      ],
+      "median_writer_burst_bytes": [
+        8192,
+        4096.0,
+        4096,
+        65536.0
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 31.5,
+        "reader_i": 32.5,
+        "writer_v": 43.5,
+        "writer_i": 18.0
+      }
+    },
+    "other_batch_quiet": {
+      "duration_median_ns": 5601650.0,
+      "per_process_switch_medians": {
+        "reader_v": 40.0,
+        "reader_i": 1.0,
+        "writer_v": 14.5,
+        "writer_i": 25.0
+      }
+    },
+    "other_batch_runs": {
+      "duration_median_ns": 8571700.0,
+      "actor_changes": [
+        80,
+        90,
+        81,
+        38
+      ],
+      "median_writer_burst_bytes": [
+        4096.0,
+        4096,
+        4096,
+        65536
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 80.5,
+        "reader_i": 0.5,
+        "writer_v": 13.5,
+        "writer_i": 67.5
+      }
+    },
+    "batch_other_quiet": {
+      "duration_median_ns": 4072500.0,
+      "per_process_switch_medians": {
+        "reader_v": 16.0,
+        "reader_i": 1.5,
+        "writer_v": 15.0,
+        "writer_i": 0.0
+      }
+    },
+    "batch_other_runs": {
+      "duration_median_ns": 4315700.0,
+      "actor_changes": [
+        33,
+        37,
+        33,
+        31
+      ],
+      "median_writer_burst_bytes": [
+        65536,
+        65536,
+        65536,
+        65536.0
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 16.0,
+        "reader_i": 2.0,
+        "writer_v": 15.0,
+        "writer_i": 0.5
+      }
+    },
+    "batch_batch_quiet": {
+      "duration_median_ns": 4083700.0,
+      "per_process_switch_medians": {
+        "reader_v": 16.5,
+        "reader_i": 0.5,
+        "writer_v": 15.5,
+        "writer_i": 0.5
+      }
+    },
+    "batch_batch_runs": {
+      "duration_median_ns": 4185750.0,
+      "actor_changes": [
+        33,
+        33,
+        33,
+        31
+      ],
+      "median_writer_burst_bytes": [
+        65536,
+        65536,
+        65536,
+        65536.0
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 16.0,
+        "reader_i": 1.0,
+        "writer_v": 16.0,
+        "writer_i": 0.0
+      }
+    },
+    "other_other_onepage": {
+      "duration_median_ns": 36825200.0,
+      "actor_changes": [
+        452,
+        450,
+        446,
+        453
+      ],
+      "median_writer_burst_bytes": [
+        4096,
+        4096.0,
+        4096.0,
+        4096
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 207.0,
+        "reader_i": 300.0,
+        "writer_v": 311.5,
+        "writer_i": 195.0
+      }
+    }
+  },
+  "reference_summary": {
+    "idle": {
+      "duration_median_ns": 3100.0,
+      "per_process_switch_medians": {
+        "reader_v": 0.0,
+        "reader_i": 0.0,
+        "writer_v": 0.0,
+        "writer_i": 0.0
+      }
+    },
+    "single": {
+      "duration_median_ns": 1988300.0,
+      "per_process_switch_medians": {
+        "reader_v": 0.0,
+        "reader_i": 0.0,
+        "writer_v": 0.0,
+        "writer_i": 0.0
+      }
+    },
+    "other_other_quiet": {
+      "duration_median_ns": 4099550.0,
+      "per_process_switch_medians": {
+        "reader_v": 17.5,
+        "reader_i": 5.5,
+        "writer_v": 19.5,
+        "writer_i": 2.5
+      }
+    },
+    "other_other_runs": {
+      "duration_median_ns": 4083750.0,
+      "actor_changes": [
+        37,
+        33,
+        45,
+        37
+      ],
+      "median_writer_burst_bytes": [
+        65536,
+        65536,
+        65536,
+        65536
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 19.5,
+        "reader_i": 2.0,
+        "writer_v": 16.0,
+        "writer_i": 4.5
+      }
+    },
+    "other_batch_quiet": {
+      "duration_median_ns": 4227750.0,
+      "per_process_switch_medians": {
+        "reader_v": 25.5,
+        "reader_i": 0.0,
+        "writer_v": 15.0,
+        "writer_i": 9.5
+      }
+    },
+    "other_batch_runs": {
+      "duration_median_ns": 4399150.0,
+      "actor_changes": [
+        46,
+        44,
+        49,
+        38
+      ],
+      "median_writer_burst_bytes": [
+        65536,
+        65536.0,
+        65536,
+        65536
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 27.0,
+        "reader_i": 0.0,
+        "writer_v": 15.0,
+        "writer_i": 11.0
+      }
+    },
+    "batch_other_quiet": {
+      "duration_median_ns": 3701900.0,
+      "per_process_switch_medians": {
+        "reader_v": 15.0,
+        "reader_i": 1.0,
+        "writer_v": 15.0,
+        "writer_i": 0.0
+      }
+    },
+    "batch_other_runs": {
+      "duration_median_ns": 3805950.0,
+      "actor_changes": [
+        35,
+        35,
+        31,
+        33
+      ],
+      "median_writer_burst_bytes": [
+        65536.0,
+        65536.0,
+        65536.0,
+        65536
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 15.0,
+        "reader_i": 3.5,
+        "writer_v": 18.0,
+        "writer_i": 0.0
+      }
+    },
+    "batch_batch_quiet": {
+      "duration_median_ns": 3745000.0,
+      "per_process_switch_medians": {
+        "reader_v": 16.0,
+        "reader_i": 0.0,
+        "writer_v": 15.0,
+        "writer_i": 0.0
+      }
+    },
+    "batch_batch_runs": {
+      "duration_median_ns": 3727150.0,
+      "actor_changes": [
+        31,
+        31,
+        31,
+        31
+      ],
+      "median_writer_burst_bytes": [
+        65536.0,
+        65536.0,
+        65536.0,
+        65536.0
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 16.0,
+        "reader_i": 0.0,
+        "writer_v": 15.0,
+        "writer_i": 0.0
+      }
+    },
+    "other_other_onepage": {
+      "duration_median_ns": 19204450.0,
+      "actor_changes": [
+        333,
+        342,
+        329,
+        335
+      ],
+      "median_writer_burst_bytes": [
+        4096,
+        4096.0,
+        4096,
+        4096.0
+      ],
+      "per_process_switch_medians": {
+        "reader_v": 154.0,
+        "reader_i": 102.0,
+        "writer_v": 146.5,
+        "writer_i": 108.5
+      }
+    }
+  },
+  "serial_gz": "linux-rt.log.gz",
+  "script_exit": 0
+}

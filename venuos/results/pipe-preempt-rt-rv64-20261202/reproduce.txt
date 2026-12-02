@@ -1,0 +1,11 @@
+本实验沿用已归档的 pipe-wakeup-policy-rv64-20261202：同一 ELF、官方 RV64 QEMU、8 vCPU/8GiB、固定物理核心，同一私盘快照。只替换 Linux 6.12.116 的内核映像。每个系统一轮启动，每个条件四个窗口。普通、BATCH 以及运行段结论应使用对应同一条件/条件组合，不将策略诊断视为竞赛评分。
+
+使用 kernel.org 发布的 linux-6.12.116.tar.xz 和原 RV64 GCC 工具链执行：
+  bash build.sh "$LINUX_TAR_XZ" "$WORK/rt-build"
+  python3 guest.py --reference "$ORIGINAL_POLICY_RUN" --frozen "$STARRY_FREEZE" --build "$WORK/rt-build" --output "$WORK/rt-guest"
+  python3 collect.py --raw "$WORK/rt-guest" --image "$WORK/rt-build/build/arch/riscv/boot/Image" --out "$WORK/rt-results"
+离线复核已归档的串口运行 python3 collect.py。
+
+原配置由同一发布、原 rv64.fragment 的 allnoconfig 逐符号复现，差异为零。单独开启 EXPERT 新增 EXPERT、DEBUG_KERNEL、DEBUG_INFO_NONE；接着打开 PREEMPT_RT 共引出其余 14 项。完整选择见 config-diff.json，rt.fragment 是显式选择，rt.config.gz 是最终展开配置。CONFIG_SCHED_HRTICK=y 只表示具备该机制，运行时 HRTICK 和 HRTICK_DL 特性默认 false。CONFIG_SCHED_DEBUG=n、DEBUG_FS=n，特性取编译的 features.h 常量；串口所见未导出状态符合该构建。
+
+四个 OTHER/OTHER 无标记窗口的耗时中位数，Linux NONE 4.100ms、Linux RT 9.441ms、相同条件的生产 Starry 18.709ms。带运行段记录时，RT 的四个连续写入段中位大小是 8/4/4/64 KiB，NONE 的四个都是 64 KiB。RT 的 actor_changes 是 61/79/101/51，这项度量是完成读写的参与方交替，系统任务切换另用进程计数。双方主动选择 BATCH 后，RT 与 NONE 的无标记窗口耗时中位分别为 4.084 和 3.745ms，带标记的两边都恢复到每轮 64 KiB。调度模型可解释一部分普通任务交接的差异，本数据不定位 Starry 剩余耗时对应哪一条内核路径。

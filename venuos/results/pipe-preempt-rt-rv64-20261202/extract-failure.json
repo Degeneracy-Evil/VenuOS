@@ -1,0 +1,23 @@
+{
+  "stage": "GNU tar extracting official archive before Kconfig or compilation",
+  "source_archive_sha256": "cb3ed3dfdd47e6ade49dc933db334fd86e24cadee920da612c262b0e9b6a511b",
+  "original_launch": [
+    {
+      "command": "bash run.sh",
+      "exit": 2
+    }
+  ],
+  "original_driver_hashes": [
+    "76c611c5de8675d32ffbf767e6466fc24ca7ffc29a062cda338f2269067fd499  run.sh",
+    "b9ecbe1ec77c7d053e3e8a2b6dde2527d1791d18c1cd202e8413e384e5f6e740  build.sh",
+    "d4d5c962b505ee253300a1e3ef14e1ba56165432b9dd724dfb3f9c0e5876c205  config.py",
+    "7122a323f8634efb2fe441a51c50311ca218845279a2b71b0b60b7074329bae8  guest.py",
+    "c83e3d1cb4cd7e41ffec18539c097ebee1273fab6a84642ea2d21b875a85093a  rt.fragment"
+  ],
+  "first_event": "tar: linux-6.12.116/.clang-format: Cannot open: Function not implemented",
+  "last_event": "tar: linux-6.12.116/virt/lib/irqbypass.c: Cannot open: Function not implemented",
+  "GNU_tar_unsupported_open_messages": 86690,
+  "tail": "tar: Exiting with failure status due to previous errors",
+  "full_console_sha256": "137f9d63b9d5c20a73e3a16fb1cf2db893718fd18105f5504183e41dcc45e62b",
+  "retry": "reuse the SHA-checked original PREEMPT_NONE release tree under independent O= directories, or use the archived Python stream extractor"
+}
