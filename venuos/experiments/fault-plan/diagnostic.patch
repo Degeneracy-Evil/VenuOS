@@ -1,0 +1,182 @@
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle.rs
+index 7bd03a35..cc6954a2 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle.rs
+@@ -22,7 +22,7 @@ use core::{
+ use ax_memory_addr::{PhysAddr, VirtAddr};
+ use ax_runtime::{hal::trap::PageFaultFlags, task::sync::WaitQueue};
+ #[cfg(feature = "venuos-fault-metrics")]
+-use venuos_fault_metrics::{LockSite, Stage, Timer, measure_lock};
++use venuos_fault_metrics::{Stage, Timer};
+
+ use super::{
+     AddrSpace, FaultResult, PageFaultApplyOutcome, PageFaultPlan, TransparentHugePageMode, VmaMap,
+@@ -1107,12 +1107,7 @@ impl MmPin {
+             plan
+         };
+         #[cfg(feature = "venuos-fault-metrics")]
+-        let plan = measure_lock(
+-            LockSite::MmPlan,
+-            self.id().get(),
+-            || self.0.aspace.lock(),
+-            plan,
+-        );
++        let plan = self.0.aspace.measure_plan(self.id().get(), plan);
+         #[cfg(not(feature = "venuos-fault-metrics"))]
+         let plan = plan(&mut self.0.aspace.lock());
+         drop(root);
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+index 9eb29e81..e87128cf 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+@@ -58,7 +58,7 @@ impl MmPin {
+         };
+         #[cfg(feature = "venuos-fault-metrics")]
+         let outcome = venuos_fault_metrics::measure_lock(
+-            venuos_fault_metrics::LockSite::MmApply,
++            venuos_fault_metrics::LockSite::BatchApply,
+             self.id().get(),
+             || self.0.aspace.lock(),
+             |aspace| aspace.apply_read_batch(&mut batch),
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs
+index d1a0dc1b..1a91ca23 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs
+@@ -63,6 +63,37 @@ impl SharedAddrSpace {
+         guard
+     }
+
++    #[cfg(feature = "venuos-fault-metrics")]
++    pub(super) fn measure_plan<R>(&self, mm: u64, plan: impl FnOnce(&mut AddrSpace) -> R) -> R {
++        use venuos_fault_metrics::{Stage,Timer};
++        let Some(t) = Timer::start() else { return plan(&mut self.lock()); };
++        let mut guard = self.space.lock();
++        let first = t.stamp();
++        let mut reacquired = first;
++        let mut drain = None;
++        if self.active.load(Ordering::Acquire) != 0 {
++            self.writers.fetch_add(1, Ordering::Relaxed);
++            drop(guard);
++            self.drained.wait_until(|| self.active.load(Ordering::Acquire) == 0);
++            let drained = t.stamp();
++            guard = self.space.lock();
++            self.writers.fetch_sub(1, Ordering::Relaxed);
++            reacquired = t.stamp();
++            drain = Some(drained);
++        }
++        let result = plan(&mut guard);
++        let end = t.stamp();
++        drop(guard);
++        t.record_stage(mm,Stage::PlanAcquire,t.begin_ns(),first);
++        if let Some(drained) = drain {
++            t.record_stage(mm,Stage::PlanDrain,first,drained);
++            t.record_stage(mm,Stage::PlanReacquire,drained,reacquired);
++        }
++        t.record_stage(mm,Stage::MmPlanWait,t.begin_ns(),reacquired);
++        t.record_stage(mm,Stage::MmPlanHold,reacquired,end);
++        result
++    }
++
+     pub fn try_lock(&self) -> Option<MutexGuard<'_, AddrSpace>> {
+         let guard = self.space.try_lock()?;
+         (self.active.load(Ordering::Acquire) == 0).then_some(guard)
+@@ -78,11 +109,12 @@ impl SharedAddrSpace {
+     fn with_leaf_metadata<R>(
+         &self,
+         _mm: super::super::AddressSpaceId,
++        #[cfg(feature = "venuos-fault-metrics")] site: venuos_fault_metrics::LockSite,
+         work: impl FnOnce(&mut AddrSpace) -> R,
+     ) -> R {
+         #[cfg(feature = "venuos-fault-metrics")]
+         return venuos_fault_metrics::measure_lock(
+-            venuos_fault_metrics::LockSite::MmApply,
++            site,
+             _mm.get(),
+             || self.space.lock(),
+             work,
+@@ -107,7 +139,7 @@ impl SharedAddrSpace {
+         }
+         let publication = prepared.fresh_slot_publication()?;
+         let plan = &prepared.plan;
+-        self.with_leaf_metadata(plan.space_id, |space| {
++        self.with_leaf_metadata(plan.space_id, #[cfg(feature = "venuos-fault-metrics")] venuos_fault_metrics::LockSite::LeafAdmit, |space| {
+             let bit = 1u64 << space.pte_domain.stripe_index(plan.range.start);
+             if self.writers.load(Ordering::Relaxed) != 0
+                 || self.active.load(Ordering::Relaxed) & bit != 0
+@@ -223,7 +255,7 @@ impl LeafLease<'_, '_> {
+         };
+         let key = publication.key;
+         let resident = publication.resident_delta;
+-        let receipt = self.shared.with_leaf_metadata(plan.space_id, |space| {
++        let receipt = self.shared.with_leaf_metadata(plan.space_id, #[cfg(feature = "venuos-fault-metrics")] venuos_fault_metrics::LockSite::LeafCommit, |space| {
+             space
+                 .apply_slot_publication_with(&plan.operation, publication, |slot| {
+                     slot.publish_reserved(&mut graph)
+diff --git a/venuos/probes/fault-metrics/src/lib.rs b/venuos/probes/fault-metrics/src/lib.rs
+index 5f98b225..9c4276ee 100644
+--- a/venuos/probes/fault-metrics/src/lib.rs
++++ b/venuos/probes/fault-metrics/src/lib.rs
+@@ -32,6 +32,16 @@ static DATA: [RawSpinLock<Shard>; SHARDS] = [const { RawSpinLock::new(Shard::new
+ #[derive(Clone, Copy)]
+ #[repr(usize)]
+ pub enum Stage {
++    PlanAcquire,
++    PlanDrain,
++    PlanReacquire,
++    LeafAdmitWait,
++    LeafAdmitHold,
++    LeafCommitWait,
++    LeafCommitHold,
++    BatchApplyWait,
++    BatchApplyHold,
++
+     MmPlanWait,
+     MmPlanHold,
+     MmApplyWait,
+@@ -79,6 +89,16 @@ pub enum Stage {
+ }
+
+ const STAGES: &[(Stage, &str)] = &[
++    (Stage::PlanAcquire, "plan_acquire"),
++    (Stage::PlanDrain, "plan_drain"),
++    (Stage::PlanReacquire, "plan_reacquire"),
++    (Stage::LeafAdmitWait, "leaf_admit_wait"),
++    (Stage::LeafAdmitHold, "leaf_admit_hold"),
++    (Stage::LeafCommitWait, "leaf_commit_wait"),
++    (Stage::LeafCommitHold, "leaf_commit_hold"),
++    (Stage::BatchApplyWait, "batch_apply_wait"),
++    (Stage::BatchApplyHold, "batch_apply_hold"),
++
+     (Stage::MmPlanWait, "mm_plan_wait"),
+     (Stage::MmPlanHold, "mm_plan_hold"),
+     (Stage::MmApplyWait, "mm_apply_wait"),
+@@ -136,6 +156,7 @@ const STAGES: &[(Stage, &str)] = &[
+
+ #[derive(Clone, Copy)]
+ pub enum LockSite {
++    LeafAdmit, LeafCommit, BatchApply,
+     MmPlan,
+     MmApply,
+ }
+@@ -143,6 +164,9 @@ pub enum LockSite {
+ impl LockSite {
+     fn stages(self) -> (Stage, Stage) {
+         match self {
++            Self::LeafAdmit => (Stage::LeafAdmitWait, Stage::LeafAdmitHold),
++            Self::LeafCommit => (Stage::LeafCommitWait, Stage::LeafCommitHold),
++            Self::BatchApply => (Stage::BatchApplyWait, Stage::BatchApplyHold),
+             Self::MmPlan => (Stage::MmPlanWait, Stage::MmPlanHold),
+             Self::MmApply => (Stage::MmApplyWait, Stage::MmApplyHold),
+         }
+@@ -270,6 +294,11 @@ impl Timer {
+         })
+     }
+
++    pub fn stamp(&self) -> u64 { (self.clock)() }
++    pub fn begin_ns(&self) -> u64 { self.start_ns }
++    pub fn record_stage(&self, key: u64, stage: Stage, start: u64, end: u64) {
++        self.record(key, end, |s| s.stages[stage as usize].record(end.saturating_sub(start)));
++    }
+     pub fn finish(self, stage: Stage, key: u64) {
+         let end_ns = (self.clock)();
+         self.record(key, end_ns, |shard| {

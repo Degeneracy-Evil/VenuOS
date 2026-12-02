@@ -1,0 +1,29 @@
+{
+  "subject": "经测试后撤回的延迟析构候选，源码身份由 inputs.json 中的基底和候选补丁摘要确定。",
+  "format": "cargo fmt",
+  "ktest": {
+    "command": "cargo xtask ktest qemu -p starry-kernel --test axtest_kernel --profile release --arch riscv64 --config venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml --qemu-config ktest-rv64.toml --features starry-kernel/venuos-fault-around-adaptive",
+    "exit_code": 0,
+    "summary": "AXTEST_SUMMARY pass=257 fail=0 skip=0 total=257",
+    "relevant_passes": [
+      "AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::backend::cow::tests name=private_cache_reads_fork_cow_and_truncate_retire_cache_owners",
+      "AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::fault_around::tests name=private_read_window_obeys_density_advice_and_cow",
+      "AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::leaf::tests name=concurrent_empty_leaves_survive_a_disjoint_abort",
+      "AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::fault_around::batch::tests name=optional_read_batch_cancellation_preserves_other_publishers",
+      "AXTEST_CASE status=pass module=axtest_kernel::mm::aspace::lifecycle::fault_around::batch::tests name=adaptive_cached_reads_batch_only_within_a_dense_mapping_window"
+    ],
+    "log_sha256": "d0dd4a7fbf2458767a6a43cdc9330ecc04b819a60b4b5c3211ebba8458d7b447"
+  },
+  "replay": "python3 -m tarfile 解开 serial.tar.xz 后，report.py 重算的 JSON 与 measurements.json 逐字节相同。",
+  "clippy": {
+    "command": "cargo xtask clippy --package starry-kernel",
+    "exit_code": 0,
+    "summary": "passed checks: 182, failed checks: 0, skipped checks: 0",
+    "relevant_configurations": [
+      "ok: starry-kernel (configuration: adaptive-file-read-la64, features: venuos-fault-around-adaptive,venuos-fault-around-wide,venuos-private-read-around, target: loongarch64-unknown-none-softfloat)",
+      "ok: starry-kernel (configuration: adaptive-file-read-rv64, features: venuos-fault-around-adaptive,venuos-fault-around-wide,venuos-private-read-around, target: riscv64gc-unknown-none-elf)"
+    ],
+    "log_sha256": "86f96e626b00f8a25485e359cf994dc8883b73f4cb9aa5aedaacd9434e8887ec"
+  },
+  "seams": "venuos/scripts/check-seams.sh 通过。最终证据提交只含 venuos/ 文件。"
+}

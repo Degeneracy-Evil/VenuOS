@@ -1,0 +1,63 @@
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+index 9eb29e81..b4664afd 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
+@@ -24,6 +24,8 @@ struct PreparedReadLeaf {
+
+ struct PreparedReadBatch {
+     leaves: Vec<PreparedReadLeaf>,
++    /// Provider shares already transferred to slots, including rolled-back slots.
++    published_leaves: usize,
+     pages: Vec<Arc<PageObject>>,
+     ranges: Vec<VirtAddrRange>,
+     rollback: Option<MappingMutationContext>,
+@@ -81,6 +83,7 @@ impl MmPin {
+         let mut plans = Vec::new();
+         let mut batch = PreparedReadBatch {
+             leaves: Vec::new(),
++            published_leaves: 0,
+             pages: Vec::new(),
+             ranges: Vec::new(),
+             rollback: Some(MappingMutationContext::for_published_mutation(count).ok()?),
+@@ -186,20 +189,19 @@ impl MmPin {
+         };
+         let PreparedReadBatch {
+             leaves,
++            published_leaves,
+             pages,
+             ranges,
+             ..
+         } = batch;
+         let mut cancelled = true;
+-        for leaf in leaves {
+-            // A finished provider share is disarmed immediately. Cancelling
+-            // it again could consume a different MM's concurrent pin.
+-            if leaf.attempt.prepared.is_some() {
+-                if quarantined {
+-                    leaf.attempt.release_to_repair_state();
+-                } else {
+-                    cancelled &= leaf.attempt.cancel().is_ok();
+-                }
++        // Slot publication has consumed every provider share in this prefix.
++        // Drop their remaining plan and page references outside the MM lock.
++        for leaf in leaves.into_iter().skip(published_leaves) {
++            if quarantined {
++                leaf.attempt.release_to_repair_state();
++            } else {
++                cancelled &= leaf.attempt.cancel().is_ok();
+             }
+         }
+         if !cancelled {
+diff --git a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
+index 56de7757..6f7367ce 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
+@@ -115,7 +115,7 @@ impl AddrSpace {
+             {
+                 return self.rollback_read_batch(batch, applied);
+             }
+-            drop(leaf.attempt.take_prepared());
++            batch.published_leaves += 1;
+             #[cfg(all(test, axtest))]
+             if failure == Some(TestFailure::AfterOwner) {
+                 return self.rollback_read_batch(batch, applied);

@@ -1,0 +1,73 @@
+{
+  "base_commit": "88f8be3f384916212731116dab0598e15c71c01b",
+  "config": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml",
+  "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+  "guest": {
+    "program_sha256": "5598e54cabbafd71ebd272e2aa1dd620e1a7ef56f0be4b6552406e17496a3b3a",
+    "data_sha256": "57eb6c7731bd7a79f4b98096ed062d4abe5e0c44b2171c202bd24fb8012f48eb",
+    "source_sha256": "2a9ad43efbb5bceec2bb978d9dac6e8ae47db171f64fa63fbd92fc74be50c0fe",
+    "compiler": "riscv64-linux-musl-gcc (GCC) 11.2.1 20211120",
+    "source_status": "按 12 月 1 日归档协议复建探针。历史二进制 SHA-256 为 66e728f633e9557df8ffbcbc23073db5db04b065b35c287e7b6c5474e89e0f3a，当前检出无法读取该二进制与源代码。"
+  },
+  "qemu": {
+    "version": "QEMU emulator version 10.0.2",
+    "sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "cpu": "rv64,svvptc=on",
+    "vcpu": 12,
+    "memory": "8G",
+    "accelerator": "tcg,thread=multi",
+    "memory_bind_node": 0,
+    "historical_qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704"
+  },
+  "disk": {
+    "mode": "per-boot snapshot",
+    "official_parent_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+    "private_parent_sha256": "5198c416e8eb0f83713a42a063af9aabbc3c58139ed676519d3148e2412fe179",
+    "private_parent": "本次磁盘独立复制自 reserve-unmap 的私有 ext4。它来自官方公开 RV64 镜像，已完成 fsck，附带的 /reserve-unmap 未参与运行。",
+    "fixture_sha256": "816c7832fc5076a0ebf895b1c7c08fd59e73678543f171e08c492133f4c9077f"
+  },
+  "binary_sha256": {
+    "native": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+    "diagnostics": "83a510b8f1508b1f37d3402207ccffcb2fdc0ccf0308ed4f6fa0c035b5aae1fb",
+    "candidate": "7e44f8671f3a41dc427e0c1c041bc749da70f08669d54b57ae24d0bc8a1ad3f0",
+    "common_initramfs": "e0f83a8efefcb3a6fc2bd34798f4d7b0a135d69f2d430a388fd21271f46a1c04"
+  },
+  "source_sha256": {
+    "candidate_patch": "a727b29e35424dfbf10be11b4908041942016e6f9e169e0afbdcbf6d9ce112dc",
+    "diagnostic_patch": "6fdf6fe03a3b418b2cb3ca828145516e8d5442809f7cb4b7272f0bafb6f356ec"
+  },
+  "memcpy_elf_ranges": {
+    "native": [
+      "0xffffffff80e389ae",
+      "0xffffffff80e38b80"
+    ],
+    "candidate": [
+      "0xffffffff80e38d00",
+      "0xffffffff80e38ed2"
+    ]
+  },
+  "observations": [
+    "探针在每次新映射前用 pread 预热同一个 16 MiB 文件。每个工作线程绑定一个客核，按连续、互不重叠的区间读取 MAP_PRIVATE、PROT_READ|PROT_WRITE 映射的 4096 个页首字节。计时从主线程放行到最后一个线程完成读取。每一轮都要求校验和等于 509256。pgfault 使用 /proc/vmstat 的全系统增量。",
+    "两臂均启用 32 页读窗口和异页安装，并使用同一份 initrd 和磁盘快照。历史实验中关闭读窗口的逐页构建是另一个配置。",
+    "诊断计时使用独立内核，每个系统级窗口为八秒。等待和持有时间按线程累加，包含窗口内的其他系统活动。plan 的总等待等于首次抢锁、真正排空和排空后重获锁三项之和。总缺页耗时包含嵌套阶段。占比的分母使用相应阶段的线程累计时间。",
+    "八线程第 1 次诊断中，143 次 plan 首获锁里实际排空 25 次，耗时 13846500 ns，plan 总等待 248171700 ns。八线程第 2 次诊断中，140 次 plan 首获锁里实际排空 20 次，耗时 9889500 ns，plan 总等待 242574800 ns。邻页批提交的抢锁计时包含其现有的结构排空路径。单一等待者的排队时间无法定位当时占有 MM 的具体操作。",
+    "候选只把已成功完成 provider 份额转移的连续前缀记入 published_leaves，锁外释放前缀里保留的计划和页引用。未发布后缀沿用隔离或取消处理。原有 PTE、slot 回滚与 pending TLB、本地映射更新均保留。该改动复用原 Vec，未增加分配、锁或原子操作。",
+    "先用独立正常内核探索一次，再用诊断内核分别测两次单线程和八线程。正式计时为 AB、BA、AB 三对实验。每次启动各测三次单线程和八线程，配对比较各次启动的中位数。八线程三对的中位数慢约 5.00%，归档候选补丁供复核。测量范围为 RV64 热文件微基准。",
+    "两份计时 ELF 的整个 memcpy 函数各自位于同一个 4 KiB 页内。自然链接仍允许其他代码布局变化。"
+  ],
+  "reproduction": [
+    "从 base_commit 指定版本开始，使用仓库固定的 Rust 工具链、RV64 QEMU 10.0.2 和 config 指定的竞赛 TOML。指定同一个 INITRD，并将 QEMU_BIN_DIR 指向 QEMU 所在目录。",
+    "python3 venuos/experiments/fault-plan/prepare.py --image \"$PRIVATE_OR_OFFICIAL_RV64_EXT4\" --output \"$STAGE/disk\" --compiler \"$RISCV64_MUSL_CC\"",
+    "运行 cargo xtask starry build --config venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml，将 target/riscv64gc-unknown-none-elf/release/starryos.bin 复制为 $STAGE/native.bin。",
+    "在另一份相同基底检出应用 rejected-defer-drop.patch，使用同一构建命令，把 starryos.bin 保存为 $STAGE/candidate.bin。",
+    "在第三份相同基底检出应用 diagnostic.patch，在同一竞赛 TOML 的 features 中添加 starry-kernel/venuos-fault-metrics，用 cargo xtask starry build --config 构建并保存 $STAGE/profile.bin。",
+    "按 native-1（预跑）、diag-1（追加 --profile）、native-a、candidate-a、candidate-b、native-b、native-c、candidate-c 顺序启动，KERNEL 随标签选取对应镜像。宿主物理核需包含全部 SMT 同胞。此次划定 NUMA 0 的 60–85，其中 12 个物理核供 vCPU，一个供模拟器。",
+    "python3 venuos/experiments/fault-plan/run.py --output \"$RUNS/$LABEL\" --disk \"$STAGE/disk/disk.img\" --initrd \"$INITRD\" --kernel \"$KERNEL\" --cpus 60-85 --node 0",
+    "要在本地复核结果，可先用 python3 -m tarfile -e venuos/results/fault-plan-20261203/serial.tar.xz \"$EXTRACTED\" 解出原始串口和绑核记录，再运行以下命令。输出应与 measurements.json 相同。",
+    "python3 venuos/experiments/fault-plan/report.py \"$EXTRACTED\""
+  ],
+  "original_diff_sha256": {
+    "candidate_patch": "d5b455656d8ccbcd681d696f55b8e762161675d2e86a375db52cb0e2f6160d76",
+    "diagnostic_patch": "b1ed4d685046aac2eedc8cbba70b5c19424b3d1475cf4906b8e82f2363dd940a"
+  }
+}
