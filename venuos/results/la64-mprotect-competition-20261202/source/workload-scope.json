@@ -1,0 +1,26 @@
+{
+  "source_commit": "5d2f5819f634a68df8f658a1ca77b293d1869251",
+  "historical_candidate": "9198b1925cd06286bcb732675c1c390f38b1845f",
+  "reported_original_median_ms": 2376.182,
+  "historical_stlbps_3round_median_ms": {
+    "control": 2368.88357,
+    "candidate": 3.61316
+  },
+  "historical_real_permission_16MiB_median_ms": {
+    "control": 79.22405,
+    "candidate": 78.47033
+  },
+  "official_QEMU_10_0_2_instrumented_buildstorm_mprotect_total_entries": 6548,
+  "upper_bound_on_unchanged_calls_in_that_trace": 6548,
+  "qemu_11_1_1_independent_sampled_buildstorm": {
+    "inclusive_sys_mprotect_kernel_samples": 208,
+    "timed_kernel_samples": 112501,
+    "percent": 0.18488724544670715
+  },
+  "notes": "All permission-change calls are included. Unchanged calls form a subset. The fraction bounds the directly attributable samples in this historical kernel-stack trace, not wall time or future speedup. User-mode time, unsampled work and indirect effects are outside the sample statistic. Different runs produced the sampling and entry evidence.",
+  "evidence": {
+    "venuos/results/flame-20261128/la64/entry-ranking.json": "a289f7e45e7769503b2dd5e4490ce873b73285a3721efa23f687482fcf0f0ff9",
+    "venuos/results/flame-20261128/la64/summary.json": "d6623df5ddb03145c6fffdb165c9634f86e0362c6ae9e8828ad4c796b2724a2e",
+    "venuos/results/flame-20261128/la64/inline-flamegraph.svg": "a47a835d820b3f592d37e5b0d30b914480f90548b7567f2790e3bc8f6d13d1c2"
+  }
+}

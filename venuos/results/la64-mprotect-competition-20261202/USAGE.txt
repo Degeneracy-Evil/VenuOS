@@ -1,0 +1,15 @@
+本归档测量 LA64 已驻留匿名页的 mprotect。两臂内核源码固定 5d2f5819f634a68df8f658a1ca77b293d1869251。控制组用该提交的 build-loongarch64-qemu-heap-prefault.toml，候选配置原样取自队友提交 9198b1925cd06286bcb732675c1c390f38b1845f 的 venuos/configs/build-loongarch64-qemu-mprotect-unchanged.toml，只增加 starry-kernel/venuos-mprotect-unchanged。
+
+解压核对已记录的串口，无需 QEMU、磁盘镜像或 Rust 工具链：
+  python3 <归档>/collect.py <归档>
+
+完整重测从含上述内核提交的仓库执行：
+  bash <归档>/reproduce.sh "$PWD/venuos/logs/la-mprotect-reproduction" "$PWD"
+
+请先按该仓库的 venuos/ENVIRONMENT.md 准备工具链、官方 QEMU 10.0.2、LoongArch UEFI、官方 EXT4 和 Rust 依赖。在支持 12 vCPU 绑定的 NUMA 1 主机上使用空闲时段。命令行接收全新输出目录或自己的已有重测目录，支持继续半途完成的专项。Venuos 的固定入口默认从 ~/opt/qemu-10.0.2/bin 取 QEMU，从 ~/sdcard-la-pub.img 取官方盘，从 /tmp/ostool/ovmf/loongarch64 取固件；可用 OVMF_VARS_TEMPLATE 指向相同内容的变量模板。inputs.json 给出官方输入与冻结内核摘要、初次运行的绑核和编译器。程序注入独立的磁盘副本并核对读回，正式整编使用独立的官方原盘冷副本。正式和专项的每次启动均使用磁盘快照。
+
+source/guest.c 复用上述固定源码 venuos/experiments/cpu-mm-probes/probe.c 的 protect_one。两组使用同一静态 LoongArch ELF。每轮真实变权 32 次，RW→R→RW 往返；同权限 1024 次，RW→RW。存储区均为已写满的 16 MiB，每页检查值 9。每次运行另外断言：跨空洞返回 ENOMEM，收紧到只读后子进程写入触发 SIGSEGV，恢复写权限后私有 COW 子写不影响父亲。每个断言失败都会终止进程，总成功行位于所有断言之后。
+
+micro.json 的 guest_ns 是整段循环的客户机单调时钟耗时，guest_ns_per_call 是除以实际调用次数后的结果。mmap、预触页和内容检查在循环外。host_wall_less_both_guest_loops_s 使用两种时钟的差，包含启动与功能验证，不能视作内核纯开销。候选/控制逐对比值取中位，6 次的次序是 AB、BA、AB，A 为控制。判断门槛是同权限不高于一半、真实变权不高于 1.05 倍。
+
+通过门槛后，每臂最多做一次正式 BuildStorm。代码复用仓库的 venuos/scripts/run-frozen-buildstorm.py 与 judge_buildstorm-glibc.py。official.json 记录真实多核编译秒数、四个评分项、串口退出及原始串口 SHA。每臂只有一次正式观测，只能形成筛选证据。evidence/ 的 gzip 包保留原始串口字节。内核、磁盘和宿主绝对路径都不是可移植归档的数据依赖。

@@ -1,0 +1,189 @@
+{
+  "case_geometry": {
+    "range_bytes": 16777216,
+    "base_page_bytes": 4096,
+    "operations": {
+      "protect_resident_16m": 32,
+      "protect_noop_16m": 1024
+    },
+    "scale": 4
+  },
+  "timed": "Guest monotonic clock around mprotect calls only. mmap, prefault, fill, readback and semantic checks are outside both loops. Reported bytes are logical span times operations.",
+  "checks": "Each run checked full resident contents, ENOMEM across the unmapped middle page, read-only write -> child SIGSEGV, writable-private mprotect after fork -> child write isolated. The program emits the common marker only after all assertions; the write SIGSEGV also appears in each kernel log.",
+  "wall_residual": "Host launch-to-exit wall minus two guest monotonic durations, a mixed-clock residual including boot, scheduler, setup, checks and teardown; it is not kernel-exclusive time.",
+  "trials": [
+    {
+      "pair": 1,
+      "arm": "control",
+      "guest_ns": {
+        "protect_resident_16m": 79695430,
+        "protect_noop_16m": 2357253380
+      },
+      "guest_ns_per_call": {
+        "protect_resident_16m": 2490482.1875,
+        "protect_noop_16m": 2302005.25390625
+      },
+      "guest_exit": 0,
+      "guest_checksum": 9,
+      "passed_semantics": true,
+      "host_wall_s": 7.798320438712835,
+      "host_wall_less_both_guest_loops_s": 5.361371628712835,
+      "console": {
+        "file": "evidence/micro-1-control.console.log.gz",
+        "bytes": 11015,
+        "sha256": "bd2021fdd6cb2755087923b9991d123ab48a6af409064fa6294e7d8ef276e106"
+      }
+    },
+    {
+      "pair": 1,
+      "arm": "candidate",
+      "guest_ns": {
+        "protect_resident_16m": 80132880,
+        "protect_noop_16m": 3099350
+      },
+      "guest_ns_per_call": {
+        "protect_resident_16m": 2504152.5,
+        "protect_noop_16m": 3026.708984375
+      },
+      "guest_exit": 0,
+      "guest_checksum": 9,
+      "passed_semantics": true,
+      "host_wall_s": 5.374212624505162,
+      "host_wall_less_both_guest_loops_s": 5.290980394505162,
+      "console": {
+        "file": "evidence/micro-1-candidate.console.log.gz",
+        "bytes": 11012,
+        "sha256": "59e86821d268ad0d85c435b1bd08c9309e9456c7c1977436171ba36cc8c802d8"
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "candidate",
+      "guest_ns": {
+        "protect_resident_16m": 90379420,
+        "protect_noop_16m": 3049010
+      },
+      "guest_ns_per_call": {
+        "protect_resident_16m": 2824356.875,
+        "protect_noop_16m": 2977.548828125
+      },
+      "guest_exit": 0,
+      "guest_checksum": 9,
+      "passed_semantics": true,
+      "host_wall_s": 5.421771474182606,
+      "host_wall_less_both_guest_loops_s": 5.328343044182605,
+      "console": {
+        "file": "evidence/micro-2-candidate.console.log.gz",
+        "bytes": 11012,
+        "sha256": "0c4e1fdf3a4c55f2687affd9879f416e6dcc7795ed2b98bd4061554afa39a567"
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "control",
+      "guest_ns": {
+        "protect_resident_16m": 89672000,
+        "protect_noop_16m": 2392215440
+      },
+      "guest_ns_per_call": {
+        "protect_resident_16m": 2802250.0,
+        "protect_noop_16m": 2336147.890625
+      },
+      "guest_exit": 0,
+      "guest_checksum": 9,
+      "passed_semantics": true,
+      "host_wall_s": 7.797622233629227,
+      "host_wall_less_both_guest_loops_s": 5.315734793629227,
+      "console": {
+        "file": "evidence/micro-2-control.console.log.gz",
+        "bytes": 11015,
+        "sha256": "dc9b31c70a3c02e5fa9efe754460e646f5b833ea51ed1b86cb7b6dd23efb94b1"
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "control",
+      "guest_ns": {
+        "protect_resident_16m": 88622690,
+        "protect_noop_16m": 2360539230
+      },
+      "guest_ns_per_call": {
+        "protect_resident_16m": 2769459.0625,
+        "protect_noop_16m": 2305214.091796875
+      },
+      "guest_exit": 0,
+      "guest_checksum": 9,
+      "passed_semantics": true,
+      "host_wall_s": 7.765185061842203,
+      "host_wall_less_both_guest_loops_s": 5.316023141842203,
+      "console": {
+        "file": "evidence/micro-3-control.console.log.gz",
+        "bytes": 11015,
+        "sha256": "1b9ff6b5f90f8d45c4112af998262f05e2c579533dd394721164f26cd6ccdfc5"
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "candidate",
+      "guest_ns": {
+        "protect_resident_16m": 89510230,
+        "protect_noop_16m": 3220990
+      },
+      "guest_ns_per_call": {
+        "protect_resident_16m": 2797194.6875,
+        "protect_noop_16m": 3145.498046875
+      },
+      "guest_exit": 0,
+      "guest_checksum": 9,
+      "passed_semantics": true,
+      "host_wall_s": 5.395505860447884,
+      "host_wall_less_both_guest_loops_s": 5.3027746404478835,
+      "console": {
+        "file": "evidence/micro-3-candidate.console.log.gz",
+        "bytes": 11012,
+        "sha256": "a231b39d54e3c4e6f9f2b9ee5e960e432487b4ec3998afca7a0bb583070f1eee"
+      }
+    }
+  ],
+  "paired_candidate_over_control": [
+    {
+      "protect_resident_16m": 1.0054890223943833,
+      "protect_noop_16m": 0.0013148141079343792
+    },
+    {
+      "protect_resident_16m": 1.0078889731465785,
+      "protect_noop_16m": 0.0012745549372426088
+    },
+    {
+      "protect_resident_16m": 1.0100148167472687,
+      "protect_noop_16m": 0.0013645144969694064
+    }
+  ],
+  "median_paired_ratio": {
+    "protect_resident_16m": 1.0078889731465785,
+    "protect_noop_16m": 0.0013148141079343792
+  },
+  "median_ns_per_call": {
+    "control": {
+      "protect_resident_16m": 2769459.0625,
+      "protect_noop_16m": 2305214.091796875
+    },
+    "candidate": {
+      "protect_resident_16m": 2797194.6875,
+      "protect_noop_16m": 3026.708984375
+    }
+  },
+  "median_host_wall_s": {
+    "control": 7.797622233629227,
+    "candidate": 5.395505860447884
+  },
+  "median_mixed_clock_residual_s": {
+    "control": 5.316023141842203,
+    "candidate": 5.3027746404478835
+  },
+  "gate": {
+    "noop_max": 0.5,
+    "real_change_max": 1.05,
+    "passed": true
+  }
+}

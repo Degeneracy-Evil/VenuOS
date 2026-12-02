@@ -65,6 +65,12 @@ RV64 的私有只读文件映射以 32 页窗口处理读缺页。已有测例�
 
 从 `chen` 的干净检出 `99b8f20e` 重建双架构内核。选定的比赛配置均包含进程数上限修复，使用原回环 ACK 策略，稀疏缺页特性默认关闭。官方 BuildStorm 脚本在 RV64 用时 708.14 s，在 LA64 用时 570.30 s，两端本地参考评分均为 180/180。原版 glibc CAgent 在两个平台均通过 8/10、取得 155.1 分，实际未通过的用例均为 `fs-readwrite` 和 `fs-directory`。四次执行都正常结束。每个架构各有一次整编，耗时用作集成检查点。[逐项成绩、启动配置与内核摘要](results/contest-integration-20261202.json)
 
+### 0.6 LoongArch64 的同权限内存保护
+
+`AddrSpace::protect_with_reported_flags` 在整个范围已有相同权限、VMA 覆盖完整、没有挂起的 TLB 或修复义务时可直接返回。队友 `9198b192` 的配置只启用这条已有路径。本轮用比赛 QEMU 10.0.2、12 核、8 GiB 和固定源码 `5d2f5819` 独立复测。1024 次对已驻留 16 MiB 区域重复设 RW 的整组中位数由 2360.54 ms 降到 3.10 ms，三对配对中位比为 0.001315。真正改变读写权限时，三对的耗时比中位数为 1.00789。六次来宾运行均核对了数据、只读页拒绝写入、跨空洞返回 `ENOMEM` 及 fork 后的私有写隔离。[内存保护与内容明细](results/la64-mprotect-competition-20261202/micro.json) · [复现入口](results/la64-mprotect-competition-20261202/reproduce.sh)
+
+原版 BuildStorm 控制为 573.65 s、候选为 570.09 s，两端各自完整通过本地判分 180/180。单对相差 3.56 s，尚不足以稳定归因。需要缩短重复同权限保护的 LA64 构建可直接运行 `cargo xtask starry build --config venuos/configs/build-loongarch64-qemu-mprotect-unchanged.toml`。[单变量竞赛配置](configs/build-loongarch64-qemu-mprotect-unchanged.toml) · [整编原始结果](results/la64-mprotect-competition-20261202/official.json)
+
 ## 1. 负载与测量边界
 
 BuildStorm 测量客户机内完整编译命令的墙钟时间。分析应区分编译器自身的依赖和串行阶段、

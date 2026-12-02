@@ -1,0 +1,95 @@
+{
+  "by_arm": {
+    "control": {
+      "compile_s": 573.65,
+      "wall_s": 627.9296004045755,
+      "phases": {
+        "compile_begin_s": 52.68680425174534,
+        "compile_end_s": 627.7253994196653
+      },
+      "cores": 12,
+      "bytes": 1714568,
+      "score": 180.0,
+      "judge": [
+        {
+          "name": "buildstorm env toolchain",
+          "pass": 1,
+          "total": 1,
+          "score": 8.0
+        },
+        {
+          "name": "buildstorm env minibuild",
+          "pass": 1,
+          "total": 1,
+          "score": 12.0
+        },
+        {
+          "name": "buildstorm compile ok",
+          "pass": 1,
+          "total": 1,
+          "score": 40.0
+        },
+        {
+          "name": "buildstorm compile time",
+          "pass": 1,
+          "total": 1,
+          "score": 120.0
+        }
+      ],
+      "guest_exit": 0,
+      "cold_private_disk": true,
+      "console": {
+        "file": "evidence/official-control.console.log.gz",
+        "bytes": 21305,
+        "sha256": "318756929d40553f41af92c670ac9fb5c7565f01fd313d126eb9495c5fafef9c"
+      }
+    },
+    "candidate": {
+      "compile_s": 570.09,
+      "wall_s": 625.0662713441998,
+      "phases": {
+        "compile_begin_s": 53.38518882729113,
+        "compile_end_s": 624.8658504541963
+      },
+      "cores": 12,
+      "bytes": 1714568,
+      "score": 180.0,
+      "judge": [
+        {
+          "name": "buildstorm env toolchain",
+          "pass": 1,
+          "total": 1,
+          "score": 8.0
+        },
+        {
+          "name": "buildstorm env minibuild",
+          "pass": 1,
+          "total": 1,
+          "score": 12.0
+        },
+        {
+          "name": "buildstorm compile ok",
+          "pass": 1,
+          "total": 1,
+          "score": 40.0
+        },
+        {
+          "name": "buildstorm compile time",
+          "pass": 1,
+          "total": 1,
+          "score": 120.0
+        }
+      ],
+      "guest_exit": 0,
+      "cold_private_disk": true,
+      "console": {
+        "file": "evidence/official-candidate.console.log.gz",
+        "bytes": 21303,
+        "sha256": "334720e3314cdd0c3fb05926d8f32602b78a094c025f9151c7f2412bd428ce52"
+      }
+    }
+  },
+  "control_minus_candidate_s": 3.5599999999999454,
+  "paired_ratio": 0.9937941253377496,
+  "scope": "Single cold-disk screening pair. One observation per kernel; no variance estimate or stable whole-workload attribution."
+}
