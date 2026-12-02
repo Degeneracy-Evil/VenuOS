@@ -14,5 +14,9 @@
       "serial_sha256": "d09c71b6e83ab66db44eb775446974a7807b0f227d7504a7ca9c801de2d0551c"
     }
   },
-  "std_test": "cargo xtask test --since 62c25071, starry-kernel passed"
+  "std_test": "cargo xtask test --since 62c25071, starry-kernel passed",
+  "clippy": {
+    "command": "cargo xtask clippy --package starry-kernel",
+    "passed_combinations": 182
+  }
 }
