@@ -1,0 +1,95 @@
+{
+  "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "hardware": "RV64 QEMU 10.0.2 stock, virt, 8 vCPU, 8 GiB, official disk with added launcher; profiling-only",
+  "site": "apply_protection_unpublished, compare full 64-bit PTE including A/D before XOR; site PC and instruction bytes matched to frozen ELF",
+  "gate": {
+    "minimum_identical_updates": 10000,
+    "minimum_identical_fraction": 0.1,
+    "observed_fraction": 0.027644881850336173,
+    "passed": false
+  },
+  "scope": "All observed protection backends combined in one complete original BuildStorm. The eligible COW subset was not separated. No separately timed or LA run.",
+  "measurements": {
+    "calibration": {
+      "mode": "calibration",
+      "totals": {
+        "leaf_sizes": {
+          "4k": {
+            "all": 128,
+            "identical": 64,
+            "ad_only": 0,
+            "w_only": 64,
+            "different_ad": 0,
+            "different_pfn": 0
+          },
+          "2m": {
+            "all": 0,
+            "identical": 0,
+            "ad_only": 0,
+            "w_only": 0,
+            "different_ad": 0,
+            "different_pfn": 0
+          },
+          "1g": {
+            "all": 0,
+            "identical": 0,
+            "ad_only": 0,
+            "w_only": 0,
+            "different_ad": 0,
+            "different_pfn": 0
+          }
+        },
+        "plain_post_fence": 128,
+        "bbm_pre_full": 0,
+        "bbm_pre_address": 0,
+        "bbm_post_address": 0
+      },
+      "elf_sha256": "fb47a742b3ceb2f2da954fe19d97628d9573c29be280bbb8329c16b3e1ba322f",
+      "plugin_sha256": "5d0ca834da264bafd098178648543033669e7bb9598f644c71ddb4bd5355bdec",
+      "guest_sha256": "a79cf491259df2ffd79674493c00986da0cd0d5e774cd5c20b82994ae270fc2f",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "serial_sha256": "0b0956a23ce994db9e72e2feb5494e78f1a81c53232748b5403fdadc6fa5f9bf"
+    },
+    "official": {
+      "mode": "official",
+      "totals": {
+        "leaf_sizes": {
+          "4k": {
+            "all": 219679,
+            "identical": 6073,
+            "ad_only": 0,
+            "w_only": 213606,
+            "different_ad": 0,
+            "different_pfn": 0
+          },
+          "2m": {
+            "all": 0,
+            "identical": 0,
+            "ad_only": 0,
+            "w_only": 0,
+            "different_ad": 0,
+            "different_pfn": 0
+          },
+          "1g": {
+            "all": 0,
+            "identical": 0,
+            "ad_only": 0,
+            "w_only": 0,
+            "different_ad": 0,
+            "different_pfn": 0
+          }
+        },
+        "plain_post_fence": 219679,
+        "bbm_pre_full": 0,
+        "bbm_pre_address": 0,
+        "bbm_post_address": 0
+      },
+      "elf_sha256": "fb47a742b3ceb2f2da954fe19d97628d9573c29be280bbb8329c16b3e1ba322f",
+      "plugin_sha256": "5d0ca834da264bafd098178648543033669e7bb9598f644c71ddb4bd5355bdec",
+      "guest_sha256": "a79cf491259df2ffd79674493c00986da0cd0d5e774cd5c20b82994ae270fc2f",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "serial_sha256": "1a1740a172dfe374aab962013ec347b0c37b6613c3b1061d7a186dd50197d38d",
+      "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=734s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]"
+    }
+  }
+}
