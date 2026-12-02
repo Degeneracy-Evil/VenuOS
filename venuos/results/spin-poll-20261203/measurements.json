@@ -1,0 +1,136 @@
+{
+  "source": "835c7c6c66503d5ec178608cf100b3a453b3e9a3",
+  "base": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+  "evidence": "Kairix e5d49020 os/src/sync/mutex/spin_mutex.rs SpinMutex::wait_unlock. Actual RV64 baseline machine code emits a fence r,rw at each load of the contended heap gate. Acquire CAS protects all data access and unlock retains Release; lockdep, the standalone is_locked query, and read/write locks retain their existing behavior.",
+  "decision": "Retain the original kernel. Three paired boots missed the 3% parallel Cargo gate.",
+  "screen": {
+    "pairs": [
+      {
+        "parallel_s": 1.018640350877193,
+        "cargo_s": 0.9980487804878049
+      },
+      {
+        "parallel_s": 0.9923076923076922,
+        "cargo_s": 1.0029498525073746
+      },
+      {
+        "parallel_s": 0.9932659932659932,
+        "cargo_s": 0.9813725490196079
+      }
+    ],
+    "median": {
+      "parallel_s": 0.9932659932659932,
+      "cargo_s": 0.9980487804878049
+    },
+    "qualified": false
+  },
+  "samples": {
+    "pair1-control": {
+      "rows": {
+        "parallel_s": [
+          36.46,
+          9.12,
+          9.0
+        ],
+        "cargo_s": [
+          5.11,
+          5.11,
+          5.14,
+          5.15
+        ]
+      },
+      "kernel": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "9409fb497b15162b23d84931dc3afca76e4ab484880aca098693c7e4e1bbe58f"
+    },
+    "pair1-candidate": {
+      "rows": {
+        "parallel_s": [
+          35.52,
+          9.29,
+          9.11
+        ],
+        "cargo_s": [
+          5.16,
+          5.11,
+          5.09,
+          5.12
+        ]
+      },
+      "kernel": "ff55a05645b902633affeba224eadd0a1dbaebed09eb315b94dca32976db8a44",
+      "serial_sha256": "83908ad0d05f445b13518fac74aa3252886d57b951ddca86645dc510803e259e"
+    },
+    "pair2-control": {
+      "rows": {
+        "parallel_s": [
+          34.75,
+          8.66,
+          9.1
+        ],
+        "cargo_s": [
+          5.11,
+          5.14,
+          5.06,
+          5.06
+        ]
+      },
+      "kernel": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "d640937bc49ac82dc074d6b7429f89e93fd7b1b7a67659525589ba06435b7e21"
+    },
+    "pair2-candidate": {
+      "rows": {
+        "parallel_s": [
+          35.1,
+          8.92,
+          9.03
+        ],
+        "cargo_s": [
+          5.04,
+          5.08,
+          5.12,
+          5.15
+        ]
+      },
+      "kernel": "ff55a05645b902633affeba224eadd0a1dbaebed09eb315b94dca32976db8a44",
+      "serial_sha256": "c69c93706a3f1dbbd09c0a02f19845ecd745897cd4d6f378944ccb083ce1d135"
+    },
+    "pair3-control": {
+      "rows": {
+        "parallel_s": [
+          34.36,
+          8.91,
+          8.88
+        ],
+        "cargo_s": [
+          4.99,
+          5.24,
+          5.06,
+          5.14
+        ]
+      },
+      "kernel": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "serial_sha256": "79c8158e1b708fb8f93362719499ed56a13acb80cefddca3879b32e8b1448c40"
+    },
+    "pair3-candidate": {
+      "rows": {
+        "parallel_s": [
+          35.05,
+          8.84,
+          8.85
+        ],
+        "cargo_s": [
+          5.0,
+          5.02,
+          5.01,
+          5.0
+        ]
+      },
+      "kernel": "ff55a05645b902633affeba224eadd0a1dbaebed09eb315b94dca32976db8a44",
+      "serial_sha256": "f32888712cbf040eb56b119f3c9acfe76455c477d080add540375812ca9dbeb5"
+    }
+  },
+  "validation": {
+    "riscv64": "cargo xtask arceos test qemu --test-group rust --arch riscv64 --test-case lockdep-baseline, 1/1 passed",
+    "loongarch64": "cargo xtask arceos test qemu --test-group rust --arch loongarch64 --test-case lockdep-baseline, 1/1 passed",
+    "clippy": "cargo xtask clippy --package ax-task, 7/7 passed"
+  }
+}
