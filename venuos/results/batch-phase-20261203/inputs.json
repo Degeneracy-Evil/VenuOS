@@ -1,0 +1,65 @@
+{
+  "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+  "diagnostic_patch_sha256": "0309b0990b67f022320a24422c00cce963490fcd49116db8441d7a7e66739941",
+  "inputs": {
+    "kernel_sha256": "1526bb41e3b1fc106d71adc2ac2bd0f4a9e9acf1f729eba0647b369180c00932",
+    "config_sha256": "bc608db29f154138e50e32a73edf9ac4da237a73eb292543fbaa6356f5973a61",
+    "guest_sha256": "19b0f0b53d9a98931757a94b62e91ce285fe4767a126b2d15327d99cf8240795",
+    "guest_source_sha256": "14bf256b638da21f61f6b1298f58ec44029583786609e356495ac799b1e4f299",
+    "private_probe_disk_sha256": "1e339877a2cc2daebb1055ad4c522dcd8ce6d53c8c272408d9327ca9a0347f4b",
+    "initrd_sha256": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+    "private_input_disk_sha256": "be0679fae4d561ce87f120e8313ae951b815df59a6211d799b1a59d3e3969e4d",
+    "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "machine": "RV64 virt, svvptc=on, 12 vCPU, 8GiB, official QEMU 10.0.2, node0 CPUs60–85",
+    "serial_sha256": "2d524f3b45839165a758c20ad87f75239fbef2ac62a1f98bfaa5e73ed1e23163"
+  },
+  "unit": "ns",
+  "interpretation": {
+    "source": "生产代码未启用并行批次候选，诊断版只加计数。",
+    "clock": "阶段是各调用的累计经过时间，可包含锁等待、抢占和探针开销。sum_worker_oncpu_ns 为每个 worker 用 CLOCK_THREAD_CPUTIME_ID 在访问循环两端读时钟并求和。wall_ns 为启动栅栏至最后 worker 完成。",
+    "nesting": "batch_plan_lookup 是 batch_plan_work 子区间，batch_validate_lookup 是 batch_validate 子区间，batch_pte 是 batch_cached_pte 子区间。batch_prepare 是锁外的 prepare_cached_pin、物化 deposit 和预留 slot；batch_owner 包含每片叶 owner/rmap 以及用户侧 prepared 句柄释放。全局时窗可以含少量同期系统活动。",
+    "clock_floor": "每次 lookup 以间接函数读取时钟包围，再相邻空读；本地累计每批提交一次直方图。reported count 对应批次数，不是叶数。estimated 是相减估计，不能外推到其他 VMA 数量或负载。",
+    "decision": "真实一次 16MiB 热文件窗口下，8 线程两次逐页 VMA 查找及复核的原始全部区间约占墙钟 1.3%，不单独开发连续 VMA 复用。历史每个计划保留 Arc<VmaEntry> 已被 2e242267 撤回；该轮完整编译 835.98→836.12 秒，参见该提交的 MOSSOS-PERFORMANCE.md §44。"
+  },
+  "vma_observations": [
+    {
+      "workers": 1,
+      "round": 0,
+      "raw_vma_ns": 1634600,
+      "paired_empty_clock_ns": 1080300,
+      "estimated_vma_ns": 554300,
+      "raw_to_wall_ratio": 0.016081222668758884
+    },
+    {
+      "workers": 8,
+      "round": 0,
+      "raw_vma_ns": 2256600,
+      "paired_empty_clock_ns": 1149200,
+      "estimated_vma_ns": 1107400,
+      "raw_to_wall_ratio": 0.013130714793612814
+    },
+    {
+      "workers": 8,
+      "round": 1,
+      "raw_vma_ns": 2194500,
+      "paired_empty_clock_ns": 1142600,
+      "estimated_vma_ns": 1051900,
+      "raw_to_wall_ratio": 0.01214747684534261
+    },
+    {
+      "workers": 1,
+      "round": 1,
+      "raw_vma_ns": 1536400,
+      "paired_empty_clock_ns": 1051300,
+      "estimated_vma_ns": 485100,
+      "raw_to_wall_ratio": 0.01630047880799831
+    }
+  ],
+  "replay": [
+    "在 b3c9a40b checkout 执行 git apply \"$ARCHIVE/diagnostic.patch\"，通过 cargo xtask starry build --config \"$ARCHIVE/profile.toml\" 构建 RV64 裸内核。",
+    "用 9ad101ddb1af7db1cf97e675d7ec5f63578c3aff 的 venuos/results/shared-mm-20261203/replay/prepare.sh 12 \"$CONTEST_IMG\" 还原 disk.img，环境 SHARED_MM_DATA 为工作目录。",
+    "python3 \"$ARCHIVE/guest.py\" \"$ROOT\" \"$SHARED_MM_DATA/disk.img\" \"$OUT/input\" riscv64-linux-musl-gcc",
+    "python3 \"$ARCHIVE/phase-report.py\" \"$ROOT\" --disk \"$OUT/input/probe.img\" --kernel \"$RV_BIN\" --initrd \"$CONTEST_INITRD\" --output \"$OUT/profile-1\" --node 0 --cpus 60-85 --profile",
+    "无需编译的复核：解开 evidence.tar.xz 后执行 python3 \"$ARCHIVE/phase-report.py\" \"$ROOT\" --offline \"$OUT/profile-1\" 0，其中 result.json 与 measurements.json 相同。"
+  ]
+}
