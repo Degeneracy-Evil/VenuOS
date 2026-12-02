@@ -1,0 +1,639 @@
+{
+  "base": "b3c9a40b",
+  "reference": "Kairix e5d49020e31f7111cd0a5a24a6857b58eecd78f8 os/src/fs/lwext4/inode.rs. In VenuOS the native candidate consumes the EXT4 target buffer for this call and preserves the existing atime update on each access.",
+  "decision": "keep the production implementation; the Cargo median missed the preselected 2% screen",
+  "arch": "RV64",
+  "vcpus": 8,
+  "guest_mib": 8192,
+  "order": [
+    "AB",
+    "BA",
+    "AB"
+  ],
+  "micro_gate": {
+    "pairs": [
+      {
+        "6": 0.9343116221597912,
+        "59": 0.9443617671756043,
+        "60": 1.0076063696505564,
+        "130": 1.0119453892178811
+      },
+      {
+        "6": 0.9349131429423789,
+        "59": 0.954330851164106,
+        "60": 0.9535410928561798,
+        "130": 0.9496354368660435
+      },
+      {
+        "6": 0.9207819414104073,
+        "59": 0.9230221390349939,
+        "60": 0.9560367450941335,
+        "130": 0.9571582647599265
+      }
+    ],
+    "median_ratios": {
+      "6": 0.9343116221597912,
+      "59": 0.9443617671756043,
+      "60": 0.9560367450941335,
+      "130": 0.9571582647599265
+    },
+    "eligible": true
+  },
+  "cargo_gate": {
+    "pairs": [
+      {
+        "cargo": 0.9730700179533213
+      },
+      {
+        "cargo": 0.9874100719424461
+      },
+      {
+        "cargo": 1.0106951871657752
+      }
+    ],
+    "median_ratios": {
+      "cargo": 0.9874100719424461
+    },
+    "eligible": false
+  },
+  "counter_calibration": {
+    "low": {
+      "<axfs_ng_vfs::mount::Location>::read_link": 5,
+      "starry_kernel::mm::access::vm_load_string": 36
+    },
+    "high": {
+      "<axfs_ng_vfs::mount::Location>::read_link": 29,
+      "starry_kernel::mm::access::vm_load_string": 148
+    },
+    "empty": {
+      "<axfs_ng_vfs::mount::Location>::read_link": 0,
+      "starry_kernel::mm::access::vm_load_string": 8
+    },
+    "mini": {
+      "<axfs_ng_vfs::mount::Location>::read_link": 6376,
+      "starry_kernel::mm::access::vm_load_string": 13152
+    },
+    "note": "Emitted entry executions in a separate 2-vCPU run; inline calls are outside coverage. Mini executes a cargo new plus 4 clean builds/runs."
+  },
+  "inputs": {
+    "candidate_patch": "78d1f4f136c8b01f6290745cdec2569f9986acac1eda3064f4faae241efdbb87",
+    "guest_binary": "6c89354779893e82dca75d4e90bf9b9369edb05916b8f56fa583116455a6b157",
+    "mini": "../reference-strings-20261203/mini-guest.sh",
+    "kernel_config": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml",
+    "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99"
+  },
+  "samples": {
+    "links-1-control": {
+      "hashes": {
+        "starryos": "da9cd6ef8c09e26ae7b61a2975225c125d69527bb374b1e6e6895c5058d64c32",
+        "starryos.axbt": "f8ae7158862b5450299ede42c997b606af5f5e80d3c41159e7d5e075e6746c53",
+        "starryos.axks": "00b60c398fff4ec382804ef9abe2eed10e74cb33a48d8bc4eebec99494ca489d",
+        "starryos.initramfs.cpio": "e75d19a05715e7ebd202d2c6b68062a23d8cd7b4dae8c3a5e6d4f780001a5b21",
+        "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1"
+      },
+      "medians": {
+        "6": 131024700,
+        "59": 132308300,
+        "60": 208325400,
+        "130": 208515600
+      },
+      "rows": {
+        "6": [
+          131358900,
+          131064700,
+          130841900,
+          131024700,
+          130990100
+        ],
+        "59": [
+          132285200,
+          132366400,
+          132308300,
+          132588000,
+          132117600
+        ],
+        "60": [
+          208122900,
+          208392000,
+          208421700,
+          208325400,
+          208075800
+        ],
+        "130": [
+          208515600,
+          208629800,
+          208552400,
+          208250900,
+          208374000
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "links-1-candidate": {
+      "hashes": {
+        "starryos": "f4cbf978ac86c2ae6377e35bab97afb367fd0cabcc3b5ca3bf39ecbd7f995522",
+        "starryos.axbt": "3e98bfe3c6b946a0d1fa97939c0a0e20c728c6759cd84aed9501f33332505b1f",
+        "starryos.axks": "4b20ff40374b240b1d566ccbdf7cdba6c6a486c257636723457a96d4bfb7451a",
+        "starryos.initramfs.cpio": "a8c5d4373739a457d329074981a8d832b29ebd9a6bdfd071eee0dcdf55b87b7e",
+        "starryos.bin": "c43b34d4f262f15f7652377df78c8708b1ef828e0512d596cad855606d760f2d"
+      },
+      "medians": {
+        "6": 122417900,
+        "59": 124946900,
+        "60": 209910000,
+        "130": 211006400
+      },
+      "rows": {
+        "6": [
+          122177400,
+          122417900,
+          122703500,
+          123071400,
+          122376100
+        ],
+        "59": [
+          124946900,
+          124569300,
+          124474600,
+          125406500,
+          127826900
+        ],
+        "60": [
+          198448100,
+          210047500,
+          209910000,
+          210158600,
+          209734000
+        ],
+        "130": [
+          210982600,
+          210995800,
+          211014400,
+          212313700,
+          211006400
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "links-2-control": {
+      "hashes": {
+        "starryos": "da9cd6ef8c09e26ae7b61a2975225c125d69527bb374b1e6e6895c5058d64c32",
+        "starryos.axbt": "f8ae7158862b5450299ede42c997b606af5f5e80d3c41159e7d5e075e6746c53",
+        "starryos.axks": "00b60c398fff4ec382804ef9abe2eed10e74cb33a48d8bc4eebec99494ca489d",
+        "starryos.initramfs.cpio": "e75d19a05715e7ebd202d2c6b68062a23d8cd7b4dae8c3a5e6d4f780001a5b21",
+        "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1"
+      },
+      "medians": {
+        "6": 131399800,
+        "59": 132612500,
+        "60": 207676000,
+        "130": 209113300
+      },
+      "rows": {
+        "6": [
+          130990600,
+          131438400,
+          131075800,
+          132026500,
+          131399800
+        ],
+        "59": [
+          132182100,
+          132612500,
+          132766600,
+          132747900,
+          132523700
+        ],
+        "60": [
+          207239000,
+          207676000,
+          207839000,
+          207599800,
+          207812100
+        ],
+        "130": [
+          208910600,
+          209113300,
+          212274200,
+          209296400,
+          208443100
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "links-2-candidate": {
+      "hashes": {
+        "starryos": "f4cbf978ac86c2ae6377e35bab97afb367fd0cabcc3b5ca3bf39ecbd7f995522",
+        "starryos.axbt": "3e98bfe3c6b946a0d1fa97939c0a0e20c728c6759cd84aed9501f33332505b1f",
+        "starryos.axks": "4b20ff40374b240b1d566ccbdf7cdba6c6a486c257636723457a96d4bfb7451a",
+        "starryos.initramfs.cpio": "a8c5d4373739a457d329074981a8d832b29ebd9a6bdfd071eee0dcdf55b87b7e",
+        "starryos.bin": "c43b34d4f262f15f7652377df78c8708b1ef828e0512d596cad855606d760f2d"
+      },
+      "medians": {
+        "6": 122847400,
+        "59": 126556200,
+        "60": 198027600,
+        "130": 198581400
+      },
+      "rows": {
+        "6": [
+          122363400,
+          122847400,
+          123004800,
+          122825500,
+          123066500
+        ],
+        "59": [
+          124096000,
+          126563000,
+          126548000,
+          126556200,
+          126778200
+        ],
+        "60": [
+          198730600,
+          197787000,
+          198027600,
+          198071200,
+          197827000
+        ],
+        "130": [
+          198281900,
+          198702600,
+          198211400,
+          198581400,
+          198801200
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "links-3-control": {
+      "hashes": {
+        "starryos": "da9cd6ef8c09e26ae7b61a2975225c125d69527bb374b1e6e6895c5058d64c32",
+        "starryos.axbt": "f8ae7158862b5450299ede42c997b606af5f5e80d3c41159e7d5e075e6746c53",
+        "starryos.axks": "00b60c398fff4ec382804ef9abe2eed10e74cb33a48d8bc4eebec99494ca489d",
+        "starryos.initramfs.cpio": "e75d19a05715e7ebd202d2c6b68062a23d8cd7b4dae8c3a5e6d4f780001a5b21",
+        "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1"
+      },
+      "medians": {
+        "6": 133897500,
+        "59": 135918300,
+        "60": 209845700,
+        "130": 210285600
+      },
+      "rows": {
+        "6": [
+          132736000,
+          134469000,
+          133915800,
+          133730100,
+          133897500
+        ],
+        "59": [
+          135374500,
+          136258000,
+          136021200,
+          135918300,
+          135865200
+        ],
+        "60": [
+          208530300,
+          209680900,
+          213490900,
+          209845700,
+          210281900
+        ],
+        "130": [
+          210455100,
+          210073900,
+          210844000,
+          210285600,
+          210050800
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "links-3-candidate": {
+      "hashes": {
+        "starryos": "f4cbf978ac86c2ae6377e35bab97afb367fd0cabcc3b5ca3bf39ecbd7f995522",
+        "starryos.axbt": "3e98bfe3c6b946a0d1fa97939c0a0e20c728c6759cd84aed9501f33332505b1f",
+        "starryos.axks": "4b20ff40374b240b1d566ccbdf7cdba6c6a486c257636723457a96d4bfb7451a",
+        "starryos.initramfs.cpio": "a8c5d4373739a457d329074981a8d832b29ebd9a6bdfd071eee0dcdf55b87b7e",
+        "starryos.bin": "c43b34d4f262f15f7652377df78c8708b1ef828e0512d596cad855606d760f2d"
+      },
+      "medians": {
+        "6": 123290400,
+        "59": 125455600,
+        "60": 200620200,
+        "130": 201276600
+      },
+      "rows": {
+        "6": [
+          123079800,
+          123436400,
+          123263600,
+          123348200,
+          123290400
+        ],
+        "59": [
+          124987100,
+          125709000,
+          125322700,
+          125579500,
+          125455600
+        ],
+        "60": [
+          200648900,
+          200236100,
+          199995500,
+          200620200,
+          202090400
+        ],
+        "130": [
+          201276600,
+          201169800,
+          201117400,
+          201493400,
+          201972300
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "cargo-1-control": {
+      "hashes": {
+        "starryos": "da9cd6ef8c09e26ae7b61a2975225c125d69527bb374b1e6e6895c5058d64c32",
+        "starryos.axbt": "f8ae7158862b5450299ede42c997b606af5f5e80d3c41159e7d5e075e6746c53",
+        "starryos.axks": "00b60c398fff4ec382804ef9abe2eed10e74cb33a48d8bc4eebec99494ca489d",
+        "starryos.initramfs.cpio": "e75d19a05715e7ebd202d2c6b68062a23d8cd7b4dae8c3a5e6d4f780001a5b21",
+        "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1"
+      },
+      "medians": {
+        "cargo": 5.57
+      },
+      "rows": {
+        "cargo": [
+          5.57,
+          5.57,
+          5.54
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "cargo-1-candidate": {
+      "hashes": {
+        "starryos": "f4cbf978ac86c2ae6377e35bab97afb367fd0cabcc3b5ca3bf39ecbd7f995522",
+        "starryos.axbt": "3e98bfe3c6b946a0d1fa97939c0a0e20c728c6759cd84aed9501f33332505b1f",
+        "starryos.axks": "4b20ff40374b240b1d566ccbdf7cdba6c6a486c257636723457a96d4bfb7451a",
+        "starryos.initramfs.cpio": "a8c5d4373739a457d329074981a8d832b29ebd9a6bdfd071eee0dcdf55b87b7e",
+        "starryos.bin": "c43b34d4f262f15f7652377df78c8708b1ef828e0512d596cad855606d760f2d"
+      },
+      "medians": {
+        "cargo": 5.42
+      },
+      "rows": {
+        "cargo": [
+          5.45,
+          5.37,
+          5.42
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "cargo-2-control": {
+      "hashes": {
+        "starryos": "da9cd6ef8c09e26ae7b61a2975225c125d69527bb374b1e6e6895c5058d64c32",
+        "starryos.axbt": "f8ae7158862b5450299ede42c997b606af5f5e80d3c41159e7d5e075e6746c53",
+        "starryos.axks": "00b60c398fff4ec382804ef9abe2eed10e74cb33a48d8bc4eebec99494ca489d",
+        "starryos.initramfs.cpio": "e75d19a05715e7ebd202d2c6b68062a23d8cd7b4dae8c3a5e6d4f780001a5b21",
+        "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1"
+      },
+      "medians": {
+        "cargo": 5.56
+      },
+      "rows": {
+        "cargo": [
+          5.61,
+          5.56,
+          5.52
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "cargo-2-candidate": {
+      "hashes": {
+        "starryos": "f4cbf978ac86c2ae6377e35bab97afb367fd0cabcc3b5ca3bf39ecbd7f995522",
+        "starryos.axbt": "3e98bfe3c6b946a0d1fa97939c0a0e20c728c6759cd84aed9501f33332505b1f",
+        "starryos.axks": "4b20ff40374b240b1d566ccbdf7cdba6c6a486c257636723457a96d4bfb7451a",
+        "starryos.initramfs.cpio": "a8c5d4373739a457d329074981a8d832b29ebd9a6bdfd071eee0dcdf55b87b7e",
+        "starryos.bin": "c43b34d4f262f15f7652377df78c8708b1ef828e0512d596cad855606d760f2d"
+      },
+      "medians": {
+        "cargo": 5.49
+      },
+      "rows": {
+        "cargo": [
+          5.58,
+          5.49,
+          5.44
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "cargo-3-control": {
+      "hashes": {
+        "starryos": "da9cd6ef8c09e26ae7b61a2975225c125d69527bb374b1e6e6895c5058d64c32",
+        "starryos.axbt": "f8ae7158862b5450299ede42c997b606af5f5e80d3c41159e7d5e075e6746c53",
+        "starryos.axks": "00b60c398fff4ec382804ef9abe2eed10e74cb33a48d8bc4eebec99494ca489d",
+        "starryos.initramfs.cpio": "e75d19a05715e7ebd202d2c6b68062a23d8cd7b4dae8c3a5e6d4f780001a5b21",
+        "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1"
+      },
+      "medians": {
+        "cargo": 5.61
+      },
+      "rows": {
+        "cargo": [
+          5.7,
+          5.6,
+          5.61
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    },
+    "cargo-3-candidate": {
+      "hashes": {
+        "starryos": "f4cbf978ac86c2ae6377e35bab97afb367fd0cabcc3b5ca3bf39ecbd7f995522",
+        "starryos.axbt": "3e98bfe3c6b946a0d1fa97939c0a0e20c728c6759cd84aed9501f33332505b1f",
+        "starryos.axks": "4b20ff40374b240b1d566ccbdf7cdba6c6a486c257636723457a96d4bfb7451a",
+        "starryos.initramfs.cpio": "a8c5d4373739a457d329074981a8d832b29ebd9a6bdfd071eee0dcdf55b87b7e",
+        "starryos.bin": "c43b34d4f262f15f7652377df78c8708b1ef828e0512d596cad855606d760f2d"
+      },
+      "medians": {
+        "cargo": 5.67
+      },
+      "rows": {
+        "cargo": [
+          5.67,
+          5.73,
+          5.56
+        ]
+      },
+      "vcpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ]
+    }
+  }
+}

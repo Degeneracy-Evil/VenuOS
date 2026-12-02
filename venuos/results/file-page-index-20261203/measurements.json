@@ -1,0 +1,6780 @@
+{
+  "decision": "retain existing map lookup; candidate missed both primary same-inode gates",
+  "base": "b3c9a40b",
+  "candidate": {
+    "source": "b3c9a40b",
+    "patch": "3341dfb3e7e6785278fb277fe25db36c05456d7231cc89674de573d64005c2f2",
+    "assets": {
+      "starryos": "01c4ca7a30890f0a7b01435372216e20f0b95ebedfdebb45038545bbb3d0596a",
+      "starryos.bin": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+      "starryos.axbt": "ef18a86a5b68bb5705900f8751e0f53ce9a8a6c968b8565599c3070a8322c435",
+      "starryos.axks": "42ba42dedcffebef455d0103e5415f677137e1ac258674564a94ff9eabf79efc",
+      "starryos.initramfs.cpio": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4"
+    }
+  },
+  "control": {
+    "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+    "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+    "assets": {
+      "starryos": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+      "starryos.axbt": "66127bb40fa9918084618f32a2ead55f5dfba14938809da566cb018d9cbc9170",
+      "starryos.axks": "0565095231f5adf2e58d0384bf6c252314ef0936a0f40593a73daeeca69cda0a",
+      "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+      "starryos.initramfs.cpio": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad"
+    }
+  },
+  "probe_and_driver": "../file-domain-contention-20261203/replay",
+  "outcomes": {
+    "primary": {
+      "one/1": {
+        "pairs": [
+          1.0515060861465153,
+          0.9883788290856901,
+          0.9622511385134604
+        ],
+        "median": 0.9883788290856901
+      },
+      "many/1": {
+        "pairs": [
+          1.0443783791760457,
+          1.0064489302955835,
+          1.0016211741799117
+        ],
+        "median": 1.0064489302955835
+      },
+      "open/1": {
+        "pairs": [
+          1.0524969967003446,
+          1.0008131906057876,
+          0.6922886076251159
+        ],
+        "median": 1.0008131906057876
+      },
+      "many/2": {
+        "pairs": [
+          1.1129385875378675,
+          1.0561440220686933,
+          0.9607865499950841
+        ],
+        "median": 1.0561440220686933
+      },
+      "open/2": {
+        "pairs": [
+          1.0622242282438854,
+          0.9937226597563799,
+          1.5048206109951447
+        ],
+        "median": 1.0622242282438854
+      },
+      "one/2": {
+        "pairs": [
+          1.0281662998387309,
+          0.9960217049603796,
+          0.9889884961670042
+        ],
+        "median": 0.9960217049603796
+      },
+      "open/4": {
+        "pairs": [
+          1.096002411659851,
+          1.0481664406998514,
+          1.0533332163167872
+        ],
+        "median": 1.0533332163167872
+      },
+      "one/4": {
+        "pairs": [
+          1.033584314894886,
+          0.964246164964797,
+          0.9362864853081566
+        ],
+        "median": 0.964246164964797
+      },
+      "many/4": {
+        "pairs": [
+          1.0643828985906636,
+          0.9856361149110807,
+          0.996378742854097
+        ],
+        "median": 0.996378742854097
+      },
+      "one/8": {
+        "pairs": [
+          1.019203549334953,
+          1.0088337697043848,
+          1.0069888653605943
+        ],
+        "median": 1.0088337697043848
+      },
+      "many/8": {
+        "pairs": [
+          1.0552307737757223,
+          0.976510147856739,
+          0.9576892989546004
+        ],
+        "median": 0.976510147856739
+      },
+      "open/8": {
+        "pairs": [
+          1.0702199061597553,
+          1.0227668099529736,
+          1.1701581847865539
+        ],
+        "median": 1.0702199061597553
+      }
+    },
+    "layouts": {
+      "one-1/8": {
+        "pairs": [
+          0.9083448339949232,
+          0.964956717919007,
+          0.9780025227688587
+        ],
+        "median": 0.964956717919007
+      },
+      "many-1/8": {
+        "pairs": [
+          0.9088095554567971,
+          0.6634651428807298,
+          1.3833717064295694
+        ],
+        "median": 0.9088095554567971
+      },
+      "many-37/8": {
+        "pairs": [
+          0.9140775905040812,
+          0.9192946169549802,
+          1.0686975370788983
+        ],
+        "median": 0.9192946169549802
+      },
+      "one-37/8": {
+        "pairs": [
+          0.9558720257766028,
+          0.9916269846885348,
+          0.9712943208003215
+        ],
+        "median": 0.9712943208003215
+      },
+      "one-64/8": {
+        "pairs": [
+          1.0209239605521376,
+          0.9772628807325144,
+          0.9898012372581547
+        ],
+        "median": 0.9898012372581547
+      },
+      "many-64/8": {
+        "pairs": [
+          0.9159979900619731,
+          0.9175724507720089,
+          1.0393115793126753
+        ],
+        "median": 0.9175724507720089
+      }
+    },
+    "eligible": false
+  },
+  "samples": {
+    "primary/candidate-r1-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "one",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 93918000,
+              "active_ns": 93794000,
+              "vmfault": 131,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 92004200,
+              "active_ns": 91991700,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 92693200,
+              "active_ns": 92681200,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 54519300,
+              "active_ns": 54507300,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 52481100,
+              "active_ns": 52468800,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 50685000,
+              "active_ns": 50672900,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 41810300,
+              "active_ns": 41797800,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 36047700,
+              "active_ns": 36035300,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 30126400,
+              "active_ns": 30111800,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 78703000,
+              "active_ns": 78688000,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 32147500,
+              "active_ns": 32134400,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 75453500,
+              "active_ns": 75441500,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 1,
+        "arm": "candidate",
+        "entered_shell": true,
+        "console_sha256": "7d7cb754d12a6dad692fe45d124b7fa7f1b059b377fd0d63ed610869694041e2"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b",
+          "patch": "3341dfb3e7e6785278fb277fe25db36c05456d7231cc89674de573d64005c2f2",
+          "assets": {
+            "starryos": "01c4ca7a30890f0a7b01435372216e20f0b95ebedfdebb45038545bbb3d0596a",
+            "starryos.bin": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+            "starryos.axbt": "ef18a86a5b68bb5705900f8751e0f53ce9a8a6c968b8565599c3070a8322c435",
+            "starryos.axks": "42ba42dedcffebef455d0103e5415f677137e1ac258674564a94ff9eabf79efc",
+            "starryos.initramfs.cpio": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+        "kernel_sha256": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+        "initrd_sha256": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4",
+        "probe_sha256": "325b03451f6f3e89e51de328e7522c75b5de656f326c83f4b92dfa776652b1e6",
+        "disk_sha256": "9430378480bbbf356f57834b316ceceb9f2f0ec7df747be7fc23452d423b32d8",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2445551,
+        "launcher_pid": 2445548,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/primary/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-rtidi0t1/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2445677,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2445685,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2445698,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2445711,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2445717,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2445718,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2445719,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2445720,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2445551,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445554,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445564,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445567,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445580,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445588,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445590,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445592,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445594,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445596,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445599,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445601,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445611,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445652,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445677,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2445685,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2445698,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2445711,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2445717,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2445718,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2445719,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2445720,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "primary/candidate-r2-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "many",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 32467400,
+              "active_ns": 32347100,
+              "vmfault": 145,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 72902000,
+              "active_ns": 72885300,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 68932300,
+              "active_ns": 68919100,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 32470100,
+              "active_ns": 32454800,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 33088300,
+              "active_ns": 33073800,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 27811300,
+              "active_ns": 27797600,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 49046300,
+              "active_ns": 49034100,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 51379400,
+              "active_ns": 51366000,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 48931500,
+              "active_ns": 48918400,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 88831900,
+              "active_ns": 88819500,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 88735200,
+              "active_ns": 88722900,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 87184600,
+              "active_ns": 87172700,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 2,
+        "arm": "candidate",
+        "entered_shell": true,
+        "console_sha256": "897b19b0a0ce6cf611088687024000f4df043bf0afba299c3322a21dbf15d3db"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b",
+          "patch": "3341dfb3e7e6785278fb277fe25db36c05456d7231cc89674de573d64005c2f2",
+          "assets": {
+            "starryos": "01c4ca7a30890f0a7b01435372216e20f0b95ebedfdebb45038545bbb3d0596a",
+            "starryos.bin": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+            "starryos.axbt": "ef18a86a5b68bb5705900f8751e0f53ce9a8a6c968b8565599c3070a8322c435",
+            "starryos.axks": "42ba42dedcffebef455d0103e5415f677137e1ac258674564a94ff9eabf79efc",
+            "starryos.initramfs.cpio": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+        "kernel_sha256": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+        "initrd_sha256": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4",
+        "probe_sha256": "325b03451f6f3e89e51de328e7522c75b5de656f326c83f4b92dfa776652b1e6",
+        "disk_sha256": "9430378480bbbf356f57834b316ceceb9f2f0ec7df747be7fc23452d423b32d8",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2446335,
+        "launcher_pid": 2446325,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/primary/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-d0_3pr63/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2446357,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2446358,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2446359,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2446360,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2446361,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2446362,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2446363,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2446364,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2446335,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446344,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446345,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446346,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446347,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446348,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446349,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446350,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446351,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446352,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446353,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446354,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446355,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446356,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2446357,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2446358,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2446359,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2446360,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2446361,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2446362,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2446363,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2446364,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "primary/candidate-r3-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "open",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 78290700,
+              "active_ns": 78180000,
+              "vmfault": 133,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 51023400,
+              "active_ns": 51010600,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 48860800,
+              "active_ns": 48848800,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 73281500,
+              "active_ns": 73268700,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 30973300,
+              "active_ns": 30960600,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 80920300,
+              "active_ns": 80907700,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 96197200,
+              "active_ns": 96185600,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 92918700,
+              "active_ns": 92902600,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 91807900,
+              "active_ns": 91796000,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 36006300,
+              "active_ns": 35992500,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 37367100,
+              "active_ns": 37314500,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 29908500,
+              "active_ns": 29897000,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 3,
+        "arm": "candidate",
+        "entered_shell": true,
+        "console_sha256": "3e67c73d94e54662d5408993e7c4726f98fc4ff42ac821996b9976172fd4a88e"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b",
+          "patch": "3341dfb3e7e6785278fb277fe25db36c05456d7231cc89674de573d64005c2f2",
+          "assets": {
+            "starryos": "01c4ca7a30890f0a7b01435372216e20f0b95ebedfdebb45038545bbb3d0596a",
+            "starryos.bin": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+            "starryos.axbt": "ef18a86a5b68bb5705900f8751e0f53ce9a8a6c968b8565599c3070a8322c435",
+            "starryos.axks": "42ba42dedcffebef455d0103e5415f677137e1ac258674564a94ff9eabf79efc",
+            "starryos.initramfs.cpio": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+        "kernel_sha256": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+        "initrd_sha256": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4",
+        "probe_sha256": "325b03451f6f3e89e51de328e7522c75b5de656f326c83f4b92dfa776652b1e6",
+        "disk_sha256": "9430378480bbbf356f57834b316ceceb9f2f0ec7df747be7fc23452d423b32d8",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2449482,
+        "launcher_pid": 2449469,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/primary/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-zq7djtlo/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2449493,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2449495,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2449496,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2449498,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2449500,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2449501,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2449502,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2449503,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2449482,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449483,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449484,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449485,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449486,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449487,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449488,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449489,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449490,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449491,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449492,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449493,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2449494,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449495,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2449496,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2449497,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449498,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2449499,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2449500,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2449501,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2449502,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2449503,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "primary/control-r1-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "one",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 89317600,
+              "active_ns": 89191800,
+              "vmfault": 131,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 88094700,
+              "active_ns": 88080400,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 88069800,
+              "active_ns": 88054900,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 48986800,
+              "active_ns": 48972100,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 49406800,
+              "active_ns": 49391900,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 49296500,
+              "active_ns": 49282100,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 38148000,
+              "active_ns": 38131200,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 34876400,
+              "active_ns": 34859700,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 28304100,
+              "active_ns": 28289700,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 77220100,
+              "active_ns": 77201200,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 30464900,
+              "active_ns": 30451100,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "open",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 70502800,
+              "active_ns": 70488800,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 1,
+        "arm": "control",
+        "entered_shell": true,
+        "console_sha256": "a3e3cff2326285460eee65f492c10086d8ed8679f2f2d3e1c00c73e036add0ef"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+          "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "assets": {
+            "starryos": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+            "starryos.axbt": "66127bb40fa9918084618f32a2ead55f5dfba14938809da566cb018d9cbc9170",
+            "starryos.axks": "0565095231f5adf2e58d0384bf6c252314ef0936a0f40593a73daeeca69cda0a",
+            "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+            "starryos.initramfs.cpio": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+        "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+        "initrd_sha256": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+        "probe_sha256": "325b03451f6f3e89e51de328e7522c75b5de656f326c83f4b92dfa776652b1e6",
+        "disk_sha256": "9430378480bbbf356f57834b316ceceb9f2f0ec7df747be7fc23452d423b32d8",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2445350,
+        "launcher_pid": 2445349,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/primary/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-it6vvql1/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2445364,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2445365,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2445366,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2445367,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2445368,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2445369,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2445370,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2445371,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2445350,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445351,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445352,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445353,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445354,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445355,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445356,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445357,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445358,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445359,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445360,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445361,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445362,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445363,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2445364,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2445365,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2445366,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2445367,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2445368,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2445369,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2445370,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2445371,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "primary/control-r2-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "many",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 33248400,
+              "active_ns": 33132600,
+              "vmfault": 145,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 71279200,
+              "active_ns": 71263700,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 68328700,
+              "active_ns": 68312800,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 30978000,
+              "active_ns": 30964600,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 34315200,
+              "active_ns": 34302000,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 28216600,
+              "active_ns": 28203100,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 49242200,
+              "active_ns": 49230200,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 48648100,
+              "active_ns": 48523600,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 49240600,
+              "active_ns": 49228200,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 88262700,
+              "active_ns": 88249300,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "open",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 88663100,
+              "active_ns": 88651200,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 88209700,
+              "active_ns": 88197700,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 2,
+        "arm": "control",
+        "entered_shell": true,
+        "console_sha256": "79d51796476bd055962c995075770d5535c3a427d0e8a33fbed6a5419e58bba6"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+          "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "assets": {
+            "starryos": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+            "starryos.axbt": "66127bb40fa9918084618f32a2ead55f5dfba14938809da566cb018d9cbc9170",
+            "starryos.axks": "0565095231f5adf2e58d0384bf6c252314ef0936a0f40593a73daeeca69cda0a",
+            "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+            "starryos.initramfs.cpio": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+        "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+        "initrd_sha256": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+        "probe_sha256": "325b03451f6f3e89e51de328e7522c75b5de656f326c83f4b92dfa776652b1e6",
+        "disk_sha256": "9430378480bbbf356f57834b316ceceb9f2f0ec7df747be7fc23452d423b32d8",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2447229,
+        "launcher_pid": 2447227,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/primary/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-qdr1qosx/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2447244,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2447245,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2447246,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2447247,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2447248,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2447249,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2447250,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2447251,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2447229,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447230,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447232,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447233,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447234,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447235,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447236,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447237,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447238,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447239,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447240,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447241,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447242,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447243,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2447244,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2447245,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2447246,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2447247,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2447248,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2447249,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2447250,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2447251,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "primary/control-r3-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "open",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 52026600,
+              "active_ns": 51903100,
+              "vmfault": 133,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 51591500,
+              "active_ns": 51579400,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 2,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 2,
+              "pages": 4096,
+              "ns": 50855000,
+              "active_ns": 50842600,
+              "vmfault": 132,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 2,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 72772900,
+              "active_ns": 72759900,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 32341700,
+              "active_ns": 32326900,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 69153300,
+              "active_ns": 69141700,
+              "vmfault": 144,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 96041500,
+              "active_ns": 96030100,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 134219600,
+              "active_ns": 134208400,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 1,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 1,
+              "pages": 4096,
+              "ns": 95409500,
+              "active_ns": 95397800,
+              "vmfault": 130,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 1,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "open",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "open",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 34183200,
+              "active_ns": 34170000,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 39909900,
+              "active_ns": 39895900,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many",
+            "workers": 4,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many",
+              "workers": 4,
+              "pages": 4096,
+              "ns": 30017200,
+              "active_ns": 30004700,
+              "vmfault": 136,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 4,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 3,
+        "arm": "control",
+        "entered_shell": true,
+        "console_sha256": "2bfa7db5afc4a9b0fd173a0c2d54455914b226aa3550f87dff9cc6f5ece1554b"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+          "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "assets": {
+            "starryos": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+            "starryos.axbt": "66127bb40fa9918084618f32a2ead55f5dfba14938809da566cb018d9cbc9170",
+            "starryos.axks": "0565095231f5adf2e58d0384bf6c252314ef0936a0f40593a73daeeca69cda0a",
+            "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+            "starryos.initramfs.cpio": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+        "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+        "initrd_sha256": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+        "probe_sha256": "325b03451f6f3e89e51de328e7522c75b5de656f326c83f4b92dfa776652b1e6",
+        "disk_sha256": "9430378480bbbf356f57834b316ceceb9f2f0ec7df747be7fc23452d423b32d8",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2448528,
+        "launcher_pid": 2448516,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/primary/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-qcb21s3o/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2448542,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2448543,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2448544,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2448545,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2448546,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2448547,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2448548,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2448549,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2448528,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448529,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448530,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448531,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448532,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448533,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448534,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448535,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448536,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448537,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448538,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448539,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448540,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448541,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2448542,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2448543,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2448544,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2448545,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2448546,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2448547,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2448548,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2448549,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "layouts/candidate-r1-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "one-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 815225500,
+              "active_ns": 815099100,
+              "vmfault": 4097,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 425966400,
+              "active_ns": 425951400,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 46944100,
+              "active_ns": 46929200,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 111070800,
+              "active_ns": 111057700,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 98686900,
+              "active_ns": 98669200,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 41016100,
+              "active_ns": 41002900,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 1,
+        "arm": "candidate",
+        "entered_shell": true,
+        "console_sha256": "46b06c0ef7fa7bc20a7dfced914b7eaba889d20177f9ea06e93ab774180816b7"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b",
+          "patch": "3341dfb3e7e6785278fb277fe25db36c05456d7231cc89674de573d64005c2f2",
+          "assets": {
+            "starryos": "01c4ca7a30890f0a7b01435372216e20f0b95ebedfdebb45038545bbb3d0596a",
+            "starryos.bin": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+            "starryos.axbt": "ef18a86a5b68bb5705900f8751e0f53ce9a8a6c968b8565599c3070a8322c435",
+            "starryos.axks": "42ba42dedcffebef455d0103e5415f677137e1ac258674564a94ff9eabf79efc",
+            "starryos.initramfs.cpio": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+        "kernel_sha256": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+        "initrd_sha256": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4",
+        "probe_sha256": "a3c2766cc2d7856fa8062cf1363b5a799a41e1798276f95dfd7a7f806172f8b6",
+        "disk_sha256": "9bdc99dc445286b9a77dcfd470363c0ae920dcedcc99ff2149b2c7dcc0654d43",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2453623,
+        "launcher_pid": 2453617,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/layouts/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-0sshrbqw/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2453640,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2453641,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2453642,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2453643,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2453644,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2453645,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2453646,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2453647,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2453623,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453625,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453626,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453627,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453628,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453629,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453630,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453631,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453632,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453633,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453634,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453635,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453636,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453638,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2453640,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2453641,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2453642,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2453643,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2453644,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2453645,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2453646,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2453647,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "layouts/candidate-r2-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "many-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 44766800,
+              "active_ns": 44648100,
+              "vmfault": 257,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 99023800,
+              "active_ns": 99012300,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 112118900,
+              "active_ns": 112102300,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 47912900,
+              "active_ns": 47899500,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 295750800,
+              "active_ns": 295737000,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 804790500,
+              "active_ns": 804780500,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 2,
+        "arm": "candidate",
+        "entered_shell": true,
+        "console_sha256": "8810a2e67f8c751ca2b4726d02b674110f0c9919d7ce6e6e6ac785c2850bdba8"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b",
+          "patch": "3341dfb3e7e6785278fb277fe25db36c05456d7231cc89674de573d64005c2f2",
+          "assets": {
+            "starryos": "01c4ca7a30890f0a7b01435372216e20f0b95ebedfdebb45038545bbb3d0596a",
+            "starryos.bin": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+            "starryos.axbt": "ef18a86a5b68bb5705900f8751e0f53ce9a8a6c968b8565599c3070a8322c435",
+            "starryos.axks": "42ba42dedcffebef455d0103e5415f677137e1ac258674564a94ff9eabf79efc",
+            "starryos.initramfs.cpio": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+        "kernel_sha256": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+        "initrd_sha256": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4",
+        "probe_sha256": "a3c2766cc2d7856fa8062cf1363b5a799a41e1798276f95dfd7a7f806172f8b6",
+        "disk_sha256": "9bdc99dc445286b9a77dcfd470363c0ae920dcedcc99ff2149b2c7dcc0654d43",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2454247,
+        "launcher_pid": 2454240,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/layouts/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-2d6siijq/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2454258,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2454260,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2454261,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2454263,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2454265,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2454266,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2454267,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2454268,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2454247,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454248,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454249,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454250,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454251,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454252,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454253,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454254,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454255,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454256,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454257,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454258,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2454259,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454260,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2454261,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2454262,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454263,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2454264,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454265,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2454266,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2454267,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2454268,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "layouts/candidate-r3-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "one-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 120596000,
+              "active_ns": 120469500,
+              "vmfault": 344,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 50633500,
+              "active_ns": 50620500,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 45520600,
+              "active_ns": 45508900,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 93615500,
+              "active_ns": 93600900,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 832095500,
+              "active_ns": 832080400,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 319347900,
+              "active_ns": 319330400,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 3,
+        "arm": "candidate",
+        "entered_shell": true,
+        "console_sha256": "71de4c59a7fa9919936de5b52d5c63498b9467dc1200eef3e8a9386647c2002b"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b",
+          "patch": "3341dfb3e7e6785278fb277fe25db36c05456d7231cc89674de573d64005c2f2",
+          "assets": {
+            "starryos": "01c4ca7a30890f0a7b01435372216e20f0b95ebedfdebb45038545bbb3d0596a",
+            "starryos.bin": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+            "starryos.axbt": "ef18a86a5b68bb5705900f8751e0f53ce9a8a6c968b8565599c3070a8322c435",
+            "starryos.axks": "42ba42dedcffebef455d0103e5415f677137e1ac258674564a94ff9eabf79efc",
+            "starryos.initramfs.cpio": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+        "kernel_sha256": "cdda84c5eba02c19903ac771aa3be36c15401ef11f5fad3172b8ee7114d74d98",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+        "initrd_sha256": "99b6b91548cda893569f2cf82364dbfb0068831a42de7777fe141072a6fb1dc4",
+        "probe_sha256": "a3c2766cc2d7856fa8062cf1363b5a799a41e1798276f95dfd7a7f806172f8b6",
+        "disk_sha256": "9bdc99dc445286b9a77dcfd470363c0ae920dcedcc99ff2149b2c7dcc0654d43",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2454854,
+        "launcher_pid": 2454849,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/candidate/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/layouts/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-er7wgwve/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2454867,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2454869,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2454871,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2454872,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2454873,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2454874,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2454875,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2454876,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2454854,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454856,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454857,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454858,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454859,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454860,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454861,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454862,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454863,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454864,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454865,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454866,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454867,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2454868,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454869,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2454870,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454871,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2454872,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2454873,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2454874,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2454875,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2454876,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "layouts/control-r1-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "one-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 897484600,
+              "active_ns": 897342600,
+              "vmfault": 4097,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 468708100,
+              "active_ns": 468694600,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 51356800,
+              "active_ns": 51343600,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 116198400,
+              "active_ns": 116186600,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "one-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 96664300,
+              "active_ns": 96647700,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 1,
+              "mode": "many-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 44777500,
+              "active_ns": 44762800,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 1,
+        "arm": "control",
+        "entered_shell": true,
+        "console_sha256": "0f3968c9c84f5c9439e8eca24e6ae7477b05f16cc6f55ca689084cd92139fb14"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+          "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "assets": {
+            "starryos": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+            "starryos.axbt": "66127bb40fa9918084618f32a2ead55f5dfba14938809da566cb018d9cbc9170",
+            "starryos.axks": "0565095231f5adf2e58d0384bf6c252314ef0936a0f40593a73daeeca69cda0a",
+            "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+            "starryos.initramfs.cpio": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+        "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+        "initrd_sha256": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+        "probe_sha256": "a3c2766cc2d7856fa8062cf1363b5a799a41e1798276f95dfd7a7f806172f8b6",
+        "disk_sha256": "9bdc99dc445286b9a77dcfd470363c0ae920dcedcc99ff2149b2c7dcc0654d43",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2452861,
+        "launcher_pid": 2452859,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/layouts/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-kl3u38cq/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2452875,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2452876,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2452877,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2452878,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2452879,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2452880,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2452881,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2452882,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2452861,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452862,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452863,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452864,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452865,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452866,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452867,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452868,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452869,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452870,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452871,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452872,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452873,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452874,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2452875,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2452876,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2452877,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2452878,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2452879,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2452880,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2452881,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2452882,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "layouts/control-r2-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "many-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 48788300,
+              "active_ns": 48660600,
+              "vmfault": 257,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 101327700,
+              "active_ns": 101309100,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 113065600,
+              "active_ns": 113040000,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 52119200,
+              "active_ns": 52102500,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "many-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 445766900,
+              "active_ns": 445750100,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 2,
+              "mode": "one-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 834017200,
+              "active_ns": 834001900,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 2,
+        "arm": "control",
+        "entered_shell": true,
+        "console_sha256": "18e768d343478f4f983bb9b0b5270ce889415cd8adbb65cb19b9180117b42607"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+          "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "assets": {
+            "starryos": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+            "starryos.axbt": "66127bb40fa9918084618f32a2ead55f5dfba14938809da566cb018d9cbc9170",
+            "starryos.axks": "0565095231f5adf2e58d0384bf6c252314ef0936a0f40593a73daeeca69cda0a",
+            "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+            "starryos.initramfs.cpio": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+        "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+        "initrd_sha256": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+        "probe_sha256": "a3c2766cc2d7856fa8062cf1363b5a799a41e1798276f95dfd7a7f806172f8b6",
+        "disk_sha256": "9bdc99dc445286b9a77dcfd470363c0ae920dcedcc99ff2149b2c7dcc0654d43",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2454389,
+        "launcher_pid": 2454388,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/layouts/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-bi3ty212/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2454404,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2454405,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2454406,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2454407,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2454408,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2454409,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2454410,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2454411,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2454389,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454390,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454392,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454393,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454394,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454395,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454396,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454397,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454398,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454399,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454400,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454401,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454402,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454403,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454404,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2454405,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2454406,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2454407,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2454408,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2454409,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2454410,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2454411,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    },
+    "layouts/control-r3-boot1": {
+      "rows": {
+        "rows": [
+          {
+            "mode": "one-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 124160100,
+              "active_ns": 124024100,
+              "vmfault": 344,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-37",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many-37",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 47378700,
+              "active_ns": 47360400,
+              "vmfault": 343,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 43798800,
+              "active_ns": 43785000,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-64",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one-64",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 94580100,
+              "active_ns": 94564300,
+              "vmfault": 256,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "one-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "one-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 850811200,
+              "active_ns": 850796500,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          },
+          {
+            "mode": "many-1",
+            "workers": 8,
+            "outcome": "pass",
+            "row": {
+              "round": 3,
+              "mode": "many-1",
+              "workers": 8,
+              "pages": 4096,
+              "ns": 230847500,
+              "active_ns": 230833500,
+              "vmfault": 4096,
+              "minflt": 0,
+              "majflt": 0,
+              "cpu_samples": 8,
+              "checksum": 509256
+            }
+          }
+        ],
+        "round": 3,
+        "arm": "control",
+        "entered_shell": true,
+        "console_sha256": "98f2237414874e0bfb3fb494e4d425b2e8fe7546a9a54ea5ed306326a5aa8e35"
+      },
+      "inputs": {
+        "source_manifest": {
+          "source": "b3c9a40b855abe88208d8c6a442fa6628a5ea56b",
+          "config_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "assets": {
+            "starryos": "de22e8709bcc61efdcdaff285f496722ec5637e24d337c8ee9154d0b8aff6a26",
+            "starryos.axbt": "66127bb40fa9918084618f32a2ead55f5dfba14938809da566cb018d9cbc9170",
+            "starryos.axks": "0565095231f5adf2e58d0384bf6c252314ef0936a0f40593a73daeeca69cda0a",
+            "starryos.bin": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+            "starryos.initramfs.cpio": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad"
+          }
+        },
+        "kernel_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+        "kernel_sha256": "fd40a0df8b4911a0933cd61c9148ac83635c8900f55e1fac5d274646a15bfde1",
+        "initrd_file": "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+        "initrd_sha256": "c77ca1d2c13ad236523a2fb11ca14c36dafb308a225ea1e3b42b4009802618ad",
+        "probe_sha256": "a3c2766cc2d7856fa8062cf1363b5a799a41e1798276f95dfd7a7f806172f8b6",
+        "disk_sha256": "9bdc99dc445286b9a77dcfd470363c0ae920dcedcc99ff2149b2c7dcc0654d43",
+        "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+        "node": 1,
+        "cpus": "90-109",
+        "vcpus": 8,
+        "guest_memory": "8G"
+      },
+      "placement": {
+        "state": "exited",
+        "qemu_pid": 2454530,
+        "launcher_pid": 2454529,
+        "node": 1,
+        "vcpu_cpus": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator_cpus": [
+          106
+        ],
+        "reserved_cpus": [
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "cores": [
+          {
+            "socket": 1,
+            "core": 0,
+            "node": 1,
+            "siblings": [
+              90,
+              91
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 1,
+            "node": 1,
+            "siblings": [
+              92,
+              93
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 2,
+            "node": 1,
+            "siblings": [
+              94,
+              95
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 3,
+            "node": 1,
+            "siblings": [
+              96,
+              97
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 4,
+            "node": 1,
+            "siblings": [
+              98,
+              99
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 5,
+            "node": 1,
+            "siblings": [
+              100,
+              101
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 6,
+            "node": 1,
+            "siblings": [
+              102,
+              103
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 7,
+            "node": 1,
+            "siblings": [
+              104,
+              105
+            ]
+          },
+          {
+            "socket": 1,
+            "core": 8,
+            "node": 1,
+            "siblings": [
+              106,
+              107
+            ]
+          }
+        ],
+        "command": [
+          "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+          "-machine",
+          "virt",
+          "-cpu",
+          "rv64,svvptc=on",
+          "-nographic",
+          "-m",
+          "8G",
+          "-smp",
+          "8",
+          "-no-reboot",
+          "-bios",
+          "default",
+          "-kernel",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.bin",
+          "-initrd",
+          "/home/chen/develop/VenuOS/venuos/logs/shared-mm-20261203/venuos/starryos.initramfs.cpio",
+          "-drive",
+          "id=disk0,if=none,format=raw,file=/home/chen/develop/VenuOS/venuos/logs/reference-ports-20261203/page-index/layouts/node1.img,snapshot=on",
+          "-device",
+          "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+          "-device",
+          "virtio-net-device,netdev=net",
+          "-netdev",
+          "user,id=net",
+          "-accel",
+          "tcg,thread=multi",
+          "-S",
+          "-qmp",
+          "unix:/tmp/venuos-qmp-hpjzafpm/qmp,server=on,wait=off"
+        ],
+        "memory_policy": "host default; NUMA memory binding not enforced",
+        "vcpus": [
+          {
+            "index": 0,
+            "tid": 2454544,
+            "host_cpu": 90
+          },
+          {
+            "index": 1,
+            "tid": 2454545,
+            "host_cpu": 92
+          },
+          {
+            "index": 2,
+            "tid": 2454546,
+            "host_cpu": 94
+          },
+          {
+            "index": 3,
+            "tid": 2454547,
+            "host_cpu": 96
+          },
+          {
+            "index": 4,
+            "tid": 2454548,
+            "host_cpu": 98
+          },
+          {
+            "index": 5,
+            "tid": 2454549,
+            "host_cpu": 100
+          },
+          {
+            "index": 6,
+            "tid": 2454550,
+            "host_cpu": 102
+          },
+          {
+            "index": 7,
+            "tid": 2454551,
+            "host_cpu": 104
+          }
+        ],
+        "threads": [
+          {
+            "tid": 2454530,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454531,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454532,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454533,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454534,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454535,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454536,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454537,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454538,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454539,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454540,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454541,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454542,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454543,
+            "role": "emulator",
+            "cpus": [
+              106
+            ]
+          },
+          {
+            "tid": 2454544,
+            "role": "vcpu",
+            "cpus": [
+              90
+            ]
+          },
+          {
+            "tid": 2454545,
+            "role": "vcpu",
+            "cpus": [
+              92
+            ]
+          },
+          {
+            "tid": 2454546,
+            "role": "vcpu",
+            "cpus": [
+              94
+            ]
+          },
+          {
+            "tid": 2454547,
+            "role": "vcpu",
+            "cpus": [
+              96
+            ]
+          },
+          {
+            "tid": 2454548,
+            "role": "vcpu",
+            "cpus": [
+              98
+            ]
+          },
+          {
+            "tid": 2454549,
+            "role": "vcpu",
+            "cpus": [
+              100
+            ]
+          },
+          {
+            "tid": 2454550,
+            "role": "vcpu",
+            "cpus": [
+              102
+            ]
+          },
+          {
+            "tid": 2454551,
+            "role": "vcpu",
+            "cpus": [
+              104
+            ]
+          }
+        ],
+        "returncode": 0
+      }
+    }
+  }
+}
