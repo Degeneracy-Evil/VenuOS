@@ -1,0 +1,15 @@
+{
+  "decision": "原配对的热文件对照慢7.2%，未过5%门槛。默认 THP 专项的优势只覆盖一次官方完整脚本的443次2MiB清零；按两种独立校准只得到约0.114–0.143秒累计节省估算。保留生产实现，不投入专门为2MiB改码及更多整编轮次。",
+  "official_raw": {
+    "4KiB": 1683644,
+    "2MiB": 443
+  },
+  "empty_shell_marker": {
+    "4KiB": 17,
+    "2MiB": 0
+  },
+  "marker_accounting": "单独运行相同 /fault-plan begin && /fault-plan end，包含探针退出、下次启动、小额共享shell开销。对整场以原始毛数呈现，2MiB计数完全相同。",
+  "future_scope": "4KiB 路径每次所省的纯指令时间约0.552微秒，将全部1,683,644次相乘约0.93秒累计。4KiB真实首写专项已观测中位慢2.7%，不可用纯指令速度许诺整编收益。",
+  "layout": "独立 ELF 中 prepare_read_cache_page_window 同为1128字节，入口页内偏移却从1014到2516。finish_page_publication 同为4546字节、页内3066到414。差异存在，尚无单独因果证明。",
+  "raw": "empty-marker.tar.xz 保存空标记两端、完成串口、统计、核绑定与命令。"
+}

@@ -18,7 +18,7 @@
     "Kairix": "e5d49020e31f7111cd0a5a24a6857b58eecd78f8，根 GPL-3.0，os/src/mm/frame_allocator.rs:1086 完整复制不先清零、部分复制填尾。VenuOS 私有文件和 COW 路径已有这一处理。",
     "implementation": "本次普通 RV64I store 展开按本项目原有独占帧契约编写，未复制参考内核代码。"
   },
-  "method": "3次独立S态启动，每次3轮旋转顺序，单vCPU、256MiB、固定物理核；一轮64MiB，每次完整非零毒化验证和两侧保护。真实系统三对8GiB/12vCPU、8G、固定NUMA0；不同质量控制不得合并。CPU型号 rv64,svvptc=on，实际 OpenSBI v1.5.1，DT 中12核全部 Zicboz 64B。原版清零字节直接取自已冻结发布 ELF，所有分支仅在该函数内。",
+  "method": "3次独立S态启动，每次3轮旋转顺序，单vCPU、256MiB、固定物理核；一轮64MiB，每次完整非零毒化验证和两侧保护。真实系统三对均为12vCPU、8GiB、固定NUMA0；不同质量控制不得合并。CPU型号 rv64,svvptc=on，实际 OpenSBI v1.5.1，DT 中12核全部 Zicboz 64B。原版清零字节直接取自已冻结发布 ELF，所有分支仅在该函数内。",
   "interpretation": "32MiB匿名默认16个大页，未禁THP时中位快26.8%。禁用THP时8192个基页，整体中位慢2.7%。热文件控制未命中新的清零点，整轮中位慢7.2%，超过预设5%门槛，整体 gate=false。不同 ELF 仍有代码布局差异，未将偏差全部归因为 store。保留原实现。",
   "early_diagnostics": "首次 QEMU 参数未加 out= 导致输出文件名额外带 =on。第二次发现 QEMU 寄存器读取向缓冲区追加，改为每次主动清空。第三次8/12核测试与校验时间重叠时，绑核入口拒绝启动。第四次真实运行校准每个模式的页数、每次大小和完整内容。此前观测没有计入。",
   "replay": [
