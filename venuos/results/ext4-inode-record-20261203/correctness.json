@@ -1,0 +1,152 @@
+{
+  "rv64": {
+    "kernel": {
+      "starryos": "8e603a9aeebfdcfb9f0ea0e4dd211af0503462602a4059fd8a111bf7a3b53631",
+      "starryos.bin": "cd532e9f15ec09c854efd30908535074fe2e8563b5ea2c95e5704033551330c7",
+      "starryos.axbt": "befa48455f7fde1e74af54b839f5c6f79911528712ec5e0c683fd191bb51b9bf",
+      "starryos.axks": "4f90e747c4fb25fe94c275b297b9b8602063d45b3c25625c8a48376e2183994e",
+      "starryos.initramfs.cpio": "bafd848913bbdcbbf585f2b3ad4af8c0b283aec562ee5d13888bd99a8135e0d1",
+      "commit": "b9bf3b4c9c662ed73eec9520f9b2b449b561a5824b08b5c8eab832bbb3cd1f6b",
+      "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+    },
+    "probe": "5338f6aa0a96e10bd7adbac10529f63db8d34421ff2dd5b74166fa3b91f55631",
+    "original_image": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+    "stock_qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "stages": {
+      "write": {
+        "serial": "6e9613931c98da1e9f4dac6e12aa6f1d44c6ca2e54bdb754eecfeca2396a135e",
+        "marker": "PERSIST_WRITE_OK",
+        "exit": 0,
+        "vcpu": [
+          110,
+          112
+        ]
+      },
+      "reboot": {
+        "serial": "aae7ed7e260640a2f96f32f37f62688a8a68d93ca307e9804795ab3b64361745",
+        "marker": "PERSIST_REBOOT_OK",
+        "exit": 0,
+        "vcpu": [
+          110,
+          112
+        ]
+      }
+    },
+    "offline_inode": "Inode: 22420   Type: regular    Mode:  0640   Flags: 0x80000\nGeneration: 0    Version: 0x00000000:00000000\nUser:     0   Group:     0   Project:     0   Size: 8239\nFile ACL: 0\nLinks: 2   Blockcount: 24\nFragment:  Address: 0    Number: 0    Size: 0\n ctime: 0x6b108f5b:539cae70 -- Thu Dec  3 05:36:27 2026\n atime: 0x4190ab0b:00000000 -- Tue Nov  9 19:33:31 2004\n mtime: 0x4190ab16:00000000 -- Tue Nov  9 19:33:42 2004\ncrtime: 0x6b108f5b:344288b0 -- Thu Dec  3 05:36:27 2026\nSize of extra inode fields: 32\nInode checksum: 0x5a6bc56b\nEXTENTS:\n(0-2):490722-490724\n",
+    "offline_journal_replay": "starry-rootfs: recovering journal\n"
+  },
+  "la64": {
+    "kernel": {
+      "starryos": "c55d0de1ccd0f791af8d4b34e22b7797814113e220d0f2e25d391be940d55973",
+      "starryos.bin": "9d64bf6e313c3dc70f07cf9beeebb46ffc23130080962cfb6951d85fff301939",
+      "starryos.axbt": "bbce93129f861d85dfda83251e0967a417ae77bdfe4b58d73f44b124a24e77b4",
+      "starryos.axks": "2c265ef7d80697d594d5b4acd2858d34db66d09ab562d3aff5af081a5b3fd15f",
+      "starryos.initramfs.cpio": "137eb7cb7c35084d89bd6178c3264813bb1a0e399363eb941f10e0815aee6b14",
+      "commit": "b9bf3b4c9c662ed73eec9520f9b2b449b561a5824b08b5c8eab832bbb3cd1f6b",
+      "build.toml": "653edb1f586c26ae00a85f1dad61a0150d71e982c7ffb24dee80fd5f9428c8ce"
+    },
+    "probe": "92d11ac3a3685701e397dacd31f5324b2c7f29f3df8f3a8965e19fcddd4343a8",
+    "original_image": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+    "stock_qemu": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+    "stages": {
+      "write": {
+        "serial": "8bf92884c5703ed9340c91941ae485ea9222f6a172a879a7aac9c1beeedac066",
+        "marker": "PERSIST_WRITE_OK",
+        "exit": 0,
+        "vcpu": [
+          110,
+          112
+        ]
+      },
+      "reboot": {
+        "serial": "7b354a9464c947d5d84bc5f761a8951d35528c3f1bec46ac3de951d59b52cd9a",
+        "marker": "PERSIST_REBOOT_OK",
+        "exit": 0,
+        "vcpu": [
+          110,
+          112
+        ]
+      }
+    },
+    "offline_inode": "Inode: 566   Type: regular    Mode:  0640   Flags: 0x80000\nGeneration: 0    Version: 0x00000000:00000000\nUser:     0   Group:     0   Project:     0   Size: 8239\nFile ACL: 0\nLinks: 2   Blockcount: 24\nFragment:  Address: 0    Number: 0    Size: 0\n ctime: 0x6b108fff:8a757490 -- Thu Dec  3 05:39:11 2026\n atime: 0x4190ab0b:00000000 -- Tue Nov  9 19:33:31 2004\n mtime: 0x4190ab16:00000000 -- Tue Nov  9 19:33:42 2004\ncrtime: 0x6b108fff:83173990 -- Thu Dec  3 05:39:11 2026\nSize of extra inode fields: 32\nInode checksum: 0x2a110005\nEXTENTS:\n(0-2):23287-23289\n",
+    "offline_journal_replay": "starry-rootfs: recovering journal\n"
+  },
+  "host": {
+    "clippy": {
+      "sha256": "630e0b68e73bf87b9e2b4e8554986d2944a3713078fbceae9ee0238375650470",
+      "checks": [
+        "rsext4 (base)",
+        "rsext4 (feature: USE_MULTILEVEL_CACHE)",
+        "rsext4 (feature: host-test)"
+      ]
+    },
+    "std": {
+      "sha256": "72536c791ebcba3744abd62cbb184b2392ccec8cc7c91c65eba95b2f6b957ab2",
+      "checks": [
+        "ax-hal",
+        "aic8800",
+        "rdif-eth",
+        "ax-fs-ng",
+        "ax-block",
+        "axfs-ng-vfs",
+        "rsext4",
+        "ax-driver",
+        "ax-runtime",
+        "ax-net",
+        "rd-net",
+        "realtek-rtl8125",
+        "ax-display",
+        "axvm",
+        "virtualization-tests",
+        "starry-kernel",
+        "starry-signal",
+        "ax-drm"
+      ]
+    },
+    "seams": {
+      "sha256": "9b708c4e06dd9d6116ad063ed472f00300d94dd1c45e81bc9c226bb842260377",
+      "checks": []
+    },
+    "mkfs_fixture": {
+      "original_failed_log_sha256": "735da491a23a2f67885de639d1f8b1e1f4f6c62062bf353a1de488fd6d9591a1",
+      "features": {
+        "default": [
+          "has_journal",
+          "ext_attr",
+          "resize_inode",
+          "dir_index",
+          "orphan_file",
+          "filetype",
+          "extent",
+          "64bit",
+          "flex_bg",
+          "metadata_csum_seed",
+          "sparse_super",
+          "large_file",
+          "huge_file",
+          "dir_nlink",
+          "extra_isize",
+          "metadata_csum"
+        ],
+        "supported": [
+          "has_journal",
+          "ext_attr",
+          "resize_inode",
+          "dir_index",
+          "filetype",
+          "extent",
+          "64bit",
+          "flex_bg",
+          "metadata_csum_seed",
+          "sparse_super",
+          "large_file",
+          "huge_file",
+          "dir_nlink",
+          "extra_isize",
+          "metadata_csum"
+        ]
+      },
+      "process_local_change": "Remove orphan_file from the host mkfs.ext4 default features only while running the unchanged growth fixture. Other options, Linux tools and test predicates are unchanged. See MOSSOS-PERFORMANCE section 16.2."
+    }
+  }
+}
