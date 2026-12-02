@@ -1,0 +1,533 @@
+{
+  "runtime_parent": "62c25071",
+  "standalone_source": "97d053659ccc6315a7a6c42a3988b4384f21aad8",
+  "reference": "Anemone 828c9d2c, Dentry::drop in anemone-kernel/src/fs/dentry/mod.rs. The VenuOS implementation uses a dirty flag on a weak registry, and the next registry lookup can prune expired entries.",
+  "experiments": {
+    "held_mappings_and_mini_cargo": {
+      "inputs": {
+        "control": {
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "candidate": {
+          "starryos": "3fe007bb58cc0adf2c8af377648585b104994d433e1c334a3c7be859b87c99c9",
+          "starryos.axbt": "12ec94d88432067b2ccc6eb7a4b20f3df00930824fcc94f551adc31ce9c44ee6",
+          "starryos.axks": "0c00d19532411be1a729793149457a6481917b098a1906a7dd0593d625777db4",
+          "starryos.initramfs.cpio": "3ba784ed407731410859f1e2a5e760320c52fa947ec632586e84e021b682b72b",
+          "starryos.bin": "5c939bfc3a26e3f77ad9d6b7203e78efd38f9ff97eb2bf9f5c2a88c2404a6c26"
+        }
+      },
+      "samples": {
+        "registry-1-control": {
+          "guest_rows": {
+            "1": [
+              509742300,
+              521291400,
+              521917800,
+              503346900,
+              510289600
+            ],
+            "64": [
+              683181800,
+              697086800,
+              604903000,
+              585836500,
+              736230000
+            ],
+            "256": [
+              737218200,
+              798235000,
+              820001500,
+              799965800,
+              815128100
+            ]
+          },
+          "medians": {
+            "1": 510289600,
+            "64": 683181800,
+            "256": 799965800
+          },
+          "serial_sha256": "c7bd1a23a491a5e2ba1f20b4f81cd53fb8d8cd7c354e2288fce50063ad71cc3c"
+        },
+        "registry-1-candidate": {
+          "guest_rows": {
+            "1": [
+              507233600,
+              796760200,
+              501228400,
+              488198700,
+              500932600
+            ],
+            "64": [
+              666715500,
+              659885200,
+              552199100,
+              542900600,
+              552617100
+            ],
+            "256": [
+              650992900,
+              645199600,
+              716718900,
+              743670900,
+              704483000
+            ]
+          },
+          "medians": {
+            "1": 501228400,
+            "64": 552617100,
+            "256": 704483000
+          },
+          "serial_sha256": "379d768dfbf24d02b197e2f420726724e0a0fd49ebe3d5e7b581d1e82d15b3da"
+        },
+        "registry-2-control": {
+          "guest_rows": {
+            "1": [
+              521242000,
+              506694400,
+              635611000,
+              506953600,
+              521963800
+            ],
+            "64": [
+              684039100,
+              683508900,
+              594515600,
+              600575100,
+              585469200
+            ],
+            "256": [
+              738649700,
+              1000903800,
+              924417200,
+              789397300,
+              790388400
+            ]
+          },
+          "medians": {
+            "1": 521242000,
+            "64": 600575100,
+            "256": 790388400
+          },
+          "serial_sha256": "dff5bdc1b3d73a4cbdedda426d08d0f3cd70be4c3ab6d6ca737e0143ef267843"
+        },
+        "registry-2-candidate": {
+          "guest_rows": {
+            "1": [
+              514093700,
+              561726500,
+              508912800,
+              529348600,
+              519063000
+            ],
+            "64": [
+              699503500,
+              683275100,
+              573600200,
+              561202000,
+              575015000
+            ],
+            "256": [
+              708695100,
+              922254500,
+              711380800,
+              743110700,
+              740114600
+            ]
+          },
+          "medians": {
+            "1": 519063000,
+            "64": 575015000,
+            "256": 740114600
+          },
+          "serial_sha256": "47bd75200dd7989a32ba1b6b38351462b64555adf6928f12fd9b41afc384042a"
+        },
+        "registry-3-control": {
+          "guest_rows": {
+            "1": [
+              494509400,
+              542248500,
+              511187900,
+              492547500,
+              503587200
+            ],
+            "64": [
+              672590600,
+              672732700,
+              571656200,
+              571681900,
+              599741900
+            ],
+            "256": [
+              728400500,
+              958586300,
+              791764400,
+              773342300,
+              784657800
+            ]
+          },
+          "medians": {
+            "1": 503587200,
+            "64": 599741900,
+            "256": 784657800
+          },
+          "serial_sha256": "f7a708f656b5d4e76c580d7f448fefb6a5501c63d25e1d0277ffdd8ff0b8ab72"
+        },
+        "registry-3-candidate": {
+          "guest_rows": {
+            "1": [
+              513859100,
+              542764500,
+              516510500,
+              514465000,
+              510935500
+            ],
+            "64": [
+              684856800,
+              703422900,
+              574173500,
+              560999300,
+              722307000
+            ],
+            "256": [
+              667128700,
+              656806200,
+              752850400,
+              761361700,
+              756318200
+            ]
+          },
+          "medians": {
+            "1": 514465000,
+            "64": 684856800,
+            "256": 752850400
+          },
+          "serial_sha256": "d94e916469195c9c104d41bc406252f5de88692281efd4daeb082c485c7cb8c7"
+        },
+        "cargo-1-control": {
+          "guest_rows": {
+            "cargo": [
+              5.53,
+              5.45,
+              5.36
+            ]
+          },
+          "medians": {
+            "cargo": 5.45
+          },
+          "serial_sha256": "c65359ed0badf9b00dbd3ad0a8e999ff886f8dd6452706e47333db2f6e572299"
+        },
+        "cargo-1-candidate": {
+          "guest_rows": {
+            "cargo": [
+              5.45,
+              5.43,
+              5.38
+            ]
+          },
+          "medians": {
+            "cargo": 5.43
+          },
+          "serial_sha256": "d6410c7677d9809881cbc42cd73ae094e512491b0434c343941903b6cdf6375f"
+        },
+        "cargo-2-control": {
+          "guest_rows": {
+            "cargo": [
+              5.48,
+              5.47,
+              5.43
+            ]
+          },
+          "medians": {
+            "cargo": 5.47
+          },
+          "serial_sha256": "514ecd707020895125eb9ad850131b01e47eb9f980dcc9a5fd840d2e14680456"
+        },
+        "cargo-2-candidate": {
+          "guest_rows": {
+            "cargo": [
+              5.57,
+              5.5,
+              5.42
+            ]
+          },
+          "medians": {
+            "cargo": 5.5
+          },
+          "serial_sha256": "aed55b2e09e444a78c3918b3ceb64f52cf2bff8c35192e337b3f683929703fb1"
+        },
+        "cargo-3-control": {
+          "guest_rows": {
+            "cargo": [
+              5.66,
+              5.57,
+              5.5
+            ]
+          },
+          "medians": {
+            "cargo": 5.57
+          },
+          "serial_sha256": "4820d652834d2d350a142e2d721e3a52ae8a0eb1769754d193f661cd646cdc84"
+        },
+        "cargo-3-candidate": {
+          "guest_rows": {
+            "cargo": [
+              5.42,
+              5.48,
+              5.4
+            ]
+          },
+          "medians": {
+            "cargo": 5.42
+          },
+          "serial_sha256": "e89913b0f0109695f34f574f13070b71de96b8ebdb4dffc79012db8600401931"
+        }
+      },
+      "gate_results": {
+        "registry": {
+          "pairs": [
+            {
+              "1": 0.98224302435323,
+              "64": 0.8088873269164957,
+              "256": 0.8806413974197397
+            },
+            {
+              "1": 0.9958196001089705,
+              "64": 0.9574406264928399,
+              "256": 0.9363935503102019
+            },
+            {
+              "1": 1.0216006284512393,
+              "64": 1.1419192155825697,
+              "256": 0.9594633482264499
+            }
+          ],
+          "median_ratios": {
+            "1": 0.9958196001089705,
+            "64": 0.9574406264928399,
+            "256": 0.9363935503102019
+          },
+          "eligible": false
+        },
+        "cargo": {
+          "pairs": [
+            {
+              "cargo": 0.9963302752293577
+            },
+            {
+              "cargo": 1.0054844606946984
+            },
+            {
+              "cargo": 0.9730700179533213
+            }
+          ],
+          "median_ratios": {
+            "cargo": 0.9963302752293577
+          },
+          "eligible": false
+        }
+      }
+    },
+    "independent_processes": {
+      "inputs": {
+        "control": {
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "candidate": {
+          "starryos": "3fe007bb58cc0adf2c8af377648585b104994d433e1c334a3c7be859b87c99c9",
+          "starryos.axbt": "12ec94d88432067b2ccc6eb7a4b20f3df00930824fcc94f551adc31ce9c44ee6",
+          "starryos.axks": "0c00d19532411be1a729793149457a6481917b098a1906a7dd0593d625777db4",
+          "starryos.initramfs.cpio": "3ba784ed407731410859f1e2a5e760320c52fa947ec632586e84e021b682b72b",
+          "starryos.bin": "5c939bfc3a26e3f77ad9d6b7203e78efd38f9ff97eb2bf9f5c2a88c2404a6c26"
+        }
+      },
+      "samples": {
+        "pool-1-control": {
+          "guest_rows": {
+            "1": [
+              373043000,
+              662826600,
+              378832100
+            ],
+            "4": [
+              435537400,
+              425847200,
+              425768100
+            ],
+            "8": [
+              462867800,
+              494228300,
+              441587100
+            ]
+          },
+          "medians": {
+            "1": 378832100,
+            "4": 425847200,
+            "8": 462867800
+          },
+          "serial_sha256": "2d6cce055557b1657b765b935032e1abd9dd4a28e22719b63fd439cf7c791652"
+        },
+        "pool-1-candidate": {
+          "guest_rows": {
+            "1": [
+              285034900,
+              391409900,
+              281679900
+            ],
+            "4": [
+              84399600,
+              84238700,
+              88906500
+            ],
+            "8": [
+              364650200,
+              277167700,
+              320656000
+            ]
+          },
+          "medians": {
+            "1": 285034900,
+            "4": 84399600,
+            "8": 320656000
+          },
+          "serial_sha256": "676398893b6ac5f6ea6d42b4ae41f2232590dc6d9e613a6e70c657dcdb67d682"
+        },
+        "pool-2-control": {
+          "guest_rows": {
+            "1": [
+              383977300,
+              483591700,
+              487083700
+            ],
+            "4": [
+              423192600,
+              404388900,
+              377797900
+            ],
+            "8": [
+              429220600,
+              425955600,
+              691261100
+            ]
+          },
+          "medians": {
+            "1": 483591700,
+            "4": 404388900,
+            "8": 429220600
+          },
+          "serial_sha256": "2dd325ab86b4f3da23e5efa2d82fecb7b484f2a9005de4765a569fde8b23fe9d"
+        },
+        "pool-2-candidate": {
+          "guest_rows": {
+            "1": [
+              297681500,
+              294034700,
+              346052900
+            ],
+            "4": [
+              97186200,
+              92388700,
+              130852300
+            ],
+            "8": [
+              224508500,
+              355892000,
+              333934500
+            ]
+          },
+          "medians": {
+            "1": 297681500,
+            "4": 97186200,
+            "8": 333934500
+          },
+          "serial_sha256": "d395a9d063c21491634863dbc04cdee3f23e022e629cafd50cad71267310caed"
+        },
+        "pool-3-control": {
+          "guest_rows": {
+            "1": [
+              373285800,
+              374148600,
+              370057900
+            ],
+            "4": [
+              396677000,
+              362237000,
+              394692700
+            ],
+            "8": [
+              421429800,
+              417269200,
+              602749700
+            ]
+          },
+          "medians": {
+            "1": 373285800,
+            "4": 394692700,
+            "8": 421429800
+          },
+          "serial_sha256": "f0ae0fc04e20f3e270da69d9d12305f5745fc18e2a891d96f67db0b5bde10917"
+        },
+        "pool-3-candidate": {
+          "guest_rows": {
+            "1": [
+              284139600,
+              281539300,
+              282688800
+            ],
+            "4": [
+              88773800,
+              87373100,
+              135518600
+            ],
+            "8": [
+              301226400,
+              247455600,
+              289137500
+            ]
+          },
+          "medians": {
+            "1": 282688800,
+            "4": 88773800,
+            "8": 289137500
+          },
+          "serial_sha256": "146d538048e77d284d8dc807921e13289a21dfa94bc1a653bddd3b2006876df8"
+        }
+      },
+      "gate_results": {
+        "pool": {
+          "pairs": [
+            {
+              "1": 0.7524042973127145,
+              "4": 0.19819221542374824,
+              "8": 0.6927593580715703
+            },
+            {
+              "1": 0.6155637079792726,
+              "4": 0.24032855501226666,
+              "8": 0.7780020343851157
+            },
+            {
+              "1": 0.7572985631920636,
+              "4": 0.22491877858394646,
+              "8": 0.6860869829328633
+            }
+          ],
+          "median_ratios": {
+            "1": 0.7524042973127145,
+            "4": 0.22491877858394646,
+            "8": 0.6927593580715703
+          },
+          "eligible": true
+        }
+      }
+    }
+  },
+  "decision": "Single-process scaling and the mini Cargo confirmation missed their initial gates. The independent-process test passed the preset throughput and solo guard. Qualification for default BuildStorm configuration requires a representative compile comparison."
+}
