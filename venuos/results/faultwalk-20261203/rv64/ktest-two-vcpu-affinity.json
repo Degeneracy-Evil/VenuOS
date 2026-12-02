@@ -1,0 +1,199 @@
+{
+  "state": "exited",
+  "qemu_pid": 3127821,
+  "launcher_pid": 3127820,
+  "node": 0,
+  "vcpu_cpus": [
+    80,
+    82
+  ],
+  "emulator_cpus": [
+    84
+  ],
+  "reserved_cpus": [
+    80,
+    81,
+    82,
+    83,
+    84,
+    85
+  ],
+  "cores": [
+    {
+      "socket": 0,
+      "core": 40,
+      "node": 0,
+      "siblings": [
+        80,
+        81
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 41,
+      "node": 0,
+      "siblings": [
+        82,
+        83
+      ]
+    },
+    {
+      "socket": 0,
+      "core": 42,
+      "node": 0,
+      "siblings": [
+        84,
+        85
+      ]
+    }
+  ],
+  "command": [
+    "/home/chen/opt/qemu-10.0.2/bin/qemu-system-riscv64",
+    "-machine",
+    "virt",
+    "-cpu",
+    "rv64",
+    "-smp",
+    "2",
+    "-m",
+    "8G",
+    "-nographic",
+    "-no-reboot",
+    "-drive",
+    "id=disk0,if=none,format=raw,file=/home/chen/develop/worktrees/venuos-faultwalk-20261203/target/axbuild/rootfs/rootfs-riscv64-alpine.img,snapshot=on",
+    "-device",
+    "virtio-blk-device,drive=disk0,bus=virtio-mmio-bus.0",
+    "-device",
+    "virtio-net-device,netdev=net0",
+    "-netdev",
+    "user,id=net0",
+    "-kernel",
+    "/home/chen/develop/worktrees/venuos-faultwalk-20261203/target/riscv64gc-unknown-none-elf/release/build/starry-kernel/f1241b1bd428fe25/out/axtest_kernel-f1241b1bd428fe25.bin",
+    "-accel",
+    "tcg,thread=multi",
+    "-S",
+    "-qmp",
+    "unix:/tmp/venuos-qmp-33kj3fr4/qmp,server=on,wait=off"
+  ],
+  "memory_policy": "host default; NUMA memory binding not enforced",
+  "vcpus": [
+    {
+      "index": 0,
+      "tid": 3127832,
+      "host_cpu": 80
+    },
+    {
+      "index": 1,
+      "tid": 3127834,
+      "host_cpu": 82
+    }
+  ],
+  "threads": [
+    {
+      "tid": 3127821,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127822,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127823,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127824,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127825,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127826,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127827,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127828,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127829,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127830,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127831,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127832,
+      "role": "vcpu",
+      "cpus": [
+        80
+      ]
+    },
+    {
+      "tid": 3127833,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    },
+    {
+      "tid": 3127834,
+      "role": "vcpu",
+      "cpus": [
+        82
+      ]
+    },
+    {
+      "tid": 3127835,
+      "role": "emulator",
+      "cpus": [
+        84
+      ]
+    }
+  ],
+  "returncode": 0
+}

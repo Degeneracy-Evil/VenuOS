@@ -1,5 +1,5 @@
 {
-  "clippy_exit": null,
+  "clippy_exit": 0,
   "cpu": {
     "host": [
       80,
@@ -1596,8 +1596,15 @@
         }
       ],
       "ktest": {
-        "exit": null,
-        "summary": []
+        "exit": 0,
+        "summary": [
+          [
+            "259",
+            "0",
+            "0",
+            "259"
+          ]
+        ]
       },
       "ratios": {
         "medians": {
@@ -3211,8 +3218,15 @@
         }
       ],
       "ktest": {
-        "exit": null,
-        "summary": []
+        "exit": 0,
+        "summary": [
+          [
+            "256",
+            "0",
+            "0",
+            "256"
+          ]
+        ]
       },
       "ratios": {
         "medians": {
@@ -3264,6 +3278,7 @@
   },
   "gate": "Both fault paths and mini <=1.03. At least one of fresh or cow <=0.98 and faster in two of three pairs. No official BuildStorm inference.",
   "guest_memory": "8G",
+  "ktest_preflight": "RV64 2-vCPU suite requires CPU2 in activation_and_mutation_share_active_cpu_mask. Repeated the suite with 4 guest CPUs sharing the same three NUMA0 host cores. Only the 2-vCPU guest workload supplied timing ratios.",
   "preflight": {
     "rv64_huge_parent_after_fork": "Before separating the fixtures, partial MADV_DONTNEED and mprotect on the inherited private huge mapping both returned EINVAL on the common baseline. Independent exclusive THP split and inherited THP COW each passed. No conclusion on fixing this baseline limitation."
   },
@@ -3273,5 +3288,6 @@
     "candidate": "4751f4ef8057c47b61ba94443cb2a0f97474220d",
     "control": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
     "reference": "kernel/src/mm/aspace/backend/cow.rs::prepare_fault and aspace/mod.rs::handle_page_fault_concurrent_inner"
-  }
+  },
+  "std_exit": 0
 }
