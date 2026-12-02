@@ -1,0 +1,164 @@
+{
+  "reference": "Anemone 828c9d2c, anemone-kernel/src/fs/api/stat/statx.rs. Linux v6.12 fs/stat.c cp_statx at https://github.com/torvalds/linux/blob/v6.12/fs/stat.c. Both RV64 and LA64 use raw statx syscall 291.",
+  "production_parent": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+  "candidate": "562934ee7a549382198250770be110848aeceae1",
+  "abi": {
+    "rv64": {
+      "control": {
+        "commit": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "kernel_bin_sha256": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+        "serial_sha256": "d5a49e229d953f326d7f6c09b852b3770b6d16dc831e59e400379aa4652154de"
+      },
+      "candidate": {
+        "commit": "562934ee7a549382198250770be110848aeceae1",
+        "kernel_bin_sha256": "d30d91ea9fed0082a7c7b2a13ddba58e08b44fa96faa610667375379863f4308",
+        "serial_sha256": "ccc6646d4c7cbc76ec5ffd6b02fa212507c1eb00e338ad91d4e24e9655e5cba1"
+      }
+    },
+    "la64": {
+      "control": {
+        "commit": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+        "kernel_bin_sha256": "eb51a061798e23a638ef7c238d44bca257981d36701cf71474c58c9e598ea8cc",
+        "serial_sha256": "3e6bb97917882cbdc3d1c59934917b353d4d26645e358d080b0981edd194fcf8"
+      },
+      "candidate": {
+        "commit": "562934ee7a549382198250770be110848aeceae1",
+        "kernel_bin_sha256": "56950e9fc0ebc3e57475b9d6587af3bb00bce0c99155d55de4a12c30fa8c8f53",
+        "serial_sha256": "c47b68a8997afec1545f4a6a9da6b5cfe418850467196b90357056ad52bb95c6"
+      }
+    }
+  },
+  "timing": "Original competition QEMU 10.0.2 with four RV64 guest vCPUs on host 170/172/174/176 and emulator on 178. Guest ABI test and source-level outcomes are separate from guest compile scoring.",
+  "screen": {
+    "pairs": [
+      {
+        "statx_ns": 0.31887598762176134,
+        "cargo_s": 0.9883720930232557
+      },
+      {
+        "statx_ns": 0.3150707534626719,
+        "cargo_s": 1.0009633911368014
+      },
+      {
+        "statx_ns": 0.27466849131228976,
+        "cargo_s": 1.0182341650671785
+      }
+    ],
+    "median": {
+      "statx_ns": 0.3150707534626719,
+      "cargo_s": 1.0009633911368014
+    },
+    "qualified": true
+  },
+  "samples": {
+    "pair1-control": {
+      "rows": {
+        "statx_ns": [
+          72624400.0,
+          72621500.0,
+          72485600.0,
+          72611300.0,
+          72570500.0
+        ],
+        "cargo_s": [
+          16.57,
+          5.19,
+          5.06,
+          5.13
+        ]
+      },
+      "serial_sha256": "2ba87db983203af9ad7ab718ef5aec6d27c15f683f3399077a08bbdc4b0cd81a"
+    },
+    "pair1-candidate": {
+      "rows": {
+        "statx_ns": [
+          23159300.0,
+          23153400.0,
+          23154000.0,
+          23179100.0,
+          23147000.0
+        ],
+        "cargo_s": [
+          16.34,
+          5.11,
+          5.06,
+          5.09
+        ]
+      },
+      "serial_sha256": "0f4119b2b1c4fabe94676f7953ed6afad1b3468a987ef7ac012cbc2b1c3f55c7"
+    },
+    "pair2-control": {
+      "rows": {
+        "statx_ns": [
+          73196700.0,
+          73332100.0,
+          73184900.0,
+          77070100.0,
+          73505900.0
+        ],
+        "cargo_s": [
+          16.03,
+          5.11,
+          5.15,
+          5.23
+        ]
+      },
+      "serial_sha256": "637785bfae0a8c1d56a4f05fe0348c96304b060bfb926e1402cb08372b797caa"
+    },
+    "pair2-candidate": {
+      "rows": {
+        "statx_ns": [
+          23104800.0,
+          23058800.0,
+          23097600.0,
+          23174300.0,
+          23109700.0
+        ],
+        "cargo_s": [
+          15.84,
+          5.22,
+          5.03,
+          5.17
+        ]
+      },
+      "serial_sha256": "26795b2d661dc754a35d8fc64b9e13af759cff2bb4b5f9f426bb8753e14ff79d"
+    },
+    "pair3-control": {
+      "rows": {
+        "statx_ns": [
+          83390100.0,
+          83157700.0,
+          82869800.0,
+          83042000.0,
+          83301500.0
+        ],
+        "cargo_s": [
+          16.12,
+          5.26,
+          5.14,
+          5.16
+        ]
+      },
+      "serial_sha256": "bb8ef2aa77c0a21bdb841225afe914ad559ee30f5616e5b94e36f8be1ee498ec"
+    },
+    "pair3-candidate": {
+      "rows": {
+        "statx_ns": [
+          22840800.0,
+          22770600.0,
+          22872300.0,
+          25332600.0,
+          22795800.0
+        ],
+        "cargo_s": [
+          16.77,
+          5.3,
+          5.31,
+          5.22
+        ]
+      },
+      "serial_sha256": "b2ab75a5bb1908b3d52f43a021cecc0cbfa8cd6ab51fe727376c38a330ce3bea"
+    }
+  },
+  "linux_probe_sha256": "12b20a8cc07a45cedab502fb5903dd758d42557e5790ac48aafb360dc119adb0"
+}
