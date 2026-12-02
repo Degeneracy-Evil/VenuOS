@@ -1,0 +1,502 @@
+{
+  "samples": [
+    {
+      "cpu": [
+        0,
+        1
+      ],
+      "capacity": 65536,
+      "pipe_buf": 4096,
+      "contracts": [
+        "nonblock_atomic_eof",
+        "two_atomic_writers",
+        "fork_dup_exec_cloexec"
+      ],
+      "rows": {
+        "empty": {
+          "operations": 256,
+          "bytes": 0,
+          "ns": 5639200,
+          "ns_per_operation": 22028.125
+        },
+        "first_byte": {
+          "operations": 256,
+          "bytes": 256,
+          "ns": 8182000,
+          "ns_per_operation": 31960.9375
+        },
+        "ping_same": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 43303300,
+          "ns_per_operation": 169153.515625
+        },
+        "ping_cross": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 37900400,
+          "ns_per_operation": 148048.4375
+        },
+        "stream64k": {
+          "operations": 1,
+          "bytes": 65536,
+          "ns": 1284500,
+          "ns_per_operation": 1284500.0,
+          "MiB_per_s": 48.657065005838845
+        },
+        "stream1m": {
+          "operations": 1,
+          "bytes": 1048576,
+          "ns": 5407900,
+          "ns_per_operation": 5407900.0,
+          "MiB_per_s": 184.91466188354076
+        }
+      },
+      "pair": 1,
+      "system": "starry",
+      "log": "console/pair-1-starry.log.gz",
+      "console_sha256": "f1ff1e6dfea47be7f62b6ef047578f56e35cd29c3e61b9f306d22b6c2ca247ab"
+    },
+    {
+      "cpu": [
+        0,
+        1
+      ],
+      "capacity": 65536,
+      "pipe_buf": 4096,
+      "contracts": [
+        "nonblock_atomic_eof",
+        "two_atomic_writers",
+        "fork_dup_exec_cloexec"
+      ],
+      "rows": {
+        "empty": {
+          "operations": 256,
+          "bytes": 0,
+          "ns": 4701400,
+          "ns_per_operation": 18364.84375
+        },
+        "first_byte": {
+          "operations": 256,
+          "bytes": 256,
+          "ns": 6868800,
+          "ns_per_operation": 26831.25
+        },
+        "ping_same": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 22110500,
+          "ns_per_operation": 86369.140625
+        },
+        "ping_cross": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 23367700,
+          "ns_per_operation": 91280.078125
+        },
+        "stream64k": {
+          "operations": 1,
+          "bytes": 65536,
+          "ns": 324700,
+          "ns_per_operation": 324700.0,
+          "MiB_per_s": 192.4853711117955
+        },
+        "stream1m": {
+          "operations": 1,
+          "bytes": 1048576,
+          "ns": 1395200,
+          "ns_per_operation": 1395200.0,
+          "MiB_per_s": 716.743119266055
+        }
+      },
+      "pair": 1,
+      "system": "linux",
+      "log": "console/pair-1-linux.log.gz",
+      "console_sha256": "6e47ff27907d300df55db38f4c42978deead4a6b58fb62c148c37629129f6a91"
+    },
+    {
+      "cpu": [
+        0,
+        1
+      ],
+      "capacity": 65536,
+      "pipe_buf": 4096,
+      "contracts": [
+        "nonblock_atomic_eof",
+        "two_atomic_writers",
+        "fork_dup_exec_cloexec"
+      ],
+      "rows": {
+        "empty": {
+          "operations": 256,
+          "bytes": 0,
+          "ns": 4582700,
+          "ns_per_operation": 17901.171875
+        },
+        "first_byte": {
+          "operations": 256,
+          "bytes": 256,
+          "ns": 6259500,
+          "ns_per_operation": 24451.171875
+        },
+        "ping_same": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 22013200,
+          "ns_per_operation": 85989.0625
+        },
+        "ping_cross": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 22718200,
+          "ns_per_operation": 88742.96875
+        },
+        "stream64k": {
+          "operations": 1,
+          "bytes": 65536,
+          "ns": 378800,
+          "ns_per_operation": 378800.0,
+          "MiB_per_s": 164.9947201689546
+        },
+        "stream1m": {
+          "operations": 1,
+          "bytes": 1048576,
+          "ns": 1502100,
+          "ns_per_operation": 1502100.0,
+          "MiB_per_s": 665.7346381732242
+        }
+      },
+      "pair": 2,
+      "system": "linux",
+      "log": "console/pair-2-linux.log.gz",
+      "console_sha256": "f40f9e984485174994e29299181506bc9ab13107f89ec51e4f19d6e24b73f6d6"
+    },
+    {
+      "cpu": [
+        0,
+        1
+      ],
+      "capacity": 65536,
+      "pipe_buf": 4096,
+      "contracts": [
+        "nonblock_atomic_eof",
+        "two_atomic_writers",
+        "fork_dup_exec_cloexec"
+      ],
+      "rows": {
+        "empty": {
+          "operations": 256,
+          "bytes": 0,
+          "ns": 5521400,
+          "ns_per_operation": 21567.96875
+        },
+        "first_byte": {
+          "operations": 256,
+          "bytes": 256,
+          "ns": 8135200,
+          "ns_per_operation": 31778.125
+        },
+        "ping_same": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 42968500,
+          "ns_per_operation": 167845.703125
+        },
+        "ping_cross": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 35535600,
+          "ns_per_operation": 138810.9375
+        },
+        "stream64k": {
+          "operations": 1,
+          "bytes": 65536,
+          "ns": 4877100,
+          "ns_per_operation": 4877100.0,
+          "MiB_per_s": 12.81499251604437
+        },
+        "stream1m": {
+          "operations": 1,
+          "bytes": 1048576,
+          "ns": 8833000,
+          "ns_per_operation": 8833000.0,
+          "MiB_per_s": 113.21181931393637
+        }
+      },
+      "pair": 2,
+      "system": "starry",
+      "log": "console/pair-2-starry.log.gz",
+      "console_sha256": "136b751638621d2a30a7b95370e8d157f8d6114aa18ec27c829a9df37f54a227"
+    },
+    {
+      "cpu": [
+        0,
+        1
+      ],
+      "capacity": 65536,
+      "pipe_buf": 4096,
+      "contracts": [
+        "nonblock_atomic_eof",
+        "two_atomic_writers",
+        "fork_dup_exec_cloexec"
+      ],
+      "rows": {
+        "empty": {
+          "operations": 256,
+          "bytes": 0,
+          "ns": 5756100,
+          "ns_per_operation": 22484.765625
+        },
+        "first_byte": {
+          "operations": 256,
+          "bytes": 256,
+          "ns": 8203000,
+          "ns_per_operation": 32042.96875
+        },
+        "ping_same": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 44536800,
+          "ns_per_operation": 173971.875
+        },
+        "ping_cross": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 37632500,
+          "ns_per_operation": 147001.953125
+        },
+        "stream64k": {
+          "operations": 1,
+          "bytes": 65536,
+          "ns": 790000,
+          "ns_per_operation": 790000.0,
+          "MiB_per_s": 79.11392405063292
+        },
+        "stream1m": {
+          "operations": 1,
+          "bytes": 1048576,
+          "ns": 4647500,
+          "ns_per_operation": 4647500.0,
+          "MiB_per_s": 215.16944593867672
+        }
+      },
+      "pair": 3,
+      "system": "starry",
+      "log": "console/pair-3-starry.log.gz",
+      "console_sha256": "f65860fece02ea95752de1ee769ec274d18e8b2771d53bafdb38dce91c587464"
+    },
+    {
+      "cpu": [
+        0,
+        1
+      ],
+      "capacity": 65536,
+      "pipe_buf": 4096,
+      "contracts": [
+        "nonblock_atomic_eof",
+        "two_atomic_writers",
+        "fork_dup_exec_cloexec"
+      ],
+      "rows": {
+        "empty": {
+          "operations": 256,
+          "bytes": 0,
+          "ns": 4637700,
+          "ns_per_operation": 18116.015625
+        },
+        "first_byte": {
+          "operations": 256,
+          "bytes": 256,
+          "ns": 6167200,
+          "ns_per_operation": 24090.625
+        },
+        "ping_same": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 21457600,
+          "ns_per_operation": 83818.75
+        },
+        "ping_cross": {
+          "operations": 256,
+          "bytes": 512,
+          "ns": 23542400,
+          "ns_per_operation": 91962.5
+        },
+        "stream64k": {
+          "operations": 1,
+          "bytes": 65536,
+          "ns": 381500,
+          "ns_per_operation": 381500.0,
+          "MiB_per_s": 163.826998689384
+        },
+        "stream1m": {
+          "operations": 1,
+          "bytes": 1048576,
+          "ns": 1414900,
+          "ns_per_operation": 1414900.0,
+          "MiB_per_s": 706.7637288854336
+        }
+      },
+      "pair": 3,
+      "system": "linux",
+      "log": "console/pair-3-linux.log.gz",
+      "console_sha256": "0fe34c59c5cbf9f4ac524066b7f18488578b6b3e41c8e1f75a6c64110c34f592"
+    }
+  ],
+  "order": [
+    [
+      "starry",
+      "linux"
+    ],
+    [
+      "linux",
+      "starry"
+    ],
+    [
+      "starry",
+      "linux"
+    ]
+  ],
+  "medians": {
+    "empty": {
+      "median_ns_per_op": {
+        "starry": 22028.125,
+        "linux": 18116.015625
+      },
+      "starry_over_linux_by_pair": [
+        1.1994724975539202,
+        1.2048355772797696,
+        1.2411540203117926
+      ],
+      "median_paired_ratio": 1.2048355772797696
+    },
+    "first_byte": {
+      "median_ns_per_op": {
+        "starry": 31960.9375,
+        "linux": 24451.171875
+      },
+      "starry_over_linux_by_pair": [
+        1.1911833216864662,
+        1.2996565220864287,
+        1.3301011804384486
+      ],
+      "median_paired_ratio": 1.2996565220864287
+    },
+    "ping_same": {
+      "median_ns_per_op": {
+        "starry": 169153.515625,
+        "linux": 85989.0625
+      },
+      "starry_over_linux_by_pair": [
+        1.95849483277176,
+        1.9519424708811077,
+        2.07557229140258
+      ],
+      "median_paired_ratio": 1.95849483277176
+    },
+    "ping_cross": {
+      "median_ns_per_op": {
+        "starry": 147001.953125,
+        "linux": 91280.078125
+      },
+      "starry_over_linux_by_pair": [
+        1.621914009508852,
+        1.5641908249773309,
+        1.5984988786190024
+      ],
+      "median_paired_ratio": 1.5984988786190024
+    },
+    "stream64k": {
+      "median_ns_per_op": {
+        "starry": 1284500.0,
+        "linux": 378800.0
+      },
+      "starry_over_linux_by_pair": [
+        3.955959347089621,
+        12.875131995776135,
+        2.070773263433814
+      ],
+      "median_paired_ratio": 3.955959347089621
+    },
+    "stream1m": {
+      "median_ns_per_op": {
+        "starry": 5407900.0,
+        "linux": 1414900.0
+      },
+      "starry_over_linux_by_pair": [
+        3.876075114678899,
+        5.880434058984089,
+        3.284684429995053
+      ],
+      "median_paired_ratio": 3.876075114678899
+    }
+  },
+  "illustrative_ceiling": {
+    "assumption": "Apply the largest measured batch-average empty pipe2+both closes to every historical pipe2; pretend the whole lifecycle is serial and free after optimization. This is a scenario, not a rigorous wall-time bound.",
+    "historical_pipe2": 397,
+    "highest_observed_empty_ns_per_operation": 22484.765625,
+    "seconds": 0.008926451953125,
+    "relative_to_selected_official_wall_pct": 0.0012605490373549016,
+    "reference_official_elapsed_s": 708.14
+  },
+  "inputs": {
+    "source_sha256": "9af382dd1454be8cce36000bdaa167dd6e58b4a609d92f461efc1fe4b037ebba",
+    "probe_sha256": "68c28c7005b0b0595fcef7695d3f85a04bd71f946e3f582486d08a414ffbca40",
+    "driver_sha256": "7b65a9d40068a6c6697a7bd9a612b4d92e75d06f94619aacd67e41df1b733261",
+    "linux_version": "6.12.116",
+    "linux_sha256": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4",
+    "starry_commit": "99b8f20e0d3ad5a8f6852a7efa5a5fb19e55d806",
+    "starry_kernel": {
+      "starryos": "0b1d980554a3ee96b85aa4a345cc944868979750814039ef8f1ac356bcb33651",
+      "starryos.bin": "0619b13e79094e3e7786fbfa0c5b44fbd1c6944d1de20483ebdfad9fd861a674",
+      "starryos.axbt": "4ff60285eb272c167d41551b520be47cb6cb0747cdac84452c1f817ca385cc98",
+      "starryos.axks": "4a913a5e3020f13913069d6db35fe1a41a711aab21dcf747fa969e909f2083bd",
+      "starryos.initramfs.cpio": "05b91208f92c865af498b73f41466944a2b833e601e18c098616d42ad53b7cb6"
+    },
+    "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+    "original_disk_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+    "smp": 8,
+    "memory": "8G",
+    "placement": {
+      "node": 1,
+      "vcpu_cpus": [
+        90,
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104
+      ],
+      "emulator_cpus": [
+        106,
+        108
+      ],
+      "reserved_cpus": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
+      ]
+    },
+    "private_disk_sha256": "bacffe7a1b9b4d3f43ef991c5565f9368387cbec72b4ff1b83a84b52b6f5b81b"
+  },
+  "scope": "Three paired RV64-only measurements on selected Starry and Linux 6.12.116. Cross-core denotes guest CPU 0/1. Guest clock includes system calls; whole-build ceiling is a conditional scenario using historical 12-vCPU counts."
+}

@@ -1,0 +1,103 @@
+{
+  "buildstorm_12vcpu": {
+    "venuos": {
+      "pipe2": 397,
+      "dup3": 597,
+      "close": 20944,
+      "clone": 178,
+      "clone3": 1679,
+      "execve": 254,
+      "source": "venuos/results/sfence-residual-20261129/profiles/venuos/counts.json",
+      "sha256": "94e3901cb0831c1d881a8d2e3c8aff875166bca81aa4c6113d8fcb78eb1934dc",
+      "cores": 12,
+      "started": true,
+      "stopped": true
+    },
+    "linux": {
+      "pipe2": 394,
+      "dup3": 594,
+      "close": 20918,
+      "clone": 178,
+      "clone3": 1675,
+      "execve": 253,
+      "source": "venuos/results/sfence-residual-20261129/profiles/linux/counts.json",
+      "sha256": "38dd25b2737ccc6e4b707749220b630e5f619d623e1d170172bb89280fb053c4",
+      "cores": 12,
+      "started": true,
+      "stopped": true
+    }
+  },
+  "historical_profile": {
+    "scope": "Different 12-vCPU RV64 profiling runs, compile window; syscall frequency and stack samples were collected separately. Zero leaf samples excludes no inclusive child time. Aggregate Linux/Venuos close or read/write counts are not pipe-specific.",
+    "sys_pipe2_calls": 397,
+    "sys_pipe2_leaf_samples": 0,
+    "reported_timed_kernel_samples": 97216,
+    "direct_callee_entries": {
+      "<ax_alloc::buddy_slab::GlobalAllocator>::alloc": 2382,
+      "memset": 1191,
+      "starry_kernel::file::add_file_like": 794
+    },
+    "sources": [
+      "venuos/results/flame-20261128/rv64/entry-ranking.tsv",
+      "venuos/results/flame-20261128/rv64/entry-callers.tsv",
+      "venuos/results/flame-20261128/rv64/summary.json"
+    ]
+  },
+  "translation_recovery": {
+    "scope": "p0_s16384, CPU0 only, 1000 request/reply pairs, zero payload traversal. Different historical build and host conditions. Used same one-byte request, reply and pre-timing ready protocol in new process benchmark.",
+    "rv64_batch_ms": {
+      "same_process_thread": {
+        "venuos": 54.224,
+        "linux": 31.924
+      },
+      "child_process": {
+        "venuos": 172.128,
+        "linux": 98.889
+      }
+    },
+    "source": "venuos/results/translation-recovery-20261130/checks/table.md",
+    "probe": "venuos/experiments/translation-recovery/probe.c"
+  },
+  "implementation": {
+    "starry": {
+      "payload_reserved_at_empty_bytes": 65536,
+      "per_pipe_not_per_fd": true,
+      "initial_buffer_descriptors": 0,
+      "source": [
+        "os/StarryOS/kernel/src/file/pipe.rs:38",
+        "os/StarryOS/kernel/src/file/pipe.rs:683",
+        "os/StarryOS/kernel/src/file/pipe.rs:857",
+        "os/StarryOS/kernel/src/syscall/fs/pipe.rs:34",
+        "ringbuf 0.4.8 src/rb/macros.rs:21 and src/storage.rs:157"
+      ],
+      "note": "The exact 65536-byte payload allocation is a boxed MaybeUninit<u8> slice from Vec::with_capacity + set_len. Core metadata, endpoints, hash-table entries and allocator overhead are separate. No payload initialization/copy follows from this constructor. Observed memset calls have no recorded lengths."
+    },
+    "linux": {
+      "release": "6.12.116",
+      "rv64_page_bytes": 4096,
+      "default_descriptor_count": 16,
+      "rv64_descriptor_bytes": 40,
+      "nominal_default_descriptor_array_request_bytes": 640,
+      "payload_pages_at_pipe_creation": 0,
+      "source": [
+        "fs/pipe.c:509",
+        "fs/pipe.c:795",
+        "fs/pipe.c:817",
+        "include/linux/pipe_fs_i.h:5",
+        "include/linux/pipe_fs_i.h:26"
+      ],
+      "note": "One zeroed descriptor array plus pipe_inode_info and other metadata. pipe_write uses a recycled tmp_page or allocates a data page as needed. Default descriptor count may shrink at an unprivileged pipe-user-pages-soft limit; the guest reports its actual F_GETPIPE_SZ."
+    },
+    "fork_exec_wiring": [
+      "venuos/upstream/buildstorm/buildstorm_testcode.sh:59 official timed shell pipeline redirects stderr to stdout and drains through tee",
+      "os/StarryOS/kernel/src/syscall/task/clone.rs:479 CLONE_FILES shares the FD table; process fork copies descriptor entries",
+      "os/StarryOS/kernel/src/syscall/fs/fd_ops.rs:848 dup3 installs a redirected descriptor",
+      "os/StarryOS/kernel/src/syscall/task/execve.rs:412 exec closes marked FD entries"
+    ]
+  },
+  "theoretical": {
+    "cumulative_byte_storage_requested_if_all_recorded_pipe2_reach_constructor": 26017792,
+    "mib": 24.8125,
+    "interpretation": "Maximum construction-time requests deferred across those observed calls, if lazy allocation moves all first allocations past pipe2. This is neither simultaneous live memory nor eliminated memory traffic; a subsequently used pipe still needs storage. No per-call timer or enter-to-exit trace found in these captures. Empty-pair lifecycle is only a generous scenario for an elapsed time return."
+  }
+}
