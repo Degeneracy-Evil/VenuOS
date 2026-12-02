@@ -1,0 +1,67 @@
+{
+  "scope": "Uninstrumented ArceOS std-mode real two-vCPU QEMU, buddy-slab forced. Separate from bare Starry performance and the official workloads.",
+  "architectures": {
+    "riscv64": {
+      "build_config": {
+        "features": [
+          "arceos-test-suit/memtest",
+          "ax-alloc/buddy-slab"
+        ],
+        "log": "Info",
+        "max_cpu_num": 2,
+        "target": "riscv64gc-unknown-none-elf",
+        "env": {
+          "BACKTRACE": "y",
+          "DWARF": "y"
+        }
+      },
+      "checks": [
+        "aligned allocations",
+        "btree_map",
+        "cross CPU free",
+        "fallible allocation recovery",
+        "memcpy",
+        "parallel allocations",
+        "vec"
+      ],
+      "smp": 2,
+      "artifacts_sha256": {
+        "arceos-test-suit.elf": "f2b6248eed002c18a5650100dec22d124bfd4c59f86195fc8a0db56ae7d09ce5"
+      },
+      "xtask_raw_sha256": "cbd930be777c18b38820c56b4b22853f77029c648d1fd8d2bfe1e7fcb8fae1c5",
+      "compressed_guest_sha256": "dceb97c1ee8a06543e90d31b85348b15acd67bb824cb85b5503debb809f56fc3"
+    },
+    "loongarch64": {
+      "build_config": {
+        "features": [
+          "arceos-test-suit/memtest",
+          "ax-alloc/buddy-slab"
+        ],
+        "log": "Info",
+        "max_cpu_num": 2,
+        "target": "loongarch64-unknown-none-softfloat",
+        "env": {
+          "BACKTRACE": "y",
+          "DWARF": "y"
+        }
+      },
+      "checks": [
+        "LoongArch page-table window excludes DMW",
+        "aligned allocations",
+        "btree_map",
+        "cross CPU free",
+        "fallible allocation recovery",
+        "memcpy",
+        "parallel allocations",
+        "vec"
+      ],
+      "smp": 2,
+      "artifacts_sha256": {
+        "arceos-test-suit.elf": "afb01ac461ad83e1fadb443a0e89d818fab9803be445429bf2a9c83fbd7620b2",
+        "arceos-test-suit.bin": "13e1a9160e9844108efb44a9ae7358b2ffdb7c1ac9bb1176ac243f974a1bc8b9"
+      },
+      "xtask_raw_sha256": "b66ca615c21d6e4a79c7317d3c07d261f2f300f39d1dfe22fc71e715e3ca34dd",
+      "compressed_guest_sha256": "e9b702ca717fe240ea3072a4c0161228a0c555e85be82dc924f07e3dd709d7a2"
+    }
+  }
+}
