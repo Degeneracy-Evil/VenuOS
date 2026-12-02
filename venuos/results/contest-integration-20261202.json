@@ -1,0 +1,392 @@
+{
+  "commit": "99b8f20e0d3ad5a8f6852a7efa5a5fb19e55d806",
+  "source_tree_clean": true,
+  "reference_conditions": "One serial run of each original script on the local competition emulator, using the shipped reference judges and disk snapshots.",
+  "configs": {
+    "rv64": {
+      "path": "venuos/configs/build-riscv64-qemu-mprotect-fresh-pte.toml",
+      "sha256": "2df08484f320bb97338a8726c6a4334379221052a5621a727c921420d112b922"
+    },
+    "la64": {
+      "path": "venuos/configs/build-loongarch64-qemu-heap-prefault.toml",
+      "sha256": "b08ac155cb14eed30dd5a0ca7836cfe6c1fcf9dc130bead7128249ae465f232a"
+    }
+  },
+  "architectures": {
+    "rv64": {
+      "smp": 8,
+      "memory": "8G",
+      "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+      "original_disk_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "kernel_sha256": {
+        "starryos": "0b1d980554a3ee96b85aa4a345cc944868979750814039ef8f1ac356bcb33651",
+        "starryos.bin": "0619b13e79094e3e7786fbfa0c5b44fbd1c6944d1de20483ebdfad9fd861a674",
+        "starryos.axbt": "4ff60285eb272c167d41551b520be47cb6cb0747cdac84452c1f817ca385cc98",
+        "starryos.axks": "4a913a5e3020f13913069d6db35fe1a41a711aab21dcf747fa969e909f2083bd",
+        "starryos.initramfs.cpio": "05b91208f92c865af498b73f41466944a2b833e601e18c098616d42ad53b7cb6"
+      },
+      "buildstorm": {
+        "elapsed_s": 708.14,
+        "score": 180.0,
+        "items": [
+          {
+            "name": "buildstorm env toolchain",
+            "pass": 1,
+            "total": 1,
+            "score": 8.0
+          },
+          {
+            "name": "buildstorm env minibuild",
+            "pass": 1,
+            "total": 1,
+            "score": 12.0
+          },
+          {
+            "name": "buildstorm compile ok",
+            "pass": 1,
+            "total": 1,
+            "score": 40.0
+          },
+          {
+            "name": "buildstorm compile time",
+            "pass": 1,
+            "total": 1,
+            "score": 120.0
+          }
+        ],
+        "script_exit": 0,
+        "console_sha256": "5d1518c0e9cca75ff6da1431dfe9191428fdbf6b3cafaae47ca75636874957ea"
+      },
+      "cagent": {
+        "passed": 8,
+        "total": 10,
+        "score": 155.1,
+        "script_exit": 0,
+        "items": [
+          {
+            "name": "cagent factorial",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 833,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent date",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 956,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent network",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 1166,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent cpu",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 965,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent kernel",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 921,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent fs-create",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 817,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-readwrite",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 1131,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-directory",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 1193,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-search",
+            "pass": 1,
+            "total": 1,
+            "score": 29.7,
+            "exec_time_ms": 1168,
+            "difficulty": "hard"
+          },
+          {
+            "name": "cagent fs-usage",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 840,
+            "difficulty": "medium"
+          }
+        ],
+        "emitted": [
+          {
+            "name": "date",
+            "status": "pass",
+            "time_ms": 956
+          },
+          {
+            "name": "factorial",
+            "status": "pass",
+            "time_ms": 833
+          },
+          {
+            "name": "fs-usage",
+            "status": "pass",
+            "time_ms": 840
+          },
+          {
+            "name": "kernel",
+            "status": "pass",
+            "time_ms": 921
+          },
+          {
+            "name": "fs-create",
+            "status": "pass",
+            "time_ms": 817
+          },
+          {
+            "name": "cpu",
+            "status": "pass",
+            "time_ms": 965
+          },
+          {
+            "name": "fs-readwrite",
+            "status": "reject",
+            "time_ms": 1131
+          },
+          {
+            "name": "network",
+            "status": "pass",
+            "time_ms": 1166
+          },
+          {
+            "name": "fs-directory",
+            "status": "reject",
+            "time_ms": 1193
+          },
+          {
+            "name": "fs-search",
+            "status": "pass",
+            "time_ms": 1168
+          }
+        ],
+        "console_sha256": "0f715140daa83b80607944a5c448540f51a402c7acb5780c3013d103dfb9cafd"
+      }
+    },
+    "la64": {
+      "smp": 12,
+      "memory": "8G",
+      "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+      "original_disk_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "kernel_sha256": {
+        "starryos": "0fac96415aeef25de9f7d5559ce94ed428ca88beb0ea4889744f46cf5d3a39fa",
+        "starryos.bin": "1f6ea67ebeff3189d885b2b8418717600e8b4a5bfffcf3c4ee4bb9b2da9a82bc",
+        "starryos.axbt": "0edc0b0c7da02a01b7f7e83c7d39f029308bda86ed923dcada7d95e356e18357",
+        "starryos.axks": "01d8653131a09a5d5c3ab3bab72b9ea20b27f06efe05bdab2ce3c7c1673f4e84",
+        "starryos.initramfs.cpio": "6a00e7fc7c2500b53b2019387eb5ec210f645b24a02bbc13d6b3af8745fc2547",
+        "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+        "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+        "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "1f6ea67ebeff3189d885b2b8418717600e8b4a5bfffcf3c4ee4bb9b2da9a82bc"
+      },
+      "buildstorm": {
+        "elapsed_s": 570.3,
+        "score": 180.0,
+        "items": [
+          {
+            "name": "buildstorm env toolchain",
+            "pass": 1,
+            "total": 1,
+            "score": 8.0
+          },
+          {
+            "name": "buildstorm env minibuild",
+            "pass": 1,
+            "total": 1,
+            "score": 12.0
+          },
+          {
+            "name": "buildstorm compile ok",
+            "pass": 1,
+            "total": 1,
+            "score": 40.0
+          },
+          {
+            "name": "buildstorm compile time",
+            "pass": 1,
+            "total": 1,
+            "score": 120.0
+          }
+        ],
+        "script_exit": 0,
+        "console_sha256": "2600d617c2488d90499135c539d924fc09da9fbba2bc4952ff6d91c8c172b638"
+      },
+      "cagent": {
+        "passed": 8,
+        "total": 10,
+        "score": 155.1,
+        "script_exit": 0,
+        "items": [
+          {
+            "name": "cagent factorial",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 589,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent date",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 689,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent network",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 1076,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent cpu",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 654,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent kernel",
+            "pass": 1,
+            "total": 1,
+            "score": 14.85,
+            "exec_time_ms": 630,
+            "difficulty": "easy"
+          },
+          {
+            "name": "cagent fs-create",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 565,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-readwrite",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 772,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-directory",
+            "pass": 0,
+            "total": 1,
+            "score": 0,
+            "exec_time_ms": 903,
+            "difficulty": "medium"
+          },
+          {
+            "name": "cagent fs-search",
+            "pass": 1,
+            "total": 1,
+            "score": 29.7,
+            "exec_time_ms": 775,
+            "difficulty": "hard"
+          },
+          {
+            "name": "cagent fs-usage",
+            "pass": 1,
+            "total": 1,
+            "score": 22.0,
+            "exec_time_ms": 548,
+            "difficulty": "medium"
+          }
+        ],
+        "emitted": [
+          {
+            "name": "factorial",
+            "status": "pass",
+            "time_ms": 589
+          },
+          {
+            "name": "date",
+            "status": "pass",
+            "time_ms": 689
+          },
+          {
+            "name": "fs-usage",
+            "status": "pass",
+            "time_ms": 548
+          },
+          {
+            "name": "kernel",
+            "status": "pass",
+            "time_ms": 630
+          },
+          {
+            "name": "cpu",
+            "status": "pass",
+            "time_ms": 654
+          },
+          {
+            "name": "fs-create",
+            "status": "pass",
+            "time_ms": 565
+          },
+          {
+            "name": "fs-readwrite",
+            "status": "reject",
+            "time_ms": 772
+          },
+          {
+            "name": "fs-search",
+            "status": "pass",
+            "time_ms": 775
+          },
+          {
+            "name": "fs-directory",
+            "status": "reject",
+            "time_ms": 903
+          },
+          {
+            "name": "network",
+            "status": "pass",
+            "time_ms": 1076
+          }
+        ],
+        "console_sha256": "d3b58e800ccd5591e6fe077a53e1ca7c310e185523e3f65795d0d67b12c4af6c"
+      }
+    }
+  }
+}
