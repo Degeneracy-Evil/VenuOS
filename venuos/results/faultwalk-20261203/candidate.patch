@@ -1,0 +1,76 @@
+diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs b/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs
+index 96fd263f..bfbb47f1 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs
+@@ -498,7 +498,8 @@ impl FaultPteSnapshot {
+     pub(super) fn capture(pt: &PageTable, va: VirtAddr) -> StarryResult<Self> {
+         match pt.query(va) {
+             Ok((paddr, flags, page_size)) => Ok(Self::Mapped {
+-                paddr,
++                // query translates the exact fault address, including its leaf offset.
++                paddr: paddr - va.align_offset(page_size),
+                 flags,
+                 page_size,
+             }),
+diff --git a/os/StarryOS/kernel/src/mm/aspace/mod.rs b/os/StarryOS/kernel/src/mm/aspace/mod.rs
+index 68b8490f..5a6ed25a 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/mod.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/mod.rs
+@@ -6665,17 +6665,12 @@ impl AddrSpace {
+     /// unit belongs to this VMA and no sibling PTE is still installed.  This
+     /// is the same distinction Linux makes between a none PMD eligible for a
+     /// new THP and a deposited PTE table containing a split folio.
+-    fn fault_transaction_page_size(
++    fn missing_fault_page_size(
+         &self,
+         vaddr: VirtAddr,
+         vma_range: VirtAddrRange,
+         policy_size: usize,
+     ) -> StarryResult<usize> {
+-        match self.pt.query(vaddr) {
+-            Ok((_, _, leaf_size)) => return Ok(leaf_size),
+-            Err(PagingError::NotMapped) => {}
+-            Err(error) => return Err(error.into()),
+-        }
+         if policy_size == PAGE_SIZE_4K {
+             return Ok(PAGE_SIZE_4K);
+         }
+@@ -6768,12 +6763,18 @@ impl AddrSpace {
+         } else {
+             policy_size
+         };
+-        let page_size = match self.fault_transaction_page_size(vaddr, vma.range, policy_size) {
+-            Ok(page_size) => page_size,
+-            Err(error) => {
+-                warn!("could not classify page-fault leaf for {vaddr:?}: {error}");
+-                return Err(FaultResult::Retry);
+-            }
++        let preimage = FaultPteSnapshot::capture(&self.pt, vaddr).map_err(|error| {
++            warn!("could not capture page-fault PTE at {vaddr:?}: {error}");
++            FaultResult::Retry
++        })?;
++        let page_size = match preimage {
++            FaultPteSnapshot::Mapped { page_size, .. } => page_size,
++            FaultPteSnapshot::NotMapped => self
++                .missing_fault_page_size(vaddr, vma.range, policy_size)
++                .map_err(|error| {
++                    warn!("could not classify page-fault leaf for {vaddr:?}: {error}");
++                    FaultResult::Retry
++                })?,
+         };
+         let page_start = vaddr.align_down(page_size);
+         let Some(range) = VirtAddrRange::try_from_start_size(page_start, page_size) else {
+@@ -6788,13 +6789,6 @@ impl AddrSpace {
+             Ok(request) => request,
+             Err(_) => return Err(FaultResult::Unmapped),
+         };
+-        let preimage = match FaultPteSnapshot::capture(&self.pt, page_start) {
+-            Ok(preimage) => preimage,
+-            Err(error) => {
+-                warn!("could not capture page-fault PTE at {page_start:?}: {error}");
+-                return Err(FaultResult::Retry);
+-            }
+-        };
+         let map_plans = if preimage == FaultPteSnapshot::NotMapped {
+             let preferred = match self.pt.plan_map_page(page_start, page_size) {
+                 Ok(plan) => plan,
