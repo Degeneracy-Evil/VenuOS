@@ -1,5 +1,5 @@
 use super::*;
-use crate::blockdev::TransactionCredits;
+use crate::{blockdev::TransactionCredits, cache::inode_table::CachedInode};
 
 /// Mounted ext4 filesystem state.
 ///
@@ -415,8 +415,7 @@ impl Ext4FileSystem {
         block_dev: &mut Jbd2Dev<B>,
         inode_num: InodeNumber,
     ) -> Ext4Result<Ext4Inode> {
-        self.get_inode_record(block_dev, inode_num)
-            .map(|(inode, _)| inode)
+        Ok(self.cached_inode_by_num(block_dev, inode_num)?.inode)
     }
 
     /// Loads one inode and its complete raw record through the inode-table cache.
@@ -425,11 +424,18 @@ impl Ext4FileSystem {
         block_dev: &mut Jbd2Dev<B>,
         inode_num: InodeNumber,
     ) -> Ext4Result<(Ext4Inode, Vec<u8>)> {
-        let (block_num, offset) = self.inode_table_location(inode_num)?;
-        let cached = self
-            .inodetable_cache
-            .get_or_load(block_dev, inode_num, block_num, offset)?;
+        let cached = self.cached_inode_by_num(block_dev, inode_num)?;
         Ok((cached.inode, cached.raw_inode().to_vec()))
+    }
+
+    fn cached_inode_by_num<B: BlockIo>(
+        &mut self,
+        block_dev: &mut Jbd2Dev<B>,
+        inode_num: InodeNumber,
+    ) -> Ext4Result<CachedInode> {
+        let (block_num, offset) = self.inode_table_location(inode_num)?;
+        self.inodetable_cache
+            .get_or_load(block_dev, inode_num, block_num, offset)
     }
 
     /// Resolves immutable mounted table geometry without bitmap or table I/O.

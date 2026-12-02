@@ -257,3 +257,5 @@ BuildStorm 计时的固定口径见 `venuos/BUILDSTORM.md` §6。
 3. Rust 改动跑了 `cargo fmt` + 对应 `cargo xtask clippy`；bug 修复有回归测试且证明过"修前失败、修后通过"。
 4. 文档引用的路径/命令真实存在，命令是实际执行过的。
 5. 提交标题符合第 3 节的分类，正文写清问题、改动与证据。
+
+第 4 节接缝包含 `fs/rsext4/src/ext4/fs.rs`。已解析的 inode 查询与完整磁盘记录查询共享 inode 表定位、缓存和错误处理。

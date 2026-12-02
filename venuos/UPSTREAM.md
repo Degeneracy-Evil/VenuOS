@@ -642,3 +642,7 @@ Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/faul
 ## 75. 热文件短读的临时缓冲区
 
 `CachedFile::read_at` 对有效长度至多 256 字节的读请求在栈上暂存当前页的字节。保持源页解锁后才调用用户目标的写接口，同一份快照会完整消费后才读取下一页。测试沿用真实缓存与可重入的短写目标，核对跨页读到 EOF 的内容和页分配次数。
+
+## rsext4 结构化 inode 读取
+
+`get_inode_by_num` 从原有 inode 表缓存返回已解析的 inode。`get_inode_record` 仍复制完整磁盘记录供扩展字段、校验和等调用者使用。两条路径共享原有位置计算、缓存访问与失败处理。时间采样、挂载选项、元数据写入和 journal 提交逻辑均沿用原路径。
