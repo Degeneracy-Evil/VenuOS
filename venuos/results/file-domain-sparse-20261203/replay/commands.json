@@ -1,0 +1,6 @@
+{
+  "source": "Use b3c9a40b855abe88208d8c6a442fa6628a5ea56b + source.patch.gz. Make a private checkout and install separate Alpine raw images in target/axbuild/rootfs/rootfs-ARCH-alpine.img before reuse.",
+  "red": "In a separate candidate checkout additionally apply replay/red.patch.gz (always propagate allocation failure even after a racing publication). Use the identical RV QEMU command. Require the named sparse_file_shard_retries_oom_and_retains_concurrent_publication panic with text allocation failure after competing publication must reuse the existing group: NoMemory.",
+  "command": "cargo xtask ktest qemu -p starry-kernel --test axtest_kernel --profile release --arch ARCH --config venuos/configs/build-ARCH-qemu-private-read-around-minshall.toml --qemu-config ABSOLUTE_PATH/replay/ktest-ARCH.toml",
+  "green": "On candidate source without the additional red.patch, run both riscv64 and loongarch64 and require the named AXTEST_CASE status=pass, all kernel tests pass, no skipped tests."
+}

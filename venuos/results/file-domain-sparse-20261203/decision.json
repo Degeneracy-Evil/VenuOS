@@ -1,0 +1,22 @@
+{
+  "outcome": "Keep sparse64 as a measured alternative. It resolves the retained-Weak and 256 single-page footprint, with higher native cost than the fixed64 comparison. The pre-registered 5% ceiling failed for 8 workers on both same-file modes. The separate direct production checks in file-domain-sparse-production-20261203 passed their one-worker, split-file, shared-inode and overlapping-page gates. Its small one-crate Cargo comparison had a median +1.10%. Fixed64 and sparse64 therefore each have an independent complete BuildStorm exploratory pair scheduled.",
+  "kernel_tests": {
+    "red-rv": {
+      "summary": [],
+      "sha256": "7f6abdd509399d06c9212ce608164361852e2ce70a96f6bc92a82adf8724bb77"
+    },
+    "green-rv": {
+      "summary": [
+        "AXTEST_SUMMARY pass=257 fail=0 skip=0 total=257"
+      ],
+      "sha256": "38cb8e28041227566a917bda7a8c3c368dc960b11c4e80a38bb05538097d5615"
+    },
+    "green-la": {
+      "summary": [
+        "AXTEST_SUMMARY pass=260 fail=0 skip=0 total=260"
+      ],
+      "sha256": "e06609bd90f3ac9a770c8231d9a14f796e938598be6e86988dffc4f9c839e36e"
+    }
+  },
+  "more": "Use the predecessor file-domain-capacity-20261203 exact memory fixture, and file-domain-contention-20261203 replay/paired.py with the same open8 fixture for native times. Rebuild by applying the archived patch to b3c9a40b855abe88208d8c6a442fa6628a5ea56b and using the original private-read-around-minshall RV64 release config. The native comparison does not include test-only gates or histograms."
+}
