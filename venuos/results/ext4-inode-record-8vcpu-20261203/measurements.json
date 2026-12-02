@@ -1,0 +1,556 @@
+{
+  "source": "cf796b07",
+  "probe": "../ext4-inode-record-20261203",
+  "workload": "Private cold disk, eight pinned vCPUs, three independently booted AB/BA/AB pairs. One metadata worker pinned in the guest. Cargo builds and executes an offline crate four times each boot; exclude the warm-up round.",
+  "screen": {
+    "ratios": [
+      {
+        "open-read-close": 0.9003770592994987,
+        "set-stat": 0.8625448168355417,
+        "stat": 0.797779755723681,
+        "cargo": 1.014760147601476
+      },
+      {
+        "open-read-close": 0.9676505840050763,
+        "set-stat": 0.8198653461634592,
+        "stat": 0.7866382958144933,
+        "cargo": 1.0018416206261511
+      },
+      {
+        "open-read-close": 0.9122583570491175,
+        "set-stat": 0.803267267175805,
+        "stat": 0.7885936730530216,
+        "cargo": 1.013011152416357
+      }
+    ],
+    "paired_medians": {
+      "open-read-close": 0.9122583570491175,
+      "set-stat": 0.8198653461634592,
+      "stat": 0.7885936730530216,
+      "cargo": 1.013011152416357
+    },
+    "eligible": true,
+    "scope": "8 vCPU synthetic metadata and four clean builds, never a full BuildStorm run"
+  },
+  "samples": {
+    "1-control": {
+      "metrics": {
+        "arm": "control",
+        "pair": 1,
+        "inputs": {
+          "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+          "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "rows_ns": {
+          "open-read-close": [
+            55133900,
+            55230200,
+            55256400,
+            55191200,
+            55264000
+          ],
+          "set-stat": [
+            12850800,
+            12818300,
+            15041800,
+            12832200,
+            12827800
+          ],
+          "stat": [
+            2059100,
+            2041500,
+            2003100,
+            1992500,
+            2051900
+          ],
+          "cargo": [
+            17880000000,
+            5400000000,
+            5460000000,
+            5420000000
+          ]
+        },
+        "median_ns": {
+          "open-read-close": 55243300.0,
+          "set-stat": 12830000.0,
+          "stat": 2022300.0,
+          "cargo": 5420000000
+        },
+        "run": "boot-avy21r0q",
+        "serial": "8b35265ef034ca551ef058c8d0a71159edf8b8a9d0fd35d6718811613e825613",
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "exit": 0
+      },
+      "placement": {
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator": [
+          106,
+          108
+        ]
+      },
+      "cold": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      }
+    },
+    "1-candidate": {
+      "metrics": {
+        "arm": "candidate",
+        "pair": 1,
+        "inputs": {
+          "starryos": "8e603a9aeebfdcfb9f0ea0e4dd211af0503462602a4059fd8a111bf7a3b53631",
+          "starryos.bin": "cd532e9f15ec09c854efd30908535074fe2e8563b5ea2c95e5704033551330c7",
+          "starryos.axbt": "befa48455f7fde1e74af54b839f5c6f79911528712ec5e0c683fd191bb51b9bf",
+          "starryos.axks": "4f90e747c4fb25fe94c275b297b9b8602063d45b3c25625c8a48376e2183994e",
+          "starryos.initramfs.cpio": "bafd848913bbdcbbf585f2b3ad4af8c0b283aec562ee5d13888bd99a8135e0d1",
+          "commit": "b9bf3b4c9c662ed73eec9520f9b2b449b561a5824b08b5c8eab832bbb3cd1f6b",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+        },
+        "rows_ns": {
+          "open-read-close": [
+            48857300,
+            48842400,
+            48668900,
+            50881500,
+            50637200
+          ],
+          "set-stat": [
+            11107200,
+            11084100,
+            11064100,
+            11034100,
+            11068800
+          ],
+          "stat": [
+            1616900,
+            1617500,
+            1712700,
+            1603800,
+            1609200
+          ],
+          "cargo": [
+            17960000000,
+            5500000000,
+            5460000000,
+            5630000000
+          ]
+        },
+        "median_ns": {
+          "open-read-close": 49739800.0,
+          "set-stat": 11066450.0,
+          "stat": 1613350.0,
+          "cargo": 5500000000
+        },
+        "run": "boot-lcg9s75o",
+        "serial": "e46c9b9c64868243b8cda7c975b9b3de958b8f88e5b49421e4a56d588f406af5",
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "exit": 0
+      },
+      "placement": {
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator": [
+          106,
+          108
+        ]
+      },
+      "cold": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      }
+    },
+    "2-control": {
+      "metrics": {
+        "arm": "control",
+        "pair": 2,
+        "inputs": {
+          "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+          "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "rows_ns": {
+          "open-read-close": [
+            50107200,
+            50018800,
+            49980800,
+            52153200,
+            52103600
+          ],
+          "set-stat": [
+            12912000,
+            12803100,
+            12803300,
+            12805600,
+            12761600
+          ],
+          "stat": [
+            2045100,
+            2179800,
+            2071900,
+            2004500,
+            2063800
+          ],
+          "cargo": [
+            18440000000,
+            5480000000,
+            5430000000,
+            5430000000
+          ]
+        },
+        "median_ns": {
+          "open-read-close": 51061200.0,
+          "set-stat": 12803200.0,
+          "stat": 2067850.0,
+          "cargo": 5430000000
+        },
+        "run": "boot-oo_05966",
+        "serial": "3a562710f0f64d3909514ef9e57778df038584de8fb42c6661995135ca9037e5",
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "exit": 0
+      },
+      "placement": {
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator": [
+          106,
+          108
+        ]
+      },
+      "cold": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      }
+    },
+    "2-candidate": {
+      "metrics": {
+        "arm": "candidate",
+        "pair": 2,
+        "inputs": {
+          "starryos": "8e603a9aeebfdcfb9f0ea0e4dd211af0503462602a4059fd8a111bf7a3b53631",
+          "starryos.bin": "cd532e9f15ec09c854efd30908535074fe2e8563b5ea2c95e5704033551330c7",
+          "starryos.axbt": "befa48455f7fde1e74af54b839f5c6f79911528712ec5e0c683fd191bb51b9bf",
+          "starryos.axks": "4f90e747c4fb25fe94c275b297b9b8602063d45b3c25625c8a48376e2183994e",
+          "starryos.initramfs.cpio": "bafd848913bbdcbbf585f2b3ad4af8c0b283aec562ee5d13888bd99a8135e0d1",
+          "commit": "b9bf3b4c9c662ed73eec9520f9b2b449b561a5824b08b5c8eab832bbb3cd1f6b",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+        },
+        "rows_ns": {
+          "open-read-close": [
+            48871000,
+            49346500,
+            49401800,
+            49417000,
+            50080400
+          ],
+          "set-stat": [
+            10590800,
+            10500200,
+            10476500,
+            10493600,
+            12793900
+          ],
+          "stat": [
+            1673000,
+            1544400,
+            1591300,
+            1833200,
+            1662000
+          ],
+          "cargo": [
+            17990000000,
+            5410000000,
+            5440000000,
+            5510000000
+          ]
+        },
+        "median_ns": {
+          "open-read-close": 49409400.0,
+          "set-stat": 10496900.0,
+          "stat": 1626650.0,
+          "cargo": 5440000000
+        },
+        "run": "boot-75bixnh4",
+        "serial": "bbd8971e49d4e0106f7e39ad31169a8a2ddc0860cf1db8ce986917945b9bfdaa",
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "exit": 0
+      },
+      "placement": {
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator": [
+          106,
+          108
+        ]
+      },
+      "cold": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      }
+    },
+    "3-control": {
+      "metrics": {
+        "arm": "control",
+        "pair": 3,
+        "inputs": {
+          "commit": "6d98eb8ce8b34c920efc68bc5775a5c029196ee1fbe1f8c03ad609c27971504f",
+          "source.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27",
+          "starryos": "76d0d28a7f3a35a46352c46d282a90c943b03cd11b6c2b1a958609776aabfa8b",
+          "starryos.axbt": "1940f585f7c70f9d3e9ee8e97e838cce4fa687dab25cee98b137a1cf099874a5",
+          "starryos.axks": "6bb0b2f4ad96163bf8011ba833f9b9d093092c4f05b57ae3ac8c56c31eadb654",
+          "starryos.bin": "27ec2c08f95fb8ee71d805b8fab907c8ca8ac4c6e56d002c310707feb55a34b1",
+          "starryos.initramfs.cpio": "2d2779556b068514e50f9857dd5f58b02ebbb336da62e1f0dcf965daac70599e"
+        },
+        "rows_ns": {
+          "open-read-close": [
+            53055900,
+            53324300,
+            53411600,
+            55166900,
+            55095600
+          ],
+          "set-stat": [
+            12973500,
+            12897500,
+            13134000,
+            13140300,
+            13132600
+          ],
+          "stat": [
+            2136300,
+            2100800,
+            2430000,
+            2095800,
+            2163500
+          ],
+          "cargo": [
+            17940000000,
+            5430000000,
+            5380000000,
+            5330000000
+          ]
+        },
+        "median_ns": {
+          "open-read-close": 54253600.0,
+          "set-stat": 13133300.0,
+          "stat": 2132150.0,
+          "cargo": 5380000000
+        },
+        "run": "boot-dtcnqyz5",
+        "serial": "545e70b95c114e220398bdddcbbafa90b01401bed8d2af856969da7dbfcc81e6",
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "exit": 0
+      },
+      "placement": {
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator": [
+          106,
+          108
+        ]
+      },
+      "cold": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      }
+    },
+    "3-candidate": {
+      "metrics": {
+        "arm": "candidate",
+        "pair": 3,
+        "inputs": {
+          "starryos": "8e603a9aeebfdcfb9f0ea0e4dd211af0503462602a4059fd8a111bf7a3b53631",
+          "starryos.bin": "cd532e9f15ec09c854efd30908535074fe2e8563b5ea2c95e5704033551330c7",
+          "starryos.axbt": "befa48455f7fde1e74af54b839f5c6f79911528712ec5e0c683fd191bb51b9bf",
+          "starryos.axks": "4f90e747c4fb25fe94c275b297b9b8602063d45b3c25625c8a48376e2183994e",
+          "starryos.initramfs.cpio": "bafd848913bbdcbbf585f2b3ad4af8c0b283aec562ee5d13888bd99a8135e0d1",
+          "commit": "b9bf3b4c9c662ed73eec9520f9b2b449b561a5824b08b5c8eab832bbb3cd1f6b",
+          "build.toml": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+        },
+        "rows_ns": {
+          "open-read-close": [
+            49114800,
+            48929900,
+            49043000,
+            49943600,
+            49967600
+          ],
+          "set-stat": [
+            10587000,
+            10558600,
+            10465600,
+            10540500,
+            10627200
+          ],
+          "stat": [
+            1645400,
+            1639500,
+            1666000,
+            1698000,
+            1696800
+          ],
+          "cargo": [
+            18420000000,
+            5520000000,
+            5440000000,
+            5450000000
+          ]
+        },
+        "median_ns": {
+          "open-read-close": 49493300.0,
+          "set-stat": 10549550.0,
+          "stat": 1681400.0,
+          "cargo": 5450000000
+        },
+        "run": "boot-b6qo_hxd",
+        "serial": "36f5af99f200457f3a8eb249fa2868d58ed466174e851dd7b71cb2ff4fe4cb78",
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "exit": 0
+      },
+      "placement": {
+        "vcpu": [
+          90,
+          92,
+          94,
+          96,
+          98,
+          100,
+          102,
+          104
+        ],
+        "emulator": [
+          106,
+          108
+        ]
+      },
+      "cold": {
+        "history_bytes": [
+          0,
+          0
+        ],
+        "remaining_bytes": 0
+      }
+    }
+  }
+}

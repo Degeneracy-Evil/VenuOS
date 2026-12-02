@@ -1,0 +1,25 @@
+{
+  "base": "62c25071",
+  "fix": "31ec9c07",
+  "linux_rules": "https://github.com/torvalds/linux/blob/v6.12/fs/namei.c#L2399",
+  "linux_stat": "https://github.com/torvalds/linux/blob/v6.12/fs/stat.c#L302",
+  "native_libc_test": "test-suit/starryos/qemu/system/bugfix-bug-open-trailing-slash/src/main.c",
+  "syscalls": {
+    "rv64": [
+      "newfstatat 79",
+      "statx 291"
+    ],
+    "la64": [
+      "statx 291 (including libc fstatat)"
+    ]
+  },
+  "evidence": {
+    "red-actual-rv64": "766b385efc6d94c78bac759c5321a02c7bdd770ad30659538dd6f3bf20d91ea4",
+    "red-actual-la64": "8c93d238a3b8b07ed730f5bc07577edc4cd1de5ad5b8431e1b80ff6ceba4b49d",
+    "green-rv64": "7fbfd7edf09200608730962fa5544c365dd30196ee5f6ff147df32751bd0536f",
+    "green-la64": "ba3f66ed4dd63c0ed07c4663a2968fa4e8bc660e662855ce8fbe8ae85369b07b",
+    "std": "9d68161c7c3b51eff21f7057722bbadfd564a678b075d80018af6dd523c9fb4b",
+    "clippy": "5123d88f8a1f4ddcac38425c9c81eaaee27aacf1302d8948afbec91bb27e0564",
+    "linux-native": "3e1ea31f8388e26fc5e01324c373c3edaea94fa40075c6064f1c925d1f7604b2"
+  }
+}
