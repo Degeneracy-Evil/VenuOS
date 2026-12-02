@@ -1,0 +1,12 @@
+从本仓库内运行。所需程序为 python3、riscv64-linux-musl-gcc、debugfs、e2fsck、GNU cp 及比赛版 QEMU；共用 venuos/scripts 的 QEMU/QMP 和 venuos/experiments/loopback-tcp/guest.py 的镜像安装。仅在 Linux 6.12.116 RV64 loopback 采 SYN/SYN-ACK、TCP_INFO/TCP_MAXSEG 和两次传输的完整性。Starry 相关限制来自 design.txt 的源码分析；未从此 Linux 探针测得 Starry 或 LA64 行为。
+
+已有原始结果只需离线校验。
+  python3 "$EXPERIMENT/collect.py" --out "$RESULTS"
+
+新一次 RV64 测量需要比赛原盘的冻结清单、已验证 Linux Image 和原工具链。冻结清单中 QEMU/image 的本地路径须指向内容哈希相同的资产。管道实验还需要所选 Starry 冻结的 assets/rv64，以及本机该 NUMA 节点的参考 affinity.json；Linux MTU 实验只用清单中的 QEMU、原盘、资源数和节点。
+  riscv64-linux-musl-gcc -O2 -static -fno-pie -no-pie -Wall -Wextra -Werror -std=c11 "$EXPERIMENT/observe.c" -o "$WORK/mtu-observe"
+  python3 "$EXPERIMENT/run.py" --frozen "$FROZEN" --linux "$LINUX_IMAGE" --probe "$WORK/mtu-observe" --output "$WORK/raw"
+  python3 "$EXPERIMENT/collect.py" --run "$WORK/raw" --out "$WORK/collected"
+  python3 "$EXPERIMENT/collect.py" --out "$WORK/collected"
+
+source.json 记录已用的 C 文件、探针二进制、历史运行器、Linux 源码 tar 和最终 Image 哈希。RV64 Linux 独立配置在 linux.config.gz；解压后的 SHA-256 也登记在 source.json。原版 6.12.116 源树中解压该配置到独立输出目录 .config，按 source.json 设置工具链、KBUILD_BUILD_USER/HOST/VERSION/TIMESTAMP 和原时区 Asia/Shanghai，然后使用 ARCH=riscv CROSS_COMPILE=riscv64-linux-musl- 的 make O=... olddefconfig 和 Image。复核 Image 哈希后方可当作原冻结输入。Starry 竞赛配置和内核资产哈希见 venuos/results/contest-integration-20261202.json。探针走独立的 guest 命令，启动器保留完整串口；私人镜像只比官方原盘增加探针，e2fsck 可修正私有副本元数据。

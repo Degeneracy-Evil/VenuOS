@@ -1,0 +1,44 @@
+范围：IPv4 本机 TCP 分段，比赛配置 RV64。2026-12-02。
+
+Linux
+  Linux 6.12.116 drivers/net/loopback.c:199-203 设 lo 设备 MTU=65536，
+  include/net/ip.h:528 ip_dst_mtu_configured 将 IPv4 路径限制在 65535，
+  net/ipv4/route.c:1353-1365 使用 IPv4/TCP 基本头推导 SYN MSS 上限 65495。
+  tcp_output.c:1831-1862 还依对端 MSS、选项和窗口约束计算当前发送 MSS，
+  tcp.c:4145-4164 分别导出 snd_mss/rcv_mss/advmss。这三项及 TCP_MAXSEG
+  与抓得的 SYN MSS 必须分别记，尤其 fresh/有数据两个时点。之前没有找到冻
+  结 Linux 6.12.116 的这组握手记录。run.sh 在本批冻结官方根镜像的私有副本
+  注入一个小型静态工具，复用已验证的单盘启动方式。附 host-native.log 是宿
+  主 Linux 5.4 的用户态观测，宿主无 CAP_NET_RAW，不能当作 RV64 SYN 证据。
+  普通 read 返回值必须只保证 >0 且 <=请求、最后校验完整字节流；一次收齐或
+  分次返回均合法。抓包仅在新连接的 SYN/SYN-ACK 到达后检查本探针四元组。
+
+Venuos
+  net/ax-net/src/lib.rs:154 持有共享 SocketSet。Router 是单一 Medium::Ip
+  设备；net/ax-net/src/router.rs:1133 的 capabilities 统一报告 1500。
+  smoltcp 0.13.1 src/iface/interface/mod.rs:207-209 初始化缓存 capabilities；
+  :837-838 ip_mtu() 读取缓存。socket/tcp.rs:2236-2239 决定有效 MSS 和
+  Nagle，:2544-2545 限制发送字节数，:2607-2608 构造两个方向的握手宣告。
+  没有 per-socket/per-destination 公共 MSS API。选路在更下游 router.rs:788
+  dispatch 执行，TxToken::consume (:1000) 已把 L3 包写入定长 slot。
+  :975 附近将同一路由的 lo 包复制回 RX。修改 lo 显示值、改写 SYN 选项或
+  只改 ax-net/src/tcp.rs:268,383 的硬编码 TCP_INFO/TCP_MAXSEG 都不能改变
+  三处协议栈分段限制；事后拼包不能改变发送栈 Nagle 的决策。
+
+  consts.rs:16,26 的共享 MTU=1500、队列深度=64；router.rs:499-509 当前
+  全部 TX payload 和共享 RX byte store 各 96,000 B；若全改为 65,536，
+  合计会从 192,000 B 增到 8,388,608 B（+8,196,608 B，未计结构体
+  对齐、元数据）。此外 router.rs:202-204 的每设备 16 包接收缓冲，
+  耗用由 24,000 B 增到 1,048,576 B（每设备 +1,024,576 B）。
+  TUN ingress 仍有物理上限，见 device/tun.rs:192；物理以太网缓冲和
+  路由转发亦以 STANDARD_MTU 为界。UDP/ICMP/raw 和 IPv6 都共享这一接口，
+  全局放宽会影响无关协议，相反只改设备 caps 而保留旧 slot 会越界切片。
+
+决策
+  拒绝在现有公共 API 上立项一个小型纯 ax-net 开关。若后续专门改协议栈，
+  需在 smoltcp 出包/握手前为各目的地址提供有效路由 MTU、确实选中本机 IPv4
+  的两个方向；重路由到新接口必须重新约束每次发送，不能只在 connect 时判；
+  待发数据/重传遵守更新的 PMTU，禁止拿首包 IF 作整个生命周期的证明。
+  同时要为大包按需供给 TX/RX，保留非 lo 的正常有界队列，按真实值上报 ABI，
+  另核握手、数据段、物理 NIC、TUN、小 MTU 和 UDP/ICMP/raw/IPv6 回归。
+  当前不改内核、不与其他 TCP 算法合并；验证 Linux 行为不是此方案的采纳条件。

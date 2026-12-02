@@ -1,0 +1,21 @@
+{
+  "source": "/home/chen/develop/VenuOS/venuos/logs/chen-buildstorm-20261202-MWVhkg/frozen/manifest.json",
+  "linux_kernel": "/home/chen/develop/VenuOS/venuos/logs/chen-buildstorm-20261202-MWVhkg/subsystems/la64-linux-reference/build/arch/loongarch/boot/vmlinux.elf",
+  "assets": {
+    "la64": {
+      "qemu": "/home/chen/opt/qemu-10.0.2/bin/qemu-system-loongarch64",
+      "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+      "image": "/home/chen/sdcard-la-pub.img",
+      "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+      "smp": 12,
+      "memory": "8G",
+      "kernel_sha256": "c080a17a672a8259788c9edf2bb3a705cc54d51460a75e92e2ccd5f53685f2f8"
+    }
+  },
+  "kernel_kind": "linux",
+  "affinity_mode": "qmp-vcpu",
+  "official_workload": false,
+  "requested_node": 1,
+  "measurement": "cagent-linux-reference",
+  "guest_command": "export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; /glibc/busybox mount -t proc proc /proc && /glibc/busybox mount -t sysfs sysfs /sys && /glibc/busybox mkdir -p /dev/pts && /glibc/busybox mount -t devpts devpts /dev/pts && /glibc/busybox ifconfig lo 127.0.0.1 up && cd /glibc && echo CAGENT_LINUX_READY && /glibc/busybox uname -a && /glibc/busybox cat /sys/devices/system/cpu/online && /glibc/busybox cat /sys/class/net/lo/mtu && /bin/bash ./cagent_testcode.sh"
+}

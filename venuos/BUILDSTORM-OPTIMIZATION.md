@@ -83,6 +83,12 @@ RV64 八核三对权限切换的候选／基线中位比分别为单页 1.0341�
 
 在同一 RV64 八核比赛 QEMU 上，三对测量的 1461 B、1517 B 完整传输耗时的候选／对照中位比为 0.0742、0.0613。256 KiB 默认 TCP 三对分别增加 8.90%、6.45%、7.53%。`TCP_NODELAY` 对照的大流也分别增加约 9%、3%、9%，本实验无法把全部回退归因于 Nagle 决策。长流超过既定 5% 上限，保留原发送策略，未为此候选运行 CAgent。压缩包包含 504 个原始样本、外部套接字检查、固定版本依赖和复现工具。解包后运行 `python3 collect.py verify` 可离线重算。[逐对数据与证据摘要](results/loopback-minshall-20261202/results.json) · [源码和原始串口](results/loopback-minshall-20261202/evidence.tar.gz)
 
+### 0.9 双架构 Linux 的 CAgent 参照
+
+使用比赛版 QEMU 10.0.2、同一官方磁盘和相同 vCPU 布局，Linux 6.12.116 的 RV64 与 LA64 各跑三次原版 CAgent，六次均完整通过 10/10，参考分均为 199.1。首次 LA64 准备命令错误地沿用了 RV64 的 `/bin/busybox` 路径，在进入套件前以 127 退出。换用 LA64 官方盘内的 `/glibc/busybox` 后重新启动并采集三轮。六次成绩与原始失败串口均已保存。结合第 0.5 节中 VenuOS 的 8/10，仍需在两架构真实套件上核对每个网络候选能否稳定改善剩余两项。[逐轮判分与输入](results/cagent-linux-reference-20261202/results.json) · [离线重算](results/cagent-linux-reference-20261202/replay.py)
+
+独立的 RV64 Linux 探针在真实回环上观测到设备 MTU 为 65536，IPv4 PMTU 为 65535，SYN 与 SYN-ACK 双方宣告的 MSS 均为 65495。建立连接时两端 `TCP_INFO` 的发送 MSS 为 32741 和 32768，主动端在传输 64 KiB 后变为 41536。当前 Starry 的 smoltcp 在选出回环或物理设备前按共享 MTU 分段。单改 `lo` 的设备展示值无法改变这个行为，全局调大又会影响物理口的帧限制和缓冲大小。本轮未调整 MTU。[握手、套接字与完整串口](results/loopback-mss-linux-20261202/measured/results.json) · [路由与缓冲约束](results/loopback-mss-linux-20261202/design.txt)
+
 ## 1. 负载与测量边界
 
 BuildStorm 测量客户机内完整编译命令的墙钟时间。分析应区分编译器自身的依赖和串行阶段、

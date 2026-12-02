@@ -1,0 +1,127 @@
+{
+  "scope": "One correctness observation on Linux 6.12.116 RV64 lo using the official guest disk and competition QEMU. No Starry capture, latency comparison or guarantee about TCP read boundaries.",
+  "observations": {
+    "kernel": "6.12.116",
+    "arch": "riscv64",
+    "lo_mtu": 65536,
+    "tcp_info": {
+      "fresh": {
+        "active": {
+          "maxseg": 32741,
+          "ip_mtu": 65535,
+          "snd_mss": 32741,
+          "rcv_mss": 536,
+          "advmss": 65483,
+          "pmtu": 65535
+        },
+        "passive": {
+          "maxseg": 32768,
+          "ip_mtu": 65535,
+          "snd_mss": 32768,
+          "rcv_mss": 536,
+          "advmss": 65483,
+          "pmtu": 65535
+        }
+      },
+      "after1517": {
+        "active": {
+          "maxseg": 41536,
+          "ip_mtu": 65535,
+          "snd_mss": 41536,
+          "rcv_mss": 536,
+          "advmss": 65483,
+          "pmtu": 65535
+        },
+        "passive": {
+          "maxseg": 32768,
+          "ip_mtu": 65535,
+          "snd_mss": 32768,
+          "rcv_mss": 1517,
+          "advmss": 65483,
+          "pmtu": 65535
+        }
+      },
+      "after64k": {
+        "active": {
+          "maxseg": 41536,
+          "ip_mtu": 65535,
+          "snd_mss": 41536,
+          "rcv_mss": 536,
+          "advmss": 65483,
+          "pmtu": 65535
+        },
+        "passive": {
+          "maxseg": 32768,
+          "ip_mtu": 65535,
+          "snd_mss": 32768,
+          "rcv_mss": 41536,
+          "advmss": 65483,
+          "pmtu": 65535
+        }
+      }
+    },
+    "streams": {
+      "1517": {
+        "first_read": 1517,
+        "all_bytes_verified": true
+      },
+      "65536": {
+        "first_read": 65536,
+        "all_bytes_verified": true
+      }
+    },
+    "wire": {
+      "syn_mss": 65495,
+      "syn_ack_mss": 65495
+    }
+  },
+  "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+  "linux_sha256": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4",
+  "original_disk_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+  "private_disk_sha256": "eb8e372547da143d23531ef220622052d53b5bdc5a6a74e71827156f14c26457",
+  "probe_sha256": "7650fc824387b3d051ad9e29f4b719effa0c163979bdf4b05478883962f07b82",
+  "source_sha256": "37a606ff2b2697f4ef85764b568caa9261b91028f67394a91df9c5d8e83612ce",
+  "memory": "8G",
+  "smp": 8,
+  "placement": {
+    "node": 1,
+    "vcpu_cpus": [
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104
+    ],
+    "emulator_cpus": [
+      106,
+      108
+    ],
+    "reserved_cpus": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ]
+  },
+  "log": "console.log.gz",
+  "console_sha256": "191738526e8ccbe2a6433a93ff1ec8685da69ee459173b826edb979adf8ee1c3"
+}

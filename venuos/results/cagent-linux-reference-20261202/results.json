@@ -1,0 +1,93 @@
+{
+  "linux": "6.12.116",
+  "linux_tar_sha256": "cb3ed3dfdd47e6ade49dc933db334fd86e24cadee920da612c262b0e9b6a511b",
+  "first_la64_setup_failure": "The RV64 setup path /bin/busybox is absent from the official LA64 disk. It exited before CAgent. The six measured boots use /glibc/busybox on LA64 and /bin/busybox on RV64.",
+  "architectures": {
+    "rv64": {
+      "config_sha256": "1d07d9cae726fca32c6013e102226ad2a2649d994ac31bf0b1d08fa50d2f211b",
+      "kernel": {
+        "sha256": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4",
+        "size": 4926976
+      }
+    },
+    "la64": {
+      "config_sha256": "b23728dab31e112cad99215c58c695ade4153a0b3b9c2f3cf3bbf95006ea359d",
+      "kernel": {
+        "sha256": "c080a17a672a8259788c9edf2bb3a705cc54d51460a75e92e2ccd5f53685f2f8",
+        "size": 7243280
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "00-la64",
+      "arch": "la64",
+      "raw": "raw/00-la64",
+      "serial_sha256": "781ae4bdb24ac6d3430bf4ecdd9309058f31580632cf6609cfd2e25874db005b",
+      "entered_suite": false,
+      "exit": 127,
+      "passed": 0,
+      "score": 0
+    },
+    {
+      "id": "01-la64",
+      "arch": "la64",
+      "raw": "raw/01-la64",
+      "serial_sha256": "148ebf378896951d63af6462c36bb5b8116994372c110ed7474a82f99f6fe100",
+      "entered_suite": true,
+      "exit": 0,
+      "passed": 10,
+      "score": 199.1
+    },
+    {
+      "id": "02-rv64",
+      "arch": "rv64",
+      "raw": "raw/02-rv64",
+      "serial_sha256": "11408dfeefca4c43354afd17b2f49086f99577687b46bdc9e8ee655ff195aa2f",
+      "entered_suite": true,
+      "exit": 0,
+      "passed": 10,
+      "score": 199.1
+    },
+    {
+      "id": "03-rv64",
+      "arch": "rv64",
+      "raw": "raw/03-rv64",
+      "serial_sha256": "2cbe150eeebb2bae1d2be2e998ea786c84701ddfbd4e9b7317f2b1b670280504",
+      "entered_suite": true,
+      "exit": 0,
+      "passed": 10,
+      "score": 199.1
+    },
+    {
+      "id": "04-la64",
+      "arch": "la64",
+      "raw": "raw/04-la64",
+      "serial_sha256": "75dd7bccd3fc788d88b6df9702a3a2ae76fa3861ad23541252baa84271769ec5",
+      "entered_suite": true,
+      "exit": 0,
+      "passed": 10,
+      "score": 199.1
+    },
+    {
+      "id": "05-la64",
+      "arch": "la64",
+      "raw": "raw/05-la64",
+      "serial_sha256": "41874217dd8f55637bfe7cfcfdad456931e68b0ff81e1d02589d045fcce7fb48",
+      "entered_suite": true,
+      "exit": 0,
+      "passed": 10,
+      "score": 199.1
+    },
+    {
+      "id": "06-rv64",
+      "arch": "rv64",
+      "raw": "raw/06-rv64",
+      "serial_sha256": "6f9ee55645038057f37f065b82f3165d725f5ad1a228c714f5265a8507e70a1d",
+      "entered_suite": true,
+      "exit": 0,
+      "passed": 10,
+      "score": 199.1
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "source_sha256": "37a606ff2b2697f4ef85764b568caa9261b91028f67394a91df9c5d8e83612ce",
+  "probe_sha256": "7650fc824387b3d051ad9e29f4b719effa0c163979bdf4b05478883962f07b82",
+  "original_driver_sha256": "47aee5f572e08945ecda2ca49ad76b659964af842f54c65957ed55ea1815063e",
+  "compiler": "riscv64-linux-musl-gcc (GCC) 11.2.1 20211120",
+  "probe_compile_flags": [
+    "-O2",
+    "-static",
+    "-fno-pie",
+    "-no-pie",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-std=c11"
+  ],
+  "linux": {
+    "release": "6.12.116",
+    "source": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.116.tar.xz",
+    "release_sha256": "cb3ed3dfdd47e6ade49dc933db334fd86e24cadee920da612c262b0e9b6a511b",
+    "config_sha256": "1d07d9cae726fca32c6013e102226ad2a2649d994ac31bf0b1d08fa50d2f211b",
+    "Image_sha256": "447002ee91fbb0bd6dfe1b374682782a48f5e7393123f27d69439b63e52114e4",
+    "binutils": "GNU ld 2.37",
+    "KBUILD_BUILD_USER": "chen",
+    "KBUILD_BUILD_HOST": "notebook-8b796d8b-e6b9-4aad-9efc-5a6f16930321-7895d6588b-p8hdw",
+    "KBUILD_BUILD_TIMESTAMP": "Wed Dec  2 03:47:24 CST 2026",
+    "KBUILD_BUILD_VERSION": "1"
+  },
+  "references": {
+    "venuos/experiments/loopback-tcp/guest.py": "b17c83c3ca4edf8b8cdcd0f402c63382146eef059447d517c1a3476751b0855e",
+    "venuos/scripts/run-qemu.sh": "2c1fd8dbb23e87bb929bda98672bbe977b990b0614ed3caa755cfa20b14b96e2",
+    "venuos/scripts/buildstorm-baseline.py": "839451e33d901f5c6c20dcd9bce4730d1e0790d5a759b67956a887fbb606af33",
+    "venuos/scripts/qemu_pinning.py": "5f176f8e1946a2b35109483b69458cdfa69c8075c8bcf3c7b17ade036034d996",
+    "venuos/results/contest-integration-20261202.json": "df1bea0de57b59fd447c7cb275df7e00789d41428d09b7b694c14a2076931aa5"
+  }
+}

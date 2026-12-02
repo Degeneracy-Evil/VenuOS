@@ -1,0 +1,11 @@
+原始串口、原版参考判分器与内核输入
+
+在 VenuOS 检出中执行 python3 venuos/results/cagent-linux-reference-20261202/replay.py，即可从 raw/ 的 gzip 串口重算。results.json 按实际顺序列出七次启动，其中首次 LA64 在准备阶段退出，其他六次均有完整测例组。
+
+重建使用 kernel.org 的 linux-6.12.116.tar.xz（SHA-256 见 results.json）和各架构 linux-musl 交叉编译器。source/ 的 fragment 为请求项，两个 .config.gz 是实际构建配置。RV64 使用 source/rv64-build.sh 和同目录的 rv64.fragment。LA64 使用 source/build.sh 和 la64.fragment，以 LINUX_SOURCE 指向已解压的源码、LINUX_TARBALL 指向原始压缩包。两个构建脚本的输出均在脚本目录的 build/，请分别拷到独立目录执行。每次运行的原始命令、内核与镜像摘要、NUMA 和 vCPU 分配保存在 raw/ 的对应子目录中。
+
+QEMU 重跑使用比赛版 QEMU 10.0.2、官方原盘和含 assets 的冻结 manifest。使用本仓库下的 Linux 运行脚本，显式传入原 manifest 和内核。RV64 的 --kernel 参数为 Linux arch/riscv/boot/Image，LA64 为 arch/loongarch/boot/vmlinux.elf。示例命令如下，实际路径按冻结输入替换。
+
+python3 venuos/results/cagent-linux-reference-20261202/source/run.py --arch la64 --kernel /path/to/vmlinux.elf --frozen /path/to/frozen/manifest.json
+
+测例在磁盘快照的 /glibc 下用 /bin/bash 运行。RV64 与 LA64 磁盘上用于准备挂载及启用 lo 的 busybox 路径不同。两种磁盘的被测脚本和参考判分器均未修改；结果是本机参考分。重新编译时 Linux 的编译主机、时间戳和工具版本会影响二进制摘要，严格复现优先使用已核实摘要的原内核。
