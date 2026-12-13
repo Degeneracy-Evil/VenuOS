@@ -1,0 +1,425 @@
+{
+  "timing": "Original competition QEMU 10.0.2 and guest BuildStorm script. Each boot uses a private cold snapshot. Profiling disabled. Other independent host workloads were running on disjoint cores. Reported elapsed comes from the guest compiler phase. Paired differences alone do not establish mechanism or a contest leaderboard score.",
+  "architectures": {
+    "rv64": {
+      "inputs": {
+        "control": {
+          "kernel_sha256": {
+            "starryos": "176895a1deb0651d0e0626c2a6e50845d28433dab6257514621e5c547fb287f6",
+            "starryos.axbt": "c00f02f0d3061fe4723d3c84fca8670818d4519a7df30f395d3c82dc3d718caa",
+            "starryos.axks": "c9702b350d6e641808b546d0403c8f24f8f3f7ce41cc867cde318c7e7786017c",
+            "starryos.bin": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+            "starryos.initramfs.cpio": "b7c2b83706f3766c72f032f62e4074d3a1808c06dafecf5e38793443bb91f13a"
+          },
+          "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "smp": 8,
+          "memory": "8G"
+        },
+        "candidate": {
+          "kernel_sha256": {
+            "starryos": "174501c0876f61bf4357097a73c53c25e1783cc7dda5cd530c946e432883994c",
+            "starryos.axbt": "921f45ef2907d61303b1138414b0d598a43860b2aa5fb6d00edc2f4003d03c5e",
+            "starryos.axks": "df37a0d9e4978687ebffd6b8b38d46cee48299ee527230af23d5fde8c41eaeda",
+            "starryos.bin": "d30d91ea9fed0082a7c7b2a13ddba58e08b44fa96faa610667375379863f4308",
+            "starryos.initramfs.cpio": "776254609c1a39657bfae288a7da227c26f8158cec19da29431a2b52a3b5e4f5"
+          },
+          "image_sha256": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+          "qemu_sha256": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "smp": 8,
+          "memory": "8G"
+        }
+      },
+      "pairs": {
+        "1": {
+          "control": {
+            "elapsed_s": 689.43,
+            "artifact_bytes": 1681000,
+            "node": 0,
+            "vcpu_cpus": [
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74
+            ],
+            "emulator_cpus": [
+              76,
+              78
+            ],
+            "rss_peak": 2949468160,
+            "mean_cpu_percent": 310.4842150110864,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=689s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "465b1b894f46f673285994e1619f6ead89c08ce6d80019b070efead570851e37"
+          },
+          "candidate": {
+            "elapsed_s": 694.41,
+            "artifact_bytes": 1681000,
+            "node": 0,
+            "vcpu_cpus": [
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74
+            ],
+            "emulator_cpus": [
+              76,
+              78
+            ],
+            "rss_peak": 2913525760,
+            "mean_cpu_percent": 311.04400981956854,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=694s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "4f7b2a4ac74b91440dd4130a4b599216cb8b45748440868e99b81db9cc687166"
+          }
+        },
+        "2": {
+          "control": {
+            "elapsed_s": 694.02,
+            "artifact_bytes": 1681000,
+            "node": 0,
+            "vcpu_cpus": [
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74
+            ],
+            "emulator_cpus": [
+              76,
+              78
+            ],
+            "rss_peak": 2944770048,
+            "mean_cpu_percent": 309.3604918593018,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=694s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "deef575381b0cf97d2818beb4a486a75be5749dbcdfd7445e302493ff01808c1"
+          },
+          "candidate": {
+            "elapsed_s": 702.53,
+            "artifact_bytes": 1681000,
+            "node": 0,
+            "vcpu_cpus": [
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74
+            ],
+            "emulator_cpus": [
+              76,
+              78
+            ],
+            "rss_peak": 2923102208,
+            "mean_cpu_percent": 310.1741155466143,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=703s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "e39972ef7d0795210e0cd22e7103dcd1b3a5cd7d28f5deee5a080e2910d2a7df"
+          }
+        },
+        "3": {
+          "control": {
+            "elapsed_s": 705.79,
+            "artifact_bytes": 1681000,
+            "node": 0,
+            "vcpu_cpus": [
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74
+            ],
+            "emulator_cpus": [
+              76,
+              78
+            ],
+            "rss_peak": 2922426368,
+            "mean_cpu_percent": 314.8598101497619,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=706s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "a564250aa0482fc030b032ec726f275ac49881d6ec0b5bf07f569570f83b8f1e"
+          },
+          "candidate": {
+            "elapsed_s": 697.95,
+            "artifact_bytes": 1681000,
+            "node": 0,
+            "vcpu_cpus": [
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74
+            ],
+            "emulator_cpus": [
+              76,
+              78
+            ],
+            "rss_peak": 2932523008,
+            "mean_cpu_percent": 308.2449297465949,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=riscv64 elapsed=698s baseline=1616s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "e257e14281d996eca16178c8ee3a160dca7d5b816e58c9c9a4ff653be36e3c1d"
+          }
+        }
+      },
+      "ratios": [
+        1.0072233584265262,
+        1.0122618944699,
+        0.9888918800209695
+      ],
+      "median_elapsed_ratio": 1.0072233584265262,
+      "order": [
+        "control then candidate",
+        "candidate then control",
+        "control then candidate"
+      ]
+    },
+    "la64": {
+      "inputs": {
+        "control": {
+          "kernel_sha256": {
+            "starryos": "6c175c1d8591fb48c8c788c4e8f05e88632a7f7fe37ca94db88a84d457802066",
+            "starryos.axbt": "eb0ae2a812da4537d08d0c3934e6ec2fadb13bc6169009d555e7453d90bdcff2",
+            "starryos.axks": "da83c53cf7d4acab20a69ae1cf0b1517def108ce3cd0d7671c628824ce684e83",
+            "starryos.bin": "eb51a061798e23a638ef7c238d44bca257981d36701cf71474c58c9e598ea8cc",
+            "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+            "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+            "starryos.initramfs.cpio": "867279524fda0d7ec0fb5e984a6e8d46adb7642b16bfb07fca16b451a0d0cd24",
+            "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "eb51a061798e23a638ef7c238d44bca257981d36701cf71474c58c9e598ea8cc"
+          },
+          "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+          "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "smp": 12,
+          "memory": "8G"
+        },
+        "candidate": {
+          "kernel_sha256": {
+            "starryos": "e2a98205db2ad68f38ecead52db192ad2cce504fe9c22be219060e6e77d66d13",
+            "starryos.axbt": "44052306d71fc9403887aa6de13495bb11c1bc2a1b81d19e02e330283f80f0dc",
+            "starryos.axks": "a70d3fe0a74b8488a9abba205bbc396ddc95189199fe2534c255f06610d6283b",
+            "starryos.bin": "56950e9fc0ebc3e57475b9d6587af3bb00bce0c99155d55de4a12c30fa8c8f53",
+            "code.fd": "419bfa8cdd8b64dadb4053dc8de04ee3ed3f49c33ed1808df1a757d7a4caab99",
+            "vars-template.fd": "8b634c1e6bd11607850b69111f6c4dbd1583dbbd1460dac72dbacbdc1a4a130a",
+            "starryos.initramfs.cpio": "a7a2ad1aa26d52d87418bc6948a908b8ee2131406d1a5543a114bb5dd8af0334",
+            "esp/EFI/BOOT/BOOTLOONGARCH64.EFI": "56950e9fc0ebc3e57475b9d6587af3bb00bce0c99155d55de4a12c30fa8c8f53"
+          },
+          "image_sha256": "d1410544e677e11efb1c240be6ffb201c89d6de58c9675e73314a696e4cefdc5",
+          "qemu_sha256": "7eb349d25c3a4dc07a221e29fb303350075bc7e5f0e99c70dc27dd208a08807e",
+          "qemu_version": "QEMU emulator version 10.0.2",
+          "smp": 12,
+          "memory": "8G"
+        }
+      },
+      "pairs": {
+        "1": {
+          "control": {
+            "elapsed_s": 548.0,
+            "artifact_bytes": 1714568,
+            "node": 0,
+            "vcpu_cpus": [
+              34,
+              36,
+              38,
+              40,
+              42,
+              44,
+              46,
+              48,
+              50,
+              52,
+              54,
+              56
+            ],
+            "emulator_cpus": [
+              58,
+              86
+            ],
+            "rss_peak": 3685302272,
+            "mean_cpu_percent": 353.26138493781133,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=loongarch64 elapsed=548s baseline=1985s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "31d4fe111680ddc97812f8caa6828a6972a001bf001566b45393dd1c4a7f0e94"
+          },
+          "candidate": {
+            "elapsed_s": 550.59,
+            "artifact_bytes": 1714568,
+            "node": 0,
+            "vcpu_cpus": [
+              34,
+              36,
+              38,
+              40,
+              42,
+              44,
+              46,
+              48,
+              50,
+              52,
+              54,
+              56
+            ],
+            "emulator_cpus": [
+              58,
+              86
+            ],
+            "rss_peak": 3692642304,
+            "mean_cpu_percent": 355.44406872690814,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=loongarch64 elapsed=551s baseline=1985s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "fc4df2c0cf52b3d204206b4b1e826765eff1c227f4008dd9aee88d45077942b7"
+          }
+        },
+        "2": {
+          "control": {
+            "elapsed_s": 577.67,
+            "artifact_bytes": 1714568,
+            "node": 0,
+            "vcpu_cpus": [
+              34,
+              36,
+              38,
+              40,
+              42,
+              44,
+              46,
+              48,
+              50,
+              52,
+              54,
+              56
+            ],
+            "emulator_cpus": [
+              58,
+              86
+            ],
+            "rss_peak": 3660861440,
+            "mean_cpu_percent": 351.737846445659,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=loongarch64 elapsed=578s baseline=1985s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "1311cf30662065f133c56f81c784e10fd0b152916a571977868580c239ecc778"
+          },
+          "candidate": {
+            "elapsed_s": 544.7,
+            "artifact_bytes": 1714568,
+            "node": 0,
+            "vcpu_cpus": [
+              34,
+              36,
+              38,
+              40,
+              42,
+              44,
+              46,
+              48,
+              50,
+              52,
+              54,
+              56
+            ],
+            "emulator_cpus": [
+              58,
+              86
+            ],
+            "rss_peak": 3646058496,
+            "mean_cpu_percent": 352.63015450224924,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=loongarch64 elapsed=545s baseline=1985s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "f5243c6dd45a4a6422dc73cc7ea4b8a8e0ef3adf497f498d8e8c7e85b7788d48"
+          }
+        },
+        "3": {
+          "control": {
+            "elapsed_s": 567.81,
+            "artifact_bytes": 1714568,
+            "node": 0,
+            "vcpu_cpus": [
+              34,
+              36,
+              38,
+              40,
+              42,
+              44,
+              46,
+              48,
+              50,
+              52,
+              54,
+              56
+            ],
+            "emulator_cpus": [
+              58,
+              86
+            ],
+            "rss_peak": 3658985472,
+            "mean_cpu_percent": 353.28329390309955,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=loongarch64 elapsed=568s baseline=1985s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "8a002af952741e8a258ef44245bd81248ce3fcb99edb981200d3f2ae0fe0c47e"
+          },
+          "candidate": {
+            "elapsed_s": 538.21,
+            "artifact_bytes": 1714568,
+            "node": 0,
+            "vcpu_cpus": [
+              34,
+              36,
+              38,
+              40,
+              42,
+              44,
+              46,
+              48,
+              50,
+              52,
+              54,
+              56
+            ],
+            "emulator_cpus": [
+              58,
+              86
+            ],
+            "rss_peak": 3657297920,
+            "mean_cpu_percent": 361.465770381806,
+            "cold_disk_bytes": 0,
+            "judge": "[judge] scripted total = 180.0 / 180.0 (+ doc 20 pts, judged manually) = 200 \n[judge] compile: arch=loongarch64 elapsed=538s baseline=1985s\n[{\"name\": \"buildstorm env toolchain\", \"pass\": 1, \"total\": 1, \"score\": 8.0}, {\"name\": \"buildstorm env minibuild\", \"pass\": 1, \"total\": 1, \"score\": 12.0}, {\"name\": \"buildstorm compile ok\", \"pass\": 1, \"total\": 1, \"score\": 40.0}, {\"name\": \"buildstorm compile time\", \"pass\": 1, \"total\": 1, \"score\": 120.0}]\n",
+            "serial_sha256": "d74c9e1fc3aa03be18a933701008e4be754b8789f4a52e24e43c4b4e3975f242"
+          }
+        }
+      },
+      "ratios": [
+        1.0047262773722627,
+        0.9429258919452284,
+        0.9478698860534335
+      ],
+      "median_elapsed_ratio": 0.9478698860534335,
+      "order": [
+        "control then candidate",
+        "candidate then control",
+        "control then candidate"
+      ]
+    }
+  }
+}

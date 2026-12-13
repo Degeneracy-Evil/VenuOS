@@ -1,0 +1,114 @@
+{
+  "arms": {
+    "control": {
+      "commit": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+      "kernel_sha256": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "config": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml",
+      "image": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99"
+    },
+    "candidate": {
+      "commit": "459b634e2c6d03f89b90e023cabb8e2c402d0f88",
+      "kernel_sha256": "dcc68d940795068138e590ef7eca5afe1750f8fbe015cc0450342ade5054ab9c",
+      "config": "venuos/configs/build-riscv64-qemu-private-read-around-minshall.toml",
+      "image": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99"
+    },
+    "indexed": {
+      "commit": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+      "kernel_sha256": "7cc9468e47cfbf8285b6e8bc548c9d573ce335e0a7b01a1526d0e84bf39dcf5e",
+      "config": "venuos/logs/reference-ports-20261203/close-indexed/build-riscv64.toml",
+      "image": "d74e436522f5946ca17280a7a25f17dbb6604b71fe675bb8a021ce8e849b334c",
+      "qemu": "85f981567e93630a99118066682e2baae2894411fa6dedf6fc4e6dd15150af99"
+    }
+  },
+  "blocks": [
+    {
+      "order": [
+        "control",
+        "candidate",
+        "indexed"
+      ],
+      "seconds": {
+        "control": 704.48,
+        "candidate": 694.0,
+        "indexed": 685.61
+      },
+      "judge": {
+        "control": {
+          "score": 180.0,
+          "serial_sha256": "26dde152d38da4917f7c92b0cc8157a519fedf0978fb5f2139ab20351a7f69ca"
+        },
+        "candidate": {
+          "score": 180.0,
+          "serial_sha256": "6bf1375899e2a19012cec2bc51f5c630083010bdd3b2edfd7696302f3c41a403"
+        },
+        "indexed": {
+          "score": 180.0,
+          "serial_sha256": "c505b105fa13e04528e22ccf912c8baf0702c1ecc7ae1119efb7ae89a494b29b"
+        }
+      },
+      "indexed_over_control": 0.9732142857142857,
+      "indexed_over_exclusive": 0.9879106628242075
+    },
+    {
+      "order": [
+        "candidate",
+        "indexed",
+        "control"
+      ],
+      "seconds": {
+        "candidate": 678.52,
+        "indexed": 701.31,
+        "control": 681.7
+      },
+      "judge": {
+        "candidate": {
+          "score": 180.0,
+          "serial_sha256": "f6524f4f236e8dff97102a8accbca292387b53b8e169dbbb4c3856da135033b4"
+        },
+        "indexed": {
+          "score": 180.0,
+          "serial_sha256": "e509e449bad087a1b55c048fa5d3d08984843f9078ef9e650f1818d744f8a266"
+        },
+        "control": {
+          "score": 180.0,
+          "serial_sha256": "9db4c3d266fba3427c06dd292358952b2863dff21803a58b5194ade4b21962f7"
+        }
+      },
+      "indexed_over_control": 1.0287663194953791,
+      "indexed_over_exclusive": 1.0335878087602428
+    },
+    {
+      "order": [
+        "indexed",
+        "control",
+        "candidate"
+      ],
+      "seconds": {
+        "indexed": 685.49,
+        "control": 688.98,
+        "candidate": 682.25
+      },
+      "judge": {
+        "indexed": {
+          "score": 180.0,
+          "serial_sha256": "1ea0c51a1cd936400477d4b876bda746493edb3f2caaa45d566612293d1a9e98"
+        },
+        "control": {
+          "score": 180.0,
+          "serial_sha256": "4d0d619d8062dd942f7b5bff9d30619920de67942955f4461760782798fd1d0d"
+        },
+        "candidate": {
+          "score": 180.0,
+          "serial_sha256": "a2105879f3125b4c2890edfc6e36092e915e8387fc9535e0b8a6836018622ba2"
+        }
+      },
+      "indexed_over_control": 0.9949345409155563,
+      "indexed_over_exclusive": 1.0047489923048736
+    }
+  ],
+  "median_indexed_over_control": 0.9949345409155563,
+  "median_indexed_over_exclusive": 1.0047489923048736,
+  "order": "Three circular orders on identical CPUs. candidate means the exclusive Arc change, indexed means the old flock-state option; the control is the default competition configuration."
+}

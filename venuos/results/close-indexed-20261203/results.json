@@ -1,0 +1,297 @@
+{
+  "source_feature": "c56cd4cf, on unchanged 31ec9c07 with only starry-kernel/venuos-close-flock-scan enabled",
+  "screen": {
+    "pairs": [
+      {
+        "close_ns": 0.35903134432499234,
+        "read_close": 0.4649247632537167,
+        "dup_close": 0.1751269035532995,
+        "cargo_s": 1.0070778564206269
+      },
+      {
+        "close_ns": 0.38038979614632235,
+        "read_close": 0.48218252466847566,
+        "dup_close": 0.17130026928653863,
+        "cargo_s": 0.9633204633204634
+      },
+      {
+        "close_ns": 0.3440490757810928,
+        "read_close": 0.497698642412563,
+        "dup_close": 0.18992078854153935,
+        "cargo_s": 1.003030303030303
+      }
+    ],
+    "median": {
+      "close_ns": 0.35903134432499234,
+      "read_close": 0.48218252466847566,
+      "dup_close": 0.1751269035532995,
+      "cargo_s": 1.003030303030303
+    },
+    "qualified": true
+  },
+  "boots": [
+    {
+      "control": {
+        "raw": {
+          "close_ns": [
+            211776000.0,
+            208096400.0,
+            206665800.0,
+            206321700.0,
+            206250900.0
+          ],
+          "read_close": [
+            286603700.0,
+            272291800.0,
+            272564400.0,
+            271913900.0,
+            272380200.0
+          ],
+          "dup_close": [
+            79736900.0,
+            79826100.0,
+            80004200.0,
+            79747400.0,
+            79785000.0
+          ],
+          "cargo_s": [
+            16.14,
+            4.92,
+            4.86,
+            4.97
+          ]
+        },
+        "medians": {
+          "close_ns": 206665800.0,
+          "read_close": 272380200.0,
+          "dup_close": 79785000.0,
+          "cargo_s": 4.945
+        },
+        "serial_sha256": "24fc644961771cb6864de135e32f8caeb7fdf99cefd9dd922ca1c9dfb828ad1e"
+      },
+      "candidate": {
+        "raw": {
+          "close_ns": [
+            74199500.0,
+            74950700.0,
+            73285500.0,
+            73053200.0,
+            74536200.0
+          ],
+          "read_close": [
+            138609300.0,
+            126014800.0,
+            128564600.0,
+            125272600.0,
+            126636300.0
+          ],
+          "dup_close": [
+            14305300.0,
+            14053700.0,
+            13969700.0,
+            13936300.0,
+            13972500.0
+          ],
+          "cargo_s": [
+            16.35,
+            4.96,
+            4.95,
+            5.0
+          ]
+        },
+        "medians": {
+          "close_ns": 74199500.0,
+          "read_close": 126636300.0,
+          "dup_close": 13972500.0,
+          "cargo_s": 4.98
+        },
+        "serial_sha256": "9f7c37a1fdba4d6ae5eb665d165ffe47e68fa57ae98243c1913a0b0a7e99ba99"
+      }
+    },
+    {
+      "control": {
+        "raw": {
+          "close_ns": [
+            202331400.0,
+            200692300.0,
+            200374500.0,
+            208636100.0,
+            228849100.0
+          ],
+          "read_close": [
+            258487800.0,
+            259617600.0,
+            258363700.0,
+            259409500.0,
+            257690100.0
+          ],
+          "dup_close": [
+            80943200.0,
+            83824700.0,
+            84359800.0,
+            81091500.0,
+            81103200.0
+          ],
+          "cargo_s": [
+            16.68,
+            5.18,
+            5.18,
+            5.05
+          ]
+        },
+        "medians": {
+          "close_ns": 202331400.0,
+          "read_close": 258487800.0,
+          "dup_close": 81103200.0,
+          "cargo_s": 5.18
+        },
+        "serial_sha256": "7f9cef2e4194cf210c104219be0af06e60a33fd84617a0bcf5c645ed49c04b07"
+      },
+      "candidate": {
+        "raw": {
+          "close_ns": [
+            77936800.0,
+            76964800.0,
+            76853500.0,
+            76629200.0,
+            78411400.0
+          ],
+          "read_close": [
+            124638300.0,
+            124113100.0,
+            123137600.0,
+            132079800.0,
+            132381600.0
+          ],
+          "dup_close": [
+            13857600.0,
+            13893000.0,
+            14000900.0,
+            13862400.0,
+            13970500.0
+          ],
+          "cargo_s": [
+            16.63,
+            4.99,
+            4.99,
+            4.97
+          ]
+        },
+        "medians": {
+          "close_ns": 76964800.0,
+          "read_close": 124638300.0,
+          "dup_close": 13893000.0,
+          "cargo_s": 4.99
+        },
+        "serial_sha256": "662408ace0286d36f1d8e3129717b99c2de1b53574047f8cbfdbcbebbde70448"
+      }
+    },
+    {
+      "control": {
+        "raw": {
+          "close_ns": [
+            221222800.0,
+            221525400.0,
+            213343200.0,
+            213020400.0,
+            216155500.0
+          ],
+          "read_close": [
+            270810700.0,
+            266360700.0,
+            266294700.0,
+            267810900.0,
+            266929400.0
+          ],
+          "dup_close": [
+            92420100.0,
+            74214100.0,
+            74446300.0,
+            74687500.0,
+            74054700.0
+          ],
+          "cargo_s": [
+            16.63,
+            4.96,
+            4.94,
+            4.94
+          ]
+        },
+        "medians": {
+          "close_ns": 216155500.0,
+          "read_close": 266929400.0,
+          "dup_close": 74446300.0,
+          "cargo_s": 4.95
+        },
+        "serial_sha256": "7498ea8478c94821edcc45db1f3957534fc87688fb8f8698ca85ef8a7663054b"
+      },
+      "candidate": {
+        "raw": {
+          "close_ns": [
+            75271100.0,
+            74368100.0,
+            74122900.0,
+            74111200.0,
+            74447100.0
+          ],
+          "read_close": [
+            134656000.0,
+            132850400.0,
+            133483500.0,
+            132789800.0,
+            132750000.0
+          ],
+          "dup_close": [
+            14195600.0,
+            14047200.0,
+            14222000.0,
+            14138900.0,
+            14138000.0
+          ],
+          "cargo_s": [
+            16.3,
+            4.97,
+            4.94,
+            4.96
+          ]
+        },
+        "medians": {
+          "close_ns": 74368100.0,
+          "read_close": 132850400.0,
+          "dup_close": 14138900.0,
+          "cargo_s": 4.965
+        },
+        "serial_sha256": "0ff0bef689017066ca2d68bfbe7180bcb5158193fa2e38b0690199b7edc77912"
+      }
+    }
+  ],
+  "inputs": {
+    "control": {
+      "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+      "binary_sha256": "587386ee97340c89f882268b819d5187c4ccbded7d2e38192e30a39429b209a8",
+      "build_toml_sha256": "01589b14c216acef16f0b81374eb085a3ad6cf504fc63bd1f047b8acf7dede27"
+    },
+    "candidate": {
+      "source": "31ec9c070ef43d7a16e0561149480e76a08e5d76",
+      "binary_sha256": "7cc9468e47cfbf8285b6e8bc548c9d573ce335e0a7b01a1526d0e84bf39dcf5e",
+      "build_toml_sha256": "4ec06d4a64023af29f11f83ee18e755ed0eccd368f802fa50de608946c75f147"
+    }
+  },
+  "cpu": {
+    "vcpu": [
+      140,
+      142,
+      144
+    ],
+    "emulator": [
+      146
+    ],
+    "numa": 1
+  },
+  "workload": "Twelve parked processes. The first guest probe opens then closes an EXT4 file 2048 times per round. The second times opens with a one-byte read before close, then closes duplicate descriptors of a kept description. Both probes and their commands are the same as close-unique-20261203/probe.c and fallback/probe.c. A fresh guest also runs the original small Cargo compiler workload.",
+  "order": [
+    "AB",
+    "BA",
+    "AB"
+  ]
+}
