@@ -204,6 +204,8 @@ def run_round(output, manifest, arch, number, timeout, *, qemu_command=None):
     if pinned:
         prefix = ["python3", str(ROOT / "venuos/scripts/qemu_pinning.py"),
                   "--vcpus", str(TARGETS[arch][1]), "--report", str(affinity_report)]
+        if manifest.get("exclude_cpus"):
+            prefix += ["--exclude-cpus", str(manifest["exclude_cpus"])]
         if manifest["requested_node"] is not None:
             prefix += ["--node", str(manifest["requested_node"])]
         qemu = [*prefix, "--", *qemu]
