@@ -1,0 +1,1687 @@
+{
+  "native": {
+    "images": {
+      "after-1": "14117df4bd17ef27f066aad11875a9f767503862537c411a012bf6a2c6dff853",
+      "before-1": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+      "before-2": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+      "after-2": "14117df4bd17ef27f066aad11875a9f767503862537c411a012bf6a2c6dff853"
+    },
+    "affinity": {
+      "vcpu_cpus": [
+        152,
+        154,
+        156,
+        158,
+        160,
+        162,
+        164,
+        166,
+        168,
+        170,
+        172,
+        174
+      ],
+      "emulator_cpus": [
+        176,
+        178
+      ]
+    },
+    "results": {
+      "normal/1": {
+        "before": {
+          "ms": 87.127,
+          "min": 85.655,
+          "max": 93.858,
+          "faults": 130.0
+        },
+        "after": {
+          "ms": 82.538,
+          "min": 81.457,
+          "max": 89.276,
+          "faults": 130.0
+        },
+        "percent": -5.27,
+        "by_boot": {
+          "before-1": 87.907,
+          "before-2": 86.644,
+          "after-1": 81.918,
+          "after-2": 82.745
+        }
+      },
+      "normal/8": {
+        "before": {
+          "ms": 147.867,
+          "min": 134.403,
+          "max": 196.206,
+          "faults": 137.0
+        },
+        "after": {
+          "ms": 140.037,
+          "min": 125.34,
+          "max": 153.712,
+          "faults": 137.0
+        },
+        "percent": -5.3,
+        "by_boot": {
+          "before-1": 155.369,
+          "before-2": 143.389,
+          "after-1": 135.106,
+          "after-2": 144.942
+        }
+      },
+      "random/1": {
+        "before": {
+          "ms": 126.224,
+          "min": 123.71,
+          "max": 127.048,
+          "faults": 4096.0
+        },
+        "after": {
+          "ms": 125.669,
+          "min": 124.075,
+          "max": 144.533,
+          "faults": 4096.0
+        },
+        "percent": -0.44,
+        "by_boot": {
+          "before-1": 126.472,
+          "before-2": 124.56,
+          "after-1": 128.185,
+          "after-2": 124.312
+        }
+      },
+      "random/8": {
+        "before": {
+          "ms": 1424.387,
+          "min": 1330.289,
+          "max": 1638.976,
+          "faults": 4096.0
+        },
+        "after": {
+          "ms": 1488.414,
+          "min": 1384.456,
+          "max": 1601.221,
+          "faults": 4096.0
+        },
+        "percent": 4.5,
+        "by_boot": {
+          "before-1": 1517.428,
+          "before-2": 1378.843,
+          "after-1": 1469.758,
+          "after-2": 1546.859
+        }
+      }
+    },
+    "reads": {
+      "after-1": [
+        {
+          "condition": "normal/1",
+          "read_ms": 89.276,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 135.82,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1384.456,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 129.25,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.328,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1489.463,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 140.155,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 81.848,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 81.946,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 143.97,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1487.366,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 130.967,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 127.12,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1481.812,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 128.855,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 81.457,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 81.891,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 134.393,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1415.97,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 144.533,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.788,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1457.704,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 125.34,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 83.455,
+          "pgfault": 130
+        }
+      ],
+      "before-1": [
+        {
+          "condition": "normal/1",
+          "read_ms": 88.98,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 144.224,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1453.82,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 127.048,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.261,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1537.634,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 148.711,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.967,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 87.124,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 196.206,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1518.431,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.445,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.719,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1516.425,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 162.026,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 87.131,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 93.858,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 169.913,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1389.161,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.343,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.499,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1638.976,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 146.438,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 88.683,
+          "pgfault": 130
+        }
+      ],
+      "before-2": [
+        {
+          "condition": "normal/1",
+          "read_ms": 89.279,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 147.023,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1359.531,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 125.653,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.479,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1493.27,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 139.756,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 90.143,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.654,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 157.631,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1330.289,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.186,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.641,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1394.459,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 134.403,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.635,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 85.655,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 153.044,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1363.228,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.448,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 123.71,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1394.953,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 137.781,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.198,
+          "pgfault": 130
+        }
+      ],
+      "after-2": [
+        {
+          "condition": "normal/1",
+          "read_ms": 84.648,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 150.315,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1411.037,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.204,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.117,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1601.221,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 148.331,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.556,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.119,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 153.712,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1542.347,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 125.011,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.612,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1596.375,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 135.668,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 84.322,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.52,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 139.92,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1506.296,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.421,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.075,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1551.371,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 141.554,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.933,
+          "pgfault": 130
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "affinity": {
+      "vcpu_cpus": [
+        92,
+        94,
+        96,
+        98,
+        100,
+        102,
+        104,
+        106,
+        108,
+        110,
+        112,
+        114
+      ],
+      "emulator_cpus": [
+        116,
+        118
+      ]
+    },
+    "results": {
+      "metrics-after": {
+        "normal/1": {
+          "mm_apply_wait": {
+            "ms": 0.281,
+            "count": 387.0
+          },
+          "mm_apply_hold": {
+            "ms": 16.596,
+            "count": 387.0
+          },
+          "mm_plan_wait": {
+            "ms": 0.101,
+            "count": 136.0
+          },
+          "mm_plan_hold": {
+            "ms": 1.219,
+            "count": 136.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        },
+        "normal/8": {
+          "mm_apply_wait": {
+            "ms": 504.928,
+            "count": 401.0
+          },
+          "mm_apply_hold": {
+            "ms": 55.794,
+            "count": 401.0
+          },
+          "mm_plan_wait": {
+            "ms": 265.015,
+            "count": 143.0
+          },
+          "mm_plan_hold": {
+            "ms": 2.979,
+            "count": 143.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        },
+        "random/8": {
+          "mm_apply_wait": {
+            "ms": 6769.032,
+            "count": 8191.0
+          },
+          "mm_apply_hold": {
+            "ms": 199.436,
+            "count": 8191.0
+          },
+          "mm_plan_wait": {
+            "ms": 4019.994,
+            "count": 4102.0
+          },
+          "mm_plan_hold": {
+            "ms": 49.669,
+            "count": 4102.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        },
+        "random/1": {
+          "mm_apply_wait": {
+            "ms": 3.485,
+            "count": 8191.0
+          },
+          "mm_apply_hold": {
+            "ms": 24.793,
+            "count": 8191.0
+          },
+          "mm_plan_wait": {
+            "ms": 1.986,
+            "count": 4102.0
+          },
+          "mm_plan_hold": {
+            "ms": 10.93,
+            "count": 4102.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        }
+      },
+      "metrics-before": {
+        "normal/1": {
+          "mm_apply_wait": {
+            "ms": 0.294,
+            "count": 387.0
+          },
+          "mm_apply_hold": {
+            "ms": 26.347,
+            "count": 387.0
+          },
+          "mm_plan_wait": {
+            "ms": 0.122,
+            "count": 136.0
+          },
+          "mm_plan_hold": {
+            "ms": 1.363,
+            "count": 136.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        },
+        "normal/8": {
+          "mm_apply_wait": {
+            "ms": 573.782,
+            "count": 401.0
+          },
+          "mm_apply_hold": {
+            "ms": 60.288,
+            "count": 401.0
+          },
+          "mm_plan_wait": {
+            "ms": 271.087,
+            "count": 143.0
+          },
+          "mm_plan_hold": {
+            "ms": 3.291,
+            "count": 143.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        },
+        "random/8": {
+          "mm_apply_wait": {
+            "ms": 7248.701,
+            "count": 8191.0
+          },
+          "mm_apply_hold": {
+            "ms": 207.184,
+            "count": 8191.0
+          },
+          "mm_plan_wait": {
+            "ms": 4255.796,
+            "count": 4102.0
+          },
+          "mm_plan_hold": {
+            "ms": 56.229,
+            "count": 4102.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        },
+        "random/1": {
+          "mm_apply_wait": {
+            "ms": 3.775,
+            "count": 8191.0
+          },
+          "mm_apply_hold": {
+            "ms": 25.878,
+            "count": 8191.0
+          },
+          "mm_plan_wait": {
+            "ms": 2.081,
+            "count": 4102.0
+          },
+          "mm_plan_hold": {
+            "ms": 11.279,
+            "count": 4102.0
+          },
+          "fault_retry": {
+            "ms": 0.0,
+            "count": 0.0
+          }
+        }
+      }
+    },
+    "images": {
+      "metrics-after": "02745c8131450472e678e7b816b15e252b18813c4cb42da6b59c1c5f4d73e9a3",
+      "metrics-before": "aeb1ff23e35222079179d47e362529989868de6097c651ddf960219f9a967178"
+    }
+  },
+  "scope": {
+    "baseline_revision": "494f1c52302a132add7d1382e176c9d3dff36a8b",
+    "candidate_head": "6bfaa1aa1f9026f766e93d74752440f14713e835",
+    "candidate_preexisting_mm_diff_sha256": "15cfaf88bd797b2a7055efa16696be2b5c61a12c4d0020ff37cebe31bd1dcbe7",
+    "candidate_apply_diff_sha256": "9ce46610c8f2b092e09e87a185d5d5b9ca1516a95abd26d9fd3ec00a4a04e487",
+    "workload_sha256": "db02b2c260bb34d08a0f55b23dcfd9230ce431818ab00c0941abb52619dba98b",
+    "native_qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+    "build_config": "venuos/configs/build-riscv64-qemu-private-read-around.toml",
+    "guests": "12 vCPU, 8 GiB, first read of a private file mapping of 4096 warm 4 KiB pages",
+    "metrics_scope": "Whole guest, two windows per condition on each kernel. Waits overlap across threads."
+  },
+  "batch_only_control": {
+    "affinity": {
+      "vcpu_cpus": [
+        120,
+        122,
+        124,
+        126,
+        128,
+        130,
+        132,
+        134,
+        136,
+        138,
+        140,
+        142
+      ],
+      "emulator_cpus": [
+        144,
+        146
+      ]
+    },
+    "images": {
+      "batch-1": "08c546315e8f7d2a4e8b6355711872fb8267918076bc7ccf5ca79ef14c4c4b10",
+      "all-1": "14117df4bd17ef27f066aad11875a9f767503862537c411a012bf6a2c6dff853",
+      "base-control-1": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+      "base-control-2": "ac7dbb4e037c74b2913d4c222ccca48a41024c3ea00499d84bcc792cad8d975a",
+      "all-2": "14117df4bd17ef27f066aad11875a9f767503862537c411a012bf6a2c6dff853",
+      "batch-2": "08c546315e8f7d2a4e8b6355711872fb8267918076bc7ccf5ca79ef14c4c4b10"
+    },
+    "results": {
+      "normal/1": {
+        "by_boot_ms": {
+          "batch-1": 83.267,
+          "all-1": 81.752,
+          "base-control-1": 86.318,
+          "base-control-2": 86.337,
+          "all-2": 80.882,
+          "batch-2": 82.505
+        },
+        "base-control": 86.318,
+        "batch": 83.027,
+        "all": 81.11
+      },
+      "normal/8": {
+        "by_boot_ms": {
+          "batch-1": 141.605,
+          "all-1": 134.528,
+          "base-control-1": 144.469,
+          "base-control-2": 150.009,
+          "all-2": 130.845,
+          "batch-2": 132.388
+        },
+        "base-control": 149.162,
+        "batch": 137.826,
+        "all": 132.947
+      },
+      "random/1": {
+        "by_boot_ms": {
+          "batch-1": 130.278,
+          "all-1": 123.241,
+          "base-control-1": 125.219,
+          "base-control-2": 127.088,
+          "all-2": 120.767,
+          "batch-2": 128.468
+        },
+        "base-control": 126.445,
+        "batch": 129.99,
+        "all": 121.763
+      },
+      "random/8": {
+        "by_boot_ms": {
+          "batch-1": 1445.194,
+          "all-1": 1406.178,
+          "base-control-1": 1382.329,
+          "base-control-2": 1517.927,
+          "all-2": 1359.802,
+          "batch-2": 1364.86
+        },
+        "base-control": 1438.237,
+        "batch": 1419.097,
+        "all": 1391.483
+      }
+    },
+    "reads": {
+      "batch-1": [
+        {
+          "condition": "normal/1",
+          "read_ms": 85.37,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 138.797,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1362.367,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 131.062,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 130.657,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1437.929,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 136.854,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 83.214,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.103,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 144.412,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1432.139,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 130.069,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 129.851,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1452.459,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 135.459,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.84,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 85.639,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 152.305,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1483.79,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 130.487,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 129.912,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1526.52,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 146.076,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 83.321,
+          "pgfault": 130
+        }
+      ],
+      "all-1": [
+        {
+          "condition": "normal/1",
+          "read_ms": 84.376,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 146.271,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1344.469,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 125.103,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 122.43,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1463.479,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 128.838,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 81.309,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 80.847,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 140.16,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1411.844,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.052,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 121.761,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1518.948,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 120.848,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 84.421,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 80.431,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 134.972,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1382.455,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 122.105,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 125.666,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1400.512,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 134.083,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.196,
+          "pgfault": 130
+        }
+      ],
+      "base-control-1": [
+        {
+          "condition": "normal/1",
+          "read_ms": 89.334,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 179.42,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1378.063,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 132.404,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 127.566,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1471.076,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 132.748,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.317,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.197,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 138.601,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1313.522,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.885,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 125.183,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1386.595,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 150.336,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.35,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 85.788,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 166.454,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1288.763,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 125.255,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 124.939,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1415.154,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 135.727,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.319,
+          "pgfault": 130
+        }
+      ],
+      "base-control-2": [
+        {
+          "condition": "normal/1",
+          "read_ms": 88.372,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 152.578,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1369.355,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 129.513,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 127.473,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1534.309,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 135.977,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 86.787,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 88.737,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 152.03,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1528.037,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 127.809,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.702,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1507.816,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 141.832,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 85.79,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 85.396,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 156.462,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1461.321,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.187,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 126.178,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1581.609,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 147.988,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 85.886,
+          "pgfault": 130
+        }
+      ],
+      "all-2": [
+        {
+          "condition": "normal/1",
+          "read_ms": 85.378,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 129.878,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1306.552,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 121.766,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 121.418,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1419.101,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 131.812,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 81.402,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 80.425,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 143.346,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1350.478,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 120.303,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 120.675,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1369.126,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 125.875,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 80.911,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 80.736,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 170.406,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1286.495,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 120.759,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 120.775,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1421.705,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 122.579,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 80.854,
+          "pgfault": 130
+        }
+      ],
+      "batch-2": [
+        {
+          "condition": "normal/1",
+          "read_ms": 83.755,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 134.398,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1315.523,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 127.781,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 127.999,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1460.689,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 128.947,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.463,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.431,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 141.522,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1371.845,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 130.349,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 130.256,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1353.341,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 130.379,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.546,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 82.306,
+          "pgfault": 130
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 144.227,
+          "pgfault": 137
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1357.874,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 128.779,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/1",
+          "read_ms": 128.157,
+          "pgfault": 4096
+        },
+        {
+          "condition": "random/8",
+          "read_ms": 1406.056,
+          "pgfault": 4096
+        },
+        {
+          "condition": "normal/8",
+          "read_ms": 119.473,
+          "pgfault": 137
+        },
+        {
+          "condition": "normal/1",
+          "read_ms": 84.533,
+          "pgfault": 130
+        }
+      ]
+    }
+  },
+  "verification": {
+    "ktest-riscv64": {
+      "cases_passed": 256,
+      "console_sha256": "60ccfaefb02169f102463b1421e27d2b1e15ef59f9df2fc6a12a9ade97c55f80"
+    },
+    "ktest-la64": {
+      "cases_passed": 259,
+      "console_sha256": "0180c8f0918771eda2d218c0f758ff94c0e532e4400c52dadc80f94598ee2f57"
+    },
+    "clippy": 172,
+    "rv64_mm": {
+      "markers": [
+        "FAULT_SCALE_PASS",
+        "MICRO_ALL_PASSED",
+        "RSS_PROBE_PASS",
+        "MM-REGRESSION-DONE"
+      ],
+      "console_sha256": "2df3a30c415339843f5bfc3bb3a66fa947ff29afbb026e90b35ecb8c67d42472"
+    },
+    "buildstorm_rv64": {
+      "score": 180,
+      "elapsed_s": 690.56,
+      "bytes": 1681000,
+      "qemu": "competition 10.0.2",
+      "affinity": {
+        "vcpu_cpus": [
+          152,
+          154,
+          156,
+          158,
+          160,
+          162,
+          164,
+          166
+        ],
+        "emulator_cpus": [
+          168,
+          170
+        ]
+      },
+      "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+      "console_sha256": "a81dd129c7c9e54dead966e495db8e032671e1bf00718f99b7272c9a26bf7c56"
+    }
+  }
+}

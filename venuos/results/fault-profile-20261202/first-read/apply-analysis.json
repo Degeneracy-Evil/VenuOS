@@ -1,0 +1,309 @@
+{
+  "checkout": "6bfaa1aa1f9026f766e93d74752440f14713e835",
+  "qemu": "10.0.2-stlbps",
+  "qemu_sha256": "fd06fc48621ee070a0ab32425c636616a3da7e5e2c875012f3b02ab57a694704",
+  "guest_vcpus": 12,
+  "guest_ram_gib": 8,
+  "source": {
+    "native_config": "venuos/configs/build-riscv64-qemu-private-read-around.toml",
+    "metrics_config": "instrumented-build.toml",
+    "workload": "workload.c.gz",
+    "qperf_samples": "qperf.bin.gz"
+  },
+  "metrics_image_sha256": "779211f1cbc1c0e8b59f8b9691a1d7c745e10f531db380536731c6950cf6377b",
+  "metrics_affinity": {
+    "vcpu": [
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110,
+      112,
+      114
+    ],
+    "emulator": [
+      116,
+      118
+    ]
+  },
+  "native_affinity": {
+    "vcpu": [
+      152,
+      154,
+      156,
+      158,
+      160,
+      162,
+      164,
+      166,
+      168,
+      170,
+      172,
+      174
+    ],
+    "emulator": [
+      176,
+      178
+    ]
+  },
+  "native_boot_order": [
+    "A1",
+    "B1",
+    "B2",
+    "A2"
+  ],
+  "policy_images": {
+    "A1": {
+      "policy": "A",
+      "offset": 15252986,
+      "original": "af2a2d448b8dec7ee7832373c7e24e80914b70fa3c44a7058c307ed266508e9d",
+      "boot": "af2a2d448b8dec7ee7832373c7e24e80914b70fa3c44a7058c307ed266508e9d",
+      "changed": 0
+    },
+    "B1": {
+      "policy": "B",
+      "offset": 15252986,
+      "original": "af2a2d448b8dec7ee7832373c7e24e80914b70fa3c44a7058c307ed266508e9d",
+      "boot": "8ff3a03f1a5442094adeca353027ae61b1a31cb08d41a0e6835e1e166784d804",
+      "changed": 1
+    },
+    "B2": {
+      "policy": "B",
+      "offset": 15252986,
+      "original": "af2a2d448b8dec7ee7832373c7e24e80914b70fa3c44a7058c307ed266508e9d",
+      "boot": "8ff3a03f1a5442094adeca353027ae61b1a31cb08d41a0e6835e1e166784d804",
+      "changed": 1
+    },
+    "A2": {
+      "policy": "A",
+      "offset": 15252986,
+      "original": "af2a2d448b8dec7ee7832373c7e24e80914b70fa3c44a7058c307ed266508e9d",
+      "boot": "af2a2d448b8dec7ee7832373c7e24e80914b70fa3c44a7058c307ed266508e9d",
+      "changed": 0
+    }
+  },
+  "elapsed_medians_ms": {
+    "normal-1": {
+      "A": 86.536,
+      "B": 87.60499999999999,
+      "B_change_percent": 1.2353240269945331,
+      "by_boot": {
+        "A1": 86.646,
+        "B1": 88.562,
+        "B2": 86.657,
+        "A2": 86.1425
+      }
+    },
+    "normal-8": {
+      "A": 144.3365,
+      "B": 136.3135,
+      "B_change_percent": -5.558538554004011,
+      "by_boot": {
+        "A1": 142.37099999999998,
+        "B1": 141.01749999999998,
+        "B2": 135.91250000000002,
+        "A2": 144.3365
+      }
+    },
+    "random-1": {
+      "A": 124.31049999999999,
+      "B": 142.28,
+      "B_change_percent": 14.455335631342493,
+      "by_boot": {
+        "A1": 124.4935,
+        "B1": 144.0275,
+        "B2": 141.5145,
+        "A2": 124.1075
+      }
+    },
+    "random-8": {
+      "A": 1389.1175,
+      "B": 1077.592,
+      "B_change_percent": -22.42614465658952,
+      "by_boot": {
+        "A1": 1372.1985,
+        "B1": 1077.5430000000001,
+        "B2": 1100.1770000000001,
+        "A2": 1397.422
+      }
+    }
+  },
+  "metrics_per_window_medians": {
+    "normal-1": {
+      "mm_plan": {
+        "wait_ms": 0.1092,
+        "hold_ms": 1.2359,
+        "events": 136.0
+      },
+      "leaf_admit": {
+        "wait_ms": 0.0791,
+        "hold_ms": 0.5413,
+        "events": 123.0
+      },
+      "leaf_publish": {
+        "wait_ms": 0.0761,
+        "hold_ms": 0.8008,
+        "events": 123.0
+      },
+      "mm_apply": {
+        "wait_ms": 0.03,
+        "hold_ms": 0.8962,
+        "events": 13.0
+      },
+      "batch_plan": {
+        "wait_ms": 0.1219,
+        "hold_ms": 8.3961,
+        "events": 128.0
+      },
+      "batch_apply": {
+        "wait_ms": 0.1051,
+        "hold_ms": 23.2032,
+        "events": 128.0
+      },
+      "drain_after_first_mutex": {
+        "ms": 0.0,
+        "events": 0.0
+      },
+      "admissions_with_peer": 0.0,
+      "admissions_without_peer": 123.0,
+      "retry_events": 0.0
+    },
+    "normal-8": {
+      "mm_plan": {
+        "wait_ms": 278.8591,
+        "hold_ms": 2.9637,
+        "events": 143.0
+      },
+      "leaf_admit": {
+        "wait_ms": 134.8923,
+        "hold_ms": 1.0257,
+        "events": 130.0
+      },
+      "leaf_publish": {
+        "wait_ms": 30.5833,
+        "hold_ms": 0.8442,
+        "events": 41.0
+      },
+      "mm_apply": {
+        "wait_ms": 80.581,
+        "hold_ms": 8.6555,
+        "events": 102.0
+      },
+      "batch_plan": {
+        "wait_ms": 186.8429,
+        "hold_ms": 10.9828,
+        "events": 128.0
+      },
+      "batch_apply": {
+        "wait_ms": 262.4522,
+        "hold_ms": 36.2489,
+        "events": 128.0
+      },
+      "drain_after_first_mutex": {
+        "ms": 219.52190000000002,
+        "events": 128.0
+      },
+      "admissions_with_peer": 5.0,
+      "admissions_without_peer": 36.0,
+      "retry_events": 0.0
+    },
+    "random-8": {
+      "mm_plan": {
+        "wait_ms": 3569.0955,
+        "hold_ms": 45.5224,
+        "events": 4102.0
+      },
+      "leaf_admit": {
+        "wait_ms": 3109.5078,
+        "hold_ms": 27.5148,
+        "events": 4089.0
+      },
+      "leaf_publish": {
+        "wait_ms": 2582.465,
+        "hold_ms": 60.0585,
+        "events": 3303.5
+      },
+      "mm_apply": {
+        "wait_ms": 695.5752,
+        "hold_ms": 55.5588,
+        "events": 798.5
+      },
+      "batch_plan": {
+        "wait_ms": 0.0,
+        "hold_ms": 0.0,
+        "events": 0.0
+      },
+      "batch_apply": {
+        "wait_ms": 0.0,
+        "hold_ms": 0.0,
+        "events": 0.0
+      },
+      "drain_after_first_mutex": {
+        "ms": 66.07249999999999,
+        "events": 50.5
+      },
+      "admissions_with_peer": 2785.5,
+      "admissions_without_peer": 518.0,
+      "retry_events": 0.0
+    },
+    "random-1": {
+      "mm_plan": {
+        "wait_ms": 1.904,
+        "hold_ms": 11.445,
+        "events": 4102.0
+      },
+      "leaf_admit": {
+        "wait_ms": 2.0811,
+        "hold_ms": 7.324,
+        "events": 4089.0
+      },
+      "leaf_publish": {
+        "wait_ms": 1.8379,
+        "hold_ms": 21.5928,
+        "events": 4089.0
+      },
+      "mm_apply": {
+        "wait_ms": 0.0146,
+        "hold_ms": 0.4649,
+        "events": 13.0
+      },
+      "batch_plan": {
+        "wait_ms": 0.0,
+        "hold_ms": 0.0,
+        "events": 0.0
+      },
+      "batch_apply": {
+        "wait_ms": 0.0,
+        "hold_ms": 0.0,
+        "events": 0.0
+      },
+      "drain_after_first_mutex": {
+        "ms": 0.0,
+        "events": 0.0
+      },
+      "admissions_with_peer": 0.0,
+      "admissions_without_peer": 4089.0,
+      "retry_events": 0.0
+    }
+  },
+  "scope": "Whole-guest per-window sums; two windows per condition. mm_apply is the exclusive fallback only. Drain overlaps lock waits. All four native boots use 24 rounds with 6 per condition and checksum 522240.",
+  "batch_profile_samples": {
+    "read-1-normal": {
+      "apply_read_batch": 100,
+      "prepare_read_batch": 221,
+      "finish_read_batch": 3
+    },
+    "read-8-normal": {
+      "prepare_read_batch": 419,
+      "finish_read_batch": 16,
+      "apply_read_batch": 124,
+      "outer_or_unattributed": 58
+    }
+  },
+  "observations_sha256": "fc979cf4064e78f0a4e7ce01f1078fba6e3b811d5d33bd951d521bff1e8db337"
+}
