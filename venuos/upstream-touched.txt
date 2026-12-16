@@ -102,6 +102,7 @@ os/StarryOS/kernel/src/mm/aspace/backend/mod.rs
 os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
 fs/ax-fs-ng/src/file/mod.rs
 os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around.rs
+# Apply lock duration, see UPSTREAM.md section 74.
 os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch.rs
 os/StarryOS/kernel/src/mm/aspace/lifecycle/fault_around/batch/apply.rs
 test-suit/starryos/venuos-elf-interpreter/
@@ -159,6 +160,7 @@ memory/page-table-generic/src/table.rs
 memory/page-table-generic/tests/huge_split.rs
 os/StarryOS/kernel/src/entry.rs
 os/StarryOS/kernel/src/mm/aspace/lifecycle/lazy_reclaim_axtest.rs
+# Leaf admission and drain, see UPSTREAM.md sections 74 and 75.
 os/StarryOS/kernel/src/mm/aspace/lifecycle/leaf.rs
 os/StarryOS/kernel/src/pseudofs/usbfs/mod.rs
 os/StarryOS/kernel/src/task/futex.rs

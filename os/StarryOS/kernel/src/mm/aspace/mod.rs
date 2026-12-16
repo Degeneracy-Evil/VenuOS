@@ -531,7 +531,6 @@ struct AppliedHugeSplit {
     old_slot: Arc<MappingSlot>,
     child_keys: Vec<MappingSlotKey>,
     child_slots: Vec<Arc<MappingSlot>>,
-    previous_mapping_slots: BTreeMap<MappingSlotKey, Arc<MappingSlot>>,
 }
 
 #[derive(Clone, Copy)]
@@ -1191,7 +1190,7 @@ impl AddrSpace {
     }
 
     /// Splits only huge leaves crossed by a mutation boundary.  Allocation of
-    /// child MappingSlots and the replacement BTreeMap happens before the PTE
+    /// child MappingSlots and their map entries happens before the PTE
     /// stripe is acquired; apply itself consumes the leaf's deposited table and
     /// publishes one rmap/refcount cardinality change.
     fn apply_partial_huge_splits(
@@ -1350,28 +1349,60 @@ impl AddrSpace {
             child_slots.push(Arc::new(child));
         }
 
-        // Build the published slot root before touching the materialized page
-        // table. BTreeMap has no fallible reserve API on this toolchain.
-        let mut next_mapping_slots = self.mapping_slots.clone();
-        let removed = next_mapping_slots
-            .remove(&old_key)
-            .ok_or(StarryError::BadState)?;
-        if !Arc::ptr_eq(&removed, &old_slot) {
+        // The address-space writer owns the slot index throughout the split.
+        // Stage only the new keys before taking the PTE stripe. Keep the first
+        // key occupied so both publication and rollback can replace it in place.
+        if child_keys[0] != old_key
+            || self
+                .mapping_slots
+                .range(child_keys[1]..=child_keys[child_count - 1])
+                .next()
+                .is_some()
+        {
             return Err(StarryError::BadState);
         }
-        for (key, slot) in child_keys.iter().copied().zip(child_slots.iter().cloned()) {
-            if next_mapping_slots.insert(key, slot).is_some() {
-                return Err(StarryError::BadState);
-            }
+        for (key, child) in child_keys.iter().zip(&child_slots).skip(1) {
+            self.mapping_slots.insert(*key, child.clone());
         }
+        let installed = match self.install_huge_split(
+            block_range,
+            old_key,
+            &old_slot,
+            &child_keys,
+            &child_slots,
+        ) {
+            Ok(installed) => installed,
+            Err(error) => {
+                for key in &child_keys[1..] {
+                    self.mapping_slots.remove(key);
+                }
+                return Err(error);
+            }
+        };
+        self.mapping_slots.insert(old_key, child_slots[0].clone());
+        Ok(AppliedHugeSplit {
+            installed,
+            old_slot,
+            child_keys,
+            child_slots,
+        })
+    }
 
+    fn install_huge_split(
+        &mut self,
+        block_range: VirtAddrRange,
+        old_key: MappingSlotKey,
+        old_slot: &MappingSlot,
+        child_keys: &[MappingSlotKey],
+        child_slots: &[Arc<MappingSlot>],
+    ) -> StarryResult<InstalledHugeSplit> {
         // THP split grows one rmap entry into 512. Reserve any replacement
         // backing store and claim capacity before taking the PTE stripe; apply
         // below only changes keys under the IRQ-saving graph lock.
         let old_keys = [old_key];
         let mut graph_reservation = old_slot
             .page
-            .prepare_mapping_graph_replace(&old_keys, &child_keys)
+            .prepare_mapping_graph_replace(&old_keys, child_keys)
             .map_err(|error| match error {
                 MappingGraphError::ResourceExhausted | MappingGraphError::RefOverflow => {
                     StarryError::NoMemory
@@ -1428,7 +1459,7 @@ impl AddrSpace {
 
         if let Err(graph_error) = old_slot.page.replace_mapping_graph_reserved(
             &old_keys,
-            &child_keys,
+            child_keys,
             &mut graph_reservation,
         ) {
             let restored = pt.restore_huge_split(installed);
@@ -1459,7 +1490,7 @@ impl AddrSpace {
         }
 
         let mut published_children = 0usize;
-        for child in &child_slots {
+        for child in child_slots {
             if !child.publish_after_graph_replace() {
                 break;
             }
@@ -1473,7 +1504,7 @@ impl AddrSpace {
             }
             let graph_restored = old_slot
                 .page
-                .replace_mapping_graph_reserved(&child_keys, &old_keys, &mut graph_reservation)
+                .replace_mapping_graph_reserved(child_keys, &old_keys, &mut graph_reservation)
                 .is_ok();
             let restored = pt.restore_huge_split(installed);
             let (deposit_restored, orphaned) = match restored {
@@ -1495,15 +1526,7 @@ impl AddrSpace {
 
         drop(stripe);
         drop(graph_reservation);
-        let previous_mapping_slots =
-            core::mem::replace(&mut self.mapping_slots, next_mapping_slots);
-        Ok(AppliedHugeSplit {
-            installed,
-            old_slot,
-            child_keys,
-            child_slots,
-            previous_mapping_slots,
-        })
+        Ok(installed)
     }
 
     fn rollback_applied_huge_splits(&mut self, mut splits: Vec<AppliedHugeSplit>) -> bool {
@@ -1565,7 +1588,10 @@ impl AddrSpace {
             if !slots_restored || !deposit_restored {
                 return false;
             }
-            self.mapping_slots = split.previous_mapping_slots;
+            for key in &split.child_keys[1..] {
+                self.mapping_slots.remove(key);
+            }
+            self.mapping_slots.insert(old_key, split.old_slot);
         }
         true
     }

@@ -621,3 +621,15 @@ LA64 同权限保护仅在 `venuos/` 新配置中启用已有 `venuos-mprotect-u
 ## 72. 私有可写文件映射的读窗口
 
 Starry 的 `Cargo.toml`、`mm/aspace/{vma.rs,backend/{mod,cow}.rs,lifecycle/fault_around.rs,lifecycle/fault_around/batch.rs}` 接入单独启用的读邻页策略。新配置与原调优配置可分别构建，便于比较逐页安装与缓存预装。[私有文件读窗口](FAULT-CONCURRENCY-20261201.md#62-私有文件读窗口)
+
+## 73. 部分大页拆分的映射槽回滚
+
+`mm/aspace/mod.rs` 在原地址空间写锁内暂存新子槽，拆分回执按大页范围恢复槽索引。`mm/aspace/backend/cow.rs` 的发布失败测试覆盖同一次解除映射的两个拆分边界和范围外大页。两条路径均已登记在 `upstream-touched.txt`。[调用来源与双架构验证](MADVISE-20261203.md)
+
+## 74. 缺页安装的锁等待
+
+`lifecycle/fault_around/batch{.rs,/apply.rs}` 在获取 MM 锁前为批次预留反向映射容量。批次在锁内记录已消费 provider 份额的连续前缀，锁外释放前缀中的载荷并取消剩余份额。`lifecycle/leaf.rs` 在准入前预留容量，提交成功时在 MM 锁内清除该叶项的活跃位，最后退出的叶项按结构写者的登记情况在锁外唤醒。失败路径继续持有叶项租约直至撤回和失效处理结束。改动复用第 79 和 80 项接缝及现有部分提交回滚、异页并发测试。[锁耗时与修改依据](FAULT-PROFILE-20261202.md#23-批次安装与逐页发布)
+
+## 75. 缺页准入与发布共用锁
+
+`lifecycle/leaf.rs` 在 `try_lock` 发现 MM 锁忙、且准入时没有其他活跃叶项的情况下，复用准入锁校验 backing、写入 PTE 并提交映射元数据。反向映射容量先在锁外预留。发布结束后交还 MM 锁，失败时由叶项租约继续保护描述符，直到撤回和 TLB 失效完成。现有异页安装回归同时覆盖分段与合并提交。[策略对照](FAULT-PROFILE-20261202.md#26-准入锁交接对照)
