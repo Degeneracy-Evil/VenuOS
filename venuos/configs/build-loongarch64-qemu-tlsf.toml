@@ -1,0 +1,14 @@
+# Experimental BS-01 allocator variant; keep the competition driver/boot shape.
+# ax-alloc/build.rs selects TLSF when both allocator features are enabled.
+target = "loongarch64-unknown-none-softfloat"
+log = "Warn"
+features = [
+  "axplat-dyn/efi",
+  "ax-driver/nvme",
+  "ax-driver/virtio-blk-pci",
+  "ax-driver/virtio-net",
+  "ax-driver/virtio-gpu",
+  "ax-driver/virtio-input",
+  "ax-driver/virtio-socket",
+  "starry-kernel/tlsf",
+]
