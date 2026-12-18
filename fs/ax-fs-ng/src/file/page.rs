@@ -133,7 +133,7 @@ impl PageCache {
         self.frame.lock_bytes()
     }
 
-    pub(super) fn copy_range_to(&self, source: Range<usize>, mut dst: BorrowedCursor<'_, u8>) {
+    pub(super) fn copy_range_to(&self, source: Range<usize>, mut dst: BorrowedCursor<'_>) {
         let bytes = self.frame.lock_bytes();
         dst.append(&bytes[source]);
     }
@@ -193,7 +193,7 @@ impl CachedPageBacking {
     }
 
     /// Copies one complete page to exclusively borrowed resident storage.
-    pub fn copy_to(&self, mut destination: BorrowedCursor<'_, u8>) -> VfsResult<()> {
+    pub fn copy_to(&self, mut destination: BorrowedCursor<'_>) -> VfsResult<()> {
         if destination.capacity() != PAGE_SIZE {
             return Err(VfsError::InvalidInput);
         }

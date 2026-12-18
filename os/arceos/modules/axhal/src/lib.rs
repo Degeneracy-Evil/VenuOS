@@ -129,32 +129,29 @@ pub use ax_cpu as cpu;
 pub use ax_plat::init::init_later_secondary;
 pub use ax_plat::{init::init_later, platform::platform_name};
 
-core::cfg_select! {
-    all(target_arch = "aarch64", feature = "hv") => {
-        /// Kernel translation regime selected by the platform's EL2 handoff.
-        pub use ax_cpu::mmu::El2 as KernelMmu;
-    }
-    _ => {
-        /// Kernel translation regime selected by the native platform handoff.
-        pub use ax_cpu::mmu::Native as KernelMmu;
-    }
-}
+#[cfg(all(target_arch = "aarch64", feature = "hv"))]
+/// Kernel translation regime selected by the platform's EL2 handoff.
+pub use ax_cpu::mmu::El2 as KernelMmu;
+#[cfg(not(all(target_arch = "aarch64", feature = "hv")))]
+/// Kernel translation regime selected by the native platform handoff.
+pub use ax_cpu::mmu::Native as KernelMmu;
 
 fn init_cpu_traps() {
-    core::cfg_select! {
-        all(target_arch = "aarch64", feature = "hv") => {
-            // SAFETY: someboot's hypervisor handoff retains non-VHE EL2,
-            // masks IRQs and installs the runtime CPU anchor before HAL init.
-            unsafe { ax_cpu::boot::El2::init_trap() };
-        }
-        target_arch = "aarch64" => {
-            // SAFETY: the normal handoff enters EL1 on the high kernel mapping
-            // with IRQs masked and the runtime CPU anchor already installed.
-            unsafe { ax_cpu::boot::El1::init_trap() };
-        }
-        _ => {
-            ax_cpu::boot::init_trap();
-        }
+    #[cfg(all(target_arch = "aarch64", feature = "hv"))]
+    {
+        // SAFETY: someboot's hypervisor handoff retains non-VHE EL2,
+        // masks IRQs and installs the runtime CPU anchor before HAL init.
+        unsafe { ax_cpu::boot::El2::init_trap() };
+    }
+    #[cfg(all(target_arch = "aarch64", not(feature = "hv")))]
+    {
+        // SAFETY: the normal handoff enters EL1 on the high kernel mapping
+        // with IRQs masked and the runtime CPU anchor already installed.
+        unsafe { ax_cpu::boot::El1::init_trap() };
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        ax_cpu::boot::init_trap();
     }
 }
 

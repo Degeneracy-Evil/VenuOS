@@ -247,7 +247,7 @@ impl SealedHandoff {
         }
         flush_instruction_cache();
         // SAFETY: the caller guarantees executable EFI code and its lifetime.
-        let entry: extern "efiapi" fn(Handle, *const c_void) -> Status =
+        let entry: extern "C" fn(Handle, *const c_void) -> Status =
             unsafe { core::mem::transmute(address) };
         let status = entry(handle, normalize_system_table(system as *const c_void));
         if status == Status::SUCCESS {

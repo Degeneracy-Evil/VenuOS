@@ -37,16 +37,16 @@ impl Read for Repeat {
     }
 
     #[inline]
-    fn read_buf(&mut self, mut buf: BorrowedCursor<'_, u8>) -> Result<()> {
+    fn read_buf(&mut self, mut buf: BorrowedCursor<'_>) -> Result<()> {
         // SAFETY: No uninit bytes are being written.
         unsafe { buf.as_mut() }.write_filled(self.byte);
         // SAFETY: the entire unfilled portion of buf has been initialized.
-        unsafe { buf.advance(buf.capacity()) };
+        buf.advance(buf.capacity());
         Ok(())
     }
 
     #[inline]
-    fn read_buf_exact(&mut self, buf: BorrowedCursor<'_, u8>) -> Result<()> {
+    fn read_buf_exact(&mut self, buf: BorrowedCursor<'_>) -> Result<()> {
         self.read_buf(buf)
     }
 

@@ -83,27 +83,20 @@ pub enum HandoffError {
     Firmware(usize),
 }
 
-cfg_select! {
-    all(feature = "efi-handoff", target_os = "uefi") => {
-        mod uefi_protocol;
-        mod firmware;
-        pub(crate) mod transaction;
-        pub use firmware::PreparedHandoff;
-    }
-    all(feature = "efi-handoff", efi, target_arch = "loongarch64") => {
-        pub(crate) mod transaction;
-        pub use crate::efi_stub::loongarch64::handoff::{PreparedHandoff, SealedHandoff};
-    }
-    all(
-        test,
-        target_arch = "x86_64",
-        not(target_os = "uefi"),
-        feature = "boot-resources"
-    ) => {
-        mod uefi_protocol;
-    }
-    _ => {}
-}
+#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
+mod uefi_protocol;
+#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
+mod firmware;
+#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
+pub(crate) mod transaction;
+#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
+pub use firmware::PreparedHandoff;
+#[cfg(all(feature = "efi-handoff", efi, target_arch = "loongarch64"))]
+pub(crate) mod transaction;
+#[cfg(all(feature = "efi-handoff", efi, target_arch = "loongarch64"))]
+pub use crate::efi_stub::loongarch64::handoff::{PreparedHandoff, SealedHandoff};
+#[cfg(all(test, target_arch = "x86_64", not(target_os = "uefi"), feature = "boot-resources"))]
+mod uefi_protocol;
 
 /// Application metadata from the validated inherited EFI transaction.
 /// The data is copied into this image before the shared firmware record is reused.
@@ -195,11 +188,13 @@ pub fn reclaimed_memory() -> &'static [ReclaimedMemory] {
 }
 /// Whether the receiver has irreversibly replaced the previous execution context.
 pub fn takeover_completed() -> bool {
-    cfg_select! {
-        all(efi, target_arch = "loongarch64", not(target_os = "uefi")) => {
-            received::loongarch64::takeover_completed()
-        }
-        _ => false,
+    #[cfg(all(efi, target_arch = "loongarch64", not(target_os = "uefi")))]
+    {
+        received::loongarch64::takeover_completed()
+    }
+    #[cfg(not(all(efi, target_arch = "loongarch64", not(target_os = "uefi"))))]
+    {
+        false
     }
 }
 /// A consumed archive's completed transfer into the general allocator, if any.

@@ -1,0 +1,1822 @@
+diff --git a/components/axcpu/src/arch/mod.rs b/components/axcpu/src/arch/mod.rs
+index a5ce3b5b..a04f2985 100644
+--- a/components/axcpu/src/arch/mod.rs
++++ b/components/axcpu/src/arch/mod.rs
+@@ -1,23 +1,21 @@
+ //! Compile-time CPU backend selection.
+ 
+-core::cfg_select! {
+-    target_arch = "x86_64" => {
+-        pub(crate) mod x86_64;
+-        pub(crate) use x86_64 as current;
+-    }
+-    target_arch = "aarch64" => {
+-        pub(crate) mod aarch64;
+-        pub(crate) use aarch64 as current;
+-    }
+-    target_arch = "riscv64" => {
+-        pub(crate) mod riscv64;
+-        pub(crate) use riscv64 as current;
+-    }
+-    target_arch = "loongarch64" => {
+-        pub(crate) mod loongarch64;
+-        pub(crate) use loongarch64 as current;
+-    }
+-}
++#[cfg(target_arch = "x86_64")]
++pub(crate) mod x86_64;
++#[cfg(target_arch = "x86_64")]
++pub(crate) use x86_64 as current;
++#[cfg(target_arch = "aarch64")]
++pub(crate) mod aarch64;
++#[cfg(target_arch = "aarch64")]
++pub(crate) use aarch64 as current;
++#[cfg(target_arch = "riscv64")]
++pub(crate) mod riscv64;
++#[cfg(target_arch = "riscv64")]
++pub(crate) use riscv64 as current;
++#[cfg(target_arch = "loongarch64")]
++pub(crate) mod loongarch64;
++#[cfg(target_arch = "loongarch64")]
++pub(crate) use loongarch64 as current;
+ 
+ #[cfg(not(any(
+     target_arch = "x86_64",
+diff --git a/components/axcpu/src/interrupt.rs b/components/axcpu/src/interrupt.rs
+index b45fe0d0..37493067 100644
+--- a/components/axcpu/src/interrupt.rs
++++ b/components/axcpu/src/interrupt.rs
+@@ -9,14 +9,14 @@ pub use crate::arch::current::interrupt::*;
+ /// The caller must restore the saved state on the same CPU in nested order.
+ #[inline]
+ pub fn save_and_disable_irqs() -> bool {
+-    core::cfg_select! {
+-        any(target_arch = "riscv64", target_arch = "loongarch64") => {
+-            crate::arch::current::interrupt::save_and_disable_irqs_native()
+-        }
+-        any(target_arch = "aarch64", target_arch = "x86_64") => {
+-            let enabled = irqs_enabled();
+-            disable_irqs();
+-            enabled
+-        }
++    #[cfg(any(target_arch = "riscv64", target_arch = "loongarch64"))]
++    {
++        crate::arch::current::interrupt::save_and_disable_irqs_native()
++    }
++    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
++    {
++        let enabled = irqs_enabled();
++        disable_irqs();
++        enabled
+     }
+ }
+diff --git a/components/axcpu/src/mmu.rs b/components/axcpu/src/mmu.rs
+index 08dec77e..497d0cc7 100644
+--- a/components/axcpu/src/mmu.rs
++++ b/components/axcpu/src/mmu.rs
+@@ -9,14 +9,10 @@ pub use crate::arch::current::asm::{
+ #[cfg(target_arch = "riscv64")]
+ pub use crate::arch::current::mmu::{enable_svvptc, svvptc_available};
+ 
+-cfg_select! {
+-    target_arch = "riscv64" => {
+-        use crate::arch::current::asm::update_mmu_cache_new_mapping as publish_new_mapping;
+-    }
+-    _ => {
+-        use crate::arch::current::asm::update_mmu_cache as publish_new_mapping;
+-    }
+-}
++#[cfg(target_arch = "riscv64")]
++use crate::arch::current::asm::update_mmu_cache_new_mapping as publish_new_mapping;
++#[cfg(not(target_arch = "riscv64"))]
++use crate::arch::current::asm::update_mmu_cache as publish_new_mapping;
+ 
+ /// Hardware translation state installed while the caller owns its page tables.
+ /// Software identities, tag generations and mapping epochs belong to the runtime.
+diff --git a/components/axio/src/buffered/bufreader/buffer.rs b/components/axio/src/buffered/bufreader/buffer.rs
+index ed205546..1dadaa49 100644
+--- a/components/axio/src/buffered/bufreader/buffer.rs
++++ b/components/axio/src/buffered/bufreader/buffer.rs
+@@ -122,12 +122,13 @@ impl Buffer {
+             // SAFETY: `self.initialized` is only set after `self.buf` was
+             // fully initialized, and once `self.buf` is fully initialized
+             // no part will become uninitialized.
+-            unsafe { buf.set_init() };
++            let cap = buf.capacity();
++            unsafe { buf.set_init(cap) };
+         }
+ 
+         reader.read_buf(buf.unfilled())?;
+         self.filled += buf.len();
+-        self.initialized = buf.is_init();
++        self.initialized = buf.init_len() == buf.capacity();
+         Ok(buf.len())
+     }
+ 
+@@ -156,14 +157,15 @@ impl Buffer {
+                 // SAFETY: `self.initialized` is only set after `self.buf` was
+                 // fully initialized, and once `self.buf` is fully initialized
+                 // no part will become uninitialized.
+-                unsafe { buf.set_init() };
++                let cap = buf.capacity();
++            unsafe { buf.set_init(cap) };
+             }
+ 
+             let result = reader.read_buf(buf.unfilled());
+ 
+             self.pos = 0;
+             self.filled = buf.len();
+-            self.initialized = buf.is_init();
++            self.initialized = buf.init_len() == buf.capacity();
+ 
+             result?;
+         }
+diff --git a/components/axio/src/buffered/bufreader/mod.rs b/components/axio/src/buffered/bufreader/mod.rs
+index 7e99170c..e6a6b3b7 100644
+--- a/components/axio/src/buffered/bufreader/mod.rs
++++ b/components/axio/src/buffered/bufreader/mod.rs
+@@ -147,7 +147,7 @@ impl<R: ?Sized + Read> Read for BufReader<R> {
+         Ok(nread)
+     }
+ 
+-    fn read_buf(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, mut cursor: BorrowedCursor<'_>) -> Result<()> {
+         // If we don't have any buffered data and we're doing a massive read
+         // (larger than our internal buffer), bypass our internal buffer
+         // entirely.
+@@ -181,7 +181,7 @@ impl<R: ?Sized + Read> Read for BufReader<R> {
+         crate::default_read_exact(self, buf)
+     }
+ 
+-    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_>) -> Result<()> {
+         if self
+             .buf
+             .consume_with(cursor.capacity(), |claimed| cursor.append(claimed))
+diff --git a/components/axio/src/iobuf/ext.rs b/components/axio/src/iobuf/ext.rs
+index ab3c3d2a..31fe468f 100644
+--- a/components/axio/src/iobuf/ext.rs
++++ b/components/axio/src/iobuf/ext.rs
+@@ -37,7 +37,7 @@ where
+     let mut read_buf = [MaybeUninit::uninit(); DEFAULT_BUF_SIZE];
+ 
+     let limit = read_buf.len().min(size_limit);
+-    let mut buf: BorrowedBuf<'_, u8> = (&mut read_buf[..limit]).into();
++    let mut buf: BorrowedBuf<'_> = (&mut read_buf[..limit]).into();
+ 
+     reader.read_buf(buf.unfilled())?;
+ 
+@@ -118,7 +118,7 @@ impl IoBufMutSpec for &mut [u8] {
+ 
+ macro_rules! read_from_vec_impl {
+     ($buf:ident, $reader:ident) => {{
+-        let mut read_buf: BorrowedBuf<'_, u8> = $buf.spare_capacity_mut().into();
++        let mut read_buf: BorrowedBuf<'_> = $buf.spare_capacity_mut().into();
+         let result = $reader.read_buf(read_buf.unfilled());
+         let bytes_read = read_buf.len();
+         unsafe {
+@@ -136,7 +136,7 @@ impl IoBufMutSpec for Vec<u8> {
+     }
+ }
+ 
+-impl IoBufMutSpec for BorrowedCursor<'_, u8> {
++impl IoBufMutSpec for BorrowedCursor<'_> {
+     fn read_from<R: Read + ?Sized>(&mut self, reader: &mut R) -> Result<usize> {
+         let before = self.written();
+         reader.read_buf(self.reborrow())?;
+diff --git a/components/axio/src/iobuf/impls.rs b/components/axio/src/iobuf/impls.rs
+index 379bcae7..c3dfeec5 100644
+--- a/components/axio/src/iobuf/impls.rs
++++ b/components/axio/src/iobuf/impls.rs
+@@ -86,7 +86,7 @@ impl IoBufMut for VecDeque<u8> {
+     }
+ }
+ 
+-impl IoBufMut for BorrowedCursor<'_, u8> {
++impl IoBufMut for BorrowedCursor<'_> {
+     #[inline]
+     fn remaining_mut(&self) -> usize {
+         self.capacity()
+diff --git a/components/axio/src/lib.rs b/components/axio/src/lib.rs
+index 0d1ec8d2..cbfaa985 100644
+--- a/components/axio/src/lib.rs
++++ b/components/axio/src/lib.rs
+@@ -1,8 +1,8 @@
+ #![doc = include_str!("../README.md")]
+ #![cfg_attr(not(doc), no_std)]
+-#![feature(core_io)]
+ #![feature(core_io_borrowed_buf)]
+-#![feature(borrowed_buf_init)]
++#![feature(maybe_uninit_slice)]
++#![feature(unsigned_signed_diff)]
+ #![feature(maybe_uninit_fill)]
+ #![feature(min_specialization)]
+ #![warn(missing_docs)]
+diff --git a/components/axio/src/read/impls.rs b/components/axio/src/read/impls.rs
+index 6fa3a24b..3a00dca0 100644
+--- a/components/axio/src/read/impls.rs
++++ b/components/axio/src/read/impls.rs
+@@ -19,12 +19,12 @@ impl<R: Read + ?Sized> Read for &mut R {
+     }
+ 
+     #[inline]
+-    fn read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+         (**self).read_buf(cursor)
+     }
+ 
+     #[inline]
+-    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+         (**self).read_buf_exact(cursor)
+     }
+ 
+@@ -88,12 +88,12 @@ impl<R: Read + ?Sized> Read for Box<R> {
+     }
+ 
+     #[inline]
+-    fn read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+         (**self).read_buf(cursor)
+     }
+ 
+     #[inline]
+-    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+         (**self).read_buf_exact(cursor)
+     }
+ 
+@@ -191,7 +191,7 @@ impl Read for &[u8] {
+     }
+ 
+     #[inline]
+-    fn read_buf(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, mut cursor: BorrowedCursor<'_>) -> Result<()> {
+         let amt = cmp::min(cursor.capacity(), self.len());
+         let (a, b) = self.split_at(amt);
+ 
+@@ -202,7 +202,7 @@ impl Read for &[u8] {
+     }
+ 
+     #[inline]
+-    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_>) -> Result<()> {
+         if cursor.capacity() > self.len() {
+             // Append everything we can to the cursor.
+             cursor.append(self);
+@@ -286,7 +286,7 @@ impl Read for VecDeque<u8> {
+     }
+ 
+     #[inline]
+-    fn read_buf(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+         let (ref mut front, _) = self.as_slices();
+         let n = cmp::min(cursor.capacity(), front.len());
+         Read::read_buf(front, cursor)?;
+@@ -295,7 +295,7 @@ impl Read for VecDeque<u8> {
+     }
+ 
+     #[inline]
+-    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_>) -> Result<()> {
+         let len = cursor.capacity();
+         let (front, back) = self.as_slices();
+ 
+diff --git a/components/axio/src/read/mod.rs b/components/axio/src/read/mod.rs
+index e2d7f7a7..02376a91 100644
+--- a/components/axio/src/read/mod.rs
++++ b/components/axio/src/read/mod.rs
+@@ -26,19 +26,19 @@ pub fn default_read_exact<R: Read + ?Sized>(this: &mut R, mut buf: &mut [u8]) ->
+ }
+ 
+ /// Default [`Read::read_buf`] implementation.
+-pub fn default_read_buf<F>(read: F, mut cursor: BorrowedCursor<'_, u8>) -> Result<()>
++pub fn default_read_buf<F>(read: F, mut cursor: BorrowedCursor<'_>) -> Result<()>
+ where
+     F: FnOnce(&mut [u8]) -> Result<usize>,
+ {
+-    let n = read(cursor.ensure_init())?;
+-    cursor.advance_checked(n);
++    let n = read(cursor.ensure_init().init_mut())?;
++    cursor.advance(n);
+     Ok(())
+ }
+ 
+ /// Default [`Read::read_buf_exact`] implementation.
+ pub fn default_read_buf_exact<R: Read + ?Sized>(
+     this: &mut R,
+-    mut cursor: BorrowedCursor<'_, u8>,
++    mut cursor: BorrowedCursor<'_>,
+ ) -> Result<()> {
+     while cursor.capacity() > 0 {
+         let prev_written = cursor.written();
+@@ -126,7 +126,7 @@ pub fn default_read_to_end<R: Read + ?Sized>(
+         let mut spare = buf.spare_capacity_mut();
+         let buf_len = spare.len().min(max_read_size);
+         spare = &mut spare[..buf_len];
+-        let mut read_buf: BorrowedBuf<'_, u8> = spare.into();
++        let mut read_buf: BorrowedBuf<'_> = spare.into();
+ 
+         // Note that we don't track already initialized bytes here, but this is fine
+         // because we explicitly limit the read size
+@@ -141,7 +141,7 @@ pub fn default_read_to_end<R: Read + ?Sized>(
+         };
+ 
+         let bytes_read = cursor.written();
+-        let is_init = read_buf.is_init();
++        let is_init = read_buf.init_len() == read_buf.capacity();
+ 
+         // SAFETY: BorrowedBuf's invariants mean this much memory is initialized.
+         unsafe {
+@@ -245,14 +245,14 @@ pub trait Read {
+     /// Pull some bytes from this source into the specified buffer.
+     ///
+     /// This method makes it possible to return both data and an error but it is advised against.
+-    fn read_buf(&mut self, buf: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, buf: BorrowedCursor<'_>) -> Result<()> {
+         default_read_buf(|b| self.read(b), buf)
+     }
+ 
+     /// Reads the exact number of bytes required to fill `cursor`.
+     ///
+     /// If this function returns an error, all bytes read will be appended to `cursor`.
+-    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+         default_read_buf_exact(self, cursor)
+     }
+ 
+diff --git a/components/axio/src/utils/chain.rs b/components/axio/src/utils/chain.rs
+index 04bb4ab1..a2b5a01a 100644
+--- a/components/axio/src/utils/chain.rs
++++ b/components/axio/src/utils/chain.rs
+@@ -63,7 +63,7 @@ impl<T: Read, U: Read> Read for Chain<T, U> {
+         self.second.read(buf)
+     }
+ 
+-    fn read_buf(&mut self, mut buf: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, mut buf: BorrowedCursor<'_>) -> Result<()> {
+         if buf.capacity() == 0 {
+             return Ok(());
+         }
+diff --git a/components/axio/src/utils/copy.rs b/components/axio/src/utils/copy.rs
+index 1fb85ab3..dadd91dd 100644
+--- a/components/axio/src/utils/copy.rs
++++ b/components/axio/src/utils/copy.rs
+@@ -36,7 +36,7 @@ where
+     W: Write + ?Sized,
+ {
+     let buf: &mut [_] = &mut [MaybeUninit::uninit(); DEFAULT_BUF_SIZE];
+-    let mut buf: BorrowedBuf<'_, u8> = buf.into();
++    let mut buf: BorrowedBuf<'_> = buf.into();
+ 
+     let mut len = 0;
+ 
+@@ -202,11 +202,12 @@ impl<I: Write + ?Sized> BufferedWriterSpec for BufWriter<I> {
+ 
+         loop {
+             let buf = self.buffer_mut();
+-            let mut read_buf: BorrowedBuf<'_, u8> = buf.spare_capacity_mut().into();
++            let mut read_buf: BorrowedBuf<'_> = buf.spare_capacity_mut().into();
+ 
+             if init {
+                 // SAFETY: init is either 0 or the init_len from the previous iteration.
+-                unsafe { read_buf.set_init() };
++                let cap = read_buf.capacity();
++                unsafe { read_buf.set_init(cap) };
+             }
+ 
+             if read_buf.capacity() >= DEFAULT_BUF_SIZE {
+@@ -219,7 +220,7 @@ impl<I: Write + ?Sized> BufferedWriterSpec for BufWriter<I> {
+                             return Ok(len);
+                         }
+ 
+-                        init = read_buf.is_init();
++                        init = read_buf.init_len() == read_buf.capacity();
+                         len += bytes_read as u64;
+ 
+                         // SAFETY: BorrowedBuf guarantees all of its filled bytes are init
+diff --git a/components/axio/src/utils/cursor.rs b/components/axio/src/utils/cursor.rs
+index 56a49884..8163ccff 100644
+--- a/components/axio/src/utils/cursor.rs
++++ b/components/axio/src/utils/cursor.rs
+@@ -153,7 +153,7 @@ where
+         result
+     }
+ 
+-    fn read_buf(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, mut cursor: BorrowedCursor<'_>) -> Result<()> {
+         let prev_written = cursor.written();
+ 
+         Read::read_buf(&mut Cursor::split(self).1, cursor.reborrow())?;
+@@ -163,7 +163,7 @@ where
+         Ok(())
+     }
+ 
+-    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, mut cursor: BorrowedCursor<'_>) -> Result<()> {
+         let prev_written = cursor.written();
+ 
+         let result = Read::read_buf_exact(&mut Cursor::split(self).1, cursor.reborrow());
+diff --git a/components/axio/src/utils/empty.rs b/components/axio/src/utils/empty.rs
+index 6a2e38e0..84eabf0d 100644
+--- a/components/axio/src/utils/empty.rs
++++ b/components/axio/src/utils/empty.rs
+@@ -37,12 +37,12 @@ impl Read for Empty {
+     }
+ 
+     #[inline]
+-    fn read_buf(&mut self, _cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, _cursor: BorrowedCursor<'_>) -> Result<()> {
+         Ok(())
+     }
+ 
+     #[inline]
+-    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, cursor: BorrowedCursor<'_>) -> Result<()> {
+         if cursor.capacity() != 0 {
+             Err(Error::UnexpectedEof)
+         } else {
+diff --git a/components/axio/src/utils/repeat.rs b/components/axio/src/utils/repeat.rs
+index f9c19b39..867ed7c2 100644
+--- a/components/axio/src/utils/repeat.rs
++++ b/components/axio/src/utils/repeat.rs
+@@ -37,16 +37,16 @@ impl Read for Repeat {
+     }
+ 
+     #[inline]
+-    fn read_buf(&mut self, mut buf: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, mut buf: BorrowedCursor<'_>) -> Result<()> {
+         // SAFETY: No uninit bytes are being written.
+         unsafe { buf.as_mut() }.write_filled(self.byte);
+         // SAFETY: the entire unfilled portion of buf has been initialized.
+-        unsafe { buf.advance(buf.capacity()) };
++        buf.advance(buf.capacity());
+         Ok(())
+     }
+ 
+     #[inline]
+-    fn read_buf_exact(&mut self, buf: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf_exact(&mut self, buf: BorrowedCursor<'_>) -> Result<()> {
+         self.read_buf(buf)
+     }
+ 
+diff --git a/components/axio/src/utils/take.rs b/components/axio/src/utils/take.rs
+index 8d7f2ebe..6409cab0 100644
+--- a/components/axio/src/utils/take.rs
++++ b/components/axio/src/utils/take.rs
+@@ -87,7 +87,7 @@ impl<T: Read> Read for Take<T> {
+         Ok(n)
+     }
+ 
+-    fn read_buf(&mut self, mut buf: BorrowedCursor<'_, u8>) -> Result<()> {
++    fn read_buf(&mut self, mut buf: BorrowedCursor<'_>) -> Result<()> {
+         // Don't call into inner reader at all at EOF because it may still block
+         if self.limit == 0 {
+             return Ok(());
+@@ -97,22 +97,23 @@ impl<T: Read> Read for Take<T> {
+             // The condition above guarantees that `self.limit` fits in `usize`.
+             let limit = self.limit as usize;
+ 
+-            let is_init = buf.is_init();
++            let is_init = buf.init_ref().len() == buf.capacity();
+ 
+             // SAFETY: no uninit data is written to ibuf
+             let ibuf = unsafe { &mut buf.as_mut()[..limit] };
+ 
+-            let mut sliced_buf: BorrowedBuf<'_, u8> = ibuf.into();
++            let mut sliced_buf: BorrowedBuf<'_> = ibuf.into();
+ 
+             // SAFETY: extra_init bytes of ibuf are known to be initialized
+             if is_init {
+-                unsafe { sliced_buf.set_init() };
++                let cap = sliced_buf.capacity();
++                unsafe { sliced_buf.set_init(cap) };
+             }
+ 
+             let mut cursor = sliced_buf.unfilled();
+             let result = self.inner.read_buf(cursor.reborrow());
+ 
+-            let should_init = cursor.is_init();
++            let should_init = cursor.init_ref().len() == cursor.capacity();
+             let filled = sliced_buf.len();
+ 
+             // cursor / sliced_buf / ibuf must drop here
+@@ -125,13 +126,12 @@ impl<T: Read> Read for Take<T> {
+                 uninit.write_filled(0);
+                 // SAFETY: all bytes that were not initialized by `T::read_buf`
+                 // have just been written to.
+-                unsafe { buf.set_init() };
++                let cap = buf.capacity();
++            unsafe { buf.set_init(cap) };
+             }
+ 
+-            unsafe {
+-                // SAFETY: filled bytes have been filled and therefore initialized
+-                buf.advance(filled);
+-            }
++            // SAFETY: filled bytes have been filled and therefore initialized
++            buf.advance(filled);
+ 
+             self.limit -= filled as u64;
+ 
+diff --git a/components/axio/src/write/impls.rs b/components/axio/src/write/impls.rs
+index ceb9bb98..5da75f5b 100644
+--- a/components/axio/src/write/impls.rs
++++ b/components/axio/src/write/impls.rs
+@@ -120,7 +120,7 @@ impl Write for VecDeque<u8> {
+     }
+ }
+ 
+-impl Write for BorrowedCursor<'_, u8> {
++impl Write for BorrowedCursor<'_> {
+     #[inline]
+     fn write(&mut self, buf: &[u8]) -> Result<usize> {
+         let amt = cmp::min(buf.len(), self.capacity());
+diff --git a/components/drm-kapi/src/lib.rs b/components/drm-kapi/src/lib.rs
+index 60b649cc..370caed7 100644
+--- a/components/drm-kapi/src/lib.rs
++++ b/components/drm-kapi/src/lib.rs
+@@ -7,6 +7,7 @@
+ //! provider interfaces. The ArceOS and Starry integrations install concrete
+ //! providers from their own runtime layers.
+ #![no_std]
++#![feature(c_variadic)]
+ extern crate alloc;
+ #[cfg(test)]
+ extern crate std;
+diff --git a/components/drm-kapi/src/print.rs b/components/drm-kapi/src/print.rs
+index 0cc451ac..55e356f9 100644
+--- a/components/drm-kapi/src/print.rs
++++ b/components/drm-kapi/src/print.rs
+@@ -955,7 +955,7 @@ mod tests {
+ /// # Safety
+ /// `fmt` must be a NUL-terminated format string whose conversions match the
+ /// variadic arguments, as in C.
+-unsafe fn c_format(fmt: *const c_char, args: core::ffi::VaList<'_>) -> String {
++unsafe fn c_format(fmt: *const c_char, args: core::ffi::VaList<'_, '_>) -> String {
+     let mut out = String::new();
+     // A malformed format returns an error; the text formatted so far is kept,
+     // which matches the partial output of C's printf family on the same input.
+@@ -995,10 +995,10 @@ pub unsafe extern "C" fn snprintf(
+     buf: *mut c_char,
+     size: usize,
+     fmt: *const c_char,
+-    args: ...
++    mut args: ...
+ ) -> c_int {
+     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
+-    let text = unsafe { c_format(fmt, args.clone()) };
++    let text = unsafe { c_format(fmt, args.as_va_list()) };
+     // SAFETY: `buf` and `size` satisfy `copy_truncated` caller contract.
+     unsafe { copy_truncated(buf, size, text.as_bytes()) };
+     text.len() as c_int
+@@ -1013,10 +1013,10 @@ pub unsafe extern "C" fn scnprintf(
+     buf: *mut c_char,
+     size: usize,
+     fmt: *const c_char,
+-    args: ...
++    mut args: ...
+ ) -> c_int {
+     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
+-    let text = unsafe { c_format(fmt, args.clone()) };
++    let text = unsafe { c_format(fmt, args.as_va_list()) };
+     // SAFETY: `buf` and `size` satisfy `copy_truncated` caller contract.
+     unsafe { copy_truncated(buf, size, text.as_bytes()) as c_int }
+ }
+@@ -1029,10 +1029,10 @@ pub unsafe extern "C" fn scnprintf(
+ pub unsafe extern "C" fn seq_printf(
+     m: *mut crate::seq_file::SeqFile,
+     fmt: *const c_char,
+-    args: ...
++    mut args: ...
+ ) -> c_int {
+     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
+-    let text = unsafe { c_format(fmt, args.clone()) };
++    let text = unsafe { c_format(fmt, args.as_va_list()) };
+     // SAFETY: `m` is a live `SeqFile` pointer per caller safety contract.
+     unsafe { crate::seq_file::seq_write(m, text.as_bytes()) };
+     0
+@@ -1043,8 +1043,8 @@ pub unsafe extern "C" fn seq_printf(
+ /// # Safety
+ /// `format` must be a valid format for its variadic arguments.
+ #[unsafe(no_mangle)]
+-pub unsafe extern "C" fn _dev_err(_device: *const c_void, fmt: *const c_char, args: ...) {
++pub unsafe extern "C" fn _dev_err(_device: *const c_void, fmt: *const c_char, mut args: ...) {
+     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
+-    let text = unsafe { c_format(fmt, args.clone()) };
++    let text = unsafe { c_format(fmt, args.as_va_list()) };
+     log::error!("{}", text.trim_end());
+ }
+diff --git a/components/kdrm-core/src/lib.rs b/components/kdrm-core/src/lib.rs
+index 30b05ee4..9e84375a 100644
+--- a/components/kdrm-core/src/lib.rs
++++ b/components/kdrm-core/src/lib.rs
+@@ -18,6 +18,7 @@
+ //! established DRM callback tables without introducing a second object model.
+ 
+ #![no_std]
++#![feature(c_variadic)]
+ 
+ extern crate alloc;
+ 
+diff --git a/fs/ax-fs-ng/src/file/cache/read.rs b/fs/ax-fs-ng/src/file/cache/read.rs
+index 0352fc71..1a68cbbe 100644
+--- a/fs/ax-fs-ng/src/file/cache/read.rs
++++ b/fs/ax-fs-ng/src/file/cache/read.rs
+@@ -23,7 +23,7 @@ impl CachedFile {
+     /// this call. Use [`Self::read_at`] for faultable user-memory Writers.
+     /// Returns this call's progress, excluding previously filled cursor bytes.
+     /// Allocation or backing-I/O errors may leave a filled prefix in `dst`.
+-    pub fn read_buf_at(&self, mut dst: BorrowedCursor<'_, u8>, offset: u64) -> VfsResult<usize> {
++    pub fn read_buf_at(&self, mut dst: BorrowedCursor<'_>, offset: u64) -> VfsResult<usize> {
+         let Some(mut reader) = CachedRead::new(self, offset, dst.capacity())? else {
+             return Ok(0);
+         };
+@@ -78,7 +78,7 @@ impl<'a> CachedRead<'a> {
+         }))
+     }
+ 
+-    fn read_page(&mut self, mut dst: BorrowedCursor<'_, u8>) -> VfsResult<usize> {
++    fn read_page(&mut self, mut dst: BorrowedCursor<'_>) -> VfsResult<usize> {
+         let page_number = (self.current / PAGE_SIZE as u64) as u32;
+         let page_start = u64::from(page_number) * PAGE_SIZE as u64;
+         let page_offset = (self.current - page_start) as usize;
+diff --git a/fs/ax-fs-ng/src/file/cache/update.rs b/fs/ax-fs-ng/src/file/cache/update.rs
+index f2c48cf5..bbfb718e 100644
+--- a/fs/ax-fs-ng/src/file/cache/update.rs
++++ b/fs/ax-fs-ng/src/file/cache/update.rs
+@@ -43,7 +43,7 @@ impl CachedFileShared {
+         &self,
+         page_number: u32,
+         source: Range<usize>,
+-        dst: BorrowedCursor<'_, u8>,
++        dst: BorrowedCursor<'_>,
+     ) -> Option<usize> {
+         // A busy cache index does not imply a missing page. Wait for the index
+         // before deciding whether to take io_lock, which may be held by an
+diff --git a/fs/ax-fs-ng/src/file/handle/backend.rs b/fs/ax-fs-ng/src/file/handle/backend.rs
+index 7da866b9..d9173f6f 100644
+--- a/fs/ax-fs-ng/src/file/handle/backend.rs
++++ b/fs/ax-fs-ng/src/file/handle/backend.rs
+@@ -89,7 +89,7 @@ impl FileBackend {
+     /// the cache during a copy. Cached reads need no intermediate page.
+     /// Direct backends retain their existing initialization and I/O contract.
+     /// Returns only this call's byte count; an error may leave a filled prefix.
+-    pub fn read_buf_at(&self, dst: BorrowedCursor<'_, u8>, offset: u64) -> VfsResult<usize> {
++    pub fn read_buf_at(&self, dst: BorrowedCursor<'_>, offset: u64) -> VfsResult<usize> {
+         match self {
+             Self::Cached(cached) => cached.read_buf_at(dst, offset),
+             Self::Direct(_) => self.read_at(dst, offset),
+diff --git a/fs/ax-fs-ng/src/file/page.rs b/fs/ax-fs-ng/src/file/page.rs
+index eb82090d..5f2eae72 100644
+--- a/fs/ax-fs-ng/src/file/page.rs
++++ b/fs/ax-fs-ng/src/file/page.rs
+@@ -133,7 +133,7 @@ impl PageCache {
+         self.frame.lock_bytes()
+     }
+ 
+-    pub(super) fn copy_range_to(&self, source: Range<usize>, mut dst: BorrowedCursor<'_, u8>) {
++    pub(super) fn copy_range_to(&self, source: Range<usize>, mut dst: BorrowedCursor<'_>) {
+         let bytes = self.frame.lock_bytes();
+         dst.append(&bytes[source]);
+     }
+@@ -193,7 +193,7 @@ impl CachedPageBacking {
+     }
+ 
+     /// Copies one complete page to exclusively borrowed resident storage.
+-    pub fn copy_to(&self, mut destination: BorrowedCursor<'_, u8>) -> VfsResult<()> {
++    pub fn copy_to(&self, mut destination: BorrowedCursor<'_>) -> VfsResult<()> {
+         if destination.capacity() != PAGE_SIZE {
+             return Err(VfsError::InvalidInput);
+         }
+diff --git a/fs/ax-fs-ng/src/lib.rs b/fs/ax-fs-ng/src/lib.rs
+index 152303a2..63beb2eb 100644
+--- a/fs/ax-fs-ng/src/lib.rs
++++ b/fs/ax-fs-ng/src/lib.rs
+@@ -5,9 +5,9 @@
+ //! `std::fs`-like APIs.
+ 
+ #![cfg_attr(all(not(test), not(doc)), no_std)]
+-#![feature(core_io)]
+ #![feature(core_io_borrowed_buf)]
+ #![allow(clippy::new_ret_no_self)]
++#![feature(maybe_uninit_slice)]
+ 
+ extern crate alloc;
+ #[cfg(test)]
+diff --git a/net/ax-net/src/lib.rs b/net/ax-net/src/lib.rs
+index cb105388..170534c1 100644
+--- a/net/ax-net/src/lib.rs
++++ b/net/ax-net/src/lib.rs
+@@ -34,6 +34,7 @@
+ //! - `unix` and `vsock`: local transports outside the smoltcp IP path.
+ 
+ #![no_std]
++#![feature(maybe_uninit_slice)]
+ 
+ #[macro_use]
+ extern crate log;
+diff --git a/os/StarryOS/kernel/Cargo.toml b/os/StarryOS/kernel/Cargo.toml
+index c99805a1..d581fc54 100644
+--- a/os/StarryOS/kernel/Cargo.toml
++++ b/os/StarryOS/kernel/Cargo.toml
+@@ -192,7 +192,7 @@ ddebug = "0.5"
+ kprobe = { workspace = true }
+ kmod = { version = "0.3", package = "kmod-tools" }
+ kmod-loader = "0.3.1"
+-lwprintf-rs = "0.3"
++lwprintf-rs = "=0.3.0"
+ some-serial = { workspace = true, optional = true }
+ sg200x-bsp = { workspace = true, optional = true, features = ["c906", "cv182x-host"] }
+ cvi-vdec-uapi = { workspace = true, optional = true }
+diff --git a/os/StarryOS/kernel/src/axtest_kernel.rs b/os/StarryOS/kernel/src/axtest_kernel.rs
+index 1ace5d74..fdcd03f0 100644
+--- a/os/StarryOS/kernel/src/axtest_kernel.rs
++++ b/os/StarryOS/kernel/src/axtest_kernel.rs
+@@ -1,6 +1,6 @@
+ #![no_std]
+ #![no_main]
+-#![feature(core_io, core_io_borrowed_buf)]
++#![feature(core_io_borrowed_buf)]
+ #![feature(likely_unlikely)]
+ #![feature(allocator_api)]
+ #![allow(missing_docs)]
+diff --git a/os/StarryOS/kernel/src/kmod/kprint.rs b/os/StarryOS/kernel/src/kmod/kprint.rs
+index f6de23be..82956ed8 100644
+--- a/os/StarryOS/kernel/src/kmod/kprint.rs
++++ b/os/StarryOS/kernel/src/kmod/kprint.rs
+@@ -85,6 +85,24 @@ pub unsafe extern "C" fn memset(
+     s
+ }
+ 
++/// `strcpy` shim used by lwprintf's floating-point formatting path.
++#[cfg(target_os = "none")]
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn strcpy(dst: *mut c_char, src: *const c_char) -> *mut c_char {
++    let mut d = dst;
++    let mut s = src;
++    loop {
++        let ch = unsafe { *s };
++        unsafe { *d = ch };
++        if ch == 0 {
++            break;
++        }
++        d = unsafe { d.add(1) };
++        s = unsafe { s.add(1) };
++    }
++    dst
++}
++
+ /// Per-character writer that `lwprintf_vprintf_ex` calls back into.
+ #[capi_fn]
+ unsafe extern "C" fn write_char(c: u8) {
+@@ -95,7 +113,7 @@ unsafe extern "C" fn write_char(c: u8) {
+ /// `va_start`-ed `VaList` so that both `_printk` and `__warn_printk` can
+ /// forward their *own* variadic arguments here. Strips a leading `KERN_*`
+ /// level prefix and re-routes to `ax_print!`-backed `lwprintf`.
+-unsafe fn vprintk(fmt: *const c_char, args: VaList) -> i32 {
++unsafe fn vprintk(fmt: *const c_char, args: VaList<'_, '_>) -> i32 {
+     // SAFETY: `fmt` is C-ABI; we treat it as a NUL-terminated string.
+     let c_str_fmt = unsafe { core::ffi::CStr::from_ptr(fmt) };
+     let fmt_bytes = c_str_fmt.to_bytes();
+@@ -133,17 +151,17 @@ unsafe fn vprintk(fmt: *const c_char, args: VaList) -> i32 {
+ 
+ /// Linux `printk(fmt, ...)`.
+ #[capi_fn]
+-unsafe extern "C" fn _printk(fmt: *const c_char, args: ...) -> i32 {
++unsafe extern "C" fn _printk(fmt: *const c_char, mut args: ...) -> i32 {
+     // SAFETY: forward this call's own variadic list to the shared body.
+-    unsafe { vprintk(fmt, args) }
++    unsafe { vprintk(fmt, args.as_va_list()) }
+ }
+ 
+ /// `__warn_printk` alias used by `WARN_ON_ONCE` and friends.
+ #[capi_fn]
+-unsafe extern "C" fn __warn_printk(fmt: *const c_char, args: ...) -> i32 {
++unsafe extern "C" fn __warn_printk(fmt: *const c_char, mut args: ...) -> i32 {
+     // SAFETY: forward this call's own variadic list — *not* `_printk`'s — to
+     // the shared body, so the arguments are not mis-shifted by one slot.
+-    unsafe { vprintk(fmt, args) }
++    unsafe { vprintk(fmt, args.as_va_list()) }
+ }
+ 
+ /// `snprintf(buf, size, fmt, ...)`.
+@@ -152,18 +170,18 @@ unsafe extern "C" fn snprintf(
+     buf: *mut c_char,
+     size: usize,
+     fmt: *const c_char,
+-    args: ...
++    mut args: ...
+ ) -> c_int {
+     // SAFETY: caller-supplied buffer + format. We hand them through to
+     // the C-side lwprintf which is itself memory-safe-by-contract.
+-    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, size, fmt, args) }
++    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, size, fmt, args.as_va_list()) }
+ }
+ 
+ /// `sprintf(buf, fmt, ...)`. Equivalent to `snprintf` with `SIZE_MAX`.
+ #[capi_fn]
+-unsafe extern "C" fn sprintf(buf: *mut c_char, fmt: *const c_char, args: ...) -> c_int {
++unsafe extern "C" fn sprintf(buf: *mut c_char, fmt: *const c_char, mut args: ...) -> c_int {
+     // SAFETY: same as `snprintf`.
+-    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, SIZE_MAX as _, fmt, args) }
++    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, SIZE_MAX as _, fmt, args.as_va_list()) }
+ }
+ 
+ #[cfg(all(test, not(target_env = "musl")))]
+diff --git a/os/StarryOS/kernel/src/lib.rs b/os/StarryOS/kernel/src/lib.rs
+index 169ee1d7..bf189181 100644
+--- a/os/StarryOS/kernel/src/lib.rs
++++ b/os/StarryOS/kernel/src/lib.rs
+@@ -12,11 +12,13 @@
+ //! ```
+ 
+ #![no_std]
+-#![cfg_attr(not(axtest), feature(core_io, core_io_borrowed_buf))]
++#![cfg_attr(not(axtest), feature(core_io_borrowed_buf))]
+ #![cfg_attr(not(axtest), feature(likely_unlikely))]
+ #![cfg_attr(not(axtest), feature(allocator_api))]
+ #![allow(missing_docs)]
+ #![allow(clippy::not_unsafe_ptr_arg_deref)]
++#![feature(maybe_uninit_slice)]
++#![feature(c_variadic)]
+ 
+ // The freestanding axtest target includes `root.rs` directly so that module-local
+ // tests and kernel entry symbols are emitted exactly once. Keep Cargo's implicit
+diff --git a/os/StarryOS/vm/src/lib.rs b/os/StarryOS/vm/src/lib.rs
+index f133058b..eba8e174 100644
+--- a/os/StarryOS/vm/src/lib.rs
++++ b/os/StarryOS/vm/src/lib.rs
+@@ -2,6 +2,7 @@
+ #![no_std]
+ #![feature(maybe_uninit_as_bytes)]
+ #![warn(missing_docs)]
++#![feature(maybe_uninit_slice)]
+ 
+ use core::mem::MaybeUninit;
+ 
+diff --git a/os/arceos/modules/axhal/src/boot.rs b/os/arceos/modules/axhal/src/boot.rs
+index 01215353..f4e5c161 100644
+--- a/os/arceos/modules/axhal/src/boot.rs
++++ b/os/arceos/modules/axhal/src/boot.rs
+@@ -58,15 +58,23 @@ pub struct Initramfs {
+ }
+ impl Initramfs {
+     pub fn bytes(&self) -> &[u8] {
+-        cfg_select! {
+-            any(test, feature = "host-test") => match self.unavailable {},
+-            _ => self.inner.bytes(),
++        #[cfg(any(test, feature = "host-test"))]
++        {
++            match self.unavailable {}
++        }
++        #[cfg(not(any(test, feature = "host-test")))]
++        {
++            self.inner.bytes()
+         }
+     }
+     pub fn finish(self) -> Option<InitramfsReclaim> {
+-        cfg_select! {
+-            any(test, feature = "host-test") => match self.unavailable {},
+-            _ => self.inner.finish().map(|inner| InitramfsReclaim { inner }),
++        #[cfg(any(test, feature = "host-test"))]
++        {
++            match self.unavailable {}
++        }
++        #[cfg(not(any(test, feature = "host-test")))]
++        {
++            self.inner.finish().map(|inner| InitramfsReclaim { inner })
+         }
+     }
+ }
+@@ -80,26 +88,30 @@ pub struct InitramfsReclaim {
+ }
+ impl InitramfsReclaim {
+     pub fn range(&self) -> ax_memory_addr::PhysAddrRange {
+-        cfg_select! {
+-            any(test, feature = "host-test") => match self.unavailable {},
+-            _ => {
+-                let range = self.inner.range();
+-                ax_memory_addr::PhysAddrRange::from_start_size(
+-                    (range.start as usize).into(),
+-                    range.len as usize,
+-                )
+-            }
++        #[cfg(any(test, feature = "host-test"))]
++        {
++            match self.unavailable {}
++        }
++        #[cfg(not(any(test, feature = "host-test")))]
++        {
++            let range = self.inner.range();
++            ax_memory_addr::PhysAddrRange::from_start_size(
++                (range.start as usize).into(),
++                range.len as usize,
++            )
+         }
+     }
+     /// # Safety
+     /// The complete range must have been successfully transferred to the allocator.
+     pub unsafe fn complete(self) {
+-        cfg_select! {
+-            any(test, feature = "host-test") => match self.unavailable {},
+-            _ => {
+-                // SAFETY: forwarded from the caller's successful transfer proof.
+-                unsafe { self.inner.complete() };
+-            }
++        #[cfg(any(test, feature = "host-test"))]
++        {
++            match self.unavailable {};
++        }
++        #[cfg(not(any(test, feature = "host-test")))]
++        {
++            // SAFETY: forwarded from the caller's successful transfer proof.
++            unsafe { self.inner.complete() };
+         }
+     }
+ }
+diff --git a/os/arceos/modules/axhal/src/lib.rs b/os/arceos/modules/axhal/src/lib.rs
+index e48a46e5..b2559144 100644
+--- a/os/arceos/modules/axhal/src/lib.rs
++++ b/os/arceos/modules/axhal/src/lib.rs
+@@ -129,32 +129,29 @@ pub use ax_cpu as cpu;
+ pub use ax_plat::init::init_later_secondary;
+ pub use ax_plat::{init::init_later, platform::platform_name};
+ 
+-core::cfg_select! {
+-    all(target_arch = "aarch64", feature = "hv") => {
+-        /// Kernel translation regime selected by the platform's EL2 handoff.
+-        pub use ax_cpu::mmu::El2 as KernelMmu;
+-    }
+-    _ => {
+-        /// Kernel translation regime selected by the native platform handoff.
+-        pub use ax_cpu::mmu::Native as KernelMmu;
+-    }
+-}
++#[cfg(all(target_arch = "aarch64", feature = "hv"))]
++/// Kernel translation regime selected by the platform's EL2 handoff.
++pub use ax_cpu::mmu::El2 as KernelMmu;
++#[cfg(not(all(target_arch = "aarch64", feature = "hv")))]
++/// Kernel translation regime selected by the native platform handoff.
++pub use ax_cpu::mmu::Native as KernelMmu;
+ 
+ fn init_cpu_traps() {
+-    core::cfg_select! {
+-        all(target_arch = "aarch64", feature = "hv") => {
+-            // SAFETY: someboot's hypervisor handoff retains non-VHE EL2,
+-            // masks IRQs and installs the runtime CPU anchor before HAL init.
+-            unsafe { ax_cpu::boot::El2::init_trap() };
+-        }
+-        target_arch = "aarch64" => {
+-            // SAFETY: the normal handoff enters EL1 on the high kernel mapping
+-            // with IRQs masked and the runtime CPU anchor already installed.
+-            unsafe { ax_cpu::boot::El1::init_trap() };
+-        }
+-        _ => {
+-            ax_cpu::boot::init_trap();
+-        }
++    #[cfg(all(target_arch = "aarch64", feature = "hv"))]
++    {
++        // SAFETY: someboot's hypervisor handoff retains non-VHE EL2,
++        // masks IRQs and installs the runtime CPU anchor before HAL init.
++        unsafe { ax_cpu::boot::El2::init_trap() };
++    }
++    #[cfg(all(target_arch = "aarch64", not(feature = "hv")))]
++    {
++        // SAFETY: the normal handoff enters EL1 on the high kernel mapping
++        // with IRQs masked and the runtime CPU anchor already installed.
++        unsafe { ax_cpu::boot::El1::init_trap() };
++    }
++    #[cfg(not(target_arch = "aarch64"))]
++    {
++        ax_cpu::boot::init_trap();
+     }
+ }
+ 
+diff --git a/os/arceos/modules/axhal/src/paging.rs b/os/arceos/modules/axhal/src/paging.rs
+index 55467dac..08a20ca0 100644
+--- a/os/arceos/modules/axhal/src/paging.rs
++++ b/os/arceos/modules/axhal/src/paging.rs
+@@ -4,17 +4,12 @@ use ax_alloc::{UsageKind, global_allocator};
+ #[doc(no_inline)]
+ pub use ax_cpu::paging::MappingFlags;
+ pub use ax_cpu::{PhysAddr, VirtAddr};
+-core::cfg_select! {
+-    all(target_arch = "aarch64", feature = "hv") => {
+-        type CpuPagingMeta = ax_cpu::paging::El2PagingMeta;
+-    }
+-    target_arch = "aarch64" => {
+-        type CpuPagingMeta = ax_cpu::paging::ArchPagingMeta;
+-    }
+-    _ => {
+-        pub use ax_cpu::paging::ArchPagingMeta;
+-    }
+-}
++#[cfg(all(target_arch = "aarch64", feature = "hv"))]
++type CpuPagingMeta = ax_cpu::paging::El2PagingMeta;
++#[cfg(all(target_arch = "aarch64", not(feature = "hv")))]
++type CpuPagingMeta = ax_cpu::paging::ArchPagingMeta;
++#[cfg(not(target_arch = "aarch64"))]
++pub use ax_cpu::paging::ArchPagingMeta;
+ use ax_memory_addr::PAGE_SIZE_4K;
+ pub use page_table_generic::{
+     FrameAllocator, MapConfig, PageTableEntry, PageTableOp, PagingError, PagingResult, TableMeta,
+diff --git a/os/arceos/ulib/axstd/src/lib.rs b/os/arceos/ulib/axstd/src/lib.rs
+index b3223e78..5cb60485 100644
+--- a/os/arceos/ulib/axstd/src/lib.rs
++++ b/os/arceos/ulib/axstd/src/lib.rs
+@@ -31,6 +31,7 @@
+ 
+ #![cfg_attr(all(not(test), not(doc)), no_std)]
+ #![cfg_attr(doc, feature(doc_cfg))]
++#![feature(c_variadic)]
+ 
+ extern crate alloc;
+ extern crate ax_driver as _;
+diff --git a/platforms/someboot/src/boot_resources/firmware.rs b/platforms/someboot/src/boot_resources/firmware.rs
+index e6cb11f2..5641d1e9 100644
+--- a/platforms/someboot/src/boot_resources/firmware.rs
++++ b/platforms/someboot/src/boot_resources/firmware.rs
+@@ -15,13 +15,15 @@ use super::{PAGE_SIZE, PageAllocator, PhysicalRange, Placement, ResourceError, R
+ pub(crate) struct FirmwarePages;
+ 
+ fn physical(pointer: *mut u8) -> Result<u64, ResourceError> {
+-    cfg_select! {
+-        all(target_arch = "loongarch64", not(target_os = "uefi")) => {
+-            crate::efi_stub::loongarch64::physical_alias(pointer as usize)
+-                .map(|value| value as u64)
+-                .ok_or(ResourceError::InvalidSnapshot)
+-        }
+-        _ => Ok(pointer as u64),
++    #[cfg(all(target_arch = "loongarch64", not(target_os = "uefi")))]
++    {
++        crate::efi_stub::loongarch64::physical_alias(pointer as usize)
++            .map(|value| value as u64)
++            .ok_or(ResourceError::InvalidSnapshot)
++    }
++    #[cfg(not(all(target_arch = "loongarch64", not(target_os = "uefi"))))]
++    {
++        Ok(pointer as u64)
+     }
+ }
+ 
+@@ -183,14 +185,10 @@ pub(crate) unsafe fn initialize_image(range: PhysicalRange) -> Result<u64, Resou
+     if len == 0 || len > range.len {
+         return Err(ResourceError::Capacity);
+     }
+-    cfg_select! {
+-        target_os = "uefi" => {
+-            let destination = range.start as *mut u8;
+-        }
+-        _ => {
+-            let destination = crate::mem::phys_to_virt(range.start as usize);
+-        }
+-    }
++    #[cfg(target_os = "uefi")]
++    let destination = range.start as *mut u8;
++    #[cfg(not(target_os = "uefi"))]
++    let destination = crate::mem::phys_to_virt(range.start as usize);
+     // Firmware DMA must receive its own allocation address, never a kernel
+     // direct-map alias. Copy bounded chunks into the reserved physical range.
+     let scratch = boot::allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, 1)
+diff --git a/platforms/someboot/src/efi_stub/loongarch64/handoff.rs b/platforms/someboot/src/efi_stub/loongarch64/handoff.rs
+index 915d8f7a..3956e7ca 100644
+--- a/platforms/someboot/src/efi_stub/loongarch64/handoff.rs
++++ b/platforms/someboot/src/efi_stub/loongarch64/handoff.rs
+@@ -247,7 +247,7 @@ impl SealedHandoff {
+         }
+         flush_instruction_cache();
+         // SAFETY: the caller guarantees executable EFI code and its lifetime.
+-        let entry: extern "efiapi" fn(Handle, *const c_void) -> Status =
++        let entry: extern "C" fn(Handle, *const c_void) -> Status =
+             unsafe { core::mem::transmute(address) };
+         let status = entry(handle, normalize_system_table(system as *const c_void));
+         if status == Status::SUCCESS {
+diff --git a/platforms/someboot/src/efi_stub/mod.rs b/platforms/someboot/src/efi_stub/mod.rs
+index 14b50aa6..224cee5a 100644
+--- a/platforms/someboot/src/efi_stub/mod.rs
++++ b/platforms/someboot/src/efi_stub/mod.rs
+@@ -35,17 +35,16 @@ use crate::{
+     mem::{__io, __va},
+ };
+ 
+-cfg_select! {
+-    target_arch = "loongarch64" => {
+-        pub(crate) mod loongarch64;
+-        use loongarch64 as platform;
+-        pub use loongarch64::{ResetType, reset};
+-    }
+-    any(target_arch = "x86_64", target_arch = "aarch64") => {
+-        mod firmware;
+-        use firmware as platform;
+-    }
+-}
++#[cfg(target_arch = "loongarch64")]
++pub(crate) mod loongarch64;
++#[cfg(target_arch = "loongarch64")]
++use loongarch64 as platform;
++#[cfg(target_arch = "loongarch64")]
++pub use loongarch64::{ResetType, reset};
++#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
++mod firmware;
++#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
++use firmware as platform;
+ 
+ const EFI_IMAGE_HANDLE_UNSET: usize = usize::MAX;
+ const EXIT_BOOT_MEMORY_MAP_BUFFER_SIZE: usize = 128 * 1024;
+@@ -133,7 +132,7 @@ unsafe extern "C" fn efi_pe_entry_main(
+ #[cfg(not(target_arch = "x86_64"))]
+ #[unsafe(export_name = "efi_pe_entry")]
+ #[unsafe(link_section = ".text")]
+-pub unsafe extern "efiapi" fn efi_pe_entry(
++pub unsafe extern "C" fn efi_pe_entry(
+     image_handle: Handle,
+     system_table: *const ::core::ffi::c_void,
+ ) -> Status {
+diff --git a/platforms/someboot/src/handoff/firmware/mod.rs b/platforms/someboot/src/handoff/firmware/mod.rs
+index 7ec540e9..2d824888 100644
+--- a/platforms/someboot/src/handoff/firmware/mod.rs
++++ b/platforms/someboot/src/handoff/firmware/mod.rs
+@@ -63,7 +63,7 @@ impl PreparedHandoff {
+         let system = uefi::table::system_table_raw().ok_or(HandoffError::Unavailable)?;
+         let address = usize::try_from(entry).map_err(|_| HandoffError::InvalidTarget)?;
+         // SAFETY: the caller guarantees the ABI, executable entry and lifetime.
+-        let entry: extern "efiapi" fn(Handle, *const c_void) -> Status =
++        let entry: extern "C" fn(Handle, *const c_void) -> Status =
+             unsafe { core::mem::transmute(address) };
+         let status = entry(boot::image_handle(), system.as_ptr().cast());
+         log::info!("uefi_entry_returned: {status:?}");
+diff --git a/platforms/someboot/src/handoff/mod.rs b/platforms/someboot/src/handoff/mod.rs
+index 49716152..f4d43774 100644
+--- a/platforms/someboot/src/handoff/mod.rs
++++ b/platforms/someboot/src/handoff/mod.rs
+@@ -83,27 +83,20 @@ pub enum HandoffError {
+     Firmware(usize),
+ }
+ 
+-cfg_select! {
+-    all(feature = "efi-handoff", target_os = "uefi") => {
+-        mod uefi_protocol;
+-        mod firmware;
+-        pub(crate) mod transaction;
+-        pub use firmware::PreparedHandoff;
+-    }
+-    all(feature = "efi-handoff", efi, target_arch = "loongarch64") => {
+-        pub(crate) mod transaction;
+-        pub use crate::efi_stub::loongarch64::handoff::{PreparedHandoff, SealedHandoff};
+-    }
+-    all(
+-        test,
+-        target_arch = "x86_64",
+-        not(target_os = "uefi"),
+-        feature = "boot-resources"
+-    ) => {
+-        mod uefi_protocol;
+-    }
+-    _ => {}
+-}
++#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
++mod uefi_protocol;
++#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
++mod firmware;
++#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
++pub(crate) mod transaction;
++#[cfg(all(feature = "efi-handoff", target_os = "uefi"))]
++pub use firmware::PreparedHandoff;
++#[cfg(all(feature = "efi-handoff", efi, target_arch = "loongarch64"))]
++pub(crate) mod transaction;
++#[cfg(all(feature = "efi-handoff", efi, target_arch = "loongarch64"))]
++pub use crate::efi_stub::loongarch64::handoff::{PreparedHandoff, SealedHandoff};
++#[cfg(all(test, target_arch = "x86_64", not(target_os = "uefi"), feature = "boot-resources"))]
++mod uefi_protocol;
+ 
+ /// Application metadata from the validated inherited EFI transaction.
+ /// The data is copied into this image before the shared firmware record is reused.
+@@ -195,11 +188,13 @@ pub fn reclaimed_memory() -> &'static [ReclaimedMemory] {
+ }
+ /// Whether the receiver has irreversibly replaced the previous execution context.
+ pub fn takeover_completed() -> bool {
+-    cfg_select! {
+-        all(efi, target_arch = "loongarch64", not(target_os = "uefi")) => {
+-            received::loongarch64::takeover_completed()
+-        }
+-        _ => false,
++    #[cfg(all(efi, target_arch = "loongarch64", not(target_os = "uefi")))]
++    {
++        received::loongarch64::takeover_completed()
++    }
++    #[cfg(not(all(efi, target_arch = "loongarch64", not(target_os = "uefi"))))]
++    {
++        false
+     }
+ }
+ /// A consumed archive's completed transfer into the general allocator, if any.
+diff --git a/platforms/someboot/src/handoff/uefi_protocol/initrd.rs b/platforms/someboot/src/handoff/uefi_protocol/initrd.rs
+index 4ea7b843..0bee5b8f 100644
+--- a/platforms/someboot/src/handoff/uefi_protocol/initrd.rs
++++ b/platforms/someboot/src/handoff/uefi_protocol/initrd.rs
+@@ -66,7 +66,7 @@ impl InitrdProvider {
+     }
+ }
+ 
+-unsafe extern "efiapi" fn load_file2(
++unsafe extern "C" fn load_file2(
+     this: *mut LoadFile2Protocol,
+     file_path: *const DevicePathProtocol,
+     boot_policy: Boolean,
+diff --git a/platforms/someboot/src/lib.rs b/platforms/someboot/src/lib.rs
+index da428d25..0b87c39c 100644
+--- a/platforms/someboot/src/lib.rs
++++ b/platforms/someboot/src/lib.rs
+@@ -15,305 +15,301 @@ extern crate log;
+ pub mod boot_resources;
+ pub mod handoff;
+ 
+-cfg_select! {
+-    not(target_os = "uefi") => {
+-        #[macro_use]
+-        pub mod console;
+-
+-        #[cfg(target_arch = "loongarch64")]
+-        #[path = "arch/loongarch64/mod.rs"]
+-        pub mod arch;
+-
+-        #[cfg(target_arch = "aarch64")]
+-        #[path = "arch/aarch64/mod.rs"]
+-        pub mod arch;
+-
+-        #[cfg(target_arch = "x86_64")]
+-        #[path = "arch/x86_64/mod.rs"]
+-        pub mod arch;
+-
+-        #[cfg(target_arch = "riscv64")]
+-        #[path = "arch/riscv64/mod.rs"]
+-        pub mod arch;
+-
+-        mod acpi;
+-        mod boot_payload;
+-        mod cmdline;
+-        pub(crate) mod consts;
+-        #[cfg(efi)]
+-        mod efi_stub;
+-        mod elf;
+-        mod entropy;
+-        mod entry;
+-        mod err;
+-        pub(crate) mod fdt;
+-        pub mod irq;
+-        pub mod mem;
+-        pub mod power;
+-
+-        pub mod rtc;
+-        pub mod smp;
+-        pub mod timer;
+-
+-        pub use acpi::rsdp_addr_phys;
+-        pub use boot_payload::{
+-            Initramfs, InitramfsRange, InitramfsReclaim, initramfs_range, take_initramfs_range,
+-        };
+-        pub use cmdline::cmdline;
+-        pub use entropy::boot_entropy;
+-        pub use fdt::{fdt_addr, fdt_addr_phys, platform_name};
+-        pub use page_table_generic::*;
+-        pub use somehal_macros::{entry, someboot_secondary_entry as secondary_entry};
+-
+-        use crate::{
+-            irq::IrqId,
+-            mem::{PageTableInfo, cpu_area_phys_to_virt},
+-            power::CpuOnError,
+-        };
+-
+-        #[allow(unused)]
+-        pub trait ArchTrait {
+-            type P: TableMeta;
+-            type Console: console::ArchConsoleOps;
+-
+-            fn _va(paddr: usize) -> *mut u8;
+-            fn _io(paddr: usize) -> *mut u8 {
+-                Self::_va(paddr)
+-            }
+-            fn ioremap_device(_addr: usize, _size: usize) -> Option<*mut u8> {
+-                None
+-            }
+-            fn cpu_area_phys_to_virt(paddr: usize) -> *mut u8 {
+-                Self::_va(paddr)
+-            }
+-
+-            fn cpu_current_hartid() -> usize;
+ 
+-            fn jump_to(entry: usize, sp: usize) -> !;
++#[macro_use]
++pub mod console;
++
++#[cfg(target_arch = "loongarch64")]
++#[path = "arch/loongarch64/mod.rs"]
++pub mod arch;
++
++#[cfg(target_arch = "aarch64")]
++#[path = "arch/aarch64/mod.rs"]
++pub mod arch;
++
++#[cfg(target_arch = "x86_64")]
++#[path = "arch/x86_64/mod.rs"]
++pub mod arch;
++
++#[cfg(target_arch = "riscv64")]
++#[path = "arch/riscv64/mod.rs"]
++pub mod arch;
++
++mod acpi;
++mod boot_payload;
++mod cmdline;
++pub(crate) mod consts;
++#[cfg(efi)]
++mod efi_stub;
++mod elf;
++mod entropy;
++mod entry;
++mod err;
++pub(crate) mod fdt;
++pub mod irq;
++pub mod mem;
++pub mod power;
++
++pub mod rtc;
++pub mod smp;
++pub mod timer;
++
++pub use acpi::rsdp_addr_phys;
++pub use boot_payload::{
++    Initramfs, InitramfsRange, InitramfsReclaim, initramfs_range, take_initramfs_range,
++};
++pub use cmdline::cmdline;
++pub use entropy::boot_entropy;
++pub use fdt::{fdt_addr, fdt_addr_phys, platform_name};
++pub use page_table_generic::*;
++pub use somehal_macros::{entry, someboot_secondary_entry as secondary_entry};
++
++use crate::{
++    irq::IrqId,
++    mem::{PageTableInfo, cpu_area_phys_to_virt},
++    power::CpuOnError,
++};
++
++#[allow(unused)]
++pub trait ArchTrait {
++    type P: TableMeta;
++    type Console: console::ArchConsoleOps;
++
++    fn _va(paddr: usize) -> *mut u8;
++    fn _io(paddr: usize) -> *mut u8 {
++        Self::_va(paddr)
++    }
++    fn ioremap_device(_addr: usize, _size: usize) -> Option<*mut u8> {
++        None
++    }
++    fn cpu_area_phys_to_virt(paddr: usize) -> *mut u8 {
++        Self::_va(paddr)
++    }
+ 
+-            fn post_allocator();
++    fn cpu_current_hartid() -> usize;
+ 
+-            fn init_boot_tls() {}
++    fn jump_to(entry: usize, sp: usize) -> !;
+ 
+-            fn per_cpu_trap_init(is_primary: bool);
+-            fn trap_addr() -> usize;
++    fn post_allocator();
+ 
+-            fn virt_to_phys(vaddr: *const u8) -> usize;
++    fn init_boot_tls() {}
+ 
+-            fn canonicalize_paddr(addr: usize) -> usize {
+-                addr
+-            }
+-            fn user_aspace_needs_kernel_mappings() -> bool {
+-                true
+-            }
++    fn per_cpu_trap_init(is_primary: bool);
++    fn trap_addr() -> usize;
+ 
+-            fn virtual_address_space()
+-            -> Result<mem::VirtualAddressSpaceLayout, mem::VirtualAddressSpaceError>;
+-            fn is_kernel_relocated_at(addr: usize) -> bool {
+-                (crate::consts::VM_LOAD_ADDRESS..usize::MAX).contains(&addr)
+-            }
++    fn virt_to_phys(vaddr: *const u8) -> usize;
+ 
+-            fn is_mmu_enabled() -> bool;
++    fn canonicalize_paddr(addr: usize) -> usize {
++        addr
++    }
++    fn user_aspace_needs_kernel_mappings() -> bool {
++        true
++    }
+ 
+-            fn kernel_page_table() -> PageTableInfo;
+-            fn set_kernel_page_table(val: PageTableInfo);
+-            #[cfg(uspace)]
+-            fn user_page_table() -> PageTableInfo;
+-            #[cfg(uspace)]
+-            fn set_user_page_table(val: PageTableInfo);
++    fn virtual_address_space()
++    -> Result<mem::VirtualAddressSpaceLayout, mem::VirtualAddressSpaceError>;
++    fn is_kernel_relocated_at(addr: usize) -> bool {
++        (crate::consts::VM_LOAD_ADDRESS..usize::MAX).contains(&addr)
++    }
+ 
+-            fn shutdown() -> !;
+-            fn reset() -> ! {
+-                Self::shutdown()
+-            }
+-            fn secondary_entry_fn_address() -> *const ();
+-            /// Delivers the architecture-specific wake request to one secondary CPU.
+-            ///
+-            /// This method owns only the hardware or firmware transport. The generic
+-            /// someboot lifecycle publishes `KICKED`, waits for the target CPU to
+-            /// report `ALIVE`, and releases it into the OS entry path.
+-            fn kick_secondary_cpu(
+-                hartid: usize,
+-                entry: usize,
+-                arg: usize,
+-            ) -> Result<(), CpuOnError>;
+-
+-            /// Get the timer frequency in Hz
+-            fn systimer_freq() -> usize;
+-            /// Get the current timer tick count
+-            fn systimer_tick() -> usize;
+-            /// Reports whether the timer counter is a synchronized system counter.
+-            fn systimer_stability() -> timer::CounterStability;
+-
+-            fn dcache_range(op: DCacheOp, addr: usize, size: usize);
+-
+-            /// Prepare cached pages before creating an uncached DMA alias.
+-            fn dma_coherent_before_map_uncached(addr: usize, size: usize) {
+-                Self::dcache_range(DCacheOp::CleanInvalidate, addr, size);
+-            }
++    fn is_mmu_enabled() -> bool;
+ 
+-            /// Order accesses before removing an uncached DMA alias.
+-            fn dma_coherent_before_unmap_uncached(_addr: usize, _size: usize) {}
+-
+-            /// Complete ordering after a DMA coherent alias update.
+-            fn dma_coherent_after_mapping_update() {}
+-
+-            /// EFI 入口点 - 从 EFI PE 入口跳转到内核
+-            ///
+-            /// Returns `false` on architectures without EFI handoff.
+-            ///
+-            /// # Safety
+-            /// `system_table` 必须是当前 EFI 固件提供的有效 `EFI_SYSTEM_TABLE` 指针，
+-            /// 并且调用者必须保证此调用符合对应架构的启动约定。
+-            unsafe fn efi_enter_kernel(_system_table: *const ::core::ffi::c_void) -> bool {
+-                false
+-            }
+-        }
++    fn kernel_page_table() -> PageTableInfo;
++    fn set_kernel_page_table(val: PageTableInfo);
++    #[cfg(uspace)]
++    fn user_page_table() -> PageTableInfo;
++    #[cfg(uspace)]
++    fn set_user_page_table(val: PageTableInfo);
+ 
+-        /// System-timer arming capability for architectures whose timer is hardware
+-        /// independent of the interrupt controller (Arm generic timer, RISC-V SBI
+-        /// timer, LoongArch TCG).
+-        ///
+-        /// The counter domain (`systimer_freq`/`systimer_tick`/`systimer_stability`)
+-        /// stays on [`ArchTrait`] because every architecture provides a counter. On
+-        /// x86_64 the system timer lives inside the local APIC, so somehal's
+-        /// interrupt-controller driver owns arming and the architecture simply does
+-        /// not implement this trait — the absent capability is the compile-time
+-        /// boundary, no conditional compilation is involved.
+-        ///
+-        /// Primitives are implemented per architecture; the provided methods carry
+-        /// the common implementations and may be overridden (LoongArch overrides the
+-        /// per-line IRQ pair for its multi-line ECFG semantics).
+-        pub trait SystimerArch: ArchTrait {
+-            /// The boot-level IRQ line of the system timer.
+-            fn systimer_irq_id() -> IrqId;
+-            fn systimer_enable();
+-            fn systimer_irq_enable();
+-            fn systimer_irq_disable();
+-            fn systimer_irq_is_enabled() -> bool;
+-            /// Programs one absolute deadline in the system-counter domain.
+-            fn systimer_set_deadline(deadline_ticks: u64);
+-            /// Returns whether IRQ claim must mask this source before controller EOI.
+-            fn systimer_requires_irq_quiesce() -> bool;
+-            /// Masks the source and discards its programmed one-shot event.
+-            fn systimer_cancel_oneshot();
+-
+-            /// Restores a cancelled one-shot source and installs its next event.
+-            ///
+-            /// The default ordering matches edge-triggered sources. Level-triggered
+-            /// timers whose expired comparator can repend while unmasked must override
+-            /// this and install the new comparator first.
+-            fn systimer_resume_oneshot(deadline_ticks: u64) {
+-                Self::systimer_irq_enable();
+-                Self::systimer_set_deadline(deadline_ticks);
+-            }
++    fn shutdown() -> !;
++    fn reset() -> ! {
++        Self::shutdown()
++    }
++    fn secondary_entry_fn_address() -> *const ();
++    /// Delivers the architecture-specific wake request to one secondary CPU.
++    ///
++    /// This method owns only the hardware or firmware transport. The generic
++    /// someboot lifecycle publishes `KICKED`, waits for the target CPU to
++    /// report `ALIVE`, and releases it into the OS entry path.
++    fn kick_secondary_cpu(
++        hartid: usize,
++        entry: usize,
++        arg: usize,
++    ) -> Result<(), CpuOnError>;
++
++    /// Get the timer frequency in Hz
++    fn systimer_freq() -> usize;
++    /// Get the current timer tick count
++    fn systimer_tick() -> usize;
++    /// Reports whether the timer counter is a synchronized system counter.
++    fn systimer_stability() -> timer::CounterStability;
++
++    fn dcache_range(op: DCacheOp, addr: usize, size: usize);
++
++    /// Prepare cached pages before creating an uncached DMA alias.
++    fn dma_coherent_before_map_uncached(addr: usize, size: usize) {
++        Self::dcache_range(DCacheOp::CleanInvalidate, addr, size);
++    }
+ 
+-            /// Acknowledge and clear the timer interrupt. Timers whose pending state
+-            /// clears on re-arming keep this default.
+-            fn systimer_ack() {}
++    /// Order accesses before removing an uncached DMA alias.
++    fn dma_coherent_before_unmap_uncached(_addr: usize, _size: usize) {}
++
++    /// Complete ordering after a DMA coherent alias update.
++    fn dma_coherent_after_mapping_update() {}
++
++    /// EFI 入口点 - 从 EFI PE 入口跳转到内核
++    ///
++    /// Returns `false` on architectures without EFI handoff.
++    ///
++    /// # Safety
++    /// `system_table` 必须是当前 EFI 固件提供的有效 `EFI_SYSTEM_TABLE` 指针，
++    /// 并且调用者必须保证此调用符合对应架构的启动约定。
++    unsafe fn efi_enter_kernel(_system_table: *const ::core::ffi::c_void) -> bool {
++        false
++    }
++}
+ 
+-            /// Whether one boot-level IRQ line is enabled. The common implementation
+-            /// knows only the system-timer line.
+-            fn irq_is_enabled(irq: IrqId) -> bool {
+-                irq == Self::systimer_irq_id() && Self::systimer_irq_is_enabled()
+-            }
++/// System-timer arming capability for architectures whose timer is hardware
++/// independent of the interrupt controller (Arm generic timer, RISC-V SBI
++/// timer, LoongArch TCG).
++///
++/// The counter domain (`systimer_freq`/`systimer_tick`/`systimer_stability`)
++/// stays on [`ArchTrait`] because every architecture provides a counter. On
++/// x86_64 the system timer lives inside the local APIC, so somehal's
++/// interrupt-controller driver owns arming and the architecture simply does
++/// not implement this trait — the absent capability is the compile-time
++/// boundary, no conditional compilation is involved.
++///
++/// Primitives are implemented per architecture; the provided methods carry
++/// the common implementations and may be overridden (LoongArch overrides the
++/// per-line IRQ pair for its multi-line ECFG semantics).
++pub trait SystimerArch: ArchTrait {
++    /// The boot-level IRQ line of the system timer.
++    fn systimer_irq_id() -> IrqId;
++    fn systimer_enable();
++    fn systimer_irq_enable();
++    fn systimer_irq_disable();
++    fn systimer_irq_is_enabled() -> bool;
++    /// Programs one absolute deadline in the system-counter domain.
++    fn systimer_set_deadline(deadline_ticks: u64);
++    /// Returns whether IRQ claim must mask this source before controller EOI.
++    fn systimer_requires_irq_quiesce() -> bool;
++    /// Masks the source and discards its programmed one-shot event.
++    fn systimer_cancel_oneshot();
++
++    /// Restores a cancelled one-shot source and installs its next event.
++    ///
++    /// The default ordering matches edge-triggered sources. Level-triggered
++    /// timers whose expired comparator can repend while unmasked must override
++    /// this and install the new comparator first.
++    fn systimer_resume_oneshot(deadline_ticks: u64) {
++        Self::systimer_irq_enable();
++        Self::systimer_set_deadline(deadline_ticks);
++    }
+ 
+-            /// Enable or disable one boot-level IRQ line. The common implementation
+-            /// controls only the system-timer line and ignores others.
+-            fn irq_set_enable(irq: IrqId, enable: bool) {
+-                if irq == Self::systimer_irq_id() {
+-                    if enable {
+-                        Self::systimer_irq_enable();
+-                    } else {
+-                        Self::systimer_irq_disable();
+-                    }
+-                }
+-            }
++    /// Acknowledge and clear the timer interrupt. Timers whose pending state
++    /// clears on re-arming keep this default.
++    fn systimer_ack() {}
+ 
+-            /// Arms a one-shot at an absolute system-counter deadline.
+-            fn set_next_event_at_ticks(deadline_ticks: u64) {
+-                Self::systimer_set_deadline(deadline_ticks);
+-            }
++    /// Whether one boot-level IRQ line is enabled. The common implementation
++    /// knows only the system-timer line.
++    fn irq_is_enabled(irq: IrqId) -> bool {
++        irq == Self::systimer_irq_id() && Self::systimer_irq_is_enabled()
++    }
+ 
+-            /// Configure the system timer with the desired interval.
+-            fn set_next_event(interval: core::time::Duration) {
+-                const NANOS_PER_SEC: u128 = 1_000_000_000;
+-                let ticks =
+-                    (interval.as_nanos() * Self::systimer_freq() as u128 / NANOS_PER_SEC) as u64;
+-                let deadline = (Self::systimer_tick() as u64).saturating_add(ticks.max(1));
+-                Self::systimer_set_deadline(deadline);
++    /// Enable or disable one boot-level IRQ line. The common implementation
++    /// controls only the system-timer line and ignores others.
++    fn irq_set_enable(irq: IrqId, enable: bool) {
++        if irq == Self::systimer_irq_id() {
++            if enable {
++                Self::systimer_irq_enable();
++            } else {
++                Self::systimer_irq_disable();
+             }
+         }
++    }
+ 
+-        #[derive(Debug, Clone, Copy)]
+-        pub enum DCacheOp {
+-            Clean,
+-            Invalidate,
+-            CleanInvalidate,
+-        }
++    /// Arms a one-shot at an absolute system-counter deadline.
++    fn set_next_event_at_ticks(deadline_ticks: u64) {
++        Self::systimer_set_deadline(deadline_ticks);
++    }
+ 
+-        pub fn post_allocator() {
+-            fdt::init_with_alloc();
+-            smp::finalize_secondary_boot_metadata();
+-            debug!("Setup after allocator");
+-            arch::Arch::post_allocator();
+-        }
++    /// Configure the system timer with the desired interval.
++    fn set_next_event(interval: core::time::Duration) {
++        const NANOS_PER_SEC: u128 = 1_000_000_000;
++        let ticks =
++            (interval.as_nanos() * Self::systimer_freq() as u128 / NANOS_PER_SEC) as u64;
++        let deadline = (Self::systimer_tick() as u64).saturating_add(ticks.max(1));
++        Self::systimer_set_deadline(deadline);
++    }
++}
+ 
+-        /// Returns boot arguments captured from FDT, UEFI load options, or built into the image.
+-        pub fn bootargs() -> Option<&'static str> {
+-            cmdline::cmdline()
+-        }
++#[derive(Debug, Clone, Copy)]
++pub enum DCacheOp {
++    Clean,
++    Invalidate,
++    CleanInvalidate,
++}
+ 
+-        /// Get the current kernel page table physical address and ASID
+-        pub fn kernel_page_table_paddr() -> usize {
+-            arch::Arch::kernel_page_table().addr
+-        }
++pub fn post_allocator() {
++    fdt::init_with_alloc();
++    smp::finalize_secondary_boot_metadata();
++    debug!("Setup after allocator");
++    arch::Arch::post_allocator();
++}
+ 
+-        /// Set the kernel page table physical address and ASID
+-        pub fn set_kernel_page_table_paddr(paddr: usize) {
+-            arch::Arch::set_kernel_page_table(PageTableInfo {
+-                asid: 0,
+-                addr: paddr,
+-            });
+-        }
++/// Returns boot arguments captured from FDT, UEFI load options, or built into the image.
++pub fn bootargs() -> Option<&'static str> {
++    cmdline::cmdline()
++}
+ 
+-        #[cfg(uspace)]
+-        pub fn user_page_table() -> PageTableInfo {
+-            arch::Arch::user_page_table()
+-        }
++/// Get the current kernel page table physical address and ASID
++pub fn kernel_page_table_paddr() -> usize {
++    arch::Arch::kernel_page_table().addr
++}
+ 
+-        #[cfg(uspace)]
+-        pub fn set_user_page_table(pt: PageTableInfo) {
+-            arch::Arch::set_user_page_table(pt);
+-        }
++/// Set the kernel page table physical address and ASID
++pub fn set_kernel_page_table_paddr(paddr: usize) {
++    arch::Arch::set_kernel_page_table(PageTableInfo {
++        asid: 0,
++        addr: paddr,
++    });
++}
+ 
+-        /// Entry point after enabling MMU
+-        fn prime_entry() -> ! {
+-            fdt::setup_earlycon();
+-            let _ = acpi::earlycon::acpi_setup_earlycon();
++#[cfg(uspace)]
++pub fn user_page_table() -> PageTableInfo {
++    arch::Arch::user_page_table()
++}
+ 
+-            println!("Trap vector at {:#x}", arch::Arch::trap_addr());
++#[cfg(uspace)]
++pub fn set_user_page_table(pt: PageTableInfo) {
++    arch::Arch::set_user_page_table(pt);
++}
+ 
+-            // mem::init_after_mmu();
+-            mem::memory_map_setup();
+-            mem::print_memory_map();
++/// Entry point after enabling MMU
++fn prime_entry() -> ! {
++    fdt::setup_earlycon();
++    let _ = acpi::earlycon::acpi_setup_earlycon();
+ 
+-            smp::initialize_percpu_layout();
++    println!("Trap vector at {:#x}", arch::Arch::trap_addr());
+ 
+-            unsafe extern "C" {
+-                fn __someboot_main() -> !;
+-            }
++    // mem::init_after_mmu();
++    mem::memory_map_setup();
++    mem::print_memory_map();
+ 
+-            let entry = __someboot_main as *const () as usize;
+-            let cpu_idx = crate::smp::early_current_cpu_idx();
+-            let sp = crate::smp::cpu_meta(cpu_idx).unwrap().stack_top;
+-            let sp = cpu_area_phys_to_virt(sp);
+-            println!(
+-                "Jumping to main entry point at {:#x} with SP {:#p}",
+-                entry, sp
+-            );
+-            arch::Arch::jump_to(entry, sp as _)
+-        }
++    smp::initialize_percpu_layout();
++
++    unsafe extern "C" {
++        fn __someboot_main() -> !;
+     }
+-    _ => {}
++
++    let entry = __someboot_main as *const () as usize;
++    let cpu_idx = crate::smp::early_current_cpu_idx();
++    let sp = crate::smp::cpu_meta(cpu_idx).unwrap().stack_top;
++    let sp = cpu_area_phys_to_virt(sp);
++    println!(
++        "Jumping to main entry point at {:#x} with SP {:#p}",
++        entry, sp
++    );
++    arch::Arch::jump_to(entry, sp as _)
+ }
+diff --git a/scripts/targets/bare/loongarch64-unknown-none-softfloat.json b/scripts/targets/bare/loongarch64-unknown-none-softfloat.json
+index 699e45de..8b7fa630 100644
+--- a/scripts/targets/bare/loongarch64-unknown-none-softfloat.json
++++ b/scripts/targets/bare/loongarch64-unknown-none-softfloat.json
+@@ -19,5 +19,5 @@
+   "panic-strategy": "abort",
+   "relocation-model": "static",
+   "target-mcount": "_mcount",
+-  "target-pointer-width": 64
++  "target-pointer-width": "64"
+ }
+diff --git a/scripts/targets/bare/riscv64gc-unknown-none-elf.json b/scripts/targets/bare/riscv64gc-unknown-none-elf.json
+index e81b6cdc..a7f6c992 100644
+--- a/scripts/targets/bare/riscv64gc-unknown-none-elf.json
++++ b/scripts/targets/bare/riscv64gc-unknown-none-elf.json
+@@ -24,5 +24,5 @@
+     "shadow-call-stack",
+     "kernel-address"
+   ],
+-  "target-pointer-width": 64
++  "target-pointer-width": "64"
+ }

@@ -89,7 +89,7 @@ impl FileBackend {
     /// the cache during a copy. Cached reads need no intermediate page.
     /// Direct backends retain their existing initialization and I/O contract.
     /// Returns only this call's byte count; an error may leave a filled prefix.
-    pub fn read_buf_at(&self, dst: BorrowedCursor<'_, u8>, offset: u64) -> VfsResult<usize> {
+    pub fn read_buf_at(&self, dst: BorrowedCursor<'_>, offset: u64) -> VfsResult<usize> {
         match self {
             Self::Cached(cached) => cached.read_buf_at(dst, offset),
             Self::Direct(_) => self.read_at(dst, offset),

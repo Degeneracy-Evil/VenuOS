@@ -15,13 +15,15 @@ use super::{PAGE_SIZE, PageAllocator, PhysicalRange, Placement, ResourceError, R
 pub(crate) struct FirmwarePages;
 
 fn physical(pointer: *mut u8) -> Result<u64, ResourceError> {
-    cfg_select! {
-        all(target_arch = "loongarch64", not(target_os = "uefi")) => {
-            crate::efi_stub::loongarch64::physical_alias(pointer as usize)
-                .map(|value| value as u64)
-                .ok_or(ResourceError::InvalidSnapshot)
-        }
-        _ => Ok(pointer as u64),
+    #[cfg(all(target_arch = "loongarch64", not(target_os = "uefi")))]
+    {
+        crate::efi_stub::loongarch64::physical_alias(pointer as usize)
+            .map(|value| value as u64)
+            .ok_or(ResourceError::InvalidSnapshot)
+    }
+    #[cfg(not(all(target_arch = "loongarch64", not(target_os = "uefi"))))]
+    {
+        Ok(pointer as u64)
     }
 }
 
@@ -183,14 +185,10 @@ pub(crate) unsafe fn initialize_image(range: PhysicalRange) -> Result<u64, Resou
     if len == 0 || len > range.len {
         return Err(ResourceError::Capacity);
     }
-    cfg_select! {
-        target_os = "uefi" => {
-            let destination = range.start as *mut u8;
-        }
-        _ => {
-            let destination = crate::mem::phys_to_virt(range.start as usize);
-        }
-    }
+    #[cfg(target_os = "uefi")]
+    let destination = range.start as *mut u8;
+    #[cfg(not(target_os = "uefi"))]
+    let destination = crate::mem::phys_to_virt(range.start as usize);
     // Firmware DMA must receive its own allocation address, never a kernel
     // direct-map alias. Copy bounded chunks into the reserved physical range.
     let scratch = boot::allocate_pages(AllocateType::AnyPages, MemoryType::LOADER_DATA, 1)

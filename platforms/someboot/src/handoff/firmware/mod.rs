@@ -63,7 +63,7 @@ impl PreparedHandoff {
         let system = uefi::table::system_table_raw().ok_or(HandoffError::Unavailable)?;
         let address = usize::try_from(entry).map_err(|_| HandoffError::InvalidTarget)?;
         // SAFETY: the caller guarantees the ABI, executable entry and lifetime.
-        let entry: extern "efiapi" fn(Handle, *const c_void) -> Status =
+        let entry: extern "C" fn(Handle, *const c_void) -> Status =
             unsafe { core::mem::transmute(address) };
         let status = entry(boot::image_handle(), system.as_ptr().cast());
         log::info!("uefi_entry_returned: {status:?}");

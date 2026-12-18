@@ -7,6 +7,7 @@
 //! provider interfaces. The ArceOS and Starry integrations install concrete
 //! providers from their own runtime layers.
 #![no_std]
+#![feature(c_variadic)]
 extern crate alloc;
 #[cfg(test)]
 extern crate std;

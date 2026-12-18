@@ -23,7 +23,7 @@ impl CachedFile {
     /// this call. Use [`Self::read_at`] for faultable user-memory Writers.
     /// Returns this call's progress, excluding previously filled cursor bytes.
     /// Allocation or backing-I/O errors may leave a filled prefix in `dst`.
-    pub fn read_buf_at(&self, mut dst: BorrowedCursor<'_, u8>, offset: u64) -> VfsResult<usize> {
+    pub fn read_buf_at(&self, mut dst: BorrowedCursor<'_>, offset: u64) -> VfsResult<usize> {
         let Some(mut reader) = CachedRead::new(self, offset, dst.capacity())? else {
             return Ok(0);
         };
@@ -78,7 +78,7 @@ impl<'a> CachedRead<'a> {
         }))
     }
 
-    fn read_page(&mut self, mut dst: BorrowedCursor<'_, u8>) -> VfsResult<usize> {
+    fn read_page(&mut self, mut dst: BorrowedCursor<'_>) -> VfsResult<usize> {
         let page_number = (self.current / PAGE_SIZE as u64) as u32;
         let page_start = u64::from(page_number) * PAGE_SIZE as u64;
         let page_offset = (self.current - page_start) as usize;

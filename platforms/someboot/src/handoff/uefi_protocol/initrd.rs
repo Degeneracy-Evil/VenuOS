@@ -66,7 +66,7 @@ impl InitrdProvider {
     }
 }
 
-unsafe extern "efiapi" fn load_file2(
+unsafe extern "C" fn load_file2(
     this: *mut LoadFile2Protocol,
     file_path: *const DevicePathProtocol,
     boot_policy: Boolean,

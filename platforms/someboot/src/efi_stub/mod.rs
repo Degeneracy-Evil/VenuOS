@@ -35,17 +35,16 @@ use crate::{
     mem::{__io, __va},
 };
 
-cfg_select! {
-    target_arch = "loongarch64" => {
-        pub(crate) mod loongarch64;
-        use loongarch64 as platform;
-        pub use loongarch64::{ResetType, reset};
-    }
-    any(target_arch = "x86_64", target_arch = "aarch64") => {
-        mod firmware;
-        use firmware as platform;
-    }
-}
+#[cfg(target_arch = "loongarch64")]
+pub(crate) mod loongarch64;
+#[cfg(target_arch = "loongarch64")]
+use loongarch64 as platform;
+#[cfg(target_arch = "loongarch64")]
+pub use loongarch64::{ResetType, reset};
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+mod firmware;
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+use firmware as platform;
 
 const EFI_IMAGE_HANDLE_UNSET: usize = usize::MAX;
 const EXIT_BOOT_MEMORY_MAP_BUFFER_SIZE: usize = 128 * 1024;
@@ -133,7 +132,7 @@ unsafe extern "C" fn efi_pe_entry_main(
 #[cfg(not(target_arch = "x86_64"))]
 #[unsafe(export_name = "efi_pe_entry")]
 #[unsafe(link_section = ".text")]
-pub unsafe extern "efiapi" fn efi_pe_entry(
+pub unsafe extern "C" fn efi_pe_entry(
     image_handle: Handle,
     system_table: *const ::core::ffi::c_void,
 ) -> Status {

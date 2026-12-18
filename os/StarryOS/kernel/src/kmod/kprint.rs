@@ -85,6 +85,24 @@ pub unsafe extern "C" fn memset(
     s
 }
 
+/// `strcpy` shim used by lwprintf's floating-point formatting path.
+#[cfg(target_os = "none")]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn strcpy(dst: *mut c_char, src: *const c_char) -> *mut c_char {
+    let mut d = dst;
+    let mut s = src;
+    loop {
+        let ch = unsafe { *s };
+        unsafe { *d = ch };
+        if ch == 0 {
+            break;
+        }
+        d = unsafe { d.add(1) };
+        s = unsafe { s.add(1) };
+    }
+    dst
+}
+
 /// Per-character writer that `lwprintf_vprintf_ex` calls back into.
 #[capi_fn]
 unsafe extern "C" fn write_char(c: u8) {
@@ -95,7 +113,7 @@ unsafe extern "C" fn write_char(c: u8) {
 /// `va_start`-ed `VaList` so that both `_printk` and `__warn_printk` can
 /// forward their *own* variadic arguments here. Strips a leading `KERN_*`
 /// level prefix and re-routes to `ax_print!`-backed `lwprintf`.
-unsafe fn vprintk(fmt: *const c_char, args: VaList) -> i32 {
+unsafe fn vprintk(fmt: *const c_char, args: VaList<'_, '_>) -> i32 {
     // SAFETY: `fmt` is C-ABI; we treat it as a NUL-terminated string.
     let c_str_fmt = unsafe { core::ffi::CStr::from_ptr(fmt) };
     let fmt_bytes = c_str_fmt.to_bytes();
@@ -133,17 +151,17 @@ unsafe fn vprintk(fmt: *const c_char, args: VaList) -> i32 {
 
 /// Linux `printk(fmt, ...)`.
 #[capi_fn]
-unsafe extern "C" fn _printk(fmt: *const c_char, args: ...) -> i32 {
+unsafe extern "C" fn _printk(fmt: *const c_char, mut args: ...) -> i32 {
     // SAFETY: forward this call's own variadic list to the shared body.
-    unsafe { vprintk(fmt, args) }
+    unsafe { vprintk(fmt, args.as_va_list()) }
 }
 
 /// `__warn_printk` alias used by `WARN_ON_ONCE` and friends.
 #[capi_fn]
-unsafe extern "C" fn __warn_printk(fmt: *const c_char, args: ...) -> i32 {
+unsafe extern "C" fn __warn_printk(fmt: *const c_char, mut args: ...) -> i32 {
     // SAFETY: forward this call's own variadic list — *not* `_printk`'s — to
     // the shared body, so the arguments are not mis-shifted by one slot.
-    unsafe { vprintk(fmt, args) }
+    unsafe { vprintk(fmt, args.as_va_list()) }
 }
 
 /// `snprintf(buf, size, fmt, ...)`.
@@ -152,18 +170,18 @@ unsafe extern "C" fn snprintf(
     buf: *mut c_char,
     size: usize,
     fmt: *const c_char,
-    args: ...
+    mut args: ...
 ) -> c_int {
     // SAFETY: caller-supplied buffer + format. We hand them through to
     // the C-side lwprintf which is itself memory-safe-by-contract.
-    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, size, fmt, args) }
+    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, size, fmt, args.as_va_list()) }
 }
 
 /// `sprintf(buf, fmt, ...)`. Equivalent to `snprintf` with `SIZE_MAX`.
 #[capi_fn]
-unsafe extern "C" fn sprintf(buf: *mut c_char, fmt: *const c_char, args: ...) -> c_int {
+unsafe extern "C" fn sprintf(buf: *mut c_char, fmt: *const c_char, mut args: ...) -> c_int {
     // SAFETY: same as `snprintf`.
-    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, SIZE_MAX as _, fmt, args) }
+    unsafe { lwprintf_rs::lwprintf_vsnprintf_ex(null_mut(), buf, SIZE_MAX as _, fmt, args.as_va_list()) }
 }
 
 #[cfg(all(test, not(target_env = "musl")))]

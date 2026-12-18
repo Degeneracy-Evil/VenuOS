@@ -2,6 +2,7 @@
 #![no_std]
 #![feature(maybe_uninit_as_bytes)]
 #![warn(missing_docs)]
+#![feature(maybe_uninit_slice)]
 
 use core::mem::MaybeUninit;
 

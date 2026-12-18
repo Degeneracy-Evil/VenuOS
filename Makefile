@@ -1,17 +1,19 @@
 SHELL := /bin/sh
 
-# Build the two ELF kernels required by the competition submission.
-# The evaluator strips hidden files, so submission/cargo-config.toml is the
-# visible copy of the repository .cargo/config.toml and is restored here.
-#
-# Fat LTO and full debug info are disabled for the submission build to keep
-# peak memory and wall-clock time within the grader limits.
 .NOTPARALLEL:
 .PHONY: all kernel-rv kernel-la clean
 
 export CARGO_PROFILE_RELEASE_LTO ?= false
 export CARGO_PROFILE_RELEASE_CODEGEN_UNITS ?= 16
 export CARGO_PROFILE_RELEASE_DEBUG ?= 0
+
+RV_TARGET := riscv64gc-unknown-none-elf
+LA_TARGET := loongarch64-unknown-none-softfloat
+
+RV_FEATURES := starry-kernel/venuos-mprotect-fresh-pte,starry-kernel/venuos-vma-transient,starry-kernel/venuos-mprotect-prefault-batch,starry-kernel/venuos-mprotect-exclusive,starry-kernel/venuos-mprotect-unchanged,starry-kernel/venuos-cache-retention-wide,starry-kernel/venuos-heap-prefault,starry-kernel/venuos-mmap-prefault-wide,starry-kernel/venuos-fault-around,starry-kernel/venuos-fault-around-batch,starry-kernel/venuos-fault-around-wide,starry-kernel/venuos-thp-always,starry-kernel/venuos-thp-aligned-tail,ax-runtime/display,ax-runtime/rtc,ax-driver/serial,ax-driver/nvme,ax-driver/virtio-blk,ax-driver/virtio-net,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-socket
+LA_FEATURES := starry-kernel/venuos-heap-prefault,axplat-dyn/efi,starry-kernel/venuos-fault-around,starry-kernel/venuos-fault-around-batch,starry-kernel/venuos-fault-around-wide,starry-kernel/venuos-thp-always,ax-driver/nvme,ax-driver/virtio-blk-pci,ax-driver/virtio-net,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-socket
+
+CARGO_FLAGS := --ignore-rust-version --locked --release -p starryos --bin starryos -Z build-std=core,alloc
 
 all: kernel-rv kernel-la
 
@@ -20,12 +22,12 @@ all: kernel-rv kernel-la
 	cp submission/cargo-config.toml .cargo/config.toml
 
 kernel-rv: .cargo/config.toml
-	cargo xtask starry build --config submission/configs/build-riscv64.toml
-	cp target/riscv64gc-unknown-none-elf/release/starryos kernel-rv
+	AX_ARCH=riscv64 AX_TARGET=$(RV_TARGET) AX_LOG=warn cargo build $(CARGO_FLAGS) --target scripts/targets/bare/$(RV_TARGET).json --features "$(RV_FEATURES)"
+	cp target/$(RV_TARGET)/release/starryos kernel-rv
 
 kernel-la: .cargo/config.toml
-	cargo xtask starry build --config submission/configs/build-loongarch64.toml
-	cp target/loongarch64-unknown-none-softfloat/release/starryos kernel-la
+	AX_ARCH=loongarch64 AX_TARGET=$(LA_TARGET) AX_LOG=warn cargo build $(CARGO_FLAGS) --target scripts/targets/bare/$(LA_TARGET).json --features "$(LA_FEATURES)"
+	cp target/$(LA_TARGET)/release/starryos kernel-la
 
 clean:
 	rm -f kernel-rv kernel-la

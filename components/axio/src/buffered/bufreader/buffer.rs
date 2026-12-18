@@ -122,12 +122,13 @@ impl Buffer {
             // SAFETY: `self.initialized` is only set after `self.buf` was
             // fully initialized, and once `self.buf` is fully initialized
             // no part will become uninitialized.
-            unsafe { buf.set_init() };
+            let cap = buf.capacity();
+            unsafe { buf.set_init(cap) };
         }
 
         reader.read_buf(buf.unfilled())?;
         self.filled += buf.len();
-        self.initialized = buf.is_init();
+        self.initialized = buf.init_len() == buf.capacity();
         Ok(buf.len())
     }
 
@@ -156,14 +157,15 @@ impl Buffer {
                 // SAFETY: `self.initialized` is only set after `self.buf` was
                 // fully initialized, and once `self.buf` is fully initialized
                 // no part will become uninitialized.
-                unsafe { buf.set_init() };
+                let cap = buf.capacity();
+            unsafe { buf.set_init(cap) };
             }
 
             let result = reader.read_buf(buf.unfilled());
 
             self.pos = 0;
             self.filled = buf.len();
-            self.initialized = buf.is_init();
+            self.initialized = buf.init_len() == buf.capacity();
 
             result?;
         }

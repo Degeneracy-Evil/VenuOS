@@ -22,8 +22,9 @@ use crate::{
 
 const STARRY_MMU_FEATURE: &str = "ax-std/paging";
 const STARRY_SYMBOLIZATION_RUSTFLAGS: &[&str] = &[
-    "-Cdebuginfo=0",
-    "-Cstrip=debuginfo",
+    "-Cdebuginfo=2",
+    "-Cstrip=none",
+    "-Cforce-frame-pointers=yes",
 ];
 
 pub(crate) fn default_starry_build_info() -> StarryBuildInfo {

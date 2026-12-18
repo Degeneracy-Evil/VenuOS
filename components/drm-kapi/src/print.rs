@@ -955,7 +955,7 @@ mod tests {
 /// # Safety
 /// `fmt` must be a NUL-terminated format string whose conversions match the
 /// variadic arguments, as in C.
-unsafe fn c_format(fmt: *const c_char, args: core::ffi::VaList<'_>) -> String {
+unsafe fn c_format(fmt: *const c_char, args: core::ffi::VaList<'_, '_>) -> String {
     let mut out = String::new();
     // A malformed format returns an error; the text formatted so far is kept,
     // which matches the partial output of C's printf family on the same input.
@@ -995,10 +995,10 @@ pub unsafe extern "C" fn snprintf(
     buf: *mut c_char,
     size: usize,
     fmt: *const c_char,
-    args: ...
+    mut args: ...
 ) -> c_int {
     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
-    let text = unsafe { c_format(fmt, args.clone()) };
+    let text = unsafe { c_format(fmt, args.as_va_list()) };
     // SAFETY: `buf` and `size` satisfy `copy_truncated` caller contract.
     unsafe { copy_truncated(buf, size, text.as_bytes()) };
     text.len() as c_int
@@ -1013,10 +1013,10 @@ pub unsafe extern "C" fn scnprintf(
     buf: *mut c_char,
     size: usize,
     fmt: *const c_char,
-    args: ...
+    mut args: ...
 ) -> c_int {
     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
-    let text = unsafe { c_format(fmt, args.clone()) };
+    let text = unsafe { c_format(fmt, args.as_va_list()) };
     // SAFETY: `buf` and `size` satisfy `copy_truncated` caller contract.
     unsafe { copy_truncated(buf, size, text.as_bytes()) as c_int }
 }
@@ -1029,10 +1029,10 @@ pub unsafe extern "C" fn scnprintf(
 pub unsafe extern "C" fn seq_printf(
     m: *mut crate::seq_file::SeqFile,
     fmt: *const c_char,
-    args: ...
+    mut args: ...
 ) -> c_int {
     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
-    let text = unsafe { c_format(fmt, args.clone()) };
+    let text = unsafe { c_format(fmt, args.as_va_list()) };
     // SAFETY: `m` is a live `SeqFile` pointer per caller safety contract.
     unsafe { crate::seq_file::seq_write(m, text.as_bytes()) };
     0
@@ -1043,8 +1043,8 @@ pub unsafe extern "C" fn seq_printf(
 /// # Safety
 /// `format` must be a valid format for its variadic arguments.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn _dev_err(_device: *const c_void, fmt: *const c_char, args: ...) {
+pub unsafe extern "C" fn _dev_err(_device: *const c_void, fmt: *const c_char, mut args: ...) {
     // SAFETY: Propagates caller's guarantee that `fmt` and `args` conform to C `printf` format conventions.
-    let text = unsafe { c_format(fmt, args.clone()) };
+    let text = unsafe { c_format(fmt, args.as_va_list()) };
     log::error!("{}", text.trim_end());
 }

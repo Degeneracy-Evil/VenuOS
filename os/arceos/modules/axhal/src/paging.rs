@@ -4,17 +4,12 @@ use ax_alloc::{UsageKind, global_allocator};
 #[doc(no_inline)]
 pub use ax_cpu::paging::MappingFlags;
 pub use ax_cpu::{PhysAddr, VirtAddr};
-core::cfg_select! {
-    all(target_arch = "aarch64", feature = "hv") => {
-        type CpuPagingMeta = ax_cpu::paging::El2PagingMeta;
-    }
-    target_arch = "aarch64" => {
-        type CpuPagingMeta = ax_cpu::paging::ArchPagingMeta;
-    }
-    _ => {
-        pub use ax_cpu::paging::ArchPagingMeta;
-    }
-}
+#[cfg(all(target_arch = "aarch64", feature = "hv"))]
+type CpuPagingMeta = ax_cpu::paging::El2PagingMeta;
+#[cfg(all(target_arch = "aarch64", not(feature = "hv")))]
+type CpuPagingMeta = ax_cpu::paging::ArchPagingMeta;
+#[cfg(not(target_arch = "aarch64"))]
+pub use ax_cpu::paging::ArchPagingMeta;
 use ax_memory_addr::PAGE_SIZE_4K;
 pub use page_table_generic::{
     FrameAllocator, MapConfig, PageTableEntry, PageTableOp, PagingError, PagingResult, TableMeta,

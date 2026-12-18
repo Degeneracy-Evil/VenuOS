@@ -3,38 +3,77 @@
 本分支用于同步到比赛 GitLab，采用单快照（orphan）历史以绕开仓库体积限制；
 完整开发历史和证据材料保留在 GitHub `main`/开发分支，不在这里。
 
+提交构建环境固定为评测镜像预装的 Rust `nightly-2025-05-20`，不再触发
+`nightly-2026-09-04` 的下载；`rust-toolchain.toml` 只保留 `rust-src` 组件，
+不请求任何额外 target 或 llvm-tools。Cargo.lock 与源码兼容性补丁使该旧工具链
+可以完成两个内核的构建。
+
 ## 目录约定
 
-- `Makefile`：入口目标 `make all` 构建两个内核并以 ELF 形式放到根目录
-  `kernel-rv` 和 `kernel-la`。
-- `submission/configs/`：比赛提交专用 Starry 构建配置，保留选定性能 feature，
-  去掉 `codegen-units=1` 和大内联阈值等耗时的编译参数。
-- `submission/cargo-config.toml`：上游 `.cargo/config.toml` 的可见副本（去掉
-  本地 `include` 扩展项）。评测 clone 会过滤隐藏目录，`make` 在构建前把它复制到
-  `.cargo/config.toml`。
-- `submission/sync_submission.py`：从主开发分支重新生成本分支，并应用提交侧的
-  编译配置裁剪。
-- `rust-toolchain.toml`：只保留 `rust-src` 和 `llvm-tools` 组件，不再下载无关
-  target 和 clippy/rustfmt。
+- `Makefile`：入口目标 `make all` 直接调用 `cargo build` 构建两个 ELF，并复制到
+  根目录 `kernel-rv` 和 `kernel-la`。不再经过 `cargo xtask`（旧 Cargo 不支持
+  `-Z json-target-spec`，且可避免编译 xtask/axbuild/ostool 的大量 2026 依赖）。
+  同时导出 `CARGO_PROFILE_RELEASE_LTO=false`、
+  `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`、`CARGO_PROFILE_RELEASE_DEBUG=0`，
+  控制峰值内存与链接耗时。
+- `submission/cargo-config.toml`：提交构建专用 Cargo 配置（可见副本，评测 clone
+  过滤隐藏目录后由 `Makefile` 复制到 `.cargo/config.toml`）。包含
+  `incompatible-rust-versions = "fallback"` 以及两个目标的 release rustflags：
+  PIE 链接、`-Zstack-protector=strong`、`-Cdebuginfo=0 -Cstrip=debuginfo`，
+  以及旧工具链需要的 `-Zcrate-attr=feature(ip_from)` /
+  `-Zcrate-attr=feature(atomic_try_update)`。
+- `submission/old_toolchain.patch`：相对主分支源码的旧工具链兼容补丁，由
+  `sync_submission.py` 在同步后应用。
+- `submission/Cargo.lock`：与当前提交树兼容的锁定文件（`printf-compat 0.2.1`、
+  `lwprintf-rs 0.3.0`、本地 patch 的 `kbpf-basic` 等）；同步时直接复制为根
+  `Cargo.lock`，不再使用主分支的新版本锁文件。
+- `venuos/patches/kbpf-basic/`：分支自带的 `kbpf-basic 0.6.0` 补丁副本，改用
+  `printf-compat 0.2.1` 和旧 `VaList::as_va_list()` API。
+- `submission/sync_submission.py`：从主开发分支重新生成本分支并应用上述裁剪。
 - 其余目录仅包含编译 `starryos` 所需工作区依赖闭包、对应配置和
   `venuos/patches` 补丁源码；隐藏目录、文档/图片、apps、benchmarks、
   test-suit 和结果归档均已移除。
 
-## 编译资源调整
+## 2025-05-20 语言/标准库不兼容与处理
 
-评测机首次构建时曾因最终 `starryos` 的 fat LTO + `codegen-units=1` +
-`debuginfo=2` 被 `SIGKILL`（典型为容器内存限制）。提交分支做以下调整：
+在 `nightly-2025-05-20`（rustc 1.89.0-nightly，2025-05-19 构建）上验证并修复：
 
-- `Makefile` 导出 `CARGO_PROFILE_RELEASE_LTO=false`、
-  `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`、`CARGO_PROFILE_RELEASE_DEBUG=0`；
-- `sync_submission.py` 同步后把 `scripts/axbuild/src/starry/build.rs` 的
-  `STARRY_SYMBOLIZATION_RUSTFLAGS` 改为 `-Cdebuginfo=0 -Cstrip=debuginfo`；
-- 使用 `submission/configs/` 中不带 `-Ccodegen-units=1`/内联阈值的同 feature 配置。
+1. **`core::io` BorrowedBuf/Cursor API 变化**：旧版没有 `core_io` 和
+   `borrowed_buf_init` feature；`BorrowedBuf<'data>`/`BorrowedCursor<'a>` 不带
+   `u8` 泛型参数，没有 `.is_init()` / 无参 `.set_init()`，
+   `.ensure_init()` 返回 `&mut Self` 而不是切片，也没有 `.advance_checked()`。
+   `old_toolchain.patch` 中改为旧 API，并在 axio/kernel/fs/vm/ax-net 增加
+   `maybe_uninit_slice`，在 axio 增加 `unsigned_signed_diff`。
+2. **`cfg_select!` 宏不存在**：`axcpu`、`axhal`、`someboot` 中的 `cfg_select!`
+   全部改写为等价 `#[cfg(...)]` 分支（仅在本次 RV64/LA64 目标约束下验证）。
+3. **C-variadic 尚未稳定**：`drm-kapi`、`kdrm-core`、`starry-kernel`、`ax-std`
+   增加 `#![feature(c_variadic)]`。
+4. **`core::ffi::VaList` 旧 API**：旧版是 `VaList<'a, 'f>` 包装类型，变参参数是
+   `VaListImpl` 需 `.as_va_list()`。修改了 `drm-kapi/src/print.rs`、
+   `StarryOS/kernel/src/kmod/kprint.rs`；第三方 crate 固定为
+   `printf-compat 0.2.1`（旧 VaList API）、`lwprintf-rs 0.3.0`（旧
+   `as_va_list()` API），并给 `kbpf-basic 0.6.0` 打补丁改用旧 API。
+   `lwprintf-rs 0.3.0` 开启了浮点格式支持，会引用 `strcpy`，因此在
+   `kprint.rs` 提供了导出的 `strcpy` 兼容实现。
+5. **LoongArch 不支持 `"efiapi"` ABI**：旧 rustc 拒绝该 ABI 字符串，
+   `someboot` 的 EFI 入口/回调改为 `extern "C"`（RV64/LA64 的 EFIAPI 即 C ABI）。
+6. **其他旧工具链差异**：`smoltcp 0.13.1` 使用 `Ipv4Addr::from_octets` 等需
+   `ip_from`，且声明 rust-version 1.91，因此使用 `--ignore-rust-version` 和
+   `-Zcrate-attr=feature(ip_from)`；`ax-task`/`ax-block`/`rsext4` 使用
+   `Atomic*::try_update`，用 `-Zcrate-attr=feature(atomic_try_update)`；
+   旧 rustc 的目标 JSON 需要 `"target-pointer-width": "64"`（字符串）；
+   提交构建不再添加 `-D warnings`，避免旧编译器新增告警导致失败（如
+   `kdrm-core` 的未使用赋值告警）。
 
-`os-server` 实测（2026-09-04 工具链，清理 `target` 后 `make all`）：
-约 116 s、峰值 RSS 约 2.05 GiB，成功生成 `kernel-rv`（20 MiB）和
-`kernel-la`（17 MiB）。镜像预装的 `nightly-2025-05-20` 无法使用：
-`Cargo.lock` 中 `cargo-platform 0.3.3` 已要求 rustc 1.91，而该工具链为 1.89。
+## 验证结果（2025-05-20）
+
+在本地用 `nightly-2025-05-20` 清理 `target` 后执行 `make all`：
+
+- 退出码 0，两个 ELF 均成功链接：`kernel-rv` 19 MiB、`kernel-la` 16 MiB；
+- 20 核机器上实际挂钟时间约 106 s，峰值 RSS 约 1.61 GiB；
+- 本地没有真实 musl 交叉工具链，测试用 clang sysroot 垫片代替，评测镜像自带的
+  `/opt/*-musl-cross` 直接可用；构建不再依赖 `cargo-binutils`/`rust-objcopy`
+  （Makefile 只产出评测要求的 ELF，不生成 `.bin`/AXBT 映射）。
 
 ## 后续同步主分支
 
@@ -47,17 +86,8 @@ git push eduxiji submission:main
 ```
 
 脚本按 `tg-xtask` 与 `starryos` 的路径依赖闭包重新计算保留目录，重写
-根 `Cargo.toml` 的 `members` 列表，重新生成根 `rust-toolchain.toml` 和
-`submission/cargo-config.toml`，并自动重新应用 `axbuild` 的调试信息裁剪。
-不执行 `git merge main`，因此不需要处理无关历史合并和删除文件回流。
-只属于本分支的 `Makefile` 和 `submission/` 文件会自动保留。
-
-## 构建
-
-```sh
-make all
-```
-
-RV64 使用 `submission/configs/build-riscv64.toml`，LA64 使用
-`submission/configs/build-loongarch64.toml`。构建产物需要与评测环境一致时，
-请在对应 QEMU/Rust 工具链环境中验证。
+根 `Cargo.toml` 的 `members` 列表，生成根 `rust-toolchain.toml`，复制提交锁文件，
+并应用 `submission/old_toolchain.patch`。若主分支依赖/源码发生变化，需要同步更新
+`submission/Cargo.lock`、`submission/old_toolchain.patch` 和
+`venuos/patches/kbpf-basic/`。不执行 `git merge main`，因此不需要处理无关历史合并
+和删除文件回流；只属于本分支的文件会自动保留。

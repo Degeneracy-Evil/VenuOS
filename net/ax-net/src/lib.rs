@@ -34,6 +34,7 @@
 //! - `unix` and `vsock`: local transports outside the smoltcp IP path.
 
 #![no_std]
+#![feature(maybe_uninit_slice)]
 
 #[macro_use]
 extern crate log;

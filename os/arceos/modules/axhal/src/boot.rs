@@ -58,15 +58,23 @@ pub struct Initramfs {
 }
 impl Initramfs {
     pub fn bytes(&self) -> &[u8] {
-        cfg_select! {
-            any(test, feature = "host-test") => match self.unavailable {},
-            _ => self.inner.bytes(),
+        #[cfg(any(test, feature = "host-test"))]
+        {
+            match self.unavailable {}
+        }
+        #[cfg(not(any(test, feature = "host-test")))]
+        {
+            self.inner.bytes()
         }
     }
     pub fn finish(self) -> Option<InitramfsReclaim> {
-        cfg_select! {
-            any(test, feature = "host-test") => match self.unavailable {},
-            _ => self.inner.finish().map(|inner| InitramfsReclaim { inner }),
+        #[cfg(any(test, feature = "host-test"))]
+        {
+            match self.unavailable {}
+        }
+        #[cfg(not(any(test, feature = "host-test")))]
+        {
+            self.inner.finish().map(|inner| InitramfsReclaim { inner })
         }
     }
 }
@@ -80,26 +88,30 @@ pub struct InitramfsReclaim {
 }
 impl InitramfsReclaim {
     pub fn range(&self) -> ax_memory_addr::PhysAddrRange {
-        cfg_select! {
-            any(test, feature = "host-test") => match self.unavailable {},
-            _ => {
-                let range = self.inner.range();
-                ax_memory_addr::PhysAddrRange::from_start_size(
-                    (range.start as usize).into(),
-                    range.len as usize,
-                )
-            }
+        #[cfg(any(test, feature = "host-test"))]
+        {
+            match self.unavailable {}
+        }
+        #[cfg(not(any(test, feature = "host-test")))]
+        {
+            let range = self.inner.range();
+            ax_memory_addr::PhysAddrRange::from_start_size(
+                (range.start as usize).into(),
+                range.len as usize,
+            )
         }
     }
     /// # Safety
     /// The complete range must have been successfully transferred to the allocator.
     pub unsafe fn complete(self) {
-        cfg_select! {
-            any(test, feature = "host-test") => match self.unavailable {},
-            _ => {
-                // SAFETY: forwarded from the caller's successful transfer proof.
-                unsafe { self.inner.complete() };
-            }
+        #[cfg(any(test, feature = "host-test"))]
+        {
+            match self.unavailable {};
+        }
+        #[cfg(not(any(test, feature = "host-test")))]
+        {
+            // SAFETY: forwarded from the caller's successful transfer proof.
+            unsafe { self.inner.complete() };
         }
     }
 }

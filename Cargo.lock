@@ -4,15 +4,6 @@ version = 4
 
 [[package]]
 name = "aarch64-cpu"
-version = "9.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac42a04a61c19fc8196dd728022a784baecc5d63d7e256c01ad1b3fbfab26287"
-dependencies = [
- "tock-registers 0.8.1",
-]
-
-[[package]]
-name = "aarch64-cpu"
 version = "10.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6a21cd0131c25c438e19cd6a774adf7e3f64f7f4d723022882facc2dee0f8bc9"
@@ -40,10 +31,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "aarch64_sysreg"
-version = "0.3.9"
-
-[[package]]
 name = "accessor"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -64,46 +51,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "acpi_tables"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce821f856a3eb1d033287f2dcfcdf94276d7895dd5bdd8ca45ae17e7d33d4dd9"
-dependencies = [
- "zerocopy",
-]
-
-[[package]]
-name = "acpica-interpreter"
-version = "0.1.0"
-dependencies = [
- "cc",
-]
-
-[[package]]
-name = "addr2line"
-version = "0.25.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b5d307320b3181d6d7954e663bd7c774a838b8220fe0593c86d9fb09f498b4b"
-dependencies = [
- "cpp_demangle 0.4.5",
- "fallible-iterator",
- "gimli 0.32.3",
- "memmap2",
- "object 0.37.3",
- "rustc-demangle",
- "smallvec",
- "typed-arena",
-]
-
-[[package]]
 name = "addr2line"
 version = "0.26.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "59317f77929f0e679d39364702289274de2f0f0b22cbf50b2b8cff2169a0b27a"
 dependencies = [
- "cpp_demangle 0.5.1",
+ "cpp_demangle",
  "fallible-iterator",
- "gimli 0.33.0",
+ "gimli",
  "memmap2",
  "object 0.39.1",
  "rustc-demangle",
@@ -293,289 +248,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "arceos-arce-agent"
-version = "0.2.0"
-dependencies = [
- "ax-std",
- "env_logger",
- "log",
- "minreq",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "arceos-axtest-sg2002-usb-msc"
-version = "0.1.0"
-dependencies = [
- "ax-driver",
- "ax-hal",
- "ax-runtime",
- "ax-std",
- "axplat-dyn",
- "axtest",
- "crab-usb",
- "rdrive",
-]
-
-[[package]]
-name = "arceos-cpu-cpufreq"
-version = "0.1.0"
-dependencies = [
- "ax-cpu",
- "ax-driver",
- "ax-runtime",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-cpu-fp-context"
-version = "0.1.0"
-dependencies = [
- "ax-cpu",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-cpu-guest-entry"
-version = "0.1.0"
-dependencies = [
- "ax-alloc",
- "ax-cpu",
- "ax-hal",
- "ax-std",
- "trait-ffi",
-]
-
-[[package]]
-name = "arceos-cpu-hypervisor-probe"
-version = "0.1.0"
-dependencies = [
- "ax-cpu",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-cpu-paging"
-version = "0.1.0"
-dependencies = [
- "ax-cpu",
- "ax-hal",
- "ax-mm",
- "ax-std",
- "someboot",
-]
-
-[[package]]
-name = "arceos-cpu-pmu"
-version = "0.1.0"
-dependencies = [
- "ax-cpu",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-cpu-trap-entry"
-version = "0.1.0"
-dependencies = [
- "ax-cpu",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-cpu-user-entry"
-version = "0.1.0"
-dependencies = [
- "ax-alloc",
- "ax-cpu",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-cpu-virtualization-lifecycle"
-version = "0.1.0"
-dependencies = [
- "ax-alloc",
- "ax-cpu",
- "ax-hal",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-helloworld"
-version = "0.1.0"
-dependencies = [
- "ax-alloc",
- "ax-fs-ng",
- "ax-hal",
- "ax-std",
- "someboot",
-]
-
-[[package]]
-name = "arceos-httpclient"
-version = "0.1.0"
-dependencies = [
- "ax-std",
-]
-
-[[package]]
-name = "arceos-httpserver"
-version = "0.1.0"
-dependencies = [
- "ax-std",
-]
-
-[[package]]
-name = "arceos-io-test"
-version = "0.1.0"
-dependencies = [
- "ax-std",
-]
-
-[[package]]
-name = "arceos-ivc-publisher"
-version = "0.1.0"
-dependencies = [
- "ax-mm",
- "ax-std",
- "axhvc",
- "axivc",
-]
-
-[[package]]
-name = "arceos-ivc-subscriber"
-version = "0.1.0"
-dependencies = [
- "ax-mm",
- "ax-std",
- "axhvc",
- "axivc",
-]
-
-[[package]]
-name = "arceos-loongarch-unaligned-fixup"
-version = "0.1.0"
-dependencies = [
- "ax-cpu",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-scheduler-latency-bench"
-version = "0.1.0"
-dependencies = [
- "ax-runtime",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-shell"
-version = "0.3.1"
-dependencies = [
- "ax-std",
-]
-
-[[package]]
-name = "arceos-test-acpica-interpreter"
-version = "0.1.0"
-dependencies = [
- "acpica-interpreter",
- "ax-alloc",
- "ax-hal",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-test-intel-hda"
-version = "0.1.0"
-dependencies = [
- "ax-alloc",
- "ax-driver",
- "ax-hal",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-test-suit"
-version = "0.3.1"
-dependencies = [
- "ax-alloc",
- "ax-block",
- "ax-cpu",
- "ax-driver",
- "ax-fs-ng",
- "ax-hal",
- "ax-memory-addr",
- "ax-mm",
- "ax-runtime",
- "ax-std",
- "ax-task",
- "axbacktrace",
- "axfs-ng-vfs",
- "axklib",
- "dma-api",
- "embedded-graphics",
- "intel-itco-watchdog",
- "libc",
- "mmio-api",
- "rand 0.8.8",
- "rdif-block",
- "rdif-iommu",
- "rdrive",
- "virtio-drivers",
- "zerocopy",
-]
-
-[[package]]
-name = "arceos-thread-test"
-version = "0.1.0"
-dependencies = [
- "ax-std",
-]
-
-[[package]]
-name = "arceos-tokio-test"
-version = "0.1.0"
-dependencies = [
- "ax-std",
- "tokio",
-]
-
-[[package]]
-name = "arceos-vcpu-perf"
-version = "0.1.0"
-dependencies = [
- "ax-std",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "arceos-virtio-blk-test"
-version = "0.1.0"
-dependencies = [
- "ax-driver",
- "ax-hal",
- "ax-std",
- "virtio-drivers",
-]
-
-[[package]]
-name = "arceos-virtio-net-peer"
-version = "0.1.0"
-dependencies = [
- "ax-net",
- "ax-std",
-]
-
-[[package]]
-name = "arceos-vm-shell"
-version = "0.1.0"
-dependencies = [
- "ax-std",
-]
-
-[[package]]
 name = "arm-gic-driver"
 version = "0.18.1"
 dependencies = [
@@ -613,19 +285,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "arm_vgic"
-version = "0.6.2"
-dependencies = [
- "ax-crate-interface",
- "ax-sync",
- "axdevice_base",
- "axvm-types",
- "bitmaps",
- "log",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "arrayvec"
 version = "0.7.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -636,12 +295,6 @@ name = "as-any"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b0f477b951e452a0b6b4a10b53ccd569042d1d01729b519e02074a9c0958a063"
-
-[[package]]
-name = "assert_matches"
-version = "1.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9b34d609dfbaf33d6889b2b7106d3ca345eacad44200913df5ba02bfd31d2ba9"
 
 [[package]]
 name = "async-broadcast"
@@ -1081,7 +734,7 @@ dependencies = [
  "irq-framework",
  "log",
  "lru 0.16.4",
- "miniz_oxide 0.9.1",
+ "miniz_oxide",
  "rdif-block",
  "rsext4",
  "scope-local",
@@ -1162,18 +815,6 @@ dependencies = [
 [[package]]
 name = "ax-lazyinit"
 version = "0.5.1"
-
-[[package]]
-name = "ax-libc"
-version = "0.5.41"
-dependencies = [
- "ax-driver",
- "ax-hal",
- "ax-io",
- "ax-posix-api",
- "ax-runtime",
- "syscalls",
-]
 
 [[package]]
 name = "ax-linked-list-r4l"
@@ -1323,7 +964,7 @@ dependencies = [
  "ax-runtime",
  "ax-task",
  "axpoll",
- "bindgen 0.72.1",
+ "bindgen",
  "flatten_objects",
  "scope-local",
  "syscalls",
@@ -1433,10 +1074,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ax-timer-list"
-version = "0.3.6"
-
-[[package]]
 name = "ax-tracepoint"
 version = "0.6.1"
 dependencies = [
@@ -1446,21 +1083,6 @@ dependencies = [
  "paste",
  "thiserror 2.0.21",
  "tp-lexer",
-]
-
-[[package]]
-name = "axaddrspace"
-version = "0.6.0"
-dependencies = [
- "assert_matches",
- "ax-lazyinit",
- "ax-memory-addr",
- "ax-memory-set",
- "axvm-types",
- "lazy_static",
- "log",
- "page-table-generic",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1475,7 +1097,7 @@ dependencies = [
 name = "axbuild"
 version = "0.9.1"
 dependencies = [
- "addr2line 0.26.1",
+ "addr2line",
  "anyhow",
  "axvmconfig",
  "cargo_metadata",
@@ -1515,32 +1137,6 @@ dependencies = [
  "walkdir",
  "windows-sys 0.59.0",
  "xz2",
-]
-
-[[package]]
-name = "axdevice"
-version = "0.8.5"
-dependencies = [
- "ax-crate-interface",
- "ax-sync",
- "axdevice_base",
- "axvm-types",
- "divan",
- "log",
- "paste",
- "rand 0.10.3",
- "riscv_vplic",
- "thiserror 2.0.21",
- "x86_vlapic",
-]
-
-[[package]]
-name = "axdevice_base"
-version = "0.7.2"
-dependencies = [
- "ax-memory-addr",
- "axvm-types",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1591,24 +1187,6 @@ dependencies = [
  "mmio-api",
  "thiserror 2.0.21",
  "trait-ffi",
-]
-
-[[package]]
-name = "axloader"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "ax-net",
- "ax-std",
- "httpboot-protocol 0.5.0",
- "object 0.38.1",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "someboot",
- "thiserror 2.0.21",
- "uefi",
- "uefi-raw",
 ]
 
 [[package]]
@@ -1678,7 +1256,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "31b698c5f9a010f6573133b09e0de5408834d0c82f8d7475a89fc1867a71cd90"
 dependencies = [
  "axum-core",
- "base64 0.22.1",
  "bytes",
  "form_urlencoded",
  "futures-util",
@@ -1697,10 +1274,8 @@ dependencies = [
  "serde_json",
  "serde_path_to_error",
  "serde_urlencoded",
- "sha1 0.10.7",
  "sync_wrapper",
  "tokio",
- "tokio-tungstenite 0.29.0",
  "tower",
  "tower-layer",
  "tower-service",
@@ -1727,145 +1302,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "axvirtio-blk"
-version = "0.4.2"
-dependencies = [
- "ax-crate-interface",
- "ax-memory-addr",
- "ax-sync",
- "axaddrspace",
- "axdevice_base",
- "axvirtio-common",
- "axvm-types",
- "log",
-]
-
-[[package]]
-name = "axvirtio-common"
-version = "0.2.7"
-dependencies = [
- "ax-crate-interface",
- "ax-memory-addr",
- "ax-sync",
- "axaddrspace",
- "axdevice_base",
- "axvm-types",
- "log",
- "mbarrier",
-]
-
-[[package]]
-name = "axvirtio-net"
-version = "0.2.1"
-dependencies = [
- "ax-crate-interface",
- "ax-memory-addr",
- "ax-sync",
- "axaddrspace",
- "axdevice_base",
- "axvirtio-common",
- "axvm-types",
- "log",
-]
-
-[[package]]
-name = "axvisor"
-version = "0.8.2"
-dependencies = [
- "anyhow",
- "ax-api",
- "ax-block",
- "ax-driver",
- "ax-fs-ng",
- "ax-hal",
- "ax-runtime",
- "ax-std",
- "axbuild",
- "axfs-ng-vfs",
- "axtest",
- "axum",
- "axvm",
- "axvm-types",
- "axvmconfig",
- "clap",
- "futures-util",
- "heapless",
- "log",
- "serde_json",
- "sha1 0.10.7",
- "shlex 2.0.1",
- "tokio",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "axvm"
-version = "0.8.5"
-dependencies = [
- "aarch64-cpu 11.2.0",
- "aarch64-cpu-ext",
- "aarch64_sysreg",
- "acpi_tables",
- "anyhow",
- "arm-gic-driver",
- "arm_vgic",
- "ax-api",
- "ax-block",
- "ax-cpu",
- "ax-cpumask",
- "ax-crate-interface",
- "ax-driver",
- "ax-hal",
- "ax-memory-addr",
- "ax-memory-set",
- "ax-plat",
- "ax-runtime",
- "ax-std",
- "ax-sync",
- "axaddrspace",
- "axdevice",
- "axdevice_base",
- "axhvc",
- "axklib",
- "axtest",
- "axvirtio-blk",
- "axvirtio-common",
- "axvirtio-net",
- "axvm-types",
- "axvmconfig",
- "bit_field",
- "bitflags 2.13.2",
- "byte-unit",
- "cpu-local",
- "fdt-edit",
- "fdt-raw",
- "irq-framework",
- "log",
- "mmio-api",
- "page-table-generic",
- "paste",
- "raw-cpuid 11.6.0",
- "rdif-clk",
- "rdif-intc",
- "rdrive",
- "riscv",
- "riscv-decode",
- "riscv_vplic",
- "rsext4",
- "rustsbi",
- "sbi-rt",
- "sbi-spec",
- "serde",
- "thiserror 2.0.21",
- "tock-registers 0.10.1",
- "toml 1.1.8+spec-1.1.0",
- "trait-ffi",
- "x86",
- "x86_64",
- "x86_vlapic",
-]
-
-[[package]]
 name = "axvm-types"
 version = "0.7.6"
 dependencies = [
@@ -1889,18 +1325,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "az"
-version = "1.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b7e4c2464d97fe331d41de9d5db0def0a96f4d823b8b32a2efd503578988973"
-
-[[package]]
-name = "bare-metal"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8fe8f5a8a398345e52358e18ff07cc17a568fbca5c6f73873d3a62056309603"
-
-[[package]]
 name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1911,44 +1335,6 @@ name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
-
-[[package]]
-name = "bincode"
-version = "2.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36eaf5d7b090263e8150820482d5d93cd964a81e4019913c972f4edcc6edb740"
-dependencies = [
- "bincode_derive",
- "serde",
- "unty",
-]
-
-[[package]]
-name = "bincode_derive"
-version = "2.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bf95709a440f45e986983918d0e8a1f30a9b1df04918fc828670606804ac3c09"
-dependencies = [
- "virtue",
-]
-
-[[package]]
-name = "bindgen"
-version = "0.70.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f49d8fed880d473ea71efb9bf597651e77201bdd4893efe54c9e5d65ae04ce6f"
-dependencies = [
- "bitflags 2.13.2",
- "cexpr",
- "clang-sys",
- "itertools 0.13.0",
- "proc-macro2",
- "quote",
- "regex",
- "rustc-hash 1.1.0",
- "shlex 1.3.0",
- "syn 2.0.119",
-]
 
 [[package]]
 name = "bindgen"
@@ -1965,7 +1351,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "regex",
- "rustc-hash 2.1.3",
+ "rustc-hash",
  "shlex 1.3.0",
  "syn 2.0.119",
 ]
@@ -2128,14 +1514,6 @@ name = "bumpalo"
 version = "3.20.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649"
-
-[[package]]
-name = "bwbench-client"
-version = "0.3.1"
-dependencies = [
- "chrono",
- "libc",
-]
 
 [[package]]
 name = "by_address"
@@ -2384,12 +1762,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
-name = "color_quant"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d7b894f5411737b7867f4827955924d7c254fc9f4d91a6aad6b097804b1018b"
-
-[[package]]
 name = "colorchoice"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2531,15 +1903,6 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
 name = "cpp_demangle"
-version = "0.4.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2bb79cb74d735044c972aae58ed0aaa9a837e85b01106a54c39e42e97f62253"
-dependencies = [
- "cfg-if",
-]
-
-[[package]]
-name = "cpp_demangle"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0667304c32ea56cb4cd6d2d7c0cfe9a2f8041229db8c033af7f8d69492429def"
@@ -2616,21 +1979,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "crab-uvc"
-version = "0.1.1"
-dependencies = [
- "anyhow",
- "crab-usb",
- "env_logger",
- "ffmpeg-next",
- "image",
- "log",
- "tokio",
- "usb-if",
- "uvc-if",
-]
-
-[[package]]
 name = "crc"
 version = "3.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2677,16 +2025,6 @@ version = "0.5.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1"
 dependencies = [
- "crossbeam-utils",
-]
-
-[[package]]
-name = "crossbeam-deque"
-version = "0.8.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a"
-dependencies = [
- "crossbeam-epoch",
  "crossbeam-utils",
 ]
 
@@ -2767,12 +2105,6 @@ checksum = "acdd7c62a3665c7f6830a51635d9ac9b23ed385797f70a83bb8bafe9c572ab2b"
 dependencies = [
  "winapi",
 ]
-
-[[package]]
-name = "crunchy"
-version = "0.2.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
 name = "crypto-common"
@@ -3062,20 +2394,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "define-simple-traits"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
-]
-
-[[package]]
-name = "define-weak-traits"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
-]
-
-[[package]]
 name = "defmt"
 version = "0.3.100"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3244,26 +2562,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "117240f60069e65410b3ae1bb213295bd828f707b5bec6596a1afc8793ce0cbc"
 
 [[package]]
-name = "driver-tests"
-version = "0.1.0"
-dependencies = [
- "ax-driver",
- "ax-lazyinit",
- "ax-sync",
- "axklib",
- "dma-api",
- "eth-intel",
- "fdt-edit",
- "num-align",
- "pcie",
- "rdif-intc",
- "rdif-serial",
- "rdrive",
- "rockchip-soc",
- "some-serial",
-]
-
-[[package]]
 name = "drm-kapi"
 version = "0.1.0"
 dependencies = [
@@ -3318,29 +2616,6 @@ name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
-
-[[package]]
-name = "embedded-graphics"
-version = "0.8.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e8da660bb0c829b34a56a965490597f82a55e767b91f9543be80ce8ccb416fe"
-dependencies = [
- "az",
- "byteorder",
- "embedded-graphics-core",
- "float-cmp",
- "micromath",
-]
-
-[[package]]
-name = "embedded-graphics-core"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "95743bef3ff70fcba3930246c4e6872882bbea0dcc6da2ca860112e0cd4bd09f"
-dependencies = [
- "az",
- "byteorder",
-]
 
 [[package]]
 name = "embedded-hal"
@@ -3404,16 +2679,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "enumerate"
-version = "0.1.1"
-dependencies = [
- "env_logger",
- "log",
- "rdif-intc",
- "rdrive",
 ]
 
 [[package]]
@@ -3549,23 +2814,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "exr"
-version = "1.74.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "711fe42c9964295e01ee3fba3f9fe0e1d24b98886950d68efe81b1c76e21adf3"
-dependencies = [
- "bit_field",
- "half",
- "lebe",
- "miniz_oxide 0.8.9",
- "num-complex",
- "pulp",
- "rayon-core",
- "smallvec",
- "zune-inflate",
-]
-
-[[package]]
 name = "extern-trait"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3621,15 +2869,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fdeflate"
-version = "0.3.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
-dependencies = [
- "simd-adler32",
-]
-
-[[package]]
 name = "fdt-edit"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3655,31 +2894,6 @@ dependencies = [
  "heapless",
  "log",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "ffmpeg-next"
-version = "7.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da02698288e0275e442a47fc12ca26d50daf0d48b15398ba5906f20ac2e2a9f9"
-dependencies = [
- "bitflags 2.13.2",
- "ffmpeg-sys-next",
- "libc",
-]
-
-[[package]]
-name = "ffmpeg-sys-next"
-version = "7.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9e9c75ebd4463de9d8998fb134ba26347fe5faee62fabf0a4b4d41bd500b4ad"
-dependencies = [
- "bindgen 0.70.1",
- "cc",
- "libc",
- "num_cpus",
- "pkg-config",
- "vcpkg",
 ]
 
 [[package]]
@@ -3748,7 +2962,7 @@ checksum = "6e634e2e0ebac1ee034020da1ca582e17ffe4e0f5e985823721e168928136dcb"
 dependencies = [
  "crc32fast",
  "libz-sys",
- "miniz_oxide 0.9.1",
+ "miniz_oxide",
  "zlib-rs",
 ]
 
@@ -3759,15 +2973,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f7719d63de27ac93e7cd2c8e0c03083f8b0ff7f842fdb6280b8cdcac21b4baf"
 dependencies = [
  "bitmaps",
-]
-
-[[package]]
-name = "float-cmp"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
-dependencies = [
- "num-traits",
 ]
 
 [[package]]
@@ -4005,26 +3210,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gif"
-version = "0.13.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ae047235e33e2829703574b54fdec96bfbad892062d97fed2f76022287de61b"
-dependencies = [
- "color_quant",
- "weezl",
-]
-
-[[package]]
-name = "gimli"
-version = "0.32.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
-dependencies = [
- "fallible-iterator",
- "stable_deref_trait",
-]
-
-[[package]]
 name = "gimli"
 version = "0.33.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4067,17 +3252,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
-]
-
-[[package]]
-name = "half"
-version = "2.7.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b"
-dependencies = [
- "cfg-if",
- "crunchy",
- "zerocopy",
 ]
 
 [[package]]
@@ -4132,19 +3306,6 @@ name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
-
-[[package]]
-name = "hello"
-version = "0.5.16"
-dependencies = [
- "ax-driver",
- "ax-hal",
- "ax-runtime",
- "ax-std",
- "axplat-dyn",
- "kmod-tools",
- "starry-kernel",
-]
 
 [[package]]
 name = "hermit-abi"
@@ -4226,16 +3387,6 @@ name = "httpboot-protocol"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "076fcc75bfc4540d58f6fa135dcf0a4efb95bc6afbb7fffdd3a8f125d99eb6fa"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "httpboot-protocol"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e763493125efcacde753b2728c1f9617123fd82d2b04da76a75d75a4f24e947a"
 dependencies = [
  "serde",
  "serde_json",
@@ -4454,48 +3605,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "image"
-version = "0.24.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5690139d2f55868e080017335e4b94cb7414274c74f1669c84fb5feba2c9f69d"
-dependencies = [
- "bytemuck",
- "byteorder",
- "color_quant",
- "exr",
- "gif",
- "jpeg-decoder",
- "num-traits",
- "png",
- "qoi",
- "tiff",
-]
-
-[[package]]
-name = "impl-simple-traits"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
- "define-simple-traits",
-]
-
-[[package]]
-name = "impl-weak-partial"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
- "define-weak-traits",
-]
-
-[[package]]
-name = "impl-weak-traits"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
- "define-weak-traits",
-]
-
-[[package]]
 name = "indexmap"
 version = "2.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4525,22 +3634,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a37b2691796cffeb8a8cd305ac66e65841559f147f4e63231d0eafa4db5384d1"
 dependencies = [
  "rustversion",
-]
-
-[[package]]
-name = "inferno"
-version = "0.12.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c460d4fa06223667240720ab69a8045133755ae6dfbe100cf481b95e3a014f1"
-dependencies = [
- "ahash",
- "itoa",
- "log",
- "num-format",
- "once_cell",
- "quick-xml",
- "rgb",
- "str_stack",
 ]
 
 [[package]]
@@ -4597,13 +3690,6 @@ dependencies = [
  "dma-api",
  "mmio-api",
  "rdif-audio",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "intel-itco-watchdog"
-version = "0.1.0"
-dependencies = [
  "thiserror 2.0.21",
 ]
 
@@ -4817,15 +3903,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "jpeg-decoder"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "00810f1d8b74be64b13dbf3db89ac67740615d6c891f0e7b6179326533011a07"
-dependencies = [
- "rayon",
-]
-
-[[package]]
 name = "js-sys"
 version = "0.3.106"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4855,16 +3932,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kasm-aarch64"
-version = "0.2.3"
-dependencies = [
- "darling 0.23.0",
- "proc-macro2",
- "quote",
- "syn 3.0.7",
-]
-
-[[package]]
 name = "kasuari"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4884,8 +3951,6 @@ checksum = "4909c2528b527061d0636840365c17af53faaa896464ba65af64968489d0d29f"
 [[package]]
 name = "kbpf-basic"
 version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "939c71c68bfebd52de856c50f7650713e449fe8a83255e8cee53d8519500b5e0"
 dependencies = [
  "ax-errno",
  "bitflags 2.13.2",
@@ -4922,15 +3987,6 @@ dependencies = [
  "heapless",
  "num-align",
  "ranges-ext",
-]
-
-[[package]]
-name = "keyboard-types"
-version = "0.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0fbe853b403ae61a04233030ae8a79d94975281ed9770a1f9e246732b534b28d"
-dependencies = [
- "bitflags 2.13.2",
 ]
 
 [[package]]
@@ -5005,29 +4061,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kprobe_test"
-version = "0.5.16"
-dependencies = [
- "ax-driver",
- "ax-hal",
- "ax-log",
- "ax-runtime",
- "ax-std",
- "axplat-dyn",
- "kmod-tools",
- "kprobe",
- "starry-kernel",
-]
-
-[[package]]
-name = "ktest-helper"
-version = "0.1.1"
-dependencies = [
- "crab-usb",
- "log",
-]
-
-[[package]]
 name = "lab"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5038,12 +4071,6 @@ name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
-
-[[package]]
-name = "lebe"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a79a3332a6609480d7d0c9eab957bca6b455b91bb84e66d19f5ff66294b85b8"
 
 [[package]]
 name = "libc"
@@ -5218,11 +4245,11 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "lwprintf-rs"
-version = "0.3.3"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eaa1793daa377959c5d73ee413228fe8f8ebfbac58f02b14d662da7d115a0222"
+checksum = "79494f2a83ff2a7bff5e6cf440431dc2fcd32c08f97f8c26ca1f2602d25ca346"
 dependencies = [
- "bindgen 0.72.1",
+ "bindgen",
  "cc",
 ]
 
@@ -5359,12 +4386,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "micromath"
-version = "2.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3c8dda44ff03a2f238717214da50f65d5a53b45cd213a7370424ffdb6fae815"
-
-[[package]]
 name = "mime"
 version = "0.3.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5381,28 +4402,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "mingo"
-version = "0.8.3"
-dependencies = [
- "aarch64-cpu 9.4.0",
- "tock-registers 0.8.1",
-]
-
-[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
-
-[[package]]
-name = "miniz_oxide"
-version = "0.8.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
-dependencies = [
- "adler2",
- "simd-adler32",
-]
 
 [[package]]
 name = "miniz_oxide"
@@ -5413,12 +4416,6 @@ dependencies = [
  "adler2",
  "simd-adler32",
 ]
-
-[[package]]
-name = "minreq"
-version = "2.14.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05015102dad0f7d61691ca347e9d9d9006685a64aefb3d79eecf62665de2153d"
 
 [[package]]
 name = "mio"
@@ -5524,26 +4521,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "norm-uvc-src"
-version = "0.3.0-nc"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1a6f448c5f1b7dcce6912046ae1f1b882c3609a4ddd0604de0cba001a21be70"
-dependencies = [
- "cc",
- "libusb1-sys",
-]
-
-[[package]]
-name = "norm-uvc-sys"
-version = "0.3.0-nc"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30b9613350adb12df332766a9c427c2320fc2dbe4a02795452b26946246b2771"
-dependencies = [
- "bindgen 0.72.1",
- "norm-uvc-src",
-]
-
-[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5588,7 +4565,6 @@ version = "0.4.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495"
 dependencies = [
- "bytemuck",
  "num-traits",
 ]
 
@@ -5618,16 +4594,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "num-format"
-version = "0.4.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a652d9771a63711fd3c3deb670acfbe5c30a4072e664d7a3bf5a9e1056ac72c3"
-dependencies = [
- "arrayvec",
- "itoa",
 ]
 
 [[package]]
@@ -5670,16 +4636,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "num_cpus"
-version = "1.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91df4bbde75afed763b708b7eee1e8e7651e02d97f6d5dd763e89367e957b23b"
-dependencies = [
- "hermit-abi",
- "libc",
-]
-
-[[package]]
 name = "num_enum"
 version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5719,17 +4675,6 @@ dependencies = [
  "mmio-api",
  "rdif-block",
  "tock-registers 0.10.1",
-]
-
-[[package]]
-name = "object"
-version = "0.37.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff76201f031d8863c38aa7f905eca4f53abbfa15f609db4277d44cd8938f33fe"
-dependencies = [
- "flate2",
- "memchr",
- "ruzstd",
 ]
 
 [[package]]
@@ -5820,7 +4765,7 @@ dependencies = [
  "fitimage",
  "fs4",
  "futures",
- "httpboot-protocol 0.4.1",
+ "httpboot-protocol",
  "indicatif",
  "jkconfig 0.2.5",
  "keyring",
@@ -5843,7 +4788,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tokio-serial",
- "tokio-tungstenite 0.28.0",
+ "tokio-tungstenite",
  "tokio-util",
  "toml 1.1.8+spec-1.1.0",
  "uboot-shell",
@@ -6144,19 +5089,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
-name = "png"
-version = "0.17.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82151a2fc869e011c153adc57cf2789ccb8d9906ce52c0b39a6b5697749d7526"
-dependencies = [
- "bitflags 1.3.2",
- "crc32fast",
- "fdeflate",
- "flate2",
- "miniz_oxide 0.8.9",
-]
-
-[[package]]
 name = "polling"
 version = "3.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6231,9 +5163,9 @@ dependencies = [
 
 [[package]]
 name = "printf-compat"
-version = "0.4.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "613142bc127747febf3eae56e000f1be431756a6eaa8d3f060f9144d938e798c"
+checksum = "4ccd7bb33c3c13016f1315e4e4c6ad1d0021ce575b1e254868f4330eab99e1b6"
 dependencies = [
  "bitflags 2.13.2",
  "itertools 0.14.0",
@@ -6300,71 +5232,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pulp"
-version = "0.22.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "046aa45b989642ec2e4717c8e72d677b13edd831a4d3b6cf37d9a3e54912496a"
-dependencies = [
- "bytemuck",
- "cfg-if",
- "libm",
- "num-complex",
- "paste",
- "pulp-wasm-simd-flag",
- "raw-cpuid 11.6.0",
- "reborrow",
- "version_check",
-]
-
-[[package]]
-name = "pulp-wasm-simd-flag"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d8f70e07b9c3962945a74e59ca1c511bba65b6419468acc217c457d93f3c740"
-
-[[package]]
-name = "qoi"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001"
-dependencies = [
- "bytemuck",
-]
-
-[[package]]
-name = "qperf"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bincode",
- "crossbeam-channel",
- "zerocopy",
-]
-
-[[package]]
-name = "qperf-analyzer"
-version = "0.1.0"
-dependencies = [
- "addr2line 0.25.1",
- "anyhow",
- "bincode",
- "clap",
- "inferno",
- "object 0.37.3",
- "regex",
- "rustc-demangle",
-]
-
-[[package]]
-name = "quick-xml"
-version = "0.41.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
-dependencies = [
- "memchr",
-]
-
-[[package]]
 name = "quinn"
 version = "0.11.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6375,7 +5242,7 @@ dependencies = [
  "pin-project-lite",
  "quinn-proto",
  "quinn-udp",
- "rustc-hash 2.1.3",
+ "rustc-hash",
  "rustls",
  "socket2",
  "thiserror 2.0.21",
@@ -6397,7 +5264,7 @@ dependencies = [
  "rand 0.10.3",
  "rand_pcg",
  "ring",
- "rustc-hash 2.1.3",
+ "rustc-hash",
  "rustls",
  "rustls-pki-types",
  "slab",
@@ -6646,35 +5513,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "raw-cpuid"
-version = "11.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "498cd0dc59d73224351ee52a95fee0f1a617a2eae0e7d9d720cc622c73a54186"
-dependencies = [
- "bitflags 2.13.2",
-]
-
-[[package]]
-name = "rayon"
-version = "1.12.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb39b166781f92d482534ef4b4b1b2568f42613b53e5b6c160e24cfbfa30926d"
-dependencies = [
- "either",
- "rayon-core",
-]
-
-[[package]]
-name = "rayon-core"
-version = "1.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91"
-dependencies = [
- "crossbeam-deque",
- "crossbeam-utils",
-]
-
-[[package]]
 name = "rbpf"
 version = "0.4.1"
 dependencies = [
@@ -6858,20 +5696,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rdif-systick"
-version = "0.6.6"
-dependencies = [
- "rdif-base",
-]
-
-[[package]]
-name = "rdif-timer"
-version = "0.6.6"
-dependencies = [
- "rdif-base",
-]
-
-[[package]]
 name = "rdif-vsock"
 version = "0.3.0"
 dependencies = [
@@ -6928,12 +5752,6 @@ dependencies = [
  "thiserror 2.0.21",
  "tock-registers 0.10.1",
 ]
-
-[[package]]
-name = "reborrow"
-version = "0.5.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "03251193000f4bd3b042892be858ee50e8b3719f2b08e5833ac4353724632430"
 
 [[package]]
 name = "redox_syscall"
@@ -7044,15 +5862,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rgb"
-version = "0.8.53"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47b34b781b31e5d73e9fbc8689c70551fd1ade9a19e3e28cfec8580a79290cc4"
-dependencies = [
- "bytemuck",
-]
-
-[[package]]
 name = "ring"
 version = "0.17.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7089,23 +5898,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "riscv-decode"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68b59d645e392e041ad18f5e529ed13242d8405c66bb192f59703ea2137017d0"
-
-[[package]]
-name = "riscv-h"
-version = "0.4.11"
-dependencies = [
- "bare-metal",
- "bit_field",
- "bitflags 2.13.2",
- "log",
- "riscv",
-]
-
-[[package]]
 name = "riscv-types"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7116,18 +5908,6 @@ name = "riscv_goldfish"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "07aac72f95e774476db82916d79f2d303191310393830573c1ab5c821b21660a"
-
-[[package]]
-name = "riscv_vplic"
-version = "0.5.2"
-dependencies = [
- "ax-crate-interface",
- "ax-sync",
- "axdevice_base",
- "axvm-types",
- "bitmaps",
- "thiserror 2.0.21",
-]
 
 [[package]]
 name = "rk3588-pci"
@@ -7229,10 +6009,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rust-hello"
-version = "0.1.0"
-
-[[package]]
 name = "rust_decimal"
 version = "1.43.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7254,12 +6030,6 @@ name = "rustc-demangle"
 version = "0.1.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b74b56ffa8bb2830709a538c2cbcae9aa062db0d2a42563bfb09bdaae44020eb"
-
-[[package]]
-name = "rustc-hash"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
 
 [[package]]
 name = "rustc-hash"
@@ -7377,28 +6147,6 @@ dependencies = [
  "ring",
  "rustls-pki-types",
  "untrusted",
-]
-
-[[package]]
-name = "rustsbi"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0da89e7936845ca69a9c12307862828180f10e55cc3b313ace4a0efee5f20622"
-dependencies = [
- "rustsbi-macros",
- "sbi-rt",
- "sbi-spec",
-]
-
-[[package]]
-name = "rustsbi-macros"
-version = "0.0.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a71347da9582cc6b6f3652c7d2c06516c9555690b3738ecdff7e84297f4e17fc"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
@@ -8259,12 +7007,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
-name = "str_stack"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f446288b699d66d0fd2e30d1cfe7869194312524b3b9252594868ed26ef056a"
-
-[[package]]
 name = "strsim"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8422,18 +7164,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "876fef147edbcbddc8ac5cbbba92c7b86519e314e86638596c09673b2ed01e7f"
 
 [[package]]
-name = "task-switch"
-version = "0.1.0"
-dependencies = [
- "aarch64-cpu 9.4.0",
- "ax-memory-addr",
- "ax-mm",
- "ax-runtime",
- "ax-std",
- "rockchip-soc",
-]
-
-[[package]]
 name = "tempfile"
 version = "3.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8542,57 +7272,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "test-libusb-uvc"
-version = "0.1.1"
-dependencies = [
- "crab-usb",
- "crab-uvc",
- "env_logger",
- "ffmpeg-next",
- "image",
- "log",
- "tokio",
- "uvc-frame-parser",
-]
-
-[[package]]
-name = "test-simple"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
- "define-simple-traits",
- "impl-simple-traits",
-]
-
-[[package]]
-name = "test-weak"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
- "define-weak-traits",
- "impl-weak-traits",
-]
-
-[[package]]
-name = "test-weak-partial"
-version = "0.3.4"
-dependencies = [
- "ax-crate-interface",
- "define-weak-traits",
- "impl-weak-partial",
-]
-
-[[package]]
-name = "test_libusb"
-version = "0.1.1"
-dependencies = [
- "crab-usb",
- "env_logger",
- "log",
- "tokio",
-]
-
-[[package]]
 name = "tftpd"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8657,17 +7336,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tiff"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba1310fcea54c6a9a4fd1aad794ecc02c31682f6bfbecdf460bf19533eed1e3e"
-dependencies = [
- "flate2",
- "jpeg-decoder",
- "weezl",
-]
-
-[[package]]
 name = "time"
 version = "0.3.55"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8703,12 +7371,6 @@ name = "tinyvec"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
-
-[[package]]
-name = "tock-registers"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "696941a0aee7e276a165a978b37918fd5d22c55c3d6bda197813070ca9c0f21c"
 
 [[package]]
 name = "tock-registers"
@@ -8788,19 +7450,7 @@ dependencies = [
  "rustls-pki-types",
  "tokio",
  "tokio-rustls",
- "tungstenite 0.28.0",
-]
-
-[[package]]
-name = "tokio-tungstenite"
-version = "0.29.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f72a05e828585856dacd553fba484c242c46e391fb0e58917c942ee9202915c"
-dependencies = [
- "futures-util",
- "log",
- "tokio",
- "tungstenite 0.29.0",
+ "tungstenite",
 ]
 
 [[package]]
@@ -9092,22 +7742,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tungstenite"
-version = "0.29.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6c01152af293afb9c7c2a57e4b559c5620b421f6d133261c60dd2d0cdb38e6b8"
-dependencies = [
- "bytes",
- "data-encoding",
- "http",
- "httparse",
- "log",
- "rand 0.9.5",
- "sha1 0.10.7",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "twox-hash"
 version = "2.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9291,12 +7925,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
-name = "unty"
-version = "0.0.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6d49784317cd0d1ee7ec5c716dd598ec5b4483ea832a2dced265471cc0f690ae"
-
-[[package]]
 name = "ureq"
 version = "3.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9350,19 +7978,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "usb-keyboard"
-version = "0.1.1"
-dependencies = [
- "anyhow",
- "crab-usb",
- "env_logger",
- "keyboard-types",
- "log",
- "tokio",
- "usb-if",
-]
-
-[[package]]
 name = "usb-serial"
 version = "0.1.4"
 dependencies = [
@@ -9410,30 +8025,6 @@ dependencies = [
  "js-sys",
  "serde_core",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "uvc-fps"
-version = "0.1.0"
-dependencies = [
- "norm-uvc-sys",
-]
-
-[[package]]
-name = "uvc-frame-parser"
-version = "0.1.1"
-dependencies = [
- "clap",
- "crab-uvc",
- "env_logger",
- "ffmpeg-next",
- "image",
- "log",
- "regex",
- "serde",
- "tempfile",
- "tokio",
- "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]
@@ -9498,27 +8089,6 @@ dependencies = [
  "virtio-drivers",
  "zerocopy",
 ]
-
-[[package]]
-name = "virtualization-tests"
-version = "0.1.0"
-dependencies = [
- "ax-plat",
- "axdevice",
- "axdevice_base",
- "axvm",
- "axvm-types",
- "axvmconfig",
- "irq-framework",
- "serde",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "virtue"
-version = "0.0.18"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "051eb1abcf10076295e815102942cc58f9d5e3b4560e46e53c21e8ff6f3af7b1"
 
 [[package]]
 name = "vm-fdt"
@@ -9701,12 +8271,6 @@ checksum = "7dcd9d09a39985f5344844e66b0c530a33843579125f23e21e9f0f220850f22a"
 dependencies = [
  "rustls-pki-types",
 ]
-
-[[package]]
-name = "weezl"
-version = "0.1.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
 name = "wezterm-bidi"
@@ -10072,7 +8636,7 @@ dependencies = [
  "bit",
  "bitflags 1.3.2",
  "paste",
- "raw-cpuid 10.7.0",
+ "raw-cpuid",
  "x86_64",
 ]
 
@@ -10084,7 +8648,7 @@ checksum = "2781db97787217ad2a2845c396a5efe286f87467a5810836db6d74926e94a385"
 dependencies = [
  "bit_field",
  "bitflags 1.3.2",
- "raw-cpuid 10.7.0",
+ "raw-cpuid",
 ]
 
 [[package]]
@@ -10109,18 +8673,6 @@ dependencies = [
  "const_fn",
  "rustversion",
  "volatile 0.4.6",
-]
-
-[[package]]
-name = "x86_vlapic"
-version = "0.5.4"
-dependencies = [
- "ax-crate-interface",
- "ax-sync",
- "bit",
- "log",
- "paste",
- "tock-registers 0.10.1",
 ]
 
 [[package]]
@@ -10397,15 +8949,6 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
-
-[[package]]
-name = "zune-inflate"
-version = "0.2.54"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73ab332fe2f6680068f3582b16a24f90ad7096d5d39b974d1c0aff0125116f02"
-dependencies = [
- "simd-adler32",
-]
 
 [[package]]
 name = "zvariant"

@@ -22,11 +22,9 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 
 ROOT_FILES = [
-    "Cargo.lock",
     "LICENSE",
     "README.md",
     "README_CN.md",
-    "rust-toolchain.toml",
     "rustfmt.toml",
 ]
 EXTRA_TREES = [
@@ -40,12 +38,10 @@ EXTRA_FILES = [
 BRANCH_PATHS = [
     "Makefile",
     "submission",
+    "venuos/patches/kbpf-basic",
 ]
 
-SYMBOLIZATION_FLAGS = '''const STARRY_SYMBOLIZATION_RUSTFLAGS: &[&str] = &[
-    "-Cdebuginfo=0",
-    "-Cstrip=debuginfo",
-];'''
+OLD_TOOLCHAIN_CHANNEL = "nightly-2025-05-20"
 
 
 def run_git(*args: str, binary: bool = False):
@@ -215,37 +211,50 @@ def should_skip_file(rel: str) -> bool:
     return False
 
 
-def write_trimmed_toolchain(ref: str) -> None:
-    raw = git_show(ref, "rust-toolchain.toml").decode()
-    toolchain = tomllib.loads(raw).get("toolchain", {})
-    channel = toolchain.get("channel")
-    if not channel:
-        raise SystemExit(f"{ref}:rust-toolchain.toml has no toolchain.channel")
+def write_trimmed_toolchain() -> None:
     content = (
         "[toolchain]\n"
         'profile = "minimal"\n'
-        f'channel = "{channel}"\n'
-        'components = ["rust-src", "llvm-tools"]\n'
+        f'channel = "{OLD_TOOLCHAIN_CHANNEL}"\n'
+        'components = ["rust-src"]\n'
     )
     (ROOT / "rust-toolchain.toml").write_text(content)
 
 
-def strip_cargo_config_include(content: bytes) -> bytes:
-    text = content.decode()
-    text = re.sub(r"(?m)^include\s*=\s*\[.*?\]\s*\n", "", text, count=1)
-    return text.encode()
-
-
-def patch_starry_symbolization_flags() -> None:
-    path = ROOT / "scripts/axbuild/src/starry/build.rs"
-    text = path.read_text()
-    pattern = re.compile(
-        r"const STARRY_SYMBOLIZATION_RUSTFLAGS: &\[&str\] = &\[.*?\];", re.S
+def patch_root_manifest_for_old_toolchain(text: str) -> str:
+    patched, count = re.subn(
+        r'(printf-compat\s*=\s*\{\s*version\s*=\s*)"[^"]+"',
+        r'\1"0.2.1"',
+        text,
+        count=1,
     )
-    patched, count = pattern.subn(SYMBOLIZATION_FLAGS, text, count=1)
     if count != 1:
-        raise SystemExit(f"cannot find STARRY_SYMBOLIZATION_RUSTFLAGS in {path}")
-    path.write_text(patched)
+        raise SystemExit("cannot locate printf-compat in workspace dependencies")
+
+    if '"venuos/patches/kbpf-basic"' not in patched:
+        marker = '    "venuos/patches/rbpf",\n'
+        if marker not in patched:
+            raise SystemExit("cannot locate rbpf exclude marker in Cargo.toml")
+        patched = patched.replace(
+            marker, marker + '    "venuos/patches/kbpf-basic",\n', 1
+        )
+
+    patch_entry = 'kbpf-basic = { path = "venuos/patches/kbpf-basic" }'
+    if patch_entry not in patched:
+        marker = 'rbpf = { path = "venuos/patches/rbpf" }\n'
+        if marker not in patched:
+            raise SystemExit("cannot locate rbpf patch marker in Cargo.toml")
+        patched = patched.replace(marker, marker + patch_entry + "\n", 1)
+    return patched
+
+
+def apply_old_toolchain_patch() -> None:
+    patch_path = ROOT / "submission" / "old_toolchain.patch"
+    result = subprocess.run(
+        ["git", "apply", "--whitespace=nowarn", str(patch_path)], cwd=ROOT
+    )
+    if result.returncode != 0:
+        raise SystemExit(f"failed to apply {patch_path}")
 
 
 def rewrite_cargo_toml(source_text: str, members: list[str]) -> str:
@@ -284,9 +293,8 @@ def main() -> int:
 
     members, trees = compute_closure(args.source)
     source_cargo = git_show(args.source, "Cargo.toml").decode()
-    new_cargo = rewrite_cargo_toml(source_cargo, members)
-    cargo_config = strip_cargo_config_include(
-        git_show(args.source, ".cargo/config.toml")
+    new_cargo = patch_root_manifest_for_old_toolchain(
+        rewrite_cargo_toml(source_cargo, members)
     )
 
     staging: dict[str, tuple[bytes, int]] = {}
@@ -296,11 +304,15 @@ def main() -> int:
             staging[entry] = (path.read_bytes(), path.stat().st_mode & 0o777)
         elif path.is_dir():
             for child in path.rglob("*"):
-                if child.is_file():
-                    staging[child.relative_to(ROOT).as_posix()] = (
-                        child.read_bytes(),
-                        child.stat().st_mode & 0o777,
-                    )
+                if not child.is_file():
+                    continue
+                rel = child.relative_to(ROOT).as_posix()
+                if any(part.startswith(".") for part in rel.split("/")):
+                    continue
+                staging[rel] = (
+                    child.read_bytes(),
+                    child.stat().st_mode & 0o777,
+                )
 
     for child in ROOT.iterdir():
         if child.name == ".git":
@@ -331,15 +343,14 @@ def main() -> int:
                 target.write_bytes(payload.read())
 
     (ROOT / "Cargo.toml").write_text(new_cargo)
-    write_trimmed_toolchain(args.source)
-    patch_starry_symbolization_flags()
-    (ROOT / "submission").mkdir(parents=True, exist_ok=True)
-    (ROOT / "submission" / "cargo-config.toml").write_bytes(cargo_config)
+    write_trimmed_toolchain()
     for rel, (content, mode) in staging.items():
         target = ROOT / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
         target.chmod(mode)
+    (ROOT / "Cargo.lock").write_bytes((ROOT / "submission" / "Cargo.lock").read_bytes())
+    apply_old_toolchain_patch()
 
     if args.commit:
         run_git("add", "-A")

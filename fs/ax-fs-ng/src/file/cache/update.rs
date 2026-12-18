@@ -43,7 +43,7 @@ impl CachedFileShared {
         &self,
         page_number: u32,
         source: Range<usize>,
-        dst: BorrowedCursor<'_, u8>,
+        dst: BorrowedCursor<'_>,
     ) -> Option<usize> {
         // A busy cache index does not imply a missing page. Wait for the index
         // before deciding whether to take io_lock, which may be held by an

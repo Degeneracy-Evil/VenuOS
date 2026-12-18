@@ -9,14 +9,10 @@ pub use crate::arch::current::asm::{
 #[cfg(target_arch = "riscv64")]
 pub use crate::arch::current::mmu::{enable_svvptc, svvptc_available};
 
-cfg_select! {
-    target_arch = "riscv64" => {
-        use crate::arch::current::asm::update_mmu_cache_new_mapping as publish_new_mapping;
-    }
-    _ => {
-        use crate::arch::current::asm::update_mmu_cache as publish_new_mapping;
-    }
-}
+#[cfg(target_arch = "riscv64")]
+use crate::arch::current::asm::update_mmu_cache_new_mapping as publish_new_mapping;
+#[cfg(not(target_arch = "riscv64"))]
+use crate::arch::current::asm::update_mmu_cache as publish_new_mapping;
 
 /// Hardware translation state installed while the caller owns its page tables.
 /// Software identities, tag generations and mapping epochs belong to the runtime.

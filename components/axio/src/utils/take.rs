@@ -87,7 +87,7 @@ impl<T: Read> Read for Take<T> {
         Ok(n)
     }
 
-    fn read_buf(&mut self, mut buf: BorrowedCursor<'_, u8>) -> Result<()> {
+    fn read_buf(&mut self, mut buf: BorrowedCursor<'_>) -> Result<()> {
         // Don't call into inner reader at all at EOF because it may still block
         if self.limit == 0 {
             return Ok(());
@@ -97,22 +97,23 @@ impl<T: Read> Read for Take<T> {
             // The condition above guarantees that `self.limit` fits in `usize`.
             let limit = self.limit as usize;
 
-            let is_init = buf.is_init();
+            let is_init = buf.init_ref().len() == buf.capacity();
 
             // SAFETY: no uninit data is written to ibuf
             let ibuf = unsafe { &mut buf.as_mut()[..limit] };
 
-            let mut sliced_buf: BorrowedBuf<'_, u8> = ibuf.into();
+            let mut sliced_buf: BorrowedBuf<'_> = ibuf.into();
 
             // SAFETY: extra_init bytes of ibuf are known to be initialized
             if is_init {
-                unsafe { sliced_buf.set_init() };
+                let cap = sliced_buf.capacity();
+                unsafe { sliced_buf.set_init(cap) };
             }
 
             let mut cursor = sliced_buf.unfilled();
             let result = self.inner.read_buf(cursor.reborrow());
 
-            let should_init = cursor.is_init();
+            let should_init = cursor.init_ref().len() == cursor.capacity();
             let filled = sliced_buf.len();
 
             // cursor / sliced_buf / ibuf must drop here
@@ -125,13 +126,12 @@ impl<T: Read> Read for Take<T> {
                 uninit.write_filled(0);
                 // SAFETY: all bytes that were not initialized by `T::read_buf`
                 // have just been written to.
-                unsafe { buf.set_init() };
+                let cap = buf.capacity();
+            unsafe { buf.set_init(cap) };
             }
 
-            unsafe {
-                // SAFETY: filled bytes have been filled and therefore initialized
-                buf.advance(filled);
-            }
+            // SAFETY: filled bytes have been filled and therefore initialized
+            buf.advance(filled);
 
             self.limit -= filled as u64;
 

@@ -31,6 +31,7 @@
 
 #![cfg_attr(all(not(test), not(doc)), no_std)]
 #![cfg_attr(doc, feature(doc_cfg))]
+#![feature(c_variadic)]
 
 extern crate alloc;
 extern crate ax_driver as _;
