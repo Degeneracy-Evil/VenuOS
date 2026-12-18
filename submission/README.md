@@ -25,7 +25,7 @@
 - `submission/old_toolchain.patch`：相对主分支源码的旧工具链兼容补丁，由
   `sync_submission.py` 在同步后应用。
 - `submission/Cargo.lock`：与当前提交树兼容的锁定文件（`printf-compat 0.2.1`、
-  `lwprintf-rs 0.3.0`、本地 patch 的 `kbpf-basic` 等）；同步时直接复制为根
+  `lwprintf-rs 0.3.2`、本地 patch 的 `kbpf-basic` 等）；同步时直接复制为根
   `Cargo.lock`，不再使用主分支的新版本锁文件。
 - `venuos/patches/kbpf-basic/`：分支自带的 `kbpf-basic 0.6.0` 补丁副本，改用
   `printf-compat 0.2.1` 和旧 `VaList::as_va_list()` API。
@@ -51,10 +51,12 @@
 4. **`core::ffi::VaList` 旧 API**：旧版是 `VaList<'a, 'f>` 包装类型，变参参数是
    `VaListImpl` 需 `.as_va_list()`。修改了 `drm-kapi/src/print.rs`、
    `StarryOS/kernel/src/kmod/kprint.rs`；第三方 crate 固定为
-   `printf-compat 0.2.1`（旧 VaList API）、`lwprintf-rs 0.3.0`（旧
-   `as_va_list()` API），并给 `kbpf-basic 0.6.0` 打补丁改用旧 API。
-   `lwprintf-rs 0.3.0` 开启了浮点格式支持，会引用 `strcpy`，因此在
-   `kprint.rs` 提供了导出的 `strcpy` 兼容实现。
+   `printf-compat 0.2.1`（旧 VaList API）、`lwprintf-rs 0.3.2`（旧
+   `as_va_list()` API 且带 `set_arch_flags`），并给 `kbpf-basic 0.6.0`
+   打补丁改用旧 API。`lwprintf-rs 0.3.0` 缺少 C 交叉编译 ABI 参数
+   （RISC-V 缺 `-mabi=lp64d`、LoongArch 缺 `-msoft-float`），会导致 C 目标文件
+   浮点 ABI 与 Rust 目标不一致；`0.3.2` 修复了这一点，并关闭浮点格式支持。
+   另在 `kprint.rs` 保留了导出的 `strcpy` 兼容实现作为防御。
 5. **LoongArch 不支持 `"efiapi"` ABI**：旧 rustc 拒绝该 ABI 字符串，
    `someboot` 的 EFI 入口/回调改为 `extern "C"`（RV64/LA64 的 EFIAPI 即 C ABI）。
 6. **其他旧工具链差异**：`smoltcp 0.13.1` 使用 `Ipv4Addr::from_octets` 等需
