@@ -11,6 +11,7 @@ resolution and no unrelated-history merge are needed.
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 import tarfile
@@ -40,6 +41,11 @@ BRANCH_PATHS = [
     "Makefile",
     "submission",
 ]
+
+SYMBOLIZATION_FLAGS = '''const STARRY_SYMBOLIZATION_RUSTFLAGS: &[&str] = &[
+    "-Cdebuginfo=0",
+    "-Cstrip=debuginfo",
+];'''
 
 
 def run_git(*args: str, binary: bool = False):
@@ -209,6 +215,39 @@ def should_skip_file(rel: str) -> bool:
     return False
 
 
+def write_trimmed_toolchain(ref: str) -> None:
+    raw = git_show(ref, "rust-toolchain.toml").decode()
+    toolchain = tomllib.loads(raw).get("toolchain", {})
+    channel = toolchain.get("channel")
+    if not channel:
+        raise SystemExit(f"{ref}:rust-toolchain.toml has no toolchain.channel")
+    content = (
+        "[toolchain]\n"
+        'profile = "minimal"\n'
+        f'channel = "{channel}"\n'
+        'components = ["rust-src", "llvm-tools"]\n'
+    )
+    (ROOT / "rust-toolchain.toml").write_text(content)
+
+
+def strip_cargo_config_include(content: bytes) -> bytes:
+    text = content.decode()
+    text = re.sub(r"(?m)^include\s*=\s*\[.*?\]\s*\n", "", text, count=1)
+    return text.encode()
+
+
+def patch_starry_symbolization_flags() -> None:
+    path = ROOT / "scripts/axbuild/src/starry/build.rs"
+    text = path.read_text()
+    pattern = re.compile(
+        r"const STARRY_SYMBOLIZATION_RUSTFLAGS: &\[&str\] = &\[.*?\];", re.S
+    )
+    patched, count = pattern.subn(SYMBOLIZATION_FLAGS, text, count=1)
+    if count != 1:
+        raise SystemExit(f"cannot find STARRY_SYMBOLIZATION_RUSTFLAGS in {path}")
+    path.write_text(patched)
+
+
 def rewrite_cargo_toml(source_text: str, members: list[str]) -> str:
     lines = source_text.splitlines(keepends=True)
     start = None
@@ -246,7 +285,9 @@ def main() -> int:
     members, trees = compute_closure(args.source)
     source_cargo = git_show(args.source, "Cargo.toml").decode()
     new_cargo = rewrite_cargo_toml(source_cargo, members)
-    cargo_config = git_show(args.source, ".cargo/config.toml")
+    cargo_config = strip_cargo_config_include(
+        git_show(args.source, ".cargo/config.toml")
+    )
 
     staging: dict[str, tuple[bytes, int]] = {}
     for entry in BRANCH_PATHS:
@@ -290,6 +331,8 @@ def main() -> int:
                 target.write_bytes(payload.read())
 
     (ROOT / "Cargo.toml").write_text(new_cargo)
+    write_trimmed_toolchain(args.source)
+    patch_starry_symbolization_flags()
     (ROOT / "submission").mkdir(parents=True, exist_ok=True)
     (ROOT / "submission" / "cargo-config.toml").write_bytes(cargo_config)
     for rel, (content, mode) in staging.items():

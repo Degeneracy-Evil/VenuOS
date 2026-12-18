@@ -1,0 +1,29 @@
+# Submission build for the RISC-V64 QEMU competition shape.
+# Feature set matches the production fresh-PTE configuration, while the
+# compile-time-heavy codegen-unit and inline-budget overrides are omitted.
+features = [
+  "starry-kernel/venuos-mprotect-fresh-pte",
+  "starry-kernel/venuos-vma-transient",
+  "starry-kernel/venuos-mprotect-prefault-batch",
+  "starry-kernel/venuos-mprotect-exclusive",
+  "starry-kernel/venuos-mprotect-unchanged",
+  "starry-kernel/venuos-cache-retention-wide",
+  "starry-kernel/venuos-heap-prefault",
+  "starry-kernel/venuos-mmap-prefault-wide",
+  "starry-kernel/venuos-fault-around",
+  "starry-kernel/venuos-fault-around-batch",
+  "starry-kernel/venuos-fault-around-wide",
+  "starry-kernel/venuos-thp-always",
+  "starry-kernel/venuos-thp-aligned-tail",
+  "ax-runtime/display",
+  "ax-runtime/rtc",
+  "ax-driver/serial",
+  "ax-driver/nvme",
+  "ax-driver/virtio-blk",
+  "ax-driver/virtio-net",
+  "ax-driver/virtio-gpu",
+  "ax-driver/virtio-input",
+  "ax-driver/virtio-socket",
+]
+log = "Warn"
+target = "riscv64gc-unknown-none-elf"

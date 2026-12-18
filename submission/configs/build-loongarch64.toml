@@ -1,0 +1,19 @@
+# Submission build for the LoongArch64 QEMU competition shape.
+# Feature set matches the production heap-prefault configuration, while the
+# compile-time-heavy codegen-unit and inline-budget overrides are omitted.
+target = "loongarch64-unknown-none-softfloat"
+log = "Warn"
+features = [
+  "starry-kernel/venuos-heap-prefault",
+  "axplat-dyn/efi",
+  "starry-kernel/venuos-fault-around",
+  "starry-kernel/venuos-fault-around-batch",
+  "starry-kernel/venuos-fault-around-wide",
+  "starry-kernel/venuos-thp-always",
+  "ax-driver/nvme",
+  "ax-driver/virtio-blk-pci",
+  "ax-driver/virtio-net",
+  "ax-driver/virtio-gpu",
+  "ax-driver/virtio-input",
+  "ax-driver/virtio-socket",
+]
