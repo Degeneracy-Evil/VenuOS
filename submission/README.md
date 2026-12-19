@@ -56,7 +56,10 @@
   `libc.so` 的链接（`/musl/basic` 的静态 PIE 用例还需要 glibc loader），把
   `ltp/testcases/bin` 加入 `PATH` 并
   设置 `LTPROOT`，同时修正镜像中 `basic/run-all.sh` 缺少执行位的问题。普通测试
-  组超时 600s、lmbench 1800s；LTP 每个用例 8s 超时、整组 1200s，超时后仍补发
+  组超时 600s、lmbench 1800s；LTP 每个用例 8s 超时，由独立 session 中的包装
+  shell 启动（镜像会把 `testcases/bin` 下的辅助程序也直接执行，部分辅助程序缺少
+  参数时会用 `kill(0, ...)` 误杀测试 runner 的进程组；包装 shell 让用例本身不是
+  session leader，仍可正常调用 `setsid`/`setpgid`），整组 1200s，超时后仍补发
   对应 `END` 标记，最后执行 `poweroff -f`。这样可避免 RISC-V 上 lmbench 被
   300s 截断，也可跳过会等待 `/dev/ttyS0` 密码输入的 LTP 用例。
 - `drivers/ax-driver` 的 PCI `interrupt-map` 解析同时接受 QEMU 10.0.2 的旧

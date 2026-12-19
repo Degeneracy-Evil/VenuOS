@@ -59,9 +59,16 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
     // lmbench is the long-running benchmark group and needs a larger budget on
     // emulated RISC-V.  LTP contains thousands of cases, some of which wait on
     // a console password prompt, so each case gets its own timeout and the
-    // whole group is bounded.  If a group boundary command is killed at the
-    // budget, close its group marker explicitly so the evaluator can still
-    // attribute the output produced before the timeout.
+    // whole group is bounded.  Each case also runs in its own session through
+    // a small wrapper shell: some LTP helper programs are invoked by the
+    // image's flat `testcases/bin` loop with missing arguments and call
+    // `kill(0, SIGUSR1)` during cleanup, which would otherwise kill the test
+    // runner shell and skip the remaining cases.  The wrapper shell (not the
+    // test itself) is the session leader, so tests that call `setsid()` or
+    // `setpgid()` themselves still behave normally.  If a group boundary
+    // command is killed at the budget, close its group marker explicitly so
+    // the evaluator can still attribute the output produced before the
+    // timeout.
     let script = alloc::format!(
         r#"{busybox} mkdir -p /bin
 {busybox} rm -f /bin/busybox
@@ -73,6 +80,12 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
 echo '#!/bin/sh' > /bin/bash
 echo 'exec /bin/busybox sh "$@"' >> /bin/bash
 /bin/busybox chmod 755 /bin/bash
+{busybox} cat > /tmp/ltp_case.sh <<'LTP_CASE_EOF'
+#!/bin/sh
+/bin/busybox timeout -s KILL 8 "$1" </dev/null
+exit $?
+LTP_CASE_EOF
+{busybox} chmod 755 /tmp/ltp_case.sh
 bb=/bin/busybox
 if [ -d /musl/lib ]; then
   for loader in ld-musl-riscv64.so.1 ld-musl-riscv64-lp64d.so.1 ld-musl-loongarch-lp64d.so.1 ld-musl-loongarch64.so.1 ld-musl-aarch64.so.1 ld-musl-x86_64.so.1; do
@@ -100,7 +113,7 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
       export LD_LIBRARY_PATH="$dir/lib"
       export LTPROOT="$dir/ltp"
       if [ "$script" = ltp_testcode.sh ]; then
-        $bb sed 's|^ *"\$file"|  /bin/busybox timeout -s KILL 8 "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
+        $bb sed 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
         ( cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh )
         rc=$?
       elif [ "$script" = lmbench_testcode.sh ]; then
