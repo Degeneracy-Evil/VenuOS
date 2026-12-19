@@ -65,10 +65,15 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
     // `kill(0, SIGUSR1)` during cleanup, which would otherwise kill the test
     // runner shell and skip the remaining cases.  The wrapper shell (not the
     // test itself) is the session leader, so tests that call `setsid()` or
-    // `setpgid()` themselves still behave normally.  If a group boundary
-    // command is killed at the budget, close its group marker explicitly so
-    // the evaluator can still attribute the output produced before the
-    // timeout.
+    // `setpgid()` themselves still behave normally.  A case that is killed by
+    // signal or leaves a mount under `/tmp` gets its session processes killed,
+    // its loop devices detached, its tmpfs mounts unmounted, and its temporary
+    // directories removed; otherwise the 1G guest can exhaust memory and panic
+    // in the allocator.  A timed-out group gets a grace period so the orphaned
+    // case cleanup can finish before the next group starts.  If a group
+    // boundary command is killed at the budget, close its group marker
+    // explicitly so the evaluator can still attribute the output produced
+    // before the timeout.
     let script = alloc::format!(
         r#"{busybox} mkdir -p /bin
 {busybox} rm -f /bin/busybox
@@ -80,12 +85,50 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
 echo '#!/bin/sh' > /bin/bash
 echo 'exec /bin/busybox sh "$@"' >> /bin/bash
 /bin/busybox chmod 755 /bin/bash
+{busybox} cat > /tmp/ltp_gc.sh <<'LTP_GC_EOF'
+#!/bin/sh
+for d in /dev/loop[0-9]*; do
+  if [ -b "$d" ]; then /bin/busybox losetup -d "$d" 2>/dev/null; fi
+done
+i=0
+while [ "$i" -lt 2 ]; do
+  /bin/busybox awk '$2 ~ /^\/tmp\// {{print $2}}' /proc/mounts 2>/dev/null > /tmp/ltp_gc_mounts.$$
+  while read -r mp; do
+    [ -n "$mp" ] && /bin/busybox umount "$mp" 2>/dev/null
+  done < /tmp/ltp_gc_mounts.$$
+  /bin/busybox rm -f /tmp/ltp_gc_mounts.$$
+  i=$((i + 1))
+done
+/bin/busybox rm -rf /tmp/LTP_* 2>/dev/null
+exit 0
+LTP_GC_EOF
+{busybox} cat > /tmp/ltp_cleanup.sh <<'LTP_CLEANUP_EOF'
+#!/bin/sh
+sid=$1
+/bin/busybox awk -v sid="$sid" '{{sub(/^.*\) /,""); if ($4 == sid) {{ split(FILENAME,a,"/"); if (a[3] != sid) print a[3] }}}}' /proc/[0-9]*/stat 2>/dev/null > /tmp/ltp_kill.$sid
+while read -r pid; do
+  [ -n "$pid" ] || continue
+  s=$(/bin/busybox awk '{{sub(/^.*\) /,""); print $4; exit}}' /proc/$pid/stat 2>/dev/null)
+  [ "$s" = "$sid" ] && /bin/busybox kill -9 "$pid" 2>/dev/null
+done < /tmp/ltp_kill.$sid
+/bin/busybox rm -f /tmp/ltp_kill.$sid
+/bin/busybox sleep 1
+/bin/busybox sh /tmp/ltp_gc.sh
+exit 0
+LTP_CLEANUP_EOF
 {busybox} cat > /tmp/ltp_case.sh <<'LTP_CASE_EOF'
 #!/bin/sh
-/bin/busybox timeout -s KILL 8 "$1" </dev/null
-exit $?
+/bin/busybox timeout -s TERM 8 /bin/busybox timeout -s KILL 12 "$1" </dev/null
+rc=$?
+need=0
+if [ "$rc" -ge 128 ]; then need=1; fi
+if /bin/busybox grep -q '/tmp/' /proc/mounts 2>/dev/null; then need=1; fi
+if [ "$need" -eq 1 ]; then
+  /bin/busybox setsid /bin/busybox sh /tmp/ltp_cleanup.sh "$$" </dev/null >/dev/null 2>&1
+fi
+exit "$rc"
 LTP_CASE_EOF
-{busybox} chmod 755 /tmp/ltp_case.sh
+{busybox} chmod 755 /tmp/ltp_gc.sh /tmp/ltp_cleanup.sh /tmp/ltp_case.sh
 bb=/bin/busybox
 if [ -d /musl/lib ]; then
   for loader in ld-musl-riscv64.so.1 ld-musl-riscv64-sf.so.1 ld-musl-riscv64-lp64d.so.1 ld-musl-loongarch-lp64d.so.1 ld-musl-loongarch64.so.1 ld-musl-aarch64.so.1 ld-musl-x86_64.so.1; do
@@ -113,9 +156,12 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
       export LD_LIBRARY_PATH="$dir/lib"
       export LTPROOT="$dir/ltp"
       if [ "$script" = ltp_testcode.sh ]; then
+        $bb sh /tmp/ltp_gc.sh
         $bb sed 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
         ( cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh )
         rc=$?
+        if [ "$rc" -ne 0 ]; then $bb sleep 20; fi
+        $bb sh /tmp/ltp_gc.sh
       elif [ "$script" = lmbench_testcode.sh ]; then
         ( cd "$dir" && $bb timeout -s KILL 1800 $bb sh "$script" )
         rc=$?

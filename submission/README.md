@@ -59,12 +59,15 @@
   设置 `LTPROOT`，同时修正镜像中 `basic/run-all.sh` 缺少执行位的问题。测试覆盖
   镜像中全部 12 个测试组（含 `unixbench` 和 `LTP`）。普通测试组超时 600s、
   lmbench 1800s、unixbench 900s；
-  LTP 每个用例 8s 超时，由独立 session 中的包装 shell 启动（镜像会把
-  `testcases/bin` 下的辅助程序也直接执行，部分辅助程序缺少参数时会用
-  `kill(0, ...)` 误杀测试 runner 的进程组；包装 shell 让用例本身不是 session
-  leader，仍可正常调用 `setsid`/`setpgid`），整组 1200s，超时后仍补发对应
-  `END` 标记，最后执行 `poweroff -f`。这样可避免 RISC-V 上 lmbench 被 300s
-  截断，也可跳过会等待 `/dev/ttyS0` 密码输入的 LTP 用例。
+  LTP 每个用例 8s 后先发 SIGTERM、12s 后 SIGKILL，由独立 session 中的包装
+  shell 启动（镜像会把 `testcases/bin` 下的辅助程序也直接执行，部分辅助程序
+  缺少参数时会用 `kill(0, ...)` 误杀测试 runner 的进程组；包装 shell 让用例本身
+  不是 session leader，仍可正常调用 `setsid`/`setpgid`），整组 1200s；超时用例
+  会杀掉该 session 的残留进程、卸载 `/tmp` 下的测试挂载、清理临时目录并 detach
+  loop 设备，组超时后额外等待 20s 让孤儿清理完成，避免 1G 内存下 LTP 用例泄漏
+  tmpfs/进程导致内核分配失败 panic；超时后仍补发对应 `END` 标记，最后执行
+  `poweroff -f`。这样可避免 RISC-V 上 lmbench 被 300s 截断，也可跳过会等待
+  `/dev/ttyS0` 密码输入的 LTP 用例。
 - `drivers/ax-driver` 的 PCI `interrupt-map` 解析同时接受 QEMU 10.0.2 的旧
   6-cell 布局（父中断单元缺少触发类型 cell）和 QEMU 10.2+ 的 7-cell 布局，避免
   评测镜像 QEMU 在 LoongArch PCI 探测阶段因 `Option::unwrap()` panic。
