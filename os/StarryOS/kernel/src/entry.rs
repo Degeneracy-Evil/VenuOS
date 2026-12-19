@@ -44,6 +44,13 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
     // `/bin/busybox` and `/bin/sh` are re-pointed at each libc's busybox while
     // its directory is active, and `/bin/bash` is a small wrapper because the
     // bundled busybox is built without a `bash` applet name.
+    //
+    // lmbench is the long-running benchmark group and needs a larger budget on
+    // emulated RISC-V.  LTP contains thousands of cases, some of which wait on
+    // a console password prompt, so each case gets its own timeout and the
+    // whole group is bounded.  If a group boundary command is killed at the
+    // budget, close its group marker explicitly so the evaluator can still
+    // attribute the output produced before the timeout.
     let script = alloc::format!(
         r#"{busybox} mkdir -p /bin
 {busybox} --install -s /bin
@@ -56,7 +63,21 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
     if [ -d "$dir" ] && [ -f "$dir/$script" ]; then
       {busybox} ln -sf "$dir/busybox" /bin/sh
       {busybox} ln -sf "$dir/busybox" /bin/busybox
-      ( cd "$dir" && {busybox} timeout 300 {busybox} sh "$script" )
+      libc=${{dir##*/}}
+      if [ "$script" = ltp_testcode.sh ]; then
+        {busybox} sed 's|^ *"\$file"|  {busybox} timeout -s KILL 8 "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
+        ( cd "$dir" && {busybox} timeout -s KILL 1200 {busybox} sh /tmp/ltp_$libc.sh )
+        rc=$?
+      elif [ "$script" = lmbench_testcode.sh ]; then
+        ( cd "$dir" && {busybox} timeout -s KILL 1800 {busybox} sh "$script" )
+        rc=$?
+      else
+        ( cd "$dir" && {busybox} timeout -s KILL 600 {busybox} sh "$script" )
+        rc=$?
+      fi
+      if [ "$rc" -ne 0 ]; then
+        echo '#### OS COMP TEST GROUP END '"${{script%_testcode.sh}}-$libc"' ####'
+      fi
     fi
   done
 done

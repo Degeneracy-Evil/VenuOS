@@ -49,7 +49,10 @@
   关机使用 FDT 中的 `syscon-poweroff` 节点。
 - StarryOS 在根文件系统中发现 `/glibc/busybox` 或 `/musl/busybox` 时，会以内置
   busybox 作为 init：补齐 `/bin` applet 链接，按测试组顺序串行运行 glibc 与
-  musl 两套 `*_testcode.sh`，单个测试组超时 300s，最后执行 `poweroff -f`。
+  musl 两套 `*_testcode.sh`，普通测试组超时 600s、lmbench 1800s；LTP 每个用例
+  8s 超时、整组 1200s，超时后仍补发对应 `END` 标记，最后执行 `poweroff -f`。
+  这样可避免 RISC-V 上 lmbench 被 300s 截断，也可跳过会等待 `/dev/ttyS0`
+  密码输入的 LTP 用例。
 - `drivers/ax-driver` 的 PCI `interrupt-map` 解析同时接受 QEMU 10.0.2 的旧
   6-cell 布局（父中断单元缺少触发类型 cell）和 QEMU 10.2+ 的 7-cell 布局，避免
   评测镜像 QEMU 在 LoongArch PCI 探测阶段因 `Option::unwrap()` panic。
