@@ -99,7 +99,7 @@ if [ -d /musl/lib ]; then
   done
 fi
 export PATH=/bin:/usr/bin:/sbin:/usr/sbin
-for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_testcode.sh libctest_testcode.sh cyclictest_testcode.sh iozone_testcode.sh lmbench_testcode.sh iperf_testcode.sh netperf_testcode.sh ltp_testcode.sh; do
+for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_testcode.sh libctest_testcode.sh cyclictest_testcode.sh iozone_testcode.sh lmbench_testcode.sh iperf_testcode.sh netperf_testcode.sh unixbench_testcode.sh ltp_testcode.sh; do
   for dir in /glibc /musl; do
     if [ -d "$dir" ] && [ -f "$dir/$script" ]; then
       libc=${{dir##*/}}
@@ -118,6 +118,9 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
         rc=$?
       elif [ "$script" = lmbench_testcode.sh ]; then
         ( cd "$dir" && $bb timeout -s KILL 1800 $bb sh "$script" )
+        rc=$?
+      elif [ "$script" = unixbench_testcode.sh ]; then
+        ( cd "$dir" && $bb timeout -s KILL 900 $bb sh "$script" )
         rc=$?
       else
         ( cd "$dir" && $bb timeout -s KILL 600 $bb sh "$script" )
