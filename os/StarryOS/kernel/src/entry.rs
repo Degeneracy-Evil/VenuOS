@@ -88,7 +88,7 @@ LTP_CASE_EOF
 {busybox} chmod 755 /tmp/ltp_case.sh
 bb=/bin/busybox
 if [ -d /musl/lib ]; then
-  for loader in ld-musl-riscv64.so.1 ld-musl-riscv64-lp64d.so.1 ld-musl-loongarch-lp64d.so.1 ld-musl-loongarch64.so.1 ld-musl-aarch64.so.1 ld-musl-x86_64.so.1; do
+  for loader in ld-musl-riscv64.so.1 ld-musl-riscv64-sf.so.1 ld-musl-riscv64-lp64d.so.1 ld-musl-loongarch-lp64d.so.1 ld-musl-loongarch64.so.1 ld-musl-aarch64.so.1 ld-musl-x86_64.so.1; do
     $bb ln -sf libc.so /musl/lib/$loader
   done
   for loader in ld-linux-riscv64-lp64d.so.1 ld-linux-loongarch-lp64d.so.1 ld-linux-aarch64.so.1 ld-linux-x86-64.so.2; do

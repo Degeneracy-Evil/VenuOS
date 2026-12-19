@@ -52,8 +52,9 @@
   测试 chmod 自己的 libc 目录时把 init shell 一起弄坏；按测试组顺序串行运行
   glibc 与 musl 两套 `*_testcode.sh`。运行时把 `/lib`、`/lib64`、`/usr/lib`、
   `/usr/lib64` 指向当前 libc 的 `lib` 目录并导出 `LD_LIBRARY_PATH`（LoongArch
-  的 glibc loader 默认只搜索 `/usr/lib64`），为 musl 补上 `ld-musl-*` 到
-  `libc.so` 的链接（`/musl/basic` 的静态 PIE 用例还需要 glibc loader），把
+  的 glibc loader 默认只搜索 `/usr/lib64`），为 musl 补上 `ld-musl-*`（含 RISC-V
+  的 `-sf` soft-float 变体）到 `libc.so` 的链接（`/musl/basic` 的静态 PIE 用例
+  还需要 glibc loader），把
   `ltp/testcases/bin` 加入 `PATH` 并
   设置 `LTPROOT`，同时修正镜像中 `basic/run-all.sh` 缺少执行位的问题。测试覆盖
   镜像中全部 12 个测试组（含 `unixbench` 和 `LTP`）。普通测试组超时 600s、
