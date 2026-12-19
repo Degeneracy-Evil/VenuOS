@@ -50,6 +50,9 @@
 - StarryOS 在根文件系统中发现 `/glibc/busybox` 或 `/musl/busybox` 时，会以内置
   busybox 作为 init：补齐 `/bin` applet 链接，按测试组顺序串行运行 glibc 与
   musl 两套 `*_testcode.sh`，单个测试组超时 300s，最后执行 `poweroff -f`。
+- `drivers/ax-driver` 的 PCI `interrupt-map` 解析同时接受 QEMU 10.0.2 的旧
+  6-cell 布局（父中断单元缺少触发类型 cell）和 QEMU 10.2+ 的 7-cell 布局，避免
+  评测镜像 QEMU 在 LoongArch PCI 探测阶段因 `Option::unwrap()` panic。
 
 ## 2025-05-20 语言/标准库不兼容与处理
 
