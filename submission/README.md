@@ -47,12 +47,18 @@
   （只有内存映射与 FDT 配置表，Boot/Runtime Services 为空）。该路径只读取配置
   表并设置 FDT，不把它当作可调用的 UEFI；同时避免把空指针归一化到 direct map。
   关机使用 FDT 中的 `syscon-poweroff` 节点。
-- StarryOS 在根文件系统中发现 `/glibc/busybox` 或 `/musl/busybox` 时，会以内置
-  busybox 作为 init：补齐 `/bin` applet 链接，按测试组顺序串行运行 glibc 与
-  musl 两套 `*_testcode.sh`，普通测试组超时 600s、lmbench 1800s；LTP 每个用例
-  8s 超时、整组 1200s，超时后仍补发对应 `END` 标记，最后执行 `poweroff -f`。
-  这样可避免 RISC-V 上 lmbench 被 300s 截断，也可跳过会等待 `/dev/ttyS0`
-  密码输入的 LTP 用例。
+- StarryOS 在根文件系统中发现 `/glibc/busybox` 或 `/musl/busybox` 时，会以镜像中
+  的 busybox 作为 init：先复制一份 busybox 到 `/bin` 并补齐 applet 链接，避免
+  测试 chmod 自己的 libc 目录时把 init shell 一起弄坏；按测试组顺序串行运行
+  glibc 与 musl 两套 `*_testcode.sh`。运行时把 `/lib`、`/lib64`、`/usr/lib`、
+  `/usr/lib64` 指向当前 libc 的 `lib` 目录并导出 `LD_LIBRARY_PATH`（LoongArch
+  的 glibc loader 默认只搜索 `/usr/lib64`），为 musl 补上 `ld-musl-*` 到
+  `libc.so` 的链接（`/musl/basic` 的静态 PIE 用例还需要 glibc loader），把
+  `ltp/testcases/bin` 加入 `PATH` 并
+  设置 `LTPROOT`，同时修正镜像中 `basic/run-all.sh` 缺少执行位的问题。普通测试
+  组超时 600s、lmbench 1800s；LTP 每个用例 8s 超时、整组 1200s，超时后仍补发
+  对应 `END` 标记，最后执行 `poweroff -f`。这样可避免 RISC-V 上 lmbench 被
+  300s 截断，也可跳过会等待 `/dev/ttyS0` 密码输入的 LTP 用例。
 - `drivers/ax-driver` 的 PCI `interrupt-map` 解析同时接受 QEMU 10.0.2 的旧
   6-cell 布局（父中断单元缺少触发类型 cell）和 QEMU 10.2+ 的 7-cell 布局，避免
   评测镜像 QEMU 在 LoongArch PCI 探测阶段因 `Option::unwrap()` panic。

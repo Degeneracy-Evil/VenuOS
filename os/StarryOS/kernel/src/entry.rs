@@ -40,10 +40,21 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
         }
     }
     let busybox = busybox?;
-    // `busybox --install` provides the ordinary applets the test scripts use.
-    // `/bin/busybox` and `/bin/sh` are re-pointed at each libc's busybox while
-    // its directory is active, and `/bin/bash` is a small wrapper because the
-    // bundled busybox is built without a `bash` applet name.
+    // The competition rootfs only contains `/glibc` and `/musl`; each holds a
+    // libc's loader and libraries.  Point `/lib`, `/lib64`, `/usr/lib`, and
+    // `/usr/lib64` at the active libc's `lib` directory and export
+    // `LD_LIBRARY_PATH` (the LoongArch glibc loader only searches
+    // `/usr/lib64` by default).  `/bin` is populated from a *copy* of busybox
+    // rather than a symlink into a libc directory, so a test that chmods its
+    // own test directory cannot take down the init shell.
+    // `/bin/bash` is a small wrapper because the bundled busybox is built
+    // without a `bash` applet name.
+    //
+    // The musl `libc.so` doubles as its dynamic linker, so add the
+    // `ld-musl-*` names the test binaries request.  The basic tests under
+    // `/musl` are static PIE built against the glibc loader, so make that
+    // loader available there too.  `basic_testcode.sh` also runs
+    // `./run-all.sh`, which the image ships without an execute bit.
     //
     // lmbench is the long-running benchmark group and needs a larger budget on
     // emulated RISC-V.  LTP contains thousands of cases, some of which wait on
@@ -53,26 +64,50 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
     // attribute the output produced before the timeout.
     let script = alloc::format!(
         r#"{busybox} mkdir -p /bin
-{busybox} --install -s /bin
+{busybox} rm -f /bin/busybox
+{busybox} cp {busybox} /bin/busybox
+{busybox} chmod 755 /bin/busybox
+/bin/busybox --install -s /bin
+/bin/busybox mkdir -p /usr/bin
+/bin/busybox ln -sf /bin/busybox /usr/bin/env
 echo '#!/bin/sh' > /bin/bash
 echo 'exec /bin/busybox sh "$@"' >> /bin/bash
-{busybox} chmod 755 /bin/bash
+/bin/busybox chmod 755 /bin/bash
+bb=/bin/busybox
+if [ -d /musl/lib ]; then
+  for loader in ld-musl-riscv64.so.1 ld-musl-riscv64-lp64d.so.1 ld-musl-loongarch-lp64d.so.1 ld-musl-loongarch64.so.1 ld-musl-aarch64.so.1 ld-musl-x86_64.so.1; do
+    $bb ln -sf libc.so /musl/lib/$loader
+  done
+  for loader in ld-linux-riscv64-lp64d.so.1 ld-linux-loongarch-lp64d.so.1 ld-linux-aarch64.so.1 ld-linux-x86-64.so.2; do
+    if [ -e /glibc/lib/$loader ]; then $bb ln -sf /glibc/lib/$loader /musl/lib/$loader; fi
+  done
+  for lib in libc.so.6 libm.so.6 libm.so; do
+    if [ -e /glibc/lib/$lib ]; then $bb ln -sf /glibc/lib/$lib /musl/lib/$lib; fi
+  done
+fi
 export PATH=/bin:/usr/bin:/sbin:/usr/sbin
 for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_testcode.sh libctest_testcode.sh cyclictest_testcode.sh iozone_testcode.sh lmbench_testcode.sh iperf_testcode.sh netperf_testcode.sh ltp_testcode.sh; do
   for dir in /glibc /musl; do
     if [ -d "$dir" ] && [ -f "$dir/$script" ]; then
-      {busybox} ln -sf "$dir/busybox" /bin/sh
-      {busybox} ln -sf "$dir/busybox" /bin/busybox
       libc=${{dir##*/}}
+      $bb rm -f /lib /lib64 /usr/lib /usr/lib64
+      $bb ln -s "$dir/lib" /lib
+      $bb ln -s "$dir/lib" /lib64
+      $bb ln -s "$dir/lib" /usr/lib
+      $bb ln -s "$dir/lib" /usr/lib64
+      if [ -f "$dir/basic/run-all.sh" ]; then $bb chmod 755 "$dir/basic/run-all.sh"; fi
+      export PATH=/bin:/usr/bin:/sbin:/usr/sbin:"$dir/ltp/testcases/bin"
+      export LD_LIBRARY_PATH="$dir/lib"
+      export LTPROOT="$dir/ltp"
       if [ "$script" = ltp_testcode.sh ]; then
-        {busybox} sed 's|^ *"\$file"|  {busybox} timeout -s KILL 8 "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
-        ( cd "$dir" && {busybox} timeout -s KILL 1200 {busybox} sh /tmp/ltp_$libc.sh )
+        $bb sed 's|^ *"\$file"|  /bin/busybox timeout -s KILL 8 "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
+        ( cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh )
         rc=$?
       elif [ "$script" = lmbench_testcode.sh ]; then
-        ( cd "$dir" && {busybox} timeout -s KILL 1800 {busybox} sh "$script" )
+        ( cd "$dir" && $bb timeout -s KILL 1800 $bb sh "$script" )
         rc=$?
       else
-        ( cd "$dir" && {busybox} timeout -s KILL 600 {busybox} sh "$script" )
+        ( cd "$dir" && $bb timeout -s KILL 600 $bb sh "$script" )
         rc=$?
       fi
       if [ "$rc" -ne 0 ]; then
@@ -81,7 +116,7 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
     fi
   done
 done
-{busybox} poweroff -f
+$bb poweroff -f
 "#
     );
     let args = alloc::vec![busybox.clone(), "sh".to_string(), "-c".to_string(), script];
