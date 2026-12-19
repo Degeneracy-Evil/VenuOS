@@ -25,6 +25,48 @@ pub fn init(args: &[String], envs: &[String]) {
     init_candidates(&[args[0].clone()], &args[1..], envs);
 }
 
+/// Builds the fallback init command for the OS competition disk image.
+///
+/// The competition root filesystem is an ext4 image containing only the
+/// per-libc `glibc`/`musl` test directories and no `/bin/sh` or `/init`.
+/// The kernel must discover the test scripts itself, run each group with the
+/// shell bundled in the image, and power the machine off afterwards.
+fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
+    let mut busybox = None;
+    for candidate in ["/glibc/busybox", "/musl/busybox"] {
+        if current_fs_context().lock().resolve(candidate).is_ok() {
+            busybox = Some(candidate.to_string());
+            break;
+        }
+    }
+    let busybox = busybox?;
+    // `busybox --install` provides the ordinary applets the test scripts use.
+    // `/bin/busybox` and `/bin/sh` are re-pointed at each libc's busybox while
+    // its directory is active, and `/bin/bash` is a small wrapper because the
+    // bundled busybox is built without a `bash` applet name.
+    let script = alloc::format!(
+        r#"{busybox} mkdir -p /bin
+{busybox} --install -s /bin
+echo '#!/bin/sh' > /bin/bash
+echo 'exec /bin/busybox sh "$@"' >> /bin/bash
+{busybox} chmod 755 /bin/bash
+export PATH=/bin:/usr/bin:/sbin:/usr/sbin
+for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_testcode.sh libctest_testcode.sh cyclictest_testcode.sh iozone_testcode.sh lmbench_testcode.sh iperf_testcode.sh netperf_testcode.sh ltp_testcode.sh; do
+  for dir in /glibc /musl; do
+    if [ -d "$dir" ] && [ -f "$dir/$script" ]; then
+      {busybox} ln -sf "$dir/busybox" /bin/sh
+      {busybox} ln -sf "$dir/busybox" /bin/busybox
+      ( cd "$dir" && {busybox} timeout 300 {busybox} sh "$script" )
+    fi
+  done
+done
+{busybox} poweroff -f
+"#
+    );
+    let args = alloc::vec![busybox.clone(), "sh".to_string(), "-c".to_string(), script];
+    Some((busybox, args))
+}
+
 /// Starts an init candidate on the root already selected during boot.
 pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) {
     // Install task-context diagnostics and contention backoff before userspace.
@@ -54,27 +96,46 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) 
     ax_alloc::register_page_reclaim_fn(ax_fs_ng::vfs::page_cache_reclaim);
 
     let mut selected = None;
-    for candidate in paths {
-        let Ok(loc) = current_fs_context().lock().resolve(candidate) else {
-            continue;
-        };
+    if let Some((shell, args)) = competition_test_runner()
+        && let Ok(loc) = current_fs_context().lock().resolve(&shell)
+    {
         let mut builder =
             new_user_image_builder().expect("Failed to create unpublished user address space");
-        let mut args = alloc::vec![candidate.clone()];
-        args.extend_from_slice(init_args);
         match load_user_app(
             &mut builder,
             loc.clone(),
-            candidate,
+            &shell,
             &args,
             envs,
             &crate::task::Cred::root(),
         ) {
-            Ok(image) => {
-                selected = Some((loc, builder, image, args));
-                break;
+            Ok(image) => selected = Some((loc, builder, image, args)),
+            Err(error) => warn!("Failed to execute competition shell {shell}: {error:?}"),
+        }
+    }
+    if selected.is_none() {
+        for candidate in paths {
+            let Ok(loc) = current_fs_context().lock().resolve(candidate) else {
+                continue;
+            };
+            let mut builder = new_user_image_builder()
+                .expect("Failed to create unpublished user address space");
+            let mut args = alloc::vec![candidate.clone()];
+            args.extend_from_slice(init_args);
+            match load_user_app(
+                &mut builder,
+                loc.clone(),
+                candidate,
+                &args,
+                envs,
+                &crate::task::Cred::root(),
+            ) {
+                Ok(image) => {
+                    selected = Some((loc, builder, image, args));
+                    break;
+                }
+                Err(error) => warn!("Failed to execute init {candidate}: {error:?}"),
             }
-            Err(error) => warn!("Failed to execute init {candidate}: {error:?}"),
         }
     }
     let (loc, image_builder, loaded_image, args) =

@@ -26,6 +26,57 @@ pub fn fdt_addr() -> Option<*mut u8> {
     Some(phys_to_virt(fdt_addr))
 }
 
+/// Powers the machine off through a `syscon-poweroff` node such as the one
+/// QEMU's LoongArch virt machine publishes for direct kernel boots.
+///
+/// Returns `false` when the firmware did not describe a usable power-off
+/// register; callers keep their existing fallback behavior in that case.
+#[cfg(target_arch = "loongarch64")]
+pub(crate) fn try_syscon_poweroff() -> bool {
+    let Some(fdt) = fdt_base() else {
+        return false;
+    };
+    let Some(node) = fdt.find_by_path("/poweroff") else {
+        return false;
+    };
+    if !node.compatibles().any(|name| name == "syscon-poweroff") {
+        return false;
+    }
+    let Some(regmap) = node.find_property("regmap").and_then(|prop| prop.as_u32()) else {
+        return false;
+    };
+    let Some(offset) = node.find_property("offset").and_then(|prop| prop.as_u32()) else {
+        return false;
+    };
+    let Some(value) = node.find_property("value").and_then(|prop| prop.as_u32()) else {
+        return false;
+    };
+    let Some(syscon) = fdt.all_nodes().find(|node| {
+        node.find_property("phandle")
+            .and_then(|prop| prop.as_u32())
+            .is_some_and(|phandle| phandle == regmap)
+            || node
+                .find_property("linux,phandle")
+                .and_then(|prop| prop.as_u32())
+                .is_some_and(|phandle| phandle == regmap)
+    }) else {
+        return false;
+    };
+    let Some(region) = syscon.reg().and_then(|mut regions| regions.next()) else {
+        return false;
+    };
+    let address = usize::try_from(region.address + offset as u64).unwrap_or(usize::MAX);
+    if address == usize::MAX {
+        return false;
+    }
+    let register = crate::mem::_fixmap_io(address);
+    // The reg-io-width of QEMU's GED syscon node is one byte.
+    unsafe {
+        core::ptr::write_volatile(register, value as u8);
+    }
+    true
+}
+
 pub fn fdt_addr_phys() -> Option<usize> {
     let fdt_addr = unsafe { FDT_ADDR };
     if fdt_addr == 0 {

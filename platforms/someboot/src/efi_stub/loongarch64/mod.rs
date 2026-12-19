@@ -90,6 +90,9 @@ pub(super) fn normalize_system_table(system_table: *const c_void) -> *const c_vo
 }
 
 fn normalize_mut_pointer<T>(pointer: *mut T) -> *mut T {
+    if pointer.is_null() {
+        return pointer;
+    }
     if Arch::is_mmu_enabled()
         && let Some(physical) = physical_alias(pointer as usize)
     {

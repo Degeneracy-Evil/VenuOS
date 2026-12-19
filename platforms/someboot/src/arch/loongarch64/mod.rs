@@ -121,6 +121,11 @@ impl ArchTrait for Arch {
                 None,
             );
         }
+        if crate::fdt::try_syscon_poweroff() {
+            loop {
+                spin_loop();
+            }
+        }
 
         loop {
             spin_loop();

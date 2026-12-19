@@ -24,10 +24,12 @@ all: kernel-rv kernel-la
 kernel-rv: .cargo/config.toml
 	AX_ARCH=riscv64 AX_TARGET=$(RV_TARGET) AX_LOG=warn cargo build $(CARGO_FLAGS) --target scripts/targets/bare/$(RV_TARGET).json --features "$(RV_FEATURES)"
 	cp target/$(RV_TARGET)/release/starryos kernel-rv
+	python3 submission/patch-elf.py kernel-rv
 
 kernel-la: .cargo/config.toml
 	AX_ARCH=loongarch64 AX_TARGET=$(LA_TARGET) AX_LOG=warn cargo build $(CARGO_FLAGS) --target scripts/targets/bare/$(LA_TARGET).json --features "$(LA_FEATURES)"
 	cp target/$(LA_TARGET)/release/starryos kernel-la
+	python3 submission/patch-elf.py kernel-la
 
 clean:
 	rm -f kernel-rv kernel-la

@@ -9,6 +9,11 @@ static mut FW_ARG1: usize = 0;
 static mut FW_ARG2: usize = 0;
 static mut FW_ARG3: usize = 0;
 
+const EFI_SYSTEM_TABLE_SIGNATURE: u64 = 0x5453_5953_2049_4249;
+/// QEMU's direct-boot metadata blob lives in the low 1 MiB window, and its
+/// system-table argument is an offset into that blob.
+const QEMU_BOOT_INFO_LIMIT: usize = 0x10_0000;
+
 const MAX_SECONDARY_BOOT_ARGS: usize = 256;
 const MAX_UBOOT_GO_ARGS: usize = 16;
 const MAX_UBOOT_GO_ARG_LEN: usize = 32;
@@ -180,9 +185,24 @@ pub(crate) fn mmu_entry() -> ! {
 
 fn is_boot_from_uefi() -> bool {
     // The LoongArch EFI wrapper calls `kernel_entry(1, null, system_table)`.
-    // U-Boot `go` may also pass `a0 == 1` as argc, so require the EFI-only
-    // null second argument before treating `a2` as an EFI system table.
-    unsafe { FW_ARG0 == 1 && FW_ARG1 == 0 && FW_ARG2 != 0 }
+    // U-Boot `go` may also pass `a0 == 1` as argc, so require either the
+    // EFI-only null second argument or an actual EFI system table signature
+    // reachable through the low direct-boot metadata window.
+    unsafe {
+        if FW_ARG0 != 1 || FW_ARG2 == 0 {
+            return false;
+        }
+        if FW_ARG1 == 0 {
+            return true;
+        }
+        if FW_ARG2 < QEMU_BOOT_INFO_LIMIT {
+            let system_table = super::addrspace::to_cache(FW_ARG2) as *const u64;
+            if core::ptr::read_volatile(system_table) == EFI_SYSTEM_TABLE_SIGNATURE {
+                return true;
+            }
+        }
+        false
+    }
 }
 
 fn setup_non_efi_fdt() {

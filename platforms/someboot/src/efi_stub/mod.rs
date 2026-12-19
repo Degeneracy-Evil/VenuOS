@@ -70,10 +70,29 @@ static mut EXIT_BOOT_MEMORY_MAP_DESCRIPTORS: [MaybeUninit<MemoryDescriptor>;
     EXIT_BOOT_MEMORY_MAP_DESCRIPTOR_CAPACITY] =
     [const { MaybeUninit::uninit() }; EXIT_BOOT_MEMORY_MAP_DESCRIPTOR_CAPACITY];
 static EFI_IMAGE_HANDLE: AtomicUsize = AtomicUsize::new(EFI_IMAGE_HANDLE_UNSET);
+/// Set when the firmware table was published only as boot metadata (QEMU's
+/// direct kernel boot), so its presence must not be mistaken for callable
+/// UEFI Boot/Runtime Services.
+static BOOT_INFO_ONLY: AtomicBool = AtomicBool::new(false);
 
 pub(crate) fn setup_service(system_table: *const ::core::ffi::c_void) {
     let system_table = platform::normalize_system_table(system_table);
     unsafe { table::set_system_table(system_table.cast()) };
+    let boot_services = unsafe {
+        table::system_table_raw()
+            .and_then(|table| table.as_ref().boot_services.as_ref())
+            .is_some()
+    };
+    if !boot_services {
+        // QEMU's direct `-kernel` handoff fabricates a system table that only
+        // carries the memory map and device-tree configuration tables. It has
+        // no Boot or Runtime Services, so keep firmware metadata discovery to
+        // the config tables and never claim UEFI is available.
+        BOOT_INFO_ONLY.store(true, Ordering::Release);
+        find_fdt();
+        find_acpi_rsdp();
+        return;
+    }
     let inherited_handoff = platform::prepare_service_context(system_table);
     if let Some(image_handle) = saved_image_handle() {
         unsafe { boot::set_image_handle(image_handle) };
@@ -684,5 +703,5 @@ mod tests {
 }
 
 pub fn is_uefi_available() -> bool {
-    uefi::table::system_table_raw().is_some()
+    !BOOT_INFO_ONLY.load(Ordering::Acquire) && uefi::table::system_table_raw().is_some()
 }

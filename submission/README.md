@@ -11,7 +11,8 @@
 ## 目录约定
 
 - `Makefile`：入口目标 `make all` 直接调用 `cargo build` 构建两个 ELF，并复制到
-  根目录 `kernel-rv` 和 `kernel-la`。不再经过 `cargo xtask`（旧 Cargo 不支持
+  根目录 `kernel-rv` 和 `kernel-la`，随后用 `submission/patch-elf.py` 修正
+  QEMU 直接启动所需的物理加载地址与入口。不再经过 `cargo xtask`（旧 Cargo 不支持
   `-Z json-target-spec`，且可避免编译 xtask/axbuild/ostool 的大量 2026 依赖）。
   同时导出 `CARGO_PROFILE_RELEASE_LTO=false`、
   `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`、`CARGO_PROFILE_RELEASE_DEBUG=0`，
@@ -33,6 +34,22 @@
 - 其余目录仅包含编译 `starryos` 所需工作区依赖闭包、对应配置和
   `venuos/patches` 补丁源码；隐藏目录、文档/图片、apps、benchmarks、
   test-suit 和结果归档均已移除。
+
+## 评测启动与测试运行
+
+- `submission/patch-elf.py`：内核以 PIE 链接在高虚拟地址；评测的
+  `qemu-system-* -kernel kernel-*` 依据 ELF 程序头的物理地址加载并跳到入口。
+  脚本把 RV64 的物理加载地址改为 `0x80200000`、LA64 改为 `0x200000`，并同步
+  入口地址。缺少这一步时 RV64 会报
+  `No enough memory to place DTB after kernel/initrd`，LA64 会在高地址跳转后
+  无输出直到超时。
+- someboot 的 LoongArch `-kernel` 直启路径会收到 QEMU 构造的最小 EFI 系统表
+  （只有内存映射与 FDT 配置表，Boot/Runtime Services 为空）。该路径只读取配置
+  表并设置 FDT，不把它当作可调用的 UEFI；同时避免把空指针归一化到 direct map。
+  关机使用 FDT 中的 `syscon-poweroff` 节点。
+- StarryOS 在根文件系统中发现 `/glibc/busybox` 或 `/musl/busybox` 时，会以内置
+  busybox 作为 init：补齐 `/bin` applet 链接，按测试组顺序串行运行 glibc 与
+  musl 两套 `*_testcode.sh`，单个测试组超时 300s，最后执行 `poweroff -f`。
 
 ## 2025-05-20 语言/标准库不兼容与处理
 
