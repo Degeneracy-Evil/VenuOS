@@ -261,7 +261,7 @@ fn resolve_pci_irq_from_fdt(fdt: &Fdt, info: PciInfo) -> Result<BindingIrq, OnPr
         .bus_range()
         .map(|range| range.start as u8)
         .unwrap_or(0);
-    let Some(interrupt) = pci_interrupt_map_entry(pci_host, bus, route) else {
+    let Some(interrupt) = pci_interrupt_map_entry(fdt, pci_host, bus, route) else {
         return Err(OnProbeError::other(format!(
             "failed to resolve PCI interrupt-map entry for endpoint {}",
             info.address
@@ -278,11 +278,12 @@ fn resolve_pci_irq_from_fdt(fdt: &Fdt, info: PciInfo) -> Result<BindingIrq, OnPr
 }
 
 fn pci_interrupt_map_entry(
+    fdt: &Fdt,
     pci_host: fdt_edit::PciNodeView<'_>,
     bus: u8,
     route: PciIntxRoute,
 ) -> Option<PciInterruptMap> {
-    let interrupt_map = pci_host.interrupt_map().ok()?;
+    let interrupt_map = parse_pci_interrupt_map(fdt, pci_host)?;
     let mask = pci_host.interrupt_map_mask()?;
     let child_addr_cells = 3;
     let child_irq_cells = pci_host.interrupt_cells() as usize;
@@ -294,6 +295,69 @@ fn pci_interrupt_map_entry(
     interrupt_map
         .into_iter()
         .find(|entry| entry.child_address == child_address && entry.child_irq == child_irq)
+}
+
+/// Parses `interrupt-map` without assuming the parent controller specifier
+/// always has the full declared `#interrupt-cells` width.
+///
+/// QEMU's LoongArch FDT before the 2026 interrupt-trigger fix emits entries
+/// whose parent specifier omits the trigger-type cell even though PCH-PIC
+/// declares `#interrupt-cells = 2`. The newer form is 7 cells per entry
+/// (3 address + 1 pin + phandle + 2 parent cells); the older form is 6 cells
+/// (the same but with one parent cell). Using the property length to pick the
+/// entry stride keeps both layouts working.
+fn parse_pci_interrupt_map(
+    fdt: &Fdt,
+    pci_host: fdt_edit::PciNodeView<'_>,
+) -> Option<Vec<PciInterruptMap>> {
+    let node = fdt.node(pci_host.id())?;
+    let property = node.get_property("interrupt-map")?;
+    let mask = pci_host.interrupt_map_mask()?;
+    let child_addr_cells = node.address_cells().unwrap_or(3) as usize;
+    let child_irq_cells = pci_host.interrupt_cells() as usize;
+    let prefix_cells = child_addr_cells + child_irq_cells + 1;
+    let cells: Vec<u32> = property.get_u32_iter().collect();
+    let parent_phandle = *cells.get(prefix_cells - 1)?;
+    let parent = fdt
+        .get_by_phandle(Phandle::from(parent_phandle))?
+        .as_node();
+    let parent_addr_cells = parent.address_cells().unwrap_or(0) as usize;
+    let declared_parent_irq_cells = parent
+        .get_property("#interrupt-cells")
+        .and_then(|prop| prop.get_u32())
+        .unwrap_or(3) as usize;
+
+    let parent_irq_cells = [declared_parent_irq_cells, declared_parent_irq_cells.saturating_sub(1)]
+        .into_iter()
+        .find(|candidate| {
+            let stride = prefix_cells + parent_addr_cells + *candidate;
+            *candidate > 0 && stride > 0 && cells.len() % stride == 0
+        })?;
+    let stride = prefix_cells + parent_addr_cells + parent_irq_cells;
+    let mut mappings = Vec::with_capacity(cells.len() / stride);
+    for chunk in cells.chunks_exact(stride) {
+        let mut child_address = chunk[..child_addr_cells].to_vec();
+        let mut child_irq = chunk[child_addr_cells..child_addr_cells + child_irq_cells].to_vec();
+        let interrupt_parent = Phandle::from(chunk[prefix_cells - 1]);
+        let parent_irq_start = prefix_cells + parent_addr_cells;
+        let parent_irq = chunk[parent_irq_start..parent_irq_start + parent_irq_cells].to_vec();
+        for (index, value) in child_address.iter_mut().enumerate() {
+            *value &= mask.get(index).copied().unwrap_or(u32::MAX);
+        }
+        for (index, value) in child_irq.iter_mut().enumerate() {
+            *value &= mask
+                .get(child_addr_cells + index)
+                .copied()
+                .unwrap_or(u32::MAX);
+        }
+        mappings.push(PciInterruptMap {
+            child_address,
+            child_irq,
+            interrupt_parent,
+            parent_irq,
+        });
+    }
+    Some(mappings)
 }
 
 fn encoded_pci_child_address(bus: u8, device: u8, function: u8) -> [u32; 3] {
