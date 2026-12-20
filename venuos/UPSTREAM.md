@@ -611,3 +611,15 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `drivers/ax-driver/tests/pci_fdt_legacy_interrupt_map.rs` 是独立的 Host 测试进程，
 覆盖旧布局在控制器注册后解析为父中断 specifier `[42]`；原
 `tests/pci_fdt_irq_capability.rs` 继续覆盖现代布局。两份测试都需要 `pci` feature。
+
+## 69. 根文件系统满盘预检与挂载回退
+
+`fs/ax-fs-ng` 的 raw 根准备在取得维护权之前，先通过只读、不重放日志的 ext4
+会话读取当前文件系统字节数。文件系统已经填满设备时跳过自动扩容，避免在评测
+宿主机仍在回写新镜像时触发不必要的维护写入和设备 flush；容量仍不足时继续原有
+扩容路径。扩容失败后的布局重校验失败现在记录警告并尝试扩容前的布局，不再让
+可选扩容错误直接中止根挂载。
+
+`fs/ax-fs-ng/src/root/grow.rs` 的 host-image 测试使用真实的 48 MiB ext4 镜像验证：
+满盘时预检跳过且不产生写入或 flush，设备更大时仍需扩容。测试命令继续使用
+`mkfs.ext4 -O ^orphan_file`，与现有宿主镜像扩容夹具保持一致。

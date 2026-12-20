@@ -95,6 +95,30 @@ pub(crate) fn prepare_root_growth(
     rsext4::Ext4Session::new(disk, services, rsext4::MountOptions::read_write())
 }
 
+/// Reads the filesystem's current byte size without replaying the journal or
+/// writing to the device. This lets boot-time root preparation avoid taking
+/// disruptive maintenance when an unpartitioned filesystem already fills its
+/// disk.
+pub(crate) fn root_filesystem_bytes(
+    device: Box<dyn FsBlockDevice>,
+    region: BlockRegion,
+) -> Ext4Result<u64> {
+    let identity = fs::mmp_identity_for_region(device.name(), region);
+    let disk = Ext4Disk::new(device, region)?;
+    let services = rsext4::MountServices::new(Ext4Clock, Ext4Entropy, Ext4Observer)
+        .with_mmp(Ext4Delay, identity);
+    let session = rsext4::Ext4Session::new(
+        disk,
+        services,
+        rsext4::MountOptions::read_only_no_journal_replay(),
+    )?;
+    let stats = session.statfs();
+    stats
+        .total_blocks
+        .checked_mul(stats.block_size)
+        .ok_or_else(Ext4Error::overflow)
+}
+
 impl BlockIo for Ext4Disk {
     /// Preserves one batch across partition/cache adapters; the device owns
     /// bounded transfer splitting, completion waits and zero-DMA recycling.

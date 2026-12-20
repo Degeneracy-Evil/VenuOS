@@ -207,4 +207,6 @@ pub(crate) fn new_from_prepared_ext4(
 }
 
 #[cfg(feature = "ext4")]
-pub(crate) use ext4::{MountedExt4, ext4_error_to_vfs_error, prepare_root_growth};
+pub(crate) use ext4::{
+    MountedExt4, ext4_error_to_vfs_error, prepare_root_growth, root_filesystem_bytes,
+};

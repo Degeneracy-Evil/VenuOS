@@ -188,6 +188,8 @@
 
 76. `drivers/ax-driver/src/pci/fdt/mod.rs` 与 `drivers/ax-driver/tests/pci_fdt_legacy_interrupt_map.rs`：按 `interrupt-map` 属性长度与父节点声明的 `#interrupt-cells` 选择实际父中断单元数，兼容 QEMU 10.0.2 的旧 6-cell 布局和新版 7-cell 布局；子地址/引脚掩码、父 phandle 和控制器注册校验保持。新增独立测试进程覆盖旧布局，原测试继续覆盖新布局。
 
+77. `fs/ax-fs-ng/src/{fs/mod.rs,fs/ext4/mod.rs,fs/ext4/rsext4/mod.rs,root/grow.rs,root/mod.rs}`：无分区表 raw 根在进入维护前通过只读 ext4 会话读取文件系统字节数，已经占满设备则跳过自动扩容；扩容失败后的布局重校验失败不再中止挂载，而是记录警告并尝试扩容前布局。`root/grow.rs` 的 host-image 回归用真实 ext4 镜像覆盖满盘跳过、可增长路径及预检不写设备。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

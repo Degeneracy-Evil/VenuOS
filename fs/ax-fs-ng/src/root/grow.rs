@@ -3,6 +3,8 @@
 //! Partition growth runs first, like growpart. Filesystem growth then uses the
 //! validated final volume, like resize2fs, without keeping an old-range owner.
 
+use alloc::boxed::Box;
+
 use super::*;
 
 /// Applies the boot growth policy to the actual selected writable root.
@@ -113,6 +115,36 @@ fn validate_root_selection(
 }
 
 #[cfg(feature = "ext4")]
+struct RawRootGrowthProbe {
+    current_bytes: u64,
+    target_bytes: u64,
+}
+
+#[cfg(feature = "ext4")]
+impl RawRootGrowthProbe {
+    fn skips_growth(&self) -> bool {
+        self.current_bytes >= self.target_bytes
+    }
+}
+
+/// Reads a raw root filesystem's current size without entering maintenance.
+///
+/// The probe is separated from the live device so the host-image tests can
+/// exercise the same open-and-stat sequence with their file-backed device.
+#[cfg(feature = "ext4")]
+fn probe_raw_root_growth(
+    open: impl FnOnce() -> axfs_ng_vfs::VfsResult<Box<dyn FsBlockDevice>>,
+    region: BlockRegion,
+    target_bytes: u64,
+) -> axfs_ng_vfs::VfsResult<RawRootGrowthProbe> {
+    let current_bytes = fs::root_filesystem_bytes(open()?, region).map_err(root_ext4_error)?;
+    Ok(RawRootGrowthProbe {
+        current_bytes,
+        target_bytes,
+    })
+}
+
+#[cfg(feature = "ext4")]
 fn grow_native_root(
     selected: &mut DiscoveredDisk,
     expected: &RootCandidate,
@@ -125,6 +157,42 @@ fn grow_native_root(
         return Ok(None);
     }
     let kind = selected_filesystem_kind(selected.raw_filesystem, &selected.partitions, index);
+    if expected.partition.is_none() {
+        let info = handle.device_info();
+        let target_bytes = info
+            .num_blocks
+            .checked_mul(info.logical_block_size as u64)
+            .ok_or(VfsError::InvalidInput)?;
+        let preflight = probe_raw_root_growth(
+            || {
+                handle
+                    .open_volume(&selected.layout, ax_block::VolumeAccess::ReadOnly)
+                    .map(|lease| Box::new(lease) as Box<dyn FsBlockDevice>)
+                    .map_err(crate::block_error_to_vfs_error)
+            },
+            BlockRegion::from_num_blocks(info.num_blocks),
+            target_bytes,
+        );
+        match preflight {
+            Ok(probe) if probe.skips_growth() => {
+                warn!(
+                    "skipping automatic root growth: raw root filesystem on disk {} already fills \
+                     the device ({} >= {} bytes)",
+                    expected.disk_index, probe.current_bytes, probe.target_bytes
+                );
+                return Ok(None);
+            }
+            Ok(_) => {}
+            Err(error) => {
+                warn!(
+                    "skipping automatic root growth after raw root preflight failed on disk {}: \
+                     {error:?}",
+                    expected.disk_index
+                );
+                return Ok(None);
+            }
+        }
+    }
     let mut maintenance = handle.maintain().map_err(crate::block_error_to_vfs_error)?;
     let Some((scan, mounted)) = grow_root_device(&mut maintenance, expected, selector, kind)?
     else {
@@ -458,6 +526,72 @@ mod tests {
             .unmount()
             .map_err(root_ext4_error)?;
         Ok(Some(scan))
+    }
+
+    /// A raw ext4 filesystem that already fills its device must skip growth
+    /// without opening maintenance or issuing device barriers.
+    #[test]
+    fn raw_root_preflight_skips_only_when_ext4_fills_device() {
+        let directory =
+            std::env::temp_dir().join(format!("axfs-root-preflight-{}", std::process::id()));
+        fs::create_dir_all(&directory).unwrap();
+        let root_path = directory.join("root.img");
+        File::create(&root_path)
+            .unwrap()
+            .set_len(48 * 1024 * 1024)
+            .unwrap();
+        command(
+            "mkfs.ext4",
+            &[
+                "-q",
+                "-F",
+                "-b",
+                "4096",
+                "-g",
+                "1024",
+                "-O",
+                "^orphan_file",
+                root_path.to_str().unwrap(),
+            ],
+        );
+
+        let image = Image::open(root_path.clone());
+        let target_bytes = image.num_blocks() * 512;
+        let trace = Arc::clone(&image.trace);
+        let full = probe_raw_root_growth(
+            || Ok(Box::new(image) as Box<dyn FsBlockDevice>),
+            BlockRegion::from_num_blocks(target_bytes / 512),
+            target_bytes,
+        )
+        .unwrap();
+        assert!(
+            full.skips_growth(),
+            "a raw root filesystem filling the device must skip growth"
+        );
+        assert_eq!(trace.writes.load(Ordering::Relaxed), 0);
+        assert_eq!(trace.flushes.load(Ordering::Relaxed), 0);
+
+        let larger_path = directory.join("larger.img");
+        fs::copy(&root_path, &larger_path).unwrap();
+        OpenOptions::new()
+            .write(true)
+            .open(&larger_path)
+            .unwrap()
+            .set_len(target_bytes + 4096)
+            .unwrap();
+        let larger = Image::open(larger_path);
+        let larger_target = larger.num_blocks() * 512;
+        let shorter = probe_raw_root_growth(
+            || Ok(Box::new(larger) as Box<dyn FsBlockDevice>),
+            BlockRegion::from_num_blocks(larger_target / 512),
+            larger_target,
+        )
+        .unwrap();
+        assert!(
+            !shorter.skips_growth(),
+            "a filesystem smaller than its device must still be grown"
+        );
+        fs::remove_dir_all(directory).unwrap();
     }
 
     /// Grows only the root tail, skips read-only/no-flush devices, and verifies other
