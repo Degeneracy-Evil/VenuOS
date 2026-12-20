@@ -5,7 +5,9 @@ The submission branch is an orphan branch because the competition GitLab
 repository has a size limit. It keeps only the crates needed to build the two
 StarryOS kernels plus the branch-owned Makefile/submission files. Updating it
 is therefore a scripted snapshot sync rather than a history merge: no conflict
-resolution and no unrelated-history merge are needed.
+resolution and no unrelated-history merge are needed. Two patches are replayed
+after the upstream files are copied: the old-toolchain compatibility patch and
+the branch's competition-runtime patch.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ BRANCH_PATHS = [
     "Makefile",
     "submission",
     "venuos/patches/kbpf-basic",
+    ".gitignore",
 ]
 
 OLD_TOOLCHAIN_CHANNEL = "nightly-2025-05-20"
@@ -248,8 +251,7 @@ def patch_root_manifest_for_old_toolchain(text: str) -> str:
     return patched
 
 
-def apply_old_toolchain_patch() -> None:
-    patch_path = ROOT / "submission" / "old_toolchain.patch"
+def apply_patch(patch_path: Path) -> None:
     result = subprocess.run(
         ["git", "apply", "--whitespace=nowarn", str(patch_path)], cwd=ROOT
     )
@@ -341,6 +343,7 @@ def main() -> int:
             payload = tar.extractfile(member)
             if payload is not None:
                 target.write_bytes(payload.read())
+                target.chmod(member.mode & 0o777)
 
     (ROOT / "Cargo.toml").write_text(new_cargo)
     write_trimmed_toolchain()
@@ -350,7 +353,8 @@ def main() -> int:
         target.write_bytes(content)
         target.chmod(mode)
     (ROOT / "Cargo.lock").write_bytes((ROOT / "submission" / "Cargo.lock").read_bytes())
-    apply_old_toolchain_patch()
+    apply_patch(ROOT / "submission" / "old_toolchain.patch")
+    apply_patch(ROOT / "submission" / "branch.patch")
 
     if args.commit:
         run_git("add", "-A")
