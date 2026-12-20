@@ -11,6 +11,9 @@
 祖先。
 
 - 本指南编写时的快照基线是 `main` 的 `cc196f88`（2026-11-30）。
+- 截至 2026-12-20，`main` 已合入三个通用修复（PCI、根挂载和 virtio-blk
+  flush，见 2.4-2.5，最新为 `112c4f48`）；快照分支本身仍停留在旧基线，因此
+  两边可以通过下面的补丁机制重新对齐。
 - 构建分支时的快照提交是 `3abcca35`。
 - 日常更新通过 `submission/sync_submission.py --source main` 重新生成快照，
   而不是 merge。
@@ -24,7 +27,7 @@
 | --- | --- |
 | `Makefile`、`submission/`、`venuos/patches/kbpf-basic/`、`.gitignore` | 分支自有文件，同步脚本在重建前后原样保留 |
 | `submission/old_toolchain.patch` | `nightly-2025-05-20` 工具链兼容改动，脚本会自动应用 |
-| `submission/branch.patch` | 比赛运行时改动（QEMU 直启、测试运行器、根文件系统等），脚本会自动应用 |
+| `submission/branch.patch` | QEMU 直启（someboot）和比赛测试运行器（`entry.rs`），脚本会自动应用 |
 | 同步脚本自身改写的内容 | 根 `Cargo.toml` 的 workspace members、`rust-toolchain.toml`、`Cargo.lock` |
 
 **重要规则：**如果修改了 `main` 中的源码文件（即上表之外的普通源码），必须先把改动
@@ -32,6 +35,9 @@ upstream 到 `main`，或者把它加入 `submission/branch.patch`；否则下�
 同步后再检查 `git show --stat HEAD` 和下面的“验证清单”。
 
 ## 2. 相对 main 做了哪些事
+
+下列改动中，通用 bug 修复已经 upstream 到 `main`；比赛专属的 QEMU 直启、
+测试运行器和构建适配仍只在 `submission` 分支。
 
 ### 2.1 裁剪快照与构建入口（`3abcca35`、`ac8baa66`）
 
@@ -70,13 +76,15 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
   `-kernel` 需要的地址（RV64 `0x80200000`，LA64 `0x200000`）。
 - `platforms/someboot` 的 LoongArch 直启路径兼容 QEMU 构造的最小 EFI 系统表：
   只读取 FDT 配置表，不调用空的 Boot/Runtime Services；关机使用 FDT 的
-  `syscon-poweroff` 节点。
-- 与上述改动相关的 `main` 源码文件也收录在 `branch.patch` 中。
+  `syscon-poweroff` 节点。这部分 QEMU 直启兼容仍只在 `submission`，由
+  `branch.patch` 携带。
+- 比赛测试运行器仍在 `branch.patch` 中，`patch-elf.py` 仍由分支自有文件保存。
 
 ### 2.4 LoongArch PCI 中断映射（`86d9e2ce`）
 
 `drivers/ax-driver/src/pci/fdt/mod.rs` 同时接受旧 QEMU 10.0.2 的 6-cell
 `interrupt-map` 布局和新版的 7-cell 布局，避免评测镜像在 PCI 探测时 panic。
+该修复已合入 `main`（`10160596`），`branch.patch` 不再包含它。
 
 ### 2.5 根文件系统挂载（`9150f6c8`、`e4a5a96b`）
 
@@ -88,6 +96,9 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
   长期阻塞，曾被误判为设备 I/O 错误。`virtio-blk` 的 host flush barrier 现在
   按 advisory 处理：脏数据仍然写回设备，只是不再等待宿主机的 fsync。NVMe 和
   其他块设备保持原有 flush 语义。
+- 根挂载的两项修复已合入 `main`（`85b8f67a`、`112c4f48`），`branch.patch`
+  不再包含这些文件。注意 flush barrier 放宽会影响所有 virtio-blk 设备的主机
+  持久化语义，它保留在 `main` 是为了让 QEMU 在宿主机回写很慢时仍能启动。
 
 ### 2.6 测试运行器（`6e595164` 起，主要见 `339fa063`、`9897a964`、`7b2fef14`、`949817cc`、`9793b343`、`7f853b30`）
 
@@ -108,23 +119,17 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 
 - 根目录新增 `.gitignore`，忽略 `target/`、`kernel-rv`、`kernel-la`、`.cargo/`
   和 Python 缓存。
-- `submission/branch.patch` 保存第 2.3 至 2.6 节对上游源码的运行时改动，由同步
-  脚本在 `old_toolchain.patch` 之后应用。
+- `submission/branch.patch` 当前保存 `entry.rs` 中的比赛测试运行器以及
+  someboot 的 QEMU 直启兼容，由同步脚本在 `old_toolchain.patch` 之后应用。
 - `submission/eval/` 包含分数提取脚本、历史索引和每次评测的逐测试点报告。
 - 同步脚本在解包上游文件时保留可执行位；此前快照中脚本的执行权限是丢失的。
 
 ## 3. branch.patch 覆盖的文件
 
-当前 `branch.patch` 只包含以下 13 个上游文件，便于在 `main` 改动时快速定位冲突：
+在 PCI、根挂载和 virtio-blk flush 修复 upstream 到 `main` 之后，当前
+`branch.patch` 包含以下六个上游文件：
 
 ```text
-drivers/ax-driver/src/pci/fdt/mod.rs
-fs/ax-block/src/block/runtime/lifecycle/mod.rs
-fs/ax-fs-ng/src/fs/ext4/mod.rs
-fs/ax-fs-ng/src/fs/ext4/rsext4/mod.rs
-fs/ax-fs-ng/src/fs/mod.rs
-fs/ax-fs-ng/src/root/grow.rs
-fs/ax-fs-ng/src/root/mod.rs
 os/StarryOS/kernel/src/entry.rs
 platforms/someboot/src/arch/loongarch64/entry.rs
 platforms/someboot/src/arch/loongarch64/mod.rs
@@ -133,9 +138,8 @@ platforms/someboot/src/efi_stub/mod.rs
 platforms/someboot/src/fdt/mod.rs
 ```
 
-其中 `platforms/someboot/src/efi_stub/mod.rs` 也出现在 `old_toolchain.patch`
-中；`branch.patch` 只包含相对于“上游 + 旧工具链补丁”的运行时增量，两份补丁
-按顺序应用即可。
+比赛测试运行器和 QEMU 直启兼容只依赖这份补丁；如果以后新增比赛专属的上游源码
+改动，按第 5 节重新生成并更新这里的文件列表。
 
 ## 4. 从 main 更新到 submission 的流程
 
@@ -216,7 +220,7 @@ git commit -m "docs(submission): record evaluation result"
 
 如果在 `submission` 上改了 `main` 的普通源码并希望保留，先提交这些改动，再按下面
 步骤生成 `branch.patch`。思路是：在临时 worktree 中构造“最新 main + 旧工具链
-补丁”的基线，然后用当前 `submission` 的对应 13 个文件覆盖，取两者的 diff。
+补丁”的基线，然后用当前 `submission` 的对应文件覆盖，取两者的 diff。
 
 ```sh
 repo=$(git rev-parse --show-toplevel)
@@ -231,13 +235,6 @@ git worktree add --detach "$tmp" main
         commit -qm 'temporary sync base'
 
     paths=(
-        drivers/ax-driver/src/pci/fdt/mod.rs
-        fs/ax-block/src/block/runtime/lifecycle/mod.rs
-        fs/ax-fs-ng/src/fs/ext4/mod.rs
-        fs/ax-fs-ng/src/fs/ext4/rsext4/mod.rs
-        fs/ax-fs-ng/src/fs/mod.rs
-        fs/ax-fs-ng/src/root/grow.rs
-        fs/ax-fs-ng/src/root/mod.rs
         os/StarryOS/kernel/src/entry.rs
         platforms/someboot/src/arch/loongarch64/entry.rs
         platforms/someboot/src/arch/loongarch64/mod.rs

@@ -29,10 +29,11 @@
   `-Zcrate-attr=feature(atomic_try_update)`。
 - `submission/old_toolchain.patch`：相对主分支源码的旧工具链兼容补丁，由
   `sync_submission.py` 在同步后应用。
-- `submission/branch.patch`：比赛运行时补丁（QEMU 直启、LoongArch PCI、
-  根文件系统挂载和测试运行器），覆盖 13 个上游源码文件；同步时在
-  `old_toolchain.patch` 之后应用。修改这些文件后必须更新本补丁，具体做法见
-  [MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)。
+- `submission/branch.patch`：QEMU 直启和比赛测试运行器补丁，当前覆盖
+  `os/StarryOS/kernel/src/entry.rs` 及 5 个 `platforms/someboot` 文件；同步时
+  在 `old_toolchain.patch` 之后应用。PCI、根文件系统挂载和 virtio-blk flush 的
+  通用修复已经 upstream 到 `main`，不再需要从本补丁重放。修改这些文件后必须更新
+  本补丁，具体做法见 [MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)。
 - `submission/Cargo.lock`：与当前提交树兼容的锁定文件（`printf-compat 0.2.1`、
   `lwprintf-rs 0.3.2`、本地 patch 的 `kbpf-basic` 等）；同步时直接复制为根
   `Cargo.lock`，不再使用主分支的新版本锁文件。
