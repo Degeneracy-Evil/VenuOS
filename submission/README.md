@@ -49,6 +49,15 @@
   panic，所有测试组都没有输出。现在对无分区表的 raw 根先通过只读 ext4 会话
   比较文件系统大小与设备容量，已经占满就跳过自动扩容直接挂载；即使扩容失败，
   布局重校验失败也不再中止根挂载，而是尝试挂载扩容前的文件系统。
+- 跳过扩容后的评测（提交 `9150f6c8`）显示普通挂载仍在约 74 秒后以
+  `failed to flush block cache while dropping device: Io` 和
+  `failed to prepare disk root: Io` 失败。评测机每次先把刚复制/解压出的 4G
+  测试镜像交给 QEMU，宿主机还在后台回写这些新页；ext4 挂载收尾的
+  journal/superblock 同步会发出 virtio-blk flush，QEMU 的 `fdatasync` 可能
+  阻塞超过块层 30 秒请求超时，于是把宿主机回写延迟误判成设备 I/O 错误。
+  该测试镜像只服务本次 QEMU 运行，不需要跨重启持久化，因此 `virtio-blk` 的
+  主机 flush barrier 改为 advisory：块缓存仍把脏数据写回设备，但不再等待
+  宿主机 fsync；NVMe 和其他块设备保持原有 flush 语义。
 - someboot 的 LoongArch `-kernel` 直启路径会收到 QEMU 构造的最小 EFI 系统表
   （只有内存映射与 FDT 配置表，Boot/Runtime Services 为空）。该路径只读取配置
   表并设置 FDT，不把它当作可调用的 UEFI；同时避免把空指针归一化到 direct map。
