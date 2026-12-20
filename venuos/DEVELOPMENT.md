@@ -186,6 +186,8 @@
 
 75. `os/StarryOS/kernel/src/mm/aspace/backend/cow.rs` 可通过默认关闭的 `venuos-fork-defer-flush`，仅在 RV64 为从未安装的 fork 子页表复用 `MapConfig::flush=false`；首次安装仍刷新传入 ASID，父 COW 降权和全部回滚/退休义务不变。设计与验证见 `FORK-PTE-FLUSH-20261129.md`。
 
+76. `drivers/ax-driver/src/pci/fdt/mod.rs` 与 `drivers/ax-driver/tests/pci_fdt_legacy_interrupt_map.rs`：按 `interrupt-map` 属性长度与父节点声明的 `#interrupt-cells` 选择实际父中断单元数，兼容 QEMU 10.0.2 的旧 6-cell 布局和新版 7-cell 布局；子地址/引脚掩码、父 phandle 和控制器注册校验保持。新增独立测试进程覆盖旧布局，原测试继续覆盖新布局。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

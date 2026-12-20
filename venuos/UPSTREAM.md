@@ -599,3 +599,15 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 ## 67. Venuos 调优模拟器约定
 
 `AGENTS.md` 的 Venuos 分支约束与 `.agents/skills/arch-platform-porting/SKILL.md` 同步 STLBPS 修复版默认调优环境，以及显式切回比赛版的阶段回归规则。沿用已登记路径，不修改上游启动实现、平台契约或其他项目的默认模拟器；环境与启动入口改动均位于 `venuos/`。性能证据见 `BUILDSTORM-STLB-20261130.md`，安装与选择见 `ENVIRONMENT.md` 第 4.3 节。
+
+## 68. 旧 QEMU LoongArch PCI 中断映射
+
+`drivers/ax-driver/src/pci/fdt/mod.rs` 的 `interrupt-map` 解析器不再假设父控制器
+说明符总是具有声明的完整 `#interrupt-cells` 宽度，而是根据属性长度与父节点声明
+选择每项的父中断单元数。QEMU 10.0.2 的 LoongArch FDT 使用 6-cell 旧布局（父
+`#interrupt-cells = 2`，条目只带一个父中断单元），新版使用 7-cell 布局；两种布局
+都保持子地址/引脚掩码、父 phandle 和中断控制器可用性校验。
+
+`drivers/ax-driver/tests/pci_fdt_legacy_interrupt_map.rs` 是独立的 Host 测试进程，
+覆盖旧布局在控制器注册后解析为父中断 specifier `[42]`；原
+`tests/pci_fdt_irq_capability.rs` 继续覆盖现代布局。两份测试都需要 `pci` feature。
