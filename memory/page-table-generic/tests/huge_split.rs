@@ -433,7 +433,20 @@ fn applying_a_prepared_map_path_does_not_allocate() {
         "map-deposit apply must neither allocate, free nor flush: {apply_ops:?}"
     );
 
-    pt.unmap(va, PG).unwrap();
+    let next = va + PG;
+    let existing = pt
+        .plan_map_page(next, PG)
+        .unwrap()
+        .prepare(pa + PG, PteImpl::kernel_mode_config())
+        .unwrap();
+    pt.map_page(next, pa + 2 * PG, PG, PteImpl::kernel_mode_config())
+        .unwrap();
+    // SAFETY: this single-threaded table remains exclusively owned throughout,
+    // and no walker retains a reference into its existing leaf table.
+    let stale = unsafe { existing.install_existing_base_leaf(pt.root_paddr()) };
+    assert!(matches!(stale, Err(PagingError::StaleMapDeposit { vaddr }) if vaddr == next));
+    assert_eq!(pt.query(next).unwrap().0, pa + 2 * PG);
+    pt.unmap(va, 2 * PG).unwrap();
     drop(pt);
 }
 

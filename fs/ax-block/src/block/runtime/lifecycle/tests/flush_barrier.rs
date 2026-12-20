@@ -1,11 +1,15 @@
 use super::*;
 
 pub(super) fn barrier_test_inner() -> Arc<DeviceInner> {
+    barrier_test_inner_named("barrier-test")
+}
+
+fn barrier_test_inner_named(name: &str) -> Arc<DeviceInner> {
     let ops = runtime_ops().unwrap();
     let controller_notification = ops.notification();
     Arc::new(DeviceInner {
         access: crate::access::AccessDomain::new(),
-        name: String::from("barrier-test"),
+        name: String::from(name),
         io_metrics: Arc::default(),
         device_info: RawSpinLock::new(DeviceInfoEpoch::new(test_queue_info().device)),
         max_io_queues: 1,
@@ -45,6 +49,29 @@ pub(super) fn barrier_test_inner() -> Arc<DeviceInner> {
         member_id: None,
         group_owner: None,
     })
+}
+
+#[cfg(feature = "cache")]
+#[test]
+fn virtio_blk_host_flush_is_advisory_only_for_virtio_blk() {
+    crate::os::task::install_test_runtime_ops();
+    let _cannot_block = crate::os::task::test_can_block(false);
+    let handle = DeviceRef {
+        inner: barrier_test_inner_named("virtio-blk"),
+    };
+    let owner = handle.test_io_owner().unwrap();
+    let virtio_flush = handle.flush_blocks_retained(owner);
+    // The manually constructed inner has no controller thread to shut down.
+    std::mem::forget(handle);
+    assert_eq!(virtio_flush, Ok(()));
+
+    let other = DeviceRef {
+        inner: barrier_test_inner_named("barrier-test"),
+    };
+    let owner = other.test_io_owner().unwrap();
+    let other_flush = other.flush_blocks_retained(owner);
+    std::mem::forget(other);
+    assert!(other_flush.is_err());
 }
 
 #[test]

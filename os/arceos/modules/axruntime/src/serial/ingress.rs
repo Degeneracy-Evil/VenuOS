@@ -6,7 +6,11 @@ use core::{
 };
 
 pub(super) const TX_FRAME_BYTES: usize = 256;
-const TX_FRAME_CAPACITY: usize = 16;
+// Keep the boot log and a functional-test group in flight without parking
+// task-context writers. If this ring fills, a process can sleep between the
+// separate writes of one logical stdio line, letting another process's output
+// interleave with it.
+const TX_FRAME_CAPACITY: usize = 128;
 
 #[derive(Clone, Copy)]
 pub(super) struct TxFrame {

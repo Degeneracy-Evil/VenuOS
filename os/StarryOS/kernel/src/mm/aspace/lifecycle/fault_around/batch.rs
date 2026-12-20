@@ -5,17 +5,20 @@ use alloc::{sync::Arc, vec::Vec};
 use ax_fs_ng::file::CachedReadNeighbours;
 use ax_memory_addr::{PAGE_SIZE_4K, VirtAddr, VirtAddrRange};
 use ax_runtime::hal::{paging::MappingFlags, trap::PageFaultFlags};
+use heapless::Vec as InlineVec;
 
 use crate::mm::aspace::{
-    AddrSpace, FaultPteSnapshot, FaultResult, MappingDelta, MappingSlot, MappingSlotKey, MmPin,
-    PageFaultApplyAttempt, PageFaultApplyOutcome, PageOrder, PreparedPageFault,
-    PreparedSlotPublication, ResidentDelta, RssKind,
-    backend::{MappingMutationContext, ProviderPublication, PteOwnerTransition},
-    objects::PageObject,
+    AddrSpace, FaultPteSnapshot, FaultResult, MappingDelta, MappingSlotKey, MmPin,
+    PageFaultApplyAttempt, PageFaultApplyOutcome, PreparedPageFault, PreparedSlotPublication,
+    ResidentDelta, RssKind,
+    backend::{MappingMutationContext, ProviderPublication},
+    objects::{MappingGraphReservation, PageObject},
     vma::MappingId,
 };
 
 mod apply;
+
+type ReadBatchGraph<'a> = InlineVec<MappingGraphReservation<'a>, { super::FAULT_AROUND_PAGES }>;
 
 struct PreparedReadLeaf {
     attempt: PageFaultApplyAttempt,
@@ -23,10 +26,15 @@ struct PreparedReadLeaf {
 }
 
 struct PreparedReadBatch {
-    leaves: Vec<PreparedReadLeaf>,
     pages: Vec<Arc<PageObject>>,
+    install: ReadBatchInstall,
+}
+
+struct ReadBatchInstall {
+    leaves: Vec<PreparedReadLeaf>,
     ranges: Vec<VirtAddrRange>,
     rollback: Option<MappingMutationContext>,
+    published_owners: usize,
     #[cfg(all(test, axtest))]
     failure: Option<TestFailure>,
 }
@@ -34,45 +42,15 @@ struct PreparedReadBatch {
 impl PreparedReadLeaf {
     fn reserve_slot(prepared: &PreparedPageFault) -> Option<PreparedSlotPublication> {
         let owner = prepared.materialization.owner()?;
-        if owner.transition != PteOwnerTransition::Installed
-            || owner.provider_publication != ProviderPublication::Pending
-            || owner.page_size != PAGE_SIZE_4K
-            || owner.va != prepared.plan.range.start
-            || owner.paddr != owner.page.frame().paddr()
-            || owner.page.frame().size() != PAGE_SIZE_4K
+        if owner.provider_publication != ProviderPublication::Pending
             || owner.resident_kind != Some(RssKind::File)
-            || prepared.materialization.satisfied_pages() != 1
-            || prepared.map_deposit.is_none()
             || prepared.materialization.pte_flags().is_none_or(|flags| {
                 !flags.contains(MappingFlags::READ) || flags.contains(MappingFlags::WRITE)
             })
         {
             return None;
         }
-        let slot = MappingSlot::new_with_frame_offset(
-            prepared.plan.operation.mapping_id(),
-            prepared.plan.space_id,
-            owner.va,
-            PageOrder::BASE,
-            owner.page.clone(),
-            0,
-            owner.resident_kind,
-        )?;
-        Some(PreparedSlotPublication {
-            key: MappingSlotKey {
-                space_id: prepared.plan.space_id,
-                va: owner.va,
-            },
-            previous: None,
-            replacement: Some(Arc::new(slot)),
-            resident_kind: owner.resident_kind,
-            provider_publication: owner.provider_publication,
-            mapping_delta: MappingDelta {
-                attached: 1,
-                ..MappingDelta::default()
-            },
-            resident_delta: ResidentDelta::for_pages(owner.resident_kind, 1),
-        })
+        prepared.fresh_slot_publication()
     }
 }
 
@@ -86,16 +64,34 @@ impl MmPin {
         let Some(mut batch) = self.prepare_read_batch(origin, mapping, neighbours) else {
             return;
         };
+        let outcome = self.apply_prepared_read_batch(&mut batch);
+        self.finish_read_batch(batch, outcome);
+    }
+
+    fn apply_prepared_read_batch(&self, batch: &mut PreparedReadBatch) -> PageFaultApplyOutcome {
+        // Each claim is tied to a retained page. The batch consumes the
+        // claims under the MM lock and releases any unused claims here.
+        let mut graph = ReadBatchGraph::new();
+        for page in &batch.pages {
+            let Ok(reservation) = page.reserve_slot_graph() else {
+                return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+            };
+            if graph.push(reservation).is_err() {
+                return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+            }
+        }
         #[cfg(feature = "venuos-fault-metrics")]
-        let outcome = venuos_fault_metrics::measure_lock(
+        return venuos_fault_metrics::measure_lock(
             venuos_fault_metrics::LockSite::MmApply,
             self.id().get(),
             || self.0.aspace.lock(),
-            |aspace| aspace.apply_read_batch(&mut batch),
+            |aspace| aspace.apply_read_batch(&mut batch.install, &batch.pages, &mut graph),
         );
         #[cfg(not(feature = "venuos-fault-metrics"))]
-        let outcome = self.0.aspace.lock().apply_read_batch(&mut batch);
-        self.finish_read_batch(batch, outcome);
+        self.0
+            .aspace
+            .lock()
+            .apply_read_batch(&mut batch.install, &batch.pages, &mut graph)
     }
 
     fn prepare_read_batch(
@@ -110,17 +106,20 @@ impl MmPin {
         let count = neighbours.len();
         let mut plans = Vec::new();
         let mut batch = PreparedReadBatch {
-            leaves: Vec::new(),
             pages: Vec::new(),
-            ranges: Vec::new(),
-            rollback: Some(MappingMutationContext::for_published_mutation(count).ok()?),
-            #[cfg(all(test, axtest))]
-            failure: None,
+            install: ReadBatchInstall {
+                leaves: Vec::new(),
+                ranges: Vec::new(),
+                rollback: Some(MappingMutationContext::for_published_mutation(count).ok()?),
+                published_owners: 0,
+                #[cfg(all(test, axtest))]
+                failure: None,
+            },
         };
         plans.try_reserve(count).ok()?;
-        batch.leaves.try_reserve(count).ok()?;
+        batch.install.leaves.try_reserve(count).ok()?;
         batch.pages.try_reserve(count).ok()?;
-        batch.ranges.try_reserve(count).ok()?;
+        batch.install.ranges.try_reserve(count).ok()?;
         {
             let aspace = self.0.aspace.lock();
             // The demanded leaf has already installed the table shared by
@@ -166,7 +165,7 @@ impl MmPin {
                     && plan.swapped.is_none()
                     && plan.range.size() == PAGE_SIZE_4K
                     && plan.vma_flags.contains(MappingFlags::READ)
-                    && !plan.vma_flags.contains(MappingFlags::WRITE)
+                    && plan.can_read_cached_neighbours()
                 {
                     plans.push((plan, pin));
                 }
@@ -185,7 +184,7 @@ impl MmPin {
                     continue;
                 }
             };
-            batch.ranges.push(prepared.plan.range);
+            batch.install.ranges.push(prepared.plan.range);
             batch.pages.push(
                 prepared
                     .materialization
@@ -194,12 +193,12 @@ impl MmPin {
                     .page
                     .clone(),
             );
-            batch.leaves.push(PreparedReadLeaf {
+            batch.install.leaves.push(PreparedReadLeaf {
                 attempt: prepared.into_apply_attempt(),
                 publication: Some(publication),
             });
         }
-        (!batch.leaves.is_empty()).then_some(batch)
+        (!batch.install.leaves.is_empty()).then_some(batch)
     }
 
     fn finish_read_batch(&self, batch: PreparedReadBatch, outcome: PageFaultApplyOutcome) {
@@ -215,21 +214,23 @@ impl MmPin {
             _ => (false, None, false),
         };
         let PreparedReadBatch {
-            leaves,
             pages,
-            ranges,
-            ..
+            install:
+                ReadBatchInstall {
+                    leaves,
+                    ranges,
+                    published_owners,
+                    ..
+                },
         } = batch;
         let mut cancelled = true;
-        for leaf in leaves {
-            // A finished provider share is disarmed immediately. Cancelling
-            // it again could consume a different MM's concurrent pin.
-            if leaf.attempt.prepared.is_some() {
-                if quarantined {
-                    leaf.attempt.release_to_repair_state();
-                } else {
-                    cancelled &= leaf.attempt.cancel().is_ok();
-                }
+        // The published prefix has already consumed its provider shares.
+        // Release its prepared objects without cancelling another MM's pins.
+        for leaf in leaves.into_iter().skip(published_owners) {
+            if quarantined {
+                leaf.attempt.release_to_repair_state();
+            } else {
+                cancelled &= leaf.attempt.cancel().is_ok();
             }
         }
         if !cancelled {
@@ -271,10 +272,7 @@ mod tests {
     use axfs_ng_vfs::{Location, Mountpoint, NodePermission, VfsError};
 
     use super::*;
-    use crate::{
-        mm::aspace::lifecycle::{MM_REGISTRY, MmHandle},
-        sync::Mutex,
-    };
+    use crate::mm::aspace::lifecycle::{MM_REGISTRY, MmHandle};
 
     #[axtest::axtest]
     fn optional_read_batch_cancellation_preserves_other_publishers() {
@@ -307,7 +305,9 @@ mod tests {
             let start = VirtAddr::from_usize(0x4b00_0000);
             let size = PAGE_SIZE_4K * 3;
             let flags = MappingFlags::READ | MappingFlags::USER;
-            let space = Arc::new(Mutex::new(AddrSpace::new_empty(start, size).unwrap()));
+            let space = Arc::new(crate::mm::SharedAddrSpace::new(
+                AddrSpace::new_empty(start, size).unwrap(),
+            ));
             let owner = MmHandle::from_arc(space.clone()).unwrap();
             let operation = crate::mm::aspace::backend::MappingOperation::new_cow(
                 start,
@@ -367,13 +367,15 @@ mod tests {
                     Failure::Stale => aspace
                         .protect(start + PAGE_SIZE_4K, PAGE_SIZE_4K, MappingFlags::USER)
                         .unwrap(),
-                    Failure::PartialPte => batch.failure = Some(TestFailure::AfterPte),
-                    Failure::PartialOwner => batch.failure = Some(TestFailure::AfterOwner),
+                    Failure::PartialPte => batch.install.failure = Some(TestFailure::AfterPte),
+                    Failure::PartialOwner => batch.install.failure = Some(TestFailure::AfterOwner),
                     Failure::Commit => aspace.mutation_gate.fail_next_commit_before_publish(),
                 }
                 let before = aspace.vm_epoch();
-                let outcome = aspace.apply_read_batch(&mut batch);
+                drop(aspace);
+                let outcome = pin.apply_prepared_read_batch(&mut batch);
                 assert!(matches!(outcome, PageFaultApplyOutcome::Cancel(_)));
+                let aspace = space.lock();
                 assert_eq!(aspace.vm_epoch(), before);
                 assert!(!aspace.mutation_gate.needs_repair());
                 assert_eq!(aspace.resident_page_counts().file, 1);

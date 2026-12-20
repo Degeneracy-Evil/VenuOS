@@ -318,21 +318,22 @@ fn parse_pci_interrupt_map(
     let prefix_cells = child_addr_cells + child_irq_cells + 1;
     let cells: Vec<u32> = property.get_u32_iter().collect();
     let parent_phandle = *cells.get(prefix_cells - 1)?;
-    let parent = fdt
-        .get_by_phandle(Phandle::from(parent_phandle))?
-        .as_node();
+    let parent = fdt.get_by_phandle(Phandle::from(parent_phandle))?.as_node();
     let parent_addr_cells = parent.address_cells().unwrap_or(0) as usize;
     let declared_parent_irq_cells = parent
         .get_property("#interrupt-cells")
         .and_then(|prop| prop.get_u32())
         .unwrap_or(3) as usize;
 
-    let parent_irq_cells = [declared_parent_irq_cells, declared_parent_irq_cells.saturating_sub(1)]
-        .into_iter()
-        .find(|candidate| {
-            let stride = prefix_cells + parent_addr_cells + *candidate;
-            *candidate > 0 && stride > 0 && cells.len() % stride == 0
-        })?;
+    let parent_irq_cells = [
+        declared_parent_irq_cells,
+        declared_parent_irq_cells.saturating_sub(1),
+    ]
+    .into_iter()
+    .find(|candidate| {
+        let stride = prefix_cells + parent_addr_cells + *candidate;
+        *candidate > 0 && stride > 0 && cells.len().is_multiple_of(stride)
+    })?;
     let stride = prefix_cells + parent_addr_cells + parent_irq_cells;
     let mut mappings = Vec::with_capacity(cells.len() / stride);
     for chunk in cells.chunks_exact(stride) {

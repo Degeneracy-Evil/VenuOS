@@ -47,7 +47,7 @@ impl AddrSpace {
             ..MappingDelta::default()
         });
         self.vma_root = Arc::new(successor);
-        match self.commit_mutation_classified(mutation) {
+        match self.commit_vma_mutation_classified(mutation) {
             Ok(()) => Ok(()),
             Err(CommitMutationError::PublishedPendingTlb(error)) => Err(error),
             Err(CommitMutationError::Unpublished(error)) => {

@@ -501,8 +501,7 @@ fn prepare_root(
                 "automatic root growth failed on disk {selected_disk_index}: {error:?}; \
                  revalidating root for ordinary mount"
             );
-            if let Err(refresh_error) =
-                grow::refresh_root_layout(&mut selected, expected, selector)
+            if let Err(refresh_error) = grow::refresh_root_layout(&mut selected, expected, selector)
             {
                 warn!(
                     "root layout revalidation after growth failure failed: {refresh_error:?}; \

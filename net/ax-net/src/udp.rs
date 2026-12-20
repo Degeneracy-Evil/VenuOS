@@ -487,6 +487,12 @@ impl SocketOps for UdpSocket {
             }
         })?;
         request_poll();
+        if is_loopback_address(endpoint.addr) {
+            // Loopback dispatch runs in the protocol executor. Wait for the
+            // queued send before returning so a local datagram is visible to a
+            // receiver immediately, matching Linux's synchronous local delivery.
+            crate::flush_egress();
+        }
         Ok(result)
     }
 
@@ -685,6 +691,13 @@ impl Drop for UdpSocket {
         self.shutdown(Shutdown::Both).ok();
         self.clear_tracked_egress_ip_tos();
         SOCKET_SET.remove(self.handle);
+    }
+}
+
+fn is_loopback_address(addr: IpAddress) -> bool {
+    match addr {
+        IpAddress::Ipv4(addr) => addr.is_loopback(),
+        IpAddress::Ipv6(addr) => addr.is_loopback(),
     }
 }
 

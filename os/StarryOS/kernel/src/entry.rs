@@ -11,7 +11,7 @@ use crate::{
     mm::{MmHandle, load_user_app, new_user_image_builder},
     namespace::NsProxy,
     pseudofs::{self, dev::tty},
-    sync::{Mutex, RawSpinRwLock},
+    sync::RawSpinRwLock,
     task::{
         PidReservation, PidReservationKind, Process, ProcessData, ProcessDataInit, ProcessImage,
         ROOT_PID_NS, Tgid, Thread, Tid, TidNumber, UserThreadOptions, new_user_task,
@@ -312,7 +312,7 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) 
                 "/".to_string(),
                 "/".to_string(),
             ),
-            MmHandle::from_arc(Arc::new(Mutex::new(uspace)))
+            MmHandle::from_arc(Arc::new(crate::mm::SharedAddrSpace::new(uspace)))
                 .expect("init MM identity must be unique"),
             Arc::default(),
             NsProxy::new_root(),

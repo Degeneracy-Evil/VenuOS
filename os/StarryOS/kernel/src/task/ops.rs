@@ -908,7 +908,7 @@ fn robust_owner_death_preserves_concurrent_waiters() {
             MappingOperation::new_alloc(readonly, 4096, "robust-readonly"),
         )
         .unwrap();
-    let mm = MmHandle::from_arc(Arc::new(crate::sync::Mutex::new(aspace))).unwrap();
+    let mm = MmHandle::from_arc(Arc::new(crate::mm::SharedAddrSpace::new(aspace))).unwrap();
     let options = UserContextOptions::new(mm.scheduler_address_space().unwrap());
     // SAFETY: this entry accesses only the mapped test word. The prepared
     // runtime context owns this MM through completion of its execution.
