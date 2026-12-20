@@ -8,6 +8,10 @@
 不请求任何额外 target 或 llvm-tools。Cargo.lock 与源码兼容性补丁使该旧工具链
 可以完成两个内核的构建。
 
+相对 `main` 的完整改动地图和以后从 `main` 同步的步骤见
+[MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)；评测分数记录见
+[eval/README.md](eval/README.md)。
+
 ## 目录约定
 
 - `Makefile`：入口目标 `make all` 直接调用 `cargo build` 构建两个 ELF，并复制到
@@ -25,12 +29,22 @@
   `-Zcrate-attr=feature(atomic_try_update)`。
 - `submission/old_toolchain.patch`：相对主分支源码的旧工具链兼容补丁，由
   `sync_submission.py` 在同步后应用。
+- `submission/branch.patch`：比赛运行时补丁（QEMU 直启、LoongArch PCI、
+  根文件系统挂载和测试运行器），覆盖 13 个上游源码文件；同步时在
+  `old_toolchain.patch` 之后应用。修改这些文件后必须更新本补丁，具体做法见
+  [MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)。
 - `submission/Cargo.lock`：与当前提交树兼容的锁定文件（`printf-compat 0.2.1`、
   `lwprintf-rs 0.3.2`、本地 patch 的 `kbpf-basic` 等）；同步时直接复制为根
   `Cargo.lock`，不再使用主分支的新版本锁文件。
 - `venuos/patches/kbpf-basic/`：分支自带的 `kbpf-basic 0.6.0` 补丁副本，改用
   `printf-compat 0.2.1` 和旧 `VaList::as_va_list()` API。
 - `submission/sync_submission.py`：从主开发分支重新生成本分支并应用上述裁剪。
+- `.gitignore`：分支自有的构建产物忽略规则（`target/`、`kernel-rv`、
+  `kernel-la`、`.cargo/` 等）。
+- `submission/eval/`：评测分数提取脚本、`history.md`/`history.csv` 和逐次评测
+  的详细报告；原始结果和源码 zip 不入库。
+- `submission/MAIN_SYNC_GUIDE.md`：分支改动地图、从 `main` 同步流程和
+  `branch.patch` 重建方法。
 - 其余目录仅包含编译 `starryos` 所需工作区依赖闭包、对应配置和
   `venuos/patches` 补丁源码；隐藏目录、文档/图片、apps、benchmarks、
   test-suit 和结果归档均已移除。
@@ -58,6 +72,9 @@
   该测试镜像只服务本次 QEMU 运行，不需要跨重启持久化，因此 `virtio-blk` 的
   主机 flush barrier 改为 advisory：块缓存仍把脏数据写回设备，但不再等待
   宿主机 fsync；NVMe 和其他块设备保持原有 flush 语义。
+- 包含以上挂载修复的提交 `e4a5a96b` 已正常完成平台评测（2026-12-20，状态
+  `Accpted`，总分 `1716.5955146357119`，评测耗时约 2 小时 6 分 37 秒）。
+  分数和逐测试点结果见 [eval/history.md](eval/history.md)。
 - someboot 的 LoongArch `-kernel` 直启路径会收到 QEMU 构造的最小 EFI 系统表
   （只有内存映射与 FDT 配置表，Boot/Runtime Services 为空）。该路径只读取配置
   表并设置 FDT，不把它当作可调用的 UEFI；同时避免把空指针归一化到 direct map。
@@ -142,7 +159,10 @@ git push eduxiji submission:main
 
 脚本按 `tg-xtask` 与 `starryos` 的路径依赖闭包重新计算保留目录，重写
 根 `Cargo.toml` 的 `members` 列表，生成根 `rust-toolchain.toml`，复制提交锁文件，
-并应用 `submission/old_toolchain.patch`。若主分支依赖/源码发生变化，需要同步更新
-`submission/Cargo.lock`、`submission/old_toolchain.patch` 和
+并依次应用 `submission/old_toolchain.patch` 和 `submission/branch.patch`。
+若主分支依赖/源码发生变化，需要同步更新 `submission/Cargo.lock`、
+`submission/old_toolchain.patch`、`submission/branch.patch` 和
 `venuos/patches/kbpf-basic/`。不执行 `git merge main`，因此不需要处理无关历史合并
-和删除文件回流；只属于本分支的文件会自动保留。
+和删除文件回流；上表列出的分支自有文件会自动保留，普通上游文件上的分支改动必须
+进入两个补丁之一，否则会被同步覆盖。详细步骤、冲突处理和 `branch.patch` 重建方法
+见 [MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)。
