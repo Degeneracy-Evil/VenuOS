@@ -623,3 +623,18 @@ CPU 基址热路径复用 DEVELOPMENT §4.30 的 `cpu-local/src/thread.rs` 接�
 `fs/ax-fs-ng/src/root/grow.rs` 的 host-image 测试使用真实的 48 MiB ext4 镜像验证：
 满盘时预检跳过且不产生写入或 flush，设备更大时仍需扩容。测试命令继续使用
 `mkfs.ext4 -O ^orphan_file`，与现有宿主镜像扩容夹具保持一致。
+
+## 70. VirtIO 块设备主机 flush 屏障
+
+在评测容器里刚复制/解压的整盘镜像会被宿主机持续回写，QEMU 的
+`fdatasync` 可能阻塞超过块层 30 秒请求超时，ext4 挂载收尾的 flush 因而被
+误判成设备 I/O 错误。`fs/ax-block/src/block/runtime/lifecycle/mod.rs` 对名称为
+`virtio-blk` 的设备将这一可选主机持久化屏障按 advisory 处理：块缓存仍先完成
+数据写回，不再向 QEMU 提交等待宿主 fsync 的 flush 请求。NVMe 和其他块设备保持
+原有语义。这是一个明确的持久性取舍，服务的一次性根镜像不需要跨重启持久化。
+
+`fs/ax-block/src/block/runtime/lifecycle/tests/flush_barrier.rs` 的
+`virtio_blk_host_flush_is_advisory_only_for_virtio_blk` 用手工构造的
+`virtio-blk` 设备验证 `flush_blocks_retained` 直接成功，并用不可阻塞上下文确认
+非 virtio-blk 设备仍会进入原来的 flush 路径并失败；未改名前 virtio-blk 调用也会
+进入该路径，测试因此失败。

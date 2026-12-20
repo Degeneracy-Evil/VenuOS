@@ -190,6 +190,8 @@
 
 77. `fs/ax-fs-ng/src/{fs/mod.rs,fs/ext4/mod.rs,fs/ext4/rsext4/mod.rs,root/grow.rs,root/mod.rs}`：无分区表 raw 根在进入维护前通过只读 ext4 会话读取文件系统字节数，已经占满设备则跳过自动扩容；扩容失败后的布局重校验失败不再中止挂载，而是记录警告并尝试扩容前布局。`root/grow.rs` 的 host-image 回归用真实 ext4 镜像覆盖满盘跳过、可增长路径及预检不写设备。
 
+78. `fs/ax-block/src/block/runtime/lifecycle/mod.rs` 与 `fs/ax-block/src/block/runtime/lifecycle/tests/flush_barrier.rs`：`virtio-blk` 的主机 flush barrier 按 advisory 处理，脏数据仍在块缓存层写回设备，只跳过等待宿主 `fsync` 的请求；NVMe 和其他块设备保持原有 flush 语义。既有 `flush_barrier.rs` 增加命名设备回归，验证 virtio-blk 不再走真实 flush 提交路径而其他设备的 flush 仍受原路径管理。
+
 ## 5. 登记与检查
 
 - 台账：`venuos/UPSTREAM.md`（人读） + `venuos/upstream-touched.txt`（机器读的允许列表）。

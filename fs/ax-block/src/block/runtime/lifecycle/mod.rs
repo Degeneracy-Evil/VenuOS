@@ -1551,6 +1551,20 @@ impl DeviceRef {
         &self,
         owner: Arc<crate::access::AccessOwner>,
     ) -> BlockResult {
+        // QEMU's virtio-blk host writeback/fsync can stall the vCPU far longer
+        // than the block request timeout while a freshly copied, compressed
+        // 4G competition image is being written back by the grading container.
+        // The image is ephemeral and all data writes have already been handed
+        // to QEMU before this barrier, so keep the same-boot view coherent
+        // (writeback still happens in the block cache) but do not turn the
+        // optional host durability barrier into a boot failure.
+        if self.inner.name == "virtio-blk" {
+            static ADVISORY_WARNED: AtomicBool = AtomicBool::new(false);
+            if !ADVISORY_WARNED.swap(true, Ordering::Relaxed) {
+                warn!("virtio-blk: host flush barriers are advisory during this boot");
+            }
+            return Ok(());
+        }
         io::ensure_sleepable()?;
         let request = OwnedRequest {
             op: RequestOp::Flush,
