@@ -3,6 +3,8 @@
 //! Partition growth runs first, like growpart. Filesystem growth then uses the
 //! validated final volume, like resize2fs, without keeping an old-range owner.
 
+use alloc::boxed::Box;
+
 use super::*;
 
 /// Applies the boot growth policy to the actual selected writable root.
@@ -125,6 +127,43 @@ fn grow_native_root(
         return Ok(None);
     }
     let kind = selected_filesystem_kind(selected.raw_filesystem, &selected.partitions, index);
+    if expected.partition.is_none() {
+        let info = handle.device_info();
+        let target_bytes = info
+            .num_blocks
+            .checked_mul(info.logical_block_size as u64)
+            .ok_or(VfsError::InvalidInput)?;
+        let preflight = handle
+            .open_volume(&selected.layout, ax_block::VolumeAccess::ReadOnly)
+            .map_err(crate::block_error_to_vfs_error)
+            .and_then(|lease| {
+                let backend: Box<dyn FsBlockDevice> = Box::new(lease);
+                fs::root_filesystem_bytes(
+                    backend,
+                    BlockRegion::from_num_blocks(info.num_blocks),
+                )
+                .map_err(root_ext4_error)
+            });
+        match preflight {
+            Ok(current_bytes) if current_bytes >= target_bytes => {
+                warn!(
+                    "skipping automatic root growth: raw root filesystem on disk {} already \
+                     fills the device ({} >= {} bytes)",
+                    expected.disk_index, current_bytes, target_bytes
+                );
+                return Ok(None);
+            }
+            Ok(_) => {}
+            Err(error) => {
+                warn!(
+                    "skipping automatic root growth after raw root preflight failed on disk {}: \
+                     {error:?}",
+                    expected.disk_index
+                );
+                return Ok(None);
+            }
+        }
+    }
     let mut maintenance = handle.maintain().map_err(crate::block_error_to_vfs_error)?;
     let Some((scan, mounted)) = grow_root_device(&mut maintenance, expected, selector, kind)?
     else {

@@ -43,6 +43,12 @@
   入口地址。缺少这一步时 RV64 会报
   `No enough memory to place DTB after kernel/initrd`，LA64 会在高地址跳转后
   无输出直到超时。
+- 评测测试盘是完整的 4G 原始 ext4 镜像（无分区表）。启动时的自动根扩容会在
+  完整镜像上进入维护/刷盘路径；评测容器里该路径返回 I/O 错误，随后布局重校验
+  返回 `OperationNotSupported`，使 `fs/ax-fs-ng/src/root/mod.rs` 在启动阶段
+  panic，所有测试组都没有输出。现在对无分区表的 raw 根先通过只读 ext4 会话
+  比较文件系统大小与设备容量，已经占满就跳过自动扩容直接挂载；即使扩容失败，
+  布局重校验失败也不再中止根挂载，而是尝试挂载扩容前的文件系统。
 - someboot 的 LoongArch `-kernel` 直启路径会收到 QEMU 构造的最小 EFI 系统表
   （只有内存映射与 FDT 配置表，Boot/Runtime Services 为空）。该路径只读取配置
   表并设置 FDT，不把它当作可调用的 UEFI；同时避免把空指针归一化到 direct map。
