@@ -61,9 +61,12 @@ const SERIAL_WORKER_NICE: Nice = match Nice::new(-20) {
 };
 
 const fn serial_worker_policy() -> SchedulePolicy {
-    // Linux keeps threaded console printers in SCHED_NORMAL at nice -20 so
-    // they run promptly with a generous Fair budget without becoming RT work.
-    SchedulePolicy::fair(SERIAL_WORKER_NICE, FairMode::Normal)
+    // The maintenance worker is a throughput service. Keep its high fair
+    // weight so queued output drains promptly, but do not wake-preempt the
+    // task that just submitted output: a short multi-write stdio sequence
+    // must be able to finish before another task can interleave its output.
+    // A full ring still blocks writers, which then lets the worker run.
+    SchedulePolicy::fair(SERIAL_WORKER_NICE, FairMode::Batch)
 }
 
 static SERIAL_RUNTIMES: OnceLock<Box<[SerialRuntimeHandle]>> = OnceLock::new();
@@ -1545,10 +1548,10 @@ mod tests {
     }
 
     #[test]
-    fn serial_worker_uses_linux_console_worker_priority() {
+    fn serial_worker_keeps_console_priority_without_wakeup_preemption() {
         assert_eq!(
             serial_worker_policy(),
-            SchedulePolicy::fair(Nice::new(-20).unwrap(), FairMode::Normal)
+            SchedulePolicy::fair(Nice::new(-20).unwrap(), FairMode::Batch)
         );
     }
 
