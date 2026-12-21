@@ -23,7 +23,7 @@ use crate::{
         MAX_EXEC_ARG_BYTES, MmHandle, load_user_app, new_user_image_builder,
         validate_exec_arg_size, vm_load_string, vm_load_until_nul,
     },
-    sync::InterruptibleMutexExt,
+    sync::{InterruptibleMutexExt, Mutex},
     task::{TidNumber, future::block_on, zap_thread},
 };
 
@@ -255,7 +255,7 @@ fn do_execve(
     // Registration, runtime ownership and process metadata must all be ready
     // before the first sibling is killed, which is already irreversible.
     let inherited_thp_mode = proc_data.transparent_huge_page_mode();
-    let newaspace_arc = Arc::new(crate::mm::SharedAddrSpace::new(new_aspace));
+    let newaspace_arc = Arc::new(Mutex::new(new_aspace));
     let new_mm = MmHandle::from_arc(newaspace_arc).map_err(|_| StarryError::BadState)?;
     new_mm.set_transparent_huge_page_mode(inherited_thp_mode);
 

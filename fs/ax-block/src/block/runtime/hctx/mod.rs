@@ -27,10 +27,17 @@ use super::{
 };
 use crate::os::{BlockNotification, BlockThread, runtime_ops, sync::RawSpinLock, wall_time};
 
+// QEMU's `-icount` with `sleep=off` can advance guest virtual time to the next
+// virtual timer while the vCPU is idle and a host-side block request is still
+// outstanding. A finite guest request deadline can therefore expire as soon as
+// the vCPU resumes, even though the host request is still healthy. Production
+// waits for the completion instead; a genuinely stuck device remains bounded
+// by the surrounding platform timeout. Tests retain a short deadline so the
+// terminal timeout path stays covered.
 #[cfg(not(test))]
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+const REQUEST_TIMEOUT: Option<Duration> = None;
 #[cfg(test)]
-const REQUEST_TIMEOUT: Duration = Duration::from_millis(100);
+const REQUEST_TIMEOUT: Option<Duration> = Some(Duration::from_millis(100));
 const QUEUE_REGISTER_TRANSITION_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub(super) trait HctxObserver: Send + Sync {
@@ -139,7 +146,7 @@ impl HctxState {
 struct PendingRequest {
     completion: CompletionSender,
     op: RequestOp,
-    deadline: Duration,
+    deadline: Option<Duration>,
 }
 
 impl Hctx {
@@ -990,7 +997,10 @@ fn set_hctx_fatal(state: &HctxState, fatal_error: &mut Option<BlkError>, error: 
 }
 
 fn next_pending_deadline(pending: &BTreeMap<RequestId, PendingRequest>) -> Option<Duration> {
-    pending.values().map(|request| request.deadline).min()
+    pending
+        .values()
+        .filter_map(|request| request.deadline)
+        .min()
 }
 
 fn pending_deadline_expired(pending: &BTreeMap<RequestId, PendingRequest>, now: Duration) -> bool {

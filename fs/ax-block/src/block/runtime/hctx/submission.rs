@@ -53,7 +53,7 @@ pub(super) struct SubmissionProgress {
 }
 
 struct SubmissionReconciliation<'a> {
-    deadline: Duration,
+    deadline: Option<Duration>,
     pending: &'a mut BTreeMap<RequestId, PendingRequest>,
     retry_submissions: &'a mut VecDeque<Submission>,
     protocol_failed: &'a mut Vec<PendingRequest>,
@@ -107,7 +107,7 @@ pub(super) fn submit_available(
             }
         }
 
-        let deadline = wall_time().saturating_add(REQUEST_TIMEOUT);
+        let deadline = REQUEST_TIMEOUT.map(|timeout| wall_time().saturating_add(timeout));
         let ownership_valid = reconcile_submission_batch(
             &mut context.scratch.requests,
             &mut context.scratch.metadata,
@@ -286,7 +286,10 @@ fn reconcile_submission_batch(
     ownership_valid
 }
 
-fn pending_from_metadata(metadata: SubmissionMetadata, deadline: Duration) -> PendingRequest {
+fn pending_from_metadata(
+    metadata: SubmissionMetadata,
+    deadline: Option<Duration>,
+) -> PendingRequest {
     PendingRequest {
         completion: metadata.completion,
         op: metadata.op,

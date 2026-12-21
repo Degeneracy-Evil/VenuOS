@@ -1,31 +1,26 @@
 //! One MM receipt for a bounded set of fresh, optional read-only leaves.
 
-use alloc::sync::Arc;
-
 use ax_runtime::hal::paging::PagingError;
 
 #[cfg(all(test, axtest))]
 use super::TestFailure;
 use super::{
     AddrSpace, FaultResult, MappingDelta, MappingSlotKey, PAGE_SIZE_4K, PageFaultApplyOutcome,
-    ReadBatchInstall, ResidentDelta, RssKind,
+    PreparedReadBatch, ResidentDelta, RssKind,
 };
 use crate::mm::aspace::{
     CommitMutationError, MutationPublication, PteDelta, TlbRange,
     backend::rollback_live_mapped_pages,
-    objects::{MappingGraphReservation, PageObject},
 };
 
 impl AddrSpace {
     pub(super) fn apply_read_batch(
         &mut self,
-        batch: &mut ReadBatchInstall,
-        pages: &[Arc<PageObject>],
-        graph: &mut [MappingGraphReservation<'_>],
+        batch: &mut PreparedReadBatch,
     ) -> PageFaultApplyOutcome {
         if batch.leaves.iter().any(|leaf| {
             let plan = &leaf.attempt.prepared().plan;
-            !self.prepared_fault_is_current(leaf.attempt.prepared())
+            !self.page_fault_plan_is_current(plan)
                 || self.mapping_slots.contains_key(&MappingSlotKey {
                     space_id: self.id,
                     va: plan.range.start,
@@ -54,7 +49,7 @@ impl AddrSpace {
         #[cfg(all(test, axtest))]
         let failure = batch.failure;
         let result: Result<Option<()>, PagingError> =
-            operation.with_current_page_backings(pages, || {
+            operation.with_current_page_backings(&batch.pages, || {
                 let _structure = self.pte_domain.lock_structure();
                 // Retained backing pins and the IRQ-saving structure lock cover
                 // every data clean, the instruction sync, and all PTE publication.
@@ -104,28 +99,26 @@ impl AddrSpace {
             return if applied == 0 {
                 PageFaultApplyOutcome::Cancel(FaultResult::Retry)
             } else {
-                self.rollback_read_batch(batch, pages, applied)
+                self.rollback_read_batch(batch, applied)
             };
         }
-        for (leaf, reservation) in batch.leaves.iter_mut().zip(graph) {
+        // All fallible Arc/slot preparation preceded cache exclusion. The
+        // ordinary owner publication and rmap protocol run after it ends.
+        for leaf in &mut batch.leaves {
             let publication = leaf
                 .publication
                 .take()
                 .expect("read batch consumes each reserved slot once");
             if self
-                .apply_slot_publication_with(
-                    &leaf.attempt.prepared().plan.operation,
-                    publication,
-                    |slot| slot.publish_reserved(reservation),
-                )
+                .apply_slot_publication(&leaf.attempt.prepared().plan.operation, publication)
                 .is_err()
             {
-                return self.rollback_read_batch(batch, pages, applied);
+                return self.rollback_read_batch(batch, applied);
             }
-            batch.published_owners += 1;
+            drop(leaf.attempt.take_prepared());
             #[cfg(all(test, axtest))]
             if failure == Some(TestFailure::AfterOwner) {
-                return self.rollback_read_batch(batch, pages, applied);
+                return self.rollback_read_batch(batch, applied);
             }
         }
         let count = batch.leaves.len() as u32; // bounded by the aligned window
@@ -141,7 +134,7 @@ impl AddrSpace {
             Some(RssKind::File),
             i64::from(count),
         ));
-        match self.publish_fresh_base_faults(mutation) {
+        match self.publish_mutation_classified(mutation) {
             Ok(MutationPublication::Complete) => {
                 PageFaultApplyOutcome::Complete(FaultResult::Handled)
             }
@@ -157,16 +150,13 @@ impl AddrSpace {
                     PageFaultApplyOutcome::NeedsRepair(FaultResult::Retry)
                 }
             }
-            Err(CommitMutationError::Unpublished(_)) => {
-                self.rollback_read_batch(batch, pages, applied)
-            }
+            Err(CommitMutationError::Unpublished(_)) => self.rollback_read_batch(batch, applied),
         }
     }
 
     fn rollback_read_batch(
         &mut self,
-        batch: &mut ReadBatchInstall,
-        pages: &[Arc<PageObject>],
+        batch: &mut PreparedReadBatch,
         applied: usize,
     ) -> PageFaultApplyOutcome {
         // This batch owns every unconsumed provider share. Generic backend
@@ -186,7 +176,7 @@ impl AddrSpace {
             batch
                 .ranges
                 .iter()
-                .zip(pages)
+                .zip(&batch.pages)
                 .take(applied)
                 .map(|(range, page)| (range.start, page.frame().paddr(), PAGE_SIZE_4K)),
             range,

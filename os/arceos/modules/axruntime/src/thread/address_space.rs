@@ -267,10 +267,19 @@ impl AddressSpaceCpuState {
             {
                 #[cfg(any(feature = "ipi", feature = "wake-ipi"))]
                 {
-                    // notify_cpu may select a self-directed physical IPI. Keep
-                    // that CPU identity stable until all sends have completed.
+                    // Keep this CPU stable across the local release and the
+                    // remote-target snapshot. A lazy lease is consumed here;
+                    // an active user lease is released by its next lazy
+                    // transition. Never turn either case into a self-IPI:
+                    // QEMU's icount rejects LoongArch self-directed IOCSR
+                    // delivery raised outside an I/O helper.
                     let _preempt = crate::task::sync::PreemptGuard::new();
-                    self.notify_lazy_reclaim_cpus(|cpu| {
+                    let current_cpu = ax_hal::percpu::this_cpu_id();
+                    {
+                        let _irq = crate::task::sync::IrqSaveGuard::new();
+                        reclaim_current_lazy_address_space();
+                    }
+                    self.notify_lazy_reclaim_cpus_except(current_cpu, |cpu| {
                         #[cfg(feature = "fault-injection")]
                         if self.lazy_reclaim_test_cpu.load(Ordering::Acquire) == cpu.0
                             && self
@@ -336,11 +345,27 @@ impl AddressSpaceCpuState {
             any(feature = "ipi", feature = "wake-ipi")
         )
     ))]
-    fn notify_lazy_reclaim_cpus(
+    fn notify_lazy_reclaim_cpus_except(
         &self,
+        current_cpu: usize,
+        notify: impl FnMut(ax_hal::irq::CpuId) -> Result<(), ax_hal::irq::IrqError>,
+    ) {
+        self.notify_lazy_reclaim_mask(self.active_mask() & !Self::cpu_bit(current_cpu), notify);
+    }
+
+    #[cfg(any(
+        test,
+        all(
+            feature = "uspace",
+            not(feature = "host-test"),
+            any(feature = "ipi", feature = "wake-ipi")
+        )
+    ))]
+    fn notify_lazy_reclaim_mask(
+        &self,
+        mut cpus: usize,
         mut notify: impl FnMut(ax_hal::irq::CpuId) -> Result<(), ax_hal::irq::IrqError>,
     ) {
-        let mut cpus = self.active_mask();
         while cpus != 0 {
             let cpu = cpus.trailing_zeros() as usize;
             cpus &= cpus - 1;
@@ -1556,7 +1581,7 @@ mod tests {
         tracker.activate(3);
         tracker.request_lazy_reclaim();
         let mut notified = alloc::vec::Vec::new();
-        tracker.notify_lazy_reclaim_cpus(|cpu| {
+        tracker.notify_lazy_reclaim_mask(tracker.active_mask(), |cpu| {
             assert!(tracker.lazy_reclaim_requested.load(Ordering::Acquire));
             notified.push(cpu.0);
             match cpu.0 {
@@ -1580,6 +1605,36 @@ mod tests {
         tracker.deactivate(2);
         tracker.deactivate(3);
         assert_eq!(tracker.active_mask(), 0);
+    }
+
+    #[test]
+    fn lazy_reclaim_notifications_skip_the_current_cpu() {
+        let tracker = AddressSpaceCpuState::new(PhysAddr::from(0x4000));
+        tracker.activate(0);
+        tracker.activate(1);
+        tracker.activate(2);
+
+        let mut notified = alloc::vec::Vec::new();
+        tracker.notify_lazy_reclaim_cpus_except(0, |cpu| {
+            notified.push(cpu.0);
+            Ok(())
+        });
+
+        assert_eq!(notified, [1, 2]);
+        assert_eq!(
+            tracker.active_mask(),
+            (1usize << 0) | (1usize << 1) | (1usize << 2)
+        );
+
+        let only_current = AddressSpaceCpuState::new(PhysAddr::from(0x4000));
+        only_current.activate(0);
+        let mut notified = alloc::vec::Vec::new();
+        only_current.notify_lazy_reclaim_cpus_except(0, |cpu| {
+            notified.push(cpu.0);
+            Ok(())
+        });
+        assert!(notified.is_empty());
+        assert_eq!(only_current.active_mask(), 1);
     }
 
     #[test]
@@ -1609,7 +1664,7 @@ mod tests {
         // switch: the callback below models only physical transport outcomes.
         for outcome in [Err(ax_hal::irq::IrqError::Timeout), Ok(()), Ok(())] {
             tracker.request_lazy_reclaim_with(|| {
-                tracker.notify_lazy_reclaim_cpus(|cpu| {
+                tracker.notify_lazy_reclaim_mask(tracker.active_mask(), |cpu| {
                     assert_eq!(cpu.0, 1);
                     attempts += 1;
                     outcome

@@ -161,7 +161,7 @@ impl UserAccess<Faultable> {
             .proc_data
             .pin_aspace()
             .map_err(|_| VmError::AccessDenied)?;
-        if aspace_pin.is_owned_by_current() {
+        if unsafe { aspace_pin.raw() }.is_owned_by_current() {
             return Err(VmError::AccessDenied);
         }
 
@@ -832,7 +832,7 @@ pub(crate) fn handle_page_fault(vaddr: VirtAddr, access_flags: PageFaultFlags) -
     let Ok(aspace_arc) = thr.proc_data.pin_aspace() else {
         return false;
     };
-    if aspace_arc.is_owned_by_current() {
+    if unsafe { aspace_arc.raw() }.is_owned_by_current() {
         return false;
     }
     PAGE_FAULT_COUNT.fetch_add(1, Ordering::Relaxed);

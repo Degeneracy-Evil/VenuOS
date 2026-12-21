@@ -57,58 +57,12 @@ enum FilePageEntry {
     Publishing {
         file_epoch: u64,
         page: Arc<PageObject>,
-        pins: PublicationPins,
+        pins: Vec<CachedPagePin>,
     },
     Published {
         file_epoch: u64,
         page: Weak<PageObject>,
     },
-}
-
-/// Retains every in-flight publication pin without allocating for the common
-/// single-publisher case. The page-index mutex serializes growth and consumption.
-enum PublicationPins {
-    One(Option<CachedPagePin>),
-    Many(Vec<CachedPagePin>),
-}
-
-impl PublicationPins {
-    fn new(pin: CachedPagePin) -> Self {
-        Self::One(Some(pin))
-    }
-
-    fn push(&mut self, pin: CachedPagePin) -> StarryResult {
-        match self {
-            Self::One(first) => {
-                let mut pins = Vec::new();
-                // Reserve before taking the existing owner's pin so failure
-                // leaves the original publication and its backing intact.
-                pins.try_reserve(2).map_err(|_| StarryError::NoMemory)?;
-                pins.push(first.take().ok_or(StarryError::BadState)?);
-                pins.push(pin);
-                *self = Self::Many(pins);
-            }
-            Self::Many(pins) => {
-                pins.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-                pins.push(pin);
-            }
-        }
-        Ok(())
-    }
-
-    fn pop(&mut self) -> Option<CachedPagePin> {
-        match self {
-            Self::One(pin) => pin.take(),
-            Self::Many(pins) => pins.pop(),
-        }
-    }
-
-    fn is_empty(&self) -> bool {
-        match self {
-            Self::One(pin) => pin.is_none(),
-            Self::Many(pins) => pins.is_empty(),
-        }
-    }
 }
 
 impl FilePageEntry {
@@ -184,11 +138,14 @@ impl FilePageIndex {
                     pins,
                     ..
                 } => {
-                    pins.push(pin)?;
+                    pins.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
+                    pins.push(pin);
                     *current_epoch = file_epoch;
                 }
                 FilePageEntry::Published { .. } => {
-                    let pins = PublicationPins::new(pin);
+                    let mut pins = Vec::new();
+                    pins.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
+                    pins.push(pin);
                     *entry = FilePageEntry::Publishing {
                         file_epoch,
                         page: page.clone(),
@@ -210,7 +167,9 @@ impl FilePageIndex {
             frame,
             Some(RssKind::File),
         );
-        let pins = PublicationPins::new(pin);
+        let mut pins = Vec::new();
+        pins.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
+        pins.push(pin);
         self.pages.insert(
             page_number,
             FilePageEntry::Publishing {

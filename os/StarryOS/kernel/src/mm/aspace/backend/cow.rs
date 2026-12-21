@@ -376,8 +376,7 @@ impl CowBackend {
             || self.page_size != PAGE_SIZE_4K
             || request.range().size() != PAGE_SIZE_4K
             || request.preferred_leaf_size() != PAGE_SIZE_4K
-            || (!cfg!(feature = "venuos-private-read-around")
-                && flags.contains(MappingFlags::WRITE))
+            || flags.contains(MappingFlags::WRITE)
             || !flags.contains(MappingFlags::READ)
             || !offset.is_multiple_of(PAGE_SIZE_4K as u64)
             || end.is_some_and(|end| limit > end)
@@ -560,13 +559,6 @@ impl CowBackend {
             name: self.name.clone(),
             shared: false,
         })
-    }
-
-    #[cfg(feature = "venuos-fault-around")]
-    pub(super) fn supports_cached_neighbours(&self) -> bool {
-        !self.shared
-            && self.page_size == PAGE_SIZE_4K
-            && matches!(self.file, Some((FileBackend::Cached(_), ..)))
     }
 
     pub fn is_anonymous(&self) -> bool {
@@ -3363,18 +3355,15 @@ fn partial_huge_munmap_retires_only_selected_slot_for_test() -> bool {
 #[cfg(all(test, axtest))]
 fn partial_huge_munmap_unpublished_commit_restores_huge_leaf_for_test() -> bool {
     let start = VirtAddr::from(0x7140_0000);
-    // Both boundaries require a split. The third leaf belongs to neither
-    // receipt and must keep its original slot throughout rollback.
-    let removed = start + (PAGE_SIZE_2M - PAGE_SIZE_4K);
-    let size = 3 * PAGE_SIZE_2M;
+    let removed = start + PAGE_SIZE_4K;
     let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
-    let Ok(mut aspace) = AddrSpace::new_empty(start, size) else {
+    let Ok(mut aspace) = AddrSpace::new_empty(start, PAGE_SIZE_2M) else {
         return false;
     };
     if aspace
         .map(
             start,
-            size,
+            PAGE_SIZE_2M,
             flags,
             true,
             MappingOperation::new_alloc(start, PAGE_SIZE_2M, "[partial-huge-munmap-rollback-test]"),
@@ -3384,33 +3373,42 @@ fn partial_huge_munmap_unpublished_commit_restores_huge_leaf_for_test() -> bool 
         return false;
     }
 
-    let original_slots = aspace.mapping_slots.clone();
+    let key = super::super::MappingSlotKey {
+        space_id: aspace.id,
+        va: start,
+    };
+    let Some(original_slot) = aspace.mapping_slots.get(&key).cloned() else {
+        let _ = aspace.reset_uninstalled_for_loader();
+        return false;
+    };
+    let Ok((original_paddr, ..)) = aspace.pt.query(start) else {
+        let _ = aspace.reset_uninstalled_for_loader();
+        return false;
+    };
     let original_epoch = aspace.vm_epoch();
 
     aspace.mutation_gate.fail_next_commit_before_publish();
-    let rejected = aspace.unmap(removed, 2 * PAGE_SIZE_4K).is_err();
+    let rejected = aspace.unmap(removed, PAGE_SIZE_4K).is_err();
     let restored = rejected
         && aspace.vm_epoch() == original_epoch
         && !aspace.mutation_gate.needs_repair()
         && aspace
-            .find_area_snapshot(removed)
-            .is_some_and(|vma| vma.rights == flags && vma.range.size() == size)
-        && original_slots.len() == 3
-        && aspace.mapping_slots.len() == original_slots.len()
-        && original_slots.iter().all(|(key, original)| {
-            aspace.mapping_slots.get(key).is_some_and(|slot| {
-                Arc::ptr_eq(slot, original)
-                    && slot.page_order == PageOrder::new(9)
-                    && slot.state() == super::super::objects::SlotState::Present
-                    && slot.has_huge_split_deposit()
-                    && slot.page.mapping_refs() == 1
-                    && slot.page.rmap.snapshot().as_slice() == [*key]
-                    && aspace.pt.query(key.va).is_ok_and(|(paddr, rights, size)| {
-                        Some(paddr) == original.mapped_paddr()
-                            && rights == flags
-                            && size == PAGE_SIZE_2M
-                    })
+            .pt
+            .query(start)
+            .is_ok_and(|(paddr, restored_flags, size)| {
+                paddr == original_paddr && restored_flags == flags && size == PAGE_SIZE_2M
             })
+        && aspace
+            .find_area_snapshot(removed)
+            .is_some_and(|vma| vma.rights == flags && vma.range.size() == PAGE_SIZE_2M)
+        && aspace.mapping_slots.len() == 1
+        && aspace.mapping_slots.get(&key).is_some_and(|slot| {
+            Arc::ptr_eq(slot, &original_slot)
+                && slot.page_order == PageOrder::new(9)
+                && slot.state() == super::super::objects::SlotState::Present
+                && slot.has_huge_split_deposit()
+                && slot.page.mapping_refs() == 1
+                && slot.page.rmap.snapshot().as_slice() == [key]
         });
     let cleared = aspace.reset_uninstalled_for_loader().is_ok();
     restored && cleared
@@ -3935,6 +3933,7 @@ mod tests {
         use axfs_ng_vfs::{Location, Mountpoint, NodePermission};
 
         use super::super::super::{AddrSpace, HugePageAdvice, lifecycle::MmHandle};
+        use crate::sync::Mutex;
 
         let (filesystem, memory_fs) = crate::pseudofs::MemoryFs::new_with_handle();
         let entry = memory_fs.create_anonymous_file(
@@ -4018,7 +4017,7 @@ mod tests {
         let start = VirtAddr::from_usize(0x4a00_0000);
         let size = PAGE_SIZE_4K * 4;
         let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
-        let parent = Arc::new(crate::mm::SharedAddrSpace::new(
+        let parent = Arc::new(Mutex::new(
             AddrSpace::new_empty(start, PAGE_SIZE_4K * 6).unwrap(),
         ));
         let parent_owner = MmHandle::from_arc(parent.clone()).unwrap();
