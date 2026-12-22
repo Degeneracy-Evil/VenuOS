@@ -255,9 +255,15 @@ impl TaskSystem {
         }
 
         if replenish {
+            // A throttled task that is being switched out can still hold its
+            // `on_cpu` claim after the current dispatch was removed, before
+            // the switch tail clears it. The task is no longer executing and
+            // can be replenished into the deadline queue in this window.
+            let switching_out_on_owner = sched.placement.on_cpu() == Some(cpu.owner())
+                && run_queue.current_thread().is_none();
             if sched.lifecycle.state() != ThreadState::Running
                 || sched.placement.queued_cpu() != Some(cpu.owner())
-                || sched.placement.on_cpu().is_some()
+                || (sched.placement.on_cpu().is_some() && !switching_out_on_owner)
             {
                 task_runtime::fatal_invariant(0x444c_1108, core.id().as_u64() as usize);
             }
