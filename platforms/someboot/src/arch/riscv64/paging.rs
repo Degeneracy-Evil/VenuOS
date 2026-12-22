@@ -25,7 +25,9 @@ pub fn enable_mmu() -> ! {
     println!("MMU Entry point at physical address: {:#x}", mmu_entry_phys);
     println!("Enabling MMU...");
 
-    super::write_satp(crate::mem::mmu::boot_table_addr());
+    // SAFETY: the boot page table maps the current instruction stream and stack;
+    // this is the first translation-regime switch and runs with IRQs masked.
+    unsafe { super::write_satp(crate::mem::mmu::boot_table_addr()) };
 
     println!("MMU enabled, jumping to {v_entry:#x}, sp={v_sp:#x}");
 
@@ -57,7 +59,9 @@ pub fn enable_mmu_secondary(cpu_boot_info_paddr: usize) -> ! {
     let secondary_entry_phys = crate::entry::secondary_entry as *const () as usize;
     let v_trampoline = v_entry.wrapping_add(trampoline_phys.wrapping_sub(secondary_entry_phys));
 
-    super::write_satp(meta.boot_table_paddr);
+    // SAFETY: `meta` is the retained boot record for this CPU and the boot page
+    // table maps the trampoline's high-address target.
+    unsafe { super::write_satp(meta.boot_table_paddr) };
 
     // SAFETY: the boot page table maps both the virtual stack and trampoline;
     // the explicit a0/a1 operands establish the trampoline's register ABI.

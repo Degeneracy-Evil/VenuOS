@@ -159,11 +159,14 @@ pub fn enable_mmu_secondary(cpu_meta_paddr: usize) -> ! {
         let meta_va = (cpu_meta_paddr & phys_mask) | super::addrspace::CACHE_BASE;
         &*(meta_va as *const PerCpuMeta)
     };
-    setup(meta.boot_table_paddr);
+    // SAFETY: this is the secondary MMU bootstrap and must not execute a
+    // stack-protected Rust prologue before paging is enabled.
+    unsafe { ax_cpu::boot::install_boot_page_table_raw(meta.boot_table_paddr) };
     super::trap::init_entries_for_secondary();
 
-    // SAFETY: setup installed the retained boot tree and secondary vectors;
-    // metadata remains live through the final stack and instruction transfer.
+    // SAFETY: the raw boot-page-table install configured the retained tree, the
+    // secondary vectors are ready, and metadata remains live through the final
+    // stack and instruction transfer.
     unsafe {
         ax_cpu::boot::enable_paged_translation();
         ax_cpu::boot::jump_to(

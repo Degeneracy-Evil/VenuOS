@@ -124,7 +124,9 @@ impl ArchTrait for Arch {
     fn set_kernel_page_table(val: PageTableInfo) {
         KERNEL_PAGE_TABLE_ADDR.store(val.addr, Ordering::Relaxed);
         if mmu::is_mmu_enabled() {
-            write_satp(val.addr);
+            // SAFETY: the caller owns this hart and the replacement root is
+            // published as the current kernel page table.
+            unsafe { write_satp(val.addr) };
         }
     }
 
@@ -313,12 +315,26 @@ fn current_satp_mode() -> usize {
     ax_cpu::mmu::read_satp().mode() as usize
 }
 
-pub(crate) fn write_satp(root_paddr: usize) {
-    // SAFETY: boot retains the Sv39 root and executing mappings on this hart.
-    unsafe {
-        ax_cpu::mmu::install_page_table(
-            ax_cpu::mmu::SatpMode::Sv39,
-            ax_cpu::mmu::HardwareAddressSpace::new(root_paddr.into(), 0),
-        )
-    };
+/// Installs the Sv39 boot page table without any Rust prologue.
+///
+/// The primary and secondary MMU-enable paths reach this while paging is still
+/// off. A normal Rust function is not safe here: stack-protector instrumentation
+/// can read the high-address stack canary before `satp` is installed. Keep this
+/// a naked function so the write and TLB invalidate are the first operations
+/// performed at the current translation regime.
+///
+/// # Safety
+/// The caller must own the current hart with interrupts masked and pass an
+/// aligned Sv39 page-table root whose mappings remain live across the switch.
+#[unsafe(naked)]
+pub(crate) unsafe extern "C" fn write_satp(root_paddr: usize) {
+    core::arch::naked_asm!(
+        "srli a0, a0, 12",
+        "li t0, 8",
+        "slli t0, t0, 60",
+        "or a0, a0, t0",
+        "csrw satp, a0",
+        "sfence.vma",
+        "ret",
+    );
 }

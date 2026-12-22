@@ -64,6 +64,39 @@ pub unsafe fn install_boot_page_table(root: PhysAddr) {
     }
 }
 
+/// Installs the boot page table without any Rust prologue.
+///
+/// The secondary MMU-enable path reaches this while paged translation is still
+/// off. A normal Rust function is not safe here: stack-protector
+/// instrumentation can read the high-address stack canary through a
+/// page-table-backed address before paging is enabled. Keep this a naked
+/// function so the CSR program is the first operation at the current
+/// translation regime.
+///
+/// # Safety
+/// The caller must own the current CPU with interrupts masked and pass an
+/// aligned, retained boot-page-table root for this CPU's active address space.
+#[unsafe(naked)]
+pub unsafe extern "C" fn install_boot_page_table_raw(root: usize) {
+    core::arch::naked_asm!(
+        "csrrd $t0, 0x1e",
+        "li.w $t1, 12",
+        "bstrins.d $t0, $t1, 5, 0",
+        "csrwr $a0, 0x1a",
+        "csrwr $a0, 0x19",
+        "dbar 0",
+        "csrwr $t0, 0x1e",
+        "li.w $t2, {pwcl}",
+        "csrwr $t2, 0x1c",
+        "li.w $t3, {pwch}",
+        "csrwr $t3, 0x1d",
+        "invtlb 0x0, $zero, $zero",
+        "ret",
+        pwcl = const PWCL_VALUE as usize,
+        pwch = const PWCH_VALUE as usize,
+    );
+}
+
 /// Enables coherent paged translation in one CRMD update.
 ///
 /// # Safety
