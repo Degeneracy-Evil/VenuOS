@@ -108,6 +108,11 @@ impl TaskSystem {
                             task_runtime::fatal_invariant(0x5343_120e, core.id().as_u64() as usize)
                         });
                     placement.put_prev(cpu.owner());
+                    // Remove the throttled current before refreshing its
+                    // deadline timer. If the next period is already due, the
+                    // refresh can requeue it; it must not still be rq->curr
+                    // while it carries the outgoing on_cpu claim.
+                    transaction.take_current();
                     if self
                         .refresh_owner_deadline_timers_in_rq(
                             core,
@@ -125,9 +130,7 @@ impl TaskSystem {
                     false
                 }
             };
-            if deadline_job_ended {
-                transaction.take_current();
-            } else {
+            if !deadline_job_ended {
                 let schedule_out = self.schedule_out_owner_running_in_rq(
                     cpu.as_mut(),
                     &mut transaction,
