@@ -76,6 +76,9 @@
 - 包含以上挂载修复的提交 `e4a5a96b` 已正常完成平台评测（2026-12-20，状态
   `Accpted`，总分 `1716.5955146357119`，评测耗时约 2 小时 6 分 37 秒）。
   分数和逐测试点结果见 [eval/history.md](eval/history.md)。
+- iCount 适配后的提交 `fbbf4bf6` 于 2026-12-21 完成平台评测（`Accpted`，总分
+  `1891.6890997823898`，评测耗时约 1 小时 43 分 48 秒），四个 libc/架构列均获得
+  分数；完整明细见 [eval/runs/2026-12-21-223417-fbbf4bf6.md](eval/runs/2026-12-21-223417-fbbf4bf6.md)。
 - someboot 的 LoongArch `-kernel` 直启路径会收到 QEMU 构造的最小 EFI 系统表
   （只有内存映射与 FDT 配置表，Boot/Runtime Services 为空）。该路径只读取配置
   表并设置 FDT，不把它当作可调用的 UEFI；同时避免把空指针归一化到 direct map。

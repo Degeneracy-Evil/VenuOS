@@ -6,12 +6,14 @@
 
 ## 当前记录
 
-- 提交：`e4a5a96b`（`fix(ax-block): keep virtio root mount alive under slow host flush`）
-- 平台评测时间：`2026-12-20 11:40:38` 至 `2026-12-20 13:47:16`（+08:00）
+- 提交：`fbbf4bf6`（`chore(submission): sync from fix/icount-la-stability 6fc96666`）
+- 平台评测时间：`2026-12-21 22:34:17` 至 `2026-12-22 00:18:06`（+08:00）
 - 平台状态：`Accpted`
-- 平台总分：`1716.5955146357119`
-- 评测耗时：约 2 小时 6 分 37 秒
-- 详细报告：[runs/2026-12-20-114038-e4a5a96b.md](runs/2026-12-20-114038-e4a5a96b.md)
+- 平台总分：`1891.6890997823898`
+- 评测耗时：约 1 小时 43 分 48 秒
+- 详细报告：[runs/2026-12-21-223417-fbbf4bf6.md](runs/2026-12-21-223417-fbbf4bf6.md)
+
+此前的 `e4a5a96b` 记录保留在 [history.md](history.md) 中。
 
 ## 用法
 
