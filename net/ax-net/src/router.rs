@@ -651,7 +651,7 @@ impl Router {
                 match device.inner.poll_owned_rx(now()) {
                     DeviceRxPoll::Packet(packet) => {
                         let metadata = packet.read_with(|bytes| {
-                            snoop_tcp_packet(bytes, sockets);
+                            snoop_tcp_packet(interface_id, bytes, sockets);
                             snoop(interface_id, bytes);
                             rx_metadata(interface_id, bytes)
                         });
@@ -672,7 +672,7 @@ impl Router {
                 let direct = device.inner.recv_direct(
                     now(),
                     &mut |packet| {
-                        snoop_tcp_packet(packet, sockets);
+                        snoop_tcp_packet(interface_id, packet, sockets);
                         snoop(interface_id, packet);
                         let Ok(dst) =
                             rx_buffer.enqueue(packet.len(), rx_metadata(interface_id, packet))
@@ -706,7 +706,7 @@ impl Router {
                     device.count_rx_errors(1);
                     break;
                 };
-                snoop_tcp_packet(packet, sockets);
+                snoop_tcp_packet(interface_id, packet, sockets);
                 snoop(interface_id, packet);
                 let Ok(dst) = rx_buffer.enqueue(packet.len(), rx_metadata(interface_id, packet))
                 else {
@@ -984,7 +984,7 @@ fn inject_loopback_rx_direct(
     packet: &[u8],
     sockets: &mut SocketSet<'_>,
 ) -> bool {
-    snoop_tcp_packet(packet, sockets);
+    snoop_tcp_packet(InterfaceId::LOOPBACK, packet, sockets);
     let Ok(dst) = rx_buffer.enqueue(packet.len(), rx_metadata(InterfaceId::LOOPBACK, packet))
     else {
         warn!("Loopback: RX buffer full, dropping packet to {}", dst_addr);
@@ -1017,7 +1017,7 @@ impl smoltcp::phy::TxToken for TxToken<'_> {
 }
 
 /// Detects passive TCP opens before smoltcp consumes the incoming packet.
-fn snoop_tcp_packet(buf: &[u8], sockets: &mut SocketSet<'_>) {
+fn snoop_tcp_packet(interface_id: InterfaceId, buf: &[u8], sockets: &mut SocketSet<'_>) {
     if buf.is_empty() {
         return;
     }
@@ -1057,7 +1057,7 @@ fn snoop_tcp_packet(buf: &[u8], sockets: &mut SocketSet<'_>) {
     let dst_addr = (dst_addr, tcp_packet.dst_port()).into();
     let is_first = tcp_packet.syn() && !tcp_packet.ack();
     if is_first {
-        LISTEN_TABLE.incoming_tcp_packet(src_addr, dst_addr, sockets);
+        LISTEN_TABLE.incoming_tcp_packet(interface_id, src_addr, dst_addr, sockets);
     }
 }
 
@@ -1853,7 +1853,7 @@ mod tests {
         ipv4_tcp[2..4].copy_from_slice(&ipv4_tcp_len.to_be_bytes());
         ipv4_tcp[9] = IpProtocol::Tcp.into();
         for len in 0..ipv4_tcp.len() {
-            snoop_tcp_packet(&ipv4_tcp[..len], &mut sockets);
+            snoop_tcp_packet(IF0, &ipv4_tcp[..len], &mut sockets);
         }
 
         let mut ipv6_tcp = [0u8; IPV6_HEADER_LEN + TCP_HEADER_LEN];
@@ -1861,7 +1861,7 @@ mod tests {
         ipv6_tcp[4..6].copy_from_slice(&20u16.to_be_bytes());
         ipv6_tcp[6] = IpProtocol::Tcp.into();
         for len in 0..ipv6_tcp.len() {
-            snoop_tcp_packet(&ipv6_tcp[..len], &mut sockets);
+            snoop_tcp_packet(IF0, &ipv6_tcp[..len], &mut sockets);
         }
 
         // Keep the IP header complete and its length fields consistent so the
@@ -1873,13 +1873,13 @@ mod tests {
             let ipv4_len = ipv4_tcp.len() as u16;
             ipv4_tcp[2..4].copy_from_slice(&ipv4_len.to_be_bytes());
             ipv4_tcp[9] = IpProtocol::Tcp.into();
-            snoop_tcp_packet(&ipv4_tcp, &mut sockets);
+            snoop_tcp_packet(IF0, &ipv4_tcp, &mut sockets);
 
             let mut ipv6_tcp = vec![0u8; IPV6_HEADER_LEN + tcp_len];
             ipv6_tcp[0] = 0x60;
             ipv6_tcp[4..6].copy_from_slice(&(tcp_len as u16).to_be_bytes());
             ipv6_tcp[6] = IpProtocol::Tcp.into();
-            snoop_tcp_packet(&ipv6_tcp, &mut sockets);
+            snoop_tcp_packet(IF0, &ipv6_tcp, &mut sockets);
         }
     }
 

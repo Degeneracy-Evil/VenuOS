@@ -67,6 +67,8 @@ struct ListenTableEntryInner {
 pub(crate) struct AcceptedTcp {
     /// smoltcp child socket handle.
     pub(crate) handle: SocketHandle,
+    #[cfg(feature = "venuos-loopback-minshall")]
+    interface_id: crate::InterfaceId,
     /// Local endpoint observed for this connection.
     pub(crate) local_endpoint: IpEndpoint,
     /// Remote endpoint observed for this connection.
@@ -268,7 +270,21 @@ impl ListenTable {
                         syn_queue.len()
                     );
                 }
-                return Ok(syn_queue.swap_remove_front(idx).unwrap());
+                let child = syn_queue.swap_remove_front(idx).unwrap();
+                #[cfg(feature = "venuos-loopback-minshall")]
+                if crate::tcp::ipv4_loopback_path(
+                    child.local_endpoint.addr,
+                    child.remote_endpoint.addr,
+                    || Some(child.interface_id),
+                ) {
+                    let socket = sockets.get_mut::<tcp::Socket>(child.handle);
+                    if socket.local_endpoint() == Some(child.local_endpoint)
+                        && socket.remote_endpoint() == Some(child.remote_endpoint)
+                    {
+                        socket.enable_minshall_nagle();
+                    }
+                }
+                return Ok(child);
             }
             idx += 1;
         }
@@ -320,6 +336,7 @@ impl ListenTable {
     /// Snoop hook called before smoltcp processes a potential passive open.
     pub fn incoming_tcp_packet(
         &self,
+        _interface_id: crate::InterfaceId,
         src: IpEndpoint,
         dst: IpEndpoint,
         sockets: &mut SocketSet<'_>,
@@ -365,6 +382,8 @@ impl ListenTable {
             );
             entry.syn_queue.push_back(AcceptedTcp {
                 handle,
+                #[cfg(feature = "venuos-loopback-minshall")]
+                interface_id: _interface_id,
                 local_endpoint: dst,
                 remote_endpoint: src,
             });

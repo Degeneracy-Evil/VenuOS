@@ -41,6 +41,8 @@ extern crate log;
 extern crate alloc;
 #[cfg(all(test, not(target_os = "none")))]
 extern crate ax_runtime as _;
+#[cfg(feature = "venuos-loopback-minshall")]
+extern crate smoltcp_venuos as smoltcp;
 #[cfg(test)]
 extern crate std;
 

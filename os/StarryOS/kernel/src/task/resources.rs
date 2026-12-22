@@ -46,6 +46,22 @@ impl From<u64> for Rlimit {
     }
 }
 
+/// Seeds PID 1's NPROC from the RAM ranges made available to the boot allocator.
+pub(crate) fn initial_nproc_limit() -> Rlimit {
+    use ax_runtime::hal::mem::{MemRegionFlags, memory_regions};
+    use linux_raw_sys::general::FUTEX_TID_MASK;
+
+    let boot_free_bytes: usize = memory_regions()
+        .filter(|region| region.flags.contains(MemRegionFlags::FREE))
+        .map(|region| region.size)
+        .sum();
+    // Linux fork_init budgets one eighth of RAM for thread stacks, bounds
+    // max_threads to [20, FUTEX_TID_MASK], then assigns half to RLIMIT_NPROC.
+    let threads = boot_free_bytes / (8 * crate::config::KERNEL_STACK_SIZE);
+    let max_threads = threads.clamp(20, FUTEX_TID_MASK as usize);
+    Rlimit::from((max_threads / 2) as u64)
+}
+
 /// Process resource limits
 #[derive(Clone, Copy)]
 pub struct Rlimits([Rlimit; RLIM_NLIMITS as usize]);
