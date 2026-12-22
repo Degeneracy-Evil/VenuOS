@@ -5,6 +5,7 @@ use alloc::{
 
 use ax_fs_ng::vfs::current_fs_context;
 use ax_runtime::hal::cpu::user::UserContext;
+use linux_raw_sys::general::RLIMIT_NPROC;
 
 use crate::{
     file::{FD_TABLE, FileTable, new_file_table_scope},
@@ -14,8 +15,8 @@ use crate::{
     sync::{Mutex, RawSpinRwLock},
     task::{
         PidReservation, PidReservationKind, Process, ProcessData, ProcessDataInit, ProcessImage,
-        ROOT_PID_NS, Tgid, Thread, Tid, TidNumber, UserThreadOptions, new_user_task,
-        prepare_user_thread, spawn_alarm_task,
+        ROOT_PID_NS, Tgid, Thread, Tid, TidNumber, UserThreadOptions, initial_nproc_limit,
+        new_user_task, prepare_user_thread, spawn_alarm_task,
     },
     tracepoint::tracepoint_init,
 };
@@ -320,6 +321,8 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) 
             TidNumber::try_from(pid).expect("init TID must be non-zero"),
         ),
     );
+    proc.rlimit_update(RLIMIT_NPROC)
+        .replace(initial_nproc_limit());
     // SAFE-EXPECT: failing to attach init would violate the kernel's process accounting invariant.
     crate::cgroup::attach_initial_process(&identity)
         .expect("Failed to attach init process to cgroup root");

@@ -600,17 +600,7 @@ impl FsContext {
         &self,
         path: impl AsRef<Path>,
     ) -> VfsResult<(Location, Vec<Location>)> {
-        let mut searched = Vec::new();
-        let mut follow_count = 0;
-        let (dir, name) =
-            self.resolve_inner_with_trace(path.as_ref(), &mut follow_count, &mut searched, None)?;
-        let location = match name {
-            Some(name) => {
-                self.lookup_with_trace(&dir, name, &mut follow_count, &mut searched, None)?
-            }
-            None => dir,
-        };
-        Ok((location, searched))
+        self.resolve_with_search_checked(path, |_| Ok(()))
     }
 
     /// Resolves a path without following its final symlink and records the
@@ -619,14 +609,7 @@ impl FsContext {
         &self,
         path: impl AsRef<Path>,
     ) -> VfsResult<(Location, Vec<Location>)> {
-        let mut searched = Vec::new();
-        let (dir, name) =
-            self.resolve_inner_with_trace(path.as_ref(), &mut 0, &mut searched, None)?;
-        let location = match name {
-            Some(name) => dir.lookup_no_follow(name)?,
-            None => dir,
-        };
-        Ok((location, searched))
+        self.resolve_no_follow_with_search_checked(path, |_| Ok(()))
     }
 
     /// Resolves a path's parent and records every directory visited during

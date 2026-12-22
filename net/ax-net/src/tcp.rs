@@ -38,6 +38,8 @@ use ax_sync::RawSpinLock;
 use axpoll::{ExclusiveRegistrationSink, IoEvents, Pollable, SharedRegistrationSink};
 use axpoll_set::PollSet;
 use hashbrown::HashMap;
+#[cfg(any(test, feature = "venuos-loopback-minshall"))]
+use smoltcp::wire::IpAddress;
 use smoltcp::{
     iface::SocketHandle,
     socket::tcp as smol,
@@ -61,6 +63,18 @@ use crate::{
     receive_starts_next_edge, request_poll,
     state::*,
 };
+
+/// Restrict the local sender policy to the IPv4 loopback data path.
+#[cfg(any(test, feature = "venuos-loopback-minshall"))]
+pub(super) fn ipv4_loopback_path(
+    source: IpAddress,
+    destination: IpAddress,
+    interface: impl FnOnce() -> Option<InterfaceId>,
+) -> bool {
+    matches!((source, destination), (IpAddress::Ipv4(src), IpAddress::Ipv4(dst))
+            if src.is_loopback() && dst.is_loopback())
+        && interface() == Some(InterfaceId::LOOPBACK)
+}
 
 const TCP_KEEPIDLE_DEFAULT_SECS: u32 = 7200;
 const TCP_KEEPINTVL_DEFAULT_SECS: u32 = 75;
@@ -1025,6 +1039,18 @@ impl TcpSocket {
                 if bound_endpoint.port == 0 {
                     bound_endpoint.port = get_ephemeral_port()?;
                 }
+                // Look up the same source-specific egress as the router before
+                // taking the service or socket-set lock.
+                #[cfg(feature = "venuos-loopback-minshall")]
+                let use_minshall = bound_endpoint.addr.is_some_and(|source| {
+                    ipv4_loopback_path(source, remote_endpoint.addr, || {
+                        get_control()
+                            .routes
+                            .read()
+                            .select_route_for_source(&remote_endpoint.addr, &source)
+                            .map(|route| route.interface_id)
+                    })
+                });
                 info!(
                     "TCP connection from {} to {}",
                     bound_endpoint, remote_endpoint
@@ -1039,6 +1065,10 @@ impl TcpSocket {
                                 smol::ConnectError::InvalidState => NetError::AlreadyConnected,
                                 smol::ConnectError::Unaddressable => NetError::ConnectionRefused,
                             })?;
+                        #[cfg(feature = "venuos-loopback-minshall")]
+                        if use_minshall {
+                            socket.enable_minshall_nagle();
+                        }
                         Ok::<(), NetError>(())
                     })
                 })?;
@@ -1168,6 +1198,28 @@ fn get_ephemeral_port() -> NetResult<u16> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn minshall_requires_local_ipv4_endpoints_and_the_loopback_interface() {
+        use core::net::Ipv6Addr;
+
+        let local = IpAddress::Ipv4(Ipv4Addr::LOCALHOST);
+        let alias = IpAddress::Ipv4(Ipv4Addr::new(127, 0, 0, 2));
+        let peer = IpAddress::Ipv4(Ipv4Addr::new(192, 0, 2, 2));
+        let ipv6 = IpAddress::Ipv6(Ipv6Addr::LOCALHOST);
+        let lo = || Some(InterfaceId::LOOPBACK);
+
+        assert!(ipv4_loopback_path(local, alias, lo));
+        assert!(!ipv4_loopback_path(local, alias, || Some(
+            InterfaceId::new(2)
+        )));
+        assert!(!ipv4_loopback_path(local, alias, || None));
+        for (src, dst) in [(local, peer), (peer, local), (ipv6, ipv6)] {
+            assert!(!ipv4_loopback_path(src, dst, || panic!(
+                "unexpected route lookup"
+            )));
+        }
+    }
 
     #[test]
     fn half_shutdown_keeps_connected_public_state() {
