@@ -81,17 +81,56 @@ impl CgroupNode {
         }
     }
 
-    /// Enable pids for direct children.
+    /// Update the controllers enabled for direct children.
     ///
-    /// The first controller increment intentionally supports only `+pids`.
-    /// Other controller updates remain unsupported until their domain behavior
-    /// is implemented and independently validated.
+    /// The current controller increment supports the pids controller.  The
+    /// kernel-style `+pids`/`-pids` operations may be combined in one write;
+    /// later tokens override earlier tokens for the same controller.
     pub fn write_subtree_control(&self, data: &str) -> CgroupResult<()> {
-        if data.trim() != "+pids" || !self.available_controllers().contains(&"pids") {
-            return Err(CgroupError::InvalidInput);
+        let mut enable_pids = false;
+        let mut disable_pids = false;
+
+        // Validate the whole write before changing state.  Linux parses the
+        // complete operation list first, so an invalid token must not leave
+        // an earlier valid token applied.
+        for token in data.split_whitespace() {
+            match token {
+                "+pids" => {
+                    enable_pids = true;
+                    disable_pids = false;
+                }
+                "-pids" => {
+                    disable_pids = true;
+                    enable_pids = false;
+                }
+                _ => return Err(CgroupError::InvalidInput),
+            }
         }
-        self.pids_enabled_for_children
-            .store(true, Ordering::Release);
+
+        if enable_pids && !self.available_controllers().contains(&"pids") {
+            // Linux reports ENOENT when the controller is not available from
+            // the parent's subtree_control.
+            return Err(CgroupError::NotFound);
+        }
+        if disable_pids
+            && self
+                .children
+                .lock_irqsave()
+                .values()
+                .any(|child| child.pids_enabled_for_children.load(Ordering::Acquire))
+        {
+            // Mirror Linux: a controller cannot be disabled while a child
+            // still has it enabled in its own subtree_control.
+            return Err(CgroupError::ResourceBusy);
+        }
+
+        if enable_pids {
+            self.pids_enabled_for_children
+                .store(true, Ordering::Release);
+        } else if disable_pids {
+            self.pids_enabled_for_children
+                .store(false, Ordering::Release);
+        }
         Ok(())
     }
 
@@ -340,6 +379,72 @@ mod tests {
         assert!(child.has_pids_interface());
         assert_eq!(child.pids_max_text(), Ok(String::from("max\n")));
         assert_eq!(child.pids_peak_text(), Ok(String::from("0\n")));
+    }
+
+    #[test]
+    fn supports_multi_token_pids_subtree_updates() {
+        let root = CgroupNode::new_root();
+        let child = root.create_child("child").unwrap();
+
+        root.write_subtree_control("+pids\n").unwrap();
+        assert!(child.has_pids_interface());
+
+        root.write_subtree_control("-pids\n").unwrap();
+        assert!(!child.has_pids_interface());
+
+        // Clearing an already clear controller is a no-op, like Linux.
+        root.write_subtree_control("-pids").unwrap();
+        assert!(!child.has_pids_interface());
+
+        // Later tokens override earlier tokens in the same write.
+        root.write_subtree_control("  +pids -pids +pids  ").unwrap();
+        assert!(child.has_pids_interface());
+
+        // An empty write performs no state transition.
+        root.write_subtree_control("").unwrap();
+        assert!(child.has_pids_interface());
+    }
+
+    #[test]
+    fn rejects_invalid_subtree_control_updates_atomically() {
+        let root = CgroupNode::new_root();
+        let child = root.create_child("child").unwrap();
+
+        assert_eq!(
+            root.write_subtree_control("pids"),
+            Err(CgroupError::InvalidInput)
+        );
+        assert_eq!(
+            root.write_subtree_control("+pids +cpu"),
+            Err(CgroupError::InvalidInput)
+        );
+        assert!(!child.has_pids_interface());
+
+        // The unavailable controller is not enabled despite the valid token.
+        let nested = root.create_child("nested").unwrap();
+        assert_eq!(
+            nested.write_subtree_control("+pids"),
+            Err(CgroupError::NotFound)
+        );
+        assert!(!nested.has_pids_interface());
+    }
+
+    #[test]
+    fn refuses_to_disable_pids_while_a_child_uses_it() {
+        let root = CgroupNode::new_root();
+        root.write_subtree_control("+pids").unwrap();
+        let child = root.create_child("child").unwrap();
+        child.write_subtree_control("+pids").unwrap();
+
+        assert_eq!(
+            root.write_subtree_control("-pids"),
+            Err(CgroupError::ResourceBusy)
+        );
+        assert!(child.has_pids_interface());
+
+        root.remove_child("child").unwrap();
+        root.write_subtree_control("-pids").unwrap();
+        assert!(root.enabled_subtree_controllers().is_empty());
     }
 
     #[test]
