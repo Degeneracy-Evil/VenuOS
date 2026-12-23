@@ -79,6 +79,13 @@
 - iCount 适配后的提交 `fbbf4bf6` 于 2026-12-21 完成平台评测（`Accpted`，总分
   `1891.6890997823898`，评测耗时约 1 小时 43 分 48 秒），四个 libc/架构列均获得
   分数；完整明细见 [eval/runs/2026-12-21-223417-fbbf4bf6.md](eval/runs/2026-12-21-223417-fbbf4bf6.md)。
+- iCount 下 `SCHED_DEADLINE` 在 switch-out 窗口 replenish 的 panic 由
+  `fa33a463` 和 `9166d95c` 修复；本地放宽 LTP 预算的完整 RV 验证跑完
+  glibc 2840 例、musl 2820 例，两轮 LTP 均 `rc=0`，未再出现 panic。提交
+  `9166d95c` 于 2026-12-23 完成平台评测（`Accpted`，总分
+  `1853.6000724719431`，较上一轮 `fbbf4bf6` 下降约 38.09 分，差异主要集中在
+  LTP 四项）；分数和阶段结论见 [eval/README.md](eval/README.md) 与
+  [eval/runs/2026-12-23-054108-9166d95c.md](eval/runs/2026-12-23-054108-9166d95c.md)。
 - someboot 的 LoongArch `-kernel` 直启路径会收到 QEMU 构造的最小 EFI 系统表
   （只有内存映射与 FDT 配置表，Boot/Runtime Services 为空）。该路径只读取配置
   表并设置 FDT，不把它当作可调用的 UEFI；同时避免把空指针归一化到 direct map。

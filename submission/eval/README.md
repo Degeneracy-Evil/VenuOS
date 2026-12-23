@@ -6,14 +6,40 @@
 
 ## 当前记录
 
-- 提交：`fbbf4bf6`（`chore(submission): sync from fix/icount-la-stability 6fc96666`）
-- 平台评测时间：`2026-12-21 22:34:17` 至 `2026-12-22 00:18:06`（+08:00）
+- 提交：`9166d95c`（`fix(ax-task): take deadline yield current before timer refresh`）
+- 平台评测时间：`2026-12-23 05:41:08` 至 `2026-12-23 07:00:58`（+08:00）
 - 平台状态：`Accpted`
-- 平台总分：`1891.6890997823898`
-- 评测耗时：约 1 小时 43 分 48 秒
-- 详细报告：[runs/2026-12-21-223417-fbbf4bf6.md](runs/2026-12-21-223417-fbbf4bf6.md)
+- 平台总分：`1853.6000724719431`
+- 评测耗时：约 1 小时 19 分 50 秒
+- 详细报告：[runs/2026-12-23-054108-9166d95c.md](runs/2026-12-23-054108-9166d95c.md)
 
-此前的 `e4a5a96b` 记录保留在 [history.md](history.md) 中。
+此前的 `fbbf4bf6`、`e4a5a96b` 记录保留在 [history.md](history.md) 中。
+
+## 本阶段结论（2026-12-23）
+
+- 提交版本：`9166d95c`（`fix(ax-task): take deadline yield current before
+  timer refresh`）。平台状态 `Accpted`，总分 `1853.6000724719431`，较上一轮
+  `fbbf4bf6` 的 `1891.6890997823898` 下降 `38.0890273104467`。
+- 分项变化：LTP 四项为 `887 / 688 / 809 / 1143`（glibc-la / glibc-rv /
+  musl-la / musl-rv），比上一轮的 `914 / 1108 / 797 / 1150` 合计减少
+  `442`；其余测试点合计约 `-5.02`。平台正式评测对每套 libc 的 LTP 施加
+  1200 秒外部超时，分数对测试完成速度敏感；当前数据不足以把 LTP 下降归因于
+  本次调度修复，后续需要单独对照。
+- 本阶段修复了 iCount 下 `SCHED_DEADLINE` 在 switch-out 窗口 replenish 时触发
+  `0x444c_1108` 不变式 panic：`fa33a463` 允许该窗口 replenish，`9166d95c`
+  在 yield refresh 前先移除 current dispatch，与 throttle 路径保持一致。
+- 本地放宽 LTP 预算后的完整 RV 验证中，glibc LTP 2840/2840、musl LTP
+  2820/2820 均执行完成并以 `rc=0` 结束；两套 libc 下的 `sched_getattr01`
+  均为 TPASS；串口未出现 `ARCEOS_PANIC`、panic、Oops、BUG 或 ax-task
+  invariant 失败。该验证为跑完 musl 将 harness 超时延长至 QEMU 自然退出
+  （实际运行约 12 小时 52 分钟），因此不能直接与平台 1200 秒预算下的 LTP
+  分数对比。
+- 结论：deadline 相关 panic 已由平台评测和完整本地 RV LTP 验证，未再复现；
+  本轮平台总分未提升，LTP 下降的原因尚未定位；形式化验证本阶段仍未
+  展开。
+
+下一阶段优先定位平台 LTP 在 1200 秒预算下的完成率波动（尤其 glibc-rv），
+再评估是否需要性能优化；deadline 状态机的小状态模型/形式化验证继续准备。
 
 ## 用法
 
