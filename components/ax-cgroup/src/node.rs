@@ -232,6 +232,21 @@ impl CgroupNode {
         self.members.lock_irqsave().iter().copied().collect()
     }
 
+    /// Return a snapshot of member process IDs in this node and its descendants.
+    pub fn subtree_members(&self) -> Vec<ProcessId> {
+        let mut members = Vec::new();
+        self.collect_subtree_members(&mut members);
+        members
+    }
+
+    fn collect_subtree_members(&self, members: &mut Vec<ProcessId>) {
+        members.extend(self.members.lock_irqsave().iter().copied());
+        let children: Vec<Arc<Self>> = self.children.lock_irqsave().values().cloned().collect();
+        for child in children {
+            child.collect_subtree_members(members);
+        }
+    }
+
     pub(crate) fn add_member(&self, pid: ProcessId) -> bool {
         self.members.lock_irqsave().insert(pid)
     }
@@ -334,6 +349,8 @@ pub(crate) fn relative_path(root: &Arc<CgroupNode>, target: &Arc<CgroupNode>) ->
 
 #[cfg(test)]
 mod tests {
+    use alloc::vec;
+
     use super::*;
 
     #[test]
@@ -445,6 +462,38 @@ mod tests {
         root.remove_child("child").unwrap();
         root.write_subtree_control("-pids").unwrap();
         assert!(root.enabled_subtree_controllers().is_empty());
+    }
+
+    #[test]
+    fn collects_members_from_the_whole_subtree() {
+        let root = CgroupNode::new_root();
+        let parent = root.create_child("parent").unwrap();
+        let child = parent.create_child("child").unwrap();
+        let sibling = root.create_child("sibling").unwrap();
+
+        root.add_member(ProcessId::new(1).unwrap());
+        parent.add_member(ProcessId::new(2).unwrap());
+        child.add_member(ProcessId::new(3).unwrap());
+        sibling.add_member(ProcessId::new(4).unwrap());
+
+        let mut members = parent.subtree_members();
+        members.sort_by_key(|member| member.get());
+        assert_eq!(
+            members,
+            vec![ProcessId::new(2).unwrap(), ProcessId::new(3).unwrap()]
+        );
+
+        let mut root_members = root.subtree_members();
+        root_members.sort_by_key(|member| member.get());
+        assert_eq!(
+            root_members,
+            vec![
+                ProcessId::new(1).unwrap(),
+                ProcessId::new(2).unwrap(),
+                ProcessId::new(3).unwrap(),
+                ProcessId::new(4).unwrap(),
+            ]
+        );
     }
 
     #[test]

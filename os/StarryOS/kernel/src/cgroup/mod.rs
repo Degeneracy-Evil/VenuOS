@@ -5,16 +5,18 @@ use core::fmt::Write;
 
 use ax_cgroup::{CgroupChildKind, CgroupError, CgroupForkGuard, CgroupNode, ProcessId};
 pub use ax_cgroup::{relative_path, root};
+use starry_signal::{SignalInfo, Signo};
 
 use crate::{
     StarryError,
     task::{PidIdentity, PidIdentityId, PidView, ProcessData, Tgid, TgidNumber, UserTaskRef},
 };
 
-const INTERFACE_FILES: [&str; 7] = [
+const INTERFACE_FILES: [&str; 8] = [
     "cgroup.procs",
     "cgroup.controllers",
     "cgroup.subtree_control",
+    "cgroup.kill",
     "pids.max",
     "pids.current",
     "pids.peak",
@@ -130,6 +132,31 @@ pub fn write_procs(
 pub fn write_subtree_control(node: &CgroupNode, data: &[u8]) -> Result<(), StarryError> {
     let data = core::str::from_utf8(data).map_err(|_| StarryError::InvalidInput)?;
     node.write_subtree_control(data).map_err(StarryError::from)
+}
+
+pub fn write_kill(node: &CgroupNode, data: &[u8]) -> Result<(), StarryError> {
+    let data = core::str::from_utf8(data).map_err(|_| StarryError::InvalidInput)?;
+    let kill = data
+        .trim()
+        .parse::<i32>()
+        .map_err(|_| StarryError::InvalidInput)?;
+    if kill != 1 {
+        return Err(StarryError::OutOfRange);
+    }
+
+    for process in node.subtree_members() {
+        let Some(identity) = process_identity(process) else {
+            continue;
+        };
+        let Some(proc_data) = identity.live_data() else {
+            continue;
+        };
+        let _ = crate::task::send_signal_to_process_data(
+            &proc_data,
+            Some(SignalInfo::new_kernel(Signo::SIGKILL)),
+        );
+    }
+    Ok(())
 }
 
 pub fn pids_max_text(node: &CgroupNode) -> Result<String, StarryError> {

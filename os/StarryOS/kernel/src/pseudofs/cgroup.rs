@@ -19,6 +19,7 @@ enum CgroupFileKind {
     Controllers,
     Procs,
     SubtreeControl,
+    Kill,
     PidsMax,
     PidsCurrent,
     PidsPeak,
@@ -31,6 +32,7 @@ impl CgroupFileKind {
             "cgroup.controllers" => Some(Self::Controllers),
             "cgroup.procs" => Some(Self::Procs),
             "cgroup.subtree_control" => Some(Self::SubtreeControl),
+            "cgroup.kill" => Some(Self::Kill),
             "pids.max" => Some(Self::PidsMax),
             "pids.current" => Some(Self::PidsCurrent),
             "pids.peak" => Some(Self::PidsPeak),
@@ -44,6 +46,7 @@ impl CgroupFileKind {
             Self::Controllers => "cgroup.controllers",
             Self::Procs => "cgroup.procs",
             Self::SubtreeControl => "cgroup.subtree_control",
+            Self::Kill => "cgroup.kill",
             Self::PidsMax => "pids.max",
             Self::PidsCurrent => "pids.current",
             Self::PidsPeak => "pids.peak",
@@ -54,23 +57,27 @@ impl CgroupFileKind {
     fn permission(self) -> NodePermission {
         let mode = match self {
             Self::Controllers | Self::PidsCurrent | Self::PidsPeak | Self::PidsEvents => 0o444,
-            Self::Procs | Self::SubtreeControl | Self::PidsMax => 0o644,
+            Self::Procs | Self::SubtreeControl | Self::Kill | Self::PidsMax => 0o644,
         };
         NodePermission::from_bits_truncate(mode)
     }
 
     fn is_available(self, cgroup: &CgroupNode) -> bool {
-        !matches!(
-            self,
-            Self::PidsMax | Self::PidsCurrent | Self::PidsPeak | Self::PidsEvents
-        ) || cgroup.has_pids_interface()
+        match self {
+            Self::Kill => cgroup.parent().is_some(),
+            Self::PidsMax | Self::PidsCurrent | Self::PidsPeak | Self::PidsEvents => {
+                cgroup.has_pids_interface()
+            }
+            _ => true,
+        }
     }
 }
 
-const CGROUP_FILES: [CgroupFileKind; 7] = [
+const CGROUP_FILES: [CgroupFileKind; 8] = [
     CgroupFileKind::Controllers,
     CgroupFileKind::Procs,
     CgroupFileKind::SubtreeControl,
+    CgroupFileKind::Kill,
     CgroupFileKind::PidsMax,
     CgroupFileKind::PidsCurrent,
     CgroupFileKind::PidsPeak,
@@ -95,6 +102,7 @@ impl CgroupFile {
             CgroupFileKind::SubtreeControl => crate::cgroup::subtree_control_text(&self.cgroup)
                 .as_bytes()
                 .to_vec(),
+            CgroupFileKind::Kill => Vec::new(),
             CgroupFileKind::PidsMax => crate::cgroup::pids_max_text(&self.cgroup)?.into_bytes(),
             CgroupFileKind::PidsCurrent => {
                 crate::cgroup::pids_current_text(&self.cgroup)?.into_bytes()
@@ -133,6 +141,7 @@ impl DirectRwFsFileOps for CgroupFile {
             CgroupFileKind::SubtreeControl => {
                 crate::cgroup::write_subtree_control(&self.cgroup, buf)?
             }
+            CgroupFileKind::Kill => crate::cgroup::write_kill(&self.cgroup, buf)?,
             CgroupFileKind::PidsMax => crate::cgroup::write_pids_max(&self.cgroup, buf)?,
             CgroupFileKind::PidsCurrent | CgroupFileKind::PidsPeak | CgroupFileKind::PidsEvents => {
                 return Err(VfsError::OperationNotPermitted);
