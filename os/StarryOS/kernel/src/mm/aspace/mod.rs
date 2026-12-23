@@ -19,6 +19,8 @@ use ax_runtime::hal::{
     },
     trap::PageFaultFlags,
 };
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{Stage, Timer};
 
 use crate::{
     StarryError, StarryResult,
@@ -6846,8 +6848,23 @@ impl AddrSpace {
 
     #[inline(always)]
     fn prepare_page_fault(plan: PageFaultPlan) -> Result<PreparedPageFault, FaultResult> {
+        #[cfg(feature = "venuos-fault-metrics")]
+        let prof_key = plan.space_id.get();
+        #[cfg(feature = "venuos-fault-metrics")]
+        let materialization_timer = Timer::start();
         let materialization = Self::prepare_fault_materialization(&plan, plan.request)?;
-        Self::prepare_fault_deposit(plan, materialization)
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = materialization_timer {
+            timer.finish(Stage::FaultPrepareMaterialization, prof_key);
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        let deposit_timer = Timer::start();
+        let result = Self::prepare_fault_deposit(plan, materialization);
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = deposit_timer {
+            timer.finish(Stage::FaultPrepareDeposit, prof_key);
+        }
+        result
     }
 
     #[inline(always)]
@@ -7037,6 +7054,8 @@ impl AddrSpace {
                 desired_flags,
             )
         };
+        #[cfg(feature = "venuos-fault-metrics")]
+        let prepare_mutation_timer = Timer::start();
         let mapping_preimage = match self.capture_mapping_preimage(range) {
             Ok(preimage) => preimage,
             Err(error) => {
@@ -7083,6 +7102,10 @@ impl AddrSpace {
         } else {
             self.prepare_mutation_range(range.start, range.size())
         };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = prepare_mutation_timer {
+            timer.finish(Stage::FaultApplyPrepareMutation, self.id.get());
+        }
         // A software-empty PTE can still have an older cached translation
         // after a failed discard shootdown. Check before touching the PTE or
         // publishing its new owner; commit repeats the non-cancellable check.
@@ -7139,6 +7162,8 @@ impl AddrSpace {
                 missing,
             )
         });
+        #[cfg(feature = "venuos-fault-metrics")]
+        let pte_timer = Timer::start();
         let apply_result = prepared
             .plan
             .operation
@@ -7194,6 +7219,10 @@ impl AddrSpace {
                 },
             )
             .and_then(|result| result.ok_or(PagingError::stale_map_deposit(owner_va)));
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = pte_timer {
+            timer.finish(Stage::FaultApplyPte, self.id.get());
+        }
         if let Some(deposit) = map_deposit.take() {
             attempt.restore_map_deposit(deposit);
         }
@@ -7217,6 +7246,8 @@ impl AddrSpace {
             mapped: u32::try_from(pages).unwrap_or(u32::MAX),
             ..PteDelta::default()
         });
+        #[cfg(feature = "venuos-fault-metrics")]
+        let owner_publish_timer = Timer::start();
         let publication = match self.publish_prepared_fault_owner(
             &attempt.prepared().plan.operation,
             range,
@@ -7235,6 +7266,10 @@ impl AddrSpace {
                 return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
             }
         };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = owner_publish_timer {
+            timer.finish(Stage::FaultApplyOwnerPublish, self.id.get());
+        }
         let was_swapped = attempt.prepared().plan.swapped.is_some();
         let PreparedPageFault {
             plan: _,
@@ -7258,7 +7293,9 @@ impl AddrSpace {
         if let Some(owners) = retired_owners {
             self.park_retired_mapping_owners(retire_epoch, owners);
         }
-        match self.publish_mutation_classified(mutation) {
+        #[cfg(feature = "venuos-fault-metrics")]
+        let commit_timer = Timer::start();
+        let outcome = match self.publish_mutation_classified(mutation) {
             Ok(MutationPublication::Complete) => {
                 if was_swapped {
                     self.finish_swap_in(owner_va);
@@ -7309,7 +7346,12 @@ impl AddrSpace {
                     targets: self.tlb_targets(),
                 }
             }
+        };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = commit_timer {
+            timer.finish(Stage::FaultApplyCommit, self.id.get());
         }
+        outcome
     }
 
     /// Synchronous population wrapper. Ordinary faults use `MmPin` to prepare
@@ -7557,11 +7599,25 @@ impl AddrSpace {
     /// is built and applied only after the child's receipt is published.
     /// (`CLONE_VM` shares one address space and does not duplicate VMAs here.)
     pub fn try_clone(&mut self) -> StarryResult<Arc<Mutex<Self>>> {
+        #[cfg(feature = "venuos-fault-metrics")]
+        let prof_key = self.id.get();
         // Capture every fallible parent-side allocation and PTE preimage before
         // constructing the child. No published parent state changes in this
         // phase, so a child preparation failure is a true abort.
+        #[cfg(feature = "venuos-fault-metrics")]
+        let parent_prepare_timer = Timer::start();
         let parent_mutation = self.prepare_fork_parent_mutation()?;
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = parent_prepare_timer {
+            timer.finish(Stage::CloneParentPrepare, prof_key);
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        let new_aspace_timer = Timer::start();
         let new_aspace = Arc::new(Mutex::new(Self::new_with_layout(self.layout)?));
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = new_aspace_timer {
+            timer.finish(Stage::CloneNewAspace, prof_key);
+        }
 
         // The caller holds the source AddrSpace lock while this fresh AddrSpace
         // is being populated. The new lock is not published yet, so this is a
@@ -7573,12 +7629,16 @@ impl AddrSpace {
         let mut child_memfd_deltas = Vec::new();
         let mut child_vss_pages = 0u64;
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        let vma_loop_timer = Timer::start();
         let child_preparation = (|| -> StarryResult {
             let self_modify = &mut self.pt;
             for entry in self.vma_root.iter_entries() {
                 if entry.snapshot().advice_policy.dont_fork() {
                     continue;
                 }
+                #[cfg(feature = "venuos-fault-metrics")]
+                let clone_map_timer = Timer::start();
                 let (new_backend, materialization) =
                     if entry.snapshot().advice_policy.wipe_on_fork() {
                         // Keep the VMA policy, but give the unpublished child an
@@ -7595,6 +7655,10 @@ impl AddrSpace {
                             &mut guard.pt,
                         )?
                     };
+                #[cfg(feature = "venuos-fault-metrics")]
+                if let Some(timer) = clone_map_timer {
+                    timer.finish(Stage::CloneVmCloneMap, prof_key);
+                }
                 // Parent VMAs do not overlap, and the child is built from an
                 // empty root. No prior child mapping can be replaced here.
                 if let Some(delta) = crate::syscall::memfd_prepare_new_mapping_delta(
@@ -7614,7 +7678,13 @@ impl AddrSpace {
                     .with_mapping_entry(child_entry, false)
                     .ok_or(StarryError::BadState)?;
                 guard.vma_root = Arc::new(child_root);
+                #[cfg(feature = "venuos-fault-metrics")]
+                let publish_ptes_timer = Timer::start();
                 guard.publish_prepared_pte_owners(&new_backend, entry.range(), &materialization)?;
+                #[cfg(feature = "venuos-fault-metrics")]
+                if let Some(timer) = publish_ptes_timer {
+                    timer.finish(Stage::CloneVmPublishPtes, prof_key);
+                }
                 child_vss_pages = child_vss_pages
                     .checked_add((entry.size() / PAGE_SIZE_4K) as u64)
                     .ok_or(StarryError::BadState)?;
@@ -7636,6 +7706,10 @@ impl AddrSpace {
             guard.vm_stat.seed_clone(child_vss_pages);
             Ok(())
         })();
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = vma_loop_timer {
+            timer.finish(Stage::CloneVmaLoop, prof_key);
+        }
 
         if let Err(error) = child_preparation {
             if let Err(cleanup_error) = Self::abort_unpublished_clone(&mut guard) {
@@ -7651,8 +7725,16 @@ impl AddrSpace {
         // Only now may the published parent lose write permission. A failed
         // shootdown leaves the parent mutation receipt pending and the child
         // unreachable; it is never returned with a stale writable parent TLB.
-        if let Some(parent_mutation) = parent_mutation
-            && let Err(error) = self.apply_fork_parent_mutation(parent_mutation)
+        #[cfg(feature = "venuos-fault-metrics")]
+        let parent_mutation_timer = Timer::start();
+        let parent_apply =
+            parent_mutation.map(|mutation| self.apply_fork_parent_mutation(mutation));
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = parent_mutation_timer {
+            timer.finish(Stage::CloneParentMutation, prof_key);
+        }
+        if let Some(result) = parent_apply
+            && let Err(error) = result
         {
             if let Err(cleanup_error) = Self::abort_unpublished_clone(&mut guard) {
                 warn!(
@@ -7668,6 +7750,8 @@ impl AddrSpace {
         // view still receives one auditable mutation receipt before the Arc is
         // handed to the caller.
         if !guard.vma_root.is_empty() {
+            #[cfg(feature = "venuos-fault-metrics")]
+            let child_commit_timer = Timer::start();
             let mut child_mutation = guard.prepare_mutation();
             child_mutation.set_vma_delta(VmaDelta {
                 inserted: u32::try_from(guard.vma_root.len()).unwrap_or(u32::MAX),
@@ -7686,7 +7770,12 @@ impl AddrSpace {
                     .resident_counts_from_all_slots()?
                     .checked_positive_delta()?,
             );
-            if let Err(error) = guard.commit_mutation(child_mutation) {
+            let commit_result = guard.commit_mutation(child_mutation);
+            #[cfg(feature = "venuos-fault-metrics")]
+            if let Some(timer) = child_commit_timer {
+                timer.finish(Stage::CloneChildCommit, prof_key);
+            }
+            if let Err(error) = commit_result {
                 if let Err(cleanup_error) = Self::abort_unpublished_clone(&mut guard) {
                     warn!(
                         "fork child publication failed ({error}); unpublished cleanup also failed \

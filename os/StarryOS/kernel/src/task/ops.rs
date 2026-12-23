@@ -6,6 +6,8 @@ use axpoll::IoEvents;
 use bytemuck::AnyBitPattern;
 use linux_raw_sys::general::ROBUST_LIST_LIMIT;
 use starry_signal::{SignalInfo, Signo};
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{Stage, Timer};
 
 use super::{
     AlarmTarget, AlarmToken, PendingTimerActions, ProcessData, ProcessUsage, Thread, UserTaskRef,
@@ -521,6 +523,10 @@ fn close_process_relations_for_exit(
 pub fn do_exit(exit_code: i32, group_exit: bool) {
     let curr = current_user_task();
     let thr = curr.as_thread();
+    #[cfg(feature = "venuos-fault-metrics")]
+    let prof_timer = Timer::start();
+    #[cfg(feature = "venuos-fault-metrics")]
+    let prof_key = curr.id().as_u64();
     // Linux do_group_exit commits the group decision before do_exit claims
     // PF_EXITING. All subsequent teardown observes the first group's status.
     let exit_code = if group_exit {
@@ -820,6 +826,10 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
     // Exec observes transfer readiness from the exact retained PID identity.
     // Wake after completing that identity-owned exit path.
     unsafe { thr.proc_data.thread_exit_event().wake(axpoll::IoEvents::IN) };
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = prof_timer {
+        timer.finish(Stage::SysExit, prof_key);
+    }
 }
 
 /// Request a sibling thread to exit with thread-only semantics.

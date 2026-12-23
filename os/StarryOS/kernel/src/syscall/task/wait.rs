@@ -6,6 +6,8 @@ use linux_raw_sys::general::{
     WNOWAIT, WUNTRACED, rusage,
 };
 use starry_signal::{SignalInfo, Signo};
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{Stage, Timer};
 
 use super::{ptrace::PTRACE_EVENT_STOP, wait_scan::WaitCandidateScan};
 use crate::{
@@ -389,6 +391,11 @@ pub fn sys_wait4(
     options: u32,
     rusage: *mut rusage,
 ) -> StarryResult<isize> {
+    #[cfg(feature = "venuos-fault-metrics")]
+    let total_timer = Timer::start();
+    #[cfg(feature = "venuos-fault-metrics")]
+    let prof_key = current.id().as_u64();
+
     let options = WaitPidOptions::from_bits(options).ok_or(StarryError::InvalidInput)?;
     info!("sys_wait4 <= pid: {pid:?}, options: {options:?}");
 
@@ -505,13 +512,18 @@ pub fn sys_wait4(
     };
 
     let task = current;
-    block_on_user(
+    let result = block_on_user(
         task,
         wait_on_pollset(proc_data.child_exit_event(), || {
             check_children().transpose()
         }),
     )
-    .into_result()?
+    .into_result();
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = total_timer {
+        timer.finish(Stage::SysWait4, prof_key);
+    }
+    result?
 }
 
 pub fn sys_waitid(

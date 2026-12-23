@@ -10,6 +10,8 @@ use axfs_ng_vfs::{Location, NodeType};
 use kernel_elf_parser::{AuxEntry, AuxType, ELFHeaders, ELFHeadersBuilder, ELFParser};
 use ouroboros::self_referencing;
 use uluru::LRUCache;
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{Stage, Timer};
 use zerocopy::IntoBytes;
 
 use crate::{
@@ -264,6 +266,8 @@ fn map_elf<'a>(
     entry: &'a ElfCacheEntry,
     kernel_relocations: bool,
 ) -> StarryResult<ELFParser<'a>> {
+    #[cfg(feature = "venuos-fault-metrics")]
+    let map_elf_timer = Timer::start();
     let elf_parser =
         ELFParser::new(entry.borrow_elf(), base).map_err(|_| StarryError::InvalidData)?;
     let cache = entry.borrow_cache();
@@ -383,6 +387,10 @@ fn map_elf<'a>(
         }
     }
 
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = map_elf_timer {
+        timer.finish(Stage::ExecMapElf, 0);
+    }
     Ok(elf_parser)
 }
 
@@ -944,6 +952,8 @@ fn load_user_app_with_depth(
     check_executable_access(&loc, cred)?;
     let executable_file = ax_fs_ng::file::ExecutableFile::acquire(loc.clone())?;
 
+    #[cfg(feature = "venuos-fault-metrics")]
+    let elf_load_timer = Timer::start();
     let (entry, auxv) = match ElfLoader::load(uspace, loc, cred)? {
         Ok((entry, auxv)) => (entry, auxv),
         Err(data) => {
@@ -983,9 +993,15 @@ fn load_user_app_with_depth(
             return Err(StarryError::InvalidExecutable);
         }
     };
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = elf_load_timer {
+        timer.finish(Stage::ExecElfLoad, 0);
+    }
 
     uspace.set_executable_file(executable_file);
 
+    #[cfg(feature = "venuos-fault-metrics")]
+    let stack_timer = Timer::start();
     let ustack_top = uspace.stack_top();
     let ustack_size = crate::config::USER_STACK_SIZE;
     let ustack_start = ustack_top - ustack_size;
@@ -1018,6 +1034,10 @@ fn load_user_app_with_depth(
         true,
         MappingOperation::new_alloc(heap_start, PAGE_SIZE_4K, "[heap]"),
     )?;
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = stack_timer {
+        timer.finish(Stage::ExecStack, 0);
+    }
 
     Ok((entry, user_sp, auxv))
 }

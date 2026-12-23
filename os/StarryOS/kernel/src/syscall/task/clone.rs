@@ -6,6 +6,8 @@ use bitflags::bitflags;
 use linux_raw_sys::general::*;
 use scope_local::Scope;
 use starry_signal::Signo;
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{Stage, Timer};
 
 use super::schedule_abi::fork_schedule_policy;
 use crate::{
@@ -225,6 +227,11 @@ impl CloneArgs {
         uctx: &UserContext,
         requested_cgroup: Option<Arc<ax_cgroup::CgroupNode>>,
     ) -> StarryResult<isize> {
+        #[cfg(feature = "venuos-fault-metrics")]
+        let total_timer = Timer::start();
+        #[cfg(feature = "venuos-fault-metrics")]
+        let prof_key = current.id().as_u64();
+
         self.validate_cgroup_target(requested_cgroup.is_some())?;
 
         let Self {
@@ -305,6 +312,8 @@ impl CloneArgs {
             fp_state
         };
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        let ids_ns_timer = Timer::start();
         let parent_pid_ns = curr_thread.active_pid_namespace();
         let target_pid_ns = if flags.contains(CloneFlags::THREAD) {
             parent_pid_ns.clone()
@@ -386,7 +395,13 @@ impl CloneArgs {
             }
             nsproxy
         });
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = ids_ns_timer {
+            timer.finish(Stage::CloneIdsNs, prof_key);
+        }
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        let process_timer = Timer::start();
         let new_proc_data = if flags.contains(CloneFlags::THREAD) {
             old_proc_data.clone()
         } else {
@@ -402,16 +417,41 @@ impl CloneArgs {
             let proc = prepared.process().clone();
             prepared_fork = Some(prepared);
 
+            #[cfg(feature = "venuos-fault-metrics")]
+            let aspace_timer = Timer::start();
             let aspace = if flags.contains(CloneFlags::VM) {
-                old_proc_data
+                #[cfg(feature = "venuos-fault-metrics")]
+                let share_timer = Timer::start();
+                let aspace = old_proc_data
                     .clone_aspace_user_ref()
-                    .map_err(|_| StarryError::InvalidInput)?
+                    .map_err(|_| StarryError::InvalidInput)?;
+                #[cfg(feature = "venuos-fault-metrics")]
+                if let Some(timer) = share_timer {
+                    timer.finish(Stage::CloneAspaceShare, prof_key);
+                }
+                aspace
             } else {
                 let parent_mm = old_proc_data.pin_aspace()?;
+                #[cfg(feature = "venuos-fault-metrics")]
+                let try_clone_timer = Timer::start();
                 let aspace = parent_mm.lock().try_clone()?;
+                #[cfg(feature = "venuos-fault-metrics")]
+                if let Some(timer) = try_clone_timer {
+                    timer.finish(Stage::CloneAspaceTryClone, prof_key);
+                }
+                #[cfg(feature = "venuos-fault-metrics")]
+                let copy_kernel_timer = Timer::start();
                 copy_from_kernel(&mut aspace.lock())?;
+                #[cfg(feature = "venuos-fault-metrics")]
+                if let Some(timer) = copy_kernel_timer {
+                    timer.finish(Stage::CloneAspaceCopyKernel, prof_key);
+                }
                 MmHandle::from_arc(aspace).map_err(|_| StarryError::BadState)?
             };
+            #[cfg(feature = "venuos-fault-metrics")]
+            if let Some(timer) = aspace_timer {
+                timer.finish(Stage::CloneAspace, prof_key);
+            }
 
             let signal_actions = if flags.contains(CloneFlags::SIGHAND) {
                 old_proc_data.signal.actions()
@@ -473,7 +513,15 @@ impl CloneArgs {
 
             proc_data
         };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = process_timer {
+            timer.finish(Stage::CloneProcess, prof_key);
+        }
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        let task_timer = Timer::start();
+        #[cfg(feature = "venuos-fault-metrics")]
+        let fd_fs_timer = Timer::start();
         let mut scope = Scope::new();
         let current_fd_table = crate::file::current_fd_table();
         if flags.contains(CloneFlags::FILES) {
@@ -503,6 +551,12 @@ impl CloneArgs {
             *FS_CONTEXT.scope_mut(&mut scope) = Some(fs_context.into_shared());
         }
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = fd_fs_timer {
+            timer.finish(Stage::CloneFdFs, prof_key);
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        let thread_new_timer = Timer::start();
         let parent_cred = Some(curr_thread.cred());
         let thr = Thread::new(
             identity.clone(),
@@ -515,6 +569,10 @@ impl CloneArgs {
         thr.set_nice(child_nice);
         if flags.contains(CloneFlags::CHILD_CLEARTID) {
             thr.set_clear_child_tid(child_tid);
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = thread_new_timer {
+            timer.finish(Stage::CloneThreadNew, prof_key);
         }
         let mut prepared_pidfd: Option<PreparedFileDescriptor> = None;
         let mut pidfd_copyout = None;
@@ -542,6 +600,8 @@ impl CloneArgs {
             thr.prepare_vfork_done()?;
         }
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        let thread_prepare_timer = Timer::start();
         let options = UserThreadOptions::new(curr.name().as_ref())
             .map_err(map_task_creation_error)?
             .with_scheduler_state(child_scheduler_state);
@@ -562,14 +622,33 @@ impl CloneArgs {
         let staged_task = prepared_task.stage().map_err(map_task_creation_error)?;
         staged_task
             .with_task(|task| crate::perf::sw::on_clone_inherit(curr_thread, task.as_thread()));
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = thread_prepare_timer {
+            timer.finish(Stage::CloneThreadPrepare, prof_key);
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = task_timer {
+            timer.finish(Stage::CloneTask, prof_key);
+        }
+
+        #[cfg(feature = "venuos-fault-metrics")]
+        let publish_timer = Timer::start();
         if let Some((pidfd_ptr, fd)) = pidfd_copyout {
             pidfd_ptr.vm_write(current, fd)?;
         }
+        #[cfg(feature = "venuos-fault-metrics")]
+        let cgroup_publish_timer = Timer::start();
         cgroup_guard.publish()?;
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = cgroup_publish_timer {
+            timer.finish(Stage::ClonePublishCgroup, prof_key);
+        }
 
         // All resource preparation is complete. Publish topology while the
         // PID reservation and scheduler start gate still make the child
         // unreachable; the token rolls topology back if PID publication fails.
+        #[cfg(feature = "venuos-fault-metrics")]
+        let topology_timer = Timer::start();
         let published_fork = prepared_fork
             .take()
             .map(|prepared| prepared.publish().ok_or(StarryError::WouldBlock))
@@ -589,6 +668,10 @@ impl CloneArgs {
                 Ok(())
             })
         })?;
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = topology_timer {
+            timer.finish(Stage::ClonePublishTopology, prof_key);
+        }
         if let Some(pidfd) = prepared_pidfd.take() {
             pidfd.install();
         }
@@ -625,7 +708,13 @@ impl CloneArgs {
             new_proc_data.set_ptrace_stop(root_tid, starry_signal::Signo::SIGSTOP, &new_uctx);
         }
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        let cgroup_commit_timer = Timer::start();
         cgroup_guard.commit();
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = cgroup_commit_timer {
+            timer.finish(Stage::ClonePublishCgroup, prof_key);
+        }
         clone_transaction.commit();
         // Publish the edge while the child's start gate still prevents any
         // user execution, so tracing can install its generation-scoped filter.
@@ -636,7 +725,17 @@ impl CloneArgs {
             child_runtime_id,
             current.id().as_u64(),
         );
+        #[cfg(feature = "venuos-fault-metrics")]
+        let activate_timer = Timer::start();
         let task = staged_task.activate();
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = activate_timer {
+            timer.finish(Stage::ClonePublishActivate, prof_key);
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = publish_timer {
+            timer.finish(Stage::ClonePublish, prof_key);
+        }
 
         if trace_clone && needs_vfork_block {
             let _ = crate::task::send_signal_to_thread(
@@ -659,10 +758,20 @@ impl CloneArgs {
         );
 
         // Block the parent until the child exec's or exits.
+        #[cfg(feature = "venuos-fault-metrics")]
+        let vfork_timer = Timer::start();
         if needs_vfork_block && task.as_thread().wait_vfork_done(current) {
             let _ = super::ptrace::ptrace_notify_vfork_done(parent_pid, parent_tid, &identity);
         }
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = vfork_timer {
+            timer.finish(Stage::CloneVforkWait, prof_key);
+        }
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = total_timer {
+            timer.finish(Stage::SysClone, prof_key);
+        }
         Ok(parent_visible_tid.get() as _)
     }
 }

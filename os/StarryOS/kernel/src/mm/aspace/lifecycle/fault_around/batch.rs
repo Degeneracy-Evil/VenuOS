@@ -5,6 +5,8 @@ use alloc::{sync::Arc, vec::Vec};
 use ax_fs_ng::file::CachedReadNeighbours;
 use ax_memory_addr::{PAGE_SIZE_4K, VirtAddr, VirtAddrRange};
 use ax_runtime::hal::{paging::MappingFlags, trap::PageFaultFlags};
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{Stage, Timer};
 
 use crate::mm::aspace::{
     AddrSpace, FaultPteSnapshot, FaultResult, MappingDelta, MappingSlot, MappingSlotKey, MmPin,
@@ -83,9 +85,17 @@ impl MmPin {
         mapping: MappingId,
         neighbours: CachedReadNeighbours,
     ) {
+        #[cfg(feature = "venuos-fault-metrics")]
+        let prepare_timer = Timer::start();
         let Some(mut batch) = self.prepare_read_batch(origin, mapping, neighbours) else {
             return;
         };
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = prepare_timer {
+            timer.finish(Stage::FaultAroundPrepare, self.id().get());
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        let apply_timer = Timer::start();
         #[cfg(feature = "venuos-fault-metrics")]
         let outcome = venuos_fault_metrics::measure_lock(
             venuos_fault_metrics::LockSite::MmApply,
@@ -95,7 +105,17 @@ impl MmPin {
         );
         #[cfg(not(feature = "venuos-fault-metrics"))]
         let outcome = self.0.aspace.lock().apply_read_batch(&mut batch);
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = apply_timer {
+            timer.finish(Stage::FaultAroundApply, self.id().get());
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        let finish_timer = Timer::start();
         self.finish_read_batch(batch, outcome);
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = finish_timer {
+            timer.finish(Stage::FaultAroundFinish, self.id().get());
+        }
     }
 
     fn prepare_read_batch(
@@ -173,9 +193,15 @@ impl MmPin {
             }
         }
         for (plan, pin) in plans {
+            #[cfg(feature = "venuos-fault-metrics")]
+            let leaf_timer = Timer::start();
             let Ok(prepared) = self.prepare_pinned_fault(plan, pin) else {
                 continue;
             };
+            #[cfg(feature = "venuos-fault-metrics")]
+            if let Some(timer) = leaf_timer {
+                timer.finish(Stage::FaultAroundLeaf, self.id().get());
+            }
             let publication = match PreparedReadLeaf::reserve_slot(&prepared) {
                 Some(publication) => publication,
                 None => {

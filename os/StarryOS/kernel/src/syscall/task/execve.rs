@@ -15,6 +15,8 @@ use axfs_ng_vfs::Location;
 use kernel_elf_parser::AuxType;
 use linux_raw_sys::general::{AT_EMPTY_PATH, AT_SYMLINK_NOFOLLOW};
 use starry_vm::VmError;
+#[cfg(feature = "venuos-fault-metrics")]
+use venuos_fault_metrics::{Stage, Timer};
 
 use crate::{
     StarryError, StarryResult,
@@ -176,6 +178,11 @@ fn do_execve(
     argv: *const *const c_char,
     envp: *const *const c_char,
 ) -> StarryResult<isize> {
+    #[cfg(feature = "venuos-fault-metrics")]
+    let total_timer = Timer::start();
+    #[cfg(feature = "venuos-fault-metrics")]
+    let prof_key = current.id().as_u64();
+
     // ----------------------------------------------------------------
     // Phase 1: all fallible work — nothing is committed yet.
     // If any of these fail we return an error and the process is intact.
@@ -185,6 +192,8 @@ fn do_execve(
     // `execl(path, NULL)` passes NULL to mean "no arguments", and Linux's
     // `count_strings_kernel` short-circuits NULL to an empty list rather
     // than returning EFAULT.
+    #[cfg(feature = "venuos-fault-metrics")]
+    let args_timer = Timer::start();
     let mut arg_bytes = 0;
     let mut args = load_exec_vec(current, argv, &mut arg_bytes)?;
     let envs = load_exec_vec(current, envp, &mut arg_bytes)?;
@@ -196,6 +205,10 @@ fn do_execve(
         args.push(String::new());
     }
     validate_exec_arg_size(&args, &envs)?;
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = args_timer {
+        timer.finish(Stage::ExecArgs, prof_key);
+    }
 
     debug!("do_execve <= path: {path:?}, args: {args:?}, envs: {envs:?}");
 
@@ -247,13 +260,33 @@ fn do_execve(
     // also acts as the bprm-equivalent: the executable contents are
     // pinned now, so the post-teardown commit phase doesn't re-resolve
     // the pathname (the FS could change while siblings are being reaped).
+    #[cfg(feature = "venuos-fault-metrics")]
+    let load_timer = Timer::start();
+    #[cfg(feature = "venuos-fault-metrics")]
+    let new_aspace_timer = Timer::start();
     let mut image_builder = new_user_image_builder()?;
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = new_aspace_timer {
+        timer.finish(Stage::ExecNewAspace, prof_key);
+    }
+    #[cfg(feature = "venuos-fault-metrics")]
+    let load_app_timer = Timer::start();
     let loaded_image = load_user_app(&mut image_builder, loc, &path, &args, &envs, &thr.cred())?;
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = load_app_timer {
+        timer.finish(Stage::ExecLoadApp, prof_key);
+    }
     let prepared_image = image_builder.finish(loaded_image)?;
     let (new_aspace, entry_point, user_stack_base, auxv) = prepared_image.into_parts();
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = load_timer {
+        timer.finish(Stage::ExecLoad, prof_key);
+    }
 
     // Registration, runtime ownership and process metadata must all be ready
     // before the first sibling is killed, which is already irreversible.
+    #[cfg(feature = "venuos-fault-metrics")]
+    let install_timer = Timer::start();
     let inherited_thp_mode = proc_data.transparent_huge_page_mode();
     let newaspace_arc = Arc::new(Mutex::new(new_aspace));
     let new_mm = MmHandle::from_arc(newaspace_arc).map_err(|_| StarryError::BadState)?;
@@ -264,6 +297,10 @@ fn do_execve(
     let prepared_memory = crate::task::PreparedProcessMemory::new(new_mm);
     let new_cmdline = Arc::new(args);
     let new_envp = Arc::new(envs);
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = install_timer {
+        timer.finish(Stage::ExecInstall, prof_key);
+    }
 
     // ----------------------------------------------------------------
     // Sibling teardown (multi-thread only).
@@ -281,6 +318,8 @@ fn do_execve(
     // another thread between our zap broadcast and its own exit, and
     // that new thread's tid wasn't visible last time around.
     // ----------------------------------------------------------------
+    #[cfg(feature = "venuos-fault-metrics")]
+    let teardown_timer = Timer::start();
     loop {
         let siblings: Vec<TidNumber> = proc_data
             .proc
@@ -318,6 +357,10 @@ fn do_execve(
             },
         ));
     }
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = teardown_timer {
+        timer.finish(Stage::ExecTeardown, prof_key);
+    }
 
     // ----------------------------------------------------------------
     // Phase 2: point of no return — commit all changes.
@@ -341,6 +384,8 @@ fn do_execve(
     // viewpoint), did its `do_exit(0, false)`, and transferred its TID role to
     // the process. Taking that exact lease preserves the generation instead of
     // releasing and reacquiring a numeric slot.
+    #[cfg(feature = "venuos-fault-metrics")]
+    let commit_timer = Timer::start();
     if my_tid != leader_tid {
         let old_task_identity = thr.pid_identity();
         let leader_identity = proc_data.identity();
@@ -477,6 +522,14 @@ fn do_execve(
     // read will see EOF correctly.
     thr.notify_vfork_done();
 
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = commit_timer {
+        timer.finish(Stage::ExecCommit, prof_key);
+    }
+    #[cfg(feature = "venuos-fault-metrics")]
+    if let Some(timer) = total_timer {
+        timer.finish(Stage::SysExecve, prof_key);
+    }
     Ok(0)
 }
 
