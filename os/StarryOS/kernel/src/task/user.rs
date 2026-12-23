@@ -31,6 +31,7 @@ fn handle_user_page_fault(
     // semantics: all faults, before resolution). Kernel-mode faults on user
     // addresses are counted separately in the mm page-fault handler.
     crate::mm::PAGE_FAULT_COUNT.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
+    thread.proc_data.record_page_fault();
 
     // Resolve through the pinned MM's fault transaction. File faults past EOF
     // are SIGBUS/BUS_ADRERR on Linux; collapsing them into SIGSEGV makes mmap'd
