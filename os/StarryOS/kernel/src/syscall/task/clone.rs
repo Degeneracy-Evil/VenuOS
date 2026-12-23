@@ -523,6 +523,8 @@ impl CloneArgs {
         #[cfg(feature = "venuos-fault-metrics")]
         let fd_fs_timer = Timer::start();
         let mut scope = Scope::new();
+        #[cfg(feature = "venuos-fault-metrics")]
+        let fd_table_timer = Timer::start();
         let current_fd_table = crate::file::current_fd_table();
         if flags.contains(CloneFlags::FILES) {
             // Synchronize with close_all_fds: holding a read lock ensures
@@ -537,7 +539,13 @@ impl CloneArgs {
                 .scope_mut(&mut scope)
                 .clone_from(&crate::file::clone_file_table_scope(&current_fd_table));
         }
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = fd_table_timer {
+            timer.finish(Stage::CloneFdTable, prof_key);
+        }
 
+        #[cfg(feature = "venuos-fault-metrics")]
+        let fs_context_timer = Timer::start();
         let current_fs_context = ax_fs_ng::vfs::current_fs_context();
         if flags.contains(CloneFlags::FS) {
             FS_CONTEXT
@@ -549,6 +557,10 @@ impl CloneArgs {
                 fs_context.unshare_mount_namespace()?;
             }
             *FS_CONTEXT.scope_mut(&mut scope) = Some(fs_context.into_shared());
+        }
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = fs_context_timer {
+            timer.finish(Stage::CloneFsContext, prof_key);
         }
 
         #[cfg(feature = "venuos-fault-metrics")]
@@ -609,19 +621,31 @@ impl CloneArgs {
         let options = options.with_fp_state(child_fp_state);
         #[cfg(not(target_arch = "riscv64"))]
         let options = options.inherit_current_fp();
+        #[cfg(feature = "venuos-fault-metrics")]
+        let user_thread_prepare_timer = Timer::start();
         let prepared_task = prepare_user_thread(
             new_user_task(new_uctx, set_child_tid, child_visible_tid),
             thr,
             options,
         )
         .map_err(map_task_creation_error)?;
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = user_thread_prepare_timer {
+            timer.finish(Stage::ClonePrepareUserThread, prof_key);
+        }
 
         #[cfg(target_arch = "aarch64")]
         prepared_task
             .with_task(|task| crate::perf::task::on_clone_inherit(curr_thread, task.as_thread()));
+        #[cfg(feature = "venuos-fault-metrics")]
+        let stage_task_timer = Timer::start();
         let staged_task = prepared_task.stage().map_err(map_task_creation_error)?;
         staged_task
             .with_task(|task| crate::perf::sw::on_clone_inherit(curr_thread, task.as_thread()));
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = stage_task_timer {
+            timer.finish(Stage::CloneStageTask, prof_key);
+        }
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = thread_prepare_timer {
             timer.finish(Stage::CloneThreadPrepare, prof_key);

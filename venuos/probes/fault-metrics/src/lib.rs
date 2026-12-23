@@ -123,6 +123,12 @@ pub enum Stage {
     FaultApplyPte,
     FaultApplyOwnerPublish,
     FaultApplyCommit,
+    ClonePrepareUserThread,
+    CloneStageTask,
+    CloneFdTable,
+    CloneFsContext,
+    FaultAroundPlan,
+    FaultAroundSlot,
 }
 
 const STAGES: &[(Stage, &str)] = &[
@@ -231,6 +237,12 @@ const STAGES: &[(Stage, &str)] = &[
     (Stage::FaultApplyPte, "fault_apply_pte"),
     (Stage::FaultApplyOwnerPublish, "fault_apply_owner_publish"),
     (Stage::FaultApplyCommit, "fault_apply_commit"),
+    (Stage::ClonePrepareUserThread, "clone_prepare_user_thread"),
+    (Stage::CloneStageTask, "clone_stage_task"),
+    (Stage::CloneFdTable, "clone_fd_table"),
+    (Stage::CloneFsContext, "clone_fs_context"),
+    (Stage::FaultAroundPlan, "fault_around_plan"),
+    (Stage::FaultAroundSlot, "fault_around_slot"),
 ];
 
 #[derive(Clone, Copy)]

@@ -141,6 +141,8 @@ impl MmPin {
         batch.leaves.try_reserve(count).ok()?;
         batch.pages.try_reserve(count).ok()?;
         batch.ranges.try_reserve(count).ok()?;
+        #[cfg(feature = "venuos-fault-metrics")]
+        let plan_timer = Timer::start();
         {
             let aspace = self.0.aspace.lock();
             // The demanded leaf has already installed the table shared by
@@ -192,6 +194,10 @@ impl MmPin {
                 }
             }
         }
+        #[cfg(feature = "venuos-fault-metrics")]
+        if let Some(timer) = plan_timer {
+            timer.finish(Stage::FaultAroundPlan, self.id().get());
+        }
         for (plan, pin) in plans {
             #[cfg(feature = "venuos-fault-metrics")]
             let leaf_timer = Timer::start();
@@ -202,6 +208,8 @@ impl MmPin {
             if let Some(timer) = leaf_timer {
                 timer.finish(Stage::FaultAroundLeaf, self.id().get());
             }
+            #[cfg(feature = "venuos-fault-metrics")]
+            let slot_timer = Timer::start();
             let publication = match PreparedReadLeaf::reserve_slot(&prepared) {
                 Some(publication) => publication,
                 None => {
@@ -211,6 +219,10 @@ impl MmPin {
                     continue;
                 }
             };
+            #[cfg(feature = "venuos-fault-metrics")]
+            if let Some(timer) = slot_timer {
+                timer.finish(Stage::FaultAroundSlot, self.id().get());
+            }
             batch.ranges.push(prepared.plan.range);
             batch.pages.push(
                 prepared
