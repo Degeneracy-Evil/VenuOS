@@ -8,9 +8,10 @@ use linux_raw_sys::general::ROBUST_LIST_LIMIT;
 use starry_signal::{SignalInfo, Signo};
 
 use super::{
-    AlarmTarget, AlarmToken, PendingTimerActions, ProcessData, Thread, UserTaskRef, ZombieSnapshot,
-    current_user_task, processes, publish_zombie, resolve_futex_for_process_teardown,
-    send_signal_to_process, send_signal_to_process_data, yield_now,
+    AlarmTarget, AlarmToken, PendingTimerActions, ProcessData, ProcessUsage, Thread, UserTaskRef,
+    ZombieSnapshot, current_user_task, processes, publish_zombie,
+    resolve_futex_for_process_teardown, send_signal_to_process, send_signal_to_process_data,
+    yield_now,
 };
 use crate::{
     StarryError, StarryResult,
@@ -699,15 +700,17 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
         // A parent that observes this child as a zombie must not see IPC
         // resources that still belong to the exiting process. In particular,
         // a vfork parent resumes only after this cleanup.
-        if let Ok(aspace) = thr.proc_data.pin_aspace() {
+        let max_rss_kb = if let Ok(aspace) = thr.proc_data.pin_aspace() {
             crate::ipc::shm::clear_proc_shm(
                 process_identity_id,
                 process.identity().snapshot(),
                 &aspace,
             );
+            aspace.lock().resident_hiwater_pages() * (ax_memory_addr::PAGE_SIZE_4K as u64 / 1024)
         } else {
             warn!("shared-memory exit cleanup skipped for an unavailable MM");
-        }
+            0
+        };
 
         // Release the process owner before publishing the zombie.  The typed
         // MM lifecycle defers reclaim until all kernel pins and activations
@@ -722,7 +725,12 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
                 ptrace_tracer: ptrace_tracer.as_ref().map(|identity| identity.snapshot()),
                 is_clone_child,
                 wait_parent_tid,
-                cpu_time: exit_owner.cpu_time(),
+                usage: ProcessUsage::new(
+                    exit_owner.cpu_time(),
+                    max_rss_kb,
+                    thr.proc_data.page_fault_count(),
+                    0,
+                ),
                 tid_lease: leader_tid_lease,
                 tgid_lease: thr.proc_data.take_tgid_lease(),
             },

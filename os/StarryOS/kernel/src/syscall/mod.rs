@@ -1128,11 +1128,12 @@ pub fn handle_syscall(
         Sysno::setns => sys_setns(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::exit => sys_exit(uctx.arg0() as _),
         Sysno::exit_group => sys_exit_group(uctx.arg0() as _),
-        Sysno::wait4 => sys_waitpid(
+        Sysno::wait4 => sys_wait4(
             current,
             uctx.arg0() as _,
             uctx.arg1() as _,
             uctx.arg2() as _,
+            uctx.arg3() as _,
         ),
         Sysno::waitid => sys_waitid(
             current,

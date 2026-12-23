@@ -7,7 +7,10 @@ use linux_raw_sys::general::{__kernel_old_timeval, RLIM_NLIMITS, RLIMIT_RTTIME, 
 use crate::{
     StarryError, StarryResult,
     mm::{UserPtr, VmPtr},
-    task::{ProcessData, Rlimit, TgidNumber, Thread, UserTaskRef, get_user_process_data_by_number},
+    task::{
+        ProcessData, ProcessUsage, Rlimit, TgidNumber, Thread, UserTaskRef,
+        get_user_process_data_by_number,
+    },
     time::TimeValueLike,
 };
 
@@ -68,6 +71,8 @@ struct Rusage {
     utime: TimeValue,
     stime: TimeValue,
     max_rss_kb: u64,
+    minflt: u64,
+    majflt: u64,
 }
 
 impl Rusage {
@@ -80,6 +85,8 @@ impl Rusage {
             utime,
             stime,
             max_rss_kb,
+            minflt: 0,
+            majflt: 0,
         })
     }
 
@@ -91,6 +98,8 @@ impl Rusage {
             utime,
             stime,
             max_rss_kb,
+            minflt: proc_data.page_fault_count(),
+            majflt: 0,
         }
     }
 
@@ -99,8 +108,29 @@ impl Rusage {
         Self {
             utime,
             stime,
-            max_rss_kb: 0,
+            max_rss_kb: proc_data.children_max_rss_kb(),
+            minflt: proc_data.children_min_flt(),
+            majflt: 0,
         }
+    }
+}
+
+impl From<ProcessUsage> for Rusage {
+    fn from(usage: ProcessUsage) -> Self {
+        let cpu_time = usage.cpu_time();
+        Self {
+            utime: cpu_time.user(),
+            stime: cpu_time.system(),
+            max_rss_kb: usage.max_rss_kb(),
+            minflt: usage.min_flt(),
+            majflt: usage.maj_flt(),
+        }
+    }
+}
+
+impl From<ProcessUsage> for rusage {
+    fn from(usage: ProcessUsage) -> Self {
+        Rusage::from(usage).into()
     }
 }
 
@@ -111,11 +141,13 @@ impl From<Rusage> for rusage {
         usage.ru_utime = __kernel_old_timeval::from_time_value(value.utime);
         usage.ru_stime = __kernel_old_timeval::from_time_value(value.stime);
         usage.ru_maxrss = value.max_rss_kb as _;
+        usage.ru_minflt = value.minflt as _;
+        usage.ru_majflt = value.majflt as _;
         usage
     }
 }
 
-fn write_rusage(
+pub(crate) fn write_rusage(
     current: &crate::task::UserTaskRef,
     user: *mut rusage,
     usage: rusage,

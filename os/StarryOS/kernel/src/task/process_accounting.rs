@@ -5,15 +5,16 @@ use alloc::sync::Arc;
 use alloc::sync::Weak;
 #[cfg(target_arch = "aarch64")]
 use core::sync::atomic::AtomicUsize;
-use core::sync::atomic::{AtomicU8, Ordering};
+use core::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 
+use ax_memory_addr::PAGE_SIZE_4K;
 use ax_runtime::{hal::time::TimeValue, task::runtime::service::SchedulerTickGate};
 use linux_raw_sys::general::RLIMIT_RTTIME;
 
 use super::{
     AlarmChange, AlarmToken, CpuTimeDelta, ITimerSetting, ITimerType, PendingTimerActions,
-    PosixTimerTable, ProcessCpuTimeAccounting, ProcessCpuTimeSnapshot, ProcessData,
-    ProcessTimerManager, SetITimerOutcome, get_task_by_number,
+    PosixTimerTable, ProcessCpuTime, ProcessCpuTimeAccounting, ProcessCpuTimeSnapshot, ProcessData,
+    ProcessTimerManager, ProcessUsage, SetITimerOutcome, get_task_by_number,
 };
 use crate::sync::{Mutex, RawSpinLock};
 
@@ -23,7 +24,13 @@ const CPU_INTERVAL_TIMER_MASK: u8 =
 /// Accounting state and timer tables shared by a thread group.
 pub(super) struct ProcessAccountingState {
     children_cpu_time: RawSpinLock<(TimeValue, TimeValue)>,
+    children_min_flt: AtomicU64,
+    children_max_rss_kb: AtomicU64,
     process_cpu_time: ProcessCpuTimeAccounting,
+    /// User page faults dispatched for this process. VenuOS does not yet
+    /// distinguish faults that need storage I/O, so all faults are reported
+    /// as minor faults.
+    page_faults: AtomicU64,
     interval_timers: Mutex<ProcessTimerManager>,
     active_interval_timers: AtomicU8,
     #[cfg(target_arch = "aarch64")]
@@ -39,7 +46,10 @@ impl ProcessAccountingState {
     pub(super) fn new() -> Self {
         Self {
             children_cpu_time: RawSpinLock::new((TimeValue::ZERO, TimeValue::ZERO)),
+            children_min_flt: AtomicU64::new(0),
+            children_max_rss_kb: AtomicU64::new(0),
             process_cpu_time: ProcessCpuTimeAccounting::new(),
+            page_faults: AtomicU64::new(0),
             interval_timers: Mutex::new(ProcessTimerManager::new()),
             active_interval_timers: AtomicU8::new(0),
             #[cfg(target_arch = "aarch64")]
@@ -122,11 +132,54 @@ impl ProcessData {
         *self.accounting.children_cpu_time.lock_irqsave()
     }
 
-    /// Adds a reaped child's CPU time to this process.
-    pub fn add_child_cpu_time(&self, utime: TimeValue, stime: TimeValue) {
+    /// Returns accumulated minor page faults of waited children.
+    pub fn children_min_flt(&self) -> u64 {
+        self.accounting.children_min_flt.load(Ordering::Relaxed)
+    }
+
+    /// Returns the peak resident set of waited children in KiB.
+    pub fn children_max_rss_kb(&self) -> u64 {
+        self.accounting.children_max_rss_kb.load(Ordering::Relaxed)
+    }
+
+    /// Adds a reaped child's resource usage to this process.
+    pub fn add_child_usage(&self, usage: ProcessUsage) {
         let mut time = self.accounting.children_cpu_time.lock_irqsave();
-        time.0 += utime;
-        time.1 += stime;
+        let cpu_time = usage.cpu_time();
+        time.0 += cpu_time.user();
+        time.1 += cpu_time.system();
+        drop(time);
+        self.accounting
+            .children_min_flt
+            .fetch_add(usage.min_flt(), Ordering::Relaxed);
+        self.accounting
+            .children_max_rss_kb
+            .fetch_max(usage.max_rss_kb(), Ordering::Relaxed);
+    }
+
+    /// Charges one user page fault to this process.
+    pub fn record_page_fault(&self) {
+        self.accounting.page_faults.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Returns the number of user page faults dispatched for this process.
+    pub fn page_fault_count(&self) -> u64 {
+        self.accounting.page_faults.load(Ordering::Relaxed)
+    }
+
+    /// Captures this process's current resource usage.
+    pub fn usage(&self) -> ProcessUsage {
+        let (utime, stime) = self.cpu_time();
+        let max_rss_kb = self
+            .pin_aspace()
+            .map(|mm| mm.lock().resident_hiwater_pages() * (PAGE_SIZE_4K as u64 / 1024))
+            .unwrap_or(0);
+        ProcessUsage::new(
+            ProcessCpuTime::new(utime, stime),
+            max_rss_kb,
+            self.page_fault_count(),
+            0,
+        )
     }
 
     pub(crate) fn cpu_time_snapshot(&self) -> ProcessCpuTimeSnapshot {

@@ -3,7 +3,7 @@
 use alloc::{sync::Arc, vec::Vec};
 
 use super::{
-    Cred, PidIdentity, PidIdentityId, PidView, Process, ProcessCpuTime, ProcessData, Tgid,
+    Cred, PidIdentity, PidIdentityId, PidView, Process, ProcessData, ProcessUsage, Tgid,
     TgidNumber, TidNumber, ZombieSnapshot, current_user_task,
 };
 use crate::{StarryError, StarryResult, task::ROOT_PID_NS};
@@ -64,7 +64,7 @@ pub(crate) fn publish_zombie(
 /// Reaps one exact generation. The leader TID and TGID leases are released
 /// only after topology retirement, outside its locks, so the number cannot be
 /// reused mid-retire.
-pub(crate) fn reap_process(process: &Arc<Process>) -> Option<ProcessCpuTime> {
+pub(crate) fn reap_process(process: &Arc<Process>) -> Option<ProcessUsage> {
     let identity = process.identity();
     let zombie = identity.claim_reap(process)?;
 
@@ -73,7 +73,7 @@ pub(crate) fn reap_process(process: &Arc<Process>) -> Option<ProcessCpuTime> {
 
     process.retire();
     identity.finish_reap();
-    let cpu_time = zombie.cpu_time;
+    let usage = zombie.usage;
     let tid_lease = zombie.tid_lease;
     let tgid_lease = zombie.tgid_lease;
     unsafe {
@@ -83,7 +83,7 @@ pub(crate) fn reap_process(process: &Arc<Process>) -> Option<ProcessCpuTime> {
     }
     tid_lease.release();
     tgid_lease.release();
-    Some(cpu_time)
+    Some(usage)
 }
 
 pub(crate) fn is_zombie_process(process: &Arc<Process>) -> bool {
@@ -208,7 +208,7 @@ mod reap_test_support {
                 ptrace_tracer: None,
                 is_clone_child: false,
                 wait_parent_tid: TidNumber::from(test_tgid.pid_number()),
-                cpu_time: ProcessCpuTime::default(),
+                usage: ProcessUsage::default(),
                 tid_lease,
                 tgid_lease,
             },
@@ -246,7 +246,7 @@ mod reap_test_support {
             .is_some_and(|registered| registered.id() == identity.id());
         let view_hidden = matches!(process_lookup, Err(StarryError::NoSuchProcess));
         let identity_hidden = matches!(identity_process_lookup, Err(StarryError::NoSuchProcess));
-        let reaped_once = *reaped_cpu_time.lock_irqsave() == Some(ProcessCpuTime::default());
+        let reaped_once = *reaped_cpu_time.lock_irqsave() == Some(ProcessUsage::default());
         group_and_session_number_retained && view_hidden && identity_hidden && reaped_once
     }
 
@@ -320,14 +320,14 @@ mod reap_test_support {
                 ptrace_tracer: None,
                 is_clone_child: false,
                 wait_parent_tid: TidNumber::from(parent.pid().pid_number()),
-                cpu_time: ProcessCpuTime::default(),
+                usage: ProcessUsage::default(),
                 tid_lease: child_tid,
                 tgid_lease: child_tgid,
             },
         );
         exit_path.complete();
 
-        let reaped = reap_process(&child) == Some(ProcessCpuTime::default());
+        let reaped = reap_process(&child) == Some(ProcessUsage::default());
         drop(child_identity);
         reaped && child.identity().id() == child_id
     }
@@ -379,14 +379,14 @@ mod tests {
                 ptrace_tracer: None,
                 is_clone_child: false,
                 wait_parent_tid: TidNumber::from(number),
-                cpu_time: ProcessCpuTime::default(),
+                usage: ProcessUsage::default(),
                 tid_lease: tid,
                 tgid_lease: tgid,
             },
         );
         exit_path.complete();
 
-        assert_eq!(reap_process(&process), Some(ProcessCpuTime::default()));
+        assert_eq!(reap_process(&process), Some(ProcessUsage::default()));
         assert!(namespace.lookup(number).is_some());
 
         drop(process);
@@ -441,7 +441,7 @@ mod tests {
                 ptrace_tracer: None,
                 is_clone_child: false,
                 wait_parent_tid: TidNumber::from(number),
-                cpu_time: ProcessCpuTime::default(),
+                usage: ProcessUsage::default(),
                 tid_lease: tid,
                 tgid_lease: tgid,
             },
@@ -452,7 +452,7 @@ mod tests {
             identity.has_role::<Tid>(),
             "a waitable zombie must own the leader TID role until reap"
         );
-        assert_eq!(reap_process(&process), Some(ProcessCpuTime::default()));
+        assert_eq!(reap_process(&process), Some(ProcessUsage::default()));
         assert!(!identity.has_role::<Tid>());
     }
 }

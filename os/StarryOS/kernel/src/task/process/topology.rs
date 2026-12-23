@@ -51,6 +51,57 @@ impl ProcessCpuTime {
     }
 }
 
+/// Resource usage retained across a process exit for `wait4(2)`.
+///
+/// CPU time is the accumulated user+system time of the exited thread group.
+/// `max_rss_kb` is the high-water resident set in Linux `ru_maxrss` units.
+/// The current implementation accounts all dispatched user page faults as
+/// minor faults; I/O-backed major faults are not distinguished yet.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct ProcessUsage {
+    cpu_time: ProcessCpuTime,
+    max_rss_kb: u64,
+    min_flt: u64,
+    maj_flt: u64,
+}
+
+impl ProcessUsage {
+    /// Creates a resource-usage snapshot.
+    pub const fn new(
+        cpu_time: ProcessCpuTime,
+        max_rss_kb: u64,
+        min_flt: u64,
+        maj_flt: u64,
+    ) -> Self {
+        Self {
+            cpu_time,
+            max_rss_kb,
+            min_flt,
+            maj_flt,
+        }
+    }
+
+    /// Returns the accumulated CPU time of the process.
+    pub const fn cpu_time(self) -> ProcessCpuTime {
+        self.cpu_time
+    }
+
+    /// Returns the peak resident set in KiB.
+    pub const fn max_rss_kb(self) -> u64 {
+        self.max_rss_kb
+    }
+
+    /// Returns the dispatched page-fault count (`ru_minflt`).
+    pub const fn min_flt(self) -> u64 {
+        self.min_flt
+    }
+
+    /// Returns the major-fault count (`ru_majflt`).
+    pub const fn maj_flt(self) -> u64 {
+        self.maj_flt
+    }
+}
+
 /// Unique ownership of the final process exit selected under the thread-group
 /// lock.
 ///

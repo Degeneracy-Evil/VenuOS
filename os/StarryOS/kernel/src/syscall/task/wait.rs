@@ -3,7 +3,7 @@ use alloc::{sync::Arc, vec::Vec};
 use bitflags::bitflags;
 use linux_raw_sys::general::{
     __WALL, __WCLONE, __WNOTHREAD, P_ALL, P_PGID, P_PID, P_PIDFD, WCONTINUED, WEXITED, WNOHANG,
-    WNOWAIT, WUNTRACED,
+    WNOWAIT, WUNTRACED, rusage,
 };
 use starry_signal::{SignalInfo, Signo};
 
@@ -12,12 +12,13 @@ use crate::{
     Errno, StarryError, StarryResult,
     file::{PidFd, get_file_like},
     mm::{VmMutPtr, VmPtr},
+    syscall::resources::write_rusage,
     task::{
         JobStatus, PgidNumber, PidIdentity, PidIdentityId, PidNumber, Process, ProcessGroup,
-        PtraceWaitAction, PtraceWaitStop, ROOT_PID_NS, Tgid, Tid, TidNumber, current_pid_view,
-        decode_wait_status, future::block_on_user, get_task_by_number, get_zombie_cred,
-        is_reaped_process, is_zombie_clone_child, is_zombie_process, processes, reap_process,
-        traced_zombies_for, wait_on_pollset, zombie_wait_parent_tid,
+        ProcessUsage, PtraceWaitAction, PtraceWaitStop, ROOT_PID_NS, Tgid, Tid, TidNumber,
+        current_pid_view, decode_wait_status, future::block_on_user, get_task_by_number,
+        get_zombie_cred, is_reaped_process, is_zombie_clone_child, is_zombie_process, processes,
+        reap_process, traced_zombies_for, wait_on_pollset, zombie_wait_parent_tid,
     },
 };
 
@@ -228,6 +229,17 @@ fn zombie_exit_code(child: &Arc<Process>) -> Option<i32> {
     is_zombie_process(child).then(|| child.exit_code())
 }
 
+fn write_wait_rusage(
+    current: &crate::task::UserTaskRef,
+    rusage: *mut rusage,
+    usage: ProcessUsage,
+) -> StarryResult<()> {
+    if let Some(user) = rusage.nullable() {
+        write_rusage(current, user, usage.into())?;
+    }
+    Ok(())
+}
+
 #[derive(Debug, Clone, Copy)]
 struct WaitChildFilter {
     wall: bool,
@@ -370,14 +382,15 @@ fn untraced_wait_avoids_root_pid_snapshot_for_test() -> bool {
     snapshot_calls == 0
 }
 
-pub fn sys_waitpid(
+pub fn sys_wait4(
     current: &crate::task::UserTaskRef,
     pid: i32,
     exit_code: *mut i32,
     options: u32,
+    rusage: *mut rusage,
 ) -> StarryResult<isize> {
     let options = WaitPidOptions::from_bits(options).ok_or(StarryError::InvalidInput)?;
-    info!("sys_waitpid <= pid: {pid:?}, options: {options:?}");
+    info!("sys_wait4 <= pid: {pid:?}, options: {options:?}");
 
     let curr = current;
     let thr = curr.as_thread();
@@ -423,9 +436,10 @@ pub fn sys_waitpid(
         // every wake; another thread can publish an eligible child while this
         // waiter is blocked.
         let children = candidate_scan.collect();
-        if let Some(stop) = children.iter().find_map(|child| {
+        if let Some((data, stop)) = children.iter().find_map(|child| {
             child.identity().live_data().and_then(|data| {
                 data.ptrace_wait_stop(target.ptrace_target_tid(child), PtraceWaitAction::Consume)
+                    .map(|stop| (data, stop))
             })
         }) {
             let wait_pid = visible_root_tid(stop.tid);
@@ -433,6 +447,7 @@ pub fn sys_waitpid(
             if let Some(exit_code) = exit_code.nullable() {
                 exit_code.vm_write(current, status)?;
             }
+            write_wait_rusage(current, rusage, data.usage())?;
             return Ok(Some(wait_pid as _));
         } else if let Some((child, child_exit_code)) = children
             .iter()
@@ -444,8 +459,9 @@ pub fn sys_waitpid(
                 exit_code.vm_write(current, child_exit_code)?;
             }
             let reported_pid = visible_process(child);
-            if let Some(cpu_time) = reap_process(child) {
-                proc_data.add_child_cpu_time(cpu_time.user(), cpu_time.system());
+            if let Some(usage) = reap_process(child) {
+                proc_data.add_child_usage(usage);
+                write_wait_rusage(current, rusage, usage)?;
                 return Ok(Some(reported_pid as _));
             }
         }
@@ -472,6 +488,7 @@ pub fn sys_waitpid(
                     if let Some(exit_code) = exit_code.nullable() {
                         exit_code.vm_write(current, raw)?;
                     }
+                    write_wait_rusage(current, rusage, cdata.usage())?;
                     cdata.take_job_status_if(want_stopped, want_continued);
                     return Ok(Some(visible_process(child) as _));
                 }
@@ -634,8 +651,8 @@ pub fn sys_waitid(
             if options.contains(WaitIdOptions::WNOWAIT) {
                 return Ok(Some(0));
             }
-            if let Some(cpu_time) = reap_process(child) {
-                proc_data.add_child_cpu_time(cpu_time.user(), cpu_time.system());
+            if let Some(usage) = reap_process(child) {
+                proc_data.add_child_usage(usage);
                 return Ok(Some(0));
             }
         }

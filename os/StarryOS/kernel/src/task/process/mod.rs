@@ -11,4 +11,4 @@ pub(crate) use relations::{
     ensure_session_capacity,
 };
 pub use session::Session;
-pub use topology::{Process, ProcessCpuTime, ThreadExit};
+pub use topology::{Process, ProcessCpuTime, ProcessUsage, ThreadExit};

@@ -20,7 +20,7 @@ use axpoll::IoEvents;
 use axpoll_set::PollSet;
 
 use super::{
-    Cred, Process, ProcessCpuTime, ProcessData, ProcessGroup, Session, UserTaskRef, WeakUserTaskRef,
+    Cred, Process, ProcessData, ProcessGroup, ProcessUsage, Session, UserTaskRef, WeakUserTaskRef,
 };
 use crate::{StarryError, StarryResult, sync::RawSpinLock};
 
@@ -744,7 +744,7 @@ pub(crate) struct ZombieSnapshot {
     pub(crate) ptrace_tracer: Option<PidSnapshot>,
     pub(crate) is_clone_child: bool,
     pub(crate) wait_parent_tid: TidNumber,
-    pub(crate) cpu_time: ProcessCpuTime,
+    pub(crate) usage: ProcessUsage,
     pub(crate) tid_lease: PidRoleLease<Tid>,
     pub(crate) tgid_lease: PidRoleLease<Tgid>,
 }
