@@ -84,7 +84,7 @@ impl PreparedUnshare {
                 nsproxy.unshare_ipc();
             }
             if flags & CLONE_NEWUSER != 0 {
-                nsproxy.unshare_user();
+                nsproxy.unshare_user(thread.cred().euid)?;
             }
             if flags & CLONE_NEWCGROUP != 0 {
                 nsproxy.unshare_cgroup(thread.proc_data.cgroup_node());
@@ -150,6 +150,9 @@ pub fn sys_unshare(current: &crate::task::UserTaskRef, flags: usize) -> crate::S
     let curr = current;
     let thread = curr.as_thread();
     check_namespace_creation(flags, thread)?;
+    if flags & CLONE_NEWUSER != 0 && thread.proc_data.proc.threads().len() > 1 {
+        return Err(crate::StarryError::InvalidInput);
+    }
 
     // Starry currently stores namespaces per process rather than per Linux
     // task. Serialize writers while all allocation and namespace cloning occur

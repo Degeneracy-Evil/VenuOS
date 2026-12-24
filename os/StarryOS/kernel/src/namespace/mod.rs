@@ -3,7 +3,7 @@ mod ipc;
 mod mnt;
 mod net;
 mod time;
-mod user;
+pub(crate) mod user;
 mod uts;
 
 use alloc::sync::Arc;
@@ -118,9 +118,10 @@ impl NsProxy {
         self.net_ns = Arc::new(RawSpinLock::new(new_inner));
     }
 
-    pub fn unshare_user(&mut self) {
-        let new_inner = self.user_ns.lock_irqsave().clone_ns();
+    pub fn unshare_user(&mut self, uid: u32) -> crate::StarryResult<()> {
+        let new_inner = UserNamespace::child(&self.user_ns, uid)?;
         self.user_ns = Arc::new(RawSpinLock::new(new_inner));
+        Ok(())
     }
 
     pub fn unshare_cgroup(&mut self, root: Arc<CgroupNode>) {

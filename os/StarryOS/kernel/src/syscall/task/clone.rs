@@ -397,39 +397,41 @@ impl CloneArgs {
         };
         let child_cgroup = cgroup_guard.cgroup();
         let mut entering_time_ns = None;
-        let mut prepared_nsproxy = (!flags.contains(CloneFlags::THREAD)).then(|| {
-            let mut nsproxy = old_proc_data.nsproxy.lock_irqsave().as_ref().clone();
-            if flags.contains(CloneFlags::NEWTIME) {
-                nsproxy.unshare_time();
-            }
-            // A shared address space retains the parent's clocks until exec.
-            if !flags.contains(CloneFlags::VM) && nsproxy.time_pending() {
-                nsproxy.time_ns = nsproxy.time_ns_for_children.clone();
-                entering_time_ns = Some(nsproxy.time_ns.clone());
-            }
-            if flags.contains(CloneFlags::NEWUTS) {
-                nsproxy.unshare_uts();
-            }
-            if flags.contains(CloneFlags::NEWIPC) {
-                nsproxy.unshare_ipc();
-            }
-            if flags.contains(CloneFlags::NEWNS) {
-                nsproxy.unshare_mnt();
-            }
-            if flags.contains(CloneFlags::NEWNET) {
-                nsproxy.unshare_net();
-            }
-            if flags.contains(CloneFlags::NEWUSER) {
-                nsproxy.unshare_user();
-            }
-            if flags.contains(CloneFlags::NEWCGROUP) {
-                nsproxy.unshare_cgroup(child_cgroup.clone());
-            }
-            if flags.contains(CloneFlags::NEWPID) {
-                nsproxy.pid_ns_for_children = target_pid_ns.clone();
-            }
-            nsproxy
-        });
+        let mut prepared_nsproxy = (!flags.contains(CloneFlags::THREAD))
+            .then(|| {
+                let mut nsproxy = old_proc_data.nsproxy.lock_irqsave().as_ref().clone();
+                if flags.contains(CloneFlags::NEWTIME) {
+                    nsproxy.unshare_time();
+                }
+                // A shared address space retains the parent's clocks until exec.
+                if !flags.contains(CloneFlags::VM) && nsproxy.time_pending() {
+                    nsproxy.time_ns = nsproxy.time_ns_for_children.clone();
+                    entering_time_ns = Some(nsproxy.time_ns.clone());
+                }
+                if flags.contains(CloneFlags::NEWUTS) {
+                    nsproxy.unshare_uts();
+                }
+                if flags.contains(CloneFlags::NEWIPC) {
+                    nsproxy.unshare_ipc();
+                }
+                if flags.contains(CloneFlags::NEWNS) {
+                    nsproxy.unshare_mnt();
+                }
+                if flags.contains(CloneFlags::NEWNET) {
+                    nsproxy.unshare_net();
+                }
+                if flags.contains(CloneFlags::NEWUSER) {
+                    nsproxy.unshare_user(curr_thread.cred().euid)?;
+                }
+                if flags.contains(CloneFlags::NEWCGROUP) {
+                    nsproxy.unshare_cgroup(child_cgroup.clone());
+                }
+                if flags.contains(CloneFlags::NEWPID) {
+                    nsproxy.pid_ns_for_children = target_pid_ns.clone();
+                }
+                Ok::<_, crate::StarryError>(nsproxy)
+            })
+            .transpose()?;
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = ids_ns_timer {
             timer.finish(Stage::CloneIdsNs, prof_key);

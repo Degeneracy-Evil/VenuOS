@@ -211,60 +211,41 @@ fn commit_cred_with_id_rules(thread: &crate::task::Thread, new: crate::task::Cre
     });
 }
 
-fn user_ns_overflow_uid(current: &crate::task::UserTaskRef) -> u32 {
-    let curr = current;
-    let nsproxy = curr.as_thread().proc_data.namespace_snapshot();
-    let ns = nsproxy.user_ns.lock_irqsave();
-    if ns.is_root || ns.uid_mapped {
-        return 0;
-    }
-    65534
+fn local_id_authority(thread: &crate::task::Thread, uid: u32) -> bool {
+    let ns = thread.proc_data.namespace_snapshot();
+    !ns.in_initial_user_ns() && ns.user_ns.lock_irqsave().can_set_local_ids(uid)
 }
 
-fn user_ns_overflow_gid(current: &crate::task::UserTaskRef) -> u32 {
-    let curr = current;
-    let nsproxy = curr.as_thread().proc_data.namespace_snapshot();
-    let ns = nsproxy.user_ns.lock_irqsave();
-    if ns.is_root || ns.gid_mapped {
-        return 0;
+fn id_map(current: &crate::task::UserTaskRef, gid: bool) -> crate::namespace::user::IdMap {
+    let ns = current.as_thread().proc_data.namespace_snapshot();
+    if ns.in_initial_user_ns() {
+        return Default::default();
     }
-    65534
+    ns.user_ns.lock_irqsave().map(gid)
 }
 
 pub fn sys_getuid(current: &crate::task::UserTaskRef) -> crate::StarryResult<isize> {
-    let overflow = user_ns_overflow_uid(current);
-    if overflow != 0 {
-        return Ok(overflow as isize);
-    }
+    let map = id_map(current, false);
     let cred = current.as_thread().cred();
-    Ok(cred.uid as isize)
+    Ok(map.visible(cred.uid) as isize)
 }
 
 pub fn sys_geteuid(current: &crate::task::UserTaskRef) -> crate::StarryResult<isize> {
-    let overflow = user_ns_overflow_uid(current);
-    if overflow != 0 {
-        return Ok(overflow as isize);
-    }
+    let map = id_map(current, false);
     let cred = current.as_thread().cred();
-    Ok(cred.euid as isize)
+    Ok(map.visible(cred.euid) as isize)
 }
 
 pub fn sys_getgid(current: &crate::task::UserTaskRef) -> crate::StarryResult<isize> {
-    let overflow = user_ns_overflow_gid(current);
-    if overflow != 0 {
-        return Ok(overflow as isize);
-    }
+    let map = id_map(current, true);
     let cred = current.as_thread().cred();
-    Ok(cred.gid as isize)
+    Ok(map.visible(cred.gid) as isize)
 }
 
 pub fn sys_getegid(current: &crate::task::UserTaskRef) -> crate::StarryResult<isize> {
-    let overflow = user_ns_overflow_gid(current);
-    if overflow != 0 {
-        return Ok(overflow as isize);
-    }
+    let map = id_map(current, true);
     let cred = current.as_thread().cred();
-    Ok(cred.egid as isize)
+    Ok(map.visible(cred.egid) as isize)
 }
 
 pub fn sys_getresuid(
@@ -273,17 +254,11 @@ pub fn sys_getresuid(
     euid: *mut u32,
     suid: *mut u32,
 ) -> crate::StarryResult<isize> {
-    let overflow = user_ns_overflow_uid(current);
-    if overflow != 0 {
-        ruid.vm_write(current, overflow)?;
-        euid.vm_write(current, overflow)?;
-        suid.vm_write(current, overflow)?;
-        return Ok(0);
-    }
+    let map = id_map(current, false);
     let cred = current.as_thread().cred();
-    ruid.vm_write(current, cred.uid)?;
-    euid.vm_write(current, cred.euid)?;
-    suid.vm_write(current, cred.suid)?;
+    ruid.vm_write(current, map.visible(cred.uid))?;
+    euid.vm_write(current, map.visible(cred.euid))?;
+    suid.vm_write(current, map.visible(cred.suid))?;
     Ok(0)
 }
 
@@ -293,17 +268,11 @@ pub fn sys_getresgid(
     egid: *mut u32,
     sgid: *mut u32,
 ) -> crate::StarryResult<isize> {
-    let overflow = user_ns_overflow_gid(current);
-    if overflow != 0 {
-        rgid.vm_write(current, overflow)?;
-        egid.vm_write(current, overflow)?;
-        sgid.vm_write(current, overflow)?;
-        return Ok(0);
-    }
+    let map = id_map(current, true);
     let cred = current.as_thread().cred();
-    rgid.vm_write(current, cred.gid)?;
-    egid.vm_write(current, cred.egid)?;
-    sgid.vm_write(current, cred.sgid)?;
+    rgid.vm_write(current, map.visible(cred.gid))?;
+    egid.vm_write(current, map.visible(cred.egid))?;
+    sgid.vm_write(current, map.visible(cred.sgid))?;
     Ok(0)
 }
 
@@ -318,10 +287,14 @@ pub fn sys_setresuid(
     debug!("sys_setresuid <= ruid: {ruid}, euid: {euid}, suid: {suid}");
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, false);
+    let ruid = map.change(ruid)?;
+    let euid = map.change(euid)?;
+    let suid = map.change(suid)?;
     let old = thread.cred();
     let mut new = (*old).clone();
 
-    if old.has_cap_setuid() {
+    if old.has_cap_setuid() || local_id_authority(thread, old.euid) {
         // Privileged: arbitrary values allowed.
         if ruid != NOCHG {
             new.uid = ruid;
@@ -374,10 +347,14 @@ pub fn sys_setresgid(
     debug!("sys_setresgid <= rgid: {rgid}, egid: {egid}, sgid: {sgid}");
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, true);
+    let rgid = map.change(rgid)?;
+    let egid = map.change(egid)?;
+    let sgid = map.change(sgid)?;
     let old = thread.cred();
     let mut new = (*old).clone();
 
-    if old.has_cap_setgid() {
+    if old.has_cap_setgid() || local_id_authority(thread, old.euid) {
         if rgid != NOCHG {
             new.gid = rgid;
         }
@@ -429,10 +406,12 @@ pub fn sys_setuid(current: &crate::task::UserTaskRef, uid: u32) -> crate::Starry
     }
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, false);
+    let uid = map.change(uid)?;
     let old = thread.cred();
     let mut new = (*old).clone();
 
-    if old.has_cap_setuid() {
+    if old.has_cap_setuid() || local_id_authority(thread, old.euid) {
         // Privileged: sets uid, euid, suid ALL (irreversible).
         new.uid = uid;
         new.euid = uid;
@@ -462,10 +441,12 @@ pub fn sys_setgid(current: &crate::task::UserTaskRef, gid: u32) -> crate::Starry
     }
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, true);
+    let gid = map.change(gid)?;
     let old = thread.cred();
     let mut new = (*old).clone();
 
-    if old.has_cap_setgid() {
+    if old.has_cap_setgid() || local_id_authority(thread, old.euid) {
         new.gid = gid;
         new.egid = gid;
         new.sgid = gid;
@@ -495,10 +476,13 @@ pub fn sys_setreuid(
     debug!("sys_setreuid <= ruid: {ruid}, euid: {euid}");
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, false);
+    let ruid = map.change(ruid)?;
+    let euid = map.change(euid)?;
     let old = thread.cred();
     let mut new = (*old).clone();
 
-    if old.has_cap_setuid() {
+    if old.has_cap_setuid() || local_id_authority(thread, old.euid) {
         if ruid != NOCHG {
             new.uid = ruid;
         }
@@ -547,10 +531,13 @@ pub fn sys_setregid(
     debug!("sys_setregid <= rgid: {rgid}, egid: {egid}");
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, true);
+    let rgid = map.change(rgid)?;
+    let egid = map.change(egid)?;
     let old = thread.cred();
     let mut new = (*old).clone();
 
-    if old.has_cap_setgid() {
+    if old.has_cap_setgid() || local_id_authority(thread, old.euid) {
         if rgid != NOCHG {
             new.gid = rgid;
         }
@@ -601,8 +588,10 @@ pub fn sys_setfsuid(current: &crate::task::UserTaskRef, fsuid: u32) -> crate::St
     debug!("sys_setfsuid <= fsuid: {fsuid}");
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, false);
     let old = thread.cred();
-    let prev_fsuid = old.fsuid;
+    let prev_fsuid = map.visible(old.fsuid);
+    let fsuid = map.global(fsuid).unwrap_or(NOCHG);
 
     // (uid_t)-1 = query-only: don't change, just return prev.
     if fsuid == NOCHG {
@@ -613,6 +602,7 @@ pub fn sys_setfsuid(current: &crate::task::UserTaskRef, fsuid: u32) -> crate::St
     // previous fsuid (never reports error). Unprivileged callers may only set
     // fsuid to one of {uid, euid, suid, fsuid}; CAP_SETUID allows arbitrary.
     let allowed = old.has_cap_setuid()
+        || local_id_authority(thread, old.euid)
         || fsuid == old.uid
         || fsuid == old.euid
         || fsuid == old.suid
@@ -635,14 +625,17 @@ pub fn sys_setfsgid(current: &crate::task::UserTaskRef, fsgid: u32) -> crate::St
     debug!("sys_setfsgid <= fsgid: {fsgid}");
     let thread = current;
     let thread = thread.as_thread();
+    let map = id_map(current, true);
     let old = thread.cred();
-    let prev_fsgid = old.fsgid;
+    let prev_fsgid = map.visible(old.fsgid);
+    let fsgid = map.global(fsgid).unwrap_or(NOCHG);
 
     if fsgid == NOCHG {
         return Ok(prev_fsgid as isize);
     }
 
     let allowed = old.has_cap_setgid()
+        || local_id_authority(thread, old.euid)
         || fsgid == old.gid
         || fsgid == old.egid
         || fsgid == old.sgid
@@ -679,7 +672,9 @@ pub fn sys_getgroups(
         return Err(StarryError::InvalidInput);
     }
     if ngroups > 0 {
-        vm_write_slice(current, list, &cred.groups)?;
+        let map = id_map(current, true);
+        let ids: Vec<_> = cred.groups.iter().map(|id| map.visible(*id)).collect();
+        vm_write_slice(current, list, &ids)?;
     }
     Ok(ngroups as isize)
 }
@@ -697,11 +692,17 @@ pub fn sys_setgroups(
     let thread = thread.as_thread();
     let old = thread.cred();
 
-    if !old.has_cap_setgid() {
+    if !old.has_cap_setgid() && !local_id_authority(thread, old.euid) {
         return Err(StarryError::OperationNotPermitted);
     }
     // Linux 3.19+: writing "deny" to /proc/self/setgroups prevents setgroups(2).
-    if thread.setgroups_deny() {
+    if !thread
+        .proc_data
+        .namespace_snapshot()
+        .user_ns
+        .lock_irqsave()
+        .may_setgroups()
+    {
         return Err(StarryError::OperationNotPermitted);
     }
     // Linux declares this syscall argument as `int`. Its generated syscall
@@ -712,13 +713,14 @@ pub fn sys_setgroups(
     }
     let size = size as usize;
 
+    let map = id_map(current, true);
     let groups = if size > 0 {
         let mut buf: Vec<MaybeUninit<u32>> = vec![MaybeUninit::uninit(); size];
         vm_read_slice(current, list, &mut buf)?;
         // SAFETY: vm_read_slice filled all elements with data from user space.
         buf.into_iter()
-            .map(|v| unsafe { v.assume_init() })
-            .collect()
+            .map(|v| map.global(unsafe { v.assume_init() }))
+            .collect::<crate::StarryResult<Vec<_>>>()?
     } else {
         Vec::new()
     };
@@ -845,7 +847,9 @@ pub fn sys_sysinfo(
     );
 
     // sysinfo rounds any fractional second up, unlike /proc/uptime.
-    kinfo.uptime = uptime.as_secs().saturating_add(u64::from(uptime.subsec_nanos() != 0)) as _;
+    kinfo.uptime = uptime
+        .as_secs()
+        .saturating_add(u64::from(uptime.subsec_nanos() != 0)) as _;
     kinfo.totalram = total as _;
     kinfo.freeram = free as _;
     kinfo.procs = processes().len() as _;
