@@ -116,6 +116,13 @@ impl InodeLifetime {
     }
 
     /// Inspect while retaining the same allocation across any cold table read.
+    pub(crate) fn flags(&self) -> rsext4::Ext4Result<rsext4::InodeFlags> {
+        if let Some(flags) = self.filesystem.inode_metadata.try_flags(self.number)? {
+            return Ok(flags);
+        }
+        Ok(self.metadata()?.flags)
+    }
+
     pub(crate) fn metadata(&self) -> rsext4::Ext4Result<rsext4::InodeInfo> {
         self.filesystem.read_live_inode_info(self.number)
     }

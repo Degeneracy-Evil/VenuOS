@@ -1287,7 +1287,19 @@ impl CachedFile {
             })?;
         }
 
-        let mut scratch = PageCache::new()?;
+        // This private staging area never escapes the writer. No page owner,
+        // frame mutex or cache charge is needed for an ordinary short write.
+        let mut small = [0u8; 1024];
+        let mut large = Vec::new();
+        let scratch: &mut [u8] = if buf.remaining() <= small.len() {
+            &mut small
+        } else {
+            large
+                .try_reserve_exact(PAGE_SIZE)
+                .map_err(|_| VfsError::NoMemory)?;
+            large.resize(PAGE_SIZE, 0);
+            &mut large
+        };
         let mut written = 0;
         let mut current = offset;
         while current < end && buf.remaining() > 0 {
@@ -1295,10 +1307,12 @@ impl CachedFile {
                 u32::try_from(current / PAGE_SIZE as u64).map_err(|_| VfsError::FileTooLarge)?;
             let page_start = pn as u64 * PAGE_SIZE as u64;
             let page_offset = (current - page_start) as usize;
-            let chunk_len =
-                ((PAGE_SIZE - page_offset).min(buf.remaining())).min((end - current) as usize);
+            let chunk_len = (PAGE_SIZE - page_offset)
+                .min(buf.remaining())
+                .min((end - current) as usize)
+                .min(scratch.len());
             let n = buf
-                .read(&mut scratch.data()[..chunk_len])
+                .read(&mut scratch[..chunk_len])
                 .map_err(crate::io_error_to_vfs_error)?;
             if n == 0 {
                 break;
@@ -1310,7 +1324,7 @@ impl CachedFile {
                 file.record_cached_write(current, n as u64)?;
             }
             self.with_page_or_insert(file, pn, read_backing, |page, _| {
-                page.data()[page_offset..page_offset + n].copy_from_slice(&scratch.data()[..n]);
+                page.data()[page_offset..page_offset + n].copy_from_slice(&scratch[..n]);
                 if !self.in_memory {
                     if !page.dirty {
                         super::page::account_io(0, PAGE_SIZE);

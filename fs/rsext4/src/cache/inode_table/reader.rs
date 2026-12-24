@@ -34,13 +34,21 @@ impl InodeCacheReader {
     /// Copies an existing inode without allocation, waiting, loading or I/O.
     /// The caller must separately retain the inode's allocation lifetime.
     pub fn try_get(&self, inode: InodeNumber) -> Option<Ext4Inode> {
+        self.try_inspect(inode, |entry| *entry)
+    }
+
+    pub(crate) fn try_inspect<T>(
+        &self,
+        inode: InodeNumber,
+        inspect: impl FnOnce(&Ext4Inode) -> T,
+    ) -> Option<T> {
         let entries = self.shared.entries.try_lock()?;
         if !self.shared.alive.load(Ordering::Acquire)
             || self.shared.paused.load(Ordering::Acquire) != 0
         {
             return None;
         }
-        entries.get(&inode).map(|cached| cached.inode)
+        entries.get(&inode).map(|cached| inspect(&cached.inode))
     }
 }
 

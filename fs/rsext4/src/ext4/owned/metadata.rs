@@ -68,6 +68,19 @@ impl InodeMetadataReader {
             .transpose()
     }
 
+    /// Inspect user-visible flags under the same cache guard as try_get.
+    /// As with try_get, the caller retains the inode allocation lifetime.
+    pub fn try_flags(&self, number: InodeNumber) -> Ext4Result<Option<InodeFlags>> {
+        self.cache
+            .try_inspect(number, |inode| {
+                inode.device_number()?;
+                Ok(InodeFlags::from_bits_retain(
+                    inode.i_flags & Ext4Inode::EXT4_FL_USER_VISIBLE,
+                ))
+            })
+            .transpose()
+    }
+
     /// Returns the validated filesystem block size captured after mounting.
     pub fn block_size(&self) -> u32 {
         self.layout.block_size

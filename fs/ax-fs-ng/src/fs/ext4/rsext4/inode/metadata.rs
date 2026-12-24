@@ -46,9 +46,9 @@ impl NodeOps for Inode {
     }
 
     fn inode_attributes(&self) -> VfsResult<Option<axfs_ng_vfs::InodeAttributes>> {
-        let inode = self.lifetime.metadata().map_err(into_vfs_err)?;
+        let flags = self.lifetime.flags().map_err(into_vfs_err)?;
         Ok(Some(axfs_ng_vfs::InodeAttributes::from_bits_truncate(
-            inode.flags.bits(),
+            flags.bits(),
         )))
     }
 
@@ -120,7 +120,7 @@ impl NodeOps for Inode {
     }
 
     fn writeback_policy(&self) -> VfsResult<WritebackPolicy> {
-        let flags = self.lifetime.metadata().map_err(into_vfs_err)?.flags;
+        let flags = self.lifetime.flags().map_err(into_vfs_err)?;
         let mut policy = WritebackPolicy::empty();
         policy.set(
             WritebackPolicy::SYNCHRONOUS,
