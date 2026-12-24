@@ -67,6 +67,10 @@ impl CachedPages {
             .map(|page| CachedPageMut::new(page, &self.dirty_count, PhantomData))
     }
 
+    pub(super) fn demote(&mut self, number: u32) {
+        self.pages.demote(&number);
+    }
+
     pub(super) fn peek_lru(&self) -> Option<(&u32, &PageCache)> {
         self.pages.peek_lru()
     }

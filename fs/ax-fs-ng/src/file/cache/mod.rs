@@ -32,7 +32,7 @@ use pages::CachedPages;
 pub(crate) use prefetch::start_background_readahead;
 use readahead::ReadAheadState;
 #[cfg(all(feature = "vfs", feature = "ext4"))]
-pub(crate) use reclaim::prune_cached_files;
+pub use reclaim::prune_cached_files;
 #[cfg(feature = "vfs")]
 pub use reclaim::{page_cache_reclaim, sync_all_cached_files, sync_filesystem_cached_files};
 #[cfg(feature = "vfs")]
@@ -1303,6 +1303,21 @@ impl CachedFile {
             return Ok(alloc::vec::Vec::new());
         }
         self.shared.writeback()
+    }
+
+    /// Demote cached pages without faulting, writing or evicting them.
+    pub fn mark_cold(&self, start: u64, end: u64) -> VfsResult<()> {
+        let numbers = self.cached_pages_in(start, end)?;
+        let mut cache = self.shared.page_cache.lock();
+        for number in numbers {
+            cache.demote(number);
+        }
+        Ok(())
+    }
+
+    /// Serialize against any active writeback round without dirtying pages.
+    pub fn wait_for_writeback(&self) {
+        drop(self.shared.writeback_lock.lock());
     }
 
     pub fn writeback_pages(&self, pns: &[u32]) -> VfsResult<()> {

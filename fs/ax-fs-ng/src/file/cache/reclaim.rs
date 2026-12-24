@@ -273,7 +273,7 @@ pub fn sync_filesystem_cached_files(filesystem: &dyn axfs_ng_vfs::FilesystemOps)
     )
 }
 
-pub(crate) fn prune_cached_files() {
+pub fn prune_cached_files() {
     GLOBAL_CACHED_FILES.prune(&super::CACHED_FILE_BY_INODE);
 }
 

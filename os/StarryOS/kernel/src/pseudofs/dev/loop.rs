@@ -1,7 +1,7 @@
 use core::{
     any::Any,
     mem::offset_of,
-    sync::atomic::{AtomicU32, Ordering},
+    sync::atomic::{AtomicU32, AtomicU64, Ordering},
 };
 
 use ax_fs_ng::vfs::FileBackend;
@@ -27,6 +27,102 @@ use crate::{
     pseudofs::{DeviceMmap, DeviceOps},
     sync::Mutex,
 };
+
+pub(crate) const LOOP_COUNT: usize = 16;
+
+struct LoopStats {
+    timing: crate::sync::RawSpinLock<LoopTiming>,
+    reads: AtomicU64,
+    sectors_read: AtomicU64,
+    writes: AtomicU64,
+    sectors_written: AtomicU64,
+    flushes: AtomicU64,
+}
+
+static STATS: [LoopStats; LOOP_COUNT] = [const {
+    LoopStats {
+        timing: crate::sync::RawSpinLock::new(LoopTiming {
+            active: 0,
+            since: 0,
+            busy: 0,
+            weighted: 0,
+            elapsed: [0; 3],
+        }),
+        reads: AtomicU64::new(0),
+        sectors_read: AtomicU64::new(0),
+        writes: AtomicU64::new(0),
+        sectors_written: AtomicU64::new(0),
+        flushes: AtomicU64::new(0),
+    }
+}; LOOP_COUNT];
+
+struct LoopTiming {
+    active: u64,
+    since: u64,
+    busy: u64,
+    weighted: u64,
+    elapsed: [u64; 3],
+}
+
+impl LoopTiming {
+    fn update(&mut self) -> u64 {
+        let now = ax_runtime::hal::time::monotonic_time().as_nanos() as u64;
+        let span = now.saturating_sub(self.since);
+        if self.active != 0 {
+            self.busy += span;
+            self.weighted += span * self.active;
+        }
+        self.since = now;
+        now
+    }
+}
+
+/// Include failed requests in busy time and handle overlapping I/O once.
+struct LoopRequest(&'static LoopStats, usize, u64);
+
+impl LoopRequest {
+    fn begin(index: u32, kind: usize) -> Self {
+        let stats = &STATS[index as usize];
+        let mut time = stats.timing.lock_irqsave();
+        let start = time.update();
+        time.active += 1;
+        Self(stats, kind, start)
+    }
+}
+
+impl Drop for LoopRequest {
+    fn drop(&mut self) {
+        let mut time = self.0.timing.lock_irqsave();
+        let end = time.update();
+        time.active -= 1;
+        time.elapsed[self.1] += end.saturating_sub(self.2);
+    }
+}
+
+pub(crate) fn stat_line(index: usize) -> alloc::string::String {
+    let s = &STATS[index];
+    let (elapsed, active, busy, weighted) = {
+        let mut t = s.timing.lock_irqsave();
+        t.update();
+        (t.elapsed, t.active, t.busy, t.weighted)
+    };
+    // Linux diskstats uses 512-byte sectors and milliseconds.
+    let ms = |ns: u64| ns / 1_000_000;
+    alloc::format!(
+        "{} 0 {} {} {} 0 {} {} {} {} {} 0 0 0 0 {} {}\n",
+        s.reads.load(Ordering::Relaxed),
+        s.sectors_read.load(Ordering::Relaxed),
+        ms(elapsed[0]),
+        s.writes.load(Ordering::Relaxed),
+        s.sectors_written.load(Ordering::Relaxed),
+        ms(elapsed[1]),
+        active,
+        ms(busy),
+        ms(weighted),
+        s.flushes.load(Ordering::Relaxed),
+        ms(elapsed[2])
+    )
+}
 
 fn vm_error_to_vfs(error: starry_vm::VmError) -> VfsError {
     crate::StarryError::from(error).into()
@@ -175,14 +271,27 @@ impl DeviceOps for LoopDevice {
     }
 
     fn sync(&self, data_only: bool) -> VfsResult<()> {
-        self.clone_file()?.sync(data_only)
+        let _request = LoopRequest::begin(self.number, 2);
+        self.clone_file()?.sync(data_only)?;
+        STATS[self.number as usize]
+            .flushes
+            .fetch_add(1, Ordering::Relaxed);
+        Ok(())
     }
 
     fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
-        self.clone_file()?.read_at(buf, offset)
+        let _request = LoopRequest::begin(self.number, 0);
+        let n = self.clone_file()?.read_at(buf, offset)?;
+        let stats = &STATS[self.number as usize];
+        stats.reads.fetch_add(1, Ordering::Relaxed);
+        stats
+            .sectors_read
+            .fetch_add(n.div_ceil(512) as u64, Ordering::Relaxed);
+        Ok(n)
     }
 
     fn write_at(&self, buf: &[u8], offset: u64) -> VfsResult<usize> {
+        let _request = LoopRequest::begin(self.number, 1);
         let file = {
             let state = self.state.lock();
             let binding = state.binding()?;
@@ -191,7 +300,13 @@ impl DeviceOps for LoopDevice {
             }
             binding.file.clone()
         };
-        file.write_at(buf, offset)
+        let n = file.write_at(buf, offset)?;
+        let stats = &STATS[self.number as usize];
+        stats.writes.fetch_add(1, Ordering::Relaxed);
+        stats
+            .sectors_written
+            .fetch_add(n.div_ceil(512) as u64, Ordering::Relaxed);
+        Ok(n)
     }
 
     fn open(&self, exclusive: bool) -> VfsResult<()> {

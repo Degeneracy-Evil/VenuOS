@@ -571,19 +571,31 @@ pub fn sys_sync_file_range(fd: c_int, offset: i64, nbytes: i64, flags: u32) -> S
     if (flags & !SYNC_FILE_RANGE_ALL) != 0 {
         return Err(StarryError::from(Errno::EINVAL));
     }
-    // sync_file_range(2) is an advisory hint to initiate writeback for a
-    // byte range. Until range-based writeback is implemented, keep this as
-    // a no-op after basic fd validation rather than turning it into a
-    // stronger whole-file fdatasync-style flush (matches the advisory
-    // nature documented in the man page). Invalid fds still surface the
-    // underlying error (EBADF). Directory fds are accepted to match fsync.
-    if !any
-        .downcast_ref::<File>()
-        .is_some_and(|file| file.inner().location().node_type() == NodeType::RegularFile)
-        && any.downcast_ref::<Directory>().is_none()
-        && any.downcast_ref::<Memfd>().is_none()
-    {
-        return Err(StarryError::from(Errno::ESPIPE));
+    if let Some(file) = any.downcast_ref::<File>() {
+        if file.inner().location().node_type() != NodeType::RegularFile {
+            return Err(Errno::ESPIPE.into());
+        }
+        let end = if nbytes == 0 {
+            i64::MAX
+        } else {
+            offset
+                .checked_add(nbytes)
+                .ok_or(StarryError::InvalidInput)?
+        };
+        // Page writeback is synchronous. Waiting alone should serialize
+        // against in-flight writeback without initiating new I/O.
+        if let ax_fs_ng::vfs::FileBackend::Cached(cache) = file.inner().backend()? {
+            if flags & SYNC_FILE_RANGE_WRITE != 0 {
+                let first = (offset as u64 / 4096).min(u32::MAX as u64) as u32;
+                let last = (end as u64).div_ceil(4096).min(u32::MAX as u64) as u32;
+                let pages = cache.dirty_pages_in_range(first, last)?;
+                cache.writeback_pages(&pages)?;
+            } else if flags != 0 {
+                cache.wait_for_writeback();
+            }
+        }
+    } else if any.downcast_ref::<Directory>().is_none() && any.downcast_ref::<Memfd>().is_none() {
+        return Err(Errno::ESPIPE.into());
     }
     Ok(0)
 }

@@ -838,7 +838,7 @@ fn builder(fs: Arc<SimpleFs>, root_mount_device: u64) -> DirMaker {
     root.add("dri", SimpleDir::new_maker(fs.clone(), Arc::new(dri_dir)));
 
     // Loop devices (major 7, minor = device index)
-    for i in 0..16 {
+    for i in 0..r#loop::LOOP_COUNT as u32 {
         let dev_id = DeviceId::new(7, i);
         root.add(
             format!("loop{i}"),

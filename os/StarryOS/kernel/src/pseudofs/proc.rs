@@ -1564,6 +1564,34 @@ impl ProcMemFile {
     }
 }
 
+struct ProcPagemap(ProcMemFile);
+
+impl DirectRwFsFileOps for ProcPagemap {
+    fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
+        self.0.check_access()?;
+        if !offset.is_multiple_of(8) || !buf.len().is_multiple_of(8) {
+            return Err(VfsError::InvalidInput);
+        }
+        let user = current_user_task();
+        let thread = user.as_thread();
+        let privileged = thread.cred().has_cap_sys_admin()
+            && thread.proc_data.namespace_snapshot().in_initial_user_ns();
+        let pin = self.0.proc_data.pin_aspace().map_err(VfsError::from)?;
+        let mut vpn = offset / 8;
+        let end = pin.lock().end().as_usize() as u64 / 4096;
+        let count = buf.len().min(end.saturating_sub(vpn) as usize * 8);
+        for chunk in buf[..count].chunks_mut(4096) {
+            let mm = pin.lock();
+            for word in chunk.chunks_exact_mut(8) {
+                let va = VirtAddr::from_usize(vpn as usize * 4096);
+                word.copy_from_slice(&mm.pagemap_entry(va, privileged).to_ne_bytes());
+                vpn += 1;
+            }
+        }
+        Ok(count)
+    }
+}
+
 impl DirectRwFsFileOps for ProcMemFile {
     fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
         self.check_access()?;
@@ -1625,6 +1653,7 @@ impl SimpleDirOps for ThreadDir {
                 "task",
                 "maps",
                 "smaps",
+                "pagemap",
                 "mem",
                 "auxv",
                 "mounts",
@@ -1752,6 +1781,14 @@ impl SimpleDirOps for ThreadDir {
                 )
                 .into()
             }
+            "pagemap" => SpecialFsFile::new_regular_with_perm(
+                fs,
+                ProcPagemap(ProcMemFile {
+                    proc_data: task.as_thread().proc_data.clone(),
+                }),
+                NodePermission::from_bits_truncate(0o400),
+            )
+            .into(),
             "mem" => SpecialFsFile::new_regular_with_perm(
                 fs,
                 ProcMemFile {
@@ -2776,6 +2813,38 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         // JVMs as a preflight check; its absence (ENOENT) trips those checks.
         sys.add("vm", {
             let mut vm = DirMapping::new();
+            vm.add(
+                "drop_caches",
+                SimpleFile::new_sysctl(
+                    fs.clone(),
+                    RwFile::new(|req| {
+                        let SimpleFileOperation::Write(data) = req else {
+                            return Err(VfsError::PermissionDenied);
+                        };
+                        let user = current_user_task();
+                        let thread = user.as_thread();
+                        if !thread.cred().has_cap_sys_admin()
+                            || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+                        {
+                            return Err(VfsError::OperationNotPermitted);
+                        }
+                        let mask = core::str::from_utf8(data)
+                            .ok()
+                            .and_then(|s| s.trim().parse::<u8>().ok())
+                            .filter(|m| (1..=4).contains(m))
+                            .ok_or(VfsError::InvalidInput)?;
+                        // Reuse pressure reclaim, which skips dirty or pinned pages.
+                        if mask & 1 != 0 {
+                            ax_fs_ng::file::page_cache_reclaim(usize::MAX / 4);
+                        }
+                        #[cfg(feature = "ext4")]
+                        if mask & 2 != 0 {
+                            ax_fs_ng::file::prune_cached_files();
+                        }
+                        Ok(None::<Vec<u8>>)
+                    }),
+                ),
+            );
             vm.add(
                 "overcommit_memory",
                 SimpleFile::new_regular(fs.clone(), || Ok("0\n")),

@@ -77,6 +77,26 @@ pub fn new_sysfs() -> Filesystem {
 
 fn builder(fs: Arc<SimpleFs>) -> DirMaker {
     let mut root = DirMapping::new();
+    root.add("block", {
+        use super::dev::r#loop::{LOOP_COUNT, stat_line};
+        let mut devices = DirMapping::new();
+        for i in 0..LOOP_COUNT {
+            let mut device = DirMapping::new();
+            device.add(
+                "dev",
+                SimpleFile::new_regular(fs.clone(), move || Ok(format!("7:{i}\n"))),
+            );
+            device.add(
+                "stat",
+                SimpleFile::new_regular(fs.clone(), move || Ok(stat_line(i))),
+            );
+            devices.add(
+                format!("loop{i}"),
+                SimpleDir::new_maker(fs.clone(), Arc::new(device)),
+            );
+        }
+        SimpleDir::new_maker(fs.clone(), Arc::new(devices))
+    });
     root.add(
         "class",
         SimpleDir::new_maker(fs.clone(), Arc::new(ClassDir { fs: fs.clone() })),

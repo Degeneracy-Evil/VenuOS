@@ -1486,8 +1486,8 @@ pub fn sys_madvise(
     match advice as u32 {
         MADV_NORMAL | MADV_RANDOM | MADV_SEQUENTIAL | MADV_WILLNEED | MADV_DONTNEED | MADV_FREE
         | MADV_REMOVE | MADV_DONTFORK | MADV_DOFORK | MADV_HUGEPAGE | MADV_NOHUGEPAGE
-        | MADV_DONTDUMP | MADV_DODUMP | MADV_PAGEOUT | MADV_DONTNEED_LOCKED | MADV_WIPEONFORK
-        | MADV_KEEPONFORK | MADV_POPULATE_READ | MADV_POPULATE_WRITE => {}
+        | MADV_DONTDUMP | MADV_DODUMP | MADV_COLD | MADV_PAGEOUT | MADV_DONTNEED_LOCKED
+        | MADV_WIPEONFORK | MADV_KEEPONFORK | MADV_POPULATE_READ | MADV_POPULATE_WRITE => {}
         // Recognized Linux advice values without a Starry implementation must
         // be visible to callers.  Returning EOPNOTSUPP prevents an accidental
         // successful no-op from being mistaken for reclaim, THP, or poisoning.
@@ -1496,7 +1496,7 @@ pub fn sys_madvise(
         MADV_MERGEABLE | MADV_UNMERGEABLE | MADV_HWPOISON | MADV_SOFT_OFFLINE => {
             return Err(StarryError::InvalidInput);
         }
-        MADV_COLD | MADV_COLLAPSE => {
+        MADV_COLLAPSE => {
             return Err(StarryError::OperationNotSupported);
         }
         _ => return Err(StarryError::InvalidInput),
@@ -1563,6 +1563,24 @@ pub fn sys_madvise(
             cursor = fragment_start
                 .checked_add(fragment_len)
                 .ok_or(StarryError::InvalidInput)?;
+        }
+    } else if advice as u32 == MADV_COLD {
+        while cursor < end {
+            let mm = aspace_arc.lock();
+            let Some(fragment) = mm.next_advice_fragment(cursor, end) else {
+                saw_gap = true;
+                break;
+            };
+            saw_gap |= fragment.gap_before;
+            if fragment.is_special() || fragment.is_locked() {
+                return Err(StarryError::InvalidInput);
+            }
+            let probe = mm
+                .mincore_probe(fragment.range.start)
+                .ok_or(StarryError::NoMemory)?;
+            drop(mm);
+            probe.mark_cold(fragment.range)?;
+            cursor = fragment.range.end;
         }
     } else if advice as u32 == MADV_PAGEOUT {
         // Anonymous compressed swap uses the MM mutation lock. File-cache

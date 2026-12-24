@@ -569,6 +569,25 @@ impl CowBackend {
         self.file.as_ref().map(|(file, ..)| file.location())
     }
 
+    pub(super) fn mark_cold(&self, range: VirtAddrRange) -> StarryResult {
+        let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
+            // Anonymous pages have no file LRU. Never discard them on COLD.
+            return Ok(());
+        };
+        let offset = |addr: VirtAddr| {
+            start.saturating_add(addr.as_usize().saturating_sub(base.as_usize()) as u64)
+        };
+        let first = offset(range.start);
+        let last = offset(range.end).min(end.unwrap_or(u64::MAX));
+        if first < last {
+            cache.mark_cold(
+                first / PAGE_SIZE_4K as u64,
+                last.div_ceil(PAGE_SIZE_4K as u64),
+            )?;
+        }
+        Ok(())
+    }
+
     pub(crate) fn page_cache_resident(&self, va: VirtAddr) -> bool {
         let Some((FileBackend::Cached(cache), file_vaddr_base, file_start, file_end)) = &self.file
         else {

@@ -527,6 +527,10 @@ impl VmaMremapSource {
 }
 
 impl VmaResidencyProbe {
+    pub(crate) fn mark_cold(&self, range: VirtAddrRange) -> StarryResult {
+        self.operation.mark_cold(range)
+    }
+
     pub fn mincore_resident(&self, address: VirtAddr, cred: &crate::task::Cred) -> bool {
         self.operation.mincore_resident(address, cred)
     }

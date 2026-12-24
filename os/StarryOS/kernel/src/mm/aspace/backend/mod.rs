@@ -1433,6 +1433,15 @@ impl MappingOperation {
     /// queries use the caller's ordinary inode ownership/write-access policy;
     /// unavailable precise information is represented as resident, as Linux
     /// can_do_mincore specifies.
+    pub(super) fn mark_cold(&self, range: VirtAddrRange) -> StarryResult {
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => cow.mark_cold(range),
+            MappingOperationKind::File(file) => file.mark_cold(range),
+            MappingOperationKind::Shared(_) => Ok(()),
+            MappingOperationKind::Linear(_) => Err(StarryError::InvalidInput),
+        }
+    }
+
     pub(crate) fn mincore_resident(&self, va: VirtAddr, cred: &crate::task::Cred) -> bool {
         match &self.kind {
             MappingOperationKind::Cow(cow) => {
@@ -1481,16 +1490,19 @@ impl MappingOperation {
     /// `src_offset` is the distance from the original VMA start to the
     /// mremap source address, used to adjust file/page offsets.
     pub fn relocated(&self, new_start: VirtAddr, src_offset: usize) -> StarryResult<Self> {
-        let adjusted = new_start
-            .as_usize()
-            .checked_sub(src_offset)
-            .map(VirtAddr::from)
-            .ok_or(StarryError::InvalidInput)?;
-        let mut operation = match &self.kind {
-            MappingOperationKind::Cow(cb) => Self::from_cow(cb.with_start(adjusted)?),
-            MappingOperationKind::Shared(sb) => Self::from_shared(sb.with_start(adjusted)),
+        // Split first so each backend carries its actual object/file
+        // offset. A synthetic base before the new VMA loses this offset on
+        // the next split or move and can underflow near the bottom of user VA.
+        let mut source = self.clone();
+        if src_offset != 0 {
+            source = MappingExecution::split(&mut source, src_offset)
+                .ok_or(StarryError::InvalidInput)?;
+        }
+        let mut operation = match &source.kind {
+            MappingOperationKind::Cow(cb) => Self::from_cow(cb.with_start(new_start)?),
+            MappingOperationKind::Shared(sb) => Self::from_shared(sb.with_start(new_start)),
             MappingOperationKind::Linear(_) => return Err(StarryError::OperationNotSupported),
-            MappingOperationKind::File(fb) => Self::from_file(fb.with_start(adjusted)?),
+            MappingOperationKind::File(fb) => Self::from_file(fb.with_start(new_start)?),
         };
         operation.write_access = self.write_access.clone();
         Ok(operation)

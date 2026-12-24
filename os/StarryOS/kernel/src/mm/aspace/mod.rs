@@ -1001,6 +1001,39 @@ impl AddrSpace {
         self.pt.query(vaddr).ok().map(|(_, _, size)| size)
     }
 
+    /// Read-only Linux pagemap view. Never faults in memory or reveals
+    /// device mappings. The caller gates disclosure of physical frames.
+    pub(crate) fn pagemap_entry(&self, va: VirtAddr, reveal_frame: bool) -> u64 {
+        let key = MappingSlotKey {
+            space_id: self.id,
+            va,
+        };
+        let Some((_, slot)) = self.mapping_slots.range(..=key).next_back() else {
+            return 0;
+        };
+        let Some(bytes) = PAGE_SIZE_4K.checked_shl(slot.page_order.get().into()) else {
+            return 0;
+        };
+        let offset = va.as_usize().saturating_sub(slot.va.as_usize());
+        if offset >= bytes || slot.state() != SlotState::Present {
+            return 0;
+        }
+        let mut value = 1u64 << 63;
+        if matches!(slot.resident_kind(), Some(RssKind::File | RssKind::Shmem)) {
+            value |= 1u64 << 61;
+        }
+        if slot.page.mapping_refs() == 1 {
+            value |= 1u64 << 56;
+        }
+        if reveal_frame
+            && slot.resident_kind().is_some()
+            && let Some(base) = slot.mapped_paddr()
+        {
+            value |= ((base.as_usize() + offset) / PAGE_SIZE_4K) as u64 & ((1 << 55) - 1);
+        }
+        value
+    }
+
     /// Returns resident bytes from an address to its owning leaf's end,
     /// including permissionless leaves. This is a residency snapshot, not an
     /// access capability; callers must validate VMA coverage separately.

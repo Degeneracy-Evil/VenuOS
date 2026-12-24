@@ -875,6 +875,11 @@ impl FileBackend {
         Ok(())
     }
 
+    pub(super) fn mark_cold(&self, range: VirtAddrRange) -> StarryResult {
+        let (start, end) = self.cache_page_range(range.start, range.end)?;
+        Ok(self.0.cache.mark_cold(start as u64, end as u64)?)
+    }
+
     pub fn pageout_range(
         &self,
         range_start: VirtAddr,
