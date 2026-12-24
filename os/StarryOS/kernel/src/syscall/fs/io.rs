@@ -1100,6 +1100,22 @@ pub fn sys_copy_file_range(
         off_out.vm_read(current)?
     };
 
+    file_in.inner().access(FileFlags::READ)?;
+    file_out.inner().access(FileFlags::WRITE)?;
+    if pos_in > i64::MAX as u64 || pos_out > i64::MAX as u64 {
+        return Err(StarryError::InvalidInput);
+    }
+    if pos_out
+        .checked_add(len as u64)
+        .is_none_or(|end| end > i64::MAX as u64)
+    {
+        return Err(Errno::EFBIG.into());
+    }
+    let len = len.min(meta_in.size.saturating_sub(pos_in) as usize);
+    if len > 0 && pos_out >= file_size_limit(current) {
+        return Err(file_too_large(current));
+    }
+    let len = len.min(file_size_limit(current).saturating_sub(pos_out) as usize);
     if len > 0 && meta_in.device == meta_out.device && meta_in.inode == meta_out.inode {
         let copy_last = (len as u64)
             .checked_sub(1)

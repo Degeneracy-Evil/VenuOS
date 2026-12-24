@@ -685,6 +685,15 @@ fn filesystem_uses_unbounded_page_cache(name: &str) -> bool {
 }
 
 impl CachedFile {
+    // The cache index and reverse-mapping interface use 32-bit page numbers.
+    // Reject an unrepresentable extent before growing the backing inode.
+    fn check_cache_end(end: u64) -> VfsResult<()> {
+        if end > (u32::MAX as u64 + 1) * PAGE_SIZE as u64 {
+            return Err(VfsError::FileTooLarge);
+        }
+        Ok(())
+    }
+
     /// Sample Linux kpageflags for a contiguous PFN window. Retain the
     /// registry snapshot separately so no registry lock nests a page lock.
     pub fn collect_page_flags(first: usize, flags: &mut [u64]) {
@@ -1103,7 +1112,11 @@ impl CachedFile {
         let _write = axfs_ng_vfs::CachedWriteGuard::acquire(self.inner.filesystem())?;
         if self.in_memory {
             let start = u64::from(pn) * PAGE_SIZE as u64;
-            return self.inner.entry().as_file()?.record_cached_write(start, PAGE_SIZE as u64);
+            return self
+                .inner
+                .entry()
+                .as_file()?
+                .record_cached_write(start, PAGE_SIZE as u64);
         }
         if self
             .shared
@@ -1208,7 +1221,13 @@ impl CachedFile {
     ) -> VfsResult<usize> {
         self.shared.ensure_writeback_owner_active()?;
         let file = self.inner.entry().as_file()?;
-        let end = offset.saturating_add(buf.remaining() as u64);
+        if buf.remaining() == 0 {
+            return Ok(0);
+        }
+        let end = offset
+            .checked_add(buf.remaining() as u64)
+            .ok_or(VfsError::FileTooLarge)?;
+        Self::check_cache_end(end)?;
         let old_len = self.shared.len();
         if end > old_len {
             update.without_io(|| -> VfsResult<()> {
@@ -1236,7 +1255,8 @@ impl CachedFile {
         let mut written = 0;
         let mut current = offset;
         while current < end && buf.remaining() > 0 {
-            let pn = (current / PAGE_SIZE as u64) as u32;
+            let pn =
+                u32::try_from(current / PAGE_SIZE as u64).map_err(|_| VfsError::FileTooLarge)?;
             let page_start = pn as u64 * PAGE_SIZE as u64;
             let page_offset = (current - page_start) as usize;
             let chunk_len =

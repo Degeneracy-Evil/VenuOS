@@ -114,6 +114,7 @@ impl CachedFile {
     pub fn preallocate(&self, offset: u64, len: u64, mode: PreallocationMode) -> VfsResult<()> {
         let _write = axfs_ng_vfs::CachedWriteGuard::acquire(self.inner.filesystem())?;
         let end = offset.checked_add(len).ok_or(VfsError::FileTooLarge)?;
+        Self::check_cache_end(end)?;
         let file = self.inner.entry().as_file()?;
         let _layout = self.shared.mapping_layout_lock.lock();
         let _writeback = self.shared.writeback_lock.lock();
@@ -148,6 +149,7 @@ impl CachedFile {
             return self.operate_shifted_range(offset, len, operation);
         }
         let end = offset.checked_add(len).ok_or(VfsError::FileTooLarge)?;
+        Self::check_cache_end(end)?;
         let file = self.inner.entry().as_file()?;
 
         loop {
@@ -260,6 +262,7 @@ impl CachedFile {
                 }
                 _ => unreachable!(),
             };
+            Self::check_cache_end(new_len)?;
             // Reserve the infallible publication value before writeback
             // protection or reverse-mapping retirement has side effects.
             let next_epoch = self.shared.prepare_mapping_epoch()?;
@@ -591,6 +594,7 @@ impl CachedFile {
 
     /// Truncates or extends the file to `len` bytes.
     pub fn set_len(&self, len: u64) -> VfsResult<()> {
+        Self::check_cache_end(len)?;
         let _write = axfs_ng_vfs::CachedWriteGuard::acquire(self.inner.filesystem())?;
         let file = self.inner.entry().as_file()?;
         loop {

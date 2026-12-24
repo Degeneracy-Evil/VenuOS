@@ -79,7 +79,8 @@ impl<'a> CachedRead<'a> {
     }
 
     fn read_page(&mut self, mut dst: BorrowedCursor<'_>) -> VfsResult<usize> {
-        let page_number = (self.current / PAGE_SIZE as u64) as u32;
+        let page_number = u32::try_from(self.current / PAGE_SIZE as u64)
+            .map_err(|_| axfs_ng_vfs::VfsError::FileTooLarge)?;
         let page_start = u64::from(page_number) * PAGE_SIZE as u64;
         let page_offset = (self.current - page_start) as usize;
         let copied = ((self.end - self.current) as usize)
