@@ -1939,6 +1939,39 @@ impl SimpleDirOps for ProcFsHandler {
     }
 }
 
+type TagField = fn(&mut crate::namespace::NetNamespace) -> &mut i32;
+
+fn ipv4_tag_sysctl(fs: &Arc<SimpleFs>, field: TagField) -> Arc<SimpleFile> {
+    SimpleFile::new_sysctl(
+        fs.clone(),
+        RwFile::new(move |request| {
+            let current = current_user_task();
+            let thread = current.as_thread();
+            let ns = thread.proc_data.namespace_snapshot();
+            match request {
+                SimpleFileOperation::Read => {
+                    let tag = *field(&mut ns.net_ns.lock_irqsave());
+                    Ok(Some(format!("{tag}\n").into_bytes()))
+                }
+                SimpleFileOperation::Write(data) => {
+                    if !thread.cred().has_cap(linux_raw_sys::general::CAP_NET_ADMIN) {
+                        return Err(VfsError::OperationNotPermitted);
+                    }
+                    if !data.is_empty() {
+                        let value = core::str::from_utf8(data)
+                            .map_err(|_| VfsError::InvalidInput)?
+                            .trim()
+                            .parse::<i32>()
+                            .map_err(|_| VfsError::InvalidInput)?;
+                        *field(&mut ns.net_ns.lock_irqsave()) = value;
+                    }
+                    Ok(None)
+                }
+            }
+        }),
+    )
+}
+
 /// Build a writable `/proc/sys/fs/mqueue/*` tunable file over a live atomic.
 /// Reads render the current value; writes parse a decimal integer, clamp it to
 /// `[min, max]` (as `proc_dointvec_minmax` in ipc/mq_sysctl.c does — an
@@ -1953,39 +1986,43 @@ impl SimpleDirOps for ProcFsHandler {
 /// all; an unprivileged write is rejected with `EPERM`.
 fn mq_sysctl_file(
     fs: &Arc<SimpleFs>,
-    cell: &'static core::sync::atomic::AtomicUsize,
+    select: fn(&crate::ipc::mqueue::MqNamespace) -> &core::sync::atomic::AtomicUsize,
     min: usize,
     max: usize,
 ) -> Arc<SimpleFile> {
-    SimpleFile::new_regular(
+    SimpleFile::new_sysctl(
         fs.clone(),
-        RwFile::new(move |req| match req {
-            SimpleFileOperation::Read => Ok(Some(
-                format!("{}\n", cell.load(Ordering::Relaxed)).into_bytes(),
-            )),
-            SimpleFileOperation::Write(data) => {
-                // A truncating open (`fopen(path, "w")`) writes an empty buffer
-                // first; treat it as a no-op rather than a parse error, the way
-                // the other writable procfs files here do. Gate the no-op too so
-                // a truncating open by an unprivileged writer still fails cleanly.
-                if !current_user_task()
-                    .as_thread()
-                    .cred()
-                    .has_cap_sys_resource()
-                {
-                    return Err(VfsError::OperationNotPermitted);
+        RwFile::new(move |req| {
+            let namespace = crate::ipc::mqueue::MqNamespace::for_task(&current_user_task());
+            let cell = select(&namespace);
+            match req {
+                SimpleFileOperation::Read => Ok(Some(
+                    format!("{}\n", cell.load(Ordering::Relaxed)).into_bytes(),
+                )),
+                SimpleFileOperation::Write(data) => {
+                    // A truncating open (`fopen(path, "w")`) writes an empty buffer
+                    // first; treat it as a no-op rather than a parse error, the way
+                    // the other writable procfs files here do. Gate the no-op too so
+                    // a truncating open by an unprivileged writer still fails cleanly.
+                    if !current_user_task()
+                        .as_thread()
+                        .cred()
+                        .has_cap_sys_resource()
+                    {
+                        return Err(VfsError::OperationNotPermitted);
+                    }
+                    let text = core::str::from_utf8(data).map_err(|_| VfsError::InvalidInput)?;
+                    let trimmed = text.trim();
+                    if trimmed.is_empty() {
+                        return Ok(None);
+                    }
+                    let value: usize = trimmed.parse().map_err(|_| VfsError::InvalidInput)?;
+                    if value < min || value > max {
+                        return Err(VfsError::InvalidInput);
+                    }
+                    cell.store(value, Ordering::Relaxed);
+                    Ok(None)
                 }
-                let text = core::str::from_utf8(data).map_err(|_| VfsError::InvalidInput)?;
-                let trimmed = text.trim();
-                if trimmed.is_empty() {
-                    return Ok(None);
-                }
-                let value: usize = trimmed.parse().map_err(|_| VfsError::InvalidInput)?;
-                if value < min || value > max {
-                    return Err(VfsError::InvalidInput);
-                }
-                cell.store(value, Ordering::Relaxed);
-                Ok(None)
             }
         }),
     )
@@ -2292,18 +2329,13 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                 let mut mqueue = DirMapping::new();
                 mqueue.add(
                     "queues_max",
-                    mq_sysctl_file(
-                        &fs,
-                        &crate::ipc::mqueue::MQ_QUEUES_MAX,
-                        0,
-                        i32::MAX as usize,
-                    ),
+                    mq_sysctl_file(&fs, |ns| &ns.queues_max, 0, i32::MAX as usize),
                 );
                 mqueue.add(
                     "msg_max",
                     mq_sysctl_file(
                         &fs,
-                        &crate::ipc::mqueue::MQ_MSG_MAX,
+                        |ns| &ns.msg_max,
                         crate::ipc::mqueue::MQ_MIN_MSG_MAX,
                         crate::ipc::mqueue::MQ_HARD_MSG_MAX,
                     ),
@@ -2312,7 +2344,7 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                     "msgsize_max",
                     mq_sysctl_file(
                         &fs,
-                        &crate::ipc::mqueue::MQ_MSGSIZE_MAX,
+                        |ns| &ns.msgsize_max,
                         crate::ipc::mqueue::MQ_MIN_MSGSIZE_MAX,
                         crate::ipc::mqueue::MQ_HARD_MSGSIZE_MAX,
                     ),
@@ -2321,7 +2353,7 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                     "msg_default",
                     mq_sysctl_file(
                         &fs,
-                        &crate::ipc::mqueue::MQ_MSG_DEFAULT,
+                        |ns| &ns.msg_default,
                         crate::ipc::mqueue::MQ_MIN_MSG_MAX,
                         crate::ipc::mqueue::MQ_HARD_MSG_MAX,
                     ),
@@ -2330,7 +2362,7 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                     "msgsize_default",
                     mq_sysctl_file(
                         &fs,
-                        &crate::ipc::mqueue::MQ_MSGSIZE_DEFAULT,
+                        |ns| &ns.msgsize_default,
                         crate::ipc::mqueue::MQ_MIN_MSGSIZE_MAX,
                         crate::ipc::mqueue::MQ_HARD_MSGSIZE_MAX,
                     ),
@@ -2343,6 +2375,20 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         // /proc/sys/net/core/somaxconn — listen-backlog clamp some servers read.
         sys.add("net", {
             let mut net = DirMapping::new();
+            let mut conf = DirMapping::new();
+            let fields: [(&str, TagField); 3] = [
+                ("all", |ns| &mut ns.all_tag),
+                ("default", |ns| &mut ns.default_tag),
+                ("lo", |ns| &mut ns.loopback_tag),
+            ];
+            for (name, field) in fields {
+                let mut dir = DirMapping::new();
+                dir.add("tag", ipv4_tag_sysctl(&fs, field));
+                conf.add(name, SimpleDir::new_maker(fs.clone(), Arc::new(dir)));
+            }
+            let mut ipv4 = DirMapping::new();
+            ipv4.add("conf", SimpleDir::new_maker(fs.clone(), Arc::new(conf)));
+            net.add("ipv4", SimpleDir::new_maker(fs.clone(), Arc::new(ipv4)));
             net.add("core", {
                 let mut core = DirMapping::new();
                 core.add(

@@ -20,6 +20,12 @@ enum CgroupFileKind {
     Procs,
     SubtreeControl,
     Kill,
+    Events,
+    MemoryMax,
+    MemoryCurrent,
+    MemoryPeak,
+    MemoryStat,
+    MemoryEvents,
     PidsMax,
     PidsCurrent,
     PidsPeak,
@@ -32,7 +38,13 @@ impl CgroupFileKind {
             "cgroup.controllers" => Some(Self::Controllers),
             "cgroup.procs" => Some(Self::Procs),
             "cgroup.subtree_control" => Some(Self::SubtreeControl),
+            "cgroup.events" => Some(Self::Events),
             "cgroup.kill" => Some(Self::Kill),
+            "memory.max" => Some(Self::MemoryMax),
+            "memory.current" => Some(Self::MemoryCurrent),
+            "memory.peak" => Some(Self::MemoryPeak),
+            "memory.stat" => Some(Self::MemoryStat),
+            "memory.events" => Some(Self::MemoryEvents),
             "pids.max" => Some(Self::PidsMax),
             "pids.current" => Some(Self::PidsCurrent),
             "pids.peak" => Some(Self::PidsPeak),
@@ -46,7 +58,13 @@ impl CgroupFileKind {
             Self::Controllers => "cgroup.controllers",
             Self::Procs => "cgroup.procs",
             Self::SubtreeControl => "cgroup.subtree_control",
+            Self::Events => "cgroup.events",
             Self::Kill => "cgroup.kill",
+            Self::MemoryMax => "memory.max",
+            Self::MemoryCurrent => "memory.current",
+            Self::MemoryPeak => "memory.peak",
+            Self::MemoryStat => "memory.stat",
+            Self::MemoryEvents => "memory.events",
             Self::PidsMax => "pids.max",
             Self::PidsCurrent => "pids.current",
             Self::PidsPeak => "pids.peak",
@@ -56,15 +74,29 @@ impl CgroupFileKind {
 
     fn permission(self) -> NodePermission {
         let mode = match self {
-            Self::Controllers | Self::PidsCurrent | Self::PidsPeak | Self::PidsEvents => 0o444,
-            Self::Procs | Self::SubtreeControl | Self::Kill | Self::PidsMax => 0o644,
+            Self::Controllers
+            | Self::Events
+            | Self::MemoryCurrent
+            | Self::MemoryPeak
+            | Self::MemoryStat
+            | Self::MemoryEvents
+            | Self::PidsCurrent
+            | Self::PidsPeak
+            | Self::PidsEvents => 0o444,
+            Self::Kill => 0o200,
+            Self::Procs | Self::SubtreeControl | Self::MemoryMax | Self::PidsMax => 0o644,
         };
         NodePermission::from_bits_truncate(mode)
     }
 
     fn is_available(self, cgroup: &CgroupNode) -> bool {
         match self {
-            Self::Kill => cgroup.parent().is_some(),
+            Self::Kill | Self::Events => cgroup.parent().is_some(),
+            Self::MemoryMax
+            | Self::MemoryCurrent
+            | Self::MemoryPeak
+            | Self::MemoryStat
+            | Self::MemoryEvents => cgroup.memory().is_some(),
             Self::PidsMax | Self::PidsCurrent | Self::PidsPeak | Self::PidsEvents => {
                 cgroup.has_pids_interface()
             }
@@ -73,11 +105,17 @@ impl CgroupFileKind {
     }
 }
 
-const CGROUP_FILES: [CgroupFileKind; 8] = [
+const CGROUP_FILES: [CgroupFileKind; 14] = [
     CgroupFileKind::Controllers,
     CgroupFileKind::Procs,
     CgroupFileKind::SubtreeControl,
     CgroupFileKind::Kill,
+    CgroupFileKind::Events,
+    CgroupFileKind::MemoryMax,
+    CgroupFileKind::MemoryCurrent,
+    CgroupFileKind::MemoryPeak,
+    CgroupFileKind::MemoryStat,
+    CgroupFileKind::MemoryEvents,
     CgroupFileKind::PidsMax,
     CgroupFileKind::PidsCurrent,
     CgroupFileKind::PidsPeak,
@@ -87,11 +125,66 @@ const CGROUP_FILES: [CgroupFileKind; 8] = [
 struct CgroupFile {
     cgroup: Arc<CgroupNode>,
     kind: CgroupFileKind,
+    fs: Arc<SimpleFs>,
+    opener: Option<crate::cgroup::ProcsOpener>,
+}
+
+// Reopening through /proc/self/fd must create a new opener, while dup and
+// inherited descriptors retain the existing open file description.
+pub(crate) fn bind_procs_opener(
+    current: &crate::task::UserTaskRef,
+    location: &Location,
+) -> Option<Location> {
+    if location.filesystem().name() != "cgroup2" {
+        return None;
+    }
+    let file = location
+        .entry()
+        .downcast::<SpecialFsFile<CgroupFile>>()
+        .ok()?;
+    let source = &file.ops;
+    if !matches!(source.kind, CgroupFileKind::Procs) {
+        return None;
+    }
+    let bound = SpecialFsFile::new_regular_with_perm(
+        source.fs.clone(),
+        CgroupFile {
+            fs: source.fs.clone(),
+            cgroup: source.cgroup.clone(),
+            kind: source.kind,
+            opener: Some(crate::cgroup::ProcsOpener::new(current)),
+        },
+        source.kind.permission(),
+    );
+    let entry = DirEntry::new_file(
+        FileNode::new(bound),
+        NodeType::RegularFile,
+        Reference::new(location.entry().parent(), source.kind.name().to_string()),
+    );
+    Some(Location::new(location.mountpoint().clone(), entry))
 }
 
 impl CgroupFile {
+    fn memory(&self) -> VfsResult<&ax_cgroup::MemoryAccount> {
+        self.cgroup
+            .memory()
+            .map(Arc::as_ref)
+            .ok_or(VfsError::NotFound)
+    }
+
     fn read_content(&self) -> VfsResult<Vec<u8>> {
+        if !self.cgroup.is_online() {
+            return Err(VfsError::NotFound);
+        }
         Ok(match self.kind {
+            CgroupFileKind::Events => {
+                // This hierarchy has no freezer yet.
+                alloc::format!(
+                    "populated {}\nfrozen 0\n",
+                    u8::from(self.cgroup.populated())
+                )
+                .into_bytes()
+            }
             CgroupFileKind::Controllers => crate::cgroup::controllers_text(&self.cgroup)
                 .as_bytes()
                 .to_vec(),
@@ -103,6 +196,15 @@ impl CgroupFile {
                 .as_bytes()
                 .to_vec(),
             CgroupFileKind::Kill => Vec::new(),
+            CgroupFileKind::MemoryMax => self.memory()?.max_text().into_bytes(),
+            CgroupFileKind::MemoryCurrent => {
+                alloc::format!("{}\n", self.memory()?.current()).into_bytes()
+            }
+            CgroupFileKind::MemoryPeak => {
+                alloc::format!("{}\n", self.memory()?.peak()).into_bytes()
+            }
+            CgroupFileKind::MemoryStat => self.memory()?.stat_text().into_bytes(),
+            CgroupFileKind::MemoryEvents => self.memory()?.events_text().into_bytes(),
             CgroupFileKind::PidsMax => crate::cgroup::pids_max_text(&self.cgroup)?.into_bytes(),
             CgroupFileKind::PidsCurrent => {
                 crate::cgroup::pids_current_text(&self.cgroup)?.into_bytes()
@@ -116,6 +218,24 @@ impl CgroupFile {
 }
 
 impl DirectRwFsFileOps for CgroupFile {
+    fn refresh_attributes(&self, metadata: &mut Metadata) {
+        let attrs = self
+            .cgroup
+            .permissions(self.kind.name(), self.kind.permission().bits());
+        metadata.mode = NodePermission::from_bits_truncate(attrs.mode);
+        metadata.uid = attrs.uid;
+        metadata.gid = attrs.gid;
+    }
+
+    fn store_attributes(&self, update: &MetadataUpdate) {
+        self.cgroup.update_permissions(
+            self.kind.name(),
+            self.kind.permission().bits(),
+            update.owner,
+            update.mode.map(|mode| mode.bits()),
+        );
+    }
+
     fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
         let content = self.read_content()?;
         let offset = offset as usize;
@@ -130,18 +250,32 @@ impl DirectRwFsFileOps for CgroupFile {
     }
 
     fn write_at(&self, buf: &[u8], _offset: u64) -> VfsResult<usize> {
+        if !self.cgroup.is_online() {
+            return Err(VfsError::NotFound);
+        }
         match self.kind {
-            CgroupFileKind::Controllers => {
+            CgroupFileKind::Controllers | CgroupFileKind::Events => {
                 return Err(VfsError::PermissionDenied);
             }
             CgroupFileKind::Procs => {
                 let current = crate::task::current_user_task();
-                crate::cgroup::write_procs(&current, self.cgroup.clone(), buf)?
+                let opener = self.opener.as_ref().ok_or(VfsError::PermissionDenied)?;
+                crate::cgroup::write_procs(&current, opener, self.cgroup.clone(), buf)?
             }
             CgroupFileKind::SubtreeControl => {
                 crate::cgroup::write_subtree_control(&self.cgroup, buf)?
             }
             CgroupFileKind::Kill => crate::cgroup::write_kill(&self.cgroup, buf)?,
+            CgroupFileKind::MemoryMax => {
+                let text = core::str::from_utf8(buf).map_err(|_| VfsError::InvalidInput)?;
+                self.memory()?
+                    .set_max(text)
+                    .map_err(cgroup_error_to_vfs_error)?;
+            }
+            CgroupFileKind::MemoryCurrent
+            | CgroupFileKind::MemoryPeak
+            | CgroupFileKind::MemoryStat
+            | CgroupFileKind::MemoryEvents => return Err(VfsError::PermissionDenied),
             CgroupFileKind::PidsMax => crate::cgroup::write_pids_max(&self.cgroup, buf)?,
             CgroupFileKind::PidsCurrent | CgroupFileKind::PidsPeak | CgroupFileKind::PidsEvents => {
                 return Err(VfsError::OperationNotPermitted);
@@ -181,13 +315,15 @@ impl CgroupDir {
     }
 
     fn file_entry(&self, kind: CgroupFileKind) -> VfsResult<DirEntry> {
-        if !kind.is_available(&self.cgroup) {
+        if !self.cgroup.is_online() || !kind.is_available(&self.cgroup) {
             return Err(VfsError::NotFound);
         }
         let file = SpecialFsFile::new_regular_with_perm(
             self.fs.clone(),
             CgroupFile {
                 cgroup: self.cgroup.clone(),
+                fs: self.fs.clone(),
+                opener: None,
                 kind,
             },
             kind.permission(),
@@ -211,9 +347,22 @@ impl CgroupDir {
 impl NodeOps for CgroupDir {
     fn inode(&self) -> u64;
 
-    fn metadata(&self) -> VfsResult<Metadata>;
+    fn metadata(&self) -> VfsResult<Metadata> {
+        let mut metadata = self.node.metadata()?;
+        let attrs = self.cgroup.permissions(DOT, 0o755);
+        metadata.mode = NodePermission::from_bits_truncate(attrs.mode);
+        metadata.uid = attrs.uid;
+        metadata.gid = attrs.gid;
+        Ok(metadata)
+    }
 
-    fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()>;
+    fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()> {
+        let owner = update.owner;
+        let mode = update.mode.map(|mode| mode.bits());
+        self.node.update_metadata(update)?;
+        self.cgroup.update_permissions(DOT, 0o755, owner, mode);
+        Ok(())
+    }
 
     fn filesystem(&self) -> &dyn FilesystemOps;
 
@@ -284,11 +433,11 @@ impl DirNodeOps for CgroupDir {
         &self,
         name: &str,
         node_type: NodeType,
-        _permission: NodePermission,
-        _uid: u32,
-        _gid: u32,
+        permission: NodePermission,
+        uid: u32,
+        gid: u32,
     ) -> VfsResult<DirEntry> {
-        if crate::cgroup::is_interface_file_name(name) {
+        if CgroupFileKind::from_name(name).is_some() {
             return Err(VfsError::AlreadyExists);
         }
         if node_type != NodeType::Directory {
@@ -299,6 +448,7 @@ impl DirNodeOps for CgroupDir {
             .cgroup
             .create_child(name)
             .map_err(cgroup_error_to_vfs_error)?;
+        child.update_permissions(DOT, 0o755, Some((uid, gid)), Some(permission.bits()));
         Ok(self.child_dir_entry(name, child))
     }
 
@@ -318,7 +468,7 @@ impl DirNodeOps for CgroupDir {
     }
 
     fn unlink(&self, name: &str, _is_dir: bool) -> VfsResult<()> {
-        if crate::cgroup::is_interface_file_name(name) {
+        if CgroupFileKind::from_name(name).is_some() {
             return Err(VfsError::OperationNotPermitted);
         }
         self.cgroup

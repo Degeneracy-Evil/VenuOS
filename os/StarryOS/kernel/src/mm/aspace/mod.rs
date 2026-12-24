@@ -1081,6 +1081,19 @@ impl AddrSpace {
         ranges: &[VirtAddrRange],
     ) -> StarryResult<Vec<OccupiedPteLeaf>> {
         let mut leaves = Vec::new();
+        self.visit_occupied_pte_leaves(ranges, |leaf| {
+            leaves.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
+            leaves.push(leaf);
+            Ok(())
+        })?;
+        Ok(leaves)
+    }
+
+    fn visit_occupied_pte_leaves(
+        &self,
+        ranges: &[VirtAddrRange],
+        mut visit: impl FnMut(OccupiedPteLeaf) -> StarryResult,
+    ) -> StarryResult {
         for range in ranges {
             for entry in self.pt.walk_occupied_range(range.start, range.end) {
                 let leaf_start = entry.vaddr;
@@ -1098,15 +1111,14 @@ impl AddrSpace {
                     return Err(StarryError::OperationNotSupported);
                 }
                 let is_directory_level = entry.level > 1;
-                leaves.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-                leaves.push(OccupiedPteLeaf {
+                visit(OccupiedPteLeaf {
                     range: VirtAddrRange::new(leaf_start, leaf_end),
                     paddr: entry.pte.paddr(is_directory_level),
                     flags: entry.pte.config(is_directory_level),
-                });
+                })?;
             }
         }
-        Ok(leaves)
+        Ok(())
     }
 
     /// Retains the published ownership records matching the occupied PTE
@@ -2952,12 +2964,31 @@ impl AddrSpace {
         materialization: &PteMaterialization,
     ) -> StarryResult<PteOwnerPublication> {
         let owners = materialization.owners();
+        if owners.len() <= 1 {
+            return self.publish_single_pte_owner(
+                operation,
+                range,
+                owners.first(),
+                materialization.satisfied_pages(),
+            );
+        }
+        // An ordered page-table walk yields unique keys if VAs strictly
+        // increase. Only unordered batches need a separate sorted index.
+        if !owners.windows(2).all(|pair| pair[0].va < pair[1].va) {
+            let mut addresses = Vec::new();
+            addresses
+                .try_reserve(owners.len())
+                .map_err(|_| StarryError::NoMemory)?;
+            addresses.extend(owners.iter().map(|owner| owner.va));
+            addresses.sort_unstable();
+            if addresses.windows(2).any(|pair| pair[0] == pair[1]) {
+                return Err(StarryError::BadState);
+            }
+        }
+
         let mut publications = Vec::new();
         publications
             .try_reserve(owners.len())
-            .map_err(|_| StarryError::NoMemory)?;
-        let mut seen = Vec::new();
-        seen.try_reserve(owners.len())
             .map_err(|_| StarryError::NoMemory)?;
         let mut mapping_delta = MappingDelta::default();
         let mut resident_delta = ResidentDelta::default();
@@ -2967,7 +2998,6 @@ impl AddrSpace {
         // complete inverse operation.
         for owner in owners {
             let publication = self.prepare_slot_publication(operation, range, owner)?;
-            seen.push(publication.key);
             mapping_delta.attached = mapping_delta
                 .attached
                 .checked_add(publication.mapping_delta.attached)
@@ -2978,14 +3008,6 @@ impl AddrSpace {
                 .ok_or(StarryError::BadState)?;
             resident_delta.checked_add_assign(publication.resident_delta)?;
             publications.push(publication);
-        }
-
-        // Fork can return every resident leaf in a large VMA. Check the
-        // separately collected keys in O(n log n), retaining the backend's
-        // publication order and rejecting duplicates before any commit.
-        seen.sort_unstable();
-        if seen.windows(2).any(|pair| pair[0] == pair[1]) {
-            return Err(StarryError::BadState);
         }
 
         for publication in publications {
@@ -3004,20 +3026,33 @@ impl AddrSpace {
         range: VirtAddrRange,
         materialization: &FaultMaterialization,
     ) -> StarryResult<PteOwnerPublication> {
-        let Some(owner) = materialization.owner() else {
+        self.publish_single_pte_owner(
+            operation,
+            range,
+            materialization.owner(),
+            materialization.satisfied_pages(),
+        )
+    }
+
+    fn publish_single_pte_owner(
+        &mut self,
+        operation: &MappingOperation,
+        range: VirtAddrRange,
+        owner: Option<&PreparedPteOwner>,
+        satisfied_pages: usize,
+    ) -> StarryResult<PteOwnerPublication> {
+        let Some(owner) = owner else {
             return Ok(PteOwnerPublication {
-                satisfied_pages: materialization.satisfied_pages(),
+                satisfied_pages,
                 ..PteOwnerPublication::default()
             });
         };
-        // A hardware fault carries one owner inline, so neither preparation
-        // nor publication needs a temporary Vec.
         let publication = self.prepare_slot_publication(operation, range, owner)?;
         let mapping_delta = publication.mapping_delta;
         let resident_delta = publication.resident_delta;
         self.apply_slot_publication(operation, publication)?;
         Ok(PteOwnerPublication {
-            satisfied_pages: materialization.satisfied_pages(),
+            satisfied_pages,
             mapping_delta,
             resident_delta,
         })
@@ -6767,6 +6802,12 @@ impl AddrSpace {
         })
     }
 
+    fn fault_should_retry(file_backed: bool, error: &StarryError) -> bool {
+        matches!(error, StarryError::ResourceBusy)
+            || (file_backed
+                && matches!(error, StarryError::Vfs(axfs_ng_vfs::VfsError::ResourceBusy)))
+    }
+
     fn classify_fault_error(file_backed: bool, error: StarryError) -> FaultResult {
         if matches!(
             error,
@@ -6776,16 +6817,13 @@ impl AddrSpace {
         ) {
             return FaultResult::NoMemory;
         }
-        if matches!(error, StarryError::ResourceBusy) {
+        if Self::fault_should_retry(file_backed, &error) {
             return FaultResult::Retry;
         }
         if !file_backed {
             return FaultResult::Unmapped;
         }
         match error {
-            StarryError::ResourceBusy | StarryError::Vfs(axfs_ng_vfs::VfsError::ResourceBusy) => {
-                FaultResult::Retry
-            }
             StarryError::BadAddress => FaultResult::Sigbus(BusCode::AdrErr),
             StarryError::Io | StarryError::Vfs(_) => FaultResult::Sigbus(BusCode::ObjErr),
             _ => FaultResult::Unmapped,
@@ -6811,6 +6849,11 @@ impl AddrSpace {
         ) {
             Ok(materialization) => Ok(materialization),
             Err(error) => {
+                let file_backed = plan.operation.is_file_backed();
+                if Self::fault_should_retry(file_backed, &error) {
+                    debug!("retrying page fault for {:?}: {:?}", plan.vaddr, error);
+                    return Err(FaultResult::Retry);
+                }
                 warn!(
                     "failed to prepare page fault for {:?} ({:?}): {error}; access={:?}, \
                      request={request:?}, preimage={:?}, descriptor={:?}, epoch={:?}, \
@@ -6823,10 +6866,7 @@ impl AddrSpace {
                     plan.base_epoch,
                     ax_alloc::global_allocator().available_bytes(),
                 );
-                Err(Self::classify_fault_error(
-                    plan.operation.is_file_backed(),
-                    error,
-                ))
+                Err(Self::classify_fault_error(file_backed, error))
             }
         }
     }
@@ -7422,7 +7462,7 @@ impl AddrSpace {
         let mut ptes = Vec::new();
         let mut ranges = Vec::new();
 
-        for entry in self.vma_root.iter_entries() {
+        for entry in self.vma_root.entry_refs() {
             if entry.snapshot().advice_policy.dont_fork()
                 || entry.snapshot().advice_policy.wipe_on_fork()
             {
@@ -7432,7 +7472,9 @@ impl AddrSpace {
                 continue;
             }
             let mut range_changed = false;
-            for leaf in self.occupied_pte_leaves_overlapping(&[entry.range()])? {
+            // Only writable leaves need rollback state. Stream the parent
+            // walk instead of allocating a full leaf vector for each VMA.
+            self.visit_occupied_pte_leaves(&[entry.range()], |leaf| {
                 let page_size = leaf.range.size();
                 if page_size < PAGE_SIZE_4K || !page_size.is_power_of_two() {
                     return Err(StarryError::BadState);
@@ -7449,7 +7491,8 @@ impl AddrSpace {
                     });
                     range_changed = true;
                 }
-            }
+                Ok(())
+            })?;
             if range_changed {
                 ranges.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
                 ranges.push(entry.range());
@@ -7627,13 +7670,14 @@ impl AddrSpace {
         guard.executable_data = self.executable_data;
         guard.executable_file = self.executable_file.clone();
         let mut child_memfd_deltas = Vec::new();
+        let mut child_vmas = ForkVmaBuilder::new(self.vma_root.len())?;
         let mut child_vss_pages = 0u64;
 
         #[cfg(feature = "venuos-fault-metrics")]
         let vma_loop_timer = Timer::start();
         let child_preparation = (|| -> StarryResult {
             let self_modify = &mut self.pt;
-            for entry in self.vma_root.iter_entries() {
+            for entry in self.vma_root.entry_refs() {
                 if entry.snapshot().advice_policy.dont_fork() {
                     continue;
                 }
@@ -7669,18 +7713,14 @@ impl AddrSpace {
                     child_memfd_deltas.push(delta);
                 }
 
-                let child_entry = guard
-                    .vma_root
-                    .prepare_fork_mapping_entry(&entry, new_backend.clone())
-                    .ok_or(StarryError::BadState)?;
-                let child_root = guard
-                    .vma_root
-                    .with_mapping_entry(child_entry, false)
-                    .ok_or(StarryError::BadState)?;
-                guard.vma_root = Arc::new(child_root);
+                let child_operation = child_vmas.push(entry, new_backend)?;
                 #[cfg(feature = "venuos-fault-metrics")]
                 let publish_ptes_timer = Timer::start();
-                guard.publish_prepared_pte_owners(&new_backend, entry.range(), &materialization)?;
+                guard.publish_prepared_pte_owners(
+                    child_operation,
+                    entry.range(),
+                    &materialization,
+                )?;
                 #[cfg(feature = "venuos-fault-metrics")]
                 if let Some(timer) = publish_ptes_timer {
                     timer.finish(Stage::CloneVmPublishPtes, prof_key);
@@ -7706,6 +7746,9 @@ impl AddrSpace {
             guard.vm_stat.seed_clone(child_vss_pages);
             Ok(())
         })();
+        // Cleanup walks the child root to unmap each prepared backend.
+        // Make the prefix available even if PTE publication failed midway.
+        guard.vma_root = Arc::new(child_vmas.finish());
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = vma_loop_timer {
             timer.finish(Stage::CloneVmaLoop, prof_key);

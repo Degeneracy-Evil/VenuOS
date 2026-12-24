@@ -8,7 +8,7 @@ mod dir;
 mod dyn_debug;
 mod file;
 mod fs;
-mod mqueue;
+pub(crate) mod mqueue;
 pub(crate) mod overlay;
 pub(crate) mod proc;
 mod proc_mountinfo;
@@ -17,12 +17,12 @@ pub(crate) mod usbfs;
 
 use alloc::{boxed::Box, sync::Arc};
 
+pub use ax_fs_ng::MemoryFs;
 use ax_fs_ng::vfs::{FsContext, current_fs_context};
 use ax_lazyinit::LazyInit;
 use axfs_ng_vfs::{
     DirNodeOps, FileNodeOps, Filesystem, MutationCredentials, NodePermission, WeakDirEntry,
 };
-pub use ax_fs_ng::MemoryFs;
 
 pub use self::{device::*, dir::*, file::*, fs::*};
 use crate::StarryResult;
@@ -103,7 +103,8 @@ pub fn mount_all() -> StarryResult<()> {
     mount_at(&fs, "/tmp", tmp_fs)?;
     TMP_TMPFS.init_once(tmp_handle);
 
-    mount_at(&fs, "/dev/mqueue", mqueue::new_mqueuefs())?;
+    let queues = crate::namespace::ROOT_IPC_NS.lock_irqsave().mqueue.clone();
+    mount_at(&fs, "/dev/mqueue", mqueue::new_mqueuefs(queues))?;
 
     mount_at(
         &fs,

@@ -32,6 +32,10 @@ fn handle_user_page_fault(
     // addresses are counted separately in the mm page-fault handler.
     crate::mm::PAGE_FAULT_COUNT.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
     thread.proc_data.record_page_fault();
+    // A failed syscall or speculative prefault must not select an OOM victim.
+    if ax_cgroup::memory_active() {
+        drop(thread.memory_denial.lock_irqsave().take());
+    }
 
     // Resolve through the pinned MM's fault transaction. File faults past EOF
     // are SIGBUS/BUS_ADRERR on Linux; collapsing them into SIGSEGV makes mmap'd
@@ -42,11 +46,32 @@ fn handle_user_page_fault(
             return;
         };
         match aspace.handle_page_fault_result(address, flags) {
-            FaultResult::Handled | FaultResult::Retry => None,
-            // Preserve user-mode refault and the signal check below while
-            // keeping allocation failure distinct from transaction contention
-            // for the kernel's faultable-copy error path.
-            FaultResult::NoMemory => None,
+            FaultResult::Handled => None,
+            FaultResult::Retry => {
+                // In particular, a child refaulting a file page may race a
+                // writeback lease. Let its owner run before retrying in user
+                // mode, without holding up MM retirement or signal handling.
+                drop(aspace);
+                crate::task::yield_now();
+                return;
+            }
+            FaultResult::NoMemory => {
+                drop(aspace);
+                let denied = thread.memory_denial.lock_irqsave().take();
+                if let Some(limit) = denied {
+                    // A hard memcg limit cannot be resolved by retrying the
+                    // same instruction. Signal outside the MM and ledger locks.
+                    if super::send_signal_to_process_data(
+                        &thread.proc_data,
+                        Some(SignalInfo::new_kernel(Signo::SIGKILL)),
+                    )
+                    .is_ok()
+                    {
+                        limit.record_oom_kill();
+                    }
+                }
+                return;
+            }
             FaultResult::PermissionDenied => Some((Signo::SIGSEGV, SEGV_ACCERR)),
             FaultResult::Unmapped => Some((Signo::SIGSEGV, SEGV_MAPERR)),
             FaultResult::Sigbus(code) => Some((Signo::SIGBUS, code as i32)),

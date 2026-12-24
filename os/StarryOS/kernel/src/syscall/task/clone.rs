@@ -188,7 +188,11 @@ impl CloneArgs {
         if flags.contains(CloneFlags::PIDFD | CloneFlags::DETACHED) {
             return Err(StarryError::InvalidInput);
         }
-        if flags.contains(CloneFlags::NEWNS | CloneFlags::FS) {
+        if flags.contains(CloneFlags::NEWIPC | CloneFlags::SYSVSEM)
+            || (flags.contains(CloneFlags::NEWUSER)
+                && flags.intersects(CloneFlags::FS | CloneFlags::THREAD))
+            || flags.contains(CloneFlags::NEWNS | CloneFlags::FS)
+        {
             return Err(StarryError::InvalidInput);
         }
         // A thread must remain in the PID namespace of its thread group.
@@ -287,9 +291,7 @@ impl CloneArgs {
         let curr = current;
         let curr_thread = curr.as_thread();
         let old_proc_data = &curr_thread.proc_data;
-        if flags.contains(CloneFlags::NEWCGROUP) && !curr_thread.cred().has_cap_sys_admin() {
-            return Err(StarryError::OperationNotPermitted);
-        }
+        super::namespace::check_namespace_creation(flags.bits() as u32, curr_thread)?;
         let (child_policy, child_reset_on_fork) =
             fork_schedule_policy(curr.base_policy(), curr.reset_on_fork())?;
         let child_nice = match child_policy {
@@ -911,6 +913,31 @@ pub fn sys_vfork(
 ) -> crate::StarryResult<isize> {
     let flags = (CloneFlags::VFORK | CloneFlags::VM).bits() as u32 | SIGCHLD;
     sys_clone(current, uctx, flags, 0, 0, 0, 0)
+}
+
+#[cfg(all(test, not(axtest)))]
+#[test]
+fn namespace_creation_rejects_incompatible_sharing() {
+    for flags in [
+        CloneFlags::NEWIPC | CloneFlags::SYSVSEM,
+        CloneFlags::NEWUSER | CloneFlags::FS,
+        CloneFlags::NEWUSER | CloneFlags::THREAD | CloneFlags::SIGHAND | CloneFlags::VM,
+        CloneFlags::NEWNS | CloneFlags::FS,
+    ] {
+        assert!(matches!(
+            CloneArgs {
+                flags,
+                ..Default::default()
+            }
+            .validate(),
+            Err(StarryError::InvalidInput)
+        ));
+    }
+    let args = CloneArgs {
+        flags: CloneFlags::NEWIPC | CloneFlags::NEWNET,
+        ..Default::default()
+    };
+    assert!(args.validate().is_ok());
 }
 
 #[cfg(all(test, axtest))]

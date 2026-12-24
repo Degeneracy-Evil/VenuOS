@@ -16,7 +16,7 @@ use alloc::{borrow::Cow, boxed::Box, sync::Arc};
 use axfs_ng_vfs::{Filesystem, NodePermission, VfsError, VfsResult};
 
 use crate::{
-    ipc::mqueue::{lookup_by_short_name, registry_names},
+    ipc::mqueue::MqNamespace,
     pseudofs::{NodeOpsMux, SimpleDir, SimpleDirOps, SimpleFile, SimpleFs},
 };
 
@@ -26,15 +26,19 @@ const MQUEUE_MAGIC: u32 = 0x1980_0202;
 /// Root directory of `/dev/mqueue`: one file per registered queue.
 struct MqueueDir {
     fs: Arc<SimpleFs>,
+    namespace: Arc<MqNamespace>,
 }
 
 impl SimpleDirOps for MqueueDir {
     fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
-        Box::new(registry_names().into_iter().map(Cow::Owned))
+        Box::new(self.namespace.registry_names().into_iter().map(Cow::Owned))
     }
 
     fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux> {
-        let queue = lookup_by_short_name(name).ok_or(VfsError::NotFound)?;
+        let queue = self
+            .namespace
+            .lookup_by_short_name(name)
+            .ok_or(VfsError::NotFound)?;
         let file = {
             let queue = queue.clone();
             SimpleFile::new_regular(self.fs.clone(), move || Ok(queue.status_line()))
@@ -69,8 +73,8 @@ impl SimpleDirOps for MqueueDir {
 }
 
 /// Build the mqueuefs filesystem for mounting at `/dev/mqueue`.
-pub fn new_mqueuefs() -> Filesystem {
-    SimpleFs::new_with("mqueue".into(), MQUEUE_MAGIC, |fs| {
-        SimpleDir::new_maker(fs.clone(), Arc::new(MqueueDir { fs }))
+pub(crate) fn new_mqueuefs(namespace: Arc<MqNamespace>) -> Filesystem {
+    SimpleFs::new_with("mqueue".into(), MQUEUE_MAGIC, move |fs| {
+        SimpleDir::new_maker(fs.clone(), Arc::new(MqueueDir { fs, namespace }))
     })
 }

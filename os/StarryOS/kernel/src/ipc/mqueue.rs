@@ -1,4 +1,4 @@
-//! POSIX message queue object and its global name registry.
+//! POSIX message queue object and its IPC namespace registry.
 //!
 //! Mirrors Linux `ipc/mqueue.c`: a named queue holds messages ordered by
 //! descending priority (FIFO within a priority), enforces `mq_maxmsg` /
@@ -55,22 +55,36 @@ pub const MQ_MIN_MSG_MAX: usize = 1;
 /// (`MIN_MSGSIZEMAX`, 128).
 pub const MQ_MIN_MSGSIZE_MAX: usize = 128;
 
-/// The five `/proc/sys/fs/mqueue/*` tunables, held as live atomics so they can
-/// be read back through procfs and, when written, take effect on the next
-/// `mq_open`. Linux keeps these per-`ipc_namespace` (`mq_msg_max`, ...); with a
-/// single ipc namespace they collapse to one global set seeded from
-/// `mq_init_ns` (ipc/mqueue.c:1625) with `DFLT_*` (ipc_namespace.h).
-///
-/// `queues_max` (`DFLT_QUEUESMAX`), the system-wide queue count ceiling.
-pub static MQ_QUEUES_MAX: AtomicUsize = AtomicUsize::new(256);
-/// `msg_max` (`DFLT_MSGMAX`), unprivileged `mq_maxmsg` ceiling.
-pub static MQ_MSG_MAX: AtomicUsize = AtomicUsize::new(10);
-/// `msgsize_max` (`DFLT_MSGSIZEMAX`), unprivileged `mq_msgsize` ceiling.
-pub static MQ_MSGSIZE_MAX: AtomicUsize = AtomicUsize::new(8192);
-/// `msg_default` (`DFLT_MSG`), `mq_maxmsg` for an attr-less create.
-pub static MQ_MSG_DEFAULT: AtomicUsize = AtomicUsize::new(10);
-/// `msgsize_default` (`DFLT_MSGSIZE`), `mq_msgsize` for an attr-less create.
-pub static MQ_MSGSIZE_DEFAULT: AtomicUsize = AtomicUsize::new(8192);
+/// One set of names and limits per IPC namespace. Open queues retain only
+/// the counter, so dropping the last namespace/mount releases the registry.
+pub(crate) struct MqNamespace {
+    pub(crate) registry: Mutex<BTreeMap<String, Arc<MessageQueue>>>,
+    pub(crate) queues_max: AtomicUsize,
+    pub(crate) msg_max: AtomicUsize,
+    pub(crate) msgsize_max: AtomicUsize,
+    pub(crate) msg_default: AtomicUsize,
+    pub(crate) msgsize_default: AtomicUsize,
+    count: Arc<AtomicUsize>,
+}
+
+impl MqNamespace {
+    pub(crate) fn new() -> Self {
+        Self {
+            registry: Mutex::new(BTreeMap::new()),
+            queues_max: AtomicUsize::new(256),
+            msg_max: AtomicUsize::new(10),
+            msgsize_max: AtomicUsize::new(8192),
+            msg_default: AtomicUsize::new(10),
+            msgsize_default: AtomicUsize::new(8192),
+            count: Arc::new(AtomicUsize::new(0)),
+        }
+    }
+
+    pub(crate) fn for_task(task: &crate::task::UserTaskRef) -> Arc<Self> {
+        let ns = task.as_thread().proc_data.namespace_snapshot();
+        ns.ipc_ns.lock_irqsave().mqueue.clone()
+    }
+}
 
 /// Size of Linux `struct msg_msg` on a 64-bit kernel (two-pointer `m_list` +
 /// `long m_type` + `size_t m_ts` + two pointers), used verbatim in the
@@ -81,58 +95,50 @@ const SIZEOF_MSG_MSG: u64 = 48;
 /// `mq_treesize` (ipc/mqueue.c:60,365).
 const SIZEOF_POSIX_MSG_TREE_NODE: u64 = 48;
 
-/// `mq_maxmsg` ceiling honored at create time: the (possibly sysctl-tuned)
-/// unprivileged limit, or the hard limit for a `CAP_SYS_RESOURCE` caller.
-pub fn msg_max(privileged: bool) -> usize {
-    if privileged {
-        MQ_HARD_MSG_MAX
-    } else {
-        MQ_MSG_MAX.load(Ordering::Relaxed)
+impl MqNamespace {
+    /// `mq_maxmsg` ceiling honored at create time: the (possibly sysctl-tuned)
+    /// unprivileged limit, or the hard limit for a `CAP_SYS_RESOURCE` caller.
+    pub(crate) fn msg_max(&self, privileged: bool) -> usize {
+        if privileged {
+            MQ_HARD_MSG_MAX
+        } else {
+            self.msg_max.load(Ordering::Relaxed)
+        }
     }
-}
 
-/// `mq_msgsize` ceiling honored at create time (see [`msg_max`]).
-pub fn msgsize_max(privileged: bool) -> usize {
-    if privileged {
-        MQ_HARD_MSGSIZE_MAX
-    } else {
-        MQ_MSGSIZE_MAX.load(Ordering::Relaxed)
+    /// `mq_msgsize` ceiling honored at create time (see [`msg_max`]).
+    pub(crate) fn msgsize_max(&self, privileged: bool) -> usize {
+        if privileged {
+            MQ_HARD_MSGSIZE_MAX
+        } else {
+            self.msgsize_max.load(Ordering::Relaxed)
+        }
     }
-}
 
-/// Default `mq_maxmsg` for an attr-less create. Linux uses
-/// `min(mq_msg_max, mq_msg_default)` (ipc/mqueue.c:325) so a lowered `msg_max`
-/// clamps the default too.
-pub fn msg_default() -> usize {
-    MQ_MSG_MAX
-        .load(Ordering::Relaxed)
-        .min(MQ_MSG_DEFAULT.load(Ordering::Relaxed))
-}
+    /// Default `mq_maxmsg` for an attr-less create. Linux uses
+    /// `min(mq_msg_max, mq_msg_default)` (ipc/mqueue.c:325) so a lowered `msg_max`
+    /// clamps the default too.
+    pub(crate) fn msg_default(&self) -> usize {
+        self.msg_max
+            .load(Ordering::Relaxed)
+            .min(self.msg_default.load(Ordering::Relaxed))
+    }
 
-/// Default `mq_msgsize` for an attr-less create (see [`msg_default`]).
-pub fn msgsize_default() -> usize {
-    MQ_MSGSIZE_MAX
-        .load(Ordering::Relaxed)
-        .min(MQ_MSGSIZE_DEFAULT.load(Ordering::Relaxed))
-}
+    /// Default `mq_msgsize` for an attr-less create (see [`Self::msg_default`]).
+    pub(crate) fn msgsize_default(&self) -> usize {
+        self.msgsize_max
+            .load(Ordering::Relaxed)
+            .min(self.msgsize_default.load(Ordering::Relaxed))
+    }
 
-/// System-wide queue-count ceiling (`queues_max`).
-pub fn queues_max() -> usize {
-    MQ_QUEUES_MAX.load(Ordering::Relaxed)
-}
+    /// Namespace queue-count ceiling (`queues_max`).
+    pub(crate) fn queues_max(&self) -> usize {
+        self.queues_max.load(Ordering::Relaxed)
+    }
 
-/// Live queue count, mirroring Linux `ipc_ns->mq_queues_count`. Linux bumps it
-/// per *inode* in `mqueue_create_attr` and drops it in `mqueue_evict_inode`
-/// (ipc/mqueue.c:586,557) - i.e. tied to the queue object's lifetime, not to
-/// its name. A queue that is `mq_unlink`ed while a descriptor is still open
-/// keeps its inode alive, so it must keep counting against `queues_max` until
-/// the last reference drops. Tracking it here (bumped in [`MessageQueue::new`],
-/// dropped in `Drop`) rather than by `registry.len()` reproduces that.
-static MQ_QUEUES_COUNT: AtomicUsize = AtomicUsize::new(0);
-
-/// Current live queue count (`ipc_ns->mq_queues_count`).
-pub fn queues_count() -> usize {
-    MQ_QUEUES_COUNT.load(Ordering::Relaxed)
+    pub(crate) fn queues_count(&self) -> usize {
+        self.count.load(Ordering::Relaxed)
+    }
 }
 
 /// Total bytes a queue with these attributes charges against the creating
@@ -394,6 +400,8 @@ struct Inner {
 /// the name registry. `PollSet`s drive the blocking `mq_timedsend` /
 /// `mq_timedreceive` paths the same way `EventFd` does.
 pub struct MessageQueue {
+    // Unlinked queues count until their last open descriptor is closed.
+    namespace_count: Arc<AtomicUsize>,
     /// Sleepable task-context state. Hard IRQ paths never inspect POSIX
     /// message queues; they publish into their own bounded endpoints instead.
     inner: Mutex<Inner>,
@@ -420,7 +428,8 @@ impl MessageQueue {
     /// metadata (`mode` already masked with the caller's umask). `charged_bytes`
     /// is the `mq_bytes` amount already reserved against the creator's
     /// `RLIMIT_MSGQUEUE`; it is refunded when the queue is dropped.
-    pub fn new(
+    pub(crate) fn new(
+        namespace: &MqNamespace,
         max_msg: usize,
         msg_size: usize,
         mode: u16,
@@ -430,9 +439,10 @@ impl MessageQueue {
     ) -> Arc<Self> {
         // Linux bumps `mq_queues_count` when the inode is created
         // (ipc/mqueue.c:586); the matching decrement is in `Drop`.
-        MQ_QUEUES_COUNT.fetch_add(1, Ordering::Relaxed);
+        namespace.count.fetch_add(1, Ordering::Relaxed);
         let now = wall_time();
         Arc::new(Self {
+            namespace_count: namespace.count.clone(),
             inner: Mutex::new(Inner {
                 buckets: BTreeMap::new(),
                 len: 0,
@@ -918,7 +928,7 @@ impl Drop for MessageQueue {
         // the name unlinked): this is Linux `mqueue_evict_inode`. Drop the live
         // queue count (ipc/mqueue.c:557) and refund the creator's
         // `RLIMIT_MSGQUEUE` charge (`dec_rlimit_ucounts`, ipc/mqueue.c:549).
-        MQ_QUEUES_COUNT.fetch_sub(1, Ordering::Relaxed);
+        self.namespace_count.fetch_sub(1, Ordering::Relaxed);
         if self.charged_bytes != 0 {
             refund_user_bytes(self.uid, self.charged_bytes);
         }
@@ -1256,12 +1266,6 @@ impl Pollable for MqDescriptor {
     }
 }
 
-/// Global `name -> queue` registry. `mq_open` binds names here; `mq_unlink`
-/// removes the binding while descriptors keep the `Arc` alive. Name lookup and
-/// mutation only run from syscall/VFS task context, so contention may sleep
-/// instead of extending an IRQ-disabled critical section.
-pub static MQ_REGISTRY: Mutex<BTreeMap<String, Arc<MessageQueue>>> = Mutex::new(BTreeMap::new());
-
 /// Validate a POSIX message-queue name.
 ///
 /// Per `mq_overview(7)`: a name is a leading `/` followed by one or more
@@ -1280,20 +1284,22 @@ pub fn validate_name(name: &str) -> StarryResult<&str> {
     Ok(name)
 }
 
-/// Iterate registry entries (used by `/dev/mqueue`). The leading `/` is
-/// stripped, matching the filenames Linux exposes under the mqueuefs mount.
-pub fn registry_names() -> Vec<String> {
-    MQ_REGISTRY
-        .lock()
-        .keys()
-        .filter_map(|k| k.strip_prefix('/').map(String::from))
-        .collect()
-}
+impl MqNamespace {
+    /// Iterate registry entries (used by `/dev/mqueue`). The leading `/` is
+    /// stripped, matching the filenames Linux exposes under the mqueuefs mount.
+    pub(crate) fn registry_names(&self) -> Vec<String> {
+        self.registry
+            .lock()
+            .keys()
+            .filter_map(|k| k.strip_prefix('/').map(String::from))
+            .collect()
+    }
 
-/// Look up a queue by its `/dev/mqueue` filename (no leading `/`).
-pub fn lookup_by_short_name(short: &str) -> Option<Arc<MessageQueue>> {
-    let mut key = String::with_capacity(short.len() + 1);
-    key.push('/');
-    key.push_str(short);
-    MQ_REGISTRY.lock().get(&key).cloned()
+    /// Look up a queue by its `/dev/mqueue` filename (no leading `/`).
+    pub(crate) fn lookup_by_short_name(&self, short: &str) -> Option<Arc<MessageQueue>> {
+        let mut key = String::with_capacity(short.len() + 1);
+        key.push('/');
+        key.push_str(short);
+        self.registry.lock().get(&key).cloned()
+    }
 }

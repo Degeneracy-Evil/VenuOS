@@ -1,5 +1,5 @@
 use alloc::{
-    collections::BTreeMap,
+    collections::{BTreeMap, btree_map::Entry},
     format,
     string::ToString,
     sync::{Arc, Weak},
@@ -57,7 +57,9 @@ enum FilePageEntry {
     Publishing {
         file_epoch: u64,
         page: Arc<PageObject>,
-        pins: Vec<CachedPagePin>,
+        // Most faults are the only publisher. Allocate only for overlapping faults.
+        first: CachedPagePin,
+        extra: Vec<CachedPagePin>,
     },
     Published {
         file_epoch: u64,
@@ -66,6 +68,31 @@ enum FilePageEntry {
 }
 
 impl FilePageEntry {
+    // Both commit and cancellation retain a weak canonical identity after
+    // releasing the final pin. A retry may still hold the same PageObject.
+    fn release_pin(&mut self) -> StarryResult<CachedPagePin> {
+        let Self::Publishing {
+            file_epoch,
+            page,
+            extra,
+            ..
+        } = self
+        else {
+            return Err(StarryError::BadState);
+        };
+        if let Some(pin) = extra.pop() {
+            return Ok(pin);
+        }
+        let published = Self::Published {
+            file_epoch: *file_epoch,
+            page: Arc::downgrade(page),
+        };
+        let Self::Publishing { first, .. } = core::mem::replace(self, published) else {
+            unreachable!()
+        };
+        Ok(first)
+    }
+
     const fn file_epoch(&self) -> u64 {
         match self {
             Self::Publishing { file_epoch, .. } | Self::Published { file_epoch, .. } => *file_epoch,
@@ -93,14 +120,19 @@ impl FilePageIndex {
     /// separate liveness check cannot prevent the last slot from exiting.
     /// Expired entries are removed on lookup; dropping the domain releases
     /// untouched tombstones without a full file scan on every page fault.
-    fn retain_page(&mut self, page_number: u32) -> Option<Arc<PageObject>> {
-        let page = self.pages.get(&page_number).and_then(FilePageEntry::page);
+    fn retain_page(&mut self, page_number: u32) -> Option<(&mut FilePageEntry, Arc<PageObject>)> {
+        let Entry::Occupied(entry) = self.pages.entry(page_number) else {
+            return None;
+        };
+        let page = entry.get().page();
         #[cfg(all(test, axtest))]
         drop(self.retiring_lookup_page.take());
-        if page.is_none() {
-            self.pages.remove(&page_number);
+        if let Some(page) = page {
+            Some((entry.into_mut(), page))
+        } else {
+            entry.remove();
+            None
         }
-        page
     }
 
     fn reserve_publication(
@@ -110,11 +142,7 @@ impl FilePageIndex {
         pin: CachedPagePin,
     ) -> StarryResult<Arc<PageObject>> {
         let paddr = PhysAddr::from_usize(pin.paddr());
-        if let Some(page) = self.retain_page(page_number) {
-            let entry = self
-                .pages
-                .get_mut(&page_number)
-                .expect("retained identity remains indexed");
+        if let Some((entry, page)) = self.retain_page(page_number) {
             if entry.file_epoch() > file_epoch {
                 return Err(StarryError::ResourceBusy);
             }
@@ -135,21 +163,19 @@ impl FilePageIndex {
             match entry {
                 FilePageEntry::Publishing {
                     file_epoch: current_epoch,
-                    pins,
+                    extra,
                     ..
                 } => {
-                    pins.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-                    pins.push(pin);
+                    extra.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
+                    extra.push(pin);
                     *current_epoch = file_epoch;
                 }
                 FilePageEntry::Published { .. } => {
-                    let mut pins = Vec::new();
-                    pins.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-                    pins.push(pin);
                     *entry = FilePageEntry::Publishing {
                         file_epoch,
                         page: page.clone(),
-                        pins,
+                        first: pin,
+                        extra: Vec::new(),
                     };
                 }
             }
@@ -167,15 +193,13 @@ impl FilePageIndex {
             frame,
             Some(RssKind::File),
         );
-        let mut pins = Vec::new();
-        pins.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-        pins.push(pin);
         self.pages.insert(
             page_number,
             FilePageEntry::Publishing {
                 file_epoch,
                 page: page.clone(),
-                pins,
+                first: pin,
+                extra: Vec::new(),
             },
         );
         Ok(page)
@@ -187,13 +211,9 @@ impl FilePageIndex {
         page_number: u32,
         paddr: PhysAddr,
     ) -> StarryResult<Option<Arc<PageObject>>> {
-        let Some(page) = self.retain_page(page_number) else {
+        let Some((entry, page)) = self.retain_page(page_number) else {
             return Ok(None);
         };
-        let entry = self
-            .pages
-            .get(&page_number)
-            .expect("retained identity remains indexed");
         if entry.file_epoch() > file_epoch || page.frame().paddr() != paddr {
             return Err(StarryError::BadState);
         }
@@ -213,7 +233,7 @@ impl FilePageIndex {
         let FilePageEntry::Publishing {
             file_epoch: current_epoch,
             page: current,
-            pins,
+            ..
         } = entry
         else {
             return Err(StarryError::BadState);
@@ -221,15 +241,8 @@ impl FilePageIndex {
         if *current_epoch > file_epoch || !Arc::ptr_eq(current, page) || page.mapping_refs() == 0 {
             return Err(StarryError::BadState);
         }
-        let pin = pins.pop().ok_or(StarryError::BadState)?;
         *current_epoch = file_epoch;
-        if pins.is_empty() {
-            *entry = FilePageEntry::Published {
-                file_epoch,
-                page: Arc::downgrade(page),
-            };
-        }
-        Ok(pin)
+        entry.release_pin()
     }
 
     fn cancel_publication(
@@ -240,28 +253,13 @@ impl FilePageIndex {
         let Some(entry) = self.pages.get_mut(&page_number) else {
             return Ok(None);
         };
-        let FilePageEntry::Publishing {
-            file_epoch,
-            page: current,
-            pins,
-        } = entry
-        else {
+        let FilePageEntry::Publishing { page: current, .. } = entry else {
             return Ok(None);
         };
         if !Arc::ptr_eq(current, page) {
             return Err(StarryError::BadState);
         }
-        let pin = pins.pop().ok_or(StarryError::BadState)?;
-        if pins.is_empty() {
-            // A canceled materialization still retains its PageObject until
-            // cleanup returns. Preserve its canonical identity for a racing
-            // retry without retaining either a frame owner or a cache pin.
-            *entry = FilePageEntry::Published {
-                file_epoch: *file_epoch,
-                page: Arc::downgrade(page),
-            };
-        }
-        Ok(Some(pin))
+        entry.release_pin().map(Some)
     }
 
     fn ensure_identity(
@@ -270,11 +268,7 @@ impl FilePageIndex {
         page_number: u32,
         page: &Arc<PageObject>,
     ) -> StarryResult {
-        if let Some(current) = self.retain_page(page_number) {
-            let entry = self
-                .pages
-                .get_mut(&page_number)
-                .expect("retained identity remains indexed");
+        if let Some((entry, current)) = self.retain_page(page_number) {
             if !Arc::ptr_eq(&current, page) || entry.file_epoch() > file_epoch {
                 return Err(StarryError::BadState);
             }

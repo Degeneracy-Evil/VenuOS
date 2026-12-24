@@ -101,6 +101,7 @@ where
 pub struct SimpleFile {
     node: SimpleFsNode,
     ops: Arc<dyn SimpleFileOps>,
+    scalar_sysctl: bool,
 }
 
 impl SimpleFile {
@@ -110,12 +111,26 @@ impl SimpleFile {
         Arc::new(Self {
             node,
             ops: Arc::new(ops),
+            scalar_sysctl: false,
         })
     }
 
     /// Creates a simple file from given file operations.
     pub fn new_regular(fs: Arc<SimpleFs>, ops: impl SimpleFileOps) -> Arc<Self> {
         Self::new(fs, NodeType::RegularFile, ops)
+    }
+
+    /// A scalar sysctl takes one complete value per write at offset zero.
+    pub fn new_sysctl(fs: Arc<SimpleFs>, ops: impl SimpleFileOps) -> Arc<Self> {
+        Arc::new(Self {
+            node: SimpleFsNode::new(
+                fs,
+                NodeType::RegularFile,
+                NodePermission::from_bits_truncate(0o644),
+            ),
+            ops: Arc::new(ops),
+            scalar_sysctl: true,
+        })
     }
 
     /// Overwrite the node's stored ownership, permission bits and timestamps.
@@ -192,6 +207,15 @@ impl FileNodeOps for SimpleFile {
     }
 
     fn write_at(&self, buf: &[u8], offset: u64) -> VfsResult<usize> {
+        if self.scalar_sysctl {
+            // Merging with the old rendered text would turn "256" -> "1"
+            // into a write of "156".
+            if offset != 0 {
+                return Err(VfsError::InvalidInput);
+            }
+            self.ops.write_all(buf)?;
+            return Ok(buf.len());
+        }
         let data = self.ops.read_all()?;
         if offset == 0 && buf.len() >= data.len() {
             self.ops.write_all(buf)?;
@@ -208,6 +232,9 @@ impl FileNodeOps for SimpleFile {
     }
 
     fn append(&self, buf: &[u8]) -> VfsResult<(usize, u64)> {
+        if self.scalar_sysctl {
+            return self.write_at(buf, 0).map(|len| (len, len as u64));
+        }
         let mut data = self.ops.read_all()?.to_vec();
         data.extend_from_slice(buf);
         self.ops.write_all(&data)?;
@@ -245,10 +272,14 @@ impl Pollable for SimpleFile {
 /// It is used for files in procfs and debugfs that need to reflect real-time data.
 pub struct SpecialFsFile<T: DirectRwFsFileOps> {
     node: SimpleFsNode,
-    ops: Arc<T>,
+    pub(super) ops: Arc<T>,
 }
 
 pub trait DirectRwFsFileOps: Send + Sync + 'static {
+    /// Files with persistent backing attributes can override the transient inode.
+    fn refresh_attributes(&self, _metadata: &mut Metadata) {}
+    fn store_attributes(&self, _update: &MetadataUpdate) {}
+
     /// Reads a number of bytes starting from a given offset.
     fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize>;
     /// Writes a number of bytes starting from a given offset.
@@ -282,9 +313,16 @@ impl<T: DirectRwFsFileOps> SpecialFsFile<T> {
 impl<T: DirectRwFsFileOps> NodeOps for SpecialFsFile<T> {
     fn inode(&self) -> u64;
 
-    fn metadata(&self) -> VfsResult<Metadata>;
+    fn metadata(&self) -> VfsResult<Metadata> {
+        let mut metadata = self.node.metadata()?;
+        self.ops.refresh_attributes(&mut metadata);
+        Ok(metadata)
+    }
 
-    fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()>;
+    fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()> {
+        self.ops.store_attributes(&update);
+        self.node.update_metadata(update)
+    }
 
     fn filesystem(&self) -> &dyn FilesystemOps;
 

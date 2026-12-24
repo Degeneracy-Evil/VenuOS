@@ -17,17 +17,13 @@ pub static ROOT_IPC_NS: ax_lazyinit::LazyLock<Arc<RawSpinLock<IpcNamespace>>> =
 /// IPC namespaces cannot access each other's IPC resources.
 pub struct IpcNamespace {
     pub ns_id: u64,
+    pub(crate) mqueue: Arc<crate::ipc::mqueue::MqNamespace>,
 }
 
 impl IpcNamespace {
     pub fn new_root() -> Self {
         Self {
-            ns_id: NEXT_IPC_NS_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
-        }
-    }
-
-    pub fn clone_ns(&self) -> Self {
-        Self {
+            mqueue: Arc::new(crate::ipc::mqueue::MqNamespace::new()),
             ns_id: NEXT_IPC_NS_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
         }
     }

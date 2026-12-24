@@ -14,8 +14,7 @@ use super::{
     },
     FaultMaterialization, FaultPteSnapshot, MappingExecution, MappingMutationContext,
     MappingOperation, PreparedPteOwner, ProviderPublication, PteMaterialization, RssKind,
-    SharedFutexIdentity, alloc_frame, divide_page, occupied_leaf_ranges, pages_in,
-    rollback_live_mapped_pages,
+    SharedFutexIdentity, divide_page, occupied_leaf_ranges, pages_in, rollback_live_mapped_pages,
 };
 use crate::{StarryResult, sync::RawSpinLock};
 
@@ -199,12 +198,9 @@ impl SharedMemoryObject {
             return Err(crate::StarryError::BadState);
         }
 
-        let frame = alloc_frame(true, self.page_size)?;
         let candidate = PageObject::new_present_with_resident_kind(
             PageId::allocate(),
-            // SAFETY: this is the unique allocation just returned above;
-            // ownership moves to the candidate, including race-loser cleanup.
-            unsafe { FrameLease::owned(frame, self.page_size) },
+            FrameLease::allocate(true, self.page_size, RssKind::Shmem)?,
             Some(RssKind::Shmem),
         );
         self.publish_fault_candidate(index, candidate)

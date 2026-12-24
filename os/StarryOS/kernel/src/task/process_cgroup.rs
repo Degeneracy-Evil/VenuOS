@@ -8,12 +8,14 @@ use ax_cgroup::{
 };
 
 use super::{PidIdentity, ThreadExit};
-use crate::sync::Mutex;
+use crate::sync::{Mutex, RawSpinLock};
 
 /// Serializes migration and final exit for one stable process generation.
 pub(super) struct ProcessCgroupState {
     process: ProcessId,
     membership: Mutex<ProcessMembership>,
+    // Faults cannot take the sleepable membership transaction lock.
+    charge_node: RawSpinLock<Arc<CgroupNode>>,
 }
 
 impl ProcessCgroupState {
@@ -21,6 +23,7 @@ impl ProcessCgroupState {
         Self {
             process: ProcessId::new(identity.id().get())
                 .expect("PID identity generation must be non-zero"),
+            charge_node: RawSpinLock::new(node.clone()),
             membership: Mutex::new(ProcessMembership::new(node)),
         }
     }
@@ -29,8 +32,21 @@ impl ProcessCgroupState {
         self.membership.lock().current()
     }
 
-    pub(super) fn migrate(&self, target: Arc<CgroupNode>) -> CgroupResult<()> {
-        self.membership.lock().migrate(self.process, target)
+    pub(super) fn migrate(
+        &self,
+        target: Arc<CgroupNode>,
+        opener: &crate::cgroup::ProcsOpener,
+    ) -> crate::StarryResult<()> {
+        let mut membership = self.membership.lock();
+        opener.authorize(&membership.current(), &target)?;
+        membership.migrate(self.process, target.clone())?;
+        let old = core::mem::replace(&mut *self.charge_node.lock_irqsave(), target);
+        drop(old);
+        Ok(())
+    }
+
+    pub(super) fn memory_owner(&self) -> Option<Arc<ax_cgroup::MemoryAccount>> {
+        self.charge_node.lock_irqsave().memory_owner()
     }
 
     pub(super) fn begin_task(
@@ -80,6 +96,7 @@ fn task_exit_transaction_holds_membership_lock_for_test() -> bool {
 
     let state = ProcessCgroupState {
         process: ProcessId::new(1).expect("test process generation must be non-zero"),
+        charge_node: RawSpinLock::new(crate::cgroup::root()),
         membership: Mutex::new(ProcessMembership::new(crate::cgroup::root())),
     };
     let lock_is_held = Cell::new(false);

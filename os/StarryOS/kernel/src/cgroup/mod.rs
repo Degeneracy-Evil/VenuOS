@@ -12,17 +12,6 @@ use crate::{
     task::{PidIdentity, PidIdentityId, PidView, ProcessData, Tgid, TgidNumber, UserTaskRef},
 };
 
-const INTERFACE_FILES: [&str; 8] = [
-    "cgroup.procs",
-    "cgroup.controllers",
-    "cgroup.subtree_control",
-    "cgroup.kill",
-    "pids.max",
-    "pids.current",
-    "pids.peak",
-    "pids.events",
-];
-
 fn process_id(identity: &PidIdentity) -> ProcessId {
     ProcessId::new(identity.id().get()).expect("PID identity generation must be non-zero")
 }
@@ -66,18 +55,46 @@ pub fn rename_task(
 /// Initialize the cgroup hierarchy and task ledger.
 pub fn init() {
     ax_cgroup::init();
+    ax_fs_ng::file::install_cache_charge(
+        |bytes, in_memory| {
+            let kind = if in_memory {
+                ax_cgroup::MemoryKind::Shmem
+            } else {
+                ax_cgroup::MemoryKind::File
+            };
+            let charge =
+                charge_current(bytes, kind).map_err(|_| axfs_ng_vfs::VfsError::NoMemory)?;
+            charge
+                .map(|charge| {
+                    alloc::boxed::Box::try_new(charge)
+                        .map(|token| token as _)
+                        .map_err(|_| axfs_ng_vfs::VfsError::NoMemory)
+                })
+                .transpose()
+        },
+        || {
+            ax_cgroup::memory_active()
+                && crate::task::try_current_user_irq_view()
+                    .is_some_and(|view| view.has_memory_owner())
+        },
+    );
 }
 
-pub fn is_interface_file_name(name: &str) -> bool {
-    INTERFACE_FILES.contains(&name)
+pub(crate) fn charge_current(
+    bytes: usize,
+    kind: ax_cgroup::MemoryKind,
+) -> crate::StarryResult<Option<ax_cgroup::MemoryCharge>> {
+    if !ax_cgroup::memory_active() {
+        return Ok(None);
+    }
+    let Some(view) = crate::task::try_current_user_irq_view() else {
+        return Ok(None);
+    };
+    view.charge_memory(bytes, kind)
 }
 
 pub fn controllers_text(node: &CgroupNode) -> String {
-    let mut text = String::new();
-    for controller in node.available_controllers() {
-        let _ = writeln!(text, "{controller}");
-    }
-    text
+    node.available_controllers().join(" ") + "\n"
 }
 
 pub fn procs_text(current: &UserTaskRef, node: &CgroupNode) -> String {
@@ -99,15 +116,58 @@ pub fn procs_text(current: &UserTaskRef, node: &CgroupNode) -> String {
 }
 
 pub fn subtree_control_text(node: &CgroupNode) -> String {
-    let mut text = String::new();
-    for controller in node.enabled_subtree_controllers() {
-        let _ = writeln!(text, "{controller}");
-    }
-    text
+    node.enabled_subtree_controllers().join(" ") + "\n"
 }
 
-pub fn write_procs(
+/// Open file descriptions retain their opener across dup, fork and credential
+/// changes. PID numbers in the write still use the writer's active PID view.
+pub(crate) struct ProcsOpener {
+    root: Arc<CgroupNode>,
+    cred: Arc<crate::task::Cred>,
+}
+
+impl ProcsOpener {
+    pub(crate) fn new(current: &UserTaskRef) -> Self {
+        let thread = current.as_thread();
+        let ns = thread.proc_data.namespace_snapshot();
+        let root = ns.cgroup_ns.lock_irqsave().root();
+        Self {
+            root,
+            cred: thread.cred(),
+        }
+    }
+
+    pub(crate) fn authorize(
+        &self,
+        source: &Arc<CgroupNode>,
+        target: &Arc<CgroupNode>,
+    ) -> crate::StarryResult<()> {
+        let common = source
+            .common_ancestor(target)
+            .ok_or(StarryError::NotFound)?;
+        if !self.root.contains_node(&common) {
+            return Err(StarryError::NotFound);
+        }
+        // Delegation requires write permission at the common ancestor as
+        // well as the destination's open-time DAC check.
+        let attr = common.permissions("cgroup.procs", 0o644);
+        let bit = if self.cred.fsuid == attr.uid {
+            0o200
+        } else if self.cred.fsgid == attr.gid || self.cred.groups.contains(&attr.gid) {
+            0o020
+        } else {
+            0o002
+        };
+        if attr.mode & bit == 0 && !self.cred.has_cap_dac_override() {
+            return Err(StarryError::PermissionDenied);
+        }
+        Ok(())
+    }
+}
+
+pub(crate) fn write_procs(
     current: &UserTaskRef,
+    opener: &ProcsOpener,
     node: Arc<CgroupNode>,
     data: &[u8],
 ) -> Result<(), StarryError> {
@@ -125,8 +185,7 @@ pub fn write_procs(
     identity
         .live_data()
         .ok_or(StarryError::NoSuchProcess)?
-        .migrate_cgroup(node)
-        .map_err(StarryError::from)
+        .migrate_cgroup(node, opener)
 }
 
 pub fn write_subtree_control(node: &CgroupNode, data: &[u8]) -> Result<(), StarryError> {

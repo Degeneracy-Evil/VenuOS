@@ -31,7 +31,14 @@ impl AddrSpace {
         {
             return None;
         }
-        let entry = self.vma_root.lookup_entry(plan.vaddr)?;
+        let entry = self.vma_root.lookup_entry_ref(plan.vaddr)?;
+        // Short-lived processes often execute only scattered blocks of a
+        // large text segment. Avoid installing entire windows for those jumps.
+        if plan.vma_flags.contains(MappingFlags::EXECUTE)
+            && entry.size() > FAULT_AROUND_PAGES * PAGE_SIZE_4K
+        {
+            return None;
+        }
         let block = plan.range.start.as_usize() & !(FAULT_AROUND_PAGES * PAGE_SIZE_4K - 1);
         let slot = ((plan.range.start.as_usize() - block) / PAGE_SIZE_4K) as u8;
         let mut wanted = 0_u64;

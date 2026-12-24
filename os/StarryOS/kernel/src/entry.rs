@@ -81,7 +81,16 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
 {busybox} cp {busybox} /bin/busybox
 {busybox} chmod 755 /bin/busybox
 /bin/busybox --install -s /bin
-/bin/busybox mkdir -p /usr/bin
+/bin/busybox mkdir -p /usr/bin /etc
+# Minimal locked accounts for images without a local user database.
+if [ ! -e /etc/passwd ] && [ ! -L /etc/passwd ]; then
+  echo 'root:!:0:0:root:/root:/bin/sh' > /etc/passwd
+  echo 'nobody:!:65534:65534:nobody:/:/bin/false' >> /etc/passwd
+fi
+if [ ! -e /etc/group ] && [ ! -L /etc/group ]; then
+  echo 'root:x:0:' > /etc/group
+  echo 'nogroup:x:65534:' >> /etc/group
+fi
 /bin/busybox ln -sf /bin/busybox /usr/bin/env
 echo '#!/bin/sh' > /bin/bash
 echo 'exec /bin/busybox sh "$@"' >> /bin/bash

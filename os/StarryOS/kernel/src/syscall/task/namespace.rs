@@ -25,7 +25,17 @@ const UNSHARE_NAMESPACE_FLAGS: u32 = CLONE_NEWUTS
 
 const SUPPORTED_NS_FLAGS: u32 = UNSHARE_NAMESPACE_FLAGS | CLONE_FS | CLONE_FILES;
 
-const SUPPORTED_SETNS_FLAGS: u32 = SUPPORTED_NS_FLAGS & !CLONE_FILES;
+const SUPPORTED_SETNS_FLAGS: u32 = UNSHARE_NAMESPACE_FLAGS;
+
+/// Check before preparing any state. Until credentials support namespace-
+/// scoped capabilities, NEWUSER cannot confer admin over other resources.
+pub(super) fn check_namespace_creation(flags: u32, thread: &Thread) -> crate::StarryResult<()> {
+    if flags & (UNSHARE_NAMESPACE_FLAGS & !CLONE_NEWUSER) != 0 && !thread.cred().has_cap_sys_admin()
+    {
+        return Err(StarryError::OperationNotPermitted);
+    }
+    Ok(())
+}
 
 /// Capabilities are not scoped to user namespaces yet, so only CAP_SYS_ADMIN
 /// held in the initial user namespace may join a namespace.
@@ -135,11 +145,7 @@ pub fn sys_unshare(current: &crate::task::UserTaskRef, flags: usize) -> crate::S
     let flags = flags as u32;
     let curr = current;
     let thread = curr.as_thread();
-    let want_privileged_ns = flags & (CLONE_NEWNS | CLONE_NEWCGROUP) != 0;
-
-    if want_privileged_ns && !thread.cred().has_cap_sys_admin() {
-        return Err(StarryError::OperationNotPermitted);
-    }
+    check_namespace_creation(flags, thread)?;
 
     // Starry currently stores namespaces per process rather than per Linux
     // task. Serialize writers while all allocation and namespace cloning occur
@@ -160,8 +166,8 @@ pub fn sys_unshare(current: &crate::task::UserTaskRef, flags: usize) -> crate::S
 ///
 /// # Errors
 ///
-/// * `EBADF` — `fd` is not a valid file descriptor or not a namespace fd
-/// * `EINVAL` — `nstype` does not match the namespace type, or multi-threaded
+/// * `EBADF` — `fd` is not a valid file descriptor
+/// * `EINVAL` — unsupported file type, mismatched namespace, or multi-threaded
 ///   process attempts to change PID namespace
 /// * `EPERM` — insufficient privileges (e.g. user namespace restrictions)
 pub fn sys_setns(
@@ -186,7 +192,24 @@ pub fn sys_setns(
         return setns_via_pidfd(current, pidfd, nstype);
     }
 
-    Err(StarryError::BadFileDescriptor)
+    Err(StarryError::InvalidInput)
+}
+
+// The selected PID namespace for future children must be visible from
+// the caller's active namespace. Reject ancestors and sibling branches.
+fn check_pid_namespace(
+    thread: &Thread,
+    target: &crate::namespace::PidNamespaceRef,
+) -> crate::StarryResult<()> {
+    let active = thread.active_pid_namespace();
+    let mut current = Some(target.clone());
+    while let Some(ns) = current {
+        if Arc::ptr_eq(&ns, &active) {
+            return Ok(());
+        }
+        current = ns.parent();
+    }
+    Err(StarryError::InvalidInput)
 }
 
 /// setns via an NsFd (from `/proc/<pid>/ns/<type>`).
@@ -218,7 +241,8 @@ fn setns_via_nsfd(
     // PID namespace: calling process stays in its current PID ns;
     // the target ns replaces the persistent pid_ns_for_children selection.
     // Must be single-threaded (Linux check).
-    if fd_type == CLONE_NEWPID {
+    if let NsFd::Pid(ns) = nsfd {
+        check_pid_namespace(thread, ns)?;
         let thread_count = proc_data.proc.threads().len();
         if thread_count > 1 {
             warn!(
@@ -309,6 +333,9 @@ fn setns_via_pidfd(
 
     // Check multi-threaded restrictions before making any changes.
     let thread_count = proc_data.proc.threads().len();
+    if nstype & CLONE_NEWPID != 0 {
+        check_pid_namespace(thread, &target_proc.identity().active_namespace())?;
+    }
     if nstype & CLONE_NEWPID != 0 && thread_count > 1 {
         warn!(
             "sys_setns: cannot change PID namespace in multi-threaded process ({} threads)",

@@ -51,6 +51,26 @@ fn state() -> CgroupResult<&'static RawSpinLock<MembershipState>> {
     STATE.get().ok_or(CgroupError::NotInitialized)
 }
 
+/// Snapshot under the same lock as publication, migration and exit. Reserve
+/// outside the IRQ-off section and walk immutable parent links after unlocking.
+pub(crate) fn task_snapshot() -> Vec<(ProcessId, Arc<CgroupNode>)> {
+    let Some(state) = STATE.get() else {
+        return Vec::new();
+    };
+    loop {
+        let count = state.lock_irqsave().tasks.len();
+        let mut tasks = Vec::with_capacity(count);
+        let ledger = state.lock_irqsave();
+        if tasks.capacity() < ledger.tasks.len() {
+            continue;
+        }
+        for task in ledger.tasks.values() {
+            tasks.push((task.process_id, Arc::clone(&task.cgroup)));
+        }
+        return tasks;
+    }
+}
+
 /// Authoritative cgroup state owned by one stable process generation.
 ///
 /// The consuming OS serializes this value with its process transaction lock.
@@ -157,9 +177,9 @@ pub(crate) fn attach_initial_process(root: Arc<CgroupNode>, pid: ProcessId) -> C
 
     let path = ancestry(&root);
     charge_path_unchecked(&path, 1);
-    if !root.add_member(pid) {
+    if let Err(err) = root.add_member(pid) {
         uncharge_path(&path, 1);
-        return Err(CgroupError::ResourceBusy);
+        return Err(err);
     }
     state.tasks.insert(
         pid,
@@ -209,10 +229,8 @@ impl CgroupForkGuard {
         {
             return Err(CgroupError::ResourceBusy);
         }
-        if matches!(self.child_kind, CgroupChildKind::Process)
-            && !self.cgroup.add_member(self.task_id)
-        {
-            return Err(CgroupError::ResourceBusy);
+        if matches!(self.child_kind, CgroupChildKind::Process) {
+            self.cgroup.add_member(self.task_id)?;
         }
         state.tasks.insert(
             self.task_id,
@@ -297,6 +315,7 @@ pub(crate) fn begin_task_at(
         return Err(CgroupError::ResourceBusy);
     }
 
+    target.check_admission()?;
     let charged_path = ancestry(&target);
     charge_path(&charged_path)?;
     let task_process_id = match child_kind {
@@ -349,24 +368,18 @@ fn migrate_process(
     }
 
     let old_path = ancestry(old);
+    // Claim the destination before letting go of the source. Removal and
+    // controller changes must never invalidate the rollback destination.
+    target.add_member(process_id)?;
+    if !old.remove_member(process_id) {
+        let removed = target.remove_member(process_id);
+        debug_assert!(removed);
+        return Err(CgroupError::NoSuchProcess);
+    }
     let target_path = ancestry(target);
     let (old_unique, target_unique) = unique_paths(&old_path, &target_path);
     let task_count = task_ids.len() as u64;
     charge_path_unchecked(target_unique, task_count);
-
-    if !old.remove_member(process_id) {
-        uncharge_path(target_unique, task_count);
-        return Err(CgroupError::NoSuchProcess);
-    }
-    if !target.add_member(process_id) {
-        let restored = old.add_member(process_id);
-        debug_assert!(
-            restored,
-            "cgroup migration rollback must restore membership"
-        );
-        uncharge_path(target_unique, task_count);
-        return Err(CgroupError::ResourceBusy);
-    }
 
     for task_id in task_ids {
         state
@@ -405,11 +418,13 @@ fn exit_task(
         .tasks
         .remove(&task_id)
         .expect("validated cgroup task disappeared while locked");
+    // Parent links are weak. Finish accounting while this member still
+    // prevents rmdir from detaching the path.
+    uncharge_path(&ancestry(&membership.cgroup), 1);
     if matches!(exit_kind, CgroupTaskExit::LastProcessTask) {
         let removed = membership.cgroup.remove_member(process_id);
         debug_assert!(removed, "final task must retain process membership");
     }
-    uncharge_path(&ancestry(&membership.cgroup), 1);
     Ok(())
 }
 
@@ -526,6 +541,89 @@ mod tests {
     }
 
     #[test]
+    fn removal_invalidates_pending_publication_and_migration() {
+        let _test = setup();
+        let root = CgroupNode::new_root();
+        root.write_subtree_control("+pids").unwrap();
+        let target = root.create_child("target").unwrap();
+        let pid = process_id(4101);
+        let child = process_id(4102);
+        let mut owner = commit_process(&root, pid);
+        let mut pending =
+            begin_task_at(target.clone(), pid, child, CgroupChildKind::Process).unwrap();
+        root.remove_child("target").unwrap();
+        let fresh = root.create_child("target").unwrap();
+        assert_eq!(pending.publish(), Err(CgroupError::NotFound));
+        drop(pending);
+        assert_eq!(
+            owner.migrate(pid, target.clone()),
+            Err(CgroupError::NotFound)
+        );
+        assert!(root.has_member(pid));
+        assert!(!fresh.populated());
+        assert!(matches!(
+            target.create_child("stale"),
+            Err(CgroupError::NotFound)
+        ));
+        assert!(matches!(
+            begin_task_at(target, pid, child, CgroupChildKind::Process),
+            Err(CgroupError::NotFound)
+        ));
+        owner
+            .exit_task(pid, pid, CgroupTaskExit::LastProcessTask)
+            .unwrap();
+    }
+
+    #[test]
+    fn domain_controller_and_internal_process_are_mutually_exclusive() {
+        let _test = setup();
+        let root = CgroupNode::new_root();
+        let pid = process_id(4103);
+        let mut owner = commit_process(&root, pid);
+        root.write_subtree_control("+memory +pids").unwrap();
+        let target = root.create_child("target").unwrap();
+        target.write_subtree_control("+memory").unwrap();
+        assert_eq!(
+            owner.migrate(pid, target.clone()),
+            Err(CgroupError::ResourceBusy)
+        );
+        assert!(root.has_member(pid));
+        assert_eq!(target.pids_peak_text().unwrap(), "0\n");
+        target.write_subtree_control("-memory").unwrap();
+        owner.migrate(pid, target.clone()).unwrap();
+        assert_eq!(
+            target.write_subtree_control("+pids +memory"),
+            Err(CgroupError::ResourceBusy)
+        );
+        assert!(target.enabled_subtree_controllers().is_empty());
+        owner
+            .exit_task(pid, pid, CgroupTaskExit::LastProcessTask)
+            .unwrap();
+    }
+
+    #[test]
+    fn hidden_pids_limit_does_not_reject_forks() {
+        let _test = setup();
+        let root = CgroupNode::new_root();
+        root.write_subtree_control("+pids").unwrap();
+        let leaf = root.create_child("leaf").unwrap();
+        leaf.write_pids_max("0").unwrap();
+        let pid = process_id(4104);
+        assert!(matches!(
+            begin_task_at(leaf.clone(), pid, pid, CgroupChildKind::Process),
+            Err(CgroupError::LimitExceeded)
+        ));
+        root.write_subtree_control("-pids").unwrap();
+        let mut owner = commit_process(&leaf, pid);
+        root.write_subtree_control("+pids").unwrap();
+        assert_eq!(leaf.pids_current_text().unwrap(), "1\n");
+        owner
+            .exit_task(pid, pid, CgroupTaskExit::LastProcessTask)
+            .unwrap();
+        assert_eq!(leaf.pids_current_text().unwrap(), "0\n");
+    }
+
+    #[test]
     fn published_guard_rolls_back_until_scheduler_commit() {
         let _test = setup();
         let root = crate::root();
@@ -535,7 +633,9 @@ mod tests {
 
         let mut guard =
             begin_task_at(Arc::clone(&target), pid, pid, CgroupChildKind::Process).unwrap();
+        assert!(!target.populated());
         guard.publish().unwrap();
+        assert!(target.populated());
         assert!(target.has_member(pid));
         assert_eq!(target.pids_current_text().unwrap(), "1\n");
         let pending_process = state()
@@ -552,6 +652,7 @@ mod tests {
 
         drop(guard);
 
+        assert!(!target.populated());
         assert!(!target.has_member(pid));
         assert_eq!(target.pids_current_text().unwrap(), "0\n");
     }
@@ -578,7 +679,14 @@ mod tests {
         assert_eq!(source.pids_peak_text().unwrap(), "2\n");
         assert_eq!(parent.pids_current_text().unwrap(), "2\n");
         assert_eq!(parent.pids_peak_text().unwrap(), "2\n");
+        assert_eq!(parent.subtree_members(), [pid]);
+        assert!(source.populated());
+        assert!(!target.populated());
         membership.migrate(pid, Arc::clone(&target)).unwrap();
+        assert!(parent.populated());
+        assert!(!source.populated());
+        assert_eq!(target.subtree_members(), [pid]);
+        assert_eq!(parent.subtree_members(), [pid]);
 
         assert_eq!(source.pids_current_text().unwrap(), "0\n");
         assert_eq!(source.pids_peak_text().unwrap(), "2\n");
@@ -594,8 +702,48 @@ mod tests {
             .unwrap();
         assert_eq!(target.pids_current_text().unwrap(), "0\n");
         assert_eq!(target.pids_peak_text().unwrap(), "2\n");
+        assert!(!parent.populated());
         assert_eq!(parent.pids_current_text().unwrap(), "0\n");
         assert_eq!(parent.pids_peak_text().unwrap(), "2\n");
+    }
+
+    #[test]
+    fn subtree_snapshot_includes_migrating_descendant_once_and_excludes_siblings() {
+        use std::{sync::Barrier, thread};
+
+        let _test = setup();
+        let root = crate::root();
+        let parent = root.create_child("snapshot-parent").unwrap();
+        let left = parent.create_child("left").unwrap();
+        let right = parent.create_child("right").unwrap();
+        let sibling = root.create_child("snapshot-sibling").unwrap();
+        let pid = process_id(4801);
+        let other = process_id(4802);
+        let mut member = commit_process(&left, pid);
+        let mut outside = commit_process(&sibling, other);
+        let barrier = Barrier::new(2);
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                barrier.wait();
+                for _ in 0..128 {
+                    member.migrate(pid, Arc::clone(&right)).unwrap();
+                    member.migrate(pid, Arc::clone(&left)).unwrap();
+                }
+            });
+            barrier.wait();
+            for _ in 0..256 {
+                assert_eq!(parent.subtree_members(), [pid]);
+                assert!(parent.populated());
+            }
+        });
+        member
+            .exit_task(pid, pid, CgroupTaskExit::LastProcessTask)
+            .unwrap();
+        assert!(!parent.populated());
+        assert_eq!(sibling.subtree_members(), [other]);
+        outside
+            .exit_task(other, other, CgroupTaskExit::LastProcessTask)
+            .unwrap();
     }
 
     #[test]

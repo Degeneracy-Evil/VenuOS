@@ -1,4 +1,4 @@
-use alloc::sync::Arc;
+use alloc::{boxed::Box, sync::Arc};
 use core::{
     fmt,
     io::BorrowedCursor,
@@ -12,6 +12,30 @@ use crate::os::{
     memory::{FsPage, PAGE_SIZE},
     sync::{Mutex, MutexGuard},
 };
+
+type Charge = Box<dyn Send + Sync>;
+struct ChargeProvider {
+    reserve: fn(usize, bool) -> VfsResult<Option<Charge>>,
+    accounted: fn() -> bool,
+}
+static CACHE_CHARGE: ax_lazyinit::LazyInit<ChargeProvider> = ax_lazyinit::LazyInit::new();
+
+/// Optional host hook. The returned token is released with the last physical
+/// backing reference, even when mappings survive removal from the cache.
+pub fn install_cache_charge(
+    reserve: fn(usize, bool) -> VfsResult<Option<Charge>>,
+    accounted: fn() -> bool,
+) {
+    CACHE_CHARGE.init_once(ChargeProvider { reserve, accounted });
+}
+
+/// A worker cannot inherit the caller's charge context. Keep charged reads
+/// synchronous and avoid denying demand I/O for lack of speculative pages.
+pub(super) fn cache_accounted() -> bool {
+    CACHE_CHARGE
+        .get()
+        .is_some_and(|provider| (provider.accounted)())
+}
 
 pub struct PageCache {
     frame: Arc<CachedPageFrame>,
@@ -31,6 +55,7 @@ enum WritebackState {
 
 struct CachedPageFrame {
     page: Option<FsPage>,
+    _charge: Option<Charge>,
     bytes: Mutex<()>,
     // New pins and eviction eligibility are serialized by the cache-index
     // lock. A live pin may release its own count on any CPU.
@@ -56,7 +81,20 @@ pub struct CachedPageBytes<'a> {
 }
 
 impl PageCache {
+    /// Scratch pages for buffered I/O never become cache residents.
     pub(super) fn new() -> VfsResult<Self> {
+        Self::allocate(None)
+    }
+
+    pub(super) fn new_cache(in_memory: bool) -> VfsResult<Self> {
+        let charge = match CACHE_CHARGE.get() {
+            Some(provider) => (provider.reserve)(PAGE_SIZE, in_memory)?,
+            None => None,
+        };
+        Self::allocate(charge)
+    }
+
+    fn allocate(charge: Option<Charge>) -> VfsResult<Self> {
         let page = crate::os::alloc_page().map_err(|err| {
             warn!("Failed to allocate page cache: {:?}", err);
             VfsError::NoMemory
@@ -64,6 +102,7 @@ impl PageCache {
         Ok(Self {
             frame: Arc::new(CachedPageFrame {
                 page: Some(page),
+                _charge: charge,
                 bytes: Mutex::new(()),
                 pins: AtomicUsize::new(0),
             }),
@@ -80,6 +119,7 @@ impl PageCache {
         Self {
             frame: Arc::new(CachedPageFrame {
                 page: None,
+                _charge: None,
                 bytes: Mutex::new(()),
                 pins: AtomicUsize::new(0),
             }),

@@ -325,6 +325,30 @@ pub(crate) struct UserTaskIrqView {
 }
 
 impl UserTaskIrqView {
+    pub(crate) fn has_memory_owner(&self) -> bool {
+        self.extension()
+            .thread
+            .proc_data
+            .cgroup
+            .memory_owner()
+            .is_some()
+    }
+
+    pub(crate) fn charge_memory(
+        &self,
+        bytes: usize,
+        kind: ax_cgroup::MemoryKind,
+    ) -> crate::StarryResult<Option<ax_cgroup::MemoryCharge>> {
+        let thread = &self.extension().thread;
+        let Some(owner) = thread.proc_data.cgroup.memory_owner() else {
+            return Ok(None);
+        };
+        owner.charge(bytes, kind).map(Some).map_err(|limit| {
+            *thread.memory_denial.lock_irqsave() = Some(limit);
+            crate::StarryError::NoMemory
+        })
+    }
+
     /// Returns the stable PID generation cached before the task became runnable.
     pub(crate) fn pid_identity_id(&self) -> u64 {
         self.extension()

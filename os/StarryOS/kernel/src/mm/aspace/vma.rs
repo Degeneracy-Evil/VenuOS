@@ -1933,35 +1933,6 @@ impl VmaMap {
         ))
     }
 
-    pub(super) fn prepare_fork_mapping_entry(
-        &self,
-        parent: &VmaEntry,
-        operation: MappingOperation,
-    ) -> Option<Arc<VmaEntry>> {
-        let snapshot = parent.snapshot();
-        if snapshot.range.is_empty() {
-            return None;
-        }
-        let descriptor = operation.vma_descriptor(snapshot.range.start);
-        // Mapping groups are immutable metadata. Retain the parent's group
-        // when the cloned backend still describes the same mapping.
-        let group = if same_mapping_group(snapshot, descriptor) {
-            snapshot.group.clone()
-        } else {
-            self.group_for_descriptor(descriptor)
-        };
-        Some(VmaEntry::new(
-            VmaSnapshot {
-                id: allocate_vma_id(),
-                group,
-                source_offset: descriptor.source_offset,
-                lock_mode: VmaLockMode::Unlocked,
-                ..(**snapshot).clone()
-            },
-            operation,
-        ))
-    }
-
     /// Prepares the complete metadata successor for a fresh mapping or a
     /// `MAP_FIXED` replacement. No PTE or externally visible root is changed.
     pub(super) fn with_mapping_entry(&self, entry: Arc<VmaEntry>, replace: bool) -> Option<Self> {
@@ -2028,7 +1999,7 @@ impl VmaMap {
 
     /// Borrows the immutable root for an ordered walk. Only the search stack
     /// is allocated; callers clone metadata only when they retain an item.
-    fn entry_refs(&self) -> impl Iterator<Item = &Arc<VmaEntry>> {
+    pub(super) fn entry_refs(&self) -> impl Iterator<Item = &Arc<VmaEntry>> {
         let height = self
             .root
             .as_ref()
@@ -2056,6 +2027,98 @@ impl VmaMap {
             false
         });
         found
+    }
+}
+
+/// Fork visits non-overlapping VMAs in address order. Keep the prepared
+/// prefix until we can build its AVL tree once, including on the abort path.
+pub(super) struct ForkVmaBuilder {
+    entries: Vec<Arc<VmaEntry>>,
+    max_mapping_id: Option<MappingId>,
+}
+
+impl ForkVmaBuilder {
+    pub(super) fn new(capacity: usize) -> StarryResult<Self> {
+        let mut entries = Vec::new();
+        entries
+            .try_reserve_exact(capacity)
+            .map_err(|_| StarryError::NoMemory)?;
+        Ok(Self {
+            entries,
+            max_mapping_id: None,
+        })
+    }
+
+    pub(super) fn push(
+        &mut self,
+        parent: &VmaEntry,
+        operation: MappingOperation,
+    ) -> StarryResult<&MappingOperation> {
+        let snapshot = parent.snapshot();
+        if snapshot.range.is_empty()
+            || self
+                .entries
+                .last()
+                .is_some_and(|prev| prev.range().end > parent.start())
+        {
+            return Err(StarryError::BadState);
+        }
+        let descriptor = operation.vma_descriptor(parent.start());
+        // Preserve shared group identities, including split mappings. A
+        // WIPEONFORK backend normally has a fresh, higher mapping ID.
+        let group = if same_mapping_group(snapshot, descriptor) {
+            snapshot.group.clone()
+        } else {
+            self.max_mapping_id
+                .filter(|&max| descriptor.mapping <= max)
+                .and_then(|_| {
+                    self.entries
+                        .iter()
+                        .find(|e| same_mapping_group(e.snapshot(), descriptor))
+                })
+                .map(|e| e.snapshot().group.clone())
+                .unwrap_or_else(|| {
+                    MappingGroup::new(
+                        descriptor.mapping,
+                        descriptor.source,
+                        descriptor.page_policy,
+                    )
+                })
+        };
+        self.max_mapping_id = self.max_mapping_id.max(Some(descriptor.mapping));
+        self.entries.push(VmaEntry::new(
+            VmaSnapshot {
+                id: allocate_vma_id(),
+                group,
+                source_offset: descriptor.source_offset,
+                lock_mode: VmaLockMode::Unlocked,
+                ..(**snapshot).clone()
+            },
+            operation,
+        ));
+        Ok(self.entries.last().unwrap().operation())
+    }
+
+    pub(super) fn finish(self) -> VmaMap {
+        fn build(
+            entries: &mut alloc::vec::IntoIter<Arc<VmaEntry>>,
+            len: usize,
+        ) -> Option<Arc<VmaNode>> {
+            if len == 0 {
+                return None;
+            }
+            let left = build(entries, len / 2);
+            let entry = entries
+                .next()
+                .expect("subtree length comes from the prepared prefix");
+            let right = build(entries, len - len / 2 - 1);
+            Some(VmaNode::with_children(entry, left, right))
+        }
+
+        let len = self.entries.len();
+        VmaMap {
+            root: build(&mut self.entries.into_iter(), len),
+        }
     }
 }
 
@@ -2118,6 +2181,49 @@ mod tests {
             map = insert(&map, 0x1000 + i * 0x2000, 0x1000).unwrap();
         }
         map
+    }
+
+    #[cfg_attr(axtest, axtest::axtest)]
+    #[cfg_attr(not(axtest), test)]
+    fn fork_builder_preserves_order_and_summaries_on_partial_builds() {
+        fn check_balance(node: &Option<Arc<VmaNode>>) {
+            if let Some(node) = node {
+                assert!(balance_factor(node).abs() <= 1);
+                check_balance(&node.left);
+                check_balance(&node.right);
+            }
+        }
+
+        for count in [0, 1, 2, 3, 8, 17, 64, 65] {
+            let mut builder = ForkVmaBuilder::new(count + 1).unwrap();
+            let mut parents = Vec::new();
+            for i in 0..count {
+                let (mut vma, op) = snapshot(0x1000 + i * 0x3000, 0x1000);
+                let desc = op.vma_descriptor(vma.range.start);
+                vma.group = MappingGroup::new(desc.mapping, desc.source, desc.page_policy);
+                vma.lock_mode = VmaLockMode::Locked;
+                let parent = VmaEntry::new(vma, op);
+                builder.push(&parent, parent.operation_clone()).unwrap();
+                parents.push(parent);
+            }
+            // Rejection must leave the prepared prefix available for cleanup.
+            if let Some(last) = parents.last() {
+                assert!(builder.push(last, last.operation_clone()).is_err());
+            }
+            let child = builder.finish();
+            check_balance(&child.root);
+            assert_eq!(child.len(), count);
+            assert_eq!(child.locked_pages(), Some(0));
+            if count > 1 {
+                assert_eq!(child.root.as_ref().unwrap().max_gap, 0x2000);
+            }
+            for (parent, cloned) in parents.iter().zip(child.iter()) {
+                assert_eq!(parent.range(), cloned.range);
+                assert_ne!(parent.snapshot().id, cloned.id);
+                assert!(Arc::ptr_eq(&parent.snapshot().group, &cloned.group));
+                assert_eq!(child.lookup(parent.start()).unwrap().id, cloned.id);
+            }
+        }
     }
 
     #[cfg_attr(axtest, axtest::axtest)]

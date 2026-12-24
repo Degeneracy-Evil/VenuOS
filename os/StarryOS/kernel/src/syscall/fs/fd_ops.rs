@@ -102,6 +102,12 @@ fn add_to_fd(
                 });
                 return Ok(fd);
             }
+            if flags & O_ACCMODE != O_RDONLY
+                && let Some(loc) =
+                    crate::pseudofs::cgroup::bind_procs_opener(current, file.location())
+            {
+                file = ax_fs_ng::vfs::File::new(FileBackend::Direct(loc), file.flags());
+            }
             // /dev/xx handling
             if let Ok(device) = file.location().entry().downcast::<Device>() {
                 let inner = device.inner().as_any();

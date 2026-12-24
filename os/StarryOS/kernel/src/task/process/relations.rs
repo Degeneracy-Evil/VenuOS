@@ -72,6 +72,10 @@ impl ChildRelations {
         self.entries.contains(pid)
     }
 
+    pub(crate) fn child(&self, pid: Pid) -> Option<Arc<Process>> {
+        self.entries.get(pid).cloned()
+    }
+
     fn contains_process(&self, pid: Pid, process: &Arc<Process>) -> bool {
         self.entries
             .get(pid)

@@ -27,4 +27,4 @@ pub(crate) use cache::{
 };
 pub use handle::{File, FileBackend};
 pub use open::{FileFlags, OpenOptions, OpenResult};
-pub use page::{CachedPageBacking, CachedPageBytes, PageCache};
+pub use page::{CachedPageBacking, CachedPageBytes, PageCache, install_cache_charge};

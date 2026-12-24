@@ -55,6 +55,7 @@ struct FrameAllocation {
     /// release token; owned frames are released exactly once with their
     /// original allocator alignment.
     release: Option<FrameRelease>,
+    _charge: Option<ax_cgroup::MemoryCharge>,
     /// External allocations (DMA/device/cache pages) retain their provider in
     /// the same capability that names the physical range.  The MM layer never
     /// has to keep a parallel owner beside a bare address list.
@@ -118,6 +119,7 @@ impl FrameLease {
                 base: paddr,
                 bytes: PAGE_SIZE_4K,
                 release: None,
+                _charge: None,
                 _anchor: None,
             }),
         }
@@ -140,28 +142,23 @@ impl FrameLease {
                 base: paddr,
                 bytes,
                 release: None,
+                _charge: None,
                 _anchor: anchor,
             }),
         })
     }
 
-    /// Creates an owning lease for a frame allocated by the Starry MM backend.
-    /// The alignment is the same order/size passed to `alloc_frame`.
-    ///
-    /// Ownership cannot be fabricated from an arbitrary physical address:
-    /// ```compile_fail
-    /// fn fabricate_owner() -> starry_kernel::FrameLease {
-    ///     starry_kernel::FrameLease::owned(ax_memory_addr::PhysAddr::from(0x1000usize), 4096)
-    /// }
-    /// ```
-    ///
-    /// # Safety
-    ///
-    /// `paddr` must be the unique, still-owned result of the Starry MM frame
-    /// allocator for exactly `align` bytes/alignment. The caller transfers
-    /// that ownership and must neither free it nor construct another owner.
-    pub unsafe fn owned(paddr: PhysAddr, align: usize) -> Self {
-        Self {
+    /// Charge before allocation. Only the final shared allocation drops
+    /// the charge, including for COW siblings and split huge-page subleases.
+    pub(super) fn allocate(zeroed: bool, align: usize, kind: RssKind) -> crate::StarryResult<Self> {
+        let kind = match kind {
+            RssKind::Anon => ax_cgroup::MemoryKind::Anon,
+            RssKind::File => ax_cgroup::MemoryKind::File,
+            RssKind::Shmem => ax_cgroup::MemoryKind::Shmem,
+        };
+        let charge = crate::cgroup::charge_current(align, kind)?;
+        let paddr = super::backend::alloc_frame(zeroed, align)?;
+        Ok(Self {
             paddr,
             bytes: align,
             allocation: Arc::new(FrameAllocation {
@@ -171,9 +168,10 @@ impl FrameLease {
                     align,
                     deallocate: release_data_frame,
                 }),
+                _charge: charge,
                 _anchor: None,
             }),
-        }
+        })
     }
 
     /// Creates an owning lease whose release function belongs to another
@@ -195,6 +193,7 @@ impl FrameLease {
                     align,
                     deallocate: release,
                 }),
+                _charge: None,
                 _anchor: None,
             }),
         }

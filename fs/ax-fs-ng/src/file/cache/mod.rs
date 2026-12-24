@@ -999,7 +999,7 @@ impl CachedFile {
         pn: u32,
         read_backing: bool,
     ) -> VfsResult<PageCache> {
-        let mut page = PageCache::new()?;
+        let mut page = PageCache::new_cache(self.in_memory)?;
         if self.in_memory || !read_backing {
             page.data().fill(0);
         } else {

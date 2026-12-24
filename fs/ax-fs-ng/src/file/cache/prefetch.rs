@@ -124,7 +124,7 @@ pub(crate) fn start_background_readahead(runtime: &'static dyn BlockRuntimeOps) 
 
 impl CachedFile {
     pub(super) fn prefetch_after_read(&self, number: u32) {
-        if self.in_memory {
+        if self.in_memory || crate::file::page::cache_accounted() {
             return;
         }
         let Ok(runtime) = runtime_ops() else {

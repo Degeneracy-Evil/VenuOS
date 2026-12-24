@@ -60,26 +60,21 @@ impl CachedFile {
                 match cache.peek(&number) {
                     Some(page) => {
                         let pin = CachedPagePin::new(&self.shared, number, page)?;
-                        if wanted != 0 {
-                            for bit in 0..u64::BITS as u8 {
-                                let offset = bit as i8 - slot as i8;
-                                if wanted & (1 << bit) == 0 {
-                                    continue;
-                                }
-                                let Some(neighbour) = number.checked_add_signed(i32::from(offset))
-                                else {
-                                    continue;
-                                };
-                                if (u64::from(neighbour) + 1) * PAGE_SIZE as u64 > self.shared.len()
-                                {
-                                    continue;
-                                }
-                                if let Some(page) = cache.peek(&neighbour)
-                                    && let Ok(pin) =
-                                        CachedPagePin::new(&self.shared, neighbour, page)
-                                {
-                                    neighbours.push((offset, pin));
-                                }
+                        let mut remaining = wanted;
+                        while remaining != 0 {
+                            let offset = remaining.trailing_zeros() as i8 - slot as i8;
+                            remaining &= remaining - 1;
+                            let Some(neighbour) = number.checked_add_signed(i32::from(offset))
+                            else {
+                                continue;
+                            };
+                            if (u64::from(neighbour) + 1) * PAGE_SIZE as u64 > self.shared.len() {
+                                continue;
+                            }
+                            if let Some(page) = cache.peek(&neighbour)
+                                && let Ok(pin) = CachedPagePin::new(&self.shared, neighbour, page)
+                            {
+                                neighbours.push((offset, pin));
                             }
                         }
                         Some(pin)

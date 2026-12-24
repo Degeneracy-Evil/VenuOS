@@ -300,17 +300,17 @@ fn waitable_processes(
     filter: WaitChildFilter,
 ) -> Vec<Arc<Process>> {
     let mut candidates = match target {
-        WaitTarget::PidFd(identity) => identity
-            .public_process()
-            .ok()
-            .filter(|child| {
-                child
-                    .parent()
-                    .is_some_and(|parent| core::ptr::eq(Arc::as_ref(&parent), proc))
-                    && filter.matches_process(child, current_tid)
-            })
-            .into_iter()
-            .collect::<Vec<_>>(),
+        WaitTarget::Identity(identity) | WaitTarget::PidFd(identity) => {
+            // The relation table is keyed by root PID. Check identity after
+            // dropping its lock to reject PID reuse and keep lock ordering.
+            let child = proc.children.lock().child(identity.root_number());
+            child
+                .into_iter()
+                .filter(|child| {
+                    identity.matches_process(child) && filter.matches_process(child, current_tid)
+                })
+                .collect()
+        }
         _ => proc
             .children()
             .into_iter()
@@ -433,9 +433,6 @@ pub fn sys_wait4(
             WaitChildFilter::from_waitpid_options(&options),
         )
     });
-    if candidate_scan.collect().is_empty() {
-        return Err(crate::StarryError::from(crate::Errno::ECHILD));
-    }
 
     let proc_data = curr.as_thread().proc_data.clone();
     let check_children = || {
@@ -502,6 +499,8 @@ pub fn sys_wait4(
             }
         }
 
+        // This also reports ECHILD for an empty initial scan. poll_shared
+        // already checks once before registration and again afterwards.
         if children.iter().all(is_reaped_process) {
             Err(StarryError::from(Errno::ECHILD))
         } else if options.contains(WaitPidOptions::WNOHANG) {
@@ -577,9 +576,6 @@ pub fn sys_waitid(
             WaitChildFilter::from_waitid_options(&options),
         )
     });
-    if candidate_scan.collect().is_empty() {
-        return Err(crate::StarryError::from(crate::Errno::ECHILD));
-    }
 
     let proc_data = curr.as_thread().proc_data.clone();
     let check_children = || {
@@ -669,6 +665,8 @@ pub fn sys_waitid(
             }
         }
 
+        // This also reports ECHILD for an empty initial scan. poll_shared
+        // already checks once before registration and again afterwards.
         if children.iter().all(is_reaped_process) {
             Err(StarryError::from(Errno::ECHILD))
         } else if options.contains(WaitIdOptions::WNOHANG) {

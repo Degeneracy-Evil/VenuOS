@@ -4,14 +4,35 @@ use alloc::{
     sync::{Arc, Weak},
     vec::Vec,
 };
-use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, AtomicUsize, Ordering};
 
 use crate::{CgroupError, CgroupResult, ProcessId, pids::PidsState, sync::RawSpinLock};
 
+// Serialize hierarchy-dependent controller checks with their publication.
+// Never held for task charging, migration, or reads.
+static SUBTREE_CONTROL: RawSpinLock<()> = RawSpinLock::new(());
 static NEXT_CGROUP_ID: AtomicU64 = AtomicU64::new(2);
 const NESTED_CHILDREN_LOCK_SUBCLASS: u32 = 1;
-const PIDS_CONTROLLER: &[&str] = &["pids"];
-const NO_CONTROLLERS: &[&str] = &[];
+const PIDS: u8 = 1;
+const MEMORY: u8 = 2;
+const ALL: u8 = PIDS | MEMORY;
+
+fn names(mask: u8) -> &'static [&'static str] {
+    match mask {
+        PIDS => &["pids"],
+        MEMORY => &["memory"],
+        ALL => &["memory", "pids"],
+        _ => &[],
+    }
+}
+
+/// DAC attributes survive uncached directory lookups and remounts.
+#[derive(Clone, Copy)]
+pub struct CgroupPermissions {
+    pub uid: u32,
+    pub gid: u32,
+    pub mode: u16,
+}
 
 /// A stable node in the cgroup v2 hierarchy.
 pub struct CgroupNode {
@@ -20,8 +41,11 @@ pub struct CgroupNode {
     parent: Option<Weak<Self>>,
     children: RawSpinLock<BTreeMap<String, Arc<Self>>>,
     members: RawSpinLock<BTreeSet<ProcessId>>,
+    permissions: RawSpinLock<BTreeMap<&'static str, CgroupPermissions>>,
     pids: PidsState,
-    pids_enabled_for_children: AtomicBool,
+    online: AtomicBool,
+    controllers: AtomicU8,
+    memory: Arc<crate::MemoryAccount>,
     pins: AtomicUsize,
 }
 
@@ -38,8 +62,11 @@ impl CgroupNode {
             parent: None,
             children: RawSpinLock::new(BTreeMap::new()),
             members: RawSpinLock::new(BTreeSet::new()),
+            permissions: RawSpinLock::new(BTreeMap::new()),
             pids: PidsState::new(),
-            pids_enabled_for_children: AtomicBool::new(false),
+            online: AtomicBool::new(true),
+            controllers: AtomicU8::new(0),
+            memory: crate::MemoryAccount::new(None),
             pins: AtomicUsize::new(0),
         })
     }
@@ -47,6 +74,11 @@ impl CgroupNode {
     /// Return the stable internal node ID.
     pub const fn id(&self) -> u64 {
         self.id
+    }
+
+    /// A removed directory may still have open descriptors and charged pages.
+    pub fn is_online(&self) -> bool {
+        self.online.load(Ordering::Acquire)
     }
 
     /// Return the local directory name.
@@ -59,79 +91,95 @@ impl CgroupNode {
         self.parent.as_ref().and_then(Weak::upgrade)
     }
 
-    /// Return controllers this cgroup may enable for its direct children.
+    fn available(&self) -> u8 {
+        match &self.parent {
+            None => ALL,
+            Some(parent) => parent
+                .upgrade()
+                .map_or(0, |node| node.controllers.load(Ordering::Acquire)),
+        }
+    }
+
     pub fn available_controllers(&self) -> &'static [&'static str] {
-        if self.parent.is_none()
-            || self
-                .parent()
-                .is_some_and(|parent| parent.pids_enabled_for_children.load(Ordering::Acquire))
-        {
-            PIDS_CONTROLLER
-        } else {
-            NO_CONTROLLERS
-        }
+        names(self.available())
     }
 
-    /// Return controllers enabled for direct child cgroups.
     pub fn enabled_subtree_controllers(&self) -> &'static [&'static str] {
-        if self.pids_enabled_for_children.load(Ordering::Acquire) {
-            PIDS_CONTROLLER
-        } else {
-            NO_CONTROLLERS
-        }
+        names(self.controllers.load(Ordering::Acquire))
     }
 
-    /// Update the controllers enabled for direct children.
-    ///
-    /// The current controller increment supports the pids controller.  The
-    /// kernel-style `+pids`/`-pids` operations may be combined in one write;
-    /// later tokens override earlier tokens for the same controller.
+    /// Parse the whole transaction before publishing a single controller mask.
     pub fn write_subtree_control(&self, data: &str) -> CgroupResult<()> {
-        let mut enable_pids = false;
-        let mut disable_pids = false;
-
-        // Validate the whole write before changing state.  Linux parses the
-        // complete operation list first, so an invalid token must not leave
-        // an earlier valid token applied.
+        let mut enable = 0;
+        let mut disable = 0;
         for token in data.split_whitespace() {
-            match token {
-                "+pids" => {
-                    enable_pids = true;
-                    disable_pids = false;
-                }
-                "-pids" => {
-                    disable_pids = true;
-                    enable_pids = false;
-                }
+            let (bit, on) = match token {
+                "+pids" => (PIDS, true),
+                "-pids" => (PIDS, false),
+                "+memory" => (MEMORY, true),
+                "-memory" => (MEMORY, false),
                 _ => return Err(CgroupError::InvalidInput),
+            };
+            if on {
+                enable |= bit;
+                disable &= !bit;
+            } else {
+                disable |= bit;
+                enable &= !bit;
             }
         }
 
-        if enable_pids && !self.available_controllers().contains(&"pids") {
-            // Linux reports ENOENT when the controller is not available from
-            // the parent's subtree_control.
+        let _control = SUBTREE_CONTROL.lock_irqsave();
+        if enable & !self.available() != 0 {
             return Err(CgroupError::NotFound);
         }
-        if disable_pids
+        if disable != 0
             && self
                 .children
                 .lock_irqsave()
                 .values()
-                .any(|child| child.pids_enabled_for_children.load(Ordering::Acquire))
+                .any(|child| child.controllers.load(Ordering::Acquire) & disable != 0)
         {
-            // Mirror Linux: a controller cannot be disabled while a child
-            // still has it enabled in its own subtree_control.
             return Err(CgroupError::ResourceBusy);
         }
-
-        if enable_pids {
-            self.pids_enabled_for_children
-                .store(true, Ordering::Release);
-        } else if disable_pids {
-            self.pids_enabled_for_children
-                .store(false, Ordering::Release);
+        // Serialize the no-internal-process rule with admission. The hierarchy
+        // root is exempt, and only domain cgroups are supported.
+        let members = self.members.lock_irqsave();
+        if !self.is_online() {
+            return Err(CgroupError::NotFound);
         }
+        if enable != 0 && self.parent.is_some() && !members.is_empty() {
+            return Err(CgroupError::ResourceBusy);
+        }
+        if enable & MEMORY != 0 {
+            crate::memory::activate();
+        }
+        let old = self.controllers.load(Ordering::Relaxed);
+        self.controllers
+            .store((old | enable) & !disable, Ordering::Release);
         Ok(())
+    }
+
+    pub fn memory(&self) -> Option<&Arc<crate::MemoryAccount>> {
+        (self.parent.is_some() && self.available() & MEMORY != 0).then_some(&self.memory)
+    }
+
+    /// A descendant without its own controller charges the nearest enabled ancestor.
+    pub fn memory_owner(&self) -> Option<Arc<crate::MemoryAccount>> {
+        if self.parent.is_none() {
+            return None;
+        }
+        if let Some(account) = self.memory() {
+            return Some(account.clone());
+        }
+        let mut parent = self.parent();
+        while let Some(node) = parent {
+            if let Some(account) = node.memory() {
+                return Some(account.clone());
+            }
+            parent = node.parent();
+        }
+        None
     }
 
     /// Return whether this non-root cgroup exposes pids interface files.
@@ -176,6 +224,9 @@ impl CgroupNode {
         }
 
         let mut children = self.children.lock_irqsave();
+        if !self.is_online() {
+            return Err(CgroupError::NotFound);
+        }
         if children.contains_key(name) {
             return Err(CgroupError::AlreadyExists);
         }
@@ -185,8 +236,11 @@ impl CgroupNode {
             parent: Some(Arc::downgrade(self)),
             children: RawSpinLock::new(BTreeMap::new()),
             members: RawSpinLock::new(BTreeSet::new()),
+            permissions: RawSpinLock::new(BTreeMap::new()),
             pids: PidsState::new(),
-            pids_enabled_for_children: AtomicBool::new(false),
+            online: AtomicBool::new(true),
+            controllers: AtomicU8::new(0),
+            memory: crate::MemoryAccount::new(Some(self.memory.clone())),
             pins: AtomicUsize::new(0),
         });
         children.insert(name.to_string(), Arc::clone(&child));
@@ -213,16 +267,17 @@ impl CgroupNode {
         let child = children.get(name).cloned().ok_or(CgroupError::NotFound)?;
         // Parent and child nodes share the `children` lock class. Hierarchy
         // removal always acquires the direct child's lock below its parent's.
-        if !child
+        let descendants = child
             .children
-            .lock_irqsave_nested(NESTED_CHILDREN_LOCK_SUBCLASS)
-            .is_empty()
-        {
+            .lock_irqsave_nested(NESTED_CHILDREN_LOCK_SUBCLASS);
+        if !descendants.is_empty() {
             return Err(CgroupError::DirectoryNotEmpty);
         }
-        if !child.members.lock_irqsave().is_empty() || child.pins.load(Ordering::Acquire) != 0 {
+        let members = child.members.lock_irqsave();
+        if !members.is_empty() || child.pins.load(Ordering::Acquire) != 0 {
             return Err(CgroupError::ResourceBusy);
         }
+        child.online.store(false, Ordering::Release);
         children.remove(name);
         Ok(())
     }
@@ -232,23 +287,107 @@ impl CgroupNode {
         self.members.lock_irqsave().iter().copied().collect()
     }
 
-    /// Return a snapshot of member process IDs in this node and its descendants.
-    pub fn subtree_members(&self) -> Vec<ProcessId> {
-        let mut members = Vec::new();
-        self.collect_subtree_members(&mut members);
-        members
+    pub fn permissions(&self, name: &'static str, default_mode: u16) -> CgroupPermissions {
+        self.permissions
+            .lock_irqsave()
+            .get(name)
+            .copied()
+            .unwrap_or(CgroupPermissions {
+                uid: 0,
+                gid: 0,
+                mode: default_mode,
+            })
     }
 
-    fn collect_subtree_members(&self, members: &mut Vec<ProcessId>) {
-        members.extend(self.members.lock_irqsave().iter().copied());
-        let children: Vec<Arc<Self>> = self.children.lock_irqsave().values().cloned().collect();
-        for child in children {
-            child.collect_subtree_members(members);
+    pub fn update_permissions(
+        &self,
+        name: &'static str,
+        default_mode: u16,
+        owner: Option<(u32, u32)>,
+        mode: Option<u16>,
+    ) {
+        if owner.is_none() && mode.is_none() {
+            return;
+        }
+        let mut files = self.permissions.lock_irqsave();
+        let attrs = files.entry(name).or_insert(CgroupPermissions {
+            uid: 0,
+            gid: 0,
+            mode: default_mode,
+        });
+        if let Some((uid, gid)) = owner {
+            attrs.uid = uid;
+            attrs.gid = gid;
+        }
+        if let Some(mode) = mode {
+            attrs.mode = mode;
         }
     }
 
-    pub(crate) fn add_member(&self, pid: ProcessId) -> bool {
-        self.members.lock_irqsave().insert(pid)
+    pub fn common_ancestor(self: &Arc<Self>, other: &Arc<Self>) -> Option<Arc<Self>> {
+        let mut left = ancestry(self);
+        let mut right = ancestry(other);
+        let mut common = None;
+        while let (Some(a), Some(b)) = (left.pop(), right.pop()) {
+            if !Arc::ptr_eq(&a, &b) {
+                break;
+            }
+            common = Some(a);
+        }
+        common
+    }
+
+    pub fn contains_node(&self, node: &Arc<Self>) -> bool {
+        if core::ptr::eq(self, node.as_ref()) {
+            return true;
+        }
+        let mut parent = node.parent();
+        while let Some(current) = parent {
+            if core::ptr::eq(self, current.as_ref()) {
+                return true;
+            }
+            parent = current.parent();
+        }
+        false
+    }
+
+    /// Return each process once, even if it has several threads or migrates
+    /// between siblings while the caller enumerates the subtree.
+    pub fn subtree_members(&self) -> Vec<ProcessId> {
+        let tasks = crate::membership::task_snapshot();
+        let mut members: Vec<_> = tasks
+            .into_iter()
+            .filter_map(|(pid, node)| self.contains_node(&node).then_some(pid))
+            .collect();
+        members.sort_unstable();
+        members.dedup();
+        members
+    }
+
+    /// A pending pids reservation alone does not populate a cgroup.
+    pub fn populated(&self) -> bool {
+        crate::membership::task_snapshot()
+            .iter()
+            .any(|(_, node)| self.contains_node(node))
+    }
+
+    pub(crate) fn check_admission(&self) -> CgroupResult<()> {
+        if !self.is_online() {
+            return Err(CgroupError::NotFound);
+        }
+        if self.parent.is_some() && self.controllers.load(Ordering::Acquire) != 0 {
+            return Err(CgroupError::ResourceBusy);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn add_member(&self, pid: ProcessId) -> CgroupResult<()> {
+        let mut members = self.members.lock_irqsave();
+        self.check_admission()?;
+        members
+            .insert(pid)
+            .then_some(())
+            .ok_or(CgroupError::ResourceBusy)
     }
 
     pub(crate) fn remove_member(&self, pid: ProcessId) -> bool {
@@ -260,6 +399,12 @@ impl CgroupNode {
     }
 
     pub(crate) fn try_charge_pids(&self) -> CgroupResult<()> {
+        // Keep counts up to date while disabled, without enforcing a hidden
+        // pids.max left over from an earlier controller configuration.
+        if self.parent.is_some() && !self.has_pids_interface() {
+            self.pids.charge_unchecked(1);
+            return Ok(());
+        }
         self.pids.try_charge()
     }
 
@@ -349,8 +494,6 @@ pub(crate) fn relative_path(root: &Arc<CgroupNode>, target: &Arc<CgroupNode>) ->
 
 #[cfg(test)]
 mod tests {
-    use alloc::vec;
-
     use super::*;
 
     #[test]
@@ -386,7 +529,7 @@ mod tests {
         let root = CgroupNode::new_root();
         let child = root.create_child("child").unwrap();
 
-        assert_eq!(root.available_controllers(), ["pids"]);
+        assert_eq!(root.available_controllers(), ["memory", "pids"]);
         assert!(!child.has_pids_interface());
         assert_eq!(child.pids_max_text(), Err(CgroupError::NotFound));
         assert_eq!(child.pids_peak_text(), Err(CgroupError::NotFound));
@@ -465,35 +608,28 @@ mod tests {
     }
 
     #[test]
-    fn collects_members_from_the_whole_subtree() {
+    fn parent_disable_and_child_enable_are_serialized() {
+        use std::{sync::Barrier, thread};
         let root = CgroupNode::new_root();
-        let parent = root.create_child("parent").unwrap();
-        let child = parent.create_child("child").unwrap();
-        let sibling = root.create_child("sibling").unwrap();
-
-        root.add_member(ProcessId::new(1).unwrap());
-        parent.add_member(ProcessId::new(2).unwrap());
-        child.add_member(ProcessId::new(3).unwrap());
-        sibling.add_member(ProcessId::new(4).unwrap());
-
-        let mut members = parent.subtree_members();
-        members.sort_by_key(|member| member.get());
-        assert_eq!(
-            members,
-            vec![ProcessId::new(2).unwrap(), ProcessId::new(3).unwrap()]
-        );
-
-        let mut root_members = root.subtree_members();
-        root_members.sort_by_key(|member| member.get());
-        assert_eq!(
-            root_members,
-            vec![
-                ProcessId::new(1).unwrap(),
-                ProcessId::new(2).unwrap(),
-                ProcessId::new(3).unwrap(),
-                ProcessId::new(4).unwrap(),
-            ]
-        );
+        let child = root.create_child("child").unwrap();
+        for _ in 0..32 {
+            root.write_subtree_control("+pids").unwrap();
+            let barrier = Barrier::new(2);
+            thread::scope(|scope| {
+                let parent = scope.spawn(|| {
+                    barrier.wait();
+                    root.write_subtree_control("-pids")
+                });
+                barrier.wait();
+                let enable = child.write_subtree_control("+pids");
+                let disable = parent.join().unwrap();
+                assert!(matches!(
+                    (enable, disable),
+                    (Ok(()), Err(CgroupError::ResourceBusy)) | (Err(CgroupError::NotFound), Ok(()))
+                ));
+            });
+            child.write_subtree_control("-pids").unwrap();
+        }
     }
 
     #[test]

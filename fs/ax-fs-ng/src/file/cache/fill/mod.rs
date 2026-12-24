@@ -17,6 +17,11 @@ impl CachedFile {
         pn: u32,
         window_pages: usize,
     ) -> VfsResult<()> {
+        let window_pages = if window_pages > 1 && crate::file::page::cache_accounted() {
+            1
+        } else {
+            window_pages
+        };
         self.fill_page_window(file, pn, window_pages, FillPurpose::Demand)
             .map(|_| ())
     }
@@ -238,7 +243,8 @@ impl FillOwner<'_> {
             .try_reserve_exact(page_count)
             .map_err(|_| VfsError::NoMemory)?;
         for (number, source) in range.zip(bytes.as_chunks::<PAGE_SIZE>().0) {
-            let mut page = PageCache::new()?;
+            // In-memory files are handled before fill admission.
+            let mut page = PageCache::new_cache(false)?;
             page.data().copy_from_slice(source);
             pages.push((number as u32, page));
         }

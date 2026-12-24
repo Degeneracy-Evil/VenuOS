@@ -708,8 +708,13 @@ pub fn sys_mount(
     }
 
     match fs_type.as_str() {
-        "proc" => {
-            let fs = crate::pseudofs::proc::new_procfs(current.as_thread().active_pid_namespace());
+        "proc" | "mqueue" => {
+            let fs = if fs_type == "mqueue" {
+                let namespace = crate::ipc::mqueue::MqNamespace::for_task(current);
+                crate::pseudofs::mqueue::new_mqueuefs(namespace)
+            } else {
+                crate::pseudofs::proc::new_procfs(current.as_thread().active_pid_namespace())
+            };
             let target = ax_fs_ng::vfs::current_fs_context().lock().resolve(target)?;
             if flags & MS_RDONLY != 0 {
                 fs.set_readonly(true);

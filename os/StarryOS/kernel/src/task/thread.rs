@@ -340,6 +340,7 @@ pub struct Thread {
     signals: ThreadSignals,
     security: ThreadSecurity,
     trace: ThreadTrace,
+    pub(super) memory_denial: RawSpinLock<Option<Arc<ax_cgroup::MemoryAccount>>>,
     /// Per-task software perf bindings. Inherited tasks own slice-local state.
     pub(crate) perf_sw_counters: Arc<crate::perf::sw::SwTaskContext>,
     /// Last CPU observed by the software perf scheduler hook.
@@ -445,6 +446,7 @@ impl Thread {
             wait: ThreadWaitState::new(),
             security: ThreadSecurity::new(parent_cred)?,
             trace: ThreadTrace::new(),
+            memory_denial: RawSpinLock::new(None),
             perf_sw_counters: super::allocation::try_arc(Default::default())?,
             perf_sw_last_cpu: AtomicU32::new(crate::perf::sw::CPU_UNSET),
             // Register with the process only after every private allocation succeeds.

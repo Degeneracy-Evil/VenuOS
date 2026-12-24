@@ -10,25 +10,26 @@ static NEXT_NET_NS_ID: AtomicU64 = AtomicU64::new(0);
 pub static ROOT_NET_NS: ax_lazyinit::LazyLock<Arc<RawSpinLock<NetNamespace>>> =
     ax_lazyinit::LazyLock::new(|| Arc::new(RawSpinLock::new(NetNamespace::new_root())));
 
-/// Per-process network namespace.
-///
-/// Isolates network interfaces, routing tables, firewall rules, and
-/// sockets so that processes in different network namespaces see
-/// independent network stacks.
+/// Identity and IPv4 configuration for one network namespace.
 pub struct NetNamespace {
     pub ns_id: u64,
+    pub(crate) all_tag: i32,
+    pub(crate) default_tag: i32,
+    pub(crate) loopback_tag: i32,
 }
 
 impl NetNamespace {
     pub fn new_root() -> Self {
         Self {
+            all_tag: 0,
+            default_tag: 0,
+            loopback_tag: 0,
             ns_id: NEXT_NET_NS_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
         }
     }
 
     pub fn clone_ns(&self) -> Self {
-        Self {
-            ns_id: NEXT_NET_NS_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
-        }
+        // Each new netns creates its own loopback device with fresh defaults.
+        Self::new_root()
     }
 }

@@ -30,7 +30,7 @@ use super::{
     },
     FaultFallback, FaultMaterialization, FaultPteSnapshot, MappingExecution, MappingFileInfo,
     MappingMutationContext, MappingOperation, PopulateRequest, PreparedPteOwner,
-    ProviderPublication, PteMaterialization, RssKind, alloc_frame, collect_occupied_leaves,
+    ProviderPublication, PteMaterialization, RssKind, collect_occupied_leaves,
     file::{CachedFilePage, FilePageDomain},
     occupied_leaf_ranges, pages_in, rollback_live_mapped_pages, validate_occupied_leaf_range,
     zero::ZeroPage,
@@ -732,9 +732,8 @@ impl CowBackend {
         if self.file.is_some() || self.shared || self.page_size != PAGE_SIZE_4K {
             return Err(StarryError::BadState);
         }
-        let frame = alloc_frame(true, PAGE_SIZE_4K)?;
-        // SAFETY: this is the unique fresh allocation; the lease owns release.
-        let lease = unsafe { FrameLease::owned(frame, PAGE_SIZE_4K) };
+        let lease = FrameLease::allocate(true, PAGE_SIZE_4K, RssKind::Anon)?;
+        let frame = lease.paddr();
         // SAFETY: alloc_frame(true, ...) initialized every byte before this
         // slice is formed. No PTE or provider index exposes the owned frame;
         // decode failure drops the lease without publishing partial contents.
@@ -788,10 +787,10 @@ impl CowBackend {
         if size < PAGE_SIZE_4K || !size.is_power_of_two() {
             return Err(StarryError::InvalidInput);
         }
-        let frame = { alloc_frame(zeroed, size)? };
-        // SAFETY: alloc_frame returned this unique allocation with the same
-        // size, and the lease takes over its only release duty.
-        self.index_new_frame(unsafe { FrameLease::owned(frame, size) }, resident_kind)
+        self.index_new_frame(
+            FrameLease::allocate(zeroed, size, resident_kind)?,
+            resident_kind,
+        )
     }
 
     fn index_new_frame(
@@ -866,10 +865,8 @@ impl CowBackend {
         if leaf_size < PAGE_SIZE_4K || !leaf_size.is_power_of_two() {
             return Err(StarryError::InvalidInput);
         }
-        let frame = { alloc_frame(false, leaf_size)? };
-        // SAFETY: this unique allocation is not indexed or mapped. The lease
-        // releases it on every error before an initialized PageObject exists.
-        let lease = unsafe { FrameLease::owned(frame, leaf_size) };
+        let lease = FrameLease::allocate(false, leaf_size, kind)?;
+        let frame = lease.paddr();
         // SAFETY: the lease exclusively owns this writable direct-map range;
         // MaybeUninit does not assert validity of the allocator's contents.
         let buf = unsafe {
@@ -1863,6 +1860,14 @@ impl MappingExecution for CowBackend {
                 .ok_or(StarryError::BadState)?;
             if page.mapping_refs() == 0 {
                 return Err(StarryError::BadState);
+            }
+            // A private cache-backed leaf can be refaulted from the child's
+            // VMA. Publishing another rmap entry here would race writeback or
+            // eviction, which temporarily excludes new owners. Test the frame
+            // provider, not the VMA or RSS kind: a private copy or partial EOF
+            // page must retain its actual contents across fork.
+            if !self.shared && page.frame().provider::<CachedFilePage>().is_some() {
+                continue;
             }
             page.prepare_executable_mapping(paddr, page_size, cow_flags);
             let mapped = if cfg!(all(
@@ -4114,10 +4119,38 @@ mod tests {
                     .contains(MappingFlags::WRITE)
             );
         }
+        // A writer may have frozen one cache page before it reaches the
+        // parent MM. Fork must neither wait under the MM lock nor publish a
+        // new mapping of that frame while the writeback lease is active.
+        let page = parent
+            .lock()
+            .mapping_slots
+            .values()
+            .next()
+            .unwrap()
+            .page
+            .clone();
+        let refs = page.mapping_refs();
+        let lease = page.writeback_lease().unwrap();
         let child = parent.lock().try_clone().unwrap();
+        assert_eq!(page.mapping_refs(), refs);
+        assert!(lease.complete().is_ok());
+        drop(page);
         let child_owner = MmHandle::from_arc(child.clone()).unwrap();
         {
             let mut aspace = child.lock();
+            // The partial EOF page is a private copy. Only the three full
+            // cache-backed pages should have been left for a later fault.
+            assert_eq!(aspace.resident_page_counts().file, 1);
+            assert!(aspace.pt.query(start + 3 * PAGE_SIZE_4K).is_ok());
+            assert!(matches!(
+                aspace.pt.query(start),
+                Err(PagingError::NotMapped)
+            ));
+            aspace
+                .populate_area(start, 3 * PAGE_SIZE_4K, MappingFlags::READ)
+                .unwrap();
+            assert_eq!(aspace.resident_page_counts().file, 4);
             aspace
                 .protect(start, PAGE_SIZE_4K, MappingFlags::READ | MappingFlags::USER)
                 .unwrap();

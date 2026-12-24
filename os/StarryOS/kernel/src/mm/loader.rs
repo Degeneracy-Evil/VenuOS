@@ -1,6 +1,6 @@
 //! User address space management.
 
-use alloc::{borrow::ToOwned, collections::VecDeque, string::String, sync::Arc, vec, vec::Vec};
+use alloc::{borrow::ToOwned, string::String, sync::Arc, vec, vec::Vec};
 use core::{ffi::CStr, iter, mem::size_of};
 
 use ax_fs_ng::vfs::{CachedFile, FileBackend};
@@ -37,6 +37,10 @@ pub(crate) const MAX_EXEC_ARG_BYTES: usize = crate::config::USER_STACK_SIZE / 4;
 /// Count both C-string terminators and the two terminating pointer slots: all
 /// of them become part of the initial user stack image.
 pub(crate) fn validate_exec_arg_size(args: &[String], envs: &[String]) -> StarryResult {
+    exec_arg_size(args, envs).map(|_| ())
+}
+
+fn exec_arg_size(args: &[String], envs: &[String]) -> StarryResult<usize> {
     let pointer_count = args
         .len()
         .checked_add(envs.len())
@@ -60,7 +64,7 @@ pub(crate) fn validate_exec_arg_size(args: &[String], envs: &[String]) -> Starry
     if total > MAX_EXEC_ARG_BYTES {
         return Err(StarryError::ArgumentListTooLong);
     }
-    Ok(())
+    Ok(total)
 }
 
 // RISC-V relocation types
@@ -189,67 +193,66 @@ fn mapping_flags(flags: xmas_elf::program::Flags) -> MappingFlags {
     mapping_flags
 }
 
-fn app_stack_region(args: &[String], envs: &[String], auxv: &[AuxEntry], sp: usize) -> Vec<u8> {
-    let mut data = VecDeque::new();
-    let mut push = |src: &[u8]| -> usize {
-        data.extend(src.iter().copied());
-        data.rotate_right(src.len());
-        sp - data.len()
-    };
+fn app_stack_region(
+    args: &[String],
+    envs: &[String],
+    auxv: &[AuxEntry],
+    sp: usize,
+) -> StarryResult<Vec<u8>> {
+    const WORD: usize = size_of::<usize>();
+    const RANDOM: &[u8] = b"0123456789abcdef";
+    let add_random = !auxv.iter().any(|entry| entry.get_type() == AuxType::RANDOM);
+    let add_execfn =
+        !args.is_empty() && !auxv.iter().any(|entry| entry.get_type() == AuxType::EXECFN);
+    // Include argc, a padding word and AT_NULL. Recheck the budget after
+    // expanding interpreter arguments. Align the final user SP, not the buffer.
+    let size = exec_arg_size(args, envs)?
+        + 2 * WORD
+        + RANDOM.len()
+        + (auxv.len() + add_random as usize + add_execfn as usize + 1) * size_of::<AuxEntry>();
+    let base = sp
+        .checked_sub(size)
+        .ok_or(StarryError::ArgumentListTooLong)?
+        & !15;
+    let mut data = Vec::new();
+    data.try_reserve_exact(sp - base)
+        .map_err(|_| StarryError::NoMemory)?;
+    data.resize(sp - base, 0u8);
 
-    let random_str_pos = push(b"0123456789abcdef");
-    let envs_slice: Vec<_> = envs
-        .iter()
-        .map(|env| {
-            push(b"\0");
-            push(env.as_bytes())
-        })
-        .collect();
-    let argv_slice: Vec<_> = args
-        .iter()
-        .map(|arg| {
-            push(b"\0");
-            push(arg.as_bytes())
-        })
-        .collect();
-    let padding_null = "\0".repeat(size_of::<usize>());
-    let sp = push(padding_null.as_bytes());
-
-    push(&b"\0".repeat(sp % 16));
-
-    if (envs.len() + args.len() + 3) & 1 != 0 {
-        push(padding_null.as_bytes());
+    // Write strings down from the top, and their pointers directly into the
+    // final tables. Zero fill supplies all string, table and auxv terminators.
+    let mut cursor = data.len() - RANDOM.len();
+    data[cursor..].copy_from_slice(RANDOM);
+    let random = base + cursor;
+    data[..WORD].copy_from_slice(args.len().as_bytes());
+    let env_start = (args.len() + 2) * WORD;
+    let mut execfn = 0;
+    for (strings, start) in [(envs, env_start), (args, WORD)] {
+        for (i, value) in strings.iter().enumerate() {
+            cursor -= value.len() + 1;
+            data[cursor..cursor + value.len()].copy_from_slice(value.as_bytes());
+            let slot = start + i * WORD;
+            data[slot..slot + WORD].copy_from_slice((base + cursor).as_bytes());
+            if slot == WORD {
+                execfn = base + cursor;
+            }
+        }
     }
-
-    let has_random = auxv.iter().any(|entry| entry.get_type() == AuxType::RANDOM);
-    let has_execfn = auxv.iter().any(|entry| entry.get_type() == AuxType::EXECFN);
-
-    // `push` prepends bytes to the stack image. Push the terminator first so
-    // user memory presents auxv as: supplied entries, AT_RANDOM, AT_EXECFN,
-    // AT_NULL. Without AT_NULL, musl keeps parsing argv/env padding as auxv
-    // and can falsely enable AT_SECURE.
-    push(AuxEntry::new(AuxType::NULL, 0).as_bytes());
-    if !has_execfn {
-        push(AuxEntry::new(AuxType::EXECFN, argv_slice[0]).as_bytes());
+    let mut offset = env_start + (envs.len() + 1) * WORD;
+    data[offset..offset + auxv.as_bytes().len()].copy_from_slice(auxv.as_bytes());
+    offset += auxv.as_bytes().len();
+    for entry in [
+        add_random.then(|| AuxEntry::new(AuxType::RANDOM, random)),
+        add_execfn.then(|| AuxEntry::new(AuxType::EXECFN, execfn)),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        data[offset..offset + size_of::<AuxEntry>()].copy_from_slice(entry.as_bytes());
+        offset += size_of::<AuxEntry>();
     }
-    if !has_random {
-        push(AuxEntry::new(AuxType::RANDOM, random_str_pos).as_bytes());
-    }
-    push(auxv.as_bytes());
-
-    push(padding_null.as_bytes());
-    push(envs_slice.as_bytes());
-    push(padding_null.as_bytes());
-    push(argv_slice.as_bytes());
-    let sp = push(args.len().as_bytes());
-
-    assert!(sp % 16 == 0);
-
-    let mut result = Vec::with_capacity(data.len());
-    let (first, second) = data.as_slices();
-    result.extend_from_slice(first);
-    result.extend_from_slice(second);
-    result
+    debug_assert!(offset + size_of::<AuxEntry>() <= cursor);
+    Ok(data)
 }
 
 /// Map the elf file to the user address space.
@@ -1015,7 +1018,7 @@ fn load_user_app_with_depth(
         MappingOperation::new_alloc(ustack_start, PAGE_SIZE_4K, "[stack]"),
     )?;
 
-    let stack_data = app_stack_region(args, envs, &auxv, ustack_top.into());
+    let stack_data = app_stack_region(args, envs, &auxv, ustack_top.into())?;
     let user_sp = ustack_top - stack_data.len();
     let user_sp_aligned = user_sp.align_down_4k();
     uspace.populate_area(
@@ -1025,13 +1028,14 @@ fn load_user_app_with_depth(
     )?;
     uspace.write(user_sp, stack_data.as_slice())?;
 
+    // Reserve the initial brk range. Anonymous faults zero only pages the program uses.
     let heap_start = VirtAddr::from_usize(crate::config::USER_HEAP_BASE);
     let heap_size = crate::config::USER_HEAP_SIZE;
     uspace.map(
         heap_start,
         heap_size,
         MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER,
-        true,
+        false,
         MappingOperation::new_alloc(heap_start, PAGE_SIZE_4K, "[heap]"),
     )?;
     #[cfg(feature = "venuos-fault-metrics")]
@@ -1040,4 +1044,49 @@ fn load_user_app_with_depth(
     }
 
     Ok((entry, user_sp, auxv))
+}
+
+#[cfg(all(test, not(axtest)))]
+mod stack_tests {
+    use super::*;
+
+    #[test]
+    fn initial_stack_preserves_pointers_terminators_and_alignment() {
+        const TOP: usize = 0x800000;
+        const WORD: usize = size_of::<usize>();
+        for n in 0..32 {
+            let args = [String::from("bin"), "x".repeat(n)];
+            let env = [String::from("K=V")];
+            for args in [&args[..1], &args[..]] {
+                let aux = [AuxEntry::new(AuxType::PAGESZ, 4096)];
+                let data = app_stack_region(args, &env, &aux, TOP).unwrap();
+                let base = TOP - data.len();
+                assert_eq!(base % 16, 0);
+                let word = |i: usize| {
+                    usize::from_ne_bytes(data[i * WORD..(i + 1) * WORD].try_into().unwrap())
+                };
+                assert_eq!(word(0), args.len());
+                for (i, arg) in args.iter().enumerate() {
+                    let offset = word(i + 1) - base;
+                    assert_eq!(&data[offset..offset + arg.len()], arg.as_bytes());
+                    assert_eq!(data[offset + arg.len()], 0);
+                }
+                assert_eq!(word(args.len() + 1), 0);
+                let offset = word(args.len() + 2) - base;
+                assert_eq!(&data[offset..offset + 4], b"K=V\0");
+                assert_eq!(word(args.len() + 3), 0);
+                let a = args.len() + 4;
+                assert_eq!((word(a), word(a + 1)), (AuxType::PAGESZ as usize, 4096));
+                assert_eq!(
+                    (word(a + 2), word(a + 3)),
+                    (AuxType::RANDOM as usize, TOP - 16)
+                );
+                assert_eq!(
+                    (word(a + 4), word(a + 5)),
+                    (AuxType::EXECFN as usize, word(1))
+                );
+                assert_eq!((word(a + 6), word(a + 7)), (0, 0));
+            }
+        }
+    }
 }

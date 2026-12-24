@@ -278,8 +278,9 @@ impl ProcessData {
     pub(crate) fn migrate_cgroup(
         &self,
         target: Arc<ax_cgroup::CgroupNode>,
-    ) -> ax_cgroup::CgroupResult<()> {
-        self.cgroup.migrate(target)
+        opener: &crate::cgroup::ProcsOpener,
+    ) -> crate::StarryResult<()> {
+        self.cgroup.migrate(target, opener)
     }
 
     /// Reserve one child task charge under this process transaction.

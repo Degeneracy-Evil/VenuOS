@@ -17,9 +17,8 @@ use crate::{
     Errno, StarryError, StarryResult,
     file::{add_file_like, get_file_like, netlink::NetlinkSocket},
     ipc::mqueue::{
-        MQ_NSIG, MQ_REGISTRY, MessageQueue, MqAttr, MqDescriptor, NOTIFY_COOKIE_LEN, NotifyRequest,
-        charge_open_bytes, msg_default, msg_max, msgsize_default, msgsize_max, queues_count,
-        queues_max, validate_name,
+        MQ_NSIG, MessageQueue, MqAttr, MqDescriptor, MqNamespace, NOTIFY_COOKIE_LEN, NotifyRequest,
+        charge_open_bytes, validate_name,
     },
     mm::{VmMutPtr, VmPtr, vm_load, vm_load_string, vm_write_slice},
     task::current_pid_view,
@@ -56,8 +55,7 @@ pub fn sys_mq_open(
     // Linux copies a supplied `mq_attr` in the syscall wrapper before
     // `do_mq_open` enters the mqueue name-creation critical section
     // (ipc/mqueue.c `SYSCALL_DEFINE4(mq_open)`). Besides preserving EFAULT
-    // precedence, this keeps a faultable user copy out of `MQ_REGISTRY`'s
-    // non-sleeping, IRQ-disabled lock.
+    // precedence, this keeps a faultable user copy outside the registry lock.
     let user_attr = if attr.is_null() {
         None
     } else {
@@ -92,7 +90,8 @@ pub fn sys_mq_open(
     // all their queues (Linux charges `mq_bytes` against the ucounts rlimit).
     let msgqueue_rlimit = thr.proc_data.rlimit_current(RLIMIT_MSGQUEUE);
 
-    let mut registry = MQ_REGISTRY.lock();
+    let namespace = MqNamespace::for_task(current);
+    let mut registry = namespace.registry.lock();
     // Whether this call created the queue (so an fd-allocation failure below
     // knows to unwind the registry insert; an *existing* queue must be left in
     // place for its other openers).
@@ -126,15 +125,17 @@ pub fn sys_mq_open(
             // The count is per live inode (`mq_queues_count`), not per name, so
             // a queue unlinked while still open keeps counting - use the live
             // queue count rather than `registry.len()`.
-            if queues_count() >= queues_max() && !can_sys_resource {
+            if namespace.queues_count() >= namespace.queues_max() && !can_sys_resource {
                 return Err(Errno::ENOSPC.into());
             }
             let (max_msg, msg_size) = if let Some(a) = user_attr {
                 // The unprivileged ceilings come from the (sysctl-tunable)
                 // msg_max/msgsize_max; a `CAP_SYS_RESOURCE` caller gets the
                 // hard limits instead.
-                let (msg_cap, size_cap) =
-                    (msg_max(can_sys_resource), msgsize_max(can_sys_resource));
+                let (msg_cap, size_cap) = (
+                    namespace.msg_max(can_sys_resource),
+                    namespace.msgsize_max(can_sys_resource),
+                );
                 // Linux rejects non-positive or over-limit attributes with
                 // EINVAL before the queue is created.
                 if a.mq_maxmsg <= 0
@@ -156,7 +157,7 @@ pub fn sys_mq_open(
                 // Linux seeds an attr-less queue with min(mq_msg_max,
                 // mq_msg_default) / min(mq_msgsize_max, mq_msgsize_default)
                 // (ipc/mqueue.c:325), honoring the current sysctl tunables.
-                (msg_default(), msgsize_default())
+                (namespace.msg_default(), namespace.msgsize_default())
             };
             // Charge the queue's `mq_bytes` against the creator's
             // `RLIMIT_MSGQUEUE` *before* creating it; too-large a queue (or a
@@ -166,7 +167,7 @@ pub fn sys_mq_open(
             // Linux stamps the new mqueue inode with mode & ~umask (masked to
             // the permission bits) and the creator's fsuid/fsgid.
             let perm = ((mode as u16) & !(umask as u16)) & 0o777;
-            let q = MessageQueue::new(max_msg, msg_size, perm, fsuid, fsgid, charged);
+            let q = MessageQueue::new(&namespace, max_msg, msg_size, perm, fsuid, fsgid, charged);
             registry.insert(key.clone(), q.clone());
             created = true;
             q
@@ -193,7 +194,7 @@ pub fn sys_mq_open(
         Ok(fd) => fd,
         Err(e) => {
             if let Some(created_queue) = created_queue {
-                let mut registry = MQ_REGISTRY.lock();
+                let mut registry = namespace.registry.lock();
                 if registry
                     .get(&key)
                     .is_some_and(|q| Arc::ptr_eq(q, &created_queue))
@@ -236,7 +237,8 @@ pub fn sys_mq_unlink(
     let cred = curr.as_thread().cred();
     let (fsuid, can_fowner) = (cred.fsuid, cred.has_cap_fowner());
 
-    let mut registry = MQ_REGISTRY.lock();
+    let namespace = MqNamespace::for_task(current);
+    let mut registry = namespace.registry.lock();
     let Some(queue) = registry.get(&key) else {
         return Err(Errno::ENOENT.into());
     };

@@ -102,8 +102,7 @@ impl NsProxy {
     }
 
     pub fn unshare_ipc(&mut self) {
-        let new_inner = self.ipc_ns.lock_irqsave().clone_ns();
-        self.ipc_ns = Arc::new(RawSpinLock::new(new_inner));
+        self.ipc_ns = Arc::new(RawSpinLock::new(IpcNamespace::new_root()));
     }
 
     pub fn unshare_mnt(&mut self) {

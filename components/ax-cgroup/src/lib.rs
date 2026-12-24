@@ -7,6 +7,7 @@ extern crate alloc;
 extern crate std;
 
 mod membership;
+mod memory;
 mod namespace;
 mod node;
 mod pids;
@@ -17,6 +18,7 @@ use core::{fmt, num::NonZeroU64};
 
 use ax_lazyinit::LazyInit;
 pub use membership::{CgroupChildKind, CgroupForkGuard, CgroupTaskExit, ProcessMembership};
+pub use memory::{MemoryAccount, MemoryCharge, MemoryKind, memory_active};
 pub use namespace::CgroupNamespace;
 pub use node::{CgroupNode, CgroupPin};
 
