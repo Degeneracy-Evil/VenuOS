@@ -240,13 +240,25 @@ impl TryFrom<i32> for KillTarget {
     }
 }
 
+/// Linux process-directed sends accept a live non-leader TID. Resolve
+/// the numeric slot once so a concurrent PID reuse cannot change targets.
+fn signal_process_identity(number: TgidNumber) -> StarryResult<Arc<PidIdentity>> {
+    let identity = current_pid_view().resolve_identity(number.pid_number())?;
+    if identity.has_role::<crate::task::Tgid>() {
+        identity.public_process()?;
+        return Ok(identity);
+    }
+    let task = identity.live_task().ok_or(StarryError::NoSuchProcess)?;
+    Ok(task.as_thread().proc_data.identity())
+}
+
 pub fn sys_kill(current: &crate::task::UserTaskRef, pid: i32, signo: u32) -> StarryResult<isize> {
     debug!("sys_kill: pid = {pid}, signo = {signo}");
     let sig = make_siginfo(current, signo, SI_USER as _)?;
 
     match KillTarget::try_from(pid)? {
         KillTarget::Process(tgid) => {
-            let identity = current_pid_view().resolve_process(tgid)?;
+            let identity = signal_process_identity(tgid)?;
             check_kill_permission_identity(current, &identity)?;
             if let Some(sig) = sig {
                 let curr = current;
@@ -332,9 +344,9 @@ pub fn sys_tgkill(
     Ok(0)
 }
 
-pub(crate) fn make_queue_signal_info(
+fn make_queue_signal_info(
     current: &crate::task::UserTaskRef,
-    tgid: TgidNumber,
+    process: &Arc<PidIdentity>,
     signo: u32,
     sig: *const SignalInfo,
 ) -> StarryResult<Option<SignalInfo>> {
@@ -345,10 +357,8 @@ pub(crate) fn make_queue_signal_info(
     let signo = parse_signo(signo)?;
     let mut sig = unsafe { sig.vm_read_uninit(current)?.assume_init() };
     sig.set_signo(signo);
-    if !Arc::ptr_eq(
-        &current.as_thread().proc_data.identity(),
-        &current_pid_view().resolve_process(tgid)?,
-    ) && (sig.code() >= 0 || sig.code() == SI_TKILL)
+    if !Arc::ptr_eq(&current.as_thread().proc_data.identity(), process)
+        && (sig.code() >= 0 || sig.code() == SI_TKILL)
     {
         return Err(StarryError::OperationNotPermitted);
     }
@@ -361,9 +371,8 @@ pub fn sys_rt_sigqueueinfo(
     signo: u32,
     sig: *const SignalInfo,
 ) -> StarryResult<isize> {
-    let tgid = TgidNumber::try_from(tgid)?;
-    let sig = make_queue_signal_info(current, tgid, signo, sig)?;
-    let process = current_pid_view().resolve_process(tgid)?;
+    let process = signal_process_identity(TgidNumber::try_from(tgid)?)?;
+    let sig = make_queue_signal_info(current, &process, signo, sig)?;
     check_kill_permission_identity(current, &process)?;
     signal_user_process(&process, sig)?;
     Ok(0)
@@ -377,8 +386,8 @@ pub fn sys_rt_tgsigqueueinfo(
     sig: *const SignalInfo,
 ) -> StarryResult<isize> {
     let tgid = TgidNumber::try_from(tgid)?;
-    let sig = make_queue_signal_info(current, tgid, signo, sig)?;
     let process = current_pid_view().resolve_process(tgid)?;
+    let sig = make_queue_signal_info(current, &process, signo, sig)?;
     check_kill_permission_identity(current, &process)?;
     let task = get_user_task_by_number(TidNumber::try_from(tid)?)?;
     send_signal_to_task(&task, Some(process), sig)?;
