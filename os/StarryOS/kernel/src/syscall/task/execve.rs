@@ -450,6 +450,12 @@ fn do_execve(
     proc_data.signal.reset_actions_for_exec();
     thr.signal().reset_stack();
     proc_data.posix_timers().clear();
+    if proc_data.nsproxy.lock_irqsave().time_pending() {
+        let update = proc_data.namespace_update();
+        let mut ns = update.snapshot().clone_for_unshare();
+        ns.set_ns_time(ns.time_ns_for_children.clone());
+        update.publish(ns);
+    }
 
     // Pointers cached in the thread that referenced user memory in the
     // OLD aspace are now dangling. Clear them so subsequent syscalls and

@@ -2,6 +2,7 @@ mod cgroup;
 mod ipc;
 mod mnt;
 mod net;
+mod time;
 mod user;
 mod uts;
 
@@ -12,6 +13,8 @@ pub use cgroup::{ROOT_CGROUP_NS, new_cgroup_namespace};
 pub use ipc::{IpcNamespace, ROOT_IPC_NS};
 pub use mnt::{MntNamespace, ROOT_MNT_NS};
 pub use net::{NetNamespace, ROOT_NET_NS};
+pub use time::TimeNamespace;
+pub(crate) use time::TimeOffsets;
 pub use user::{ROOT_USER_NS, UserNamespace};
 pub use uts::{ROOT_UTS_NS, UtNamespace, build_utsname};
 
@@ -23,6 +26,7 @@ pub(crate) use crate::task::{PidNamespace, PidNamespaceRef, ROOT_PID_NS};
 /// `ProcessData` holds a single `RawSpinLock<NsProxy>` field. Clone and unshare
 /// operations work through `NsProxy` methods so that syscall handlers do not
 /// manipulate namespace internals directly.
+#[derive(Clone)]
 pub(crate) struct NsProxy {
     /// The UTS namespace (hostname, domainname).
     pub(crate) uts_ns: Arc<RawSpinLock<UtNamespace>>,
@@ -35,6 +39,9 @@ pub(crate) struct NsProxy {
     /// Linux keeps this choice until another `unshare(CLONE_NEWPID)` or
     /// `setns(CLONE_NEWPID)` replaces it. Forking a child never consumes it.
     pub(crate) pid_ns_for_children: PidNamespaceRef,
+    /// Active clocks and the namespace staged by unshare for fork/exec.
+    pub(crate) time_ns: Arc<TimeNamespace>,
+    pub(crate) time_ns_for_children: Arc<TimeNamespace>,
     /// The network namespace (interfaces, routing, sockets).
     pub(crate) net_ns: Arc<RawSpinLock<NetNamespace>>,
     /// The user namespace (UID/GID mappings).
@@ -51,6 +58,8 @@ impl NsProxy {
             ipc_ns: ROOT_IPC_NS.clone(),
             mnt_ns: ROOT_MNT_NS.clone(),
             pid_ns_for_children: ROOT_PID_NS.clone(),
+            time_ns: time::ROOT_TIME_NS.clone(),
+            time_ns_for_children: time::ROOT_TIME_NS.clone(),
             net_ns: ROOT_NET_NS.clone(),
             user_ns: ROOT_USER_NS.clone(),
             cgroup_ns: ROOT_CGROUP_NS.clone(),
@@ -62,38 +71,23 @@ impl NsProxy {
         Arc::ptr_eq(&self.user_ns, &ROOT_USER_NS)
     }
 
-    /// Clone all namespace references (shallow `Arc` clone).
-    ///
-    /// Used by `fork` / `clone` (without `CLONE_NEW*` flags) so the child
-    /// shares the same namespaces as the parent. The future-child PID
-    /// namespace is persistent and therefore inherited unchanged.
-    pub fn clone_all(&self) -> Self {
-        Self {
-            uts_ns: self.uts_ns.clone(),
-            ipc_ns: self.ipc_ns.clone(),
-            mnt_ns: self.mnt_ns.clone(),
-            pid_ns_for_children: self.pid_ns_for_children.clone(),
-            net_ns: self.net_ns.clone(),
-            user_ns: self.user_ns.clone(),
-            cgroup_ns: self.cgroup_ns.clone(),
-        }
+    /// Copy every reference, including pending PID and time selections.
+    pub fn clone_for_unshare(&self) -> Self {
+        self.clone()
     }
 
-    /// Clone namespace references for a transactional `unshare(2)` update.
-    ///
-    /// Unlike [`Self::clone_all`], this preserves a PID namespace already
-    /// staged for the next child. Preparing an unrelated unshare operation
-    /// must not discard pending `unshare(CLONE_NEWPID)` or `setns` state.
-    pub fn clone_for_unshare(&self) -> Self {
-        Self {
-            uts_ns: self.uts_ns.clone(),
-            ipc_ns: self.ipc_ns.clone(),
-            mnt_ns: self.mnt_ns.clone(),
-            pid_ns_for_children: self.pid_ns_for_children.clone(),
-            net_ns: self.net_ns.clone(),
-            user_ns: self.user_ns.clone(),
-            cgroup_ns: self.cgroup_ns.clone(),
-        }
+    pub fn unshare_time(&mut self) {
+        self.time_ns_for_children = self.time_ns_for_children.copy_for_children();
+    }
+
+    pub fn set_ns_time(&mut self, ns: Arc<TimeNamespace>) {
+        ns.freeze();
+        self.time_ns = ns.clone();
+        self.time_ns_for_children = ns;
+    }
+
+    pub fn time_pending(&self) -> bool {
+        !Arc::ptr_eq(&self.time_ns, &self.time_ns_for_children)
     }
 
     pub fn unshare_uts(&mut self) {

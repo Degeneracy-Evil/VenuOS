@@ -444,6 +444,8 @@ fn try_open_nsfd(
             fs_ns: mnt_fs_ns.unwrap(),
         },
         "pid" => NsFd::Pid(proc_data.identity().active_namespace()),
+        "time" => NsFd::Time(nsproxy.time_ns.clone()),
+        "time_for_children" => NsFd::Time(nsproxy.time_ns_for_children.clone()),
         "net" => NsFd::Net(nsproxy.net_ns.clone()),
         "user" => NsFd::User(nsproxy.user_ns.clone()),
         "cgroup" => NsFd::Cgroup(nsproxy.cgroup_ns.clone()),

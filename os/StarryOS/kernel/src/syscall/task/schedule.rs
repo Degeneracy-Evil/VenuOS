@@ -188,6 +188,11 @@ pub fn sys_clock_nanosleep(
 
     let is_abstime = flags & TIMER_ABSTIME != 0;
     let (result, elapsed) = if is_abstime {
+        let req = current
+            .as_thread()
+            .proc_data
+            .time_offsets()
+            .deadline(clock_id as u32, req);
         (
             sleep_until(current, absolute_deadline(req)),
             TimeValue::ZERO,

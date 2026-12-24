@@ -340,6 +340,7 @@ impl PosixTimerTable {
         target: AlarmTarget,
         id: i32,
         flags: i32,
+        offsets: crate::namespace::TimeOffsets,
         spec: TimerSpec,
     ) -> Result<(u64, u64), ()> {
         let TimerSpec {
@@ -393,7 +394,12 @@ impl PosixTimerTable {
                     CLOCK_MONOTONIC
                 };
                 timer.deadline_ns = if absolute {
-                    new_value_ns
+                    // Zero is reserved for disarm. An absolute deadline before
+                    // host boot must instead cause an immediate expiration.
+                    offsets
+                        .deadline(timer.clock_id, Duration::from_nanos(new_value_ns))
+                        .as_nanos()
+                        .clamp(1, MAX_TIMER_NANOS as u128) as u64
                 } else {
                     clocks
                         .now(timer.deadline_clock_id)
@@ -555,6 +561,7 @@ fn posix_timer_active_gate_rules_hold_for_test() -> bool {
         test_alarm_target(),
         id,
         0,
+        Default::default(),
         TimerSpec {
             value_sec: 0,
             value_nsec: 1_000_000,
@@ -570,6 +577,7 @@ fn posix_timer_active_gate_rules_hold_for_test() -> bool {
         test_alarm_target(),
         id,
         0,
+        Default::default(),
         TimerSpec {
             value_sec: 0,
             value_nsec: 0,
@@ -626,6 +634,7 @@ fn posix_timer_saturating_timespec_rules_hold_for_test() -> bool {
             test_alarm_target(),
             id,
             1,
+            Default::default(),
             TimerSpec {
                 value_sec: i64::MAX,
                 value_nsec: (NANOS_PER_SEC - 1) as i64,
@@ -726,6 +735,7 @@ fn posix_timer_stale_expiry_signal_is_suppressed_for_test() -> bool {
             test_alarm_target(),
             1,
             0,
+            Default::default(),
             TimerSpec {
                 value_sec: 0,
                 value_nsec: 0,

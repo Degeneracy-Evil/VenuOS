@@ -315,6 +315,11 @@ impl ProcessData {
         self.nsproxy.lock_irqsave().clone()
     }
 
+    /// Snapshot both offsets without holding namespace locks across timer operations.
+    pub(crate) fn time_offsets(&self) -> crate::namespace::TimeOffsets {
+        self.namespace_snapshot().time_ns.offsets()
+    }
+
     /// Serializes one process-wide namespace mutation or replacement.
     pub(crate) fn namespace_update(&self) -> ProcessNamespaceUpdate<'_> {
         ProcessNamespaceUpdate {

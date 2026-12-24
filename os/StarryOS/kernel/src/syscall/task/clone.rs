@@ -101,6 +101,8 @@ bitflags! {
         const NEWIPC = CLONE_NEWIPC as u64;
         /// Create the process in a new user namespace.
         const NEWUSER = CLONE_NEWUSER as u64;
+        /// clone3 only. Legacy clone uses the low byte for the exit signal.
+        const NEWTIME = CLONE_NEWTIME as u64;
         /// Create the process in a new PID namespace.
         const NEWPID = CLONE_NEWPID as u64;
         /// Create the process in a new network namespace.
@@ -199,7 +201,9 @@ impl CloneArgs {
         // CLONE_PARENT only changes parentage, so Linux permits it with
         // CLONE_NEWPID. clone3 separately requires a zero exit signal when
         // CLONE_PARENT is present.
-        if flags.contains(CloneFlags::NEWPID | CloneFlags::THREAD) {
+        if flags.contains(CloneFlags::THREAD)
+            && flags.intersects(CloneFlags::NEWPID | CloneFlags::NEWTIME)
+        {
             return Err(StarryError::InvalidInput);
         }
         if flags.contains(CloneFlags::INTO_CGROUP | CloneFlags::THREAD) {
@@ -372,8 +376,17 @@ impl CloneArgs {
             }
         };
         let child_cgroup = cgroup_guard.cgroup();
+        let mut entering_time_ns = None;
         let mut prepared_nsproxy = (!flags.contains(CloneFlags::THREAD)).then(|| {
-            let mut nsproxy = old_proc_data.nsproxy.lock_irqsave().clone_all();
+            let mut nsproxy = old_proc_data.nsproxy.lock_irqsave().as_ref().clone();
+            if flags.contains(CloneFlags::NEWTIME) {
+                nsproxy.unshare_time();
+            }
+            // A shared address space retains the parent's clocks until exec.
+            if !flags.contains(CloneFlags::VM) && nsproxy.time_pending() {
+                nsproxy.time_ns = nsproxy.time_ns_for_children.clone();
+                entering_time_ns = Some(nsproxy.time_ns.clone());
+            }
             if flags.contains(CloneFlags::NEWUTS) {
                 nsproxy.unshare_uts();
             }
@@ -686,6 +699,9 @@ impl CloneArgs {
             publish_clone(curr_thread, task.as_thread(), || {
                 // PID publication is the final fallible visibility edge.
                 let published_identity = reservation.publish()?;
+                if let Some(ns) = entering_time_ns {
+                    ns.freeze();
+                }
                 debug_assert!(Arc::ptr_eq(&published_identity, &identity));
                 if let Some(published) = published_fork {
                     let process = published.commit();

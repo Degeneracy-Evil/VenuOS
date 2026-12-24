@@ -3,8 +3,8 @@ use alloc::{borrow::Cow, sync::Arc};
 use ax_fs_ng::MountNamespace as FsMountNamespace;
 use axpoll::{IoEvents, Pollable};
 use linux_raw_sys::general::{
-    CLONE_NEWCGROUP, CLONE_NEWIPC, CLONE_NEWNET, CLONE_NEWNS, CLONE_NEWPID, CLONE_NEWUSER,
-    CLONE_NEWUTS,
+    CLONE_NEWCGROUP, CLONE_NEWIPC, CLONE_NEWNET, CLONE_NEWNS, CLONE_NEWPID, CLONE_NEWTIME,
+    CLONE_NEWUSER, CLONE_NEWUTS,
 };
 
 use super::FileLike;
@@ -29,6 +29,7 @@ pub enum NsFd {
         fs_ns: Arc<FsMountNamespace>,
     },
     Pid(crate::namespace::PidNamespaceRef),
+    Time(Arc<crate::namespace::TimeNamespace>),
     Net(Arc<RawSpinLock<NetNamespace>>),
     User(Arc<RawSpinLock<UserNamespace>>),
     Cgroup(Arc<RawSpinLock<CgroupNamespace>>),
@@ -42,6 +43,7 @@ impl NsFd {
             NsFd::Ipc(_) => CLONE_NEWIPC,
             NsFd::Mnt { .. } => CLONE_NEWNS,
             NsFd::Pid(_) => CLONE_NEWPID,
+            NsFd::Time(_) => CLONE_NEWTIME,
             NsFd::Net(_) => CLONE_NEWNET,
             NsFd::User(_) => CLONE_NEWUSER,
             NsFd::Cgroup(_) => CLONE_NEWCGROUP,
@@ -60,6 +62,7 @@ impl FileLike for NsFd {
             NsFd::Ipc(_) => "anon_inode:[ipc_ns]".into(),
             NsFd::Mnt { .. } => "anon_inode:[mnt_ns]".into(),
             NsFd::Pid(_) => "anon_inode:[pid_ns]".into(),
+            NsFd::Time(_) => "anon_inode:[time_ns]".into(),
             NsFd::Net(_) => "anon_inode:[net_ns]".into(),
             NsFd::User(_) => "anon_inode:[user_ns]".into(),
             NsFd::Cgroup(_) => "anon_inode:[cgroup_ns]".into(),
@@ -72,6 +75,7 @@ impl FileLike for NsFd {
             NsFd::Ipc(ns) => ns.lock_irqsave().ns_id,
             NsFd::Mnt { ns, .. } => ns.lock_irqsave().id(),
             NsFd::Pid(ns) => ns.id().get(),
+            NsFd::Time(ns) => ns.id,
             NsFd::Net(ns) => ns.lock_irqsave().ns_id,
             NsFd::User(ns) => ns.lock_irqsave().id,
             NsFd::Cgroup(ns) => ns.lock_irqsave().id(),

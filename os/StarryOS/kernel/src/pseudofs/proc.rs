@@ -1225,9 +1225,19 @@ struct NsDir {
 impl SimpleDirOps for NsDir {
     fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
         Box::new(
-            ["uts", "ipc", "mnt", "pid", "net", "user", "cgroup"]
-                .into_iter()
-                .map(Cow::Borrowed),
+            [
+                "uts",
+                "ipc",
+                "mnt",
+                "pid",
+                "net",
+                "user",
+                "cgroup",
+                "time",
+                "time_for_children",
+            ]
+            .into_iter()
+            .map(Cow::Borrowed),
         )
     }
 
@@ -1254,6 +1264,18 @@ impl SimpleDirOps for NsDir {
                 let nsproxy = proc_data.namespace_snapshot();
                 let ns_id = nsproxy.mnt_ns.lock_irqsave().id();
                 format!("mnt:[{}]\n", ns_id)
+            }
+            "time" | "time_for_children" => {
+                let ns = proc_data.namespace_snapshot();
+                let id = if name == "time" {
+                    ns.time_ns.id
+                } else {
+                    ns.time_ns_for_children.id
+                };
+                return Ok(SimpleFile::new(fs, NodeType::Symlink, move || {
+                    Ok(format!("time:[{id}]"))
+                })
+                .into());
             }
             "pid" => {
                 let ns_id = proc_data.identity().active_namespace().id().get();
@@ -1550,6 +1572,7 @@ impl SimpleDirOps for ThreadDir {
                 "cwd",
                 "fd",
                 "fdinfo",
+                "timens_offsets",
                 "uid_map",
                 "gid_map",
                 "setgroups",
@@ -1749,6 +1772,28 @@ impl SimpleDirOps for ThreadDir {
                 Arc::new(ThreadFdInfoDir {
                     fs,
                     task: task.downgrade(),
+                }),
+            )
+            .into(),
+            "timens_offsets" => SimpleFile::new_sysctl(
+                fs,
+                RwFile::new(move |req| {
+                    let ns = task.as_thread().proc_data.namespace_snapshot();
+                    let target = &ns.time_ns_for_children;
+                    match req {
+                        SimpleFileOperation::Read => Ok(Some(target.offsets().render())),
+                        SimpleFileOperation::Write(data) => {
+                            let caller = current_user_task();
+                            let thread = caller.as_thread();
+                            if !thread.cred().has_cap_sys_time()
+                                || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+                            {
+                                return Err(VfsError::OperationNotPermitted);
+                            }
+                            target.write(data, monotonic_time())?;
+                            Ok(None)
+                        }
+                    }
                 }),
             )
             .into(),
@@ -2256,11 +2301,18 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
     root.add(
         "uptime",
         SimpleFile::new_regular(fs.clone(), || {
-            let up = monotonic_time();
+            let host_up = monotonic_time();
+            let up = current_user_task()
+                .as_thread()
+                .proc_data
+                .time_offsets()
+                .visible(linux_raw_sys::general::CLOCK_BOOTTIME, host_up);
             let secs = up.as_secs();
             let cs = up.subsec_millis() / 10;
             // Approximate total idle as uptime × cpu_count (no per-CPU idle accounting yet).
-            let idle_secs = secs.saturating_mul(ax_runtime::hal::cpu_num() as u64);
+            let idle_secs = host_up
+                .as_secs()
+                .saturating_mul(ax_runtime::hal::cpu_num() as u64);
             Ok(format!("{secs}.{cs:02} {idle_secs}.00\n"))
         }),
     );

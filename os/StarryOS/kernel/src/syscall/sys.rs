@@ -839,7 +839,10 @@ pub fn sys_sysinfo(
         + usages.get(ax_alloc::UsageKind::Dma)
         + usages.get(ax_alloc::UsageKind::Global);
     let free = total.saturating_sub(used);
-    let uptime = ax_runtime::hal::time::monotonic_time();
+    let uptime = current.as_thread().proc_data.time_offsets().visible(
+        linux_raw_sys::general::CLOCK_BOOTTIME,
+        ax_runtime::hal::time::monotonic_time(),
+    );
 
     kinfo.uptime = uptime.as_secs() as _;
     kinfo.totalram = total as _;

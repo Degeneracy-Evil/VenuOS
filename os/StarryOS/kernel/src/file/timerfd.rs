@@ -178,6 +178,7 @@ impl Timerfd {
     pub fn settime(
         &self,
         mode: TimerfdSetMode,
+        offsets: crate::namespace::TimeOffsets,
         new_value: Duration,
         new_interval: Duration,
     ) -> StarryResult<(Duration, Duration)> {
@@ -197,7 +198,7 @@ impl Timerfd {
             let deadline = if mode.is_absolute() {
                 match self.clockid {
                     CLOCK_REALTIME | CLOCK_REALTIME_ALARM => ClockDeadline::Realtime(new_value),
-                    _ => ClockDeadline::Monotonic(new_value),
+                    _ => ClockDeadline::Monotonic(offsets.deadline(self.clockid, new_value)),
                 }
             } else {
                 ClockDeadline::Monotonic(monotonic_time().saturating_add(new_value))

@@ -4,7 +4,7 @@ use core::ops::DerefMut;
 use ax_fs_ng::{FS_CONTEXT, FsContext};
 use linux_raw_sys::general::{
     CLONE_FILES, CLONE_FS, CLONE_NEWCGROUP, CLONE_NEWIPC, CLONE_NEWNET, CLONE_NEWNS, CLONE_NEWPID,
-    CLONE_NEWUSER, CLONE_NEWUTS,
+    CLONE_NEWTIME, CLONE_NEWUSER, CLONE_NEWUTS,
 };
 
 use crate::{
@@ -16,6 +16,7 @@ use crate::{
 };
 
 const UNSHARE_NAMESPACE_FLAGS: u32 = CLONE_NEWUTS
+    | CLONE_NEWTIME
     | CLONE_NEWPID
     | CLONE_NEWNS
     | CLONE_NEWNET
@@ -72,6 +73,9 @@ impl PreparedUnshare {
             }
             if flags & CLONE_NEWPID != 0 {
                 nsproxy.prepare_pid_ns_for_children(thread.active_pid_namespace());
+            }
+            if flags & CLONE_NEWTIME != 0 {
+                nsproxy.unshare_time();
             }
             if flags & CLONE_NEWNET != 0 {
                 nsproxy.unshare_net();
@@ -243,10 +247,13 @@ fn setns_via_nsfd(
     // Must be single-threaded (Linux check).
     if let NsFd::Pid(ns) = nsfd {
         check_pid_namespace(thread, ns)?;
+    }
+    if matches!(nsfd, NsFd::Pid(_) | NsFd::Time(_)) {
         let thread_count = proc_data.proc.threads().len();
         if thread_count > 1 {
             warn!(
-                "sys_setns: cannot change PID namespace in multi-threaded process ({} threads)",
+                "sys_setns: cannot change PID or time namespace in multi-threaded process ({} \
+                 threads)",
                 thread_count
             );
             return Err(StarryError::InvalidInput);
@@ -276,6 +283,7 @@ fn setns_via_nsfd(
             nsproxy.set_ns_mnt(ns.clone());
         }
         NsFd::Pid(ns) => nsproxy.set_ns_pid(ns.clone()),
+        NsFd::Time(ns) => nsproxy.set_ns_time(ns.clone()),
         NsFd::Net(ns) => nsproxy.set_ns_net(ns.clone()),
         NsFd::Cgroup(ns) => nsproxy.set_ns_cgroup(ns.clone()),
         NsFd::User(ns) => nsproxy.set_ns_user(ns.clone()),
@@ -336,9 +344,9 @@ fn setns_via_pidfd(
     if nstype & CLONE_NEWPID != 0 {
         check_pid_namespace(thread, &target_proc.identity().active_namespace())?;
     }
-    if nstype & CLONE_NEWPID != 0 && thread_count > 1 {
+    if nstype & (CLONE_NEWPID | CLONE_NEWTIME) != 0 && thread_count > 1 {
         warn!(
-            "sys_setns: cannot change PID namespace in multi-threaded process ({} threads)",
+            "sys_setns: cannot change PID or time namespace in multi-threaded process ({} threads)",
             thread_count
         );
         return Err(StarryError::InvalidInput);
@@ -368,6 +376,9 @@ fn setns_via_pidfd(
     }
     if nstype & CLONE_NEWPID != 0 {
         nsproxy.set_ns_pid(target_proc.identity().active_namespace());
+    }
+    if nstype & CLONE_NEWTIME != 0 {
+        nsproxy.set_ns_time(target_nsproxy.time_ns.clone());
     }
     if nstype & CLONE_NEWNET != 0 {
         nsproxy.set_ns_net(target_nsproxy.net_ns.clone());

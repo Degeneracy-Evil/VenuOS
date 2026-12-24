@@ -156,9 +156,11 @@ pub fn sys_clock_gettime(
     let now = match clock_id as u32 {
         CLOCK_REALTIME | CLOCK_REALTIME_COARSE => wall_time(),
         linux_raw_sys::general::CLOCK_TAI => timex::tai_time(),
-        CLOCK_MONOTONIC | CLOCK_MONOTONIC_RAW | CLOCK_MONOTONIC_COARSE | CLOCK_BOOTTIME => {
-            monotonic_time()
-        }
+        CLOCK_MONOTONIC | CLOCK_MONOTONIC_RAW | CLOCK_MONOTONIC_COARSE | CLOCK_BOOTTIME => current
+            .as_thread()
+            .proc_data
+            .time_offsets()
+            .visible(clock_id as u32, monotonic_time()),
         CLOCK_PROCESS_CPUTIME_ID => {
             let (utime, stime) = current.as_thread().proc_data.cpu_time();
             utime + stime
@@ -408,6 +410,7 @@ pub fn sys_timer_settime(
             )),
             timerid,
             flags,
+            thr.proc_data.time_offsets(),
             TimerSpec {
                 value_sec: new.it_value.tv_sec,
                 value_nsec: new.it_value.tv_nsec,

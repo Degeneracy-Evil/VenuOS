@@ -254,7 +254,13 @@ fn futex_wait_timeout(
     } else if op.clock_realtime {
         ClockDeadline::Realtime(timeout)
     } else {
-        ClockDeadline::Monotonic(timeout)
+        ClockDeadline::Monotonic(
+            current
+                .as_thread()
+                .proc_data
+                .time_offsets()
+                .deadline(linux_raw_sys::general::CLOCK_MONOTONIC, timeout),
+        )
     };
     Ok(Some(deadline))
 }

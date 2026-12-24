@@ -86,7 +86,12 @@ pub fn sys_timerfd_settime(
     } else {
         TimerfdSetMode::Absolute
     };
-    let (old_ival, old_rem) = tfd.settime(mode, new_val, new_ival)?;
+    let (old_ival, old_rem) = tfd.settime(
+        mode,
+        current.as_thread().proc_data.time_offsets(),
+        new_val,
+        new_ival,
+    )?;
 
     if let Some(old_ptr) = old_value.nullable() {
         let old = __kernel_itimerspec {
