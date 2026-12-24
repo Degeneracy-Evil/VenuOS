@@ -30,6 +30,8 @@ const STATFS_BLOCK_SIZE: u64 = 4096;
 const DEFAULT_TMPFS_SIZE: u64 = 4 * 1024 * 1024 * 1024;
 
 const TMPFS_NESTED_DIR_ENTRIES_SUBCLASS: u32 = 1;
+// A moved or replaced child may be locked under both rename parents.
+const TMPFS_CHILD_DIR_ENTRIES_SUBCLASS: u32 = 2;
 
 #[derive(PartialEq, Eq, Hash, Clone)]
 struct FileName(Arc<str>);
@@ -83,6 +85,9 @@ pub struct MemoryFs {
     // Starry has reached a sleepable task context.
     root: RawSpinLock<Option<WeakDirEntry>>,
     mount_lease: RawSpinLock<Weak<MemoryMountLease>>,
+    // Serialize changes to existing directory parent links. Single-directory
+    // operations continue to use just the directory entries lock.
+    topology: RawSpinLock<()>,
 }
 
 #[derive(Debug)]
@@ -186,6 +191,7 @@ impl MemoryFs {
             inodes: RawSpinLock::new(Slab::new()),
             root: RawSpinLock::new(None),
             mount_lease: RawSpinLock::new(Weak::new()),
+            topology: RawSpinLock::new(()),
         });
         let root_ino = Inode::new(
             &handle,
@@ -661,12 +667,64 @@ impl MemoryNode {
         })
     }
 
-    fn clear_dir_entries(inode: &Inode) {
-        // Do this from unlink/rename paths while still in normal syscall
-        // context. MemoryNode::drop may run during task cleanup, where a
-        // blocking directory-entry mutex would panic in might_sleep().
-        if let NodeContent::Dir(dir) = &inode.content {
-            dir.entries.lock_irqsave().clear();
+    // A live tmpfs directory always has "." and "..". Clear both under
+    // the same lock as the emptiness check so a concurrent create either
+    // makes rmdir fail or sees a dead directory.
+    fn detach_empty(inode: &Inode) -> VfsResult<()> {
+        let mut children = inode
+            .as_dir()?
+            .entries
+            .lock_irqsave_nested(TMPFS_CHILD_DIR_ENTRIES_SUBCLASS);
+        if children.len() > 2 {
+            return Err(VfsError::DirectoryNotEmpty);
+        }
+        children.clear();
+        Ok(())
+    }
+
+    // Under topology, recheck the real ancestry, including moves made
+    // between the VFS path walk and the start of the rename.
+    fn check_move(&self, name: &str, parent: &Self) -> VfsResult<()> {
+        let child = {
+            let entries = self.inode.as_dir()?.entries.lock_irqsave();
+            match entries.get(name) {
+                Some(entry) if entry.node_type == NodeType::Directory => entry.ino,
+                _ => return Ok(()),
+            }
+        };
+        let mut dir = parent.inode.clone();
+        loop {
+            if dir.ino == child {
+                return Err(VfsError::InvalidInput);
+            }
+            let next = dir
+                .as_dir()?
+                .entries
+                .lock_irqsave()
+                .get("..")
+                .ok_or(VfsError::NotFound)?
+                .ino;
+            if next == dir.ino {
+                return Ok(());
+            }
+            dir = self.fs.get(next);
+        }
+    }
+
+    fn reparent(&self, entry: &InodeRef) {
+        if entry.node_type == NodeType::Directory {
+            let inode = entry.get();
+            let NodeContent::Dir(dir) = &inode.content else {
+                unreachable!()
+            };
+            let mut children = dir
+                .entries
+                .lock_irqsave_nested(TMPFS_CHILD_DIR_ENTRIES_SUBCLASS);
+            // Moving ".." also moves its link charge between the parents.
+            children.insert(
+                "..".into(),
+                InodeRef::new(self.fs.clone(), self.inode.ino, NodeType::Directory, 2),
+            );
         }
     }
 }
@@ -940,6 +998,9 @@ impl DirNodeOps for MemoryNode {
                 .map_err(|_| VfsError::NoMemory)?;
 
             let entries = dir.entries.lock_irqsave();
+            if entries.is_empty() {
+                return Err(VfsError::NotFound);
+            }
             let live_count = entries
                 .values()
                 .filter(|entry| offset == 0 || entry.cookie >= offset)
@@ -997,6 +1058,9 @@ impl DirNodeOps for MemoryNode {
         let dir = self.inode.as_dir()?;
         let mut entries = dir.entries.lock_irqsave();
 
+        if entries.is_empty() {
+            return Err(VfsError::NotFound);
+        }
         if entries.contains_key(name) {
             return Err(VfsError::AlreadyExists);
         }
@@ -1066,12 +1130,17 @@ impl DirNodeOps for MemoryNode {
             ),
         );
         let mut entries = dir.entries.lock_irqsave();
-        if entries.contains_key(name) {
+        if entries.is_empty() || entries.contains_key(name) {
+            let err = if entries.is_empty() {
+                VfsError::NotFound
+            } else {
+                VfsError::AlreadyExists
+            };
             drop(entries);
             drop(entry);
             // Inode::drop returns this reservation exactly once.
             release_inode(&self.fs, &inode, 0);
-            return Err(VfsError::AlreadyExists);
+            return Err(err);
         }
         let cookie = dir.next_cookie.fetch_add(1, AtomicOrdering::Relaxed);
         entries.insert(
@@ -1086,7 +1155,16 @@ impl DirNodeOps for MemoryNode {
         let mut entries = dir.entries.lock_irqsave();
 
         let target = target.downcast::<Self>()?;
+        if matches!(target.inode.content, NodeContent::Dir(_)) {
+            return Err(VfsError::OperationNotPermitted);
+        }
+        if !Arc::ptr_eq(&self.fs, &target.fs) {
+            return Err(VfsError::CrossesDevices);
+        }
 
+        if entries.is_empty() {
+            return Err(VfsError::NotFound);
+        }
         if entries.contains_key(name) {
             return Err(VfsError::AlreadyExists);
         }
@@ -1103,38 +1181,19 @@ impl DirNodeOps for MemoryNode {
     fn unlink(&self, name: &str, is_dir: bool) -> VfsResult<()> {
         let dir = self.inode.as_dir()?;
 
-        let (entry, inode) = {
-            let mut entries = dir.entries.lock_irqsave();
-            let Some(entry) = entries.get(name) else {
-                return Err(VfsError::NotFound);
-            };
-            let inode = entry.get();
-            match (&inode.content, is_dir) {
-                (NodeContent::Dir(_), false) => return Err(VfsError::IsADirectory),
-                (NodeContent::Dir(DirContent { entries, .. }), true)
-                    if entries
-                        .lock_irqsave_nested(TMPFS_NESTED_DIR_ENTRIES_SUBCLASS)
-                        .len()
-                        > 2 =>
-                {
-                    return Err(VfsError::DirectoryNotEmpty);
-                }
-                (NodeContent::File(_), true) => return Err(VfsError::NotADirectory),
-                _ => {}
-            }
-            let entry = entries.remove(name).ok_or(VfsError::NotFound)?;
-            (entry, inode)
-        };
-
-        Self::clear_dir_entries(&inode);
-        // InodeRef::drop checks for its own and the table's last references.
-        drop(inode);
-        drop(entry);
-
+        let _topology = is_dir.then(|| self.fs.topology.lock_irqsave());
+        let mut entries = dir.entries.lock_irqsave();
+        let entry = entries.get(name).ok_or(VfsError::NotFound)?;
+        match (entry.node_type == NodeType::Directory, is_dir) {
+            (true, false) => return Err(VfsError::IsADirectory),
+            (false, true) => return Err(VfsError::NotADirectory),
+            (true, true) => Self::detach_empty(&entry.get())?,
+            _ => {}
+        }
+        entries.remove(name);
         Ok(())
     }
 
-    // TODO: atomicity
     fn rename(
         &self,
         src_name: &str,
@@ -1142,77 +1201,80 @@ impl DirNodeOps for MemoryNode {
         dst_name: &str,
         options: RenameOptions,
     ) -> VfsResult<()> {
-        let dst_node = dst_dir.downcast::<Self>()?;
+        let target = dst_dir.downcast::<Self>()?;
+        if !Arc::ptr_eq(&self.fs, &target.fs) {
+            return Err(VfsError::CrossesDevices);
+        }
         if options.whiteout() {
             return Err(VfsError::OperationNotSupported);
         }
-        if options.exchange() {
-            let src = self.inode.as_dir()?;
-            let dst = dst_node.inode.as_dir()?;
-            // Cookies belong to directory positions. Swap only the inode
-            // references, leaving link counts and readdir cursors intact.
-            let swap = |a: &mut InodeRef, b: &mut InodeRef| {
-                core::mem::swap(&mut a.ino, &mut b.ino);
-                core::mem::swap(&mut a.node_type, &mut b.node_type);
-            };
-            if self.inode.ino == dst_node.inode.ino {
-                let mut entries = src.entries.lock_irqsave();
-                if !entries.contains_key(src_name) || !entries.contains_key(dst_name) {
-                    return Err(VfsError::NotFound);
-                }
-                if src_name != dst_name {
-                    let (key, mut a) = entries.remove_entry(src_name).unwrap();
-                    swap(&mut a, entries.get_mut(dst_name).unwrap());
-                    entries.insert(key, a);
-                }
-            } else {
-                let (first, second) = if self.inode.ino < dst_node.inode.ino {
-                    ((src, src_name), (dst, dst_name))
-                } else {
-                    ((dst, dst_name), (src, src_name))
-                };
-                let mut a = first.0.entries.lock_irqsave();
-                let mut b = second
-                    .0
-                    .entries
-                    .lock_irqsave_nested(TMPFS_NESTED_DIR_ENTRIES_SUBCLASS);
-                swap(
-                    a.get_mut(first.1).ok_or(VfsError::NotFound)?,
-                    b.get_mut(second.1).ok_or(VfsError::NotFound)?,
-                );
+        let src = self.inode.as_dir()?;
+        let dst = target.inode.as_dir()?;
+        let cross = !Arc::ptr_eq(&self.inode, &target.inode);
+        let _topology = self.fs.topology.lock_irqsave();
+        if cross {
+            self.check_move(src_name, &target)?;
+            if options.exchange() {
+                target.check_move(dst_name, self)?;
             }
-            return Ok(());
         }
-        if let Ok(entry) = dst_dir.lookup(dst_name) {
-            let src_entry = self.lookup(src_name)?;
+        let mut from = src.entries.lock_irqsave();
+        let mut to = cross.then(|| {
+            dst.entries
+                .lock_irqsave_nested(TMPFS_NESTED_DIR_ENTRIES_SUBCLASS)
+        });
+        let source = from.get(src_name).ok_or(VfsError::NotFound)?;
+        let dest = to.as_deref().unwrap_or(&from);
+        if dest.is_empty() {
+            return Err(VfsError::NotFound);
+        }
+        if let Some(old) = dest.get(dst_name) {
             if options.no_replace() {
                 return Err(VfsError::AlreadyExists);
             }
-            if entry.inode() == src_entry.inode() {
+            if source.ino == old.ino {
                 return Ok(());
             }
+            if !options.exchange() {
+                match (
+                    source.node_type == NodeType::Directory,
+                    old.node_type == NodeType::Directory,
+                ) {
+                    (true, false) => return Err(VfsError::NotADirectory),
+                    (false, true) => return Err(VfsError::IsADirectory),
+                    // The source parent cannot be empty and is already locked.
+                    (true, true) if old.ino == self.inode.ino => {
+                        return Err(VfsError::DirectoryNotEmpty);
+                    }
+                    (true, true) => Self::detach_empty(&old.get())?,
+                    _ => {}
+                }
+            }
+        } else if options.exchange() {
+            return Err(VfsError::NotFound);
         }
 
-        let src_entry = {
-            let mut entries = self.inode.as_dir()?.entries.lock_irqsave();
-            entries.remove(src_name).ok_or(VfsError::NotFound)?
-        };
-        let dst_dir = dst_node.inode.as_dir()?;
-        let cookie = dst_dir.next_cookie.fetch_add(1, AtomicOrdering::Relaxed);
-        let moved_entry = InodeRef::new(
-            src_entry.fs.clone(),
-            src_entry.ino,
-            src_entry.node_type,
-            cookie,
-        );
-        let overwritten = {
-            let mut entries = dst_dir.entries.lock_irqsave();
-            entries.insert(dst_name.into(), moved_entry)
-        };
-        drop(src_entry);
-        if let Some(entry) = overwritten {
-            Self::clear_dir_entries(&entry.get());
-            drop(entry);
+        // Both maps stay locked through publication. Move the owned
+        // references so an inode never transiently loses its last link.
+        let (key, mut moved) = from.remove_entry(src_name).unwrap();
+        let dest = to.as_deref_mut().unwrap_or(&mut from);
+        if cross {
+            target.reparent(&moved);
+        }
+        if options.exchange() {
+            let other = dest.get_mut(dst_name).unwrap();
+            if cross {
+                self.reparent(other);
+            }
+            // Cookies belong to directory positions, not the inodes.
+            core::mem::swap(&mut moved.cookie, &mut other.cookie);
+            core::mem::swap(&mut moved, other);
+            from.insert(key, moved);
+        } else {
+            if cross {
+                moved.cookie = dst.next_cookie.fetch_add(1, AtomicOrdering::Relaxed);
+            }
+            dest.insert(dst_name.into(), moved);
         }
         Ok(())
     }
