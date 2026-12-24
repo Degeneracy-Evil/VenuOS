@@ -89,6 +89,7 @@ impl PreemptionState {
         self.0.fetch_and(PREEMPT_DEPTH_MASK, Ordering::Relaxed);
     }
 
+    #[inline]
     fn clear_pending(&self) {
         self.0.fetch_or(PREEMPT_NO_PENDING, Ordering::Relaxed);
     }
@@ -118,6 +119,7 @@ impl PreemptionState {
     }
 
     #[cfg(any(not(target_arch = "x86_64"), feature = "host-test"))]
+    #[inline]
     fn enter(&self) {
         let previous = self.0.fetch_add(1, Ordering::Relaxed);
         assert_ne!(
@@ -128,6 +130,7 @@ impl PreemptionState {
     }
 
     #[cfg(any(test, not(target_arch = "x86_64"), feature = "host-test"))]
+    #[inline]
     fn finish(&self) -> PreemptionExit {
         loop {
             let state = self.0.load(Ordering::Relaxed);
@@ -226,6 +229,7 @@ impl PreemptionToken {
     /// Converts this token into an opaque value for an ABI that transports
     /// guard state as one machine word.
     #[doc(hidden)]
+    #[inline]
     pub fn into_raw(self) -> usize {
         #[cfg(all(target_arch = "x86_64", not(feature = "host-test")))]
         {
@@ -246,6 +250,7 @@ impl PreemptionToken {
     /// `raw` must come from one still-live token, refer to a live CPU-local
     /// preemption owner, and be reconstructed and finished exactly once.
     #[doc(hidden)]
+    #[inline]
     pub unsafe fn from_raw(raw: usize) -> Option<Self> {
         #[cfg(all(target_arch = "x86_64", not(feature = "host-test")))]
         {

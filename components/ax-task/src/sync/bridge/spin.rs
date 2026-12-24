@@ -160,6 +160,8 @@ struct PendingContext<'operations> {
 }
 
 impl<'operations> PendingContext<'operations> {
+    // Keep the context and provider visible to the inlined lock fast path.
+    #[inline(always)]
     fn enter(context: u8, operations: &'operations ContextOperations) -> Self {
         Self {
             context,
@@ -168,6 +170,7 @@ impl<'operations> PendingContext<'operations> {
         }
     }
 
+    #[inline(always)]
     fn into_state(mut self) -> ContextState {
         self.state
             .take()
@@ -176,6 +179,7 @@ impl<'operations> PendingContext<'operations> {
 }
 
 impl Drop for PendingContext<'_> {
+    #[inline(always)]
     fn drop(&mut self) {
         if let Some(state) = self.state.take() {
             context_exit(self.context, state, self.operations);

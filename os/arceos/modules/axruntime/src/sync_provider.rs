@@ -11,10 +11,12 @@ use ax_task::runtime::{cpu::LocalIrqState, task_runtime};
 #[cfg(all(feature = "host-test", not(target_os = "none")))]
 mod host_mutex;
 
+#[inline]
 fn context_preempt_enter() -> usize {
     crate::guard::enter_lock_preempt().map_or(0, cpu_local::PreemptionToken::into_raw)
 }
 
+#[inline]
 unsafe fn context_preempt_exit(state: usize) {
     if state == 0 {
         return;
@@ -33,10 +35,12 @@ unsafe fn context_preempt_exit_irq_return(state: usize) {
     crate::clock_event_runtime::finish_deferred_rearm();
 }
 
+#[inline]
 fn context_irq_save_and_disable() -> usize {
     task_runtime::local_irq_save_and_disable().into_raw()
 }
 
+#[inline]
 unsafe fn context_irq_restore(state: usize) {
     // SAFETY: the bridge retains the exact opaque token from this provider's
     // matching save operation and restores it in the same protected scope.
