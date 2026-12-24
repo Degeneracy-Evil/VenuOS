@@ -451,6 +451,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn retire_lease_excludes_retry_without_waiting_under_the_aspace_lock() {
+        let release = KernelVirtualRetireLease::try_acquire().unwrap();
+        let retry = retry_kernel_virtual_quarantines(1);
+        assert_eq!(retry.attempted(), 0);
+        assert!(KernelVirtualRetireLease::try_acquire().is_none());
+        drop(release);
+        assert!(KernelVirtualRetireLease::try_acquire().is_some());
+    }
+
+    #[test]
     fn layout_rejects_empty_unaligned_and_user_ranges() {
         let kernel_flags = MappingFlags::READ | MappingFlags::WRITE;
         assert!(matches!(

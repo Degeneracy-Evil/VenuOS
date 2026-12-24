@@ -627,6 +627,7 @@ mod tests {
                 unmap_failure: None,
                 mapped: Vec::new(),
                 deallocated: Vec::new(),
+                invalidated: Vec::new(),
             }
         }
 

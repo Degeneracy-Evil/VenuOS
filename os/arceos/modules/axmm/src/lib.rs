@@ -13,6 +13,8 @@ mod backend;
 mod error;
 mod kernel_alloc;
 mod tlb;
+#[cfg(test)]
+mod test_support;
 
 use ax_hal::{
     mem::{IomapAttrs, IomapDecision, IomapError, MemRegionFlags, phys_to_virt},
