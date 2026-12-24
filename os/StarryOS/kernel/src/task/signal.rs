@@ -413,6 +413,7 @@ pub(crate) fn check_signals_with_outcome(
         return SignalCheckOutcome::None;
     };
 
+    thr.proc_data.posix_timers().delivered(&sig);
     let signo = sig.signo();
 
     if signo != Signo::SIGKILL

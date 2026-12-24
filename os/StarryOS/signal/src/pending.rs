@@ -80,8 +80,25 @@ impl PendingSignals {
                 info.front().expect("prepared realtime node").info.signo()
             }
         };
-        if !signo.is_realtime() && self.set.has(signo) {
-            return Some(prepared);
+        if self.set.has(signo) {
+            match &prepared {
+                PreparedSignalInfo::Standard(info) => {
+                    if let Some(old) = &mut self.info_std[signo as usize] {
+                        old.merge_timer(info);
+                    }
+                    return Some(prepared);
+                }
+                PreparedSignalInfo::Realtime(queue) => {
+                    let incoming = &queue.front().expect("prepared realtime node").info;
+                    if incoming.timer_id().is_some()
+                        && self.info_rt[signo as usize - 32]
+                            .iter_mut()
+                            .any(|old| old.info.merge_timer(incoming))
+                    {
+                        return Some(prepared);
+                    }
+                }
+            }
         }
         self.set.add(signo);
         match prepared {
@@ -139,5 +156,40 @@ impl PendingSignals {
             }
         }
         None
+    }
+}
+
+#[cfg(test)]
+mod timer_tests {
+    use super::*;
+    use crate::Signo;
+
+    #[test]
+    fn overruns_merge_per_timer_until_dequeued() {
+        for signo in [Signo::SIGUSR1, Signo::SIGRTMIN] {
+            let mut pending = PendingSignals::default();
+            let timer = |id, count| {
+                let mut info = SignalInfo::new_timer(signo, 0, count);
+                info.set_timer_id(id);
+                info
+            };
+            assert!(pending.put_signal(timer(5, 2)));
+            assert_eq!(pending.put_signal(timer(7, 1)), signo.is_realtime());
+            assert!(!pending.put_signal(timer(5, 3)));
+            let mask = !SignalSet::default();
+            let first = pending.dequeue_signal(&mask).unwrap();
+            assert_eq!(first.timer_id(), Some(5));
+            assert_eq!(first.timer_overrun(), 6);
+            if signo.is_realtime() {
+                assert_eq!(pending.dequeue_signal(&mask).unwrap().timer_id(), Some(7));
+            }
+            assert!(pending.dequeue_signal(&mask).is_none());
+            assert!(pending.put_signal(timer(5, i32::MAX)));
+            assert!(!pending.put_signal(timer(5, 1)));
+            assert_eq!(
+                pending.dequeue_signal(&mask).unwrap().timer_overrun(),
+                i32::MAX as u32
+            );
+        }
     }
 }

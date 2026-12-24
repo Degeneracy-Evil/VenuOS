@@ -537,6 +537,7 @@ pub fn sys_rt_sigtimedwait(
     };
 
     signal.finish_sigwait();
+    curr.as_thread().proc_data.posix_timers().delivered(&sig);
 
     if let Some(info) = info.nullable() {
         info.cast::<SignalInfo>().vm_write(current, sig)?;

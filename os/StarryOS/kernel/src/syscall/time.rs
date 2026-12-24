@@ -1,6 +1,4 @@
 mod timex;
-pub use timex::sys_clock_adjtime;
-
 use core::mem::{offset_of, size_of};
 
 use ax_runtime::hal::time::{NANOS_PER_SEC, TimeValue, monotonic_time, set_wall_time, wall_time};
@@ -10,6 +8,7 @@ use linux_raw_sys::general::{
     CLOCK_REALTIME, CLOCK_REALTIME_COARSE, CLOCK_THREAD_CPUTIME_ID, SIGEV_SIGNAL, itimerval,
     sigevent, timespec, timeval,
 };
+pub use timex::sys_clock_adjtime;
 
 use crate::{
     StarryError,
@@ -148,6 +147,39 @@ pub(crate) fn write_kernel_itimerspec(
     )
 }
 
+/// Linux encodes a PID or TID and a CPU accounting clock in negative
+/// clock IDs. Clock FD encodings (low two bits 3) are a different ABI.
+fn cpu_clock(current: &crate::task::UserTaskRef, id: i32) -> crate::StarryResult<TimeValue> {
+    use crate::task::{
+        TgidNumber, TidNumber, get_user_process_data_by_number, get_user_task_by_number,
+    };
+    let kind = id & 3;
+    if id >= 0 || kind == 3 {
+        return Err(StarryError::InvalidInput);
+    }
+    let pid = (!(id >> 3)) as u32;
+    let caller = current.as_thread();
+    let (user, kernel) = if id & 4 != 0 {
+        if pid == 0 {
+            caller.cpu_time_output()
+        } else {
+            let target = get_user_task_by_number(TidNumber::try_from(pid)?)
+                .map_err(|_| StarryError::InvalidInput)?;
+            if !alloc::sync::Arc::ptr_eq(&target.as_thread().proc_data, &caller.proc_data) {
+                return Err(StarryError::InvalidInput);
+            }
+            target.as_thread().cpu_time_output()
+        }
+    } else if pid == 0 {
+        caller.proc_data.cpu_time()
+    } else {
+        get_user_process_data_by_number(TgidNumber::try_from(pid)?)
+            .map_err(|_| StarryError::InvalidInput)?
+            .cpu_time()
+    };
+    Ok(if kind == 1 { user } else { user + kernel })
+}
+
 pub fn sys_clock_gettime(
     current: &crate::task::UserTaskRef,
     clock_id: __kernel_clockid_t,
@@ -169,6 +201,7 @@ pub fn sys_clock_gettime(
             let (utime, stime) = current.as_thread().cpu_time_output();
             utime + stime
         }
+        _ if clock_id < 0 => cpu_clock(current, clock_id)?,
         _ => {
             return Err(StarryError::InvalidInput);
         }
@@ -250,6 +283,10 @@ pub fn sys_clock_getres(
         | CLOCK_PROCESS_CPUTIME_ID
         | CLOCK_THREAD_CPUTIME_ID => TimeValue::from_nanos(1),
         CLOCK_REALTIME_COARSE | CLOCK_MONOTONIC_COARSE => TimeValue::from_millis(4),
+        _ if clock_id < 0 => {
+            cpu_clock(current, clock_id)?;
+            TimeValue::from_nanos(1)
+        }
         _ => return Err(StarryError::InvalidInput),
     };
     if let Some(res) = res.nullable() {

@@ -420,6 +420,49 @@ impl SignalInfo {
         result
     }
 
+    /// Populate the Linux si_timerid field before publishing a timer signal.
+    pub fn set_timer_id(&mut self, id: i32) {
+        debug_assert_eq!(self.code(), SI_TIMER);
+        self.0
+            .__bindgen_anon_1
+            .__bindgen_anon_1
+            ._sifields
+            ._timer
+            ._tid = id;
+    }
+
+    pub fn timer_id(&self) -> Option<i32> {
+        // SAFETY: SI_TIMER selects the initialized timer member.
+        (self.code() == SI_TIMER).then(|| unsafe {
+            self.0
+                .__bindgen_anon_1
+                .__bindgen_anon_1
+                ._sifields
+                ._timer
+                ._tid
+        })
+    }
+
+    /// A queued timer notification accounts for all expirations of that
+    /// timer until delivery, even when the chosen signal is realtime.
+    pub(crate) fn merge_timer(&mut self, new: &Self) -> bool {
+        if self.code() != SI_TIMER || self.timer_id() != new.timer_id() {
+            return false;
+        }
+        let extra = self
+            .timer_overrun()
+            .saturating_add(1)
+            .saturating_add(new.timer_overrun())
+            .min(i32::MAX as u32);
+        self.0
+            .__bindgen_anon_1
+            .__bindgen_anon_1
+            ._sifields
+            ._timer
+            ._overrun = extra as i32;
+        true
+    }
+
     /// Returns the POSIX timer overrun count carried by an `SI_TIMER` signal.
     pub fn timer_overrun(&self) -> u32 {
         if self.code() != SI_TIMER {

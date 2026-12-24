@@ -62,7 +62,7 @@ impl SignalfdSiginfo {
             ssi_pid: sig_info.pid(),
             ssi_uid: sig_info.uid(),
             ssi_fd: -1,
-            ssi_tid: 0,
+            ssi_tid: sig_info.timer_id().unwrap_or(0) as u32,
             ssi_band: 0,
             ssi_overrun: sig_info.timer_overrun(),
             ssi_trapno: 0,
@@ -121,7 +121,9 @@ impl Signalfd {
         let mask = self.mask();
         let curr = current_user_task();
         let signal = curr.as_thread().signal();
-        signal.dequeue_signal(&mask)
+        signal
+            .dequeue_signal(&mask)
+            .inspect(|sig| curr.as_thread().proc_data.posix_timers().delivered(sig))
     }
 }
 

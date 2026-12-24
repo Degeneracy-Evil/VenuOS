@@ -115,7 +115,7 @@ impl ExpiryScanBatch {
 struct PosixTimer {
     /// Stable creating thread for CLOCK_THREAD_CPUTIME_ID.
     thread: Option<super::WeakUserTaskRef>,
-    /// Extra periods coalesced into the most recent timer notification.
+    /// Overrun count from the most recently delivered notification.
     overrun: i32,
     /// The clock used by this timer.
     clock_id: u32,
@@ -169,9 +169,6 @@ impl PosixTimer {
                 .checked_div(self.interval_ns)
                 .unwrap_or(0)
                 .min(i32::MAX as u64) as i32;
-            if self.signo.is_some() {
-                self.overrun = overrun;
-            }
             let signal = self
                 .signo
                 .map(|signo| SignalInfo::new_timer(signo, self.sigev_value, overrun));
@@ -310,6 +307,17 @@ impl PosixTimerTable {
 
     pub(crate) fn has_cpu_timers(&self) -> bool {
         self.cpu_armed.load(Ordering::Acquire)
+    }
+
+    /// The timer worker may run repeatedly between queueing and
+    /// delivery. timer_getoverrun must agree with the delivered siginfo.
+    pub(crate) fn delivered(&self, signal: &SignalInfo) {
+        if let Some(id) = signal.timer_id()
+            && let Some(timer) = self.timers.lock().get_mut(&id)
+            && timer.signo == Some(signal.signo())
+        {
+            timer.overrun = signal.timer_overrun() as i32;
+        }
     }
 
     pub(crate) fn overrun(&self, id: i32) -> Option<i32> {
@@ -658,8 +666,11 @@ impl PosixTimerTable {
                 };
                 batch.last_scanned_id = Some(id);
                 if let Some(now) = sample(timer)
-                    && let Some(outcome) = timer.poll_expiry(now, trigger)
+                    && let Some(mut outcome) = timer.poll_expiry(now, trigger)
                 {
+                    if let Some(info) = &mut outcome.signal {
+                        info.set_timer_id(id);
+                    }
                     batch.push(outcome);
                 }
             }
@@ -939,12 +950,13 @@ mod tests {
         assert!(timer.poll_expiry(9, None).is_none());
         let outcome = timer.poll_expiry(26, None).unwrap();
         assert_eq!(timer.deadline_ns, 30);
-        assert_eq!(timer.overrun, 3);
+        assert_eq!(timer.overrun, 0);
         assert_eq!(outcome.signal.unwrap().timer_overrun(), 3);
         assert!(timer.alarm_deadline().is_none());
         timer.interval_ns = 1;
-        timer.poll_expiry(MAX_TIMER_NANOS - 1, None);
-        assert_eq!(timer.overrun, i32::MAX);
+        let outcome = timer.poll_expiry(MAX_TIMER_NANOS - 1, None).unwrap();
+        assert_eq!(outcome.signal.unwrap().timer_overrun(), i32::MAX as u32);
+        assert_eq!(timer.overrun, 0);
     }
 
     #[test]
