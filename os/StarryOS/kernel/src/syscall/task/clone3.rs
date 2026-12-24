@@ -111,10 +111,24 @@ pub fn sys_clone3(
     // buffer with bytes read from the user
     vm_read_slice(current, args, unsafe {
         mem::transmute::<&mut [u8], &mut [MaybeUninit<u8>]>(&mut buffer[..read_len])
+    })
+    .map_err(StarryError::from)
+    .inspect_err(|error| {
+        crate::task::fork_trace::ForkTrace {
+            stage: "clone3/args",
+            ..Default::default()
+        }
+        .report(current, uctx, 0, error)
     })?;
     let clone3_args: Clone3Args =
         bytemuck::try_pod_read_unaligned(&buffer).map_err(|_| StarryError::InvalidInput)?;
-    clone3_check_extra_bytes(current, args, size)?;
+    clone3_check_extra_bytes(current, args, size).inspect_err(|error| {
+        crate::task::fork_trace::ForkTrace {
+            stage: "clone3/extra",
+            ..Default::default()
+        }
+        .report(current, uctx, clone3_args.flags, error)
+    })?;
 
     let clone_args = CloneArgs::try_from(clone3_args)?;
     let requested_cgroup = if clone_args.flags.contains(CloneFlags::INTO_CGROUP) {

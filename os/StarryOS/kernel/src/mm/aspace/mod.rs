@@ -7642,6 +7642,15 @@ impl AddrSpace {
     /// is built and applied only after the child's receipt is published.
     /// (`CLONE_VM` shares one address space and does not duplicate VMAs here.)
     pub fn try_clone(&mut self) -> StarryResult<Arc<Mutex<Self>>> {
+        self.try_clone_traced(&mut Default::default())
+    }
+
+    pub(crate) fn try_clone_traced(
+        &mut self,
+        trace: &mut crate::task::fork_trace::ForkTrace,
+    ) -> StarryResult<Arc<Mutex<Self>>> {
+        trace.mm = self.id.get();
+        trace.stage = "mm/try_clone/parent_prepare";
         #[cfg(feature = "venuos-fault-metrics")]
         let prof_key = self.id.get();
         // Capture every fallible parent-side allocation and PTE preimage before
@@ -7656,6 +7665,7 @@ impl AddrSpace {
         }
         #[cfg(feature = "venuos-fault-metrics")]
         let new_aspace_timer = Timer::start();
+        trace.stage = "mm/try_clone/new_child";
         let new_aspace = Arc::new(Mutex::new(Self::new_with_layout(self.layout)?));
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = new_aspace_timer {
@@ -7670,6 +7680,7 @@ impl AddrSpace {
         guard.executable_data = self.executable_data;
         guard.executable_file = self.executable_file.clone();
         let mut child_memfd_deltas = Vec::new();
+        trace.stage = "mm/try_clone/build_vmas";
         let mut child_vmas = ForkVmaBuilder::new(self.vma_root.len())?;
         let mut child_vss_pages = 0u64;
 
@@ -7683,6 +7694,8 @@ impl AddrSpace {
                 }
                 #[cfg(feature = "venuos-fault-metrics")]
                 let clone_map_timer = Timer::start();
+                trace.vma = entry.start().as_usize();
+                trace.stage = "mm/try_clone/clone_map";
                 let (new_backend, materialization) =
                     if entry.snapshot().advice_policy.wipe_on_fork() {
                         // Keep the VMA policy, but give the unpublished child an
@@ -7713,9 +7726,11 @@ impl AddrSpace {
                     child_memfd_deltas.push(delta);
                 }
 
+                trace.stage = "mm/try_clone/insert_vma";
                 let child_operation = child_vmas.push(entry, new_backend)?;
                 #[cfg(feature = "venuos-fault-metrics")]
                 let publish_ptes_timer = Timer::start();
+                trace.stage = "mm/try_clone/publish_ptes";
                 guard.publish_prepared_pte_owners(
                     child_operation,
                     entry.range(),
@@ -7730,6 +7745,8 @@ impl AddrSpace {
                     .ok_or(StarryError::BadState)?;
             }
 
+            trace.vma = 0;
+            trace.stage = "mm/try_clone/swap";
             for (&address, page) in &self.swapped_pages {
                 let entry = self
                     .vma_root
@@ -7770,6 +7787,7 @@ impl AddrSpace {
         // unreachable; it is never returned with a stale writable parent TLB.
         #[cfg(feature = "venuos-fault-metrics")]
         let parent_mutation_timer = Timer::start();
+        trace.stage = "mm/try_clone/parent_cow";
         let parent_apply =
             parent_mutation.map(|mutation| self.apply_fork_parent_mutation(mutation));
         #[cfg(feature = "venuos-fault-metrics")]
@@ -7795,6 +7813,7 @@ impl AddrSpace {
         if !guard.vma_root.is_empty() {
             #[cfg(feature = "venuos-fault-metrics")]
             let child_commit_timer = Timer::start();
+            trace.stage = "mm/try_clone/commit_child";
             let mut child_mutation = guard.prepare_mutation();
             child_mutation.set_vma_delta(VmaDelta {
                 inserted: u32::try_from(guard.vma_root.len()).unwrap_or(u32::MAX),

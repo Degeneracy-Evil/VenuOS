@@ -235,11 +235,28 @@ impl CloneArgs {
         uctx: &UserContext,
         requested_cgroup: Option<Arc<ax_cgroup::CgroupNode>>,
     ) -> StarryResult<isize> {
+        let flags = self.flags.bits();
+        let mut trace = crate::task::fork_trace::ForkTrace::default();
+        let result = self.prepare_and_publish(current, uctx, requested_cgroup, &mut trace);
+        if let Err(error) = &result {
+            trace.report(current, uctx, flags, error);
+        }
+        result
+    }
+
+    fn prepare_and_publish(
+        self,
+        current: &crate::task::UserTaskRef,
+        uctx: &UserContext,
+        requested_cgroup: Option<Arc<ax_cgroup::CgroupNode>>,
+        trace: &mut crate::task::fork_trace::ForkTrace,
+    ) -> StarryResult<isize> {
         #[cfg(feature = "venuos-fault-metrics")]
         let total_timer = Timer::start();
         #[cfg(feature = "venuos-fault-metrics")]
         let prof_key = current.id().as_u64();
 
+        trace.stage = "validate";
         self.validate_cgroup_target(requested_cgroup.is_some())?;
 
         let Self {
@@ -337,6 +354,7 @@ impl CloneArgs {
         } else {
             PidReservationKind::ProcessLeader
         };
+        trace.stage = "pid/reserve";
         let reservation = PidReservation::reserve(&target_pid_ns, reservation_kind)?;
         let root_tid = TidNumber::from(
             reservation
@@ -367,6 +385,7 @@ impl CloneArgs {
         } else {
             ax_cgroup::CgroupChildKind::Process
         };
+        trace.stage = "cgroup/reserve";
         let mut cgroup_guard = match (child_kind, requested_cgroup) {
             (ax_cgroup::CgroupChildKind::Process, Some(target)) => {
                 crate::cgroup::begin_process_at(current, target, &identity)?
@@ -421,6 +440,7 @@ impl CloneArgs {
         let new_proc_data = if flags.contains(CloneFlags::THREAD) {
             old_proc_data.clone()
         } else {
+            trace.stage = "process/topology";
             let prepared = if flags.contains(CloneFlags::PARENT) {
                 old_proc_data
                     .proc
@@ -447,12 +467,13 @@ impl CloneArgs {
                 }
                 aspace
             } else {
+                trace.stage = "mm/pin";
                 let parent_mm = old_proc_data.pin_aspace()?;
                 #[cfg(feature = "venuos-fault-metrics")]
                 let try_clone_timer = Timer::start();
                 let aspace = {
                     let mut parent = parent_mm.lock();
-                    let child = parent.try_clone()?;
+                    let child = parent.try_clone_traced(trace)?;
                     inherited_shm = crate::ipc::shm::ForkAttachments::prepare(
                         old_proc_data.identity().id(),
                         identity.id(),
@@ -465,11 +486,13 @@ impl CloneArgs {
                 }
                 #[cfg(feature = "venuos-fault-metrics")]
                 let copy_kernel_timer = Timer::start();
+                trace.stage = "mm/copy_kernel";
                 copy_from_kernel(&mut aspace.lock())?;
                 #[cfg(feature = "venuos-fault-metrics")]
                 if let Some(timer) = copy_kernel_timer {
                     timer.finish(Stage::CloneAspaceCopyKernel, prof_key);
                 }
+                trace.stage = "mm/handle";
                 MmHandle::from_arc(aspace).map_err(|_| StarryError::BadState)?
             };
             #[cfg(feature = "venuos-fault-metrics")]
@@ -584,6 +607,7 @@ impl CloneArgs {
                 .scope_mut(&mut scope)
                 .clone_from(&Some(current_fs_context));
         } else {
+            trace.stage = "fs/unshare";
             let mut fs_context = current_fs_context.lock().clone();
             if flags.contains(CloneFlags::NEWNS) {
                 fs_context.unshare_mount_namespace()?;
@@ -602,6 +626,7 @@ impl CloneArgs {
         #[cfg(feature = "venuos-fault-metrics")]
         let thread_new_timer = Timer::start();
         let parent_cred = Some(curr_thread.cred());
+        trace.stage = "thread/new";
         let mut thr = Thread::new(
             identity.clone(),
             tid_lease,
@@ -631,6 +656,7 @@ impl CloneArgs {
             } else {
                 PidFd::new_process(identity.clone())
             };
+            trace.stage = "pidfd/reserve";
             let prepared = prepare_file_like(
                 || Ok(Arc::try_new(pidfd_obj).map_err(|_| StarryError::NoMemory)?),
                 true,
@@ -644,13 +670,18 @@ impl CloneArgs {
         // execs or exits. Use PollSet so the parent's wait remains
         // interruptible by task.interrupt().
         if needs_vfork_block {
+            trace.stage = "thread/vfork";
             thr.prepare_vfork_done()?;
         }
 
         #[cfg(feature = "venuos-fault-metrics")]
         let thread_prepare_timer = Timer::start();
+        trace.stage = "thread/options";
         let options = UserThreadOptions::new(curr.name().as_ref())
-            .map_err(map_task_creation_error)?
+            .map_err(|error| {
+                trace.task_error = Some(error);
+                map_task_creation_error(error)
+            })?
             .with_scheduler_state(child_scheduler_state);
         #[cfg(target_arch = "riscv64")]
         let options = options.with_fp_state(child_fp_state);
@@ -658,12 +689,16 @@ impl CloneArgs {
         let options = options.inherit_current_fp();
         #[cfg(feature = "venuos-fault-metrics")]
         let user_thread_prepare_timer = Timer::start();
+        trace.stage = "thread/prepare";
         let prepared_task = prepare_user_thread(
             new_user_task(new_uctx, set_child_tid, child_visible_tid),
             thr,
             options,
         )
-        .map_err(map_task_creation_error)?;
+        .map_err(|error| {
+            trace.task_error = Some(error);
+            map_task_creation_error(error)
+        })?;
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = user_thread_prepare_timer {
             timer.finish(Stage::ClonePrepareUserThread, prof_key);
@@ -674,7 +709,11 @@ impl CloneArgs {
             .with_task(|task| crate::perf::task::on_clone_inherit(curr_thread, task.as_thread()));
         #[cfg(feature = "venuos-fault-metrics")]
         let stage_task_timer = Timer::start();
-        let staged_task = prepared_task.stage().map_err(map_task_creation_error)?;
+        trace.stage = "thread/stage";
+        let staged_task = prepared_task.stage().map_err(|error| {
+            trace.task_error = Some(error);
+            map_task_creation_error(error)
+        })?;
         staged_task
             .with_task(|task| crate::perf::sw::on_clone_inherit(curr_thread, task.as_thread()));
         #[cfg(feature = "venuos-fault-metrics")]
@@ -693,10 +732,12 @@ impl CloneArgs {
         #[cfg(feature = "venuos-fault-metrics")]
         let publish_timer = Timer::start();
         if let Some((pidfd_ptr, fd)) = pidfd_copyout {
+            trace.stage = "pidfd/copyout";
             pidfd_ptr.vm_write(current, fd)?;
         }
         #[cfg(feature = "venuos-fault-metrics")]
         let cgroup_publish_timer = Timer::start();
+        trace.stage = "cgroup/publish";
         cgroup_guard.publish()?;
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = cgroup_publish_timer {
@@ -708,6 +749,7 @@ impl CloneArgs {
         // unreachable; the token rolls topology back if PID publication fails.
         #[cfg(feature = "venuos-fault-metrics")]
         let topology_timer = Timer::start();
+        trace.stage = "process/publish";
         let published_fork = prepared_fork
             .take()
             .map(|prepared| prepared.publish().ok_or(StarryError::WouldBlock))

@@ -4,6 +4,7 @@ mod allocation;
 mod bounded_stack;
 mod cgroup_exit_invariant;
 mod cred;
+pub(crate) mod fork_trace;
 pub mod futex;
 pub mod future;
 mod interruption;

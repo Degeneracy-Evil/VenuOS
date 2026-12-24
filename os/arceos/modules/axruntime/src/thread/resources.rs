@@ -198,6 +198,23 @@ fn allocate_heap_stack(request: StackRequest) -> Result<StackHandle, RuntimeStat
     Ok(unsafe { StackHandle::from_raw(Box::into_raw(stack).expose_provenance()) })
 }
 
+// Preserve the original VM failure before the task ABI reduces it to
+// RuntimeStatus::Platform. The caller's clone trace includes the same task ID.
+#[cfg(feature = "paging")]
+#[cold]
+fn stack_mapping_error(error: ax_mm::MmError) -> RuntimeStatus {
+    if matches!(error, ax_mm::MmError::NoMemory) {
+        return RuntimeStatus::NoMemory;
+    }
+    use core::sync::atomic::AtomicUsize;
+    static FAILURES: AtomicUsize = AtomicUsize::new(0);
+    let count = FAILURES.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+    if count <= 8 || count.is_power_of_two() {
+        warn!("thread/prepare/allocate_virtual_stack #{count} error={error:?}");
+    }
+    RuntimeStatus::Platform
+}
+
 #[cfg(feature = "paging")]
 fn allocate_virtual_stack(request: StackRequest) -> Result<StackHandle, RuntimeStatus> {
     if !request.guard_size.is_multiple_of(PAGE_SIZE) {
@@ -242,12 +259,9 @@ fn allocate_virtual_stack(request: StackRequest) -> Result<StackHandle, RuntimeS
         Err(ax_mm::MmError::NoMemory) => {
             drain_cached_virtual_stacks();
             ax_mm::retry_kernel_virtual_quarantines(CACHED_VIRTUAL_STACK_COUNT);
-            ax_mm::KernelVirtualAllocation::allocate(layout).map_err(|error| match error {
-                ax_mm::MmError::NoMemory => RuntimeStatus::NoMemory,
-                _ => RuntimeStatus::Platform,
-            })?
+            ax_mm::KernelVirtualAllocation::allocate(layout).map_err(stack_mapping_error)?
         }
-        Err(_) => return Err(RuntimeStatus::Platform),
+        Err(error) => return Err(stack_mapping_error(error)),
     };
     let stack = Box::write(
         stack,
