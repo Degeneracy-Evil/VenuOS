@@ -317,6 +317,8 @@ impl TcpSocket {
     fn poll_connect(&self) -> IoEvents {
         let mut events = IoEvents::empty();
         self.with_smol_socket(|socket| match socket.state() {
+            // A concurrent disconnect may have won the socket-set lock.
+            _ if self.state.get() != State::Connecting => {}
             smol::State::SynSent | smol::State::SynReceived => {
                 // wait for connection
             }
@@ -723,6 +725,9 @@ impl SocketOps for TcpSocket {
 
     fn local_addr(&self) -> NetResult<SocketAddrEx> {
         let endpoint = self.with_smol_socket(|socket| {
+            if self.state.get() == State::Idle {
+                return *self.bound_endpoint.lock();
+            }
             socket
                 .local_endpoint()
                 .map(|endpoint| IpListenEndpoint {
@@ -741,6 +746,10 @@ impl SocketOps for TcpSocket {
 
     fn peer_addr(&self) -> NetResult<SocketAddrEx> {
         self.with_smol_socket(|socket| {
+            // abort() retains the old tuple briefly for its outgoing reset.
+            if self.state.get() == State::Idle {
+                return Err(NetError::NotConnected);
+            }
             Ok(SocketAddrEx::Ip(
                 socket
                     .remote_endpoint()
@@ -1001,6 +1010,40 @@ const fn empty_endpoint() -> IpListenEndpoint {
 }
 
 impl TcpSocket {
+    /// AF_UNSPEC aborts the current association and permits another connect.
+    pub fn disconnect(&self) -> NetResult {
+        let guard = self.with_smol_socket(|socket| {
+            let state = self.state.get();
+            match state {
+                State::Idle => return Ok(None),
+                State::Listening | State::Busy => return Err(NetError::InvalidInput),
+                _ => {}
+            }
+            let guard = self.state.lock(state).map_err(|_| NetError::InProgress)?;
+            socket.abort();
+            Ok(Some(guard))
+        })?;
+        if let Some(guard) = guard {
+            guard.transit(State::Idle, || {
+                self.clear_tracked_egress_ip_tos();
+                self.unregister_bound_endpoint();
+                *self.bound_endpoint.lock() = empty_endpoint();
+                *self.peer_endpoint.lock() = None;
+                self.pending_error.store(0, Ordering::Release);
+                self.rx_closed.store(false, Ordering::Release);
+                Ok(())
+            })?;
+            self.readiness_version.publish();
+            // The state and both endpoints are visible before waking waiters.
+            unsafe {
+                self.poll_rx.wake(IoEvents::IN | IoEvents::HUP);
+                self.poll_tx.wake(IoEvents::OUT | IoEvents::HUP);
+            }
+            request_poll();
+        }
+        Ok(())
+    }
+
     /// Starts an active open and leaves completion to the protocol executor.
     fn begin_connect(&self, remote_addr: SocketAddr) -> NetResult {
         self.state

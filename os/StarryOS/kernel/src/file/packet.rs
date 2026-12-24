@@ -49,7 +49,27 @@ pub struct SockAddrLl {
 }
 
 impl SockAddrLl {
+    fn any(protocol: u16) -> Self {
+        Self {
+            sll_family: AF_PACKET as u16,
+            sll_protocol: protocol,
+            sll_ifindex: 0,
+            sll_hatype: 0,
+            sll_pkttype: PACKET_HOST,
+            sll_halen: 0,
+            sll_addr: [0; 8],
+        }
+    }
+
     fn from_interface(info: &InterfaceInfo, protocol: u16) -> StarryResult<Self> {
+        if info.kind == InterfaceKind::Loopback {
+            return Ok(Self {
+                sll_ifindex: info.id.to_linux_ifindex(),
+                sll_hatype: super::net::ARPHRD_LOOPBACK,
+                sll_halen: 6,
+                ..Self::any(protocol)
+            });
+        }
         if info.kind != InterfaceKind::Ethernet {
             return Err(StarryError::NoSuchDevice);
         }
@@ -110,7 +130,18 @@ struct PacketSocketState {
     pending: Option<(Vec<u8>, SockAddrLl)>,
 }
 
+fn net_ns_id() -> u64 {
+    current_user_task()
+        .as_thread()
+        .proc_data
+        .namespace_snapshot()
+        .net_ns
+        .lock_irqsave()
+        .ns_id
+}
+
 pub struct PacketSocket {
+    net_ns_id: u64,
     state: Mutex<PacketSocketState>,
     non_blocking: AtomicBool,
     poll_rx: PollSet,
@@ -118,13 +149,14 @@ pub struct PacketSocket {
 
 impl PacketSocket {
     pub fn new(protocol: u16) -> StarryResult<Self> {
-        if !in_root_net_ns() {
-            return Err(StarryError::PermissionDenied);
-        }
-        let info = first_visible_ethernet()?;
+        let bound = match first_visible_ethernet() {
+            Ok(info) => SockAddrLl::from_interface(&info, protocol)?,
+            Err(_) => SockAddrLl::any(protocol),
+        };
         Ok(Self {
+            net_ns_id: net_ns_id(),
             state: Mutex::new(PacketSocketState {
-                bound: SockAddrLl::from_interface(&info, protocol)?,
+                bound,
                 pending: None,
             }),
             non_blocking: AtomicBool::new(false),
@@ -133,19 +165,22 @@ impl PacketSocket {
     }
 
     pub fn bind_ll(&self, addr: SockAddrLl) -> StarryResult<()> {
-        if !in_root_net_ns() {
+        if self.net_ns_id != net_ns_id() {
             return Err(StarryError::NoSuchDevice);
         }
-        let info = if addr.sll_ifindex == 0 {
-            first_visible_ethernet()?
+        let mut state = self.state.lock();
+        let protocol = if addr.sll_protocol == 0 {
+            state.bound.sll_protocol
+        } else {
+            addr.sll_protocol
+        };
+        state.bound = if addr.sll_ifindex == 0 {
+            SockAddrLl::any(protocol)
         } else {
             let id = InterfaceId::from_linux_ifindex(addr.sll_ifindex)
                 .ok_or(StarryError::InvalidInput)?;
-            visible_interface_by_id(id)?
+            SockAddrLl::from_interface(&visible_interface_by_id(id)?, protocol)?
         };
-        // from_interface checks kind, no need to check again
-        let mut state = self.state.lock();
-        state.bound = SockAddrLl::from_interface(&info, addr.sll_protocol)?;
         Ok(())
     }
 
@@ -154,7 +189,7 @@ impl PacketSocket {
     }
 
     pub fn send_packet(&self, src: &mut IoSrc) -> StarryResult<usize> {
-        if !in_root_net_ns() {
+        if self.net_ns_id != net_ns_id() || !in_root_net_ns() {
             return Err(StarryError::NoSuchDevice);
         }
         let len = src.remaining();

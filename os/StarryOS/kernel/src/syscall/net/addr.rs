@@ -99,7 +99,7 @@ pub trait SocketAddrExt: Sized {
     fn family(&self) -> u16;
 }
 
-fn read_family(
+pub(super) fn read_family(
     current: &crate::task::UserTaskRef,
     addr: UserConstPtr<sockaddr>,
     addrlen: socklen_t,

@@ -95,6 +95,11 @@ pub struct UdpSocket {
 }
 
 impl UdpSocket {
+    /// Disconnect the default peer without closing the bound UDP endpoint.
+    pub fn disconnect(&self) {
+        *self.peer_addr.lock() = None;
+    }
+
     /// Creates a new UDP socket.
     pub fn new() -> Self {
         Self {

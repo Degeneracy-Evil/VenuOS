@@ -222,6 +222,16 @@ pub fn sys_connect(
     addrlen: u32,
 ) -> crate::StarryResult<isize> {
     let socket = Socket::from_fd(fd)?;
+    if matches!(&**socket, SocketInner::Udp(_) | SocketInner::Tcp(_))
+        && super::addr::read_family(current, addr, addrlen)? == 0
+    {
+        match &**socket {
+            SocketInner::Udp(udp) => udp.disconnect(),
+            SocketInner::Tcp(tcp) => tcp.disconnect()?,
+            _ => unreachable!(),
+        }
+        return Ok(0);
+    }
     let mut addr = SocketAddrEx::read_from_user(current, addr, addrlen)?;
     if socket.ip_domain() == AF_INET6 {
         addr = normalize_socket_addr_ex_for_ip_stack(addr, false)?;

@@ -8,7 +8,7 @@ use core::{
     ffi::c_int,
     mem::offset_of,
     ops::Deref,
-    sync::atomic::{AtomicBool, AtomicI32, Ordering},
+    sync::atomic::{AtomicBool, AtomicI32, AtomicU32, Ordering},
 };
 
 use ax_io::{Cursor, IoBuf, IoBufMut, Read, Write};
@@ -75,7 +75,10 @@ const SOCKET_RECEIVE_STAGING_LIMIT: usize = 64 * 1024;
 
 pub struct Socket {
     inner: SocketInner,
-    ip_domain: u32,
+    ip_domain: AtomicU32,
+    pub(crate) send_budget: AtomicU32,
+    pub(crate) recv_budget: AtomicU32,
+    groups: crate::sync::Mutex<Vec<(u32, [u8; 4])>>,
     pub(crate) oob_inline: AtomicBool,
     async_mode: AtomicBool,
     owner: AtomicI32,
@@ -85,7 +88,10 @@ impl Socket {
     pub fn new(inner: SocketInner, ip_domain: u32) -> Self {
         Self {
             inner,
-            ip_domain,
+            ip_domain: AtomicU32::new(ip_domain),
+            send_budget: AtomicU32::new(0),
+            recv_budget: AtomicU32::new(0),
+            groups: crate::sync::Mutex::new(Vec::new()),
             oob_inline: AtomicBool::new(false),
             async_mode: AtomicBool::new(false),
             owner: AtomicI32::new(0),
@@ -105,7 +111,12 @@ impl Socket {
     where
         S: Read + IoBuf + ?Sized,
     {
-        let mut staging = allocate_socket_staging(src.remaining())?;
+        let mut size = src.remaining();
+        let budget = self.send_budget.load(Ordering::Relaxed) as usize;
+        if budget != 0 && matches!(self.inner, SocketInner::Tcp(_)) {
+            size = size.min(budget);
+        }
+        let mut staging = allocate_socket_staging(size)?;
         src.read_exact(&mut staging)?;
         let mut staging = Cursor::new(staging.as_slice());
         let policy = self
@@ -136,7 +147,11 @@ impl Socket {
     where
         D: Write + IoBufMut + ?Sized,
     {
-        let capacity = dst.remaining_mut().min(SOCKET_RECEIVE_STAGING_LIMIT);
+        let mut capacity = dst.remaining_mut().min(SOCKET_RECEIVE_STAGING_LIMIT);
+        let budget = self.recv_budget.load(Ordering::Relaxed) as usize;
+        if budget != 0 && matches!(self.inner, SocketInner::Tcp(_)) {
+            capacity = capacity.min(budget);
+        }
         let mut buffer = allocate_socket_staging(capacity)?;
         let mut staging = Cursor::new(buffer.as_mut_slice());
         let policy = self
@@ -193,7 +208,53 @@ impl Socket {
     }
 
     pub fn ip_domain(&self) -> u32 {
+        self.ip_domain.load(Ordering::Acquire)
+    }
+
+    /// The transport carries IPv4 endpoints for IPv4-mapped IPv6 peers.
+    /// Change the user-facing address family only after checking the peer.
+    pub(crate) fn use_ipv4_names(&self) -> StarryResult {
+        if !matches!(
+            self.peer_addr()?,
+            SocketAddrEx::Ip(core::net::SocketAddr::V4(_))
+        ) {
+            return Err(Errno::EADDRNOTAVAIL.into());
+        }
         self.ip_domain
+            .compare_exchange(
+                linux_raw_sys::net::AF_INET6,
+                AF_INET,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            )
+            .map_err(|_| StarryError::InvalidInput)?;
+        Ok(())
+    }
+
+    /// Membership is tied to the open socket. Dup shares it, accept starts
+    /// with an independent list. This layer does not perform IGMP routing.
+    pub(crate) fn multicast_group(&self, index: u32, group: [u8; 4], join: bool) -> StarryResult {
+        if !core::net::Ipv4Addr::from(group).is_multicast() {
+            return Err(StarryError::InvalidInput);
+        }
+        if index != 0 {
+            visible_interface_by_id(InterfaceId::new(index))?;
+        }
+        let mut groups = self.groups.lock();
+        let position = groups.iter().position(|record| *record == (index, group));
+        if join {
+            if position.is_some() {
+                return Err(Errno::EADDRINUSE.into());
+            }
+            if groups.len() >= 20 {
+                return Err(Errno::ENOBUFS.into());
+            }
+            groups.push((index, group));
+        } else {
+            let pos = position.ok_or(StarryError::from(Errno::EADDRNOTAVAIL))?;
+            groups.swap_remove(pos);
+        }
+        Ok(())
     }
 
     /// Captures the current process generation for Unix socket ownership.

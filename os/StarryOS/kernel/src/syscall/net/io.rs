@@ -53,13 +53,32 @@ fn parse_recvmmsg_timeout(
     Ok(Some(Duration::new(tv.as_secs(), tv.subsec_nanos())))
 }
 
+fn validate_message(message: &msghdr) -> StarryResult {
+    if message.msg_iovlen > MMSG_MAX_VLEN as usize {
+        return Err(crate::Errno::EMSGSIZE.into());
+    }
+    Ok(())
+}
+
 fn parse_send_cmsgs(
     current: &UserTaskRef,
     control_ptr: usize,
     control_len: usize,
 ) -> StarryResult<Vec<CMsgData>> {
     let mut cmsg = Vec::new();
-    if control_ptr == 0 || control_len == 0 {
+    if control_len == 0 {
+        return Ok(cmsg);
+    }
+    if control_len > i32::MAX as usize {
+        return Err(StarryError::NoMemory);
+    }
+    crate::mm::check_access(control_ptr, control_len)?;
+    if control_len > 128 * 1024 {
+        return Err(StarryError::NoMemory);
+    }
+    if control_len < size_of::<cmsghdr>() {
+        // Linux copies the buffer before attempting to interpret headers.
+        vm_load(current, control_ptr as *const u8, control_len)?;
         return Ok(cmsg);
     }
 
@@ -218,6 +237,7 @@ pub fn sys_sendmsg(
     let msg = msg.as_ptr();
     // SAFETY: Linux `msghdr` contains only integers and raw pointers.
     let msg = unsafe { msg.vm_read_any(current)? };
+    validate_message(&msg)?;
     let cmsg = parse_send_cmsgs(current, msg.msg_control as usize, msg.msg_controllen)?;
     send_impl(
         current,
@@ -542,6 +562,7 @@ pub fn sys_recvmsg(
     let msg = msg.as_ptr();
     // SAFETY: Linux `msghdr` contains only integers and raw pointers.
     let mut header = unsafe { msg.vm_read_any(current)? };
+    validate_message(&header)?;
     let mut truncated = false;
     let mut control_truncated = false;
     let name = (!header.msg_name.is_null()).then_some(RecvName {
@@ -640,6 +661,7 @@ pub fn sys_sendmmsg(
         let result = (|| -> StarryResult<()> {
             // SAFETY: Linux mmsghdr contains only integers and raw pointers.
             let msg = unsafe { slot.vm_read_any(current)? };
+            validate_message(&msg.msg_hdr)?;
             let cmsg = parse_send_cmsgs(
                 current,
                 msg.msg_hdr.msg_control as usize,
@@ -706,6 +728,7 @@ pub fn sys_recvmmsg(
             // SAFETY: Linux `mmsghdr` contains only integer fields and raw
             // pointers through its nested `msghdr`.
             let mut msg = unsafe { slot.vm_read_any(current)? };
+            validate_message(&msg.msg_hdr)?;
             let name = (!msg.msg_hdr.msg_name.is_null()).then_some(RecvName {
                 addr: msg.msg_hdr.msg_name.cast(),
                 capacity: RecvNameCapacity::Header(decode_msg_namelen(msg.msg_hdr.msg_namelen)?),

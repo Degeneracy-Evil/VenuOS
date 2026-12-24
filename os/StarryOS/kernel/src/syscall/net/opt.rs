@@ -361,8 +361,8 @@ macro_rules! call_dispatch {
             (SOL_SOCKET, SO_REUSEPORT) => ReusePort as IntBool,
             (SOL_SOCKET, SO_ERROR) => Error,
             (SOL_SOCKET, SO_DONTROUTE) => DontRoute as IntBool,   // stored but routing logic ignores it
-            (SOL_SOCKET, SO_SNDBUF) => SendBuffer as Int<usize>,  // TODO: set is no-op, smoltcp uses fixed buffer
-            (SOL_SOCKET, SO_RCVBUF) => ReceiveBuffer as Int<usize>,// TODO: set is no-op, smoltcp uses fixed buffer
+            (SOL_SOCKET, SO_SNDBUF) => SendBuffer as Int<usize>,  // default transport capacity
+            (SOL_SOCKET, SO_RCVBUF) => ReceiveBuffer as Int<usize>,// default transport capacity
             (SOL_SOCKET, SO_KEEPALIVE) => KeepAlive as IntBool,
             (SOL_SOCKET, SO_RCVTIMEO) => ReceiveTimeout as Duration,
             (SOL_SOCKET, SO_SNDTIMEO) => SendTimeout as Duration,
@@ -472,6 +472,28 @@ pub fn sys_getsockopt(
 
     if initial_optlen > i32::MAX as u32 {
         return Err(StarryError::InvalidInput);
+    }
+    {
+        use linux_raw_sys::net::{
+            AF_INET, IPV6_ADDRFORM, SO_DOMAIN, SO_RCVBUF, SO_SNDBUF, SOL_SOCKET,
+        };
+        let value = match (level, optname) {
+            (SOL_SOCKET, SO_SNDBUF) => socket.send_budget.load(Ordering::Relaxed),
+            (SOL_SOCKET, SO_RCVBUF) => socket.recv_budget.load(Ordering::Relaxed),
+            (SOL_SOCKET, SO_DOMAIN) if matches!(socket.ip_domain(), AF_INET | AF_INET6) => {
+                socket.ip_domain()
+            }
+            (l, IPV6_ADDRFORM) if l == IPPROTO_IPV6 as u32 => {
+                ensure_ipv6_socket(&socket)?;
+                socket.peer_addr()?;
+                socket.ip_domain()
+            }
+            _ => 0,
+        };
+        if value != 0 {
+            write_fixed(current, optval, optlen_ptr, optlen, value as i32)?;
+            return Ok(0);
+        }
     }
     if matches!(&**socket, ax_net::Socket::Tcp(_))
         && !matches!(level, PROTO_TCP | PROTO_IP | linux_raw_sys::net::SOL_SOCKET)
@@ -717,6 +739,68 @@ pub fn sys_setsockopt(
     let socket = Socket::from_fd(fd)?;
     if optlen > i32::MAX as u32 {
         return Err(StarryError::InvalidInput);
+    }
+    {
+        use linux_raw_sys::net::{
+            AF_INET, IPV6_ADDRFORM, MCAST_JOIN_GROUP, MCAST_LEAVE_GROUP, SO_RCVBUF, SO_RCVBUFFORCE,
+            SO_SNDBUF, SO_SNDBUFFORCE, SOL_SOCKET,
+        };
+        if level == SOL_SOCKET
+            && matches!(
+                optname,
+                SO_RCVBUF | SO_RCVBUFFORCE | SO_SNDBUF | SO_SNDBUFFORCE
+            )
+        {
+            let requested = read_int_sockopt(current, optval, optlen)?;
+            let force = matches!(optname, SO_RCVBUFFORCE | SO_SNDBUFFORCE);
+            if force
+                && !current
+                    .as_thread()
+                    .cred()
+                    .has_cap(linux_raw_sys::general::CAP_NET_ADMIN)
+            {
+                return Err(StarryError::OperationNotPermitted);
+            }
+            let receive = matches!(optname, SO_RCVBUF | SO_RCVBUFFORCE);
+            let ceiling = if force { i32::MAX / 2 } else { 212_992 };
+            let size = (requested.clamp(0, ceiling) * 2).max(if receive { 2304 } else { 4608 });
+            let budget = if receive {
+                &socket.recv_budget
+            } else {
+                &socket.send_budget
+            };
+            budget.store(size as u32, Ordering::Relaxed);
+            return Ok(0);
+        }
+        if level == IPPROTO_IPV6 as u32 && optname == IPV6_ADDRFORM {
+            ensure_ipv6_socket(&socket)?;
+            if read_int_sockopt(current, optval, optlen)? != AF_INET as i32 {
+                return Err(StarryError::InvalidInput);
+            }
+            socket.use_ipv4_names()?;
+            return Ok(0);
+        }
+        if level == PROTO_IP && matches!(optname, MCAST_JOIN_GROUP | MCAST_LEAVE_GROUP) {
+            if !matches!(socket.ip_domain(), AF_INET | AF_INET6) {
+                return Err(Errno::ENOPROTOOPT.into());
+            }
+            // group_req on the 64-bit ABI is a u32 followed by aligned
+            // sockaddr_storage. Only import the sockaddr_in prefix.
+            if optlen < 136 {
+                return Err(StarryError::InvalidInput);
+            }
+            let bytes = optval.read_slice(current, 136)?;
+            let index = u32::from_ne_bytes(bytes[..4].try_into().unwrap());
+            if u16::from_ne_bytes([bytes[8], bytes[9]]) as u32 != AF_INET {
+                return Err(Errno::EINVAL.into());
+            }
+            socket.multicast_group(
+                index,
+                bytes[12..16].try_into().unwrap(),
+                optname == MCAST_JOIN_GROUP,
+            )?;
+            return Ok(0);
+        }
     }
     if (level, optname)
         == (
