@@ -358,7 +358,11 @@ fn persist_xattrs<B: BlockIo>(
     let inline_offset = usize::from(Ext4Inode::GOOD_OLD_INODE_SIZE)
         .checked_add(usize::from(original_inode.i_extra_isize))
         .ok_or_else(Ext4Error::overflow)?;
-    let inline_image = if inline_offset <= inode_size {
+    // Legacy 128-byte inodes have no inline attribute header or terminator.
+    // An empty inline layout must not prevent persisting the external block.
+    let inline_image = if inode_size.saturating_sub(inline_offset)
+        >= XATTR_IBODY_HEADER_SIZE + XATTR_TERMINATOR_SIZE
+    {
         Some(encode_inline_xattrs(
             filesystem,
             original_inode,
