@@ -26,6 +26,7 @@ mod wext;
 
 use alloc::{
     borrow::Cow,
+    boxed::Box,
     sync::{Arc, Weak},
 };
 use core::{
@@ -384,14 +385,16 @@ impl FileSlot {
 
 /// Installed descriptors and private reservations in one shared file table.
 pub struct FileTable {
-    entries: FlattenObjects<FileSlot, AX_FILE_LIMIT>,
+    // Keep the fixed capacity, but do not copy 1024 mostly uninitialized
+    // slots whenever a new scope wraps its table in a lock and an Arc.
+    entries: Box<FlattenObjects<FileSlot, AX_FILE_LIMIT>>,
     generation: Arc<AtomicUsize>,
 }
 
 impl FileTable {
     pub fn new() -> Self {
         Self {
-            entries: FlattenObjects::new(),
+            entries: Box::new(FlattenObjects::new()),
             generation: Arc::new(AtomicUsize::new(0)),
         }
     }
@@ -481,7 +484,7 @@ impl FileTable {
     }
 
     fn reserve(&mut self) -> Option<usize> {
-        // FlattenObjects uses inline slots and a bitmap: no allocator is called
+        // All slots and the bitmap are preallocated: no allocator is called
         // while the raw table lock protects reservation publication.
         let fd = self.entries.add(FileSlot::Reserved).ok()?;
         self.changed();
@@ -511,19 +514,28 @@ impl FileTable {
     }
 }
 
+impl FileTable {
+    fn inherit_installed(&mut self, source: &Self) {
+        assert_eq!(self.count(), 0);
+        // Reservations are private to pending syscalls in the original table.
+        for fd in source.ids() {
+            let descriptor = source.get(fd).expect("installed file iterator").clone();
+            assert!(
+                self.entries
+                    .add_at(fd, FileSlot::Installed(descriptor))
+                    .is_ok()
+            );
+        }
+        self.generation
+            .store(source.generation.load(Ordering::Acquire), Ordering::Release);
+    }
+}
+
 impl Clone for FileTable {
     fn clone(&self) -> Self {
-        let mut entries = FlattenObjects::new();
-        // A copied table inherits only installed files, not the slots owned by
-        // syscalls that are still preparing in the original shared table.
-        for fd in self.ids() {
-            let descriptor = self.get(fd).expect("installed file iterator").clone();
-            assert!(entries.add_at(fd, FileSlot::Installed(descriptor)).is_ok());
-        }
-        Self {
-            entries,
-            generation: Arc::new(AtomicUsize::new(self.generation.load(Ordering::Acquire))),
-        }
+        let mut table = Self::new();
+        table.inherit_installed(self);
+        table
     }
 }
 
@@ -652,9 +664,13 @@ pub(crate) fn new_file_table_scope(table: Arc<RawSpinRwLock<FileTable>>) -> File
     FileTableScope::from_table(table)
 }
 
-/// Copies an fd table into a private scope and binds its cache to the copy.
-pub(crate) fn clone_file_table_scope(table: &Arc<RawSpinRwLock<FileTable>>) -> FileTableScope {
-    FileTableScope::from_table(Arc::new(RawSpinRwLock::new(table.read().clone())))
+impl FileTableScope {
+    /// Scope::new has already allocated a private, empty table. Populate
+    /// that storage directly before publishing the child to the scheduler.
+    pub(crate) fn inherit_private(&mut self, source: &Arc<RawSpinRwLock<FileTable>>) {
+        let table = Arc::get_mut(&mut self.table).expect("fresh file table must be private");
+        table.get_mut().inherit_installed(&source.read());
+    }
 }
 
 impl Deref for FileTableScope {
@@ -1204,7 +1220,8 @@ fn cloned_table_scope_invalidates_after_fd_reuse_for_test() -> bool {
             .is_ok()
     );
 
-    let child = clone_file_table_scope(&parent.table);
+    let mut child = FileTableScope::new();
+    child.inherit_private(&parent.table);
     let first = child.lookup(0).ok();
     assert!(child.table.write().remove(0).is_some());
     let (child_read, _child_write) = Pipe::new();

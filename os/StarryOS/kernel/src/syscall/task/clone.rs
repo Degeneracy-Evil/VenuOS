@@ -596,7 +596,7 @@ impl CloneArgs {
         } else {
             FD_TABLE
                 .scope_mut(&mut scope)
-                .clone_from(&crate::file::clone_file_table_scope(&current_fd_table));
+                .inherit_private(&current_fd_table);
         }
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = fd_table_timer {
