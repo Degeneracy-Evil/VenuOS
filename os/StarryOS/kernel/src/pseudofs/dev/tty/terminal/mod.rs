@@ -1,7 +1,7 @@
 //! Terminal module.
 
 use alloc::sync::Arc;
-use core::sync::atomic::AtomicU32;
+use core::sync::atomic::{AtomicBool, AtomicU32};
 
 use bytemuck::AnyBitPattern;
 
@@ -26,6 +26,8 @@ pub struct Terminal {
     pub job_control: job::JobControl,
     pub window_size: RawSpinLock<WindowSize>,
     pub termios: RawSpinLock<Arc<termios::Termios2>>,
+    pub slave_locked: AtomicBool,
+    pub master_closed: AtomicBool,
     pub pty_number: AtomicU32,
 }
 impl Default for Terminal {
@@ -41,6 +43,8 @@ impl Default for Terminal {
                 ws_ypixel: 0,
             }),
             termios: RawSpinLock::new(Arc::new(termios::Termios2::default())),
+            slave_locked: AtomicBool::new(false),
+            master_closed: AtomicBool::new(false),
             pty_number: AtomicU32::new(0),
         }
     }

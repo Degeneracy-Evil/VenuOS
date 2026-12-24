@@ -17,7 +17,7 @@ use crate::{
 #[derive(Clone, Copy)]
 pub(crate) struct DevPtsOptions {
     pub(crate) slave_mode: NodePermission,
-    pub(crate) slave_gid: u32,
+    pub(crate) slave_gid: Option<u32>,
     pub(crate) ptmx_mode: NodePermission,
 }
 
@@ -25,8 +25,8 @@ impl DevPtsOptions {
     /// Configuration used by the boot-time `/dev/pts` instance.
     pub(crate) const fn root() -> Self {
         Self {
-            slave_mode: NodePermission::from_bits_truncate(0o666),
-            slave_gid: 0,
+            slave_mode: NodePermission::from_bits_truncate(0o620),
+            slave_gid: Some(5),
             ptmx_mode: NodePermission::from_bits_truncate(0o666),
         }
     }
@@ -35,7 +35,7 @@ impl DevPtsOptions {
     pub(crate) const fn mounted() -> Self {
         Self {
             slave_mode: NodePermission::from_bits_truncate(0o600),
-            slave_gid: 0,
+            slave_gid: None,
             ptmx_mode: NodePermission::empty(),
         }
     }
@@ -96,10 +96,13 @@ impl PtsInstance {
     pub(crate) fn add_slave(&self, fs: Arc<SimpleFs>, pty: Arc<PtyDriver>) -> StarryResult<u32> {
         let options = *self.options.lock_irqsave();
         let terminal = pty.terminal.clone();
+        let task = crate::task::current_user_task();
+        let cred = task.as_thread().cred();
+        terminal.slave_locked.store(true, Ordering::Release);
         let device = Device::new(fs, NodeType::CharacterDevice, DeviceId::default(), pty);
         device.update_metadata(MetadataUpdate {
             mode: Some(options.slave_mode),
-            owner: Some((0, options.slave_gid)),
+            owner: Some((cred.fsuid, options.slave_gid.unwrap_or(cred.fsgid))),
             ..MetadataUpdate::default()
         })?;
 

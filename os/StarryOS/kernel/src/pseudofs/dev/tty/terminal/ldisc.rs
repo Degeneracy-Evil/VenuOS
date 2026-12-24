@@ -501,6 +501,13 @@ impl<R: TtyRead, W: TtyWrite> LineDiscipline<R, W> {
                     // Close the check/register race. block_on's stable AxWaker
                     // remembers a concurrent source wake before it parks.
                     Self::drive_input(&reader, input_ready.as_ref());
+                    // The PTY master cannot reopen after last close. Notify
+                    // slave readers even when there is no completed line,
+                    // and release this worker's strong reference to the pair.
+                    if reader.lock().reader.closed() {
+                        unsafe { input_ready.wake(IoEvents::IN | IoEvents::HUP) };
+                        return Poll::Ready(());
+                    }
                     Poll::<()>::Pending
                 }))
             })
@@ -588,6 +595,14 @@ impl<R: TtyRead, W: TtyWrite> LineDiscipline<R, W> {
         writer.discard_output()
     }
 
+    /// Canonical input enters buf_rx only once a complete record is ready.
+    pub fn available(&mut self) -> usize {
+        if let Processor::Passive(reader, _) = &mut self.processor {
+            reader.poll();
+        }
+        self.buf_rx.occupied_len()
+    }
+
     pub fn poll_read(&mut self) -> bool {
         // Peer writer fully closed (Passive mode) → report readable so poll()
         // wakes and the caller's read() observes EOF / POLLHUP instead of
@@ -611,7 +626,8 @@ impl<R: TtyRead, W: TtyWrite> LineDiscipline<R, W> {
         // This matches Linux n_tty behavior: minimum_chars_to_read() treats
         // VMIN=0 as requiring at least 1 byte to wake poll().
         let vmin = term.special_char(VMIN) as usize;
-        !self.buf_rx.is_empty() && (vmin == 0 || self.buf_rx.occupied_len() >= vmin)
+        !self.buf_rx.is_empty()
+            && (term.special_char(VTIME) != 0 || self.buf_rx.occupied_len() >= vmin)
     }
 
     pub fn rx_poll_source(&self) -> Arc<PollSet> {
@@ -642,31 +658,15 @@ impl<R: TtyRead, W: TtyWrite> LineDiscipline<R, W> {
         }
 
         let term = self.terminal.termios.lock_irqsave().clone();
-        let vmin = if term.canonical() {
-            1
-        } else {
-            let vtime = term.special_char(VTIME);
-            if vtime > 0 {
-                todo!();
-            }
-            term.special_char(VMIN) as usize
-        };
-
-        if buf.len() < vmin {
-            return Err(StarryError::WouldBlock);
-        }
-
-        let available = self.buf_rx.occupied_len();
-        if available == 0 {
+        // The file description waits for VMIN or timeout outside the
+        // line discipline lock. Each attempt consumes the available bytes.
+        if self.buf_rx.is_empty() {
             if term.canonical() && self.eof_ready.swap(false, Ordering::AcqRel) {
                 return Ok(0);
             }
-            if vmin == 0 {
+            if !term.canonical() && term.special_char(VMIN) == 0 && term.special_char(VTIME) == 0 {
                 return Ok(0);
             }
-            return Err(StarryError::WouldBlock);
-        }
-        if vmin > 0 && available < vmin {
             return Err(StarryError::WouldBlock);
         }
 

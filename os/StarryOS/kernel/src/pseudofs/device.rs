@@ -107,6 +107,11 @@ pub trait DeviceOps: Send + Sync {
         NodeFlags::empty()
     }
 
+    /// Noncanonical terminal reads use a per-read minimum and timer.
+    fn read_timing(&self) -> Option<(usize, u8)> {
+        None
+    }
+
     /// Called when the device is opened. `exclusive` is true if O_EXCL was set.
     fn open(&self, _exclusive: bool) -> VfsResult<()> {
         Ok(())

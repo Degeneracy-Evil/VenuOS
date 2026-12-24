@@ -121,7 +121,7 @@ fn parse_devpts_options(
         match key {
             "mode" => options.slave_mode = parse_devpts_mode(value)?,
             "gid" => {
-                options.slave_gid = value.parse().map_err(|_| StarryError::InvalidInput)?;
+                options.slave_gid = Some(value.parse().map_err(|_| StarryError::InvalidInput)?);
             }
             "ptmxmode" => options.ptmx_mode = parse_devpts_mode(value)?,
             _ => return Err(StarryError::InvalidInput),
@@ -529,7 +529,7 @@ pub fn sys_fsconfig(
                 }
                 (MountContextKind::DevPts, "gid") => {
                     state.devpts_options.slave_gid =
-                        value.parse().map_err(|_| StarryError::InvalidInput)?;
+                        Some(value.parse().map_err(|_| StarryError::InvalidInput)?);
                 }
                 (MountContextKind::DevPts, "ptmxmode") => {
                     state.devpts_options.ptmx_mode = parse_devpts_mode(&value)?;

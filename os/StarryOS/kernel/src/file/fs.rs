@@ -23,7 +23,7 @@ use crate::{
     sync::Mutex,
     task::{
         current_user_task,
-        future::{block_on_user, poll_io},
+        future::{UserWaitOutcome, block_on_user, block_on_user_timeout, poll_io},
     },
 };
 
@@ -265,6 +265,32 @@ impl FileLike for File {
         let inner = self.inner();
         let result: StarryResult<usize> = if likely(self.is_blocking()) {
             Ok(inner.read(dst)?)
+        } else if !self.nonblocking()
+            && let Ok(device) = inner.location().entry().downcast::<Device>()
+            && let Some((min, time)) = device.inner().read_timing()
+        {
+            let task = current_user_task();
+            let minimum = min.min(dst.remaining_mut());
+            let mut total = 0;
+            // VMIN=0 starts the timer at entry. With a minimum the first
+            // byte waits indefinitely and each arrival restarts the timer.
+            loop {
+                let timeout = (time != 0 && (min == 0 || total > 0))
+                    .then(|| core::time::Duration::from_millis(time as u64 * 100));
+                let attempt = poll_io(self, IoEvents::IN, false, || Ok(inner.read(&mut *dst)?));
+                match block_on_user_timeout(&task, timeout, attempt) {
+                    UserWaitOutcome::Ready(Ok(n)) => {
+                        total += n;
+                        if n == 0 || total >= minimum {
+                            break Ok(total);
+                        }
+                    }
+                    UserWaitOutcome::TimedOut => break Ok(total),
+                    _ if total > 0 => break Ok(total),
+                    UserWaitOutcome::Interrupted => break Err(StarryError::Interrupted),
+                    UserWaitOutcome::Ready(Err(err)) => break Err(err),
+                }
+            }
         } else {
             let task = current_user_task();
             block_on_user(

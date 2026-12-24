@@ -146,6 +146,10 @@ impl<R: TtyRead, W: TtyWrite> Tty<R, W> {
         Ok(())
     }
 
+    fn hung_up(&self) -> bool {
+        !self.is_ptm && self.terminal.master_closed.load(Ordering::Acquire)
+    }
+
     pub fn pty_number(&self) -> u32 {
         self.terminal.pty_number.load(Ordering::Acquire)
     }
@@ -207,7 +211,17 @@ fn caller_view(current: &crate::task::UserTaskRef) -> PidView {
 }
 
 impl<R: TtyRead, W: TtyWrite> DeviceOps for Tty<R, W> {
+    fn read_timing(&self) -> Option<(usize, u8)> {
+        use linux_raw_sys::general::{VMIN, VTIME};
+        let term = self.terminal.load_termios();
+        (!self.is_ptm && !term.canonical())
+            .then(|| (term.special_char(VMIN) as usize, term.special_char(VTIME)))
+    }
+
     fn open(&self, _exclusive: bool) -> VfsResult<()> {
+        if !self.is_ptm && self.terminal.slave_locked.load(Ordering::Acquire) {
+            return Err(VfsError::Io);
+        }
         // The writer accounts for the open before the count moves: a pty refuses
         // an open whose peer is already gone, and a refused open must not count.
         self.writer.opened().map_err(VfsError::from)?;
@@ -232,11 +246,17 @@ impl<R: TtyRead, W: TtyWrite> DeviceOps for Tty<R, W> {
             })
             .is_ok_and(|old| old == 1)
         {
+            if self.is_ptm {
+                self.terminal.master_closed.store(true, Ordering::Release);
+            }
             self.writer.close();
         }
     }
 
     fn read_at(&self, buf: &mut [u8], _offset: u64) -> VfsResult<usize> {
+        if self.hung_up() {
+            return Ok(0);
+        }
         if self.is_ptm || self.terminal.job_control.current_in_foreground() {
             self.ldisc.lock().read(buf).map_err(VfsError::from)
         } else {
@@ -245,6 +265,9 @@ impl<R: TtyRead, W: TtyWrite> DeviceOps for Tty<R, W> {
     }
 
     fn write_at(&self, buf: &[u8], _offset: u64) -> VfsResult<usize> {
+        if self.hung_up() {
+            return Err(VfsError::Io);
+        }
         if self.is_ptm {
             self.writer.write(buf);
         } else {
@@ -255,6 +278,9 @@ impl<R: TtyRead, W: TtyWrite> DeviceOps for Tty<R, W> {
     }
 
     fn ioctl(&self, current: &crate::task::UserTaskRef, cmd: u32, arg: usize) -> VfsResult<usize> {
+        if self.hung_up() {
+            return Err(VfsError::Io);
+        }
         let operation = || -> StarryResult<usize> {
             use linux_raw_sys::ioctl::*;
             match cmd {
@@ -359,8 +385,28 @@ impl<R: TtyRead, W: TtyWrite> DeviceOps for Tty<R, W> {
                     }
                     _ => return Err(StarryError::InvalidInput),
                 },
-                TIOCSPTLCK => {}
-                TIOCGPTN => {
+                FIONREAD => {
+                    let count = self.ldisc.lock().available() as i32;
+                    (arg as *mut i32).vm_write(current, count)?;
+                }
+                TIOCGETD => (arg as *mut i32).vm_write(current, 0)?,
+                TIOCSETD => {
+                    // Only N_TTY is installed.
+                    if (arg as *const i32).vm_read(current)? != 0 {
+                        return Err(StarryError::InvalidInput);
+                    }
+                }
+                TIOCSPTLCK if self.is_ptm => {
+                    let lock = (arg as *const i32).vm_read(current)?;
+                    self.terminal
+                        .slave_locked
+                        .store(lock != 0, Ordering::Release);
+                }
+                TIOCGPTLCK if self.is_ptm => {
+                    let lock = self.terminal.slave_locked.load(Ordering::Acquire);
+                    (arg as *mut i32).vm_write(current, i32::from(lock))?;
+                }
+                TIOCGPTN if self.is_ptm => {
                     (arg as *mut u32).vm_write(current, self.pty_number())?;
                 }
                 TIOCSCTTY => {
@@ -387,8 +433,7 @@ impl<R: TtyRead, W: TtyWrite> DeviceOps for Tty<R, W> {
 
                     let proc = proc_data.proc.clone();
                     let session = proc.group().session();
-                    let is_session_leader =
-                        session.sid().pid_number() == proc.pid().pid_number();
+                    let is_session_leader = session.sid().pid_number() == proc.pid().pid_number();
                     if is_session_leader {
                         if let Some(foreground) = self.terminal.job_control.foreground() {
                             let _ = send_signal_to_process_group_ref(
@@ -443,6 +488,9 @@ fn apply_termios_update<W: TtyWrite>(
 impl<R: TtyRead, W: TtyWrite> Pollable for Tty<R, W> {
     fn poll(&self) -> IoEvents {
         let _ = self.writer.open();
+        if self.hung_up() {
+            return IoEvents::HUP | IoEvents::IN | IoEvents::OUT | IoEvents::ERR;
+        }
         let mut events = IoEvents::OUT | self.terminal.job_control.poll();
         if self.is_ptm || events.contains(IoEvents::IN) {
             events.set(IoEvents::IN, self.ldisc.lock().poll_read());
