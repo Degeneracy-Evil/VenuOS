@@ -6,6 +6,7 @@ use alloc::{
 use core::{io::BorrowedBuf, mem::MaybeUninit, slice};
 
 use ax_fs_ng::vfs::FileBackend;
+use ax_lazyinit::OnceLock;
 use ax_memory_addr::{
     MemoryAddr, PAGE_SIZE_2M, PAGE_SIZE_4K, PhysAddr, VirtAddr, VirtAddrRange, align_down_4k,
 };
@@ -35,10 +36,7 @@ use super::{
     occupied_leaf_ranges, pages_in, rollback_live_mapped_pages, validate_occupied_leaf_range,
     zero::ZeroPage,
 };
-use crate::{
-    StarryError, StarryResult,
-    sync::{Mutex, RawSpinLock},
-};
+use crate::{StarryError, StarryResult, sync::RawSpinLock};
 
 /// Non-owning lookup state scoped to one logical anonymous mapping source.
 ///
@@ -203,7 +201,7 @@ pub struct CowBackend {
     pages: Arc<RawSpinLock<CowPageIndex>>,
     /// Lazily registered only for address spaces reachable by the rmap endpoint.
     /// Forks and VMA fragments retain the same file-cache ownership domain.
-    cache_domain: Arc<Mutex<Option<Arc<FilePageDomain>>>>,
+    cache_domain: Arc<OnceLock<Arc<FilePageDomain>>>,
     file: Option<(FileBackend, VirtAddr, u64, Option<u64>)>,
     name: Option<String>,
     shared: bool,
@@ -289,13 +287,14 @@ impl CowBackend {
         };
         let number =
             u32::try_from(offset / PAGE_SIZE_4K as u64).map_err(|_| StarryError::InvalidInput)?;
-        let registered = self.cache_domain.lock().clone();
-        let domain = if let Some(domain) = registered {
+        let domain = if let Some(domain) = self.cache_domain.get() {
             domain
         } else {
-            let domain = FilePageDomain::get_or_create(cache)?;
-            let mut owner = self.cache_domain.lock();
-            owner.get_or_insert_with(|| domain.clone()).clone()
+            // Lookup may sleep. Only publish the stable mapping domain under
+            // the guard, so a local reader cannot spin on a preempted writer.
+            let candidate = FilePageDomain::get_or_create(cache)?;
+            let _guard = crate::sync::PreemptIrqSaveGuard::new();
+            self.cache_domain.call_once(|| candidate.clone())
         };
         let epoch = cache.mapping_epoch();
         let (pin, neighbours) = match window {
@@ -386,11 +385,7 @@ impl CowBackend {
             return Err(StarryError::ResourceBusy);
         }
         let _mm_pin = mm.repin_for_rmap().map_err(|_| StarryError::ResourceBusy)?;
-        let domain = self
-            .cache_domain
-            .lock()
-            .clone()
-            .ok_or(StarryError::ResourceBusy)?;
+        let domain = self.cache_domain.get().ok_or(StarryError::ResourceBusy)?;
         let number = pin.page_number();
         let page = domain.reserve_page(cache.mapping_epoch(), number, pin)?;
         if let Err(error) = self.ensure_weak_page_identity(&page) {
@@ -485,11 +480,7 @@ impl CowBackend {
             return Ok(());
         }
         if let Some(source) = page.frame().provider::<CachedFilePage>() {
-            let domain = self
-                .cache_domain
-                .lock()
-                .clone()
-                .ok_or(StarryError::BadState)?;
+            let domain = self.cache_domain.get().ok_or(StarryError::BadState)?;
             return domain.finish_page_publication(self.cache_epoch()?, source.page_number, page);
         }
         let displaced = {
@@ -512,11 +503,7 @@ impl CowBackend {
                 .ok_or(StarryError::BadState);
         }
         if let Some(source) = page.frame().provider::<CachedFilePage>() {
-            let domain = self
-                .cache_domain
-                .lock()
-                .clone()
-                .ok_or(StarryError::BadState)?;
+            let domain = self.cache_domain.get().ok_or(StarryError::BadState)?;
             domain.ensure_page_identity(self.cache_epoch()?, source.page_number, page)?;
         }
         self.ensure_weak_page_identity(page)
@@ -554,7 +541,7 @@ impl CowBackend {
             page_size: self.page_size,
             mapping_id: allocate_mapping_id(),
             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
-            cache_domain: Arc::new(Mutex::new(None)),
+            cache_domain: Arc::new(OnceLock::new()),
             file: None,
             name: self.name.clone(),
             shared: false,
@@ -695,7 +682,7 @@ impl CowBackend {
         CowRollbackOwner {
             pages: self.pages.clone(),
             page,
-            cache_domain: self.cache_domain.lock().clone(),
+            cache_domain: self.cache_domain.get().cloned(),
         }
     }
 
@@ -704,11 +691,7 @@ impl CowBackend {
             return Ok(());
         }
         if let Some(source) = page.frame().provider::<CachedFilePage>() {
-            let domain = self
-                .cache_domain
-                .lock()
-                .clone()
-                .ok_or(StarryError::BadState)?;
+            let domain = self.cache_domain.get().ok_or(StarryError::BadState)?;
             return domain.cancel_page_publication(source.page_number, page);
         }
         let retired = {
@@ -1993,7 +1976,7 @@ impl MappingOperation {
             page_size: size,
             mapping_id: allocate_mapping_id(),
             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
-            cache_domain: Arc::new(Mutex::new(None)),
+            cache_domain: Arc::new(OnceLock::new()),
             file: Some((file, start, file_start, file_end)),
             name: None,
             shared,
@@ -2006,7 +1989,7 @@ impl MappingOperation {
             page_size: size,
             mapping_id: allocate_mapping_id(),
             pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
-            cache_domain: Arc::new(Mutex::new(None)),
+            cache_domain: Arc::new(OnceLock::new()),
             file: None,
             name: Some(name.to_string()),
             shared: false,
@@ -2050,7 +2033,7 @@ fn cow_clone_map_failure_restores_resources() -> bool {
         page_size: PAGE_SIZE_4K,
         mapping_id: allocate_mapping_id(),
         pages: Arc::new(RawSpinLock::new(CowPageIndex::new())),
-        cache_domain: Arc::new(Mutex::new(None)),
+        cache_domain: Arc::new(OnceLock::new()),
         file: None,
         name: Some("[cow-clone-rollback-test]".to_string()),
         shared: false,
