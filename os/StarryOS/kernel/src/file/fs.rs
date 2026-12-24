@@ -95,8 +95,7 @@ pub fn resolve_at_checked(
     check_search: impl Fn(&Location) -> VfsResult<()>,
 ) -> StarryResult<ResolveAtResult> {
     let check = |_: &FsContext, directory: &Location| check_search(directory);
-    resolve_at_with_search(dirfd, path, flags, Some(&check))
-        .map(|(result, _, _)| result)
+    resolve_at_with_search(dirfd, path, flags, Some(&check)).map(|(result, ..)| result)
 }
 
 type SearchCheck<'a> = Option<&'a dyn Fn(&FsContext, &Location) -> VfsResult<()>>;
@@ -114,7 +113,11 @@ fn resolve_at_with_search(
             }
             if dirfd == AT_FDCWD {
                 return with_fs(dirfd, |fs| {
-                    Ok((ResolveAtResult::File(fs.current_dir().clone()), None, Vec::new()))
+                    Ok((
+                        ResolveAtResult::File(fs.current_dir().clone()),
+                        None,
+                        Vec::new(),
+                    ))
                 });
             }
             Ok((resolve_fd(dirfd)?, None, Vec::new()))
@@ -168,7 +171,7 @@ pub fn resolve_at_with_boundary_checked(
 }
 
 pub fn resolve_at(dirfd: c_int, path: Option<&str>, flags: u32) -> StarryResult<ResolveAtResult> {
-    resolve_at_with_boundary(dirfd, path, flags).map(|(result, _, _)| result)
+    resolve_at_with_boundary(dirfd, path, flags).map(|(result, ..)| result)
 }
 
 pub fn metadata_to_kstat(metadata: &Metadata) -> Kstat {
@@ -217,6 +220,19 @@ impl File {
 
 impl Drop for File {
     fn drop(&mut self) {
+        use linux_raw_sys::general::{
+            IN_CLOSE_NOWRITE, IN_CLOSE_WRITE, O_ACCMODE, O_PATH, O_RDONLY,
+        };
+        if self.open_flags & O_PATH == 0 {
+            super::inotify::change(
+                self.inner.location(),
+                if self.open_flags & O_ACCMODE == O_RDONLY {
+                    IN_CLOSE_NOWRITE
+                } else {
+                    IN_CLOSE_WRITE
+                },
+            );
+        }
         if self.open_flags & linux_raw_sys::general::O_PATH == 0
             && let Ok(device) = self.inner.location().entry().downcast::<Device>()
         {
@@ -285,9 +301,7 @@ impl FileLike for File {
         if let Ok(bytes) = result
             && bytes > 0
         {
-            let path = path_for(inner.location()).into_owned();
             super::dnotify::child(inner.location(), super::dnotify::MODIFY);
-            crate::file::inotify::notify_modify_path(&path);
         }
         result
     }
@@ -462,6 +476,14 @@ impl Directory {
 
     pub(crate) fn is_detached_mount_handle(&self) -> bool {
         self.detached_mount_handle
+    }
+}
+
+impl Drop for Directory {
+    fn drop(&mut self) {
+        if self.open_flags & linux_raw_sys::general::O_PATH == 0 {
+            super::inotify::change(self.inner(), linux_raw_sys::general::IN_CLOSE_NOWRITE);
+        }
     }
 }
 

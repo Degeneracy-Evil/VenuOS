@@ -1,11 +1,14 @@
-use alloc::string::ToString;
 use core::ffi::{c_char, c_int};
 
-use linux_raw_sys::general::{AT_FDCWD, IN_CLOEXEC, IN_NONBLOCK};
+use ax_fs_ng::vfs::FsContext;
+use axfs_ng_vfs::NodePermission;
+use linux_raw_sys::general::{
+    AT_FDCWD, AT_SYMLINK_NOFOLLOW, IN_CLOEXEC, IN_DONT_FOLLOW, IN_NONBLOCK,
+};
 
 use crate::{
     StarryError, StarryResult,
-    file::{FileLike, add_file_like, get_file_like, inotify::Inotify, resolve_at},
+    file::{FileLike, add_file_like, get_file_like, inotify::Inotify, resolve_at_checked},
     mm::vm_load_path_string,
 };
 
@@ -17,7 +20,7 @@ pub fn sys_inotify_init1(flags: u32) -> StarryResult<isize> {
         return Err(StarryError::InvalidInput);
     }
 
-    let inotify = Inotify::new();
+    let inotify = Inotify::new()?;
     inotify.set_nonblocking(flags & IN_NONBLOCK != 0)?;
     add_file_like(inotify as _, flags & IN_CLOEXEC != 0).map(|fd| fd as _)
 }
@@ -31,15 +34,23 @@ pub fn sys_inotify_add_watch(
     let path = vm_load_path_string(current, path)?;
     debug!("sys_inotify_add_watch <= fd: {fd}, path: {path}, mask: {mask}");
 
-    let resolved_path = resolve_at(AT_FDCWD, Some(&path), 0)?
-        .into_file()
-        .and_then(|loc| loc.absolute_path().ok().map(|path| path.to_string()))
-        .ok_or(StarryError::InvalidInput)?;
-
+    let cred = current.as_thread().cred();
+    let credentials = super::mutation_credentials(&cred);
+    let flags = if mask & IN_DONT_FOLLOW != 0 {
+        AT_SYMLINK_NOFOLLOW
+    } else {
+        0
+    };
+    let loc = resolve_at_checked(AT_FDCWD, Some(&path), flags, |dir| {
+        FsContext::check_permission(dir, &credentials, NodePermission::OTHER_EXEC)
+    })?
+    .into_file()
+    .ok_or(StarryError::InvalidInput)?;
+    FsContext::check_permission(&loc, &credentials, NodePermission::OTHER_READ)?;
     let inotify = get_file_like(fd)?
         .downcast_arc::<Inotify>()
         .map_err(|_| StarryError::InvalidInput)?;
-    inotify.add_watch(resolved_path, mask).map(|wd| wd as isize)
+    inotify.add_watch(&loc, mask).map(|wd| wd as isize)
 }
 
 pub fn sys_inotify_rm_watch(fd: c_int, wd: c_int) -> StarryResult<isize> {

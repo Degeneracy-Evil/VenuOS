@@ -1193,6 +1193,9 @@ impl SimpleDirOps for ThreadFdInfoDir {
                         loc.inode()
                     ));
                 }
+                if let Some(obj) = file.downcast_ref::<crate::file::inotify::Inotify>() {
+                    obj.fdinfo(&mut info);
+                }
                 Ok(info.into_bytes())
             })
             .into());
@@ -2718,6 +2721,49 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         // /proc/sys/fs — file-descriptor limits some servers read to size tables.
         sys.add("fs", {
             let mut fs_sys = DirMapping::new();
+            fs_sys.add("inotify", {
+                use crate::file::inotify::{
+                    MAX_QUEUED_EVENTS, MAX_USER_INSTANCES, MAX_USER_WATCHES,
+                };
+                let mut dir = DirMapping::new();
+                for (name, value) in [
+                    ("max_user_instances", &MAX_USER_INSTANCES),
+                    ("max_user_watches", &MAX_USER_WATCHES),
+                    ("max_queued_events", &MAX_QUEUED_EVENTS),
+                ] {
+                    dir.add(
+                        name,
+                        SimpleFile::new_sysctl(
+                            fs.clone(),
+                            RwFile::new(move |req| match req {
+                                SimpleFileOperation::Read => Ok(Some(
+                                    format!("{}\n", value.load(Ordering::Relaxed)).into_bytes(),
+                                )),
+                                SimpleFileOperation::Write(data) => {
+                                    let user = current_user_task();
+                                    let thread = user.as_thread();
+                                    if !thread.cred().has_cap_sys_admin()
+                                        || !thread
+                                            .proc_data
+                                            .namespace_snapshot()
+                                            .in_initial_user_ns()
+                                    {
+                                        return Err(VfsError::OperationNotPermitted);
+                                    }
+                                    let n = core::str::from_utf8(data)
+                                        .ok()
+                                        .and_then(|s| s.trim().parse::<usize>().ok())
+                                        .filter(|v| *v <= i32::MAX as usize)
+                                        .ok_or(VfsError::InvalidInput)?;
+                                    value.store(n, Ordering::Relaxed);
+                                    Ok(None)
+                                }
+                            }),
+                        ),
+                    );
+                }
+                SimpleDir::new_maker(fs.clone(), Arc::new(dir))
+            });
             fs_sys.add(
                 "pipe-max-size",
                 SimpleFile::new_sysctl(

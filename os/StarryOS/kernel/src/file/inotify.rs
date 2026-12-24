@@ -5,22 +5,22 @@ use alloc::{
     sync::{Arc, Weak},
     vec::Vec,
 };
-use core::{
-    mem::size_of,
-    sync::atomic::{AtomicBool, Ordering},
-};
+use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 
 use ax_lazyinit::LazyLock;
+use axfs_ng_vfs::Location;
 use axpoll::{IoEvents, Pollable};
 use axpoll_set::PollSet;
 use linux_raw_sys::{
     general::{
-        IN_ALL_EVENTS, IN_CLOSE_WRITE, IN_CREATE, IN_DELETE, IN_DELETE_SELF, IN_IGNORED, IN_ISDIR,
-        IN_MODIFY,
+        IN_ALL_EVENTS, IN_ATTRIB, IN_CREATE, IN_DELETE, IN_DELETE_SELF, IN_DONT_FOLLOW,
+        IN_EXCL_UNLINK, IN_IGNORED, IN_ISDIR, IN_MASK_ADD, IN_MASK_CREATE, IN_MOVE_SELF,
+        IN_MOVED_FROM, IN_MOVED_TO, IN_ONESHOT, IN_ONLYDIR, IN_Q_OVERFLOW,
     },
     ioctl::FIONREAD,
 };
 
+use super::InodeKey;
 use crate::{
     StarryError, StarryResult,
     file::{FileLike, IoDst, IoSrc},
@@ -33,162 +33,212 @@ use crate::{
 };
 
 const INOTIFY_EVENT_SIZE: usize = 16;
-const MAX_QUEUED_EVENTS: usize = 1024;
+pub(crate) static MAX_QUEUED_EVENTS: AtomicUsize = AtomicUsize::new(16384);
+pub(crate) static MAX_USER_INSTANCES: AtomicUsize = AtomicUsize::new(128);
+pub(crate) static MAX_USER_WATCHES: AtomicUsize = AtomicUsize::new(8192);
+static COOKIE: AtomicU32 = AtomicU32::new(1);
+static USERS: Mutex<BTreeMap<u32, (usize, usize)>> = Mutex::new(BTreeMap::new());
+static EXCLUSIONS: AtomicUsize = AtomicUsize::new(0);
+static LIVE: AtomicUsize = AtomicUsize::new(0);
+static INOTIFY_INSTANCES: LazyLock<Mutex<Vec<Weak<Inotify>>>> =
+    LazyLock::new(|| Mutex::new(Vec::new()));
 
-#[derive(Clone)]
 struct Watch {
-    path: String,
+    key: InodeKey,
+    dev: u64,
     mask: u32,
 }
-
 #[derive(Default)]
 struct InotifyState {
     next_wd: i32,
     watches: BTreeMap<i32, Watch>,
     queue: VecDeque<Vec<u8>>,
+    overflow: bool,
 }
-
 pub struct Inotify {
+    uid: u32,
+    max_events: usize,
+    check_unlink: AtomicBool,
     non_blocking: AtomicBool,
     state: Mutex<InotifyState>,
     poll_rx: PollSet,
 }
 
-static INOTIFY_INSTANCES: LazyLock<Mutex<Vec<Weak<Inotify>>>> =
-    LazyLock::new(|| Mutex::new(Vec::new()));
+impl Drop for Inotify {
+    fn drop(&mut self) {
+        if self.check_unlink.load(Ordering::Relaxed) {
+            EXCLUSIONS.fetch_sub(1, Ordering::Release);
+        }
+        LIVE.fetch_sub(1, Ordering::Release);
+        let count = self.state.lock().watches.len();
+        let mut users = USERS.lock();
+        if let Some((instances, watches)) = users.get_mut(&self.uid) {
+            *watches -= count;
+            *instances -= 1;
+            if *instances == 0 {
+                users.remove(&self.uid);
+            }
+        }
+    }
+}
 
 impl Inotify {
-    pub fn new() -> Arc<Self> {
-        let inotify = Arc::new(Self {
+    pub fn new() -> StarryResult<Arc<Self>> {
+        let uid = current_user_task().as_thread().cred().uid;
+        {
+            let mut users = USERS.lock();
+            let counts = users.entry(uid).or_default();
+            if counts.0 >= MAX_USER_INSTANCES.load(Ordering::Relaxed) {
+                return Err(StarryError::TooManyOpenFiles);
+            }
+            counts.0 += 1;
+        }
+        let obj = Arc::new(Self {
+            uid,
+            check_unlink: AtomicBool::new(false),
+            max_events: MAX_QUEUED_EVENTS.load(Ordering::Relaxed),
             non_blocking: AtomicBool::new(false),
             state: Mutex::new(InotifyState {
                 next_wd: 1,
-                ..InotifyState::default()
+                ..Default::default()
             }),
             poll_rx: PollSet::new(),
         });
-        INOTIFY_INSTANCES.lock().push(Arc::downgrade(&inotify));
-        inotify
+        let mut registry = INOTIFY_INSTANCES.lock();
+        registry.retain(|w| w.strong_count() != 0);
+        registry.push(Arc::downgrade(&obj));
+        LIVE.fetch_add(1, Ordering::Release);
+        Ok(obj)
     }
 
-    pub fn add_watch(&self, path: String, mask: u32) -> StarryResult<i32> {
-        if mask == 0 {
+    pub fn add_watch(&self, loc: &Location, mask: u32) -> StarryResult<i32> {
+        let valid = IN_ALL_EVENTS
+            | IN_ONLYDIR
+            | IN_DONT_FOLLOW
+            | IN_MASK_CREATE
+            | IN_MASK_ADD
+            | IN_ONESHOT
+            | IN_EXCL_UNLINK;
+        if mask & IN_ALL_EVENTS == 0
+            || mask & !valid != 0
+            || (mask & IN_MASK_ADD != 0 && mask & IN_MASK_CREATE != 0)
+        {
             return Err(StarryError::InvalidInput);
         }
-
+        if mask & IN_ONLYDIR != 0 && !loc.is_dir() {
+            return Err(StarryError::NotADirectory);
+        }
+        if mask & IN_EXCL_UNLINK != 0 && !self.check_unlink.swap(true, Ordering::AcqRel) {
+            EXCLUSIONS.fetch_add(1, Ordering::Release);
+        }
+        let key = InodeKey::for_location(loc);
+        let bits = mask & (IN_ALL_EVENTS | IN_ONESHOT | IN_EXCL_UNLINK);
         let mut state = self.state.lock();
-        if let Some((wd, watch)) = state
-            .watches
-            .iter_mut()
-            .find(|(_, watch)| watch.path == path)
-        {
-            watch.mask = mask;
+        if let Some((wd, watch)) = state.watches.iter_mut().find(|(_, w)| w.key == key) {
+            if mask & IN_MASK_CREATE != 0 {
+                return Err(StarryError::AlreadyExists);
+            }
+            watch.mask = if mask & IN_MASK_ADD != 0 {
+                watch.mask | bits
+            } else {
+                bits
+            };
             return Ok(*wd);
         }
-
         let wd = state.next_wd;
-        state.next_wd = state.next_wd.checked_add(1).ok_or(StarryError::NoMemory)?;
-        state.watches.insert(wd, Watch { path, mask });
+        let next = wd.checked_add(1).ok_or(StarryError::NoMemory)?;
+        {
+            let mut users = USERS.lock();
+            let counts = users.get_mut(&self.uid).unwrap();
+            if counts.1 >= MAX_USER_WATCHES.load(Ordering::Relaxed) {
+                return Err(StarryError::StorageFull);
+            }
+            counts.1 += 1;
+        }
+        state.next_wd = next;
+        state.watches.insert(
+            wd,
+            Watch {
+                key,
+                dev: loc.mountpoint().device() as u64,
+                mask: bits,
+            },
+        );
         Ok(wd)
     }
 
-    pub fn rm_watch(&self, wd: i32) -> StarryResult {
-        let mut state = self.state.lock();
-        if state.watches.remove(&wd).is_none() {
-            return Err(StarryError::InvalidInput);
+    pub(crate) fn fdinfo(&self, info: &mut String) {
+        use core::fmt::Write;
+        for (wd, w) in &self.state.lock().watches {
+            let _ = writeln!(
+                info,
+                "inotify wd:{wd:x} ino:{:x} sdev:{:x} mask:{:x} ignored_mask:0",
+                w.key.inode, w.dev, w.mask
+            );
         }
-        Self::push_event(&mut state.queue, wd, IN_IGNORED, None);
-        drop(state);
-        // Inotify event is queued before waking readers.
+    }
+    fn remove(&self, state: &mut InotifyState, wd: i32) -> StarryResult {
+        state.watches.remove(&wd).ok_or(StarryError::InvalidInput)?;
+        USERS.lock().get_mut(&self.uid).unwrap().1 -= 1;
+        self.enqueue(state, wd, IN_IGNORED, 0, None);
+        Ok(())
+    }
+    pub fn rm_watch(&self, wd: i32) -> StarryResult {
+        self.remove(&mut self.state.lock(), wd)?;
         unsafe { self.poll_rx.wake(IoEvents::IN) };
         Ok(())
     }
-
-    fn notify_path(&self, path: &str, exact_mask: u32, parent_mask: u32) {
+    fn event(&self, key: InodeKey, mask: u32, cookie: u32, name: Option<&str>, unlinked: bool) {
         let mut state = self.state.lock();
-        let parent = parent_and_name(path);
-        let events = state
-            .watches
-            .iter()
-            .filter_map(|(wd, watch)| match parent {
-                _ if exact_mask != 0
-                    && watch.path == path
-                    && watch.mask & (exact_mask & IN_ALL_EVENTS) != 0 =>
-                {
-                    Some((*wd, exact_mask, None))
-                }
-                Some((parent, name))
-                    if parent_mask != 0
-                        && watch.path == parent
-                        && watch.mask & (parent_mask & IN_ALL_EVENTS) != 0 =>
-                {
-                    Some((*wd, parent_mask, Some(String::from(name))))
-                }
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-
-        if events.is_empty() {
+        let Some((&wd, w)) = state.watches.iter().find(|(_, w)| w.key == key) else {
             return;
+        };
+        let bits = w.mask;
+        let matched = mask & bits & IN_ALL_EVENTS != 0
+            && !(unlinked && bits & IN_EXCL_UNLINK != 0 && name.is_some());
+        if matched {
+            self.enqueue(&mut state, wd, mask, cookie, name);
         }
-        for (wd, mask, name) in events {
-            Self::push_event(&mut state.queue, wd, mask, name.as_deref());
+        let retire = mask & IN_DELETE_SELF != 0 || (matched && bits & IN_ONESHOT != 0);
+        if retire {
+            let _ = self.remove(&mut state, wd);
         }
         drop(state);
-        // Inotify events are queued before waking readers.
-        unsafe { self.poll_rx.wake(IoEvents::IN) };
+        if matched || retire {
+            unsafe { self.poll_rx.wake(IoEvents::IN) };
+        }
     }
-
-    fn notify_delete(&self, path: &str, is_dir: bool) {
-        let dir_mask = if is_dir { IN_ISDIR } else { 0 };
-        let mut state = self.state.lock();
-        let parent = parent_and_name(path);
-        let events = state
-            .watches
-            .iter()
-            .filter_map(|(wd, watch)| match parent {
-                _ if watch.path == path && watch.mask & IN_DELETE_SELF != 0 => {
-                    Some((*wd, IN_DELETE_SELF | dir_mask, None))
-                }
-                Some((parent, name)) if watch.path == parent && watch.mask & IN_DELETE != 0 => {
-                    Some((*wd, IN_DELETE | dir_mask, Some(String::from(name))))
-                }
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-
-        if events.is_empty() {
-            return;
-        }
-        for (wd, mask, name) in events {
-            Self::push_event(&mut state.queue, wd, mask, name.as_deref());
-        }
-        state.watches.retain(|_, watch| watch.path != path);
-        drop(state);
-        // Delete events are queued before waking readers.
-        unsafe { self.poll_rx.wake(IoEvents::IN) };
-    }
-
-    fn push_event(queue: &mut VecDeque<Vec<u8>>, wd: i32, mask: u32, name: Option<&str>) {
-        if queue.len() >= MAX_QUEUED_EVENTS {
-            queue.pop_front();
-        }
-
-        let name = name.map(str::as_bytes);
-        let name_len = name
-            .map(|name| align_event_name_len(name.len() + 1))
-            .unwrap_or_default();
-
-        let mut event = Vec::with_capacity(INOTIFY_EVENT_SIZE + name_len);
+    fn enqueue(
+        &self,
+        state: &mut InotifyState,
+        wd: i32,
+        mask: u32,
+        cookie: u32,
+        name: Option<&str>,
+    ) {
+        let (wd, mask, cookie, name) = if state.queue.len() >= self.max_events {
+            if state.overflow {
+                return;
+            }
+            state.overflow = true;
+            (-1, IN_Q_OVERFLOW, 0, None)
+        } else {
+            (wd, mask, cookie, name)
+        };
+        let len = name.map_or(0, |n| (n.len() + 1).next_multiple_of(INOTIFY_EVENT_SIZE));
+        let mut event = Vec::with_capacity(INOTIFY_EVENT_SIZE + len);
         event.extend_from_slice(&wd.to_ne_bytes());
         event.extend_from_slice(&mask.to_ne_bytes());
-        event.extend_from_slice(&0u32.to_ne_bytes());
-        event.extend_from_slice(&(name_len as u32).to_ne_bytes());
+        event.extend_from_slice(&cookie.to_ne_bytes());
+        event.extend_from_slice(&(len as u32).to_ne_bytes());
         if let Some(name) = name {
-            event.extend_from_slice(name);
-            event.resize(INOTIFY_EVENT_SIZE + name_len, 0);
+            event.extend_from_slice(name.as_bytes());
+            event.resize(INOTIFY_EVENT_SIZE + len, 0);
         }
-        queue.push_back(event);
+        if mask != IN_IGNORED && state.queue.back() == Some(&event) {
+            return;
+        }
+        state.queue.push_back(event);
     }
 }
 
@@ -210,9 +260,16 @@ impl FileLike for Inotify {
                 let mut written = 0;
                 while let Some(event) = state.queue.front() {
                     if dst.remaining_mut() < event.len() {
+                        if written == 0 {
+                            return Err(StarryError::InvalidInput);
+                        }
                         break;
                     }
+                    let overflow = event[..4] == (-1i32).to_ne_bytes();
                     written += dst.write(event)?;
+                    if overflow {
+                        state.overflow = false;
+                    }
                     state.queue.pop_front();
                 }
                 if written == 0 {
@@ -294,22 +351,6 @@ impl Pollable for Inotify {
     }
 }
 
-fn parent_and_name(path: &str) -> Option<(&str, &str)> {
-    let (parent, name) = path.rsplit_once('/')?;
-    if name.is_empty() {
-        None
-    } else if parent.is_empty() {
-        Some(("/", name))
-    } else {
-        Some((parent, name))
-    }
-}
-
-fn align_event_name_len(len: usize) -> usize {
-    let align = size_of::<usize>();
-    (len + align - 1) & !(align - 1)
-}
-
 fn snapshot_live_instances<T>(instances: &mut Vec<Weak<T>>) -> Vec<Arc<T>> {
     let mut live = Vec::with_capacity(instances.len());
     instances.retain(|instance| {
@@ -323,43 +364,70 @@ fn snapshot_live_instances<T>(instances: &mut Vec<Weak<T>>) -> Vec<Arc<T>> {
     live
 }
 
-fn notify_instances(path: &str, notify: impl Fn(&Inotify, &str)) {
-    if path == "<error>" {
+pub(crate) fn active() -> bool {
+    LIVE.load(Ordering::Acquire) > 0
+}
+
+fn dispatch(loc: &Location, mask: u32, cookie: u32, name: Option<&str>, unlinked: bool) {
+    if !active() {
         return;
     }
-
-    let instances = {
-        let mut registry = INOTIFY_INSTANCES.lock();
-        snapshot_live_instances(&mut registry)
-    };
-    for inotify in instances {
-        notify(&inotify, path);
+    let key = InodeKey::for_location(loc);
+    let instances = snapshot_live_instances(&mut INOTIFY_INSTANCES.lock());
+    for i in instances {
+        i.event(key, mask, cookie, name, unlinked);
     }
 }
 
-pub fn notify_modify_path(path: &str) {
-    notify_instances(path, |inotify, path| {
-        inotify.notify_path(path, IN_MODIFY, IN_MODIFY);
-    });
+pub(crate) fn change(loc: &Location, mask: u32) {
+    if !active() {
+        return;
+    }
+    let mask = if loc.is_dir() { mask | IN_ISDIR } else { mask };
+    if let Some(parent) = loc.parent() {
+        let unlinked = mask & IN_CREATE == 0
+            && EXCLUSIONS.load(Ordering::Acquire) > 0
+            && loc.metadata().is_ok_and(|m| m.nlink == 0);
+        dispatch(&parent, mask, 0, Some(&loc.name()), unlinked);
+    }
+    if mask & IN_CREATE == 0 {
+        dispatch(loc, mask, 0, None, false);
+    }
 }
 
-pub fn notify_close_write_path(path: &str) {
-    notify_instances(path, |inotify, path| {
-        inotify.notify_path(path, IN_CLOSE_WRITE, IN_CLOSE_WRITE);
-    });
+pub(crate) fn deleted(parent: Option<&Location>, loc: &Location, name: &str, last: bool) {
+    if !active() {
+        return;
+    }
+    if !loc.is_dir() {
+        dispatch(loc, IN_ATTRIB, 0, None, false);
+    }
+    if let Some(p) = parent {
+        dispatch(
+            p,
+            IN_DELETE | if loc.is_dir() { IN_ISDIR } else { 0 },
+            0,
+            Some(name),
+            false,
+        );
+    }
+    if last {
+        dispatch(loc, IN_DELETE_SELF, 0, None, false);
+    }
 }
 
-pub fn notify_create_path(path: &str, is_dir: bool) {
-    let mask = IN_CREATE | if is_dir { IN_ISDIR } else { 0 };
-    notify_instances(path, |inotify, path| {
-        inotify.notify_path(path, 0, mask);
-    });
-}
-
-pub fn notify_delete_path(path: &str, is_dir: bool) {
-    notify_instances(path, |inotify, path| {
-        inotify.notify_delete(path, is_dir);
-    });
+pub(crate) fn moved(from: &Location, old: &str, to: &Location, new: &str, loc: &Location) {
+    if !active() || (InodeKey::for_location(from) == InodeKey::for_location(to) && old == new) {
+        return;
+    }
+    let mut cookie = COOKIE.fetch_add(1, Ordering::Relaxed);
+    if cookie == 0 {
+        cookie = COOKIE.fetch_add(1, Ordering::Relaxed);
+    }
+    let flag = if loc.is_dir() { IN_ISDIR } else { 0 };
+    dispatch(from, IN_MOVED_FROM | flag, cookie, Some(old), false);
+    dispatch(to, IN_MOVED_TO | flag, cookie, Some(new), false);
+    dispatch(loc, IN_MOVE_SELF, 0, None, false);
 }
 
 #[cfg(all(test, not(axtest)))]

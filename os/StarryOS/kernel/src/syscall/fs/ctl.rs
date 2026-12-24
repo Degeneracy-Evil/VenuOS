@@ -387,9 +387,6 @@ pub fn sys_mkdirat(
     });
     let dir = result?;
     dnotify::child(&dir, dnotify::CREATE);
-    if let Ok(path) = dir.absolute_path() {
-        crate::file::inotify::notify_create_path(&path.to_string(), true);
-    }
     Ok(0)
 }
 
@@ -692,13 +689,13 @@ pub fn sys_unlinkat(
     } else {
         dirfd
     };
+    if path.is_empty() {
+        return Err(StarryError::NotFound);
+    }
     let deleted = with_fs(resolve_dirfd, |fs| {
         let loc = fs.resolve_no_follow(&path)?;
-        Ok((
-            loc.parent(),
-            loc.absolute_path().ok().map(|p| p.to_string()),
-            loc.node_type() == NodeType::Directory,
-        ))
+        let last = loc.is_dir() || loc.metadata()?.nlink <= 1;
+        Ok((loc.parent(), loc.name().to_string(), last, loc))
     })
     .ok();
     let result = with_fs(resolve_dirfd, |fs| {
@@ -710,15 +707,13 @@ pub fn sys_unlinkat(
         Ok(0)
     });
     if result.is_ok()
-        && let Some((parent, path, is_dir)) = deleted
+        && let Some((parent, name, last, loc)) = deleted
     {
         // Notify watchers only after the filesystem deletion has succeeded.
-        if let Some(parent) = parent {
-            dnotify::notify(&parent, dnotify::DELETE);
+        if let Some(parent) = &parent {
+            dnotify::notify(parent, dnotify::DELETE);
         }
-        if let Some(path) = path {
-            crate::file::inotify::notify_delete_path(&path, is_dir);
-        }
+        crate::file::inotify::deleted(parent.as_ref(), &loc, &name, last);
     }
     result
 }
@@ -1269,6 +1264,12 @@ pub fn sys_renameat2(
         ))
     })?;
 
+    let moved = crate::file::inotify::active()
+        .then(|| old_dir.lookup_no_follow(&old_name).ok())
+        .flatten();
+    let replaced = crate::file::inotify::active()
+        .then(|| new_dir.lookup_no_follow(&new_name).ok())
+        .flatten();
     // Propagate the filesystem errno directly to match renameat2 callers.
     with_fs(AT_FDCWD, |fs| {
         Ok(fs.rename_locations_with_boundaries_and_search(
@@ -1280,6 +1281,17 @@ pub fn sys_renameat2(
             &mutation_cred,
         )?)
     })?;
+    if let Some(loc) = moved {
+        crate::file::inotify::moved(&old_dir, &old_name, &new_dir, &new_name, &loc);
+        if let Some(other) = replaced {
+            if flags & RENAME_EXCHANGE != 0 {
+                crate::file::inotify::moved(&new_dir, &new_name, &old_dir, &old_name, &other);
+            } else if other.inode() != loc.inode() {
+                let last = other.is_dir() || other.metadata().is_ok_and(|m| m.nlink == 0);
+                crate::file::inotify::deleted(None, &other, &new_name, last);
+            }
+        }
+    }
     dnotify::renamed(
         &old_dir,
         &new_dir,

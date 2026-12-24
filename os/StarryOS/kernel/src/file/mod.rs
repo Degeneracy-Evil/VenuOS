@@ -44,8 +44,8 @@ use axpoll::Pollable;
 use downcast_rs::{DowncastSync, impl_downcast};
 use flatten_objects::FlattenObjects;
 use linux_raw_sys::general::{
-    O_ACCMODE, O_PATH, O_RDONLY, O_RDWR, O_WRONLY, RLIMIT_NOFILE, STATX_ATTR_MOUNT_ROOT,
-    STATX_BASIC_STATS, stat, statx, statx_timestamp,
+    O_PATH, O_RDONLY, O_WRONLY, RLIMIT_NOFILE, STATX_ATTR_MOUNT_ROOT, STATX_BASIC_STATS, stat,
+    statx, statx_timestamp,
 };
 
 pub(crate) use self::mount_table::{MountTableFile, notify_mount_namespace_changed};
@@ -932,20 +932,6 @@ fn fd_tables_contain_file(file: &Arc<dyn FileLike>) -> bool {
     })
 }
 
-fn notify_close_write(fd: &FileDescriptor) {
-    let access = fd.inner.open_flags() & O_ACCMODE;
-    let filesystem_backed = fd.inner.is::<File>()
-        || fd
-            .inner
-            .downcast_ref::<Pipe>()
-            .and_then(Pipe::named_file)
-            .is_some();
-    if (access == O_WRONLY || access == O_RDWR) && filesystem_backed {
-        let path = fd.inner.path();
-        inotify::notify_close_write_path(path.as_ref());
-    }
-}
-
 /// Close-time advisory-lock cleanup (the kernel side of POSIX
 /// "close-eats-locks", plus OFD release-on-last-close):
 ///
@@ -969,7 +955,6 @@ pub fn release_locks_on_close(fd: FileDescriptor) {
     // all of which funnel through here. This is where an mq descriptor drops a
     // matching `mq_notify` registration (`mqueue_flush_file`).
     fd.inner.on_close(owner);
-    notify_close_write(&fd);
     if let Some(k) = key {
         crate::syscall::release_inode_posix_locks(owner, k);
         if cfg!(feature = "venuos-close-flock-scan") {

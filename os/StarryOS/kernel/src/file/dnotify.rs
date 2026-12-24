@@ -106,6 +106,17 @@ pub(super) fn close(dir: &Directory, owner: PidIdentityId) {
 }
 
 pub(crate) fn child(loc: &Location, event: u32) {
+    use linux_raw_sys::general::{IN_ACCESS, IN_ATTRIB, IN_CREATE, IN_MODIFY};
+    super::inotify::change(
+        loc,
+        match event {
+            ACCESS => IN_ACCESS,
+            MODIFY => IN_MODIFY,
+            CREATE => IN_CREATE,
+            ATTRIB => IN_ATTRIB,
+            _ => return,
+        },
+    );
     if ACTIVE.load(Ordering::Acquire)
         && let Some(parent) = loc.parent()
     {
@@ -116,9 +127,6 @@ pub(crate) fn child(loc: &Location, event: u32) {
 /// An attribute change names the entry in its parent and also the watched
 /// directory itself. Moves do not have this second DN_ATTRIB event.
 pub(crate) fn attrib(loc: &Location) {
-    if !ACTIVE.load(Ordering::Acquire) {
-        return;
-    }
     child(loc, ATTRIB);
     if loc.node_type() == axfs_ng_vfs::NodeType::Directory {
         notify(loc, ATTRIB);

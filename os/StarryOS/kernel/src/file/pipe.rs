@@ -1468,7 +1468,7 @@ impl FileLike for Pipe {
             && bytes > 0
             && let Some(file) = self.named_file()
         {
-            super::inotify::notify_modify_path(file.path().as_ref());
+            super::inotify::change(file.inner().location(), linux_raw_sys::general::IN_MODIFY);
         }
         result
     }
