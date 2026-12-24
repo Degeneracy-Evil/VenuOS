@@ -219,7 +219,7 @@ impl DeviceOps for RootBlk {
     }
 }
 
-struct Zero;
+pub(crate) struct Zero;
 
 impl DeviceOps for Zero {
     fn read_at(&self, buf: &mut [u8], _offset: u64) -> VfsResult<usize> {

@@ -171,6 +171,7 @@ bitflags::bitflags! {
         const NORESERVE = MAP_NORESERVE;
         /// Allocation is for a stack.
         const STACK = MAP_STACK;
+        const GROWSDOWN = MAP_GROWSDOWN;
         /// Huge page
         const HUGE = MAP_HUGETLB;
         /// Huge page 1g size
@@ -372,6 +373,27 @@ pub fn sys_mmap(
                 memfd_check_write_seal(fl)?;
             }
         }
+    }
+
+    // /dev/zero supplies anonymous pages. Its zero length is not an EOF
+    // boundary, and each shared mapping creates a distinct shmem object.
+    let zero = file
+        .as_ref()
+        .and_then(|f| f.downcast_ref::<crate::file::File>())
+        .filter(|f| f.inner().location().node_type() == axfs_ng_vfs::NodeType::CharacterDevice)
+        .filter(|f| {
+            f.inner()
+                .location()
+                .entry()
+                .downcast::<Device>()
+                .is_ok_and(|dev| dev.inner().as_any().is::<crate::pseudofs::dev::Zero>())
+        });
+    let zero_readonly = map_type == MmapFlags::SHARED
+        && zero.is_some_and(|f| !f.inner().flags().contains(FileFlags::WRITE));
+    let file = if zero.is_some() { None } else { file };
+    let grow_down = map_flags.contains(MmapFlags::GROWSDOWN);
+    if grow_down && (!anonymous || map_type != MmapFlags::PRIVATE || page_size != PAGE_SIZE_4K) {
+        return Err(StarryError::InvalidInput);
     }
 
     let start = if map_flags.intersects(MmapFlags::FIXED | MmapFlags::FIXED_NOREPLACE) {
@@ -833,13 +855,17 @@ pub fn sys_mmap(
         )
         && reported_mapping_flags.contains(MappingFlags::READ | MappingFlags::WRITE)
         && !reported_mapping_flags.contains(MappingFlags::EXECUTE);
-    let maximum_mapping_flags = maximum_mapping_flags_for_backend(&backend, mapping_flags);
+    let mut maximum_mapping_flags = maximum_mapping_flags_for_backend(&backend, mapping_flags);
+    if zero_readonly {
+        maximum_mapping_flags.remove(MappingFlags::WRITE);
+    }
     let permissions = crate::mm::MappingPermissions {
         current: mapping_flags,
         reported: reported_mapping_flags,
         maximum: maximum_mapping_flags,
     };
     let appended = anonymous
+        && !grow_down
         && map_type == MmapFlags::PRIVATE
         && page_size == PAGE_SIZE_4K
         && !replace_existing
@@ -850,6 +876,10 @@ pub fn sys_mmap(
     if !appended {
         let mut publication =
             MappingPublication::mmap(replace_existing, lock_mode, mapping_memlock_limit);
+        if grow_down {
+            publication = publication
+                .with_grow_down(start.checked_add(length).ok_or(StarryError::InvalidInput)?);
+        }
         if optional_prefault {
             publication = publication.with_optional_prefault();
         }
@@ -1545,6 +1575,9 @@ pub fn sys_madvise(
                 break;
             };
             saw_gap |= fragment.gap_before;
+            if fragment.is_locked() {
+                return Err(StarryError::InvalidInput);
+            }
             let Some(file_mapping) = fragment.shared_file().cloned() else {
                 return Err(StarryError::InvalidInput);
             };

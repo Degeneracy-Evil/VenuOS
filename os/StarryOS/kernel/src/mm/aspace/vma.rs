@@ -325,7 +325,8 @@ pub(crate) struct VmaAdvicePolicy {
     access_pattern: VmaAccessPattern,
     dont_fork: bool,
     wipe_on_fork: bool,
-    dont_dump: bool,
+    pub(super) dont_dump: bool,
+    pub(super) grow_down_top: Option<VirtAddr>,
 }
 
 impl VmaAdvicePolicy {
@@ -334,6 +335,7 @@ impl VmaAdvicePolicy {
         dont_fork: false,
         wipe_on_fork: false,
         dont_dump: false,
+        grow_down_top: None,
     };
 
     pub const fn dont_fork(self) -> bool {

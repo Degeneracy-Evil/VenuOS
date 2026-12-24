@@ -685,6 +685,23 @@ fn filesystem_uses_unbounded_page_cache(name: &str) -> bool {
 }
 
 impl CachedFile {
+    /// Sample Linux kpageflags for a contiguous PFN window. Retain the
+    /// registry snapshot separately so no registry lock nests a page lock.
+    pub fn collect_page_flags(first: usize, flags: &mut [u64]) {
+        for file in reclaim::snapshot_cached_files() {
+            let pages = file.page_cache.lock();
+            for (_, page) in pages.iter() {
+                if let Ok(addr) = page.paddr()
+                    && let Some(word) = flags.get_mut((addr / 4096).wrapping_sub(first))
+                {
+                    *word |= 1 << 3; // KPF_UPTODATE
+                    *word |= (page.dirty as u64) << 4;
+                    *word |= (page.under_writeback() as u64) << 8;
+                }
+            }
+        }
+    }
+
     /// Returns an existing cached file for `location`, or creates a new one.
     pub fn get_or_create(location: Location) -> VfsResult<Self> {
         let in_memory = filesystem_uses_unbounded_page_cache(location.filesystem().name());

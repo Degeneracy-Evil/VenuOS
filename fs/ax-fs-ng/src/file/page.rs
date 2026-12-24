@@ -145,6 +145,10 @@ impl PageCache {
         self.dirty_generation = self.dirty_generation.wrapping_add(1);
     }
 
+    pub(super) fn under_writeback(&self) -> bool {
+        self.writeback != WritebackState::Idle
+    }
+
     pub(super) fn begin_writeback(&mut self) -> VfsResult<()> {
         if self.writeback != WritebackState::Idle {
             return Err(VfsError::ResourceBusy);

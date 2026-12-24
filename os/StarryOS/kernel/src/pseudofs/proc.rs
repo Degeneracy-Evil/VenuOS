@@ -1564,6 +1564,50 @@ impl ProcMemFile {
     }
 }
 
+struct ProcKpageflags;
+
+impl DirectRwFsFileOps for ProcKpageflags {
+    fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
+        use ax_runtime::hal::mem::{MemRegionFlags, memory_regions};
+
+        let user = current_user_task();
+        let thread = user.as_thread();
+        if !thread.cred().has_cap_sys_admin()
+            || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+        {
+            return Err(VfsError::PermissionDenied);
+        }
+        if !offset.is_multiple_of(8) || !buf.len().is_multiple_of(8) {
+            return Err(VfsError::InvalidInput);
+        }
+        let max_pfn = memory_regions()
+            .filter(|r| r.flags.contains(MemRegionFlags::FREE))
+            .map(|r| (r.paddr.as_usize() + r.size) / 4096)
+            .max()
+            .unwrap_or(0);
+        let first = (offset / 8) as usize;
+        let count = max_pfn.saturating_sub(first).min(buf.len() / 8).min(4096);
+        if count == 0 {
+            return Ok(0);
+        }
+        // Sample cache and address spaces independently. Never fault in a
+        // frame or hold two address-space locks for a diagnostic read.
+        let mut flags = vec![0u64; count];
+        ax_fs_ng::vfs::CachedFile::collect_page_flags(first, &mut flags);
+        let mut seen = alloc::collections::BTreeSet::new();
+        for task in tasks() {
+            let proc = &task.as_thread().proc_data;
+            if seen.insert(proc.proc.pid())
+                && let Ok(pin) = proc.pin_aspace()
+            {
+                pin.lock().collect_page_flags(first, &mut flags);
+            }
+        }
+        buf[..count * 8].copy_from_slice(flags.as_slice().as_bytes());
+        Ok(count * 8)
+    }
+}
+
 struct ProcPagemap(ProcMemFile);
 
 impl DirectRwFsFileOps for ProcPagemap {
@@ -1654,6 +1698,7 @@ impl SimpleDirOps for ThreadDir {
                 "maps",
                 "smaps",
                 "pagemap",
+                "coredump_filter",
                 "mem",
                 "auxv",
                 "mounts",
@@ -1781,6 +1826,38 @@ impl SimpleDirOps for ThreadDir {
                 )
                 .into()
             }
+            "coredump_filter" => SimpleFile::new_sysctl(
+                fs,
+                RwFile::new(move |req| {
+                    let process = &task.as_thread().proc_data;
+                    let pin = process.pin_aspace().map_err(VfsError::from)?;
+                    match req {
+                        SimpleFileOperation::Read => {
+                            Ok(Some(format!("{:08x}\n", pin.lock().coredump_filter)))
+                        }
+                        SimpleFileOperation::Write(data) => {
+                            let user = current_user_task();
+                            if !Arc::ptr_eq(process, &user.as_thread().proc_data) {
+                                return Err(VfsError::PermissionDenied);
+                            }
+                            let text = core::str::from_utf8(data)
+                                .map_err(|_| VfsError::InvalidInput)?
+                                .trim();
+                            let n = if let Some(hex) = text.strip_prefix("0x") {
+                                u32::from_str_radix(hex, 16)
+                            } else if text.starts_with('0') {
+                                u32::from_str_radix(text, 8)
+                            } else {
+                                text.parse()
+                            }
+                            .map_err(|_| VfsError::InvalidInput)?;
+                            pin.lock().coredump_filter = n & 0x1ff;
+                            Ok(None)
+                        }
+                    }
+                }),
+            )
+            .into(),
             "pagemap" => SpecialFsFile::new_regular_with_perm(
                 fs,
                 ProcPagemap(ProcMemFile {
@@ -2462,6 +2539,14 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         SimpleFile::new_regular(fs.clone(), || Ok(render_diskstats())),
     );
     root.add(
+        "kpageflags",
+        SpecialFsFile::new_regular_with_perm(
+            fs.clone(),
+            ProcKpageflags,
+            NodePermission::from_bits_truncate(0o400),
+        ),
+    );
+    root.add(
         "meminfo",
         SimpleFile::new_regular(fs.clone(), || Ok(render_meminfo())),
     );
@@ -2694,7 +2779,30 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
             );
             kernel.add(
                 "core_pattern",
-                SimpleFile::new_regular(fs.clone(), || Ok("core.%p\n")),
+                SimpleFile::new_sysctl(
+                    fs.clone(),
+                    RwFile::new(|req| match req {
+                        SimpleFileOperation::Read => {
+                            Ok(Some(format!("{}\n", crate::syscall::core_pattern())))
+                        }
+                        SimpleFileOperation::Write(data) => {
+                            let user = current_user_task();
+                            let thread = user.as_thread();
+                            if !thread.cred().has_cap_sys_admin()
+                                || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+                            {
+                                return Err(VfsError::OperationNotPermitted);
+                            }
+                            let name = core::str::from_utf8(data)
+                                .map_err(|_| VfsError::InvalidInput)?
+                                .trim_end_matches('\n');
+                            if !crate::syscall::set_core_pattern(name) {
+                                return Err(VfsError::InvalidInput);
+                            }
+                            Ok(None)
+                        }
+                    }),
+                ),
             );
             kernel.add(
                 "printk",

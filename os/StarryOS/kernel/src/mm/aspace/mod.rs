@@ -410,6 +410,11 @@ impl MappingPublication {
         }
     }
 
+    pub(crate) const fn with_grow_down(mut self, top: VirtAddr) -> Self {
+        self.advice_policy.grow_down_top = Some(top);
+        self
+    }
+
     /// Tries eager allocation before the original lazy mapping transaction.
     /// Only an unpublished, fully rolled-back NoMemory failure can fall back.
     pub(crate) const fn with_optional_prefault(mut self) -> Self {
@@ -766,6 +771,7 @@ pub struct AddrSpace {
     /// VMA/PTE mutation.  This is the Rust equivalent of Linux `mm->start_brk`
     /// and `mm->brk`, not a process-side mirror.
     heap: HeapState,
+    pub(crate) coredump_filter: u32,
     executable_data: ExecutableDataLayout,
     /// The main image remains write-protected until this MM is retired.
     executable_file: Option<Arc<ax_fs_ng::file::ExecutableFile>>,
@@ -999,6 +1005,110 @@ impl AddrSpace {
     /// the immutable VMA snapshot to distinguish that from an invalid VA.
     pub(crate) fn resident_span(&self, vaddr: VirtAddr) -> Option<usize> {
         self.pt.query(vaddr).ok().map(|(_, _, size)| size)
+    }
+
+    /// Visit only resident, dumpable user pages. This walks the slot tree
+    /// instead of iterating large sparse reservations at fatal signal time.
+    pub(crate) fn for_each_dump_page(
+        &self,
+        mut visit: impl FnMut(VirtAddr, MappingFlags, VmaId) -> bool,
+    ) {
+        for slot in self.mapping_slots.values() {
+            if slot.state() != SlotState::Present || slot.resident_kind().is_none() {
+                continue;
+            }
+            let Some(vma) = self.vma_root.lookup_entry_ref(slot.va) else {
+                continue;
+            };
+            let vma = vma.snapshot();
+            if vma.advice_policy.dont_dump || !vma.flags().contains(MappingFlags::USER) {
+                continue;
+            }
+            let kind = match *vma.group.source {
+                MappingSource::Linear(_) => continue,
+                MappingSource::External(_) => 1,
+                MappingSource::Anonymous(_) => 0,
+                MappingSource::File(source) if source.shared => 3,
+                MappingSource::File(_) if slot.resident_kind() == Some(RssKind::Anon) => 0,
+                MappingSource::File(_) => 2,
+            };
+            let Some(size) = PAGE_SIZE_4K.checked_shl(slot.page_order.get().into()) else {
+                continue;
+            };
+            let bit = if size > PAGE_SIZE_4K && kind < 2 {
+                kind + 5
+            } else {
+                kind
+            };
+            if self.coredump_filter & (1 << bit) == 0 {
+                // Bit 4 includes the first file page only for ELF images.
+                if kind != 2
+                    || self.coredump_filter & 16 == 0
+                    || slot.va != vma.start()
+                    || vma.source_offset.get() != 0
+                {
+                    continue;
+                }
+                let mut magic = [0; 4];
+                if self.read(slot.va, &mut magic).is_err() || magic != *b"\x7fELF" {
+                    continue;
+                }
+                if !visit(slot.va, vma.reported_flags(), vma.id) {
+                    break;
+                }
+                continue;
+            }
+            for delta in
+                (0..size.min(vma.end().as_usize() - slot.va.as_usize())).step_by(PAGE_SIZE_4K)
+            {
+                if !visit(slot.va + delta, vma.reported_flags(), vma.id) {
+                    return;
+                }
+            }
+        }
+    }
+
+    pub(crate) fn read_dump_page(&self, va: VirtAddr, id: VmaId, data: &mut [u8]) -> bool {
+        if !self
+            .vma_root
+            .lookup_entry_ref(va)
+            .is_some_and(|v| v.snapshot().id == id && !v.snapshot().advice_policy.dont_dump)
+        {
+            return false;
+        }
+        self.read(va, data).is_ok()
+    }
+
+    /// Snapshot the mapped, anonymous and THP bits for resident RAM only.
+    pub(crate) fn collect_page_flags(&self, first: usize, flags: &mut [u64]) {
+        let end = first.saturating_add(flags.len());
+        for slot in self.mapping_slots.values() {
+            if slot.state() != SlotState::Present {
+                continue;
+            }
+            let (Some(base), Some(kind)) = (slot.mapped_paddr(), slot.resident_kind()) else {
+                continue;
+            };
+            let start = base.as_usize() / PAGE_SIZE_4K;
+            let Some(pages) = 1usize.checked_shl(slot.page_order.get().into()) else {
+                continue;
+            };
+            let lo = first.max(start);
+            let hi = end.min(start.saturating_add(pages));
+            if lo >= hi {
+                continue;
+            }
+            let mut bits = (1u64 << 11) | (1 << 3);
+            if matches!(kind, RssKind::Anon) {
+                bits |= 1 << 12;
+            }
+            if pages > 1 && matches!(kind, RssKind::Anon) {
+                bits |= 1 << 22;
+            }
+            for word in &mut flags[lo - first..hi - first] {
+                *word |= bits;
+            }
+        }
     }
 
     /// Read-only Linux pagemap view. Never faults in memory or reveals
@@ -1736,6 +1846,7 @@ impl AddrSpace {
             future_lock: VmaLockMode::Unlocked,
             vma_root: Arc::new(VmaMap::default()),
             heap: HeapState::new(USER_HEAP_BASE),
+            coredump_filter: 0x33,
             executable_data: ExecutableDataLayout::default(),
             executable_file: None,
             pt: PageTable::new(PagingAllocator).map_err(|_| StarryError::NoMemory)?,
@@ -6773,6 +6884,67 @@ impl AddrSpace {
         Ok(policy_size)
     }
 
+    /// Grow a private anonymous stack only through a hole immediately
+    /// below it. Keep a guard gap to the preceding accessible mapping.
+    fn grow_down_on_fault(&mut self, addr: VirtAddr, access: PageFaultFlags) -> bool {
+        if !self.layout.range().contains(addr) {
+            return false;
+        }
+        let start = addr.align_down_4k();
+        let Some(stack) = self.vma_root.iter().find(|v| v.start() > start) else {
+            return false;
+        };
+        let Some(top) = stack.advice_policy.grow_down_top else {
+            return false;
+        };
+        if !stack.flags().contains(MappingFlags::from(access)) || top <= stack.start() {
+            return false;
+        }
+        let Ok(Some(current)) = crate::task::try_current_user_task() else {
+            return false;
+        };
+        let thread = current.as_thread();
+        let limit = thread
+            .proc_data
+            .rlimit_current(linux_raw_sys::general::RLIMIT_STACK);
+        if (top - start) as u64 > limit {
+            return false;
+        }
+        let guard = VirtAddr::from(start.as_usize().saturating_sub(256 * PAGE_SIZE_4K));
+        if self.vma_root.iter().any(|v| {
+            v.end() > guard
+                && v.start() < start
+                && v.flags()
+                    .intersects(MappingFlags::READ | MappingFlags::WRITE | MappingFlags::EXECUTE)
+        }) {
+            return false;
+        }
+        let lock_limit = stack.lock_mode.is_locked().then(|| {
+            MemlockLimit::for_mapping(
+                thread
+                    .proc_data
+                    .rlimit_current(linux_raw_sys::general::RLIMIT_MEMLOCK),
+                thread.cred().has_cap_ipc_lock(),
+            )
+        });
+        let mut publication = MappingPublication::mmap(false, stack.lock_mode, lock_limit);
+        publication.advice_policy = stack.advice_policy;
+        publication.huge_page_advice = stack.huge_page_advice;
+        self.map_with_permissions_publication(
+            start,
+            stack.start() - start,
+            MappingPermissions {
+                current: stack.flags(),
+                reported: stack.reported_flags(),
+                maximum: stack.max_flags(),
+            },
+            stack.lock_mode == VmaLockMode::Locked,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            publication,
+        )
+        .is_ok()
+    }
+
     #[inline(always)]
     fn plan_page_fault(
         &self,
@@ -7766,6 +7938,7 @@ impl AddrSpace {
         // structured source -> cloned-address-space nesting.
         let mut guard = new_aspace.lock_nested(CLONED_ADDR_SPACE_LOCK_SUBCLASS);
         guard.heap = self.heap;
+        guard.coredump_filter = self.coredump_filter;
         guard.executable_data = self.executable_data;
         guard.executable_file = self.executable_file.clone();
         let mut child_memfd_deltas = Vec::new();

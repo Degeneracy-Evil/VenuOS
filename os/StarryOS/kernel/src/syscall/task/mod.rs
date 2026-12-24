@@ -2,7 +2,7 @@ mod clone;
 mod clone3;
 mod core_dump;
 mod ctl;
-pub(crate) use core_dump::write_core_dump;
+pub(crate) use core_dump::{write_core_dump, core_pattern, set_core_pattern};
 mod execve;
 mod exit;
 mod job;

@@ -1059,7 +1059,12 @@ impl MmPin {
                 }
             }
             let mode = self.0.transparent_huge_page_mode();
-            let plan = aspace.plan_page_fault(vaddr, access_flags, mode);
+            let mut plan = aspace.plan_page_fault(vaddr, access_flags, mode);
+            if matches!(plan, Err(FaultResult::Unmapped))
+                && aspace.grow_down_on_fault(vaddr, access_flags)
+            {
+                plan = aspace.plan_page_fault(vaddr, access_flags, mode);
+            }
             #[cfg(feature = "venuos-fault-around")]
             let plan = plan.map(|plan| {
                 let window = if available >= ax_runtime::hal::mem::total_ram_size() / 8 {
