@@ -6,14 +6,6 @@ use linux_raw_sys::{
     general::*,
 };
 
-// Permission bits
-const USER_READ: u32 = 0o400;
-const USER_WRITE: u32 = 0o200;
-const GROUP_READ: u32 = 0o040;
-const GROUP_WRITE: u32 = 0o020;
-const OTHER_READ: u32 = 0o004;
-const OTHER_WRITE: u32 = 0o002;
-
 /// Data structure used to pass permission information to IPC operations.
 #[repr(C)]
 #[derive(Clone, Copy, AnyBitPattern, bytemuck::NoUninit)]
@@ -43,6 +35,30 @@ pub struct IpcPerm {
 }
 
 impl IpcPerm {
+    pub(crate) fn check(&self, cred: &crate::task::Cred, requested: u32) -> crate::StarryResult {
+        let shift = if cred.euid == self.uid || cred.euid == self.cuid {
+            6
+        } else if cred.in_group(self.gid) || cred.in_group(self.cgid) {
+            3
+        } else {
+            0
+        };
+        let need = (requested | (requested >> 3) | (requested >> 6)) & 7;
+        if (self.mode >> shift) & need == need || cred.has_cap(CAP_IPC_OWNER) {
+            Ok(())
+        } else {
+            Err(crate::StarryError::PermissionDenied)
+        }
+    }
+
+    pub(crate) fn owner(&self, cred: &crate::task::Cred) -> crate::StarryResult {
+        if cred.euid == self.uid || cred.euid == self.cuid || cred.has_cap_sys_admin() {
+            Ok(())
+        } else {
+            Err(crate::StarryError::OperationNotPermitted)
+        }
+    }
+
     /// Applies the fields that Linux permits userspace to change via IPC_SET.
     pub(crate) fn update_from_user(&mut self, requested: &Self) {
         const PERMISSION_BITS: __kernel_mode_t = 0o777;
@@ -50,26 +66,5 @@ impl IpcPerm {
         self.uid = requested.uid;
         self.gid = requested.gid;
         self.mode = (self.mode & !PERMISSION_BITS) | (requested.mode & PERMISSION_BITS);
-    }
-}
-
-// add a helper function to check IPC permissions
-pub(crate) fn has_ipc_permission(
-    perm: &IpcPerm,
-    current_uid: u32,
-    current_gid: u32,
-    is_write: bool,
-) -> bool {
-    // root user has all permissions
-    if current_uid == 0 {
-        return true;
-    }
-
-    if perm.uid == current_uid {
-        (perm.mode & if is_write { USER_WRITE } else { USER_READ }) != 0
-    } else if perm.gid == current_gid {
-        (perm.mode & if is_write { GROUP_WRITE } else { GROUP_READ }) != 0
-    } else {
-        (perm.mode & if is_write { OTHER_WRITE } else { OTHER_READ }) != 0
     }
 }

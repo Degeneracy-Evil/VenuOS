@@ -11,13 +11,11 @@ use core::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use ax_runtime::hal::time::wall_time;
 use bytemuck::{AnyBitPattern, NoUninit};
-use linux_raw_sys::general::CAP_IPC_OWNER;
 
-use super::IpcPerm;
+use super::{IpcPerm, now};
 use crate::{
-    Errno, StarryError, StarryResult,
+    StarryError, StarryResult,
     sync::Mutex,
     task::{Cred, PidSnapshot, Thread, UserTaskRef, WaitQueue},
 };
@@ -31,10 +29,6 @@ pub(crate) const SEMOPM: usize = 500;
 pub(crate) const SEMVMX: i32 = 32767;
 const SEM_UNDO: i16 = 0x1000;
 const IPC_NOWAIT: i16 = 0o4000;
-
-pub(crate) fn now() -> i64 {
-    wall_time().as_secs() as i64
-}
 
 #[repr(C)]
 #[derive(Clone, Copy, AnyBitPattern, NoUninit)]
@@ -88,29 +82,13 @@ pub(crate) struct SetState {
 
 impl SetState {
     pub fn access(&self, cred: &Cred, read: bool, write: bool) -> StarryResult {
-        let p = &self.stat.perm;
-        let shift = if cred.euid == p.uid || cred.euid == p.cuid {
-            6
-        } else if cred.in_group(p.gid) || cred.in_group(p.cgid) {
-            3
-        } else {
-            0
-        };
-        let need = (u32::from(read) << 2) | (u32::from(write) << 1);
-        if (p.mode >> shift) & need == need || cred.has_cap(CAP_IPC_OWNER) {
-            Ok(())
-        } else {
-            Err(StarryError::PermissionDenied)
-        }
+        self.stat
+            .perm
+            .check(cred, (u32::from(read) << 2) | (u32::from(write) << 1))
     }
 
     pub fn owner(&self, cred: &Cred) -> StarryResult {
-        let p = &self.stat.perm;
-        if cred.euid == p.uid || cred.euid == p.cuid || cred.has_cap_sys_admin() {
-            Ok(())
-        } else {
-            Err(StarryError::OperationNotPermitted)
-        }
+        self.stat.perm.owner(cred)
     }
 }
 
@@ -154,13 +132,24 @@ impl Registry {
             .ok_or(StarryError::InvalidInput)
     }
 
-    pub fn create(&mut self, key: i32, mode: u32, count: usize, cred: &Cred) -> StarryResult<i32> {
-        let index = (0..SEMMNI as i32)
-            .find(|idx| !self.sets.contains_key(idx))
-            .ok_or(Errno::ENOSPC)?;
-        let seq = self.sequence;
-        self.sequence = self.sequence.wrapping_add(1);
-        let id = (i32::from(seq) << 15) | index;
+    pub fn create(
+        &mut self,
+        task: &UserTaskRef,
+        key: i32,
+        mode: u32,
+        count: usize,
+        cred: &Cred,
+    ) -> StarryResult<i32> {
+        let id = super::allocate_id(
+            task,
+            super::SEM_IDS,
+            self.sets.len(),
+            SEMMNI,
+            &mut self.sequence,
+            |index| self.sets.contains_key(&index),
+        )?;
+        let index = id & 0x7fff;
+        let seq = (id >> 15) as u16;
         let stat = SemStat {
             perm: IpcPerm {
                 key,

@@ -20,14 +20,22 @@ const SHM_INFO: i32 = 14;
 
 #[cfg(all(test, not(axtest)))]
 fn ipc_permission_and_constants_rules_hold_for_test() -> bool {
-    use crate::ipc::{IpcPerm, has_ipc_permission};
+    use crate::{ipc::IpcPerm, task::Cred};
     const {
         assert!(IPC_PRIVATE == 0);
         assert!(IPC_CREAT == 0o1000);
         assert!(IPC_EXCL == 0o2000);
     }
 
-    // Test has_ipc_permission logic
+    let has_ipc_permission = |p: &IpcPerm, uid, gid, write| {
+        let mut cred = Cred::root();
+        cred.euid = uid;
+        cred.egid = gid;
+        if uid != 0 {
+            cred.cap_effective = 0;
+        }
+        p.check(&cred, if write { 2 } else { 4 }).is_ok()
+    };
     let perm = IpcPerm {
         key: 0,
         uid: 1000,

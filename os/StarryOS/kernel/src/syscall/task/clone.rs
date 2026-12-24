@@ -360,6 +360,7 @@ impl CloneArgs {
             .transpose()?;
         let mut clone_transaction = CloneTransaction::new(identity.clone());
         let mut prepared_fork = None;
+        let mut inherited_shm = None;
 
         let child_kind = if flags.contains(CloneFlags::THREAD) {
             ax_cgroup::CgroupChildKind::Thread
@@ -449,7 +450,15 @@ impl CloneArgs {
                 let parent_mm = old_proc_data.pin_aspace()?;
                 #[cfg(feature = "venuos-fault-metrics")]
                 let try_clone_timer = Timer::start();
-                let aspace = parent_mm.lock().try_clone()?;
+                let aspace = {
+                    let mut parent = parent_mm.lock();
+                    let child = parent.try_clone()?;
+                    inherited_shm = crate::ipc::shm::ForkAttachments::prepare(
+                        old_proc_data.identity().id(),
+                        identity.id(),
+                    );
+                    child
+                };
                 #[cfg(feature = "venuos-fault-metrics")]
                 if let Some(timer) = try_clone_timer {
                     timer.finish(Stage::CloneAspaceTryClone, prof_key);
@@ -766,6 +775,9 @@ impl CloneArgs {
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = cgroup_commit_timer {
             timer.finish(Stage::ClonePublishCgroup, prof_key);
+        }
+        if let Some(shm) = inherited_shm {
+            shm.commit();
         }
         clone_transaction.commit();
         // Publish the edge while the child's start gate still prevents any

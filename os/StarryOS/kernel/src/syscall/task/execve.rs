@@ -414,6 +414,9 @@ fn do_execve(
         |old_memory| old_memory.retire(),
     );
 
+    let identity = proc_data.identity();
+    crate::ipc::shm::release_attachments(identity.id(), Some(identity.snapshot()));
+
     // PR_SET_KEEPCAPS is deliberately not inherited by a new executable
     // image. Do this only after crossing the point of no return so a failed
     // exec leaves the caller's credential state untouched.

@@ -17,6 +17,11 @@ pub static ROOT_IPC_NS: ax_lazyinit::LazyLock<Arc<RawSpinLock<IpcNamespace>>> =
 /// IPC namespaces cannot access each other's IPC resources.
 pub struct IpcNamespace {
     pub ns_id: u64,
+    pub(crate) messages: Arc<crate::sync::Mutex<crate::ipc::msg::Registry>>,
+    pub(crate) msgmni: usize,
+    pub(crate) shmmax: usize,
+    pub(crate) shmmni: usize,
+    pub(crate) next_ids: [i32; 3],
     pub(crate) semaphores: Arc<crate::sync::Mutex<crate::ipc::sem::Registry>>,
     pub(crate) mqueue: Arc<crate::ipc::mqueue::MqNamespace>,
 }
@@ -24,6 +29,11 @@ pub struct IpcNamespace {
 impl IpcNamespace {
     pub fn new_root() -> Self {
         Self {
+            messages: Arc::new(crate::sync::Mutex::new(Default::default())),
+            msgmni: crate::ipc::msg::MSGMNI,
+            shmmax: crate::ipc::shm::SHMMAX,
+            shmmni: crate::ipc::shm::SHMMNI,
+            next_ids: [-1; 3],
             semaphores: Arc::new(crate::sync::Mutex::new(Default::default())),
             mqueue: Arc::new(crate::ipc::mqueue::MqNamespace::new()),
             ns_id: NEXT_IPC_NS_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed),

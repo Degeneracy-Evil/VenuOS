@@ -58,7 +58,7 @@ pub fn sys_semget(
     if count == 0 {
         return Err(StarryError::InvalidInput);
     }
-    Ok(table.create(key, flags as u32, count, &cred)? as isize)
+    Ok(table.create(current, key, flags as u32, count, &cred)? as isize)
 }
 
 pub fn sys_semctl(
@@ -203,7 +203,7 @@ pub fn sys_semctl(
         }
         _ => return Err(StarryError::InvalidInput),
     }
-    state.stat.ctime = sem::now();
+    state.stat.ctime = crate::ipc::now();
     drop(state);
     set.wake();
     Ok(0)

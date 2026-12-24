@@ -2508,6 +2508,31 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
     root.add("sysvipc", {
         let mut ipc = DirMapping::new();
         ipc.add(
+            "shm",
+            SimpleFile::new_regular(fs.clone(), || {
+                let task = current_user_task();
+                let thread = task.as_thread();
+                let ns_id = thread
+                    .proc_data
+                    .namespace_snapshot()
+                    .ipc_ns
+                    .lock_irqsave()
+                    .ns_id;
+                let observer = thread.active_pid_namespace().id();
+                Ok(crate::ipc::shm::SHM_MANAGER.lock().render(ns_id, observer))
+            }),
+        );
+        ipc.add(
+            "msg",
+            SimpleFile::new_regular(fs.clone(), || {
+                let task = current_user_task();
+                let view = task.as_thread().active_pid_namespace().id();
+                Ok(crate::ipc::msg::Registry::for_task(&task)
+                    .lock()
+                    .render(view))
+            }),
+        );
+        ipc.add(
             "sem",
             SimpleFile::new_regular(fs.clone(), || {
                 Ok(crate::ipc::sem::Registry::for_task(&current_user_task())
@@ -2530,6 +2555,106 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                     Ok(format!("{}\n", crate::kmod::taint_flags()))
                 }),
             );
+            for (name, kind) in [
+                ("msg_next_id", crate::ipc::MSG_IDS),
+                ("sem_next_id", crate::ipc::SEM_IDS),
+                ("shm_next_id", crate::ipc::SHM_IDS),
+            ] {
+                kernel.add(
+                    name,
+                    SimpleFile::new_sysctl(
+                        fs.clone(),
+                        RwFile::new(move |req| {
+                            let task = current_user_task();
+                            let thread = task.as_thread();
+                            let ns = thread.proc_data.namespace_snapshot();
+                            match req {
+                                SimpleFileOperation::Read => {
+                                    let id = ns.ipc_ns.lock_irqsave().next_ids[kind];
+                                    Ok(Some(format!("{id}\n")))
+                                }
+                                SimpleFileOperation::Write(data) => {
+                                    let cred = thread.cred();
+                                    if !ns.in_initial_user_ns()
+                                        || !(cred.has_cap_sys_admin()
+                                            || cred.has_cap(
+                                                linux_raw_sys::general::CAP_CHECKPOINT_RESTORE,
+                                            ))
+                                    {
+                                        return Err(VfsError::OperationNotPermitted);
+                                    }
+                                    if data.is_empty() {
+                                        return Ok(None);
+                                    }
+                                    let id = core::str::from_utf8(data)
+                                        .ok()
+                                        .and_then(|s| s.trim().parse::<i32>().ok())
+                                        .filter(|v| *v >= -1)
+                                        .ok_or(VfsError::InvalidInput)?;
+                                    ns.ipc_ns.lock_irqsave().next_ids[kind] = id;
+                                    Ok(None)
+                                }
+                            }
+                        }),
+                    ),
+                );
+            }
+            use crate::ipc::{
+                msg::{MSGMAX, MSGMNB},
+                shm::{SHMALL, SHMMAX},
+            };
+            for (name, max) in [("msgmni", 32768), ("shmmni", 32768), ("shmmax", SHMMAX)] {
+                kernel.add(
+                    name,
+                    SimpleFile::new_sysctl(
+                        fs.clone(),
+                        RwFile::new(move |req| {
+                            let task = current_user_task();
+                            let thread = task.as_thread();
+                            let ns = thread.proc_data.namespace_snapshot();
+                            match req {
+                                SimpleFileOperation::Read => {
+                                    let value = {
+                                        let ipc = ns.ipc_ns.lock_irqsave();
+                                        match name {
+                                            "shmmni" => ipc.shmmni,
+                                            "shmmax" => ipc.shmmax,
+                                            _ => ipc.msgmni,
+                                        }
+                                    };
+                                    Ok(Some(format!("{value}\n")))
+                                }
+                                SimpleFileOperation::Write(data) => {
+                                    if !thread.cred().has_cap_sys_resource() {
+                                        return Err(VfsError::OperationNotPermitted);
+                                    }
+                                    if data.is_empty() {
+                                        return Ok(None);
+                                    }
+                                    let value = core::str::from_utf8(data)
+                                        .ok()
+                                        .and_then(|s| s.trim().parse::<usize>().ok())
+                                        .filter(|v| *v <= max)
+                                        .ok_or(VfsError::InvalidInput)?;
+                                    let mut ipc = ns.ipc_ns.lock_irqsave();
+                                    match name {
+                                        "shmmni" => ipc.shmmni = value,
+                                        "shmmax" => ipc.shmmax = value,
+                                        _ => ipc.msgmni = value,
+                                    }
+                                    Ok(None)
+                                }
+                            }
+                        }),
+                    ),
+                );
+            }
+            for (name, value) in [("msgmax", MSGMAX), ("msgmnb", MSGMNB), ("shmall", SHMALL)] {
+                kernel.add(
+                    name,
+                    SimpleFile::new_regular(fs.clone(), move || Ok(format!("{value}\n"))),
+                );
+            }
             kernel.add(
                 "sem",
                 SimpleFile::new_regular(fs.clone(), || {

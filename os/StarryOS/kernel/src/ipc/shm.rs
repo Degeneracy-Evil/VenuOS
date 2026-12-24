@@ -10,11 +10,17 @@ use alloc::{
 };
 
 use ax_memory_addr::{PAGE_SIZE_4K, VirtAddr, VirtAddrRange};
-use ax_runtime::hal::{paging::MappingFlags, time::monotonic_time_nanos};
+use ax_runtime::hal::paging::MappingFlags;
 use bytemuck::AnyBitPattern;
 use linux_raw_sys::general::*;
 
 use super::IpcPerm;
+
+pub(crate) const SHMMNI: usize = 256;
+pub(crate) const SHMALL: usize = 65536;
+pub(crate) const SHMMAX: usize = SHMALL * PAGE_SIZE_4K;
+pub(crate) const LOCKED: u32 = 0o2000;
+const DEST: u32 = 0o1000;
 use crate::{
     StarryError, StarryResult,
     mm::{AddressSpaceMutationOutcome, MmPin, SharedMemoryObject},
@@ -79,7 +85,7 @@ impl ShmidDs {
             shm_segsz: size as __kernel_size_t,
             shm_atime: 0,
             shm_dtime: 0,
-            shm_ctime: 0,
+            shm_ctime: super::now(),
             shm_cpid: 0,
             shm_lpid: 0,
             shm_nattch: 0,
@@ -91,7 +97,11 @@ impl ShmidDs {
 
 /// A SysV shared-memory segment and its logical attachment records.
 pub struct ShmSegment {
-    /// Shared memory segment identifier.
+    /// Namespace-visible id. Internal attachment handles remain unique even
+    /// across setns and reuse of the same id in another IPC namespace.
+    pub public_id: i32,
+    pub locked_by: Option<u32>,
+    /// Internal registry handle.
     pub shmid: i32,
     /// Number of pages in the shared memory segment.
     pub page_num: usize,
@@ -150,6 +160,10 @@ impl ShmAttachPreparation {
                 .ok_or(StarryError::NoMemory)?;
         }
         Ok(Self { segment })
+    }
+
+    pub(crate) fn check(&self, cred: &crate::task::Cred, requested: u32) -> StarryResult {
+        self.segment.lock().shmid_ds.shm_perm.check(cred, requested)
     }
 
     /// Prepares the backing object before taking the address-space mutex.
@@ -214,21 +228,13 @@ impl ShmSegment {
         } = creation;
         let ipc_mode = (shmflg & 0o777) as u16;
 
-        let mut mapping_flags = MappingFlags::from_name("USER").unwrap();
-        if shmflg & 0o400 != 0 {
-            mapping_flags.insert(MappingFlags::READ);
-        }
-        if shmflg & 0o200 != 0 {
-            // RISC-V reserves W=1,R=0 for leaf PTEs; WRITE implies READ here so
-            // the riscv64 PTE layer can auto-correct. This is a page-table-level
-            // workaround and must NOT leak into the user-visible IPC mode.
-            mapping_flags.insert(MappingFlags::WRITE | MappingFlags::READ);
-        }
-        if shmflg & 0o100 != 0 {
-            mapping_flags.insert(MappingFlags::EXECUTE);
-        }
+        // Attach permissions come from the current ipc_perm, not the
+        // owner's mode bits at creation time. shmat narrows the mapping.
+        let mapping_flags = MappingFlags::USER | MappingFlags::READ | MappingFlags::WRITE;
 
         ShmSegment {
+            public_id: shmid,
+            locked_by: None,
             shmid,
             page_num: ax_memory_addr::align_up_4k(size) / PAGE_SIZE_4K,
             va_range: BTreeMap::new(),
@@ -266,7 +272,7 @@ impl ShmSegment {
         if size as __kernel_size_t > self.shmid_ds.shm_segsz {
             return Err(StarryError::InvalidInput);
         }
-        Ok(self.shmid as isize)
+        Ok(self.public_id as isize)
     }
 
     /// Returns VMA/legacy attachment and in-flight shmat admission references.
@@ -302,7 +308,7 @@ impl ShmSegment {
         self.va_range.entry(owner).or_default().push(va_range);
         self.shmid_ds.shm_nattch = self.shmid_ds.shm_nattch.saturating_add(1);
         self.last_operator = Some(operator);
-        self.shmid_ds.shm_atime = monotonic_time_nanos() as __kernel_time_t;
+        self.shmid_ds.shm_atime = super::now();
     }
 
     /// Detach a single attach range from this segment. Returns `false` if the
@@ -326,7 +332,7 @@ impl ShmSegment {
         }
         self.shmid_ds.shm_nattch = self.shmid_ds.shm_nattch.saturating_sub(1);
         self.last_operator = Some(operator);
-        self.shmid_ds.shm_dtime = monotonic_time_nanos() as __kernel_time_t;
+        self.shmid_ds.shm_dtime = super::now();
         true
     }
 
@@ -341,7 +347,7 @@ impl ShmSegment {
             .shm_nattch
             .saturating_sub(attach_count as __kernel_ulong_t);
         self.last_operator = Some(operator);
-        self.shmid_ds.shm_dtime = monotonic_time_nanos() as __kernel_time_t;
+        self.shmid_ds.shm_dtime = super::now();
         attach_count
     }
 }
@@ -412,6 +418,9 @@ where
 /// processes. note: this struct do not modify the struct ShmSegment, but only
 /// manage the mapping.
 pub struct ShmManager {
+    /// Namespace-local slot -> internal handle.
+    slots: BTreeMap<(u64, i32), i32>,
+    sequence: u16,
     /// (key, ns_id) <-> shm_id
     key_shmid: BiBTreeMap<(i32, u64), i32>,
     /// shm_id -> shm_inner
@@ -426,8 +435,11 @@ impl ShmManager {
             .get_inner_by_shmid(shmid, ns_id)
             .ok_or(StarryError::InvalidInput)?;
         let mut segment = segment.lock();
+        let shmid = segment.shmid;
         segment.rmid = true;
-        segment.shmid_ds.shm_ctime = monotonic_time_nanos() as __kernel_time_t;
+        segment.shmid_ds.shm_perm.mode |= DEST;
+        segment.shmid_ds.shm_perm.key = 0;
+        segment.shmid_ds.shm_ctime = super::now();
         self.make_private(shmid);
         if segment.attach_count() == 0 {
             drop(segment);
@@ -435,42 +447,122 @@ impl ShmManager {
         }
         Ok(())
     }
-    /// Counts the namespace's allocated segments without exposing registry storage.
-    pub(crate) fn segment_count(&self, ns_id: u64) -> usize {
-        self.shmid_inner
-            .values()
-            .filter(|inner| inner.lock().ns_id == ns_id)
-            .count()
+    fn slots_in(&self, ns: u64) -> impl DoubleEndedIterator<Item = (&(u64, i32), &i32)> {
+        self.slots.range((ns, 0)..=(ns, 0x7fff))
     }
 
-    /// Returns allocated segment and page counts for SHM_INFO.
-    pub(crate) fn namespace_usage(&self, ns_id: u64) -> (i32, u64) {
-        let mut used_ids = 0;
-        let mut pages = 0;
-        for inner in self.shmid_inner.values() {
-            let guard = inner.lock();
-            if guard.ns_id == ns_id {
-                used_ids += 1;
-                pages += guard.page_num as u64;
+    pub(crate) fn highest(&self, ns: u64) -> isize {
+        self.slots_in(ns)
+            .next_back()
+            .map_or(0, |((_, i), _)| *i as isize)
+    }
+
+    pub(crate) fn allocate(
+        &mut self,
+        task: &crate::task::UserTaskRef,
+        ns: u64,
+        pages: usize,
+        limit: usize,
+    ) -> StarryResult<i32> {
+        let (count, used, _) = self.namespace_usage(ns);
+        if used + pages as u64 > SHMALL as u64 {
+            return Err(crate::Errno::ENOSPC.into());
+        }
+        super::allocate_id(
+            task,
+            super::SHM_IDS,
+            count as usize,
+            limit,
+            &mut self.sequence,
+            |i| self.slots.contains_key(&(ns, i)),
+        )
+    }
+
+    pub(crate) fn namespace_usage(&self, ns: u64) -> (i32, u64, u64) {
+        let mut used = 0;
+        let mut total = 0;
+        let mut resident = 0;
+        for (_, h) in self.slots_in(ns) {
+            let seg = self.shmid_inner[h].lock();
+            used += 1;
+            total += seg.page_num as u64;
+            if seg.phys_pages.is_some() {
+                resident += seg.page_num as u64;
             }
         }
-        (used_ids, pages)
+        (used, total, resident)
     }
 
-    /// Retains the segment at a namespace-local SHM_STAT index.
     pub(crate) fn segment_at(
         &self,
-        ns_id: u64,
+        ns: u64,
         index: usize,
     ) -> Option<(i32, Arc<Mutex<ShmSegment>>)> {
-        self.shmid_inner
-            .iter()
-            .filter(|(_, inner)| inner.lock().ns_id == ns_id)
-            .nth(index)
-            .map(|(id, inner)| (*id, inner.clone()))
+        let handle = self.slots.get(&(ns, (index & 0x7fff) as i32))?;
+        let inner = self.shmid_inner.get(handle)?;
+        let id = inner.lock().public_id;
+        Some((id, inner.clone()))
     }
+
+    pub(crate) fn render(&self, ns: u64, observer: PidNamespaceId) -> alloc::string::String {
+        use core::fmt::Write;
+        let mut out = alloc::string::String::from(
+            "       key      shmid perms                  size  cpid  lpid nattch   uid   gid  \
+             cuid  cgid      atime      dtime      ctime                   rss                  \
+             swap\n",
+        );
+        for (_, h) in self.slots_in(ns) {
+            let seg = self.shmid_inner[h].lock();
+            let stat = seg.status(observer);
+            let p = stat.shm_perm;
+            let rss = if seg.phys_pages.is_some() {
+                seg.page_num * PAGE_SIZE_4K
+            } else {
+                0
+            };
+            let _ = writeln!(
+                out,
+                "{:10} {:10} {:5o} {:21} {:5} {:5} {:6} {:5} {:5} {:5} {:5} {:10} {:10} {:10} \
+                 {:21} {:21}",
+                p.key,
+                seg.public_id,
+                p.mode,
+                stat.shm_segsz,
+                stat.shm_cpid,
+                stat.shm_lpid,
+                stat.shm_nattch,
+                p.uid,
+                p.gid,
+                p.cuid,
+                p.cgid,
+                stat.shm_atime,
+                stat.shm_dtime,
+                stat.shm_ctime,
+                rss,
+                0
+            );
+        }
+        out
+    }
+
+    pub(crate) fn locked_bytes(&self, uid: u32) -> usize {
+        self.shmid_inner
+            .values()
+            .map(|seg| {
+                let seg = seg.lock();
+                if seg.locked_by == Some(uid) {
+                    seg.page_num * PAGE_SIZE_4K
+                } else {
+                    0
+                }
+            })
+            .sum()
+    }
+
     const fn new() -> Self {
         ShmManager {
+            slots: BTreeMap::new(),
+            sequence: 0,
             key_shmid: BiBTreeMap::new(),
             shmid_inner: BTreeMap::new(),
             pid_shmid_vaddr: BTreeMap::new(),
@@ -480,23 +572,28 @@ impl ShmManager {
     /// Returns the shared memory ID associated with the given key and IPC
     /// namespace.
     pub fn get_shmid_by_key(&self, key: i32, ns_id: u64) -> Option<i32> {
-        self.key_shmid.get_by_key(&(key, ns_id)).cloned()
+        let handle = self.key_shmid.get_by_key(&(key, ns_id))?;
+        Some(self.shmid_inner.get(handle)?.lock().public_id)
     }
 
     /// Returns the shared memory inner structure [`ShmSegment`] associated with
     /// the given shared memory ID, validating that it belongs to the specified
     /// IPC namespace.
     pub fn get_inner_by_shmid(&self, shmid: i32, ns_id: u64) -> Option<Arc<Mutex<ShmSegment>>> {
+        let handle = self.slots.get(&(ns_id, shmid & 0x7fff))?;
         self.shmid_inner
-            .get(&shmid)
-            .filter(|inner| inner.lock().ns_id == ns_id)
+            .get(handle)
+            .filter(|inner| inner.lock().public_id == shmid)
             .cloned()
     }
 
     /// Lookup a shm_inner by shmid without namespace validation. Only for
     /// internal cleanup paths (process exit) where the caller has already
     /// scoped the lookup by pid.
-    fn get_inner_by_shmid_unchecked(&self, shmid: i32) -> Option<Arc<Mutex<ShmSegment>>> {
+    pub(crate) fn get_inner_by_shmid_unchecked(
+        &self,
+        shmid: i32,
+    ) -> Option<Arc<Mutex<ShmSegment>>> {
         self.shmid_inner.get(&shmid).cloned()
     }
 
@@ -526,6 +623,11 @@ impl ShmManager {
     /// Inserts a mapping from a shared memory ID to its inner
     /// structure [`ShmSegment`].
     pub fn insert_shmid_inner(&mut self, shmid: i32, shm_inner: Arc<Mutex<ShmSegment>>) {
+        {
+            let seg = shm_inner.lock();
+            self.slots
+                .insert((seg.ns_id, seg.public_id & 0x7fff), shmid);
+        }
         self.shmid_inner.insert(shmid, shm_inner);
     }
 
@@ -565,7 +667,10 @@ impl ShmManager {
     /// Removes the shared memory segment entirely.
     pub fn remove_shmid(&mut self, shmid: i32) {
         self.key_shmid.remove_by_value(&shmid);
-        self.shmid_inner.remove(&shmid);
+        if let Some(inner) = self.shmid_inner.remove(&shmid) {
+            let seg = inner.lock();
+            self.slots.remove(&(seg.ns_id, seg.public_id & 0x7fff));
+        }
     }
 }
 
@@ -575,6 +680,74 @@ impl ShmManager {
 /// Admission and backing allocation release IPC locks before entering MM;
 /// registry/object locks must never be carried into address-space operations.
 pub static SHM_MANAGER: Mutex<ShmManager> = Mutex::new(ShmManager::new());
+
+/// Prepared while the parent MM is locked, committed only after publication.
+/// A failed fork drops the unpublished MM and its IPC references together.
+pub(crate) struct ForkAttachments {
+    owner: PidIdentityId,
+    committed: bool,
+}
+
+impl ForkAttachments {
+    pub fn prepare(parent: PidIdentityId, owner: PidIdentityId) -> Option<Self> {
+        let mut manager = SHM_MANAGER.lock();
+        let mut mappings = manager.pid_shmid_vaddr.get(&parent)?.clone();
+        mappings.retain(|addr, handle| {
+            let Some(inner) = manager.shmid_inner.get(handle) else {
+                return false;
+            };
+            let mut seg = inner.lock();
+            let Some(range) = seg.get_addr_range_by_start(parent, *addr) else {
+                return false;
+            };
+            seg.va_range.entry(owner).or_default().push(range);
+            seg.shmid_ds.shm_nattch += 1;
+            true
+        });
+        manager.pid_shmid_vaddr.insert(owner, mappings);
+        Some(Self {
+            owner,
+            committed: false,
+        })
+    }
+
+    pub fn commit(mut self) {
+        self.committed = true;
+    }
+}
+
+impl Drop for ForkAttachments {
+    fn drop(&mut self) {
+        if !self.committed {
+            release_attachments(self.owner, None);
+        }
+    }
+}
+
+/// Exec has already replaced the old MM. Never unmap the new image at
+/// addresses formerly occupied by shared memory.
+pub(crate) fn release_attachments(owner: PidIdentityId, operator: Option<PidSnapshot>) {
+    let mut manager = SHM_MANAGER.lock();
+    let Some(handles) = manager.get_shmids_by_pid(owner) else {
+        return;
+    };
+    for handle in handles {
+        let Some(inner) = manager.get_inner_by_shmid_unchecked(handle) else {
+            continue;
+        };
+        let mut seg = inner.lock();
+        if let Some(operator) = &operator {
+            seg.detach_process(owner, operator.clone());
+        } else if let Some(ranges) = seg.va_range.remove(&owner) {
+            seg.shmid_ds.shm_nattch -= ranges.len() as u64;
+        }
+        if seg.rmid && seg.attach_count() == 0 {
+            drop(seg);
+            manager.remove_shmid(handle);
+        }
+    }
+    manager.remove_pid(owner);
+}
 
 /// Clear all shared memory segments for a process on exit.
 ///
