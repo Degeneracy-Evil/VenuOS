@@ -266,14 +266,14 @@ fn app_stack_region(
 fn map_elf<'a>(
     uspace: &mut AddrSpace,
     base: usize,
-    entry: &'a ElfCacheEntry,
+    entry: &'a ElfImage,
     kernel_relocations: bool,
 ) -> StarryResult<ELFParser<'a>> {
     #[cfg(feature = "venuos-fault-metrics")]
     let map_elf_timer = Timer::start();
     let elf_parser =
-        ELFParser::new(entry.borrow_elf(), base).map_err(|_| StarryError::InvalidData)?;
-    let cache = entry.borrow_cache();
+        ELFParser::new(entry.headers.borrow_elf(), base).map_err(|_| StarryError::InvalidData)?;
+    let cache = &entry.cache;
 
     // PT_TLS init image may extend beyond the last PT_LOAD's file range.
     // This assumes the PT_TLS file data is contiguous with and immediately
@@ -386,7 +386,7 @@ fn map_elf<'a>(
                     uspace.populate_area(seg_start, seg_size, mapping_flags(seg.flags))?;
                 }
             }
-            apply_relocations(uspace, base, entry.borrow_cache(), &elf_parser.headers().ph)?;
+            apply_relocations(uspace, base, &entry.cache, &elf_parser.headers().ph)?;
         }
     }
 
@@ -673,9 +673,18 @@ fn map_elf_error(err: &'static str) -> StarryError {
     StarryError::InvalidExecutable
 }
 
+/// Only an active load holds a file and its mount. Parsed headers may
+/// outlive umount without retaining a detached overlay and its lower device.
+struct ElfImage {
+    cache: CachedFile,
+    headers: Arc<ElfCacheEntry>,
+}
+
+type ElfCacheKey = (ax_fs_ng::file::CachedFileIdentity, u64, u64);
+
 #[self_referencing]
 struct ElfCacheEntry {
-    cache: CachedFile,
+    key: ElfCacheKey,
     data: Vec<u8>,
     #[borrows(data)]
     #[covariant]
@@ -683,13 +692,11 @@ struct ElfCacheEntry {
 }
 
 impl ElfCacheEntry {
-    fn load(loc: Location) -> StarryResult<Result<Self, Vec<u8>>> {
-        let cache = CachedFile::get_or_create(loc)?;
-
+    fn load(cache: &CachedFile, key: ElfCacheKey) -> StarryResult<Result<Self, Vec<u8>>> {
         let mut data = vec![0; 4096];
         let read = cache.read_at(&mut data[..], 0)?;
         data.truncate(read);
-        match ElfCacheEntry::try_new_or_recover::<StarryError>(cache.clone(), data, |data| {
+        match ElfCacheEntry::try_new_or_recover::<StarryError>(key, data, |data| {
             let builder = ELFHeadersBuilder::new(data).map_err(map_elf_error)?;
             let range = builder.ph_range();
             if range.end as usize <= data.len() {
@@ -716,23 +723,33 @@ impl ElfLoader {
         Self(LRUCache::new())
     }
 
-    fn get(&mut self, loc: Location) -> StarryResult<Result<Arc<ElfCacheEntry>, Vec<u8>>> {
-        if !self.0.touch(|e| e.borrow_cache().location().ptr_eq(&loc)) {
-            match ElfCacheEntry::load(loc)? {
-                Ok(e) => {
-                    self.0.insert(Arc::new(e));
-                }
-                Err(data) => return Ok(Err(data)),
+    fn get(loc: Location) -> StarryResult<Result<ElfImage, Vec<u8>>> {
+        let cache = CachedFile::get_or_create(loc)?;
+        let key = (cache.identity(), cache.mapping_epoch(), cache.write_epoch());
+        let hit = ELF_LOADER
+            .lock()
+            .0
+            .lookup(|e| (*e.borrow_key() == key).then(|| e.clone()));
+        let headers = match hit {
+            Some(entry) => entry,
+            None => {
+                // Duplicate fills are harmless. Do not hold the global LRU
+                // across filesystem reads, including interpreter fetches.
+                let entry = match ElfCacheEntry::load(&cache, key)? {
+                    Ok(entry) => Arc::new(entry),
+                    Err(data) => return Ok(Err(data)),
+                };
+                let _ = ELF_LOADER.lock().0.insert(entry.clone());
+                entry
             }
-        }
-        // A successful touch or insertion leaves the selected entry at front.
-        Ok(Ok(self.0.front().unwrap().clone()))
+        };
+        Ok(Ok(ElfImage { cache, headers }))
     }
 
     fn load(uspace: &mut AddrSpace, loc: Location, cred: &Cred) -> StarryResult<LoadResult> {
         // Pin immutable headers across LRU eviction. The cache lock protects
         // lookup/fill only; this unpublished address space has one owner.
-        let entry = match ELF_LOADER.lock().get(loc)? {
+        let entry = match Self::get(loc)? {
             Ok(entry) => entry,
             Err(data) => return Ok(Err(data)),
         };
@@ -741,12 +758,13 @@ impl ElfLoader {
         map_trampoline(uspace)?;
 
         let ldso = if let Some(header) = entry
+            .headers
             .borrow_elf()
             .ph
             .iter()
             .find(|ph| ph.get_type() == Ok(xmas_elf::program::Type::Interp))
         {
-            let cache = entry.borrow_cache();
+            let cache = &entry.cache;
             let interp_len = header.file_size;
             let interp_end = header
                 .offset
@@ -778,12 +796,7 @@ impl ElfLoader {
             let loc = ax_fs_ng::vfs::current_fs_context().lock().resolve(ldso)?;
             check_executable_access(&loc, cred)?;
             _interpreter_access = ax_fs_ng::file::ExecutableFile::acquire(loc.clone())?;
-            Some(
-                ELF_LOADER
-                    .lock()
-                    .get(loc)?
-                    .map_err(|_| StarryError::InvalidInput)?,
-            )
+            Some(Self::get(loc)?.map_err(|_| StarryError::InvalidInput)?)
         } else {
             None
         };
@@ -806,7 +819,7 @@ impl ElfLoader {
                 .unwrap_or_else(|| uspace.base().as_usize());
             let interp_base = (max_end + 0x100000 - 1) & !(0x100000 - 1);
             interpreter
-                .as_deref()
+                .as_ref()
                 .map(|elf| map_elf(uspace, interp_base, elf, false))
                 .transpose()?
         } else {

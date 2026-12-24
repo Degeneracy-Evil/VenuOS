@@ -386,6 +386,7 @@ struct CachedFileShared {
     /// collapse/insert).  File-backed VMAs snapshot this value so stale page
     /// objects cannot be mistaken for the current file view.
     mapping_epoch: AtomicU64,
+    write_epoch: AtomicU64,
     mapping_update_in_progress: AtomicBool,
     unlinked: AtomicBool,
     #[cfg(feature = "vfs")]
@@ -415,6 +416,7 @@ impl CachedFileShared {
             backing: Some(backing),
             len: AtomicU64::new(len),
             mapping_epoch: AtomicU64::new(0),
+            write_epoch: AtomicU64::new(0),
             mapping_update_in_progress: AtomicBool::new(false),
             unlinked: AtomicBool::new(false),
             #[cfg(feature = "vfs")]
@@ -444,6 +446,7 @@ impl CachedFileShared {
             backing: None,
             len: AtomicU64::new(len),
             mapping_epoch: AtomicU64::new(0),
+            write_epoch: AtomicU64::new(0),
             mapping_update_in_progress: AtomicBool::new(false),
             unlinked: AtomicBool::new(false),
             #[cfg(feature = "vfs")]
@@ -841,6 +844,12 @@ impl CachedFile {
     /// Current generation of the file's page-to-offset mapping.
     pub fn mapping_epoch(&self) -> u64 {
         self.shared.mapping_epoch.load(Ordering::Acquire)
+    }
+
+    /// Invalidate parsed headers on ordinary writes that leave the layout
+    /// unchanged. Layout-changing operations advance mapping_epoch instead.
+    pub fn write_epoch(&self) -> u64 {
+        self.shared.write_epoch.load(Ordering::Acquire)
     }
 
     fn cache_page_identity(&self, page_number: u32, paddr: usize) -> CachePageIdentity {
@@ -1242,6 +1251,7 @@ impl CachedFile {
         if buf.remaining() == 0 {
             return Ok(0);
         }
+        self.shared.write_epoch.fetch_add(1, Ordering::Release);
         let end = offset
             .checked_add(buf.remaining() as u64)
             .ok_or(VfsError::FileTooLarge)?;
