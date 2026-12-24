@@ -1,8 +1,8 @@
 diff --git a/os/StarryOS/kernel/src/entry.rs b/os/StarryOS/kernel/src/entry.rs
-index b4288361..d2c1bf13 100644
+index b4288361..a72ed233 100644
 --- a/os/StarryOS/kernel/src/entry.rs
 +++ b/os/StarryOS/kernel/src/entry.rs
-@@ -25,6 +25,166 @@ pub fn init(args: &[String], envs: &[String]) {
+@@ -25,6 +25,182 @@ pub fn init(args: &[String], envs: &[String]) {
      init_candidates(&[args[0].clone()], &args[1..], envs);
  }
  
@@ -61,7 +61,17 @@ index b4288361..d2c1bf13 100644
 +{busybox} cp {busybox} /bin/busybox
 +{busybox} chmod 755 /bin/busybox
 +/bin/busybox --install -s /bin
-+/bin/busybox mkdir -p /usr/bin
++/bin/busybox mkdir -p /usr/bin /etc
++# Minimal locked accounts for images without a local user database.
++if [ ! -e /etc/passwd ] && [ ! -L /etc/passwd ]; then
++  echo 'root:!:0:0:root:/root:/bin/sh' > /etc/passwd
++  echo 'nobody:!:65534:65534:nobody:/:/bin/false' >> /etc/passwd
++fi
++if [ ! -e /etc/group ] && [ ! -L /etc/group ]; then
++  echo 'root:x:0:' > /etc/group
++  echo 'daemon:x:1:' >> /etc/group
++  echo 'nogroup:x:65534:' >> /etc/group
++fi
 +/bin/busybox ln -sf /bin/busybox /usr/bin/env
 +echo '#!/bin/sh' > /bin/bash
 +echo 'exec /bin/busybox sh "$@"' >> /bin/bash
@@ -138,7 +148,13 @@ index b4288361..d2c1bf13 100644
 +      export LTPROOT="$dir/ltp"
 +      if [ "$script" = ltp_testcode.sh ]; then
 +        $bb sh /tmp/ltp_gc.sh
-+        $bb sed 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
++        # Keep the original exit code and case name. The last write of a
++        # command need not end in LF. Avoid forking basename at either
++        # boundary, especially after the case has finished near timeout.
++        $bb sed -e 's|$(basename "$file")|${{file##*/}}|g' \
++          -e '/^ *echo "FAIL LTP CASE /i\  echo' \
++          -e 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$file" </dev/null|' \
++          "$dir/$script" > /tmp/ltp_$libc.sh
 +        ( cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh )
 +        rc=$?
 +        if [ "$rc" -ne 0 ]; then $bb sleep 20; fi
@@ -169,7 +185,7 @@ index b4288361..d2c1bf13 100644
  /// Starts an init candidate on the root already selected during boot.
  pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) {
      // Install task-context diagnostics and contention backoff before userspace.
-@@ -54,27 +214,46 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String])
+@@ -54,27 +230,46 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String])
      ax_alloc::register_page_reclaim_fn(ax_fs_ng::vfs::page_cache_reclaim);
  
      let mut selected = None;

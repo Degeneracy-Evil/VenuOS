@@ -168,7 +168,13 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
       export LTPROOT="$dir/ltp"
       if [ "$script" = ltp_testcode.sh ]; then
         $bb sh /tmp/ltp_gc.sh
-        $bb sed 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "\$file" </dev/null|' "$dir/$script" > /tmp/ltp_$libc.sh
+        # Keep the original exit code and case name. The last write of a
+        # command need not end in LF. Avoid forking basename at either
+        # boundary, especially after the case has finished near timeout.
+        $bb sed -e 's|$(basename "$file")|${{file##*/}}|g' \
+          -e '/^ *echo "FAIL LTP CASE /i\  echo' \
+          -e 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$file" </dev/null|' \
+          "$dir/$script" > /tmp/ltp_$libc.sh
         ( cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh )
         rc=$?
         if [ "$rc" -ne 0 ]; then $bb sleep 20; fi
