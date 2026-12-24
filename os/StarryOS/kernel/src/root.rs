@@ -37,6 +37,14 @@ mod file;
 mod ipc;
 mod kmod;
 pub mod kprobe;
+#[cfg(any(
+    test,
+    all(
+        target_os = "none",
+        any(target_arch = "riscv64", target_arch = "loongarch64")
+    )
+))]
+mod memcpy;
 mod mm;
 mod namespace;
 mod perf;

@@ -68,6 +68,14 @@ pub unsafe extern "C" fn memset(
         i += 1;
     }
     let word = usize::from_ne_bytes([byte; core::mem::size_of::<usize>()]);
+    // Clear aligned stack and page-sized buffers a block at a time.
+    while n - i >= 16 * word_size {
+        for j in 0..16 {
+            // SAFETY: the prefix aligned this complete, bounded block.
+            unsafe { xs.add(i).cast::<usize>().add(j).write(word) };
+        }
+        i += 16 * word_size;
+    }
     while n - i >= word_size {
         // SAFETY: The byte prefix aligned xs + i to a machine word. The
         // remaining-length check bounds the entire store inside the writable
@@ -205,7 +213,7 @@ mod tests {
             black_box(memset as unsafe extern "C" fn(*mut c_void, c_int, usize) -> *mut c_void);
         // SAFETY: Zero length performs no pointer access, including for null.
         assert!(unsafe { fill(ptr::null_mut(), 0, black_box(0)) }.is_null());
-        for len in (0..=2 * WORD + 1).chain([40, 64, 257, 4096]) {
+        for len in (0..=2 * WORD + 1).chain([40, 64, 127, 128, 129, 257, 4096]) {
             for offset in WORD..2 * WORD {
                 for value in [0, -1, 0x1234] {
                     let mut bytes = [CANARY; CAPACITY];
