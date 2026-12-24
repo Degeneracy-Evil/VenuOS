@@ -10,7 +10,6 @@ use crate::{
     entries::*,
     error::*,
     ext4::*,
-    extents_tree::*,
     hashtree::{insert_indexed_directory_entry, make_indexed_directory},
     loopfile::*,
     metadata::Ext4InodeMetadataUpdate,
@@ -211,42 +210,8 @@ pub(crate) fn insert_dir_entry_raw<B: BlockIo>(
         );
     }
 
-    let block_bytes = fs.block_size();
-    let old_blocks = if total_size == 0 {
-        0
-    } else {
-        total_size.div_ceil(block_bytes)
-    };
-    let new_lbn = old_blocks as u32;
-    if (!fs.superblock.has_extents() || !parent_inode.uses_extents()) && old_blocks >= 12 {
-        return Err(Ext4Error::unsupported());
-    }
-
-    let new_size = total_size
-        .checked_add(block_bytes)
-        .ok_or_else(Ext4Error::overflow)?;
-    let huge_file_feature = fs
-        .superblock
-        .has_feature_ro_compat(Ext4Superblock::EXT4_FEATURE_RO_COMPAT_HUGE_FILE);
-    let cur = parent_inode.blocks_count(block_bytes as u32, huge_file_feature);
-    let newv = cur
-        .checked_add(block_bytes as u64 / 512)
-        .ok_or_else(Ext4Error::overflow)?;
-    let mut accounting_check = *parent_inode;
-    accounting_check.set_blocks_count(newv, block_bytes as u32, huge_file_feature)?;
-
-    // No existing record could host the child, so append a fresh directory block.
-    let new_block = fs.alloc_block(device)?;
-    parent_inode.set_size(new_size as u64);
-    parent_inode.set_blocks_count(newv, block_bytes as u32, huge_file_feature)?;
-
-    if fs.superblock.has_extents() && parent_inode.uses_extents() {
-        let new_ext = Ext4Extent::new(new_lbn, new_block.raw(), 1);
-        let mut tree = ExtentTree::with_filesystem(parent_inode, fs, parent_ino_num);
-        tree.insert_extent(fs, new_ext, device)?;
-    } else {
-        parent_inode.i_block[old_blocks] = new_block.to_u32()?;
-    }
+    let (_, new_block) =
+        crate::hashtree::append_directory_block(fs, device, parent_ino_num, parent_inode)?;
 
     fs.datablock_cache
         .modify_new_metadata(device, new_block, |data| {

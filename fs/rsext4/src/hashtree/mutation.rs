@@ -1067,7 +1067,7 @@ fn encode_dx_entries(
     Ok(())
 }
 
-fn append_directory_block<B: BlockIo>(
+pub(crate) fn append_directory_block<B: BlockIo>(
     fs: &mut Ext4FileSystem,
     device: &mut Jbd2Dev<B>,
     parent_ino: InodeNumber,
@@ -1081,13 +1081,29 @@ fn append_directory_block<B: BlockIo>(
     } else {
         total_size.div_ceil(block_size)
     };
-    if (!fs.superblock.has_extents() || !parent_inode.uses_extents()) && old_blocks >= 12 {
-        return Err(Ext4Error::unsupported().with_operation("htree:legacy_directory_growth"));
-    }
     let new_logical = u32::try_from(old_blocks).map_err(|_| Ext4Error::overflow())?;
     let new_size = total_size
         .checked_add(block_size)
         .ok_or_else(Ext4Error::overflow)?;
+    if !parent_inode.uses_extents() {
+        // Directory payload and pointer blocks are both part of this
+        // metadata transaction. The legacy allocator accounts for both.
+        let allocation = crate::indirect::allocate_legacy_inode_block(
+            fs,
+            device,
+            parent_ino,
+            parent_inode,
+            new_logical,
+        )?;
+        if !allocation.is_new() {
+            return Err(Ext4Error::corrupted().with_operation("directory:occupied_tail"));
+        }
+        parent_inode.set_size(new_size as u64);
+        return Ok((new_logical, allocation.physical()));
+    }
+    if !fs.superblock.has_extents() {
+        return Err(Ext4Error::corrupted());
+    }
     let huge_file_feature = fs
         .superblock
         .has_feature_ro_compat(Ext4Superblock::EXT4_FEATURE_RO_COMPAT_HUGE_FILE);
@@ -1103,13 +1119,8 @@ fn append_directory_block<B: BlockIo>(
     // blocks. Writing the pre-insertion count afterward would erase those
     // metadata increments. The enclosing metadata transaction owns rollback.
     parent_inode.set_blocks_count(updated_blocks, block_size as u32, huge_file_feature)?;
-    if fs.superblock.has_extents() && parent_inode.uses_extents() {
-        let extent = crate::disknode::Ext4Extent::new(new_logical, new_block.raw(), 1);
-        ExtentTree::with_filesystem(parent_inode, fs, parent_ino)
-            .insert_extent(fs, extent, device)?;
-    } else {
-        parent_inode.i_block[old_blocks] = new_block.to_u32()?;
-    }
+    let extent = crate::disknode::Ext4Extent::new(new_logical, new_block.raw(), 1);
+    ExtentTree::with_filesystem(parent_inode, fs, parent_ino).insert_extent(fs, extent, device)?;
     parent_inode.set_size(new_size as u64);
     Ok((new_logical, new_block))
 }
