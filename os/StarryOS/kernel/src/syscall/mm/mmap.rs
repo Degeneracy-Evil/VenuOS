@@ -202,6 +202,9 @@ pub fn sys_mmap(
     offset: isize,
 ) -> StarryResult<isize> {
     if length == 0 {
+        if flags & MAP_ANONYMOUS == 0 {
+            get_file_like(fd)?;
+        }
         return Err(StarryError::InvalidInput);
     }
 
@@ -223,18 +226,27 @@ pub fn sys_mmap(
     if map_flags.contains(MmapFlags::SYNC) {
         return Err(StarryError::OperationNotSupported);
     }
-    let mapping_memlock_limit = if map_flags.contains(MmapFlags::LOCKED) {
-        let byte_limit = curr.as_thread().proc_data.rlimit_current(RLIMIT_MEMLOCK);
-        let limit =
-            MemlockLimit::for_mapping(byte_limit, curr.as_thread().cred().has_cap_ipc_lock());
+    let byte_limit = curr.as_thread().proc_data.rlimit_current(RLIMIT_MEMLOCK);
+    let privileged = curr.as_thread().cred().has_cap_ipc_lock();
+    let mut aspace = curr_aspace.lock();
+    let lock_mode = if map_flags.contains(MmapFlags::LOCKED) {
+        VmaLockMode::Locked
+    } else {
+        aspace.future_lock
+    };
+    let mapping_memlock_limit = if lock_mode.is_locked() {
+        let limit = MemlockLimit::for_mapping(byte_limit, privileged);
         if !limit.can_lock() {
-            return Err(StarryError::OperationNotPermitted);
+            return Err(if map_flags.contains(MmapFlags::LOCKED) {
+                StarryError::OperationNotPermitted
+            } else {
+                StarryError::WouldBlock
+            });
         }
         Some(limit)
     } else {
         None
     };
-    let mut aspace = curr_aspace.lock();
     let anonymous = map_flags.contains(MmapFlags::ANONYMOUS);
     let map_type = match flags & MmapFlags::TYPE.bits() {
         MAP_SHARED => MmapFlags::SHARED,
@@ -291,7 +303,11 @@ pub fn sys_mmap(
     let file = if anonymous {
         None
     } else {
-        Some(get_file_like(fd)?)
+        let f = get_file_like(fd)?;
+        if f.open_flags() & O_PATH != 0 {
+            return Err(StarryError::BadFileDescriptor);
+        }
+        Some(f)
     };
     // Only probe `device_mmap` for MAP_SHARED. MAP_PRIVATE always maps
     // through the file_mmap/CoW path below and never consumes this result, so
@@ -449,12 +465,8 @@ pub fn sys_mmap(
                 true,
                 ion_file.buffer().clone(),
             );
-            let lock_mode = if map_flags.contains(MmapFlags::LOCKED) {
-                VmaLockMode::Locked
-            } else {
-                VmaLockMode::Unlocked
-            };
-            let populate = map_flags.intersects(MmapFlags::POPULATE | MmapFlags::LOCKED);
+            let populate =
+                map_flags.contains(MmapFlags::POPULATE) || lock_mode == VmaLockMode::Locked;
             let replace_existing = map_flags.contains(MmapFlags::FIXED)
                 && !map_flags.contains(MmapFlags::FIXED_NOREPLACE);
             aspace.map_with_permissions_publication(
@@ -800,12 +812,7 @@ pub fn sys_mmap(
         .and_then(|file| file.inner().write_access().cloned());
     let backend = backend.with_write_access(write_access);
 
-    let lock_mode = if map_flags.contains(MmapFlags::LOCKED) {
-        VmaLockMode::Locked
-    } else {
-        VmaLockMode::Unlocked
-    };
-    let populate = map_flags.intersects(MmapFlags::POPULATE | MmapFlags::LOCKED);
+    let populate = map_flags.contains(MmapFlags::POPULATE) || lock_mode == VmaLockMode::Locked;
     let replace_existing =
         map_flags.contains(MmapFlags::FIXED) && !map_flags.contains(MmapFlags::FIXED_NOREPLACE);
     // Bound speculative physical residency without changing the requested
@@ -815,7 +822,11 @@ pub fn sys_mmap(
         && map_type == MmapFlags::PRIVATE
         && page_size == PAGE_SIZE_4K
         && addr == 0
+        // Small mappings retain demand-zero semantics observable through
+        // mincore. Reserve eager batches for larger allocator arenas.
+        && length >= 16 * PAGE_SIZE_4K
         && length <= ANONYMOUS_PREFAULT_LIMIT
+        && !lock_mode.is_locked()
         && !populate
         && !map_flags.intersects(
             MmapFlags::FIXED | MmapFlags::FIXED_NOREPLACE | MmapFlags::STACK | MmapFlags::NORESERVE,
@@ -834,6 +845,7 @@ pub fn sys_mmap(
         && !replace_existing
         && !populate
         && !optional_prefault
+        && !lock_mode.is_locked()
         && aspace.try_append_anonymous_mapping(start, length, permissions)?;
     if !appended {
         let mut publication =
@@ -1479,8 +1491,12 @@ pub fn sys_madvise(
         // Recognized Linux advice values without a Starry implementation must
         // be visible to callers.  Returning EOPNOTSUPP prevents an accidental
         // successful no-op from being mistaken for reclaim, THP, or poisoning.
-        MADV_MERGEABLE | MADV_UNMERGEABLE | MADV_COLD | MADV_COLLAPSE | MADV_HWPOISON
-        | MADV_SOFT_OFFLINE => {
+        // KSM and memory failure injection are not configured. Linux
+        // rejects these advice numbers when their handlers are absent.
+        MADV_MERGEABLE | MADV_UNMERGEABLE | MADV_HWPOISON | MADV_SOFT_OFFLINE => {
+            return Err(StarryError::InvalidInput);
+        }
+        MADV_COLD | MADV_COLLAPSE => {
             return Err(StarryError::OperationNotSupported);
         }
         _ => return Err(StarryError::InvalidInput),
@@ -1575,20 +1591,28 @@ pub fn sys_madvise(
             cursor = fragment_end;
         }
     } else if advice as u32 == MADV_WILLNEED {
-        // Compressed anonymous entries can be prefetched without disk I/O.
-        // An untouched zero-fill page need not be materialized by this hint.
-        let mut aspace = aspace_arc.lock();
         while cursor < end {
+            let mut aspace = aspace_arc.lock();
             let Some(fragment) = aspace.next_advice_fragment(cursor, end) else {
                 saw_gap = true;
                 break;
             };
             saw_gap |= fragment.gap_before;
-            if !fragment.is_private_anonymous() {
-                return Err(StarryError::OperationNotSupported);
-            }
-            aspace.restore_swapped_range(fragment.range)?;
             cursor = fragment.range.end;
+            if fragment.is_private_anonymous() {
+                aspace.restore_swapped_range(fragment.range)?;
+            } else if !fragment.is_special() {
+                // Advisory prefetch, bounded to a window per VMA. Drop the
+                // lock around cache I/O and leave inaccessible pages alone.
+                drop(aspace);
+                let start = fragment.range.start;
+                let size = fragment.range.size().min(32 * PAGE_SIZE_4K);
+                let _ = aspace_arc.populate_advised_range(
+                    VirtAddrRange::new(start, start + size),
+                    PopulateAccess::Read,
+                    || current.interrupted(),
+                );
+            }
         }
     } else if matches!(
         advice as u32,
@@ -1784,6 +1808,64 @@ pub fn sys_msync(
     Ok(0)
 }
 
+pub fn sys_mlockall(current: &crate::task::UserTaskRef, flags: u32) -> StarryResult<isize> {
+    if flags & !(MCL_CURRENT | MCL_FUTURE | MCL_ONFAULT) != 0
+        || flags & (MCL_CURRENT | MCL_FUTURE) == 0
+    {
+        return Err(StarryError::InvalidInput);
+    }
+    let thread = current.as_thread();
+    let limit = MemlockLimit::for_mlock(
+        thread.proc_data.rlimit_current(RLIMIT_MEMLOCK),
+        thread.cred().has_cap_ipc_lock(),
+    );
+    if !limit.can_lock() {
+        return Err(StarryError::OperationNotPermitted);
+    }
+    let mode = if flags & MCL_ONFAULT != 0 {
+        VmaLockMode::LockOnFault
+    } else {
+        VmaLockMode::Locked
+    };
+    let now = (flags & MCL_CURRENT != 0).then_some(mode);
+    let future = if flags & MCL_FUTURE != 0 {
+        mode
+    } else {
+        VmaLockMode::Unlocked
+    };
+    let mm = thread.proc_data.pin_aspace()?;
+    mm.lock().lock_all(now, future, Some(limit))?;
+    if now == Some(VmaLockMode::Locked) {
+        let root = mm.lock().vma_map_snapshot();
+        for vma in root.iter() {
+            if !vma.lock_mode.is_locked() {
+                continue;
+            }
+            let access = if vma.reported_rights.contains(MappingFlags::WRITE) {
+                PopulateAccess::Write
+            } else if vma.reported_rights.contains(MappingFlags::READ) {
+                PopulateAccess::Read
+            } else {
+                continue;
+            };
+            // Best-effort fault-in follows successful policy publication.
+            // Never hold the VMA lock while waiting on a file-backed page.
+            let _ = mm.populate_advised_range(vma.range, access, || current.interrupted());
+        }
+    }
+    Ok(0)
+}
+
+pub fn sys_munlockall(current: &crate::task::UserTaskRef) -> StarryResult<isize> {
+    current
+        .as_thread()
+        .proc_data
+        .pin_aspace()?
+        .lock()
+        .lock_all(Some(VmaLockMode::Unlocked), VmaLockMode::Unlocked, None)?;
+    Ok(0)
+}
+
 pub fn sys_mlock(
     current: &crate::task::UserTaskRef,
     addr: usize,
@@ -1837,11 +1919,29 @@ pub fn sys_mlock2(
     // policy visible rather than pretending the metadata transaction aborted.
     aspace.lock_vma_range(start, size, lock_mode, memlock_limit)?;
     if lock_mode == VmaLockMode::Locked {
-        // Plain mlock (flags == 0): honor the "fault now" contract by faulting
-        // the whole range in, reporting ENOMEM on any unmapped page. Swap
-        // selection excludes locked VMAs, so the faulted pages stay resident.
-        // `populate_area` also restores existing anonymous swap entries.
-        aspace.populate_area(start, size, MappingFlags::READ)?;
+        // Use the fault path to handle unaligned subranges of large
+        // pages, break private COW and release the mm lock around I/O.
+        let root = aspace.vma_map_snapshot();
+        drop(aspace);
+        let range = VirtAddrRange::new(start, VirtAddr::from(end));
+        for vma in root.lookup_range(range) {
+            let access = if vma.reported_rights.contains(MappingFlags::WRITE) {
+                PopulateAccess::Write
+            } else if vma.reported_rights.contains(MappingFlags::READ) {
+                PopulateAccess::Read
+            } else {
+                continue;
+            };
+            let fragment =
+                VirtAddrRange::new(vma.range.start.max(start), vma.range.end.min(range.end));
+            aspace_arc
+                .populate_advised_range(fragment, access, || current.interrupted())
+                .map_err(|e| match e {
+                    StarryError::BadAddress => StarryError::NoMemory,
+                    StarryError::NoMemory => StarryError::WouldBlock,
+                    other => other,
+                })?;
+        }
     }
     Ok(0)
 }

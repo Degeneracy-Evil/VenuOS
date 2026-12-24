@@ -28,6 +28,10 @@ pub fn sys_brk(current: &crate::task::UserTaskRef, addr: usize) -> StarryResult<
     // Read process policy before taking the address-space lock. No MM path
     // takes rlim after entering an opposite lock order.
     let rlimit_data = proc_data.rlimit_current(RLIMIT_DATA);
+    let limit = crate::mm::MemlockLimit::for_mapping(
+        proc_data.rlimit_current(linux_raw_sys::general::RLIMIT_MEMLOCK),
+        thread.cred().has_cap_ipc_lock(),
+    );
     let aspace_pin = proc_data.pin_aspace()?;
     let mut aspace = aspace_pin.lock();
     let current_top = aspace.heap_break();
@@ -79,7 +83,7 @@ pub fn sys_brk(current: &crate::task::UserTaskRef, addr: usize) -> StarryResult<
         return Ok(current_top as isize);
     };
 
-    match aspace.resize_heap_break(addr, initial_heap_end) {
+    match aspace.resize_heap_with_limit(addr, initial_heap_end, Some(limit)) {
         Ok(AddressSpaceMutationOutcome::Complete) => Ok(addr as isize),
         Ok(AddressSpaceMutationOutcome::PublishedPendingTlb(error)) => {
             // Publication cannot be rolled back while a target CPU may retain

@@ -753,6 +753,8 @@ pub(crate) enum EvictMappingOutcome {
 
 /// The virtual memory address space.
 pub struct AddrSpace {
+    /// MCL_FUTURE belongs to this mm and is reset on fork and exec.
+    pub(crate) future_lock: VmaLockMode,
     id: AddressSpaceId,
     /// Immutable ABI and hardware address limits captured at MM creation.
     layout: UserVirtualAddressLayout,
@@ -889,10 +891,20 @@ impl AddrSpace {
     /// whose VMA/PTE epoch is already published also publishes `brk` before
     /// returning [`AddressSpaceMutationOutcome::PublishedPendingTlb`]; its
     /// retained receipt prevents reuse until shootdown acknowledgement.
+    #[cfg(test)]
     pub(crate) fn resize_heap_break(
         &mut self,
         requested: usize,
         initial_mapping_end: usize,
+    ) -> StarryResult<AddressSpaceMutationOutcome> {
+        self.resize_heap_with_limit(requested, initial_mapping_end, None)
+    }
+
+    pub(crate) fn resize_heap_with_limit(
+        &mut self,
+        requested: usize,
+        initial_mapping_end: usize,
+        limit: Option<MemlockLimit>,
     ) -> StarryResult<AddressSpaceMutationOutcome> {
         let old_break = self.heap.current;
         let old_aligned = checked_page_align_up(old_break)?;
@@ -913,10 +925,12 @@ impl AddrSpace {
                 } else {
                     256 * 1024
                 };
-                let extension = cfg!(feature = "venuos-heap-extend")
+                let mode = self.future_lock;
+                let extension = (cfg!(feature = "venuos-heap-extend") && !mode.is_locked())
                     .then(|| self.heap_extension_address(start, flags))
                     .flatten();
-                let prefault = cfg!(feature = "venuos-heap-prefault")
+                let prefault = !mode.is_locked()
+                    && cfg!(feature = "venuos-heap-prefault")
                     && map_size <= HEAP_PREFAULT_LIMIT
                     && extension.is_none();
                 let map_heap = |aspace: &mut Self, populate| {
@@ -931,9 +945,13 @@ impl AddrSpace {
                             reported: flags,
                             maximum: flags,
                         },
-                        populate,
+                        populate || mode == VmaLockMode::Locked,
                         MappingOperation::new_alloc(start, PAGE_SIZE_4K, "[heap]"),
-                        MappingPublication::new(false),
+                        MappingPublication::mmap(
+                            false,
+                            mode,
+                            if mode.is_locked() { limit } else { None },
+                        ),
                     )
                 };
                 match map_heap(self, prefault) {
@@ -1682,6 +1700,7 @@ impl AddrSpace {
         Ok(Self {
             id: AddressSpaceId::allocate(),
             layout,
+            future_lock: VmaLockMode::Unlocked,
             vma_root: Arc::new(VmaMap::default()),
             heap: HeapState::new(USER_HEAP_BASE),
             executable_data: ExecutableDataLayout::default(),
@@ -2903,6 +2922,43 @@ impl AddrSpace {
     /// fact. Page population is deliberately a separate operation: Linux
     /// publishes the lock policy before `__mm_populate`, and a later populate
     /// failure does not undo the VMA flags.
+    /// Construct the entire successor before publication. A limit failure
+    /// cannot leave the first VMAs locked or change the future policy.
+    pub(crate) fn lock_all(
+        &mut self,
+        current: Option<VmaLockMode>,
+        future: VmaLockMode,
+        limit: Option<MemlockLimit>,
+    ) -> StarryResult {
+        if let Some(mode) = current {
+            let previous = self.vma_root.clone();
+            let mut next = (*previous).clone();
+            for entry in previous.iter_entries() {
+                if entry.snapshot().lock_mode == mode || entry.operation().is_linear() {
+                    continue;
+                }
+                next = next
+                    .with_lock_mode(entry.range(), mode)
+                    .ok_or(StarryError::NoMemory)?;
+            }
+            if let Some(limit) = limit {
+                limit.validate(next.locked_pages().ok_or(StarryError::BadState)?)?;
+            }
+            self.publish_vma_metadata_successor(previous, next, "lockall")?;
+        }
+        self.future_lock = future;
+        Ok(())
+    }
+
+    pub(crate) fn resident_in(&self, range: VirtAddrRange) -> usize {
+        self.mapping_slots_overlapping(range)
+            .map(|(_, slot)| {
+                let end = slot.va + (PAGE_SIZE_4K << slot.page_order.get());
+                end.min(range.end) - slot.va.max(range.start)
+            })
+            .sum()
+    }
+
     fn set_vma_lock_mode(
         &mut self,
         start: VirtAddr,

@@ -950,6 +950,8 @@ pub fn handle_syscall(
         ),
         Sysno::madvise => sys_madvise(current, uctx.arg0(), uctx.arg1() as _, uctx.arg2() as _),
         Sysno::msync => sys_msync(current, uctx.arg0(), uctx.arg1() as _, uctx.arg2() as _),
+        Sysno::mlockall => sys_mlockall(current, uctx.arg0() as _),
+        Sysno::munlockall => sys_munlockall(current),
         Sysno::mlock => sys_mlock(current, uctx.arg0(), uctx.arg1() as _),
         Sysno::mlock2 => sys_mlock2(current, uctx.arg0(), uctx.arg1() as _, uctx.arg2() as _),
         Sysno::munlock => sys_munlock(current, uctx.arg0(), uctx.arg1() as _),

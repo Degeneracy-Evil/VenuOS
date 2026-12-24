@@ -1336,7 +1336,7 @@ struct ThreadDir {
     view: PidView,
 }
 
-fn render_thread_maps(task: &WeakUserTaskRef) -> VfsResult<String> {
+fn render_thread_maps(task: &WeakUserTaskRef, smaps: bool) -> VfsResult<String> {
     let mut output = String::new();
 
     let task = match upgrade_proc_task(task) {
@@ -1384,7 +1384,6 @@ fn render_thread_maps(task: &WeakUserTaskRef) -> VfsResult<String> {
             };
             format!("{}{}{}{}", r, w, x, flag_end)
         };
-        const ADDR_HEX_WIDTH: usize = core::mem::size_of::<usize>() * 2;
         const MAPS_COL_WIDTH: usize = 25 + core::mem::size_of::<usize>() * 6 - 1;
         let mut writer = SeqWriter::new(&mut output);
 
@@ -1392,7 +1391,7 @@ fn render_thread_maps(task: &WeakUserTaskRef) -> VfsResult<String> {
 
         write!(
             &mut writer,
-            "{:0width$x}-{:0width$x} {} {:08x} {:02x}:{:02x} {}",
+            "{:x}-{:x} {} {:08x} {:02x}:{:02x} {}",
             start.as_usize(),
             end.as_usize(),
             perms,
@@ -1400,7 +1399,6 @@ fn render_thread_maps(task: &WeakUserTaskRef) -> VfsResult<String> {
             dev.map(|(major, _)| major).unwrap_or(0),
             dev.map(|(_, minor)| minor).unwrap_or(0),
             inode.unwrap_or(0),
-            width = ADDR_HEX_WIDTH,
         )
         .map_err(|_| VfsError::InvalidInput)?;
         writer.pad_to(MAPS_COL_WIDTH)?;
@@ -1408,6 +1406,33 @@ fn render_thread_maps(task: &WeakUserTaskRef) -> VfsResult<String> {
             writer.write_str(&path)?;
         }
         writer.newline()?;
+        if smaps {
+            let size = area.size() / 1024;
+            let rss = mm.resident_in(area.range) / 1024;
+            let locked = if area.is_locked() { rss } else { 0 };
+            write!(
+                output,
+                "Size: {size:16} kB\nKernelPageSize:        4 kB\nMMUPageSize:           4 \
+                 kB\nRss: {rss:17} kB\nLocked: {locked:14} kB\nVmFlags:"
+            )
+            .map_err(|_| VfsError::Io)?;
+            for (set, flag) in [
+                (flags.contains(MappingFlags::READ), " rd"),
+                (flags.contains(MappingFlags::WRITE), " wr"),
+                (flags.contains(MappingFlags::EXECUTE), " ex"),
+                (is_shared, " sh"),
+                (area.is_locked(), " lo"),
+                (area.lock_mode == crate::mm::VmaLockMode::LockOnFault, " lf"),
+                (area.dont_dump, " dd"),
+                (area.dont_fork, " dc"),
+                (area.wipe_on_fork, " wf"),
+            ] {
+                if set {
+                    output.push_str(flag);
+                }
+            }
+            output.push('\n');
+        }
     }
 
     Ok(output)
@@ -1599,6 +1624,7 @@ impl SimpleDirOps for ThreadDir {
                 "timerslack_ns",
                 "task",
                 "maps",
+                "smaps",
                 "mem",
                 "auxv",
                 "mounts",
@@ -1715,9 +1741,10 @@ impl SimpleDirOps for ThreadDir {
                 }),
             )
             .into(),
-            "maps" => {
+            "maps" | "smaps" => {
+                let smaps = name == "smaps";
                 let task = self.task;
-                let seq = SeqObject::new(move || render_thread_maps(&task));
+                let seq = SeqObject::new(move || render_thread_maps(&task, smaps));
                 SpecialFsFile::new_regular_with_perm(
                     fs.clone(),
                     seq,

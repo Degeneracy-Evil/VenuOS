@@ -386,7 +386,10 @@ pub(crate) struct VmaInspectionRecord {
     pub rights: MappingRights,
     pub reported_rights: MappingRights,
     pub file: MappingFileInfo,
-    lock_mode: VmaLockMode,
+    pub(crate) dont_dump: bool,
+    pub(crate) dont_fork: bool,
+    pub(crate) wipe_on_fork: bool,
+    pub(crate) lock_mode: VmaLockMode,
 }
 
 impl VmaInspectionRecord {
@@ -713,6 +716,9 @@ impl VmaEntry {
             rights: self.rights(),
             reported_rights: self.reported_rights(),
             file: self.operation.file_info()?,
+            dont_dump: self.snapshot.advice_policy.dont_dump,
+            dont_fork: self.snapshot.advice_policy.dont_fork,
+            wipe_on_fork: self.snapshot.advice_policy.wipe_on_fork,
             lock_mode: self.snapshot.lock_mode,
         })
     }
