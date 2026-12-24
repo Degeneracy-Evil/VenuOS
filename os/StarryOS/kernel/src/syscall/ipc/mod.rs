@@ -1,8 +1,9 @@
 mod mqueue;
 mod msg;
+mod sem;
 mod shm;
 
-pub use self::{mqueue::*, msg::*, shm::*};
+pub use self::{mqueue::*, msg::*, sem::*, shm::*};
 
 // IPC command constants
 const IPC_PRIVATE: i32 = 0;

@@ -2505,6 +2505,19 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         }),
     );
 
+    root.add("sysvipc", {
+        let mut ipc = DirMapping::new();
+        ipc.add(
+            "sem",
+            SimpleFile::new_regular(fs.clone(), || {
+                Ok(crate::ipc::sem::Registry::for_task(&current_user_task())
+                    .lock()
+                    .render())
+            }),
+        );
+        SimpleDir::new_maker(fs.clone(), Arc::new(ipc))
+    });
+
     root.add("sys", {
         let mut sys = DirMapping::new();
 
@@ -2515,6 +2528,13 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                 "tainted",
                 SimpleFile::new_regular(fs.clone(), || {
                     Ok(format!("{}\n", crate::kmod::taint_flags()))
+                }),
+            );
+            kernel.add(
+                "sem",
+                SimpleFile::new_regular(fs.clone(), || {
+                    use crate::ipc::sem::{SEMMNI, SEMMNS, SEMMSL, SEMOPM};
+                    Ok(format!("{SEMMSL}\t{SEMMNS}\t{SEMOPM}\t{SEMMNI}\n"))
                 }),
             );
             kernel.add("pid_max", unsupported_limit_sysctl_file(&fs, "32768\n"));

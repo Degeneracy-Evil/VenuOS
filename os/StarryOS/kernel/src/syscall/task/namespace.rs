@@ -4,7 +4,7 @@ use core::ops::DerefMut;
 use ax_fs_ng::{FS_CONTEXT, FsContext};
 use linux_raw_sys::general::{
     CLONE_FILES, CLONE_FS, CLONE_NEWCGROUP, CLONE_NEWIPC, CLONE_NEWNET, CLONE_NEWNS, CLONE_NEWPID,
-    CLONE_NEWTIME, CLONE_NEWUSER, CLONE_NEWUTS,
+    CLONE_NEWTIME, CLONE_NEWUSER, CLONE_NEWUTS, CLONE_SYSVSEM,
 };
 
 use crate::{
@@ -24,7 +24,7 @@ const UNSHARE_NAMESPACE_FLAGS: u32 = CLONE_NEWUTS
     | CLONE_NEWUSER
     | CLONE_NEWCGROUP;
 
-const SUPPORTED_NS_FLAGS: u32 = UNSHARE_NAMESPACE_FLAGS | CLONE_FS | CLONE_FILES;
+const SUPPORTED_NS_FLAGS: u32 = UNSHARE_NAMESPACE_FLAGS | CLONE_FS | CLONE_FILES | CLONE_SYSVSEM;
 
 const SUPPORTED_SETNS_FLAGS: u32 = UNSHARE_NAMESPACE_FLAGS;
 
@@ -157,6 +157,9 @@ pub fn sys_unshare(current: &crate::task::UserTaskRef, flags: usize) -> crate::S
     let namespace_update =
         (flags & UNSHARE_NAMESPACE_FLAGS != 0).then(|| thread.proc_data.namespace_update());
     let prepared = PreparedUnshare::prepare(flags, thread, namespace_update.as_ref())?;
+    if flags & (CLONE_NEWIPC | CLONE_SYSVSEM) != 0 {
+        crate::ipc::sem::release_undo(thread);
+    }
     prepared.commit(thread, namespace_update);
 
     Ok(0)

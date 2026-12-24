@@ -11,6 +11,7 @@ use core::sync::atomic::{AtomicI32, Ordering};
 pub mod mqueue;
 
 mod permission;
+pub(crate) mod sem;
 pub mod shm;
 
 pub use permission::IpcPerm;

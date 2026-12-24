@@ -538,6 +538,10 @@ impl CloneArgs {
         #[cfg(feature = "venuos-fault-metrics")]
         let fd_fs_timer = Timer::start();
         let mut scope = Scope::new();
+        if flags.contains(CloneFlags::SYSVSEM) {
+            *crate::ipc::sem::SEM_UNDO_LIST.scope_mut(&mut scope) =
+                Some(crate::ipc::sem::undo_list(curr_thread));
+        }
         let priority = curr_thread.clone_scope_item(&super::schedule::IO_PRIORITY);
         let io = &super::schedule::IO_PRIORITY;
         if flags.contains(CloneFlags::IO) {

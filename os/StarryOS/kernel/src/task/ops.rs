@@ -577,6 +577,8 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
         thr.proc_data.refresh_scheduler_tick_gate();
     }
 
+    crate::ipc::sem::release_undo(thr);
+
     // Robust futex ownership must be released before clone-child-tid wakes a
     // pthread joiner; otherwise userspace can observe thread exit before the
     // OWNER_DIED handoff has been written.

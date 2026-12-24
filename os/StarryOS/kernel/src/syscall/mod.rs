@@ -64,6 +64,8 @@ pub fn syscall_allows_signal_restart(sysno: usize) -> bool {
             | Sysno::pselect6
             | Sysno::epoll_pwait
             | Sysno::epoll_pwait2
+            | Sysno::semop
+            | Sysno::semtimedop
             | Sysno::msgsnd
             | Sysno::msgrcv
     ) {
@@ -1338,6 +1340,33 @@ pub fn handle_syscall(
         ),
 
         // msg
+        Sysno::semget => sys_semget(
+            current,
+            uctx.arg0() as _,
+            uctx.arg1() as _,
+            uctx.arg2() as _,
+        ),
+        Sysno::semctl => sys_semctl(
+            current,
+            uctx.arg0() as _,
+            uctx.arg1() as _,
+            uctx.arg2() as _,
+            uctx.arg3() as _,
+        ),
+        Sysno::semop => sys_semtimedop(
+            current,
+            uctx.arg0() as _,
+            uctx.arg1() as _,
+            uctx.arg2() as _,
+            core::ptr::null(),
+        ),
+        Sysno::semtimedop => sys_semtimedop(
+            current,
+            uctx.arg0() as _,
+            uctx.arg1() as _,
+            uctx.arg2() as _,
+            uctx.arg3() as _,
+        ),
         Sysno::msgget => sys_msgget(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::msgsnd => sys_msgsnd(
             current,
