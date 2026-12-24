@@ -31,6 +31,20 @@ fn main() {
         format!("pub const ARCH: &str = {arch:?};"),
     )
     .unwrap();
+    // Publish the Linux ABI features implemented by this kernel. This
+    // partial manifest is independent of the host kernel's configuration.
+    println!("cargo:rerun-if-changed=linux.config");
+    let output = std::process::Command::new("gzip")
+        .args(["-nc", "linux.config"])
+        .output()
+        .expect("gzip is required to generate /proc/config.gz");
+    assert!(output.status.success(), "failed to compress linux.config");
+    std::fs::write(
+        std::path::Path::new(&out_dir).join("config.gz"),
+        output.stdout,
+    )
+    .unwrap();
+
     let linker = format!("{out_dir}/linker.x");
 
     std::fs::write(&linker, include_str!("linker.ld")).unwrap();

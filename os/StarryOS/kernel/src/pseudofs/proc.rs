@@ -2162,6 +2162,12 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
             Ok(crate::pseudofs::proc_mountinfo::render_mountinfo(&ctx))
         }),
     );
+    root.add(
+        "config.gz",
+        SimpleFile::new_regular(fs.clone(), || {
+            Ok(include_bytes!(concat!(env!("OUT_DIR"), "/config.gz")).to_vec())
+        }),
+    );
     // /proc/filesystems — list of registered filesystem types. Tools like
     // `mount`/`findmnt` and some container runtimes read it to decide what they
     // can mount; absence (ENOENT) made those probes fail.
