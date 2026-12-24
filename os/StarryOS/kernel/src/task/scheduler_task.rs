@@ -332,28 +332,19 @@ impl UserTaskIrqView {
             .record_cache_io(read, dirtied, cancelled);
     }
 
-    pub(crate) fn has_memory_owner(&self) -> bool {
-        self.extension()
-            .thread
-            .proc_data
-            .cgroup
-            .memory_owner()
-            .is_some()
+    pub(crate) fn memory_owner(&self) -> Option<Arc<ax_cgroup::MemoryAccount>> {
+        self.extension().thread.memory_owner()
     }
 
-    pub(crate) fn charge_memory(
-        &self,
-        bytes: usize,
-        kind: ax_cgroup::MemoryKind,
-    ) -> crate::StarryResult<Option<ax_cgroup::MemoryCharge>> {
-        let thread = &self.extension().thread;
-        let Some(owner) = thread.proc_data.cgroup.memory_owner() else {
-            return Ok(None);
-        };
-        owner.charge(bytes, kind).map(Some).map_err(|limit| {
-            *thread.memory_denial.lock_irqsave() = Some(limit);
-            crate::StarryError::NoMemory
-        })
+    pub(crate) fn in_user_fault(&self) -> bool {
+        self.extension()
+            .thread
+            .in_user_fault
+            .load(Ordering::Relaxed)
+    }
+
+    pub(crate) fn note_denial(&self, limit: Arc<ax_cgroup::MemoryAccount>) {
+        *self.extension().thread.memory_denial.lock_irqsave() = Some(limit);
     }
 
     /// Returns the stable PID generation cached before the task became runnable.

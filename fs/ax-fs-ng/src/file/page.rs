@@ -27,7 +27,7 @@ pub(super) fn account_io(read: usize, dirtied: usize) {
     }
 }
 
-type Charge = Box<dyn Send + Sync>;
+type Charge = Box<dyn core::any::Any + Send + Sync>;
 struct ChargeProvider {
     reserve: fn(usize, bool) -> VfsResult<Option<Charge>>,
     accounted: fn() -> bool,
@@ -206,6 +206,10 @@ impl PageCache {
     pub(super) fn pin_backing(&self) -> VfsResult<CachedPageBacking> {
         self.frame.acquire_pin()?;
         Ok(self.backing())
+    }
+
+    pub(super) fn charge_token(&self) -> Option<&(dyn core::any::Any + Send + Sync)> {
+        self.frame._charge.as_deref()
     }
 
     /// Tests whether an indexed frame can be detached under the cache lock.

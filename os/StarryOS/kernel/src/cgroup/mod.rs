@@ -89,7 +89,7 @@ pub fn init() {
         || {
             ax_cgroup::memory_active()
                 && crate::task::try_current_user_irq_view()
-                    .is_some_and(|view| view.has_memory_owner())
+                    .is_some_and(|view| view.memory_owner().is_some())
         },
     );
 }
@@ -101,10 +101,89 @@ pub(crate) fn charge_current(
     if !ax_cgroup::memory_active() {
         return Ok(None);
     }
-    let Some(view) = crate::task::try_current_user_irq_view() else {
+    let Some(owner) = crate::task::try_current_user_irq_view().and_then(|v| v.memory_owner())
+    else {
         return Ok(None);
     };
-    view.charge_memory(bytes, kind)
+    // Release the current-task IRQ guard before scanning the cache. Allocation
+    // can run under MM or cache locks, so only try clean, unpinned pages here.
+    let mut result = owner.charge(bytes, kind);
+    for allow_low in [false, true] {
+        // A demand fault can write back unprotected pages after unpinning
+        // its MM. Do that before dipping into another group's memory.low.
+        if allow_low
+            && result.is_err()
+            && crate::task::try_current_user_irq_view().is_some_and(|view| view.in_user_fault())
+        {
+            break;
+        }
+        let mut remaining = bytes.div_ceil(4096).max(128);
+        while let Err(limit) = &result {
+            if remaining == 0 {
+                break;
+            }
+            let freed = reclaim_cache(limit, remaining, allow_low);
+            if freed == 0 {
+                break;
+            }
+            remaining -= freed;
+            result = owner.charge(bytes, kind);
+        }
+    }
+    result.map(Some).map_err(|limit| {
+        if let Some(view) = crate::task::try_current_user_irq_view() {
+            view.note_denial(limit);
+        }
+        crate::StarryError::NoMemory
+    })
+}
+
+fn reclaim_cache(limit: &ax_cgroup::MemoryAccount, pages: usize, allow_low: bool) -> usize {
+    if !limit.has_file_pages() {
+        return 0;
+    }
+    // A single cache may contain pages charged to several cgroups.
+    // Spread emergency batches across eligible owners, including when a
+    // process wrote all of its pages earlier than its siblings.
+    let scan = |skip: u64| {
+        ax_fs_ng::file::reclaim_charged_cache(limit.reclaim_cursor(), pages, |token, pending| {
+            token
+                .downcast_ref::<ax_cgroup::MemoryCharge>()
+                .is_some_and(|charge| {
+                    charge.owner_id() != skip && charge.reclaimable(limit, pending, allow_low)
+                })
+        })
+    };
+    let previous = limit.previous_low_owner();
+    if allow_low && previous != 0 {
+        let count = scan(previous);
+        if count > 0 {
+            return count;
+        }
+    }
+    scan(0)
+}
+
+/// A user demand fault can enter writeback after dropping its MM pin.
+/// The fault retries only if actual cache pages were detached.
+pub(crate) fn writeback_for_fault(limit: &ax_cgroup::MemoryAccount) -> bool {
+    if !limit.has_file_pages() {
+        return false;
+    }
+    for allow_low in [false, true] {
+        if reclaim_cache(limit, 128, allow_low) > 0 {
+            return true;
+        }
+        let written = ax_fs_ng::file::writeback_charged_cache(|token| {
+            token
+                .downcast_ref::<ax_cgroup::MemoryCharge>()
+                .is_some_and(|charge| charge.writeback_candidate(limit, allow_low))
+        });
+        if written && reclaim_cache(limit, 128, allow_low) > 0 {
+            return true;
+        }
+    }
+    false
 }
 
 pub fn controllers_text(node: &CgroupNode) -> String {

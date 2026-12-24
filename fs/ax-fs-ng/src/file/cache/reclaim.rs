@@ -144,6 +144,71 @@ fn visit_registered_cached_file<R>(
     registry.get(index).map(visit)
 }
 
+/// Run in sleepable context only. Keep an owned file reference across
+/// writeback without holding registry, page cache or address-space locks.
+#[cfg(feature = "vfs")]
+pub fn writeback_charged_cache(
+    select: impl Fn(&(dyn core::any::Any + Send + Sync)) -> bool,
+) -> bool {
+    let n = GLOBAL_CACHED_FILES.files.read().len();
+    for index in 0..n {
+        let file = GLOBAL_CACHED_FILES.files.read().get(index).cloned();
+        let Some(file) = file else { continue };
+        if file.retired.load(Ordering::Acquire) || file.unlinked.load(Ordering::Acquire) {
+            continue;
+        }
+        let matches = file.page_cache.lock().iter().any(|(_, page)| {
+            page.dirty && !page.is_pinned() && page.charge_token().is_some_and(&select)
+        });
+        if matches && file.writeback_dirty_for_periodic().is_ok() {
+            return true;
+        }
+    }
+    false
+}
+
+/// Scoped pressure must never evict block-cache pages or cache owned by
+/// another hierarchy. The selector runs under the cache lock, so it must
+/// not allocate, block or invoke the filesystem.
+pub fn reclaim_charged_cache(
+    cursor: &core::sync::atomic::AtomicUsize,
+    pages: usize,
+    select: impl Fn(&(dyn core::any::Any + Send + Sync), usize) -> bool,
+) -> usize {
+    let Some(files) = GLOBAL_CACHED_FILES.files.try_read() else {
+        return 0;
+    };
+    let count = files.len();
+    drop(files);
+    if count == 0 {
+        return 0;
+    }
+    let mut freed = 0;
+    let first = cursor.load(Ordering::Relaxed) % count;
+    for offset in 0..count {
+        let index = (first + offset) % count;
+        if freed >= pages {
+            break;
+        }
+        let n = visit_registered_cached_file(index, |file| {
+            file.try_evict_matching(
+                pages - freed,
+                || {},
+                |page, pending| {
+                    page.charge_token()
+                        .is_some_and(|token| select(token, pending))
+                },
+            )
+        })
+        .unwrap_or(0);
+        if n > 0 {
+            cursor.store(index + 1, Ordering::Relaxed);
+            freed += n;
+        }
+    }
+    freed
+}
+
 /// Reclaims clean disk-backed cache pages without holding listener callbacks
 /// under the page-cache lock.
 pub fn page_cache_reclaim(num_pages: usize) -> usize {
@@ -287,6 +352,15 @@ impl CachedFileShared {
     }
 
     fn try_evict_clean_pages_with(&self, max: usize, before_detach: impl FnOnce()) -> usize {
+        self.try_evict_matching(max, before_detach, |_, _| true)
+    }
+
+    fn try_evict_matching(
+        &self,
+        max: usize,
+        before_detach: impl FnOnce(),
+        matches: impl Fn(&PageCache, usize) -> bool,
+    ) -> usize {
         // Hold endpoint exclusion until every victim has left the cache.
         // A Weak with zero strong refs cannot be resurrected; inspecting it
         // avoids acquiring an Arc whose last Drop might run arbitrary code in
@@ -310,7 +384,10 @@ impl CachedFileShared {
         let mut to_pop = [0u32; MAX_RECLAIM_BATCH];
         let mut count = 0;
         for (&pn, page) in cache.iter().rev() {
-            if !page.dirty && !page.is_pinned() && count < limit {
+            if count >= limit {
+                break;
+            }
+            if !page.dirty && !page.is_pinned() && matches(page, count) {
                 to_pop[count] = pn;
                 count += 1;
             }

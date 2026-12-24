@@ -2,10 +2,11 @@
 //! through migration, page-table splits, and removal of its original directory.
 
 use alloc::{format, string::String, sync::Arc};
-use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
 use crate::{CgroupError, CgroupResult};
 
+static NEXT_OWNER: AtomicU64 = AtomicU64::new(1);
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 
 /// Avoid looking up a task on systems that have never enabled memory control.
@@ -24,6 +25,23 @@ pub enum MemoryKind {
     Shmem,
 }
 
+/// The protected part of a child is bounded by its actual usage. Track the
+/// sum at the parent without retaining a list of live (or detached) children.
+#[derive(Default)]
+struct Protection {
+    setting: AtomicU64,
+    protected: AtomicU64,
+    children: AtomicU64,
+}
+
+#[derive(Clone, Copy)]
+pub enum MemoryLimit {
+    Max,
+    Min,
+    Low,
+    SwapMax,
+}
+
 /// Separate from CgroupNode so retained cache pages keep just the accounting
 /// chain alive. There are no links back to a directory or process.
 pub struct MemoryAccount {
@@ -31,6 +49,13 @@ pub struct MemoryAccount {
     current: AtomicU64,
     peak: AtomicU64,
     maximum: AtomicU64,
+    swap_max: AtomicU64,
+    minimum: Protection,
+    low: Protection,
+    low_events: AtomicU64,
+    reclaim_cursor: AtomicUsize,
+    reclaim_id: u64,
+    last_low_owner: AtomicU64,
     anon: AtomicU64,
     file: AtomicU64,
     shmem: AtomicU64,
@@ -54,6 +79,13 @@ impl MemoryAccount {
             current: AtomicU64::new(0),
             peak: AtomicU64::new(0),
             maximum: AtomicU64::new(u64::MAX),
+            swap_max: AtomicU64::new(u64::MAX),
+            minimum: Protection::default(),
+            low: Protection::default(),
+            low_events: AtomicU64::new(0),
+            reclaim_cursor: AtomicUsize::new(0),
+            reclaim_id: NEXT_OWNER.fetch_add(1, Ordering::Relaxed),
+            last_low_owner: AtomicU64::new(0),
             anon: AtomicU64::new(0),
             file: AtomicU64::new(0),
             shmem: AtomicU64::new(0),
@@ -91,6 +123,7 @@ impl MemoryAccount {
                     .take_while(|node| !core::ptr::eq(*node, next.as_ref()))
                 {
                     node.current.fetch_sub(bytes, Ordering::AcqRel);
+                    node.refresh_protection();
                 }
                 for node in next.path() {
                     node.max_events.fetch_add(1, Ordering::Relaxed);
@@ -103,6 +136,7 @@ impl MemoryAccount {
             node.peak
                 .fetch_max(node.current.load(Ordering::Acquire), Ordering::Relaxed);
             node.counter(kind).fetch_add(bytes, Ordering::Relaxed);
+            node.refresh_protection();
         }
         Ok(MemoryCharge {
             owner: self.clone(),
@@ -127,6 +161,21 @@ impl MemoryAccount {
         }
     }
 
+    /// Resume a pressure scan after the last contributing file. This avoids
+    /// sacrificing just the first sibling when pressure reaches memory.low.
+    pub fn reclaim_cursor(&self) -> &AtomicUsize {
+        &self.reclaim_cursor
+    }
+
+    /// File order alone cannot rotate between owners of the same inode.
+    pub fn previous_low_owner(&self) -> u64 {
+        self.last_low_owner.load(Ordering::Relaxed)
+    }
+
+    pub fn has_file_pages(&self) -> bool {
+        self.file.load(Ordering::Acquire) != 0
+    }
+
     pub fn current(&self) -> u64 {
         self.current.load(Ordering::Acquire)
     }
@@ -136,13 +185,55 @@ impl MemoryAccount {
     }
 
     pub fn max_text(&self) -> String {
-        match self.maximum.load(Ordering::Acquire) {
+        self.limit_text(MemoryLimit::Max)
+    }
+
+    fn limit(&self, limit: MemoryLimit) -> &AtomicU64 {
+        match limit {
+            MemoryLimit::Min => &self.minimum.setting,
+            MemoryLimit::Low => &self.low.setting,
+            MemoryLimit::Max => &self.maximum,
+            MemoryLimit::SwapMax => &self.swap_max,
+        }
+    }
+
+    fn refresh_protection(&self) {
+        let Some(parent) = self.parent.as_deref() else {
+            return;
+        };
+        for (local, upstream) in [(&self.minimum, &parent.minimum), (&self.low, &parent.low)] {
+            loop {
+                let old = local.protected.load(Ordering::Acquire);
+                let new = local.setting.load(Ordering::Acquire).min(self.current());
+                if old == new {
+                    break;
+                }
+                if local
+                    .protected
+                    .compare_exchange_weak(old, new, Ordering::AcqRel, Ordering::Acquire)
+                    .is_ok()
+                {
+                    upstream
+                        .children
+                        .fetch_add(new.wrapping_sub(old), Ordering::AcqRel);
+                    break;
+                }
+            }
+        }
+    }
+
+    pub fn limit_text(&self, limit: MemoryLimit) -> String {
+        match self.limit(limit).load(Ordering::Acquire) {
             u64::MAX => String::from("max\n"),
             bytes => format!("{bytes}\n"),
         }
     }
 
     pub fn set_max(&self, input: &str) -> CgroupResult<()> {
+        self.set_limit(MemoryLimit::Max, input)
+    }
+
+    pub fn set_limit(&self, limit: MemoryLimit, input: &str) -> CgroupResult<()> {
         let bytes = match input.trim() {
             "max" => u64::MAX,
             value => {
@@ -162,7 +253,8 @@ impl MemoryAccount {
                     & !4095
             }
         };
-        self.maximum.store(bytes, Ordering::Release);
+        self.limit(limit).store(bytes, Ordering::Release);
+        self.refresh_protection();
         Ok(())
     }
 
@@ -177,7 +269,91 @@ impl MemoryAccount {
         let max = self.max_events.load(Ordering::Acquire);
         let oom = self.oom.load(Ordering::Acquire);
         let killed = self.oom_kill.load(Ordering::Acquire);
-        format!("low 0\nhigh 0\nmax {max}\noom {oom}\noom_kill {killed}\n")
+        let low = self.low_events.load(Ordering::Acquire);
+        format!("low {low}\nhigh 0\nmax {max}\noom {oom}\noom_kill {killed}\n")
+    }
+}
+
+impl MemoryCharge {
+    /// Reclaim is scoped to the account whose limit was hit. Its own
+    /// protection only matters to pressure from *above* that account.
+    /// When siblings overcommit a parent, share its effective budget in
+    /// proportion to their protected usage, without recursing on the stack.
+    fn protection(&self, root: &MemoryAccount, soft: bool) -> Option<u64> {
+        let mut node = self.owner.as_ref();
+        let mut budget = u64::MAX;
+        let mut share = 1u64 << 32;
+        while !core::ptr::eq(node, root) {
+            let parent = node.parent.as_deref()?;
+            let (this, up) = if soft {
+                (&node.low, &parent.low)
+            } else {
+                (&node.minimum, &parent.minimum)
+            };
+            let local = this.protected.load(Ordering::Acquire);
+            if share != 0 {
+                budget = budget.min(((local as u128 * share as u128) >> 32) as u64);
+                let total = up.children.load(Ordering::Acquire).max(local);
+                share = if local == 0 {
+                    0
+                } else {
+                    (share as u128 * local as u128 / total as u128) as u64
+                };
+            }
+            node = parent;
+        }
+        Some(if share == 0 || core::ptr::eq(root, self.owner.as_ref()) {
+            0
+        } else {
+            budget
+        })
+    }
+
+    pub fn owner_id(&self) -> u64 {
+        self.owner.reclaim_id
+    }
+
+    /// Checking dirty candidates must not report a low event: writeback
+    /// does not by itself take away the page.
+    pub fn writeback_candidate(&self, root: &MemoryAccount, allow_low: bool) -> bool {
+        self.eligible(root, 0, allow_low, false)
+    }
+
+    /// Called only on clean, unpinned file pages. Include the pending batch
+    /// because those charges will drop after the cache lock is released.
+    pub fn reclaimable(&self, root: &MemoryAccount, pending: usize, allow_low: bool) -> bool {
+        self.eligible(root, pending, allow_low, true)
+    }
+
+    fn eligible(&self, root: &MemoryAccount, pending: usize, allow_low: bool, count: bool) -> bool {
+        if !matches!(self.kind, MemoryKind::File) {
+            return false;
+        }
+        let Some(minimum) = self.protection(root, false) else {
+            return false;
+        };
+        let after = self
+            .owner
+            .current()
+            .saturating_sub(self.bytes.saturating_mul(pending as u64 + 1));
+        if after < minimum {
+            return false;
+        }
+        let low = self.protection(root, true).unwrap_or_default();
+        if after < low {
+            if !allow_low {
+                return false;
+            }
+            if !count {
+                return true;
+            }
+            root.last_low_owner
+                .store(self.owner_id(), Ordering::Relaxed);
+            for node in self.owner.path() {
+                node.low_events.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+        true
     }
 }
 
@@ -187,6 +363,7 @@ impl Drop for MemoryCharge {
             node.counter(self.kind)
                 .fetch_sub(self.bytes, Ordering::Relaxed);
             node.current.fetch_sub(self.bytes, Ordering::AcqRel);
+            node.refresh_protection();
         }
     }
 }
@@ -197,6 +374,39 @@ mod tests {
 
     use super::*;
     use crate::CgroupNode;
+
+    #[test]
+    fn protected_cache_is_scoped_and_overcommit_is_proportional() {
+        let root = MemoryAccount::new(None);
+        let limit = MemoryAccount::new(Some(root.clone()));
+        let other = MemoryAccount::new(Some(root));
+        let parent = MemoryAccount::new(Some(limit.clone()));
+        let a = MemoryAccount::new(Some(parent.clone()));
+        let b = MemoryAccount::new(Some(parent.clone()));
+        let charge = a.charge(16384, MemoryKind::File).ok().unwrap();
+        let sibling = b.charge(16384, MemoryKind::File).ok().unwrap();
+        assert!(!charge.reclaimable(&other, 0, true));
+        for account in [&a, &b, &parent] {
+            account.set_limit(MemoryLimit::Min, "16k").unwrap();
+        }
+        assert_eq!(charge.protection(&limit, false), Some(8192));
+        assert_eq!(charge.protection(&parent, false), Some(16384));
+        drop(sibling);
+        assert_eq!(charge.protection(&limit, false), Some(16384));
+        assert!(!charge.reclaimable(&limit, 0, true));
+        for account in [&a, &parent] {
+            account.set_limit(MemoryLimit::Min, "0").unwrap();
+            account.set_limit(MemoryLimit::Low, "max").unwrap();
+        }
+        assert!(!charge.reclaimable(&limit, 0, false));
+        assert!(charge.writeback_candidate(&limit, true));
+        assert!(a.events_text().contains("low 0\n"));
+        assert!(charge.reclaimable(&limit, 0, true));
+        assert!(a.events_text().contains("low 1\n"));
+        assert_eq!(limit.previous_low_owner(), charge.owner_id());
+        drop(charge);
+        assert_eq!(parent.low.children.load(Ordering::Acquire), 0);
+    }
 
     #[test]
     fn limit_parse_is_checked_and_page_aligned() {

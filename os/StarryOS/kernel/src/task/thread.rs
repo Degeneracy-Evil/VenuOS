@@ -340,6 +340,11 @@ pub struct Thread {
     pub(crate) mce_kill: AtomicU32,
     // User-requested affinity survives temporary cpuset restrictions.
     pub(crate) requested_affinity: RawSpinLock<Option<Arc<ax_runtime::task::sched::CpuSet>>>,
+    // A loop request runs synchronously on the submitting thread. The
+    // backing cache belongs to the device's binding context.
+    loop_owner: RawSpinLock<Option<Option<Arc<ax_cgroup::MemoryAccount>>>>,
+    // Only an instruction fault can retry after dropping its address-space pin.
+    pub(super) in_user_fault: AtomicBool,
     pub(super) memory_denial: RawSpinLock<Option<Arc<ax_cgroup::MemoryAccount>>>,
     /// Per-task software perf bindings. Inherited tasks own slice-local state.
     pub(crate) perf_sw_counters: Arc<crate::perf::sw::SwTaskContext>,
@@ -348,6 +353,26 @@ pub struct Thread {
 }
 
 impl Thread {
+    pub(crate) fn memory_owner(&self) -> Option<Arc<ax_cgroup::MemoryAccount>> {
+        let device = self.loop_owner.lock_irqsave().clone();
+        device.unwrap_or_else(|| self.proc_data.cgroup.memory_owner())
+    }
+
+    pub(crate) fn with_loop_owner<T>(
+        &self,
+        owner: Option<Arc<ax_cgroup::MemoryAccount>>,
+        run: impl FnOnce() -> T,
+    ) -> T {
+        struct Restore<'a>(&'a Thread, Option<Option<Arc<ax_cgroup::MemoryAccount>>>);
+        impl Drop for Restore<'_> {
+            fn drop(&mut self) {
+                *self.0.loop_owner.lock_irqsave() = self.1.take();
+            }
+        }
+        let _restore = Restore(self, self.loop_owner.lock_irqsave().replace(owner));
+        run()
+    }
+
     /// Prepares this unpublished child's MM-release completion.
     pub(crate) fn prepare_vfork_done(&self) -> crate::StarryResult<()> {
         let poll = super::allocation::try_arc(PollSet::new())?;
@@ -450,7 +475,9 @@ impl Thread {
             default_timer_slack: 50_000,
             mce_kill: AtomicU32::new(linux_raw_sys::prctl::PR_MCE_KILL_DEFAULT),
             requested_affinity: RawSpinLock::new(None),
+            in_user_fault: AtomicBool::new(false),
             memory_denial: RawSpinLock::new(None),
+            loop_owner: RawSpinLock::new(None),
             perf_sw_counters: super::allocation::try_arc(Default::default())?,
             perf_sw_last_cpu: AtomicU32::new(crate::perf::sw::CPU_UNSET),
             // Register with the process only after every private allocation succeeds.

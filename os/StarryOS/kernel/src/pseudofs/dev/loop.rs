@@ -180,7 +180,19 @@ pub struct LoopDevice {
     ra: AtomicU32,
 }
 
+type LoopOwner = Option<Arc<ax_cgroup::MemoryAccount>>;
+
+fn backing_io<T>(owner: LoopOwner, run: impl FnOnce() -> T) -> T {
+    if ax_cgroup::memory_active()
+        && let Ok(Some(task)) = crate::task::try_current_user_task()
+    {
+        return task.as_thread().with_loop_owner(owner, run);
+    }
+    run()
+}
+
 struct LoopBinding {
+    owner: LoopOwner,
     file: FileBackend,
     file_name: [u8; 64],
     flags: u32,
@@ -223,12 +235,13 @@ impl LoopBinding {
         self.flags = (self.flags & !(LO_FLAGS_AUTOCLEAR as u32)) | (flags & MUTABLE);
         Ok(())
     }
-    fn window(&self, pos: u64, count: usize) -> (FileBackend, u64, usize) {
+    fn window(&self, pos: u64, count: usize) -> (FileBackend, u64, usize, LoopOwner) {
         let len = self.capacity.saturating_sub(pos).min(count as u64);
         (
             self.file.clone(),
             self.offset.saturating_add(pos),
             len as usize,
+            self.owner.clone(),
         )
     }
 }
@@ -312,6 +325,7 @@ impl LoopDevice {
             return Err(VfsError::ResourceBusy);
         }
         state.binding = Some(LoopBinding {
+            owner: crate::task::current_user_task().as_thread().memory_owner(),
             file: backend,
             file_name: info.lo_file_name,
             readonly_file,
@@ -416,11 +430,11 @@ impl DeviceOps for LoopDevice {
 
     fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
         let _request = LoopRequest::begin(self.number, 0);
-        let (file, start, len) = self.state.lock().binding()?.window(offset, buf.len());
+        let (file, start, len, owner) = self.state.lock().binding()?.window(offset, buf.len());
         if len == 0 {
             return Ok(0);
         }
-        let n = file.read_at(&mut buf[..len], start)?;
+        let n = backing_io(owner, || file.read_at(&mut buf[..len], start))?;
         let stats = &STATS[self.number as usize];
         stats.reads.fetch_add(1, Ordering::Relaxed);
         stats
@@ -431,7 +445,7 @@ impl DeviceOps for LoopDevice {
 
     fn write_at(&self, buf: &[u8], offset: u64) -> VfsResult<usize> {
         let _request = LoopRequest::begin(self.number, 1);
-        let (file, start, len) = {
+        let (file, start, len, owner) = {
             let state = self.state.lock();
             let binding = state.binding()?;
             if binding.flags & LO_FLAGS_READ_ONLY as u32 != 0 {
@@ -442,7 +456,7 @@ impl DeviceOps for LoopDevice {
         if len == 0 && !buf.is_empty() {
             return Err(VfsError::StorageFull);
         }
-        let n = file.write_at(&buf[..len], start)?;
+        let n = backing_io(owner, || file.write_at(&buf[..len], start))?;
         let stats = &STATS[self.number as usize];
         stats.writes.fetch_add(1, Ordering::Relaxed);
         stats

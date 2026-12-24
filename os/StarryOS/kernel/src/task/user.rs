@@ -45,7 +45,14 @@ fn handle_user_page_fault(
         let Ok(aspace) = thread.proc_data.pin_aspace() else {
             return;
         };
-        match aspace.handle_page_fault_result(address, flags) {
+        thread
+            .in_user_fault
+            .store(true, core::sync::atomic::Ordering::Relaxed);
+        let result = aspace.handle_page_fault_result(address, flags);
+        thread
+            .in_user_fault
+            .store(false, core::sync::atomic::Ordering::Relaxed);
+        match result {
             FaultResult::Handled => None,
             FaultResult::Retry => {
                 // In particular, a child refaulting a file page may race a
@@ -59,6 +66,9 @@ fn handle_user_page_fault(
                 drop(aspace);
                 let denied = thread.memory_denial.lock_irqsave().take();
                 if let Some(limit) = denied {
+                    if crate::cgroup::writeback_for_fault(&limit) {
+                        return;
+                    }
                     // A hard memcg limit cannot be resolved by retrying the
                     // same instruction. Signal outside the MM and ledger locks.
                     if super::send_signal_to_process_data(

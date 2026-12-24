@@ -106,6 +106,52 @@ static void check_file(void)
     puts("PASS shared file charge and truncation");
 }
 
+static int anonymous_pressure(void)
+{
+    pid_t pid = fork();
+    CHECK(pid >= 0);
+    if (!pid) {
+        volatile char *p = mmap(NULL, 3<<20, PROT_READ | PROT_WRITE,
+                                MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        CHECK(p != MAP_FAILED);
+        put(B "/cgroup.procs", "0");
+        for (int i = 0; i < (3<<20); i += PAGE)
+            p[i] = 1;
+        _exit(0);
+    }
+    int status;
+    CHECK(waitpid(pid, &status, 0) == pid);
+    return status;
+}
+
+static void check_protection(void)
+{
+    int fd = open("/glibc/cg-evict", O_CREAT | O_EXCL | O_RDWR, 0600);
+    CHECK(fd >= 0);
+    char page[PAGE] = {7};
+    put(A "/cgroup.procs", "0");
+    for (int i = 0; i < 512; i++)
+        CHECK(write(fd, page, sizeof page) == PAGE);
+    put(CG "/cgroup.procs", "0");
+    CHECK(!fsync(fd) && STAT(A, "file") >= (2<<20));
+    put(P "/memory.swap.max", "0");
+    CHECK(value(P "/memory.swap.max", "") == 0 && value(P "/memory.swap.current", "") == 0);
+    put(P "/memory.max", "4M");
+    put(A "/memory.min", "2M");
+    int status = anonymous_pressure();
+    CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGKILL);
+    CHECK(STAT(A, "file") >= (2<<20) && EVENT(P, "oom_kill") >= 1);
+    put(A "/memory.min", "0");
+    put(A "/memory.low", "2M");
+    CHECK(anonymous_pressure() == 0);
+    CHECK(STAT(A, "file") < (2<<20) && EVENT(A, "low") > 0);
+    put(A "/memory.low", "0");
+    put(P "/memory.max", "max");
+    CHECK(pread(fd, page, PAGE, 0) == PAGE && page[0] == 7);
+    CHECK(!ftruncate(fd, 0) && !close(fd) && !unlink("/glibc/cg-evict"));
+    puts("PASS memory.min protects clean pages, memory.low yields under pressure");
+}
+
 static void check_shmem(void)
 {
     put(A "/cgroup.procs", "0");
@@ -134,6 +180,10 @@ static void check_last_page(void)
     CHECK(read(fd, &byte, 1) == 1 && byte == 0);
     CHECK(STAT(LEAF, "file") == PAGE && EVENT(LIMIT, "max") == 0);
     CHECK(read(fd, &byte, 1) == 1);
+    // A different page can replace a clean, unprotected one at the limit.
+    CHECK(pread(fd, &byte, 1, 2*PAGE) == 1 && byte == 0);
+    CHECK(CURRENT(LEAF) == PAGE);
+    put(LEAF "/memory.min", "4K");
     CHECK(pread(fd, &byte, 1, PAGE) == -1 && errno == ENOMEM);
     CHECK(CURRENT(LEAF) == PAGE && EVENT(LIMIT, "max") > 0);
     CHECK(EVENT(LIMIT, "oom_kill") == 0);
@@ -215,6 +265,7 @@ int main(void)
     check_anon();
     check_file();
     check_shmem();
+    check_protection();
     CHECK(!mkdir(LIMIT, 0755));
     put(LIMIT "/cgroup.subtree_control", "+memory");
     CHECK(!mkdir(LEAF, 0755));

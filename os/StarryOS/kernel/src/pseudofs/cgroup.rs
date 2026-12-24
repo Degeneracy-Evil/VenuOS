@@ -28,6 +28,10 @@ enum CgroupFileKind {
     CpusEffective,
     MemsEffective,
     MemoryMax,
+    MemoryMin,
+    MemoryLow,
+    MemorySwapMax,
+    MemorySwapCurrent,
     MemoryCurrent,
     MemoryPeak,
     MemoryStat,
@@ -53,6 +57,10 @@ impl CgroupFileKind {
             "cpuset.cpus.effective" => Some(Self::CpusEffective),
             "cpuset.mems.effective" => Some(Self::MemsEffective),
             "memory.max" => Some(Self::MemoryMax),
+            "memory.swap.current" => Some(Self::MemorySwapCurrent),
+            "memory.swap.max" => Some(Self::MemorySwapMax),
+            "memory.low" => Some(Self::MemoryLow),
+            "memory.min" => Some(Self::MemoryMin),
             "memory.current" => Some(Self::MemoryCurrent),
             "memory.peak" => Some(Self::MemoryPeak),
             "memory.stat" => Some(Self::MemoryStat),
@@ -79,6 +87,10 @@ impl CgroupFileKind {
             Self::CpusEffective => "cpuset.cpus.effective",
             Self::MemsEffective => "cpuset.mems.effective",
             Self::MemoryMax => "memory.max",
+            Self::MemorySwapCurrent => "memory.swap.current",
+            Self::MemorySwapMax => "memory.swap.max",
+            Self::MemoryLow => "memory.low",
+            Self::MemoryMin => "memory.min",
             Self::MemoryCurrent => "memory.current",
             Self::MemoryPeak => "memory.peak",
             Self::MemoryStat => "memory.stat",
@@ -90,6 +102,17 @@ impl CgroupFileKind {
         }
     }
 
+    fn memory_limit(self) -> Option<ax_cgroup::MemoryLimit> {
+        use ax_cgroup::MemoryLimit;
+        Some(match self {
+            Self::MemoryMax => MemoryLimit::Max,
+            Self::MemoryMin => MemoryLimit::Min,
+            Self::MemoryLow => MemoryLimit::Low,
+            Self::MemorySwapMax => MemoryLimit::SwapMax,
+            _ => return None,
+        })
+    }
+
     fn permission(self) -> NodePermission {
         let mode = match self {
             Self::CpuStat
@@ -97,6 +120,7 @@ impl CgroupFileKind {
             | Self::MemsEffective
             | Self::Controllers
             | Self::Events
+            | Self::MemorySwapCurrent
             | Self::MemoryCurrent
             | Self::MemoryPeak
             | Self::MemoryStat
@@ -111,6 +135,9 @@ impl CgroupFileKind {
             | Self::Procs
             | Self::SubtreeControl
             | Self::MemoryMax
+            | Self::MemoryMin
+            | Self::MemoryLow
+            | Self::MemorySwapMax
             | Self::PidsMax => 0o644,
         };
         NodePermission::from_bits_truncate(mode)
@@ -123,6 +150,10 @@ impl CgroupFileKind {
             Self::CpusEffective | Self::MemsEffective => cgroup.has_cpuset(),
             Self::Kill | Self::Events => cgroup.parent().is_some(),
             Self::MemoryMax
+            | Self::MemoryMin
+            | Self::MemoryLow
+            | Self::MemorySwapMax
+            | Self::MemorySwapCurrent
             | Self::MemoryCurrent
             | Self::MemoryPeak
             | Self::MemoryStat
@@ -135,7 +166,7 @@ impl CgroupFileKind {
     }
 }
 
-const CGROUP_FILES: [CgroupFileKind; 20] = [
+const CGROUP_FILES: [CgroupFileKind; 24] = [
     CgroupFileKind::Controllers,
     CgroupFileKind::Procs,
     CgroupFileKind::SubtreeControl,
@@ -148,6 +179,10 @@ const CGROUP_FILES: [CgroupFileKind; 20] = [
     CgroupFileKind::CpusEffective,
     CgroupFileKind::MemsEffective,
     CgroupFileKind::MemoryMax,
+    CgroupFileKind::MemorySwapCurrent,
+    CgroupFileKind::MemorySwapMax,
+    CgroupFileKind::MemoryLow,
+    CgroupFileKind::MemoryMin,
     CgroupFileKind::MemoryCurrent,
     CgroupFileKind::MemoryPeak,
     CgroupFileKind::MemoryStat,
@@ -261,7 +296,15 @@ impl CgroupFile {
                     )
                     .into_bytes()
             }
-            CgroupFileKind::MemoryMax => self.memory()?.max_text().into_bytes(),
+            CgroupFileKind::MemoryMax
+            | CgroupFileKind::MemoryLow
+            | CgroupFileKind::MemoryMin
+            | CgroupFileKind::MemorySwapMax => self
+                .memory()?
+                .limit_text(self.kind.memory_limit().ok_or(VfsError::InvalidInput)?)
+                .into_bytes(),
+            // No swap devices are installed. Limit changes still round-trip.
+            CgroupFileKind::MemorySwapCurrent => b"0\n".to_vec(),
             CgroupFileKind::MemoryCurrent => {
                 alloc::format!("{}\n", self.memory()?.current()).into_bytes()
             }
@@ -347,13 +390,20 @@ impl DirectRwFsFileOps for CgroupFile {
                 crate::cgroup::write_subtree_control(&self.cgroup, buf)?
             }
             CgroupFileKind::Kill => crate::cgroup::write_kill(&self.cgroup, buf)?,
-            CgroupFileKind::MemoryMax => {
+            CgroupFileKind::MemoryMax
+            | CgroupFileKind::MemoryLow
+            | CgroupFileKind::MemoryMin
+            | CgroupFileKind::MemorySwapMax => {
                 let text = core::str::from_utf8(buf).map_err(|_| VfsError::InvalidInput)?;
                 self.memory()?
-                    .set_max(text)
+                    .set_limit(
+                        self.kind.memory_limit().ok_or(VfsError::InvalidInput)?,
+                        text,
+                    )
                     .map_err(cgroup_error_to_vfs_error)?;
             }
-            CgroupFileKind::MemoryCurrent
+            CgroupFileKind::MemorySwapCurrent
+            | CgroupFileKind::MemoryCurrent
             | CgroupFileKind::MemoryPeak
             | CgroupFileKind::MemoryStat
             | CgroupFileKind::MemoryEvents => return Err(VfsError::PermissionDenied),
