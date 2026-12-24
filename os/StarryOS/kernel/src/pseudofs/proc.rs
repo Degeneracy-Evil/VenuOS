@@ -33,8 +33,7 @@ use crate::{
     },
     task::{
         Cred, PidNamespaceRef, PidNumber, PidView, Process, ProcessData, ROOT_PID_NS, TaskStat,
-        TgidNumber, Thread, TidNumber, UserTaskRef, WeakUserTaskRef, current_user_task, processes,
-        tasks,
+        TgidNumber, Thread, TidNumber, UserTaskRef, WeakUserTaskRef, current_user_task, tasks,
     },
 };
 
@@ -1438,6 +1437,9 @@ fn render_thread_stat(
     _procfs_pid: Option<u32>,
     view: &PidView,
 ) -> VfsResult<Vec<u8>> {
+    if proc_data.identity().is_zombie() {
+        return render_zombie(&proc_data.proc, view, "stat");
+    }
     let task = require_proc_task(task)?;
     let mut stat = TaskStat::from_thread(&task)?;
     let aspace = proc_data.pin_aspace().map_err(VfsError::from)?;
@@ -1556,6 +1558,9 @@ impl DirectRwFsFileOps for ProcMemFile {
 /// Resolve the proc inode held by the descriptor, even after a PID is
 /// recycled. Never look up the numeric path again at signal delivery.
 pub(crate) fn signal_pidfd(location: &axfs_ng_vfs::Location) -> Option<PidFd> {
+    if let Ok(dir) = location.entry().downcast::<SimpleDir<ZombieDir>>() {
+        return Some(PidFd::new_process(dir.ops().process.identity()));
+    }
     let dir = location.entry().downcast::<SimpleDir<ThreadDir>>().ok()?;
     let node = dir.ops();
     let process = node.proc_data.identity();
@@ -1991,6 +1996,109 @@ impl SimpleDirOps for ThreadDir {
     }
 }
 
+/// A zombie has no live scheduler task or MM. Resolve historical fields
+/// from its stable generation until a consuming wait removes that snapshot.
+struct ZombieDir {
+    fs: Arc<SimpleFs>,
+    process: Arc<Process>,
+    view: PidView,
+}
+
+const ZOMBIE_FILES: [&str; 5] = ["stat", "status", "cmdline", "statm", "comm"];
+
+impl SimpleDirOps for ZombieDir {
+    fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
+        Box::new(ZOMBIE_FILES.into_iter().map(Cow::Borrowed))
+    }
+
+    fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux> {
+        let name = ZOMBIE_FILES
+            .into_iter()
+            .find(|&entry| entry == name)
+            .ok_or(VfsError::NotFound)?;
+        let process = self.process.clone();
+        let view = self.view.clone();
+        Ok(SimpleFile::new_regular(self.fs.clone(), move || {
+            render_zombie(&process, &view, name)
+        })
+        .into())
+    }
+
+    fn is_cacheable(&self) -> bool {
+        false
+    }
+}
+
+fn render_zombie(process: &Process, view: &PidView, name: &str) -> VfsResult<Vec<u8>> {
+    let identity = process.identity();
+    let (comm, cred, nice, usage, exit_signal, tracer) = identity
+        .zombie_snapshot(|z| {
+            (
+                z.comm.clone(),
+                z.cred.clone(),
+                z.nice,
+                z.usage,
+                z.exit_signal,
+                z.ptrace_tracer.clone(),
+            )
+        })
+        .ok_or(VfsError::NotFound)?;
+    let pid = view.visible_number(&identity).ok_or(VfsError::NotFound)?;
+    let parent = process
+        .parent()
+        .and_then(|p| view.visible_number(&p.identity()));
+    let content = match name {
+        "stat" => {
+            let group = process.group();
+            let stat = TaskStat {
+                pid: pid.get(),
+                comm: comm.as_ref().clone(),
+                state: 'Z',
+                ppid: parent.map_or(0, PidNumber::get),
+                pgrp: view
+                    .visible_number(&group.identity())
+                    .map_or(0, PidNumber::get),
+                session: view
+                    .visible_number(&group.session().identity())
+                    .map_or(0, PidNumber::get),
+                minflt: usage.min_flt(),
+                majflt: usage.maj_flt(),
+                utime: (usage.cpu_time().user().as_millis() / 10) as u64,
+                stime: (usage.cpu_time().system().as_millis() / 10) as u64,
+                nice,
+                num_threads: 1,
+                exit_signal,
+                exit_code: process.exit_code(),
+                ..Default::default()
+            };
+            format!("{stat}")
+        }
+        "status" => render_task_status_fields(&TaskStatusFields {
+            base: TaskStatusBase {
+                name: &comm,
+                state: "Z (zombie)",
+                tgid: pid.into(),
+                pid: pid.into(),
+                ppid: parent.map(Into::into),
+                tracer_pid: tracer
+                    .as_ref()
+                    .and_then(|t| view.visible_snapshot_number(t))
+                    .map(Into::into),
+                cred: &cred,
+                num_threads: 1,
+            },
+            cpus_allowed: "0",
+            cpus_allowed_list: "",
+            mem: &ProcessMemStats::default(),
+        }),
+        "statm" => "0 0 0 0 0 0 0\n".into(),
+        "cmdline" => String::new(),
+        "comm" => format!("{comm}\n"),
+        _ => return Err(VfsError::NotFound),
+    };
+    Ok(content.into_bytes())
+}
+
 /// Handles /proc/[pid] & /proc/self
 struct ProcFsHandler {
     fs: Arc<SimpleFs>,
@@ -2000,11 +2108,17 @@ struct ProcFsHandler {
 impl SimpleDirOps for ProcFsHandler {
     fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
         Box::new(
-            processes()
+            ROOT_PID_NS
+                .published_members()
                 .into_iter()
-                .filter_map(|proc_data| {
-                    procfs_visible_pid(&self.view, &proc_data.proc)
-                        .map(|pid| pid.to_string().into())
+                .filter(|identity| {
+                    identity.has_role::<crate::task::Tgid>()
+                        && (identity.live_data().is_some() || identity.is_zombie())
+                })
+                .filter_map(|identity| {
+                    self.view
+                        .visible_number(&identity)
+                        .map(|pid| pid.get().to_string().into())
                 })
                 .chain([Cow::Borrowed("self")]),
         )
@@ -2023,6 +2137,17 @@ impl SimpleDirOps for ProcFsHandler {
                 .view
                 .resolve_process(TgidNumber::try_from(pid).map_err(|_| VfsError::NotFound)?)
                 .map_err(|_| VfsError::NotFound)?;
+            if identity.is_zombie() {
+                let process = identity.public_process().map_err(|_| VfsError::NotFound)?;
+                return Ok(NodeOpsMux::Dir(SimpleDir::new_maker(
+                    self.fs.clone(),
+                    Arc::new(ZombieDir {
+                        fs: self.fs.clone(),
+                        process,
+                        view: self.view.clone(),
+                    }),
+                )));
+            }
             let proc_data = identity.live_data().ok_or(VfsError::NotFound)?;
             let task = identity.live_task().ok_or(VfsError::NotFound)?;
             let procfs_pid = Some(pid);

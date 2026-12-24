@@ -749,6 +749,8 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
         publish_zombie(
             &thr.proc_data,
             ZombieSnapshot {
+                comm: curr.name(),
+                exit_signal: thr.proc_data.exit_signal().map_or(0, |s| s as u8),
                 cred: zombie_cred,
                 nice: zombie_nice,
                 ptrace_tracer: ptrace_tracer.as_ref().map(|identity| identity.snapshot()),

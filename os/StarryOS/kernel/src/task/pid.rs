@@ -749,6 +749,8 @@ impl ProcessLifecycle {
 
 /// Immutable process-exit data retained until one consuming wait reaps it.
 pub(crate) struct ZombieSnapshot {
+    pub(crate) comm: Arc<alloc::string::String>,
+    pub(crate) exit_signal: u8,
     pub(crate) cred: Arc<Cred>,
     pub(crate) nice: i32,
     pub(crate) ptrace_tracer: Option<PidSnapshot>,
