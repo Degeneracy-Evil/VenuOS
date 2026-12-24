@@ -8,8 +8,8 @@ mod uts;
 
 use alloc::sync::Arc;
 
-pub use ax_cgroup::{CgroupNamespace, CgroupNode};
-pub use cgroup::{ROOT_CGROUP_NS, new_cgroup_namespace};
+pub use ax_cgroup::CgroupNode;
+pub use cgroup::{CgroupNamespace, ROOT_CGROUP_NS, new_cgroup_namespace};
 pub use ipc::{IpcNamespace, ROOT_IPC_NS};
 pub use mnt::{MntNamespace, ROOT_MNT_NS};
 pub use net::{NetNamespace, ROOT_NET_NS};
@@ -77,7 +77,9 @@ impl NsProxy {
     }
 
     pub fn unshare_time(&mut self) {
-        self.time_ns_for_children = self.time_ns_for_children.copy_for_children();
+        self.time_ns_for_children = self
+            .time_ns_for_children
+            .copy_for_children(self.user_ns.clone());
     }
 
     pub fn set_ns_time(&mut self, ns: Arc<TimeNamespace>) {
@@ -91,16 +93,20 @@ impl NsProxy {
     }
 
     pub fn unshare_uts(&mut self) {
-        let new_inner = self.uts_ns.lock_irqsave().clone_ns();
+        let mut new_inner = self.uts_ns.lock_irqsave().clone_ns();
+        new_inner.owner = self.user_ns.clone();
         self.uts_ns = Arc::new(RawSpinLock::new(new_inner));
     }
 
     pub fn unshare_ipc(&mut self) {
-        self.ipc_ns = Arc::new(RawSpinLock::new(IpcNamespace::new_root()));
+        let mut ns = IpcNamespace::new_root();
+        ns.owner = self.user_ns.clone();
+        self.ipc_ns = Arc::new(RawSpinLock::new(ns));
     }
 
     pub fn unshare_mnt(&mut self) {
-        let new_inner = self.mnt_ns.lock_irqsave().clone_ns();
+        let mut new_inner = self.mnt_ns.lock_irqsave().clone_ns();
+        new_inner.owner = self.user_ns.clone();
         self.mnt_ns = Arc::new(RawSpinLock::new(new_inner));
     }
 
@@ -110,11 +116,12 @@ impl NsProxy {
     /// its current PID namespace; the new namespace is consumed by the
     /// next `fork` / `clone` child, which becomes PID 1 in that namespace.
     pub fn prepare_pid_ns_for_children(&mut self, active: PidNamespaceRef) {
-        self.pid_ns_for_children = PidNamespace::new_child(active);
+        self.pid_ns_for_children = PidNamespace::new_child_in(active, self.user_ns.clone());
     }
 
     pub fn unshare_net(&mut self) {
-        let new_inner = self.net_ns.lock_irqsave().clone_ns();
+        let mut new_inner = self.net_ns.lock_irqsave().clone_ns();
+        new_inner.owner = self.user_ns.clone();
         self.net_ns = Arc::new(RawSpinLock::new(new_inner));
     }
 
@@ -125,7 +132,7 @@ impl NsProxy {
     }
 
     pub fn unshare_cgroup(&mut self, root: Arc<CgroupNode>) {
-        self.cgroup_ns = new_cgroup_namespace(root);
+        self.cgroup_ns = new_cgroup_namespace(root, self.user_ns.clone());
     }
 
     /// Replace the UTS namespace with an existing one (used by `setns(2)`).

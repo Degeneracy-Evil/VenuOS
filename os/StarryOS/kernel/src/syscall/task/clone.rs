@@ -337,17 +337,25 @@ impl CloneArgs {
 
         #[cfg(feature = "venuos-fault-metrics")]
         let ids_ns_timer = Timer::start();
+        // CLONE_NEWUSER is established before other namespaces so their
+        // owner remains stable even after a later user-only unshare.
+        let mut child_proxy = (!flags.contains(CloneFlags::THREAD))
+            .then(|| old_proc_data.nsproxy.lock_irqsave().as_ref().clone());
+        if let Some(proxy) = &mut child_proxy
+            && flags.contains(CloneFlags::NEWUSER)
+        {
+            proxy.unshare_user(curr_thread.cred().euid)?;
+        }
         let parent_pid_ns = curr_thread.active_pid_namespace();
         let target_pid_ns = if flags.contains(CloneFlags::THREAD) {
             parent_pid_ns.clone()
         } else if flags.contains(CloneFlags::NEWPID) {
-            crate::namespace::PidNamespace::new_child(parent_pid_ns.clone())
+            crate::namespace::PidNamespace::new_child_in(
+                parent_pid_ns.clone(),
+                child_proxy.as_ref().unwrap().user_ns.clone(),
+            )
         } else {
-            old_proc_data
-                .nsproxy
-                .lock_irqsave()
-                .pid_ns_for_children
-                .clone()
+            child_proxy.as_ref().unwrap().pid_ns_for_children.clone()
         };
         let reservation_kind = if flags.contains(CloneFlags::THREAD) {
             PidReservationKind::Thread
@@ -397,41 +405,35 @@ impl CloneArgs {
         };
         let child_cgroup = cgroup_guard.cgroup();
         let mut entering_time_ns = None;
-        let mut prepared_nsproxy = (!flags.contains(CloneFlags::THREAD))
-            .then(|| {
-                let mut nsproxy = old_proc_data.nsproxy.lock_irqsave().as_ref().clone();
-                if flags.contains(CloneFlags::NEWTIME) {
-                    nsproxy.unshare_time();
-                }
-                // A shared address space retains the parent's clocks until exec.
-                if !flags.contains(CloneFlags::VM) && nsproxy.time_pending() {
-                    nsproxy.time_ns = nsproxy.time_ns_for_children.clone();
-                    entering_time_ns = Some(nsproxy.time_ns.clone());
-                }
-                if flags.contains(CloneFlags::NEWUTS) {
-                    nsproxy.unshare_uts();
-                }
-                if flags.contains(CloneFlags::NEWIPC) {
-                    nsproxy.unshare_ipc();
-                }
-                if flags.contains(CloneFlags::NEWNS) {
-                    nsproxy.unshare_mnt();
-                }
-                if flags.contains(CloneFlags::NEWNET) {
-                    nsproxy.unshare_net();
-                }
-                if flags.contains(CloneFlags::NEWUSER) {
-                    nsproxy.unshare_user(curr_thread.cred().euid)?;
-                }
-                if flags.contains(CloneFlags::NEWCGROUP) {
-                    nsproxy.unshare_cgroup(child_cgroup.clone());
-                }
-                if flags.contains(CloneFlags::NEWPID) {
-                    nsproxy.pid_ns_for_children = target_pid_ns.clone();
-                }
-                Ok::<_, crate::StarryError>(nsproxy)
-            })
-            .transpose()?;
+        let mut prepared_nsproxy = child_proxy.map(|mut nsproxy| {
+            if flags.contains(CloneFlags::NEWTIME) {
+                nsproxy.unshare_time();
+            }
+            // A shared address space retains the parent's clocks until exec.
+            if !flags.contains(CloneFlags::VM) && nsproxy.time_pending() {
+                nsproxy.time_ns = nsproxy.time_ns_for_children.clone();
+                entering_time_ns = Some(nsproxy.time_ns.clone());
+            }
+            if flags.contains(CloneFlags::NEWUTS) {
+                nsproxy.unshare_uts();
+            }
+            if flags.contains(CloneFlags::NEWIPC) {
+                nsproxy.unshare_ipc();
+            }
+            if flags.contains(CloneFlags::NEWNS) {
+                nsproxy.unshare_mnt();
+            }
+            if flags.contains(CloneFlags::NEWNET) {
+                nsproxy.unshare_net();
+            }
+            if flags.contains(CloneFlags::NEWCGROUP) {
+                nsproxy.unshare_cgroup(child_cgroup.clone());
+            }
+            if flags.contains(CloneFlags::NEWPID) {
+                nsproxy.pid_ns_for_children = target_pid_ns.clone();
+            }
+            nsproxy
+        });
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = ids_ns_timer {
             timer.finish(Stage::CloneIdsNs, prof_key);

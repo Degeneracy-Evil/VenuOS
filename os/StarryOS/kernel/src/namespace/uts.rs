@@ -31,6 +31,7 @@ static NEXT_UTS_NS_ID: AtomicU64 = AtomicU64::new(1);
 /// so that subsequent `sethostname(2)` / `setdomainname(2)` do not affect
 /// the original namespace.
 pub struct UtNamespace {
+    pub(crate) owner: super::user::Namespace,
     pub id: u64,
     pub nodename: [c_char; 65],
     pub domainname: [c_char; 65],
@@ -40,6 +41,7 @@ impl UtNamespace {
     /// Create the initial root UTS namespace with default values.
     pub fn new_root() -> Self {
         Self {
+            owner: super::ROOT_USER_NS.clone(),
             id: NEXT_UTS_NS_ID.fetch_add(1, Ordering::Relaxed),
             nodename: pad_str("starry"),
             domainname: pad_str("https://github.com/Starry-OS/StarryOS"),
@@ -49,6 +51,7 @@ impl UtNamespace {
     /// Clone the namespace (shallow copy of nodename/domainname).
     pub fn clone_ns(&self) -> Self {
         Self {
+            owner: super::ROOT_USER_NS.clone(),
             id: NEXT_UTS_NS_ID.fetch_add(1, Ordering::Relaxed),
             nodename: self.nodename,
             domainname: self.domainname,

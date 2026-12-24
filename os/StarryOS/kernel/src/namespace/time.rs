@@ -69,6 +69,7 @@ struct State {
 }
 
 pub struct TimeNamespace {
+    pub(crate) owner: super::user::Namespace,
     pub(crate) id: u64,
     state: RawSpinLock<State>,
 }
@@ -76,13 +77,16 @@ pub struct TimeNamespace {
 impl TimeNamespace {
     fn new(offsets: TimeOffsets, frozen: bool) -> Arc<Self> {
         Arc::new(Self {
+            owner: super::ROOT_USER_NS.clone(),
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             state: RawSpinLock::new(State { offsets, frozen }),
         })
     }
 
-    pub(super) fn copy_for_children(&self) -> Arc<Self> {
-        Self::new(self.offsets(), false)
+    pub(super) fn copy_for_children(&self, owner: super::user::Namespace) -> Arc<Self> {
+        let mut child = Self::new(self.offsets(), false);
+        Arc::get_mut(&mut child).unwrap().owner = owner;
+        child
     }
 
     pub(crate) fn offsets(&self) -> TimeOffsets {
@@ -151,7 +155,7 @@ mod tests {
 
     #[test]
     fn offsets_are_atomic_normalized_and_frozen_on_entry() {
-        let ns = ROOT_TIME_NS.copy_for_children();
+        let ns = ROOT_TIME_NS.copy_for_children(crate::namespace::ROOT_USER_NS.clone());
         let now = Duration::from_secs(5);
         assert_eq!(
             ns.write(b"1 10 0\n7 1 -1", now),
@@ -175,7 +179,7 @@ mod tests {
             assert_eq!(offsets.deadline(clock, offsets.visible(clock, now)), now);
         }
         assert_eq!(ns.write(b"1 2 0", now), Err(VfsError::PermissionDenied));
-        let child = ns.copy_for_children();
+        let child = ns.copy_for_children(crate::namespace::ROOT_USER_NS.clone());
         child.write(b"boottime 0 0", now).unwrap();
         assert_eq!(ns.offsets(), offsets);
         assert_eq!(child.offsets().monotonic, offsets.monotonic);

@@ -1245,6 +1245,7 @@ impl SimpleDirOps for NsDir {
                 "ipc",
                 "mnt",
                 "pid",
+                "pid_for_children",
                 "net",
                 "user",
                 "cgroup",
@@ -1292,8 +1293,16 @@ impl SimpleDirOps for NsDir {
                 })
                 .into());
             }
-            "pid" => {
-                let ns_id = proc_data.identity().active_namespace().id().get();
+            "pid" | "pid_for_children" => {
+                let ns_id = if name == "pid" {
+                    proc_data.identity().active_namespace().id().get()
+                } else {
+                    proc_data
+                        .namespace_snapshot()
+                        .pid_ns_for_children
+                        .id()
+                        .get()
+                };
                 format!("pid:[{}]", ns_id)
             }
             "net" => {
@@ -2367,7 +2376,7 @@ fn mq_sysctl_file(
 
 /// Builds an integer sysctl whose owning resource limit is not implemented.
 ///
-/// Do not acknowledge writes until PID allocation and VMA admission consume
+/// Do not acknowledge writes until VMA admission consumes
 /// these settings. Returning `EOPNOTSUPP` keeps procfs from reporting a limit
 /// that the kernel does not enforce.
 fn unsupported_limit_sysctl_file(fs: &Arc<SimpleFs>, value: &'static str) -> Arc<SimpleFile> {
@@ -2842,7 +2851,34 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                     }),
                 ),
             );
-            kernel.add("pid_max", unsupported_limit_sysctl_file(&fs, "32768\n"));
+            kernel.add(
+                "pid_max",
+                SimpleFile::new_sysctl(
+                    fs.clone(),
+                    RwFile::new(|req| match req {
+                        SimpleFileOperation::Read => {
+                            Ok(Some(format!("{}\n", crate::task::pid_max())))
+                        }
+                        SimpleFileOperation::Write(data) => {
+                            let user = current_user_task();
+                            let thread = user.as_thread();
+                            if !thread.cred().has_cap_sys_admin()
+                                || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+                            {
+                                return Err(VfsError::OperationNotPermitted);
+                            }
+                            let max = core::str::from_utf8(data)
+                                .ok()
+                                .and_then(|s| s.trim().parse::<u32>().ok())
+                                .ok_or(VfsError::InvalidInput)?;
+                            if !crate::task::set_pid_max(max) {
+                                return Err(VfsError::InvalidInput);
+                            }
+                            Ok(None)
+                        }
+                    }),
+                ),
+            );
             kernel.add(
                 "ns_last_pid",
                 SimpleFile::new_sysctl(
@@ -2864,7 +2900,7 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                                 let last = core::str::from_utf8(data)
                                     .ok()
                                     .and_then(|s| s.trim().parse::<u32>().ok())
-                                    .filter(|v| *v <= 32768)
+                                    .filter(|v| *v <= crate::task::pid_max())
                                     .ok_or(VfsError::InvalidInput)?;
                                 ns.set_last_pid(last);
                                 Ok(None)

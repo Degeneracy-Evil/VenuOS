@@ -16,6 +16,7 @@ pub static ROOT_IPC_NS: ax_lazyinit::LazyLock<Arc<RawSpinLock<IpcNamespace>>> =
 /// queues) and POSIX message queues so that processes in different
 /// IPC namespaces cannot access each other's IPC resources.
 pub struct IpcNamespace {
+    pub(crate) owner: super::user::Namespace,
     pub ns_id: u64,
     pub(crate) messages: Arc<crate::sync::Mutex<crate::ipc::msg::Registry>>,
     pub(crate) msgmni: usize,
@@ -29,6 +30,7 @@ pub struct IpcNamespace {
 impl IpcNamespace {
     pub fn new_root() -> Self {
         Self {
+            owner: super::ROOT_USER_NS.clone(),
             messages: Arc::new(crate::sync::Mutex::new(Default::default())),
             msgmni: crate::ipc::msg::MSGMNI,
             shmmax: crate::ipc::shm::SHMMAX,

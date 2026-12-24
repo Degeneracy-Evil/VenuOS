@@ -12,6 +12,7 @@ pub static ROOT_NET_NS: ax_lazyinit::LazyLock<Arc<RawSpinLock<NetNamespace>>> =
 
 /// Identity and IPv4 configuration for one network namespace.
 pub struct NetNamespace {
+    pub(crate) owner: super::user::Namespace,
     pub ns_id: u64,
     pub(crate) all_tag: i32,
     pub(crate) default_tag: i32,
@@ -21,6 +22,7 @@ pub struct NetNamespace {
 impl NetNamespace {
     pub fn new_root() -> Self {
         Self {
+            owner: super::ROOT_USER_NS.clone(),
             all_tag: 0,
             default_tag: 0,
             loopback_tag: 0,

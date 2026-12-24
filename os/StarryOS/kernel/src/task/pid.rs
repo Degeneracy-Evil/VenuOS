@@ -12,7 +12,7 @@ use core::{
     fmt,
     marker::PhantomData,
     num::{NonZeroU32, NonZeroU64},
-    sync::atomic::{AtomicBool, AtomicU64, Ordering},
+    sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
 };
 
 use ax_lazyinit::LazyLock;
@@ -221,6 +221,7 @@ struct PidNamespaceState {
 
 /// Immutable namespace topology plus its synchronized number slots.
 pub struct PidNamespace {
+    pub(crate) owner: crate::namespace::user::Namespace,
     id: PidNamespaceId,
     level: u32,
     parent: Option<PidNamespaceRef>,
@@ -244,6 +245,7 @@ impl PidNamespace {
                 .expect("PID namespace level overflow")
         });
         Self {
+            owner: crate::namespace::ROOT_USER_NS.clone(),
             id: PidNamespaceId::allocate(),
             level,
             parent,
@@ -259,8 +261,18 @@ impl PidNamespace {
         }
     }
 
+    #[cfg(any(test, axtest))]
     pub fn new_child(parent: PidNamespaceRef) -> PidNamespaceRef {
         Arc::new(Self::new(Some(parent), PidNamespaceLifecycle::AwaitingInit))
+    }
+
+    pub(crate) fn new_child_in(
+        parent: PidNamespaceRef,
+        owner: crate::namespace::user::Namespace,
+    ) -> PidNamespaceRef {
+        let mut child = Self::new(Some(parent), PidNamespaceLifecycle::AwaitingInit);
+        child.owner = owner;
+        Arc::new(child)
     }
 
     pub const fn id(&self) -> PidNamespaceId {
@@ -549,21 +561,38 @@ impl Drop for PidNamespaceShutdown<'_> {
     }
 }
 
+// pid_max is exclusive. Following the initial low-number allocation pass,
+// leave the first 300 numbers for system services when the cursor wraps.
+static PID_MAX: AtomicU32 = AtomicU32::new(32768);
+const RESERVED_PIDS: u32 = 300;
+
+pub(crate) fn pid_max() -> u32 {
+    PID_MAX.load(Ordering::Relaxed)
+}
+
+pub(crate) fn set_pid_max(limit: u32) -> bool {
+    if !(RESERVED_PIDS + 1..=4_194_304).contains(&limit) {
+        return false;
+    }
+    PID_MAX.store(limit, Ordering::Relaxed);
+    true
+}
+
 impl PidNamespaceState {
     fn allocate_number(&mut self) -> StarryResult<PidNumber> {
-        let start = self.next_number.max(1);
-        let mut candidate = start;
-        loop {
+        self.allocate_below(pid_max())
+    }
+
+    fn allocate_below(&mut self, limit: u32) -> StarryResult<PidNumber> {
+        let start = self.next_number.clamp(1, limit);
+        for candidate in (start..limit).chain(RESERVED_PIDS..start) {
             let number = PidNumber::new(candidate).ok_or(StarryError::NoMemory)?;
             if !self.by_number.contains_key(&number) {
-                self.next_number = candidate.checked_add(1).unwrap_or(1);
+                self.next_number = candidate + 1;
                 return Ok(number);
             }
-            candidate = candidate.checked_add(1).unwrap_or(1);
-            if candidate == start {
-                return Err(StarryError::NoMemory);
-            }
         }
+        Err(StarryError::WouldBlock)
     }
 }
 
@@ -1925,6 +1954,27 @@ mod tests {
         let tid = identity.acquire_role::<Tid>().unwrap();
         let tgid = identity.acquire_role::<Tgid>().unwrap();
         (root, identity, tid, tgid)
+    }
+
+    #[test]
+    fn pid_limit_wraps_and_skips_reservations() {
+        let (root, _init, _tid, _tgid) = root_process();
+        root.set_last_pid(RESERVED_PIDS - 1);
+        let first = PidReservation::reserve(&root, PidReservationKind::Thread).unwrap();
+        root.set_last_pid(32768);
+        {
+            let mut state = root.state.lock_irqsave();
+            assert!(matches!(
+                state.allocate_below(301),
+                Err(StarryError::WouldBlock)
+            ));
+            assert_eq!(state.allocate_below(302).unwrap().get(), 301);
+        }
+        drop(first);
+        assert_eq!(
+            root.state.lock_irqsave().allocate_below(301).unwrap().get(),
+            300
+        );
     }
 
     #[test]

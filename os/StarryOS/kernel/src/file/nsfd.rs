@@ -56,6 +56,67 @@ impl FileLike for NsFd {
         Err(crate::StarryError::InvalidInput)
     }
 
+    fn ioctl(
+        &self,
+        current: &crate::task::UserTaskRef,
+        cmd: u32,
+        arg: usize,
+    ) -> StarryResult<usize> {
+        use crate::{StarryError, mm::VmMutPtr};
+        const NS_GET_USERNS: u32 = 0xb701;
+        const NS_GET_PARENT: u32 = 0xb702;
+        const NS_GET_NSTYPE: u32 = 0xb703;
+        const NS_GET_OWNER_UID: u32 = 0xb704;
+        const DENIED: StarryError = StarryError::OperationNotPermitted;
+        let thread = current.as_thread();
+        let observer = thread.proc_data.namespace_snapshot().user_ns.clone();
+        let related = match cmd {
+            NS_GET_NSTYPE => return Ok(self.ns_type() as usize),
+            NS_GET_OWNER_UID => {
+                let Self::User(ns) = self else {
+                    return Err(StarryError::InvalidInput);
+                };
+                let uid = ns.lock_irqsave().owner_uid;
+                let uid = observer.lock_irqsave().map(false).visible(uid);
+                (arg as *mut u32).vm_write(current, uid)?;
+                return Ok(0);
+            }
+            NS_GET_PARENT if matches!(self, Self::Pid(_)) => {
+                let Self::Pid(pid) = self else { unreachable!() };
+                let parent = pid.parent().ok_or(DENIED)?;
+                let active = thread.active_pid_namespace();
+                let mut ns = parent.clone();
+                while !Arc::ptr_eq(&ns, &active) {
+                    ns = ns.parent().ok_or(DENIED)?;
+                }
+                Self::Pid(parent)
+            }
+            NS_GET_PARENT | NS_GET_USERNS => {
+                let owner = match self {
+                    Self::User(ns) => ns.lock_irqsave().parent.clone().ok_or(DENIED)?,
+                    _ if cmd == NS_GET_PARENT => return Err(StarryError::InvalidInput),
+                    Self::Mnt { ns, .. } => ns.lock_irqsave().owner.clone(),
+                    Self::Net(ns) => ns.lock_irqsave().owner.clone(),
+                    Self::Ipc(ns) => ns.lock_irqsave().owner.clone(),
+                    Self::Uts(ns) => ns.lock_irqsave().owner.clone(),
+                    Self::Cgroup(ns) => ns.lock_irqsave().owner.clone(),
+                    Self::Pid(ns) => ns.owner.clone(),
+                    Self::Time(ns) => ns.owner.clone(),
+                };
+                // A namespace fd retained across unshare must never allow a
+                // walk above the caller's current user namespace.
+                let mut ns = owner.clone();
+                while !Arc::ptr_eq(&ns, &observer) {
+                    let parent = ns.lock_irqsave().parent.clone().ok_or(DENIED)?;
+                    ns = parent;
+                }
+                Self::User(owner)
+            }
+            _ => return Err(StarryError::NotATty),
+        };
+        Ok(related.add_to_fd_table(true)? as usize)
+    }
+
     fn path(&self) -> Cow<'_, str> {
         match self {
             NsFd::Uts(_) => "anon_inode:[uts_ns]".into(),

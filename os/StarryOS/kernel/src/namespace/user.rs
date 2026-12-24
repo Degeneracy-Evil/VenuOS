@@ -8,7 +8,7 @@ use axfs_ng_vfs::{VfsError, VfsResult};
 
 use crate::{StarryError, StarryResult, sync::RawSpinLock, task::Cred};
 
-type Namespace = Arc<RawSpinLock<UserNamespace>>;
+pub(crate) type Namespace = Arc<RawSpinLock<UserNamespace>>;
 pub static ROOT_USER_NS: ax_lazyinit::LazyLock<Namespace> =
     ax_lazyinit::LazyLock::new(|| Arc::new(RawSpinLock::new(UserNamespace::new_root())));
 static NEXT_USER_NS_ID: AtomicU64 = AtomicU64::new(1);
@@ -67,8 +67,8 @@ impl IdMap {
 
 pub struct UserNamespace {
     pub id: u64,
-    owner_uid: u32,
-    parent: Option<Namespace>,
+    pub(crate) owner_uid: u32,
+    pub(crate) parent: Option<Namespace>,
     depth: u8,
     maps: [IdMap; 2],
     pub(crate) deny_groups: bool,

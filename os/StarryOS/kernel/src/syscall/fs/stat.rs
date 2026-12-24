@@ -94,6 +94,11 @@ pub(super) fn lookup_stat(
     if path.is_none() && flags & AT_EMPTY_PATH == 0 {
         return Err(StarryError::BadAddress);
     }
+    if flags & AT_SYMLINK_NOFOLLOW == 0
+        && let Some(ns) = path.and_then(|path| super::fd_ops::lookup_nsfd(current, path))
+    {
+        return Ok(ResolveAtResult::Other(alloc::sync::Arc::new(ns?)));
+    }
     let cred = current.as_thread().cred();
     let credentials = super::mutation_credentials(&cred);
     let resolved = resolve_at_checked(dirfd, path, flags, |dir| {

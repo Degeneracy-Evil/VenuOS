@@ -16,18 +16,21 @@ static MNT_NS_ID: AtomicU64 = AtomicU64::new(1);
 /// topology is held by the task-local `ax_fs::FsContext`, and syscall paths
 /// update both objects together when entering a new mount namespace.
 pub struct MntNamespace {
+    pub(crate) owner: super::user::Namespace,
     id: u64,
 }
 
 impl MntNamespace {
     pub fn new_root() -> Self {
         Self {
+            owner: super::ROOT_USER_NS.clone(),
             id: MNT_NS_ID.fetch_add(1, Ordering::Relaxed),
         }
     }
 
     pub fn clone_ns(&self) -> Self {
         Self {
+            owner: super::ROOT_USER_NS.clone(),
             id: MNT_NS_ID.fetch_add(1, Ordering::Relaxed),
         }
     }

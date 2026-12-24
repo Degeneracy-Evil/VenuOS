@@ -394,17 +394,11 @@ fn openat2_check_extra_bytes(
     Ok(())
 }
 
-/// Check whether `path` refers to a `/proc/<pid>/ns/<type>` entry.
-/// If so, create an [`NsFd`] and add it to the fd table instead of
-/// opening a regular file.
-///
-/// Returns `Some(fd)` on success, `Some(Err(...))` on failure, or
-/// `None` if the path does not match (fall through to regular open).
-fn try_open_nsfd(
+/// Resolve the namespace once for both stat and open.
+pub(super) fn lookup_nsfd(
     current: &crate::task::UserTaskRef,
     path: &str,
-    flags: u32,
-) -> Option<crate::StarryResult<i32>> {
+) -> Option<crate::StarryResult<NsFd>> {
     // Must be of the form /proc/<pid>/ns/<type>
     if !path.starts_with("/proc/") {
         return None;
@@ -453,6 +447,7 @@ fn try_open_nsfd(
             fs_ns: mnt_fs_ns.unwrap(),
         },
         "pid" => NsFd::Pid(proc_data.identity().active_namespace()),
+        "pid_for_children" => NsFd::Pid(nsproxy.pid_ns_for_children.clone()),
         "time" => NsFd::Time(nsproxy.time_ns.clone()),
         "time_for_children" => NsFd::Time(nsproxy.time_ns_for_children.clone()),
         "net" => NsFd::Net(nsproxy.net_ns.clone()),
@@ -463,8 +458,7 @@ fn try_open_nsfd(
 
     drop(nsproxy);
 
-    let fd = nsfd.add_to_fd_table(flags & O_CLOEXEC != 0);
-    Some(fd)
+    Some(Ok(nsfd))
 }
 
 ax_tracepoint::define_event_trace!(
@@ -579,8 +573,19 @@ pub fn sys_openat(
 
     // Intercept /proc/<pid>/ns/<type> opens: create an NsFd instead of
     // a regular file descriptor so that setns(2) receives a valid target.
-    if let Some(result) = try_open_nsfd(current, &path, uflags) {
-        return result.map(|fd| fd as isize);
+    if uflags & O_NOFOLLOW == 0
+        && let Some(result) = lookup_nsfd(current, &path)
+    {
+        let nsfd = result?;
+        if uflags & O_DIRECTORY != 0 {
+            return Err(StarryError::NotADirectory);
+        }
+        if uflags & O_ACCMODE != O_RDONLY {
+            return Err(StarryError::PermissionDenied);
+        }
+        return nsfd
+            .add_to_fd_table(uflags & O_CLOEXEC != 0)
+            .map(|fd| fd as isize);
     }
 
     let cred = thread.cred();
