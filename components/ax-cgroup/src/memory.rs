@@ -339,12 +339,20 @@ impl MemoryCharge {
             };
             let local = this.protected.load(Ordering::Acquire);
             if share != 0 {
-                budget = budget.min(((local as u128 * share as u128) >> 32) as u64);
+                let weighted = u128::from(local) * u128::from(share);
+                budget = budget.min((weighted >> 32) as u64);
                 let total = up.children.load(Ordering::Acquire).max(local);
+                // The only protected sibling keeps its entire share. For
+                // ordinary limits use native division, retaining the exact
+                // wide result when the Q32 numerator needs more than 64 bits.
                 share = if local == 0 {
                     0
+                } else if total == local {
+                    share
+                } else if let Ok(small) = u64::try_from(weighted) {
+                    small / total
                 } else {
-                    (share as u128 * local as u128 / total as u128) as u64
+                    (weighted / u128::from(total)) as u64
                 };
             }
             node = parent;
@@ -453,6 +461,23 @@ mod tests {
         assert_eq!(limit.previous_low_owner(), charge.owner_id());
         drop(charge);
         assert_eq!(parent.low.children.load(Ordering::Acquire), 0);
+    }
+
+    #[cfg(target_pointer_width = "64")]
+    #[test]
+    fn large_sibling_shares_keep_the_wide_numerator() {
+        let root = MemoryAccount::new(None);
+        let parent = MemoryAccount::new(Some(root.clone()));
+        let a = MemoryAccount::new(Some(parent.clone()));
+        let b = MemoryAccount::new(Some(parent.clone()));
+        for account in [&a, &b, &parent] {
+            account.set_limit(MemoryLimit::Min, "8g").unwrap();
+        }
+        let first = a.charge(8usize << 30, MemoryKind::File).ok().unwrap();
+        let second = b.charge(8usize << 30, MemoryKind::File).ok().unwrap();
+        assert_eq!(first.protection(&root, false), Some(4u64 << 30));
+        drop(second);
+        assert_eq!(first.protection(&root, false), Some(8u64 << 30));
     }
 
     #[test]
