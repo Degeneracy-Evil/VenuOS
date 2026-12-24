@@ -1180,8 +1180,9 @@ impl PidIdentity {
         &self,
         expected: &Arc<ProcessData>,
         zombie: ZombieSnapshot,
-    ) -> Result<(), ZombieSnapshot> {
-        {
+        auto_reap: bool,
+    ) -> Result<Option<ZombieSnapshot>, ZombieSnapshot> {
+        let retained = {
             let mut state = self.state.lock_irqsave();
             let matches = matches!(
                 &state.process_lifecycle,
@@ -1193,13 +1194,20 @@ impl PidIdentity {
             if !matches {
                 return Err(zombie);
             }
-            state.process_lifecycle = ProcessLifecycle::Zombie(zombie);
-        }
+            if auto_reap {
+                // No observable waitable interval, even with another CPU in wait4.
+                state.process_lifecycle = ProcessLifecycle::Reaping;
+                Some(zombie)
+            } else {
+                state.process_lifecycle = ProcessLifecycle::Zombie(zombie);
+                None
+            }
+        };
         // A leader that exited before its siblings was deliberately suppressed
         // by delay_group_leader(). Zombie publication means the last sibling
         // is gone, so wake the stable leader-pid wait set again.
         self.notify_thread_pidfd_exit();
-        Ok(())
+        Ok(retained)
     }
 
     pub(crate) fn claim_reap(&self, expected: &Arc<Process>) -> Option<ZombieSnapshot> {
@@ -1207,6 +1215,9 @@ impl PidIdentity {
             return None;
         }
         let mut state = self.state.lock_irqsave();
+        if !matches!(state.process_lifecycle, ProcessLifecycle::Zombie(_)) {
+            return None;
+        }
         let ProcessLifecycle::Zombie(zombie) =
             core::mem::replace(&mut state.process_lifecycle, ProcessLifecycle::Reaping)
         else {

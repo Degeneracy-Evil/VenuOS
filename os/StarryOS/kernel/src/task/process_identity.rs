@@ -54,10 +54,11 @@ pub(crate) fn get_process_data_by_number(tgid: TgidNumber) -> StarryResult<Arc<P
 pub(crate) fn publish_zombie(
     proc_data: &Arc<ProcessData>,
     zombie: ZombieSnapshot,
-) -> StarryResult<()> {
+    auto_reap: bool,
+) -> StarryResult<Option<ZombieSnapshot>> {
     proc_data
         .identity()
-        .publish_zombie(proc_data, zombie)
+        .publish_zombie(proc_data, zombie, auto_reap)
         .map_err(|_| StarryError::BadState)
 }
 
@@ -71,6 +72,15 @@ pub(crate) fn reap_process(process: &Arc<Process>) -> Option<ProcessUsage> {
     #[cfg(all(test, axtest))]
     reap_test_support::reap_claim_barrier(process.pid());
 
+    Some(retire_claimed_process(process, zombie))
+}
+
+/// Retire one claimed snapshot. Only explicit waiters charge usage.
+pub(crate) fn retire_claimed_process(
+    process: &Arc<Process>,
+    zombie: ZombieSnapshot,
+) -> ProcessUsage {
+    let identity = process.identity();
     process.retire();
     identity.finish_reap();
     let usage = zombie.usage;
@@ -83,7 +93,7 @@ pub(crate) fn reap_process(process: &Arc<Process>) -> Option<ProcessUsage> {
     }
     tid_lease.release();
     tgid_lease.release();
-    Some(usage)
+    usage
 }
 
 pub(crate) fn is_zombie_process(process: &Arc<Process>) -> bool {

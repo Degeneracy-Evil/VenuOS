@@ -51,6 +51,8 @@ pub enum SignalOSAction {
 bitflags! {
     #[derive(Default, Debug, Clone, Copy)]
     pub struct SignalActionFlags: c_ulong {
+        const NOCLDSTOP = linux_raw_sys::general::SA_NOCLDSTOP as _;
+        const NOCLDWAIT = linux_raw_sys::general::SA_NOCLDWAIT as _;
         const SIGINFO = SA_SIGINFO as _;
         const NODEFER = SA_NODEFER as _;
         const RESETHAND = SA_RESETHAND as _;

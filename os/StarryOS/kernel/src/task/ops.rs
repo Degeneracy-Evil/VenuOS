@@ -10,10 +10,9 @@ use starry_signal::{SignalInfo, Signo};
 use venuos_fault_metrics::{Stage, Timer};
 
 use super::{
-    AlarmTarget, AlarmToken, PendingTimerActions, ProcessData, ProcessUsage, Thread, UserTaskRef,
-    ZombieSnapshot, current_user_task, processes, publish_zombie,
-    resolve_futex_for_process_teardown, send_signal_to_process, send_signal_to_process_data,
-    yield_now,
+    AlarmTarget, AlarmToken, PendingTimerActions, ProcessData, Thread, UserTaskRef, ZombieSnapshot,
+    current_user_task, processes, publish_zombie, resolve_futex_for_process_teardown,
+    send_signal_to_process, send_signal_to_process_data, yield_now,
 };
 use crate::{
     StarryError, StarryResult,
@@ -748,7 +747,28 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
         // have quiesced, so this path cannot clear a root still in use.
         thr.proc_data.retire_mm_owner();
 
-        publish_zombie(
+        let parent_info = process.parent().and_then(|parent| {
+            let data = parent.identity().live_data()?;
+            Some((parent, data))
+        });
+        let (ignored, auto_reap) = if ptrace_tracer.is_none()
+            && thr.proc_data.exit_signal() == Some(Signo::SIGCHLD)
+            && let Some((_, parent)) = &parent_info
+        {
+            use starry_signal::{SignalActionFlags, SignalDisposition};
+            let actions = parent.signal.actions();
+            let actions = actions.lock_irqsave();
+            let action = &actions[Signo::SIGCHLD];
+            // SIG_DFL ignores the notification but still leaves a zombie.
+            let ignored = matches!(action.disposition, SignalDisposition::Ignore);
+            (
+                ignored,
+                ignored || action.flags.contains(SignalActionFlags::NOCLDWAIT),
+            )
+        } else {
+            (false, false)
+        };
+        let claimed = publish_zombie(
             &thr.proc_data,
             ZombieSnapshot {
                 comm: curr.name(),
@@ -758,21 +778,15 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
                 ptrace_tracer: ptrace_tracer.as_ref().map(|identity| identity.snapshot()),
                 is_clone_child,
                 wait_parent_tid,
-                usage: ProcessUsage::new(
-                    exit_owner.cpu_time(),
-                    max_rss_kb,
-                    thr.proc_data.page_fault_count(),
-                    0,
-                ),
+                usage: thr.proc_data.wait_usage(exit_owner.cpu_time(), max_rss_kb),
                 tid_lease: leader_tid_lease,
                 tgid_lease: thr.proc_data.take_tgid_lease(),
             },
+            auto_reap,
         )
         .expect("last process thread must own one live PID identity");
-        if let Some(parent) = process.parent()
-            && let Some(parent_data) = parent.identity().live_data()
-        {
-            if let Some(signo) = thr.proc_data.exit_signal() {
+        if let Some((parent, parent_data)) = parent_info {
+            if !ignored && let Some(signo) = thr.proc_data.exit_signal() {
                 use starry_signal::Signo;
 
                 let child_uid = thr.cred().uid;
@@ -801,6 +815,9 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
                     SignalInfo::new_kernel(signo)
                 };
                 let _ = send_signal_to_process_data(&parent_data, Some(sig));
+            }
+            if let Some(snapshot) = claimed {
+                super::process_identity::retire_claimed_process(process, snapshot);
             }
             // Child exit state is published before waking waiters.
             unsafe { parent_data.child_exit_event().wake(axpoll::IoEvents::IN) };

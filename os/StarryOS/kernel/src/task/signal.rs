@@ -551,7 +551,10 @@ fn notify_parent_job_change(proc_data: &ProcessData, code: i32, status: i32) {
         .and_then(|tid| get_task_by_number(tid).ok())
         .map_or(0, |task| task.as_thread().cred().uid);
     let sig = new_sigchld_for_receiver(&parent_data, proc.pid(), child_uid, code, status);
-    let _ = send_signal_to_process(parent.pid(), Some(sig));
+    let flags = parent_data.signal.actions().lock_irqsave()[Signo::SIGCHLD].flags;
+    if !flags.contains(starry_signal::SignalActionFlags::NOCLDSTOP) {
+        let _ = send_signal_to_process(parent.pid(), Some(sig));
+    }
     // Job-control report is published before waking waiters.
     unsafe { parent_data.child_exit_event().wake(axpoll::IoEvents::IN) };
 }

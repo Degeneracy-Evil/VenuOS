@@ -182,10 +182,21 @@ impl ProcessData {
             .pin_aspace()
             .map(|mm| mm.lock().resident_hiwater_pages() * (PAGE_SIZE_4K as u64 / 1024))
             .unwrap_or(0);
+        self.wait_usage(ProcessCpuTime::new(utime, stime), max_rss_kb)
+    }
+
+    /// wait4 and waitid report RUSAGE_BOTH. Fold in only descendants
+    /// already reaped by this process, preserving the largest individual RSS.
+    pub(crate) fn wait_usage(&self, own: ProcessCpuTime, peak: u64) -> ProcessUsage {
+        let (cutime, cstime) = self.children_cpu_time();
         ProcessUsage::new(
-            ProcessCpuTime::new(utime, stime),
-            max_rss_kb,
-            self.page_fault_count(),
+            ProcessCpuTime::new(
+                own.user().saturating_add(cutime),
+                own.system().saturating_add(cstime),
+            ),
+            peak.max(self.children_max_rss_kb()),
+            self.page_fault_count()
+                .saturating_add(self.children_min_flt()),
             0,
         )
     }
