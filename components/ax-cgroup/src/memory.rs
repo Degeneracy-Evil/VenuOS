@@ -62,6 +62,28 @@ pub struct MemoryAccount {
     max_events: AtomicU64,
     oom: AtomicU64,
     oom_kill: AtomicU64,
+    victim_until: AtomicU64,
+}
+
+/// Serializes victim selection at the limiting ancestor until the victim's
+/// address space releases its charges. Expiry permits progress if another
+/// process shares the MM or a dying task cannot reach exit.
+#[must_use]
+pub struct OomVictim {
+    account: Arc<MemoryAccount>,
+    until: u64,
+}
+
+impl Drop for OomVictim {
+    fn drop(&mut self) {
+        // A late teardown must never clear a newer selection.
+        let _ = self.account.victim_until.compare_exchange(
+            self.until,
+            0,
+            Ordering::AcqRel,
+            Ordering::Acquire,
+        );
+    }
 }
 
 /// Single, non-clonable charge owned by a physical allocation.
@@ -92,6 +114,7 @@ impl MemoryAccount {
             max_events: AtomicU64::new(0),
             oom: AtomicU64::new(0),
             oom_kill: AtomicU64::new(0),
+            victim_until: AtomicU64::new(0),
         })
     }
 
@@ -153,6 +176,21 @@ impl MemoryAccount {
         }
     }
 
+    /// Claim one victim for this limit. The normal release is MM teardown,
+    /// with a one-second upper bound on waiting for an unresponsive victim.
+    pub fn try_select_victim(self: &Arc<Self>, now_ns: u64) -> Option<OomVictim> {
+        let until = now_ns.checked_add(1_000_000_000)?;
+        self.victim_until
+            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |old| {
+                (old <= now_ns).then_some(until)
+            })
+            .ok()?;
+        Some(OomVictim {
+            account: self.clone(),
+            until,
+        })
+    }
+
     /// Count only fatal demand faults, never speculative or syscall failures.
     pub fn record_oom_kill(&self) {
         for node in self.path() {
@@ -178,6 +216,15 @@ impl MemoryAccount {
 
     pub fn current(&self) -> u64 {
         self.current.load(Ordering::Acquire)
+    }
+
+    /// A failed charge can become admissible while a fault handler drops
+    /// its MM pin or waits for reclaim. This is only a retry hint: a new
+    /// fault must still atomically reserve its entire path.
+    pub fn has_headroom(&self, bytes: usize) -> bool {
+        self.current()
+            .checked_add(bytes as u64)
+            .is_some_and(|total| total <= self.maximum.load(Ordering::Acquire))
     }
 
     pub fn peak(&self) -> u64 {
@@ -406,6 +453,25 @@ mod tests {
         assert_eq!(limit.previous_low_owner(), charge.owner_id());
         drop(charge);
         assert_eq!(parent.low.children.load(Ordering::Acquire), 0);
+    }
+
+    #[test]
+    fn victim_retirement_and_late_release_recheck_the_limiting_account() {
+        let root = MemoryAccount::new(None);
+        let limit = MemoryAccount::new(Some(root));
+        limit.set_max("4k").unwrap();
+        let charge = limit.charge(4096, MemoryKind::Anon).ok().unwrap();
+        assert!(!limit.has_headroom(4096));
+        let first = limit.try_select_victim(10).unwrap();
+        assert!(limit.try_select_victim(11).is_none());
+        let next = limit.try_select_victim(1_000_000_010).unwrap();
+        drop(first);
+        assert!(limit.try_select_victim(1_000_000_011).is_none());
+        drop(charge);
+        drop(next);
+        assert!(limit.has_headroom(4096));
+        assert!(!limit.has_headroom(4097));
+        assert!(limit.try_select_victim(1_000_000_012).is_some());
     }
 
     #[test]

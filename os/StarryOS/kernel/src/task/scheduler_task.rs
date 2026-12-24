@@ -353,8 +353,8 @@ impl UserTaskIrqView {
                 .is_some()
     }
 
-    pub(crate) fn note_denial(&self, limit: Arc<ax_cgroup::MemoryAccount>) {
-        *self.extension().thread.memory_denial.lock_irqsave() = Some(limit);
+    pub(crate) fn note_denial(&self, limit: Arc<ax_cgroup::MemoryAccount>, bytes: usize) {
+        *self.extension().thread.memory_denial.lock_irqsave() = Some((limit, bytes));
     }
 
     /// Returns the stable PID generation cached before the task became runnable.

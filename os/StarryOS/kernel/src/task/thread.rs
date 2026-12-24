@@ -345,7 +345,7 @@ pub struct Thread {
     loop_owner: RawSpinLock<Option<Option<Arc<ax_cgroup::MemoryAccount>>>>,
     // Only an instruction fault can retry after dropping its address-space pin.
     pub(super) in_user_fault: AtomicBool,
-    pub(super) memory_denial: RawSpinLock<Option<Arc<ax_cgroup::MemoryAccount>>>,
+    pub(super) memory_denial: RawSpinLock<Option<(Arc<ax_cgroup::MemoryAccount>, usize)>>,
     /// Per-task software perf bindings. Inherited tasks own slice-local state.
     pub(crate) perf_sw_counters: Arc<crate::perf::sw::SwTaskContext>,
     /// Last CPU observed by the software perf scheduler hook.

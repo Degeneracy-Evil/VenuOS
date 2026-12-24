@@ -361,6 +361,7 @@ struct MmInner {
     /// state without leaving stale active bits behind.
     active_per_cpu: [AtomicUsize; usize::BITS as usize],
     retire_queued: AtomicBool,
+    oom_victim: RawSpinLock<Option<ax_cgroup::OomVictim>>,
     /// Allocated with the MM, like Linux's mm_struct::async_put_work. Token
     /// destruction never needs to allocate a separate deferred-work node.
     work_link: RawSpinLock<MmWorkLink>,
@@ -802,6 +803,7 @@ impl MmHandle {
                 active_mask,
                 active_per_cpu: core::array::from_fn(|_| AtomicUsize::new(0)),
                 retire_queued: AtomicBool::new(false),
+                oom_victim: RawSpinLock::new(None),
                 work_link: RawSpinLock::new(MmWorkLink::default()),
                 lazy_reclaim_link: RawSpinLock::new(MmWorkLink::default()),
                 lazy_reclaim_retry: RawSpinLock::new(LazyReclaimRetry::default()),
@@ -988,6 +990,11 @@ impl Drop for MmHandle {
 pub struct MmPin(Arc<MmInner>);
 
 impl MmPin {
+    pub(crate) fn mark_oom_victim(&self, victim: ax_cgroup::OomVictim) {
+        let previous = self.0.oom_victim.lock_irqsave().replace(victim);
+        drop(previous);
+    }
+
     pub fn id(&self) -> AddressSpaceId {
         self.0.id
     }
@@ -1831,6 +1838,10 @@ impl RetirePermit {
             }
         }
         let result = inner.aspace.lock().try_reclaim_contents();
+        // Release after the page charges have been returned, or on repair
+        // failure so another candidate can make progress.
+        let victim = inner.oom_victim.lock_irqsave().take();
+        drop(victim);
         match result {
             Ok(()) => {
                 {

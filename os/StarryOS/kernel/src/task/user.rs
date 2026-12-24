@@ -63,10 +63,27 @@ fn handle_user_page_fault(
                 return;
             }
             FaultResult::NoMemory => {
+                let fault_mm = aspace.id();
                 drop(aspace);
                 let denied = thread.memory_denial.lock_irqsave().take();
-                if let Some(limit) = denied {
-                    if crate::cgroup::writeback_for_fault(&limit) {
+                if let Some((limit, bytes)) = denied {
+                    if limit.has_headroom(bytes) || crate::cgroup::writeback_for_fault(&limit) {
+                        return;
+                    }
+                    let now = ax_runtime::hal::time::monotonic_time_nanos();
+                    let Some(victim) = limit.try_select_victim(now) else {
+                        // Another victim is exiting. Let the MM reaper run
+                        // without this fault holding any pin or cache lock.
+                        crate::task::sleep(core::time::Duration::from_millis(1));
+                        return;
+                    };
+                    if limit.has_headroom(bytes) {
+                        return;
+                    }
+                    let Ok(mm) = thread.proc_data.pin_aspace() else {
+                        return;
+                    };
+                    if mm.id() != fault_mm {
                         return;
                     }
                     // A hard memcg limit cannot be resolved by retrying the
@@ -77,6 +94,7 @@ fn handle_user_page_fault(
                     )
                     .is_ok()
                     {
+                        mm.mark_oom_victim(victim);
                         limit.record_oom_kill();
                         static KILLS: core::sync::atomic::AtomicUsize =
                             core::sync::atomic::AtomicUsize::new(0);
@@ -85,7 +103,8 @@ fn handle_user_page_fault(
                             .wrapping_add(1);
                         if n <= 4 || n.is_power_of_two() {
                             warn!(
-                                "memcg OOM #{n} pid={} addr={address:?} current={} bytes",
+                                "memcg OOM #{n} pid={} addr={address:?} current={} bytes \
+                                 request={bytes}",
                                 thread.proc_data.proc.pid_number().get(),
                                 limit.current()
                             );

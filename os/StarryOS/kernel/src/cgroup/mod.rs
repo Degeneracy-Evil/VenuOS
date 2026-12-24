@@ -132,7 +132,7 @@ pub(crate) fn charge_current(
     }
     result.map(Some).map_err(|limit| {
         if let Some(view) = crate::task::try_current_user_irq_view() {
-            view.note_denial(limit);
+            view.note_denial(limit, bytes);
         }
         crate::StarryError::NoMemory
     })
