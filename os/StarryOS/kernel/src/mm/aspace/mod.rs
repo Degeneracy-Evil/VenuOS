@@ -6948,7 +6948,7 @@ impl AddrSpace {
         permitted
     }
 
-    /// Chooses the materialized leaf size for one fault without changing the
+    /// Chooses a leaf size for a missing translation without changing the
     /// MappingGroup's long-term THP policy.
     ///
     /// A missing PTE inside a split PMD must be faulted as one base page.  It
@@ -6956,17 +6956,12 @@ impl AddrSpace {
     /// unit belongs to this VMA and no sibling PTE is still installed.  This
     /// is the same distinction Linux makes between a none PMD eligible for a
     /// new THP and a deposited PTE table containing a split folio.
-    fn fault_transaction_page_size(
+    fn missing_fault_page_size(
         &self,
         vaddr: VirtAddr,
         vma_range: VirtAddrRange,
         policy_size: usize,
     ) -> StarryResult<usize> {
-        match self.pt.query(vaddr) {
-            Ok((_, _, leaf_size)) => return Ok(leaf_size),
-            Err(PagingError::NotMapped) => {}
-            Err(error) => return Err(error.into()),
-        }
         if policy_size == PAGE_SIZE_4K {
             return Ok(PAGE_SIZE_4K);
         }
@@ -7105,14 +7100,35 @@ impl AddrSpace {
         } else {
             policy_size
         };
-        let page_size = match self.fault_transaction_page_size(vaddr, vma.range, policy_size) {
-            Ok(page_size) => page_size,
+        // Capture once at the base-page boundary. A present large leaf has
+        // to retain the PA at its own base, not the PA of the interior fault.
+        let preimage = match FaultPteSnapshot::capture(&self.pt, vaddr.align_down_4k()) {
+            Ok(snapshot) => snapshot,
             Err(error) => {
-                warn!("could not classify page-fault leaf for {vaddr:?}: {error}");
+                warn!("could not capture page-fault PTE at {vaddr:?}: {error}");
                 return Err(FaultResult::Retry);
             }
         };
+        let page_size = match preimage {
+            FaultPteSnapshot::Mapped { page_size, .. } => page_size,
+            FaultPteSnapshot::NotMapped => {
+                match self.missing_fault_page_size(vaddr, vma.range, policy_size) {
+                    Ok(size) => size,
+                    Err(error) => {
+                        warn!("could not classify page-fault leaf for {vaddr:?}: {error}");
+                        return Err(FaultResult::Retry);
+                    }
+                }
+            }
+        };
         let page_start = vaddr.align_down(page_size);
+        let preimage = if page_start != vaddr.align_down_4k()
+            && matches!(preimage, FaultPteSnapshot::Mapped { .. })
+        {
+            FaultPteSnapshot::capture(&self.pt, page_start).map_err(|_| FaultResult::Retry)?
+        } else {
+            preimage
+        };
         let Some(range) = VirtAddrRange::try_from_start_size(page_start, page_size) else {
             return Err(FaultResult::Unmapped);
         };
@@ -7124,13 +7140,6 @@ impl AddrSpace {
         let request = match PopulateRequest::fault(range, page_size, vaddr, fault_fallback) {
             Ok(request) => request,
             Err(_) => return Err(FaultResult::Unmapped),
-        };
-        let preimage = match FaultPteSnapshot::capture(&self.pt, page_start) {
-            Ok(preimage) => preimage,
-            Err(error) => {
-                warn!("could not capture page-fault PTE at {page_start:?}: {error}");
-                return Err(FaultResult::Retry);
-            }
         };
         let map_plans = if preimage == FaultPteSnapshot::NotMapped {
             let preferred = match self.pt.plan_map_page(page_start, page_size) {
@@ -7419,18 +7428,29 @@ impl AddrSpace {
         if self.vm_epoch() != plan.base_epoch {
             return false;
         }
-        if !plan.preimage.matches(plan.range.start, &self.pt) {
+        if plan.preimage == FaultPteSnapshot::NotMapped && plan.range.size() == PAGE_SIZE_4K {
+            // A non-present software leaf still owns its slot. Only a truly
+            // vacant entry may use the empty rollback snapshot below.
+            if !matches!(
+                self.pt.query_occupied(plan.range.start),
+                Err(PagingError::NotMapped)
+            ) {
+                return false;
+            }
+        } else if !plan.preimage.matches(plan.range.start, &self.pt) {
             return false;
         }
         self.page_fault_vma_is_current(plan)
     }
 
     fn page_fault_vma_is_current(&self, plan: &PageFaultPlan) -> bool {
-        self.vma_root.lookup_entry(plan.vaddr).is_some_and(|entry| {
-            entry.snapshot().rights == plan.vma_flags
-                && entry.snapshot().range.contains_range(plan.range)
-                && entry.operation().mapping_id() == plan.operation.mapping_id()
-        })
+        self.vma_root
+            .lookup_entry_ref(plan.vaddr)
+            .is_some_and(|entry| {
+                entry.snapshot().rights == plan.vma_flags
+                    && entry.snapshot().range.contains_range(plan.range)
+                    && entry.operation().mapping_id() == plan.operation.mapping_id()
+            })
     }
 
     fn apply_prepared_page_fault(
@@ -7484,11 +7504,30 @@ impl AddrSpace {
         };
         #[cfg(feature = "venuos-fault-metrics")]
         let prepare_mutation_timer = Timer::start();
-        let mapping_preimage = match self.capture_mapping_preimage(range) {
-            Ok(preimage) => preimage,
-            Err(error) => {
-                warn!("could not retain page-fault preimage for {vaddr:?}: {error}");
+        // The MM lock has not been dropped since page_fault_plan_is_current
+        // proved this one base page vacant. Verify reverse ownership as well
+        // (including a preceding huge slot). No range walk or slot vectors
+        // are needed for an empty leaf. Keep full rollback for COW and swap.
+        let mapping_preimage = if fault_preimage == FaultPteSnapshot::NotMapped
+            && range.size() == PAGE_SIZE_4K
+            && !self.swapped_pages.contains_key(&range.start)
+        {
+            if self.mapping_slots_overlapping(range).next().is_some() {
                 return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+            }
+            MappingPreimage {
+                vma_root: self.vma_root.clone(),
+                vm_stat: self.vm_stat.snapshot(),
+                leaves: Vec::new(),
+                swapped: Vec::new(),
+            }
+        } else {
+            match self.capture_mapping_preimage(range) {
+                Ok(preimage) => preimage,
+                Err(error) => {
+                    warn!("could not retain page-fault preimage for {vaddr:?}: {error}");
+                    return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+                }
             }
         };
         let replaces_owner = attempt
