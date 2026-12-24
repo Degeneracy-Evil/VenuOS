@@ -326,6 +326,16 @@ impl SignalInfo {
         result
     }
 
+    /// Rewrite only the shared si_pid field, preserving queued payloads.
+    pub fn set_sender_pid(&mut self, pid: u32) {
+        self.0
+            .__bindgen_anon_1
+            .__bindgen_anon_1
+            ._sifields
+            ._sigchld
+            ._pid = pid as _;
+    }
+
     pub fn pid(&self) -> u32 {
         // SAFETY: _sigchld._pid and _kill._pid share the same offset in
         // the sifields union.

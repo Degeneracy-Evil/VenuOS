@@ -39,9 +39,11 @@ pub fn sys_getsid(current: &UserTaskRef, pid: u32) -> StarryResult<isize> {
         .group()
         .session();
     let view = current_view(current);
-    let number = view
-        .visible_session_number(&session.identity())
-        .ok_or(StarryError::NoSuchProcess)?;
+    // The process can be visible while its inherited session leader
+    // belongs to an ancestor PID namespace.
+    let Some(number) = view.visible_session_number(&session.identity()) else {
+        return Ok(0);
+    };
     let resolved = view.resolve_session(number)?;
     debug_assert!(alloc::sync::Arc::ptr_eq(&resolved, &session));
     Ok(number.get() as _)
@@ -59,10 +61,7 @@ pub fn sys_setsid(current: &UserTaskRef) -> StarryResult<isize> {
     // Linux clears signal->tty when a process successfully creates a new
     // session; the previous session's terminal relationship remains owned by
     // that session until its last member leaves or explicitly detaches it.
-    current
-        .as_thread()
-        .proc_data
-        .clear_controlling_terminal();
+    current.as_thread().proc_data.clear_controlling_terminal();
     Ok(current_view(current)
         .visible_session_number(&session.identity())
         .expect("new session is visible to its creator")
@@ -73,8 +72,7 @@ pub fn sys_getpgid(current: &UserTaskRef, pid: u32) -> StarryResult<isize> {
     let group = JobProcessSelector::try_from(pid)?.resolve(current)?.group();
     Ok(current_view(current)
         .visible_group_number(&group.identity())
-        .ok_or(StarryError::NoSuchProcess)?
-        .get() as _)
+        .map_or(0, |id| id.get()) as _)
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -82,8 +80,7 @@ pub fn sys_getpgrp(current: &UserTaskRef) -> StarryResult<isize> {
     let group = current.as_thread().proc_data.proc.group();
     Ok(current_view(current)
         .visible_group_number(&group.identity())
-        .expect("current process group is visible in its active PID namespace")
-        .get() as _)
+        .map_or(0, |id| id.get()) as _)
 }
 
 pub fn sys_setpgid(
@@ -100,6 +97,30 @@ pub fn sys_setpgid(
         .transpose()?;
 
     let proc = target.resolve(current)?;
+    let caller = &current.as_thread().proc_data.proc;
+    let child = !alloc::sync::Arc::ptr_eq(&proc, caller);
+    if child
+        && !proc
+            .parent()
+            .is_some_and(|p| alloc::sync::Arc::ptr_eq(&p, caller))
+    {
+        return Err(StarryError::NoSuchProcess);
+    }
+    let target_data = proc
+        .identity()
+        .live_data()
+        .ok_or(StarryError::NoSuchProcess)?;
+    // Serialize the child's first successful exec with its parent's last
+    // chance to move it into a job. A failed exec leaves this window open.
+    let _exec = child.then(|| target_data.exec_lock().lock());
+    if child {
+        if !alloc::sync::Arc::ptr_eq(&proc.group().session(), &caller.group().session()) {
+            return Err(StarryError::OperationNotPermitted);
+        }
+        if target_data.has_execed() {
+            return Err(StarryError::PermissionDenied);
+        }
+    }
     // Linux setpgid(): a session leader keeps the group it leads.
     if proc.group().session().sid().pid_number() == proc.pid().pid_number() {
         return Err(StarryError::OperationNotPermitted);

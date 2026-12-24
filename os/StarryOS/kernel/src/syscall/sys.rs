@@ -844,7 +844,8 @@ pub fn sys_sysinfo(
         ax_runtime::hal::time::monotonic_time(),
     );
 
-    kinfo.uptime = uptime.as_secs() as _;
+    // sysinfo rounds any fractional second up, unlike /proc/uptime.
+    kinfo.uptime = uptime.as_secs().saturating_add(u64::from(uptime.subsec_nanos() != 0)) as _;
     kinfo.totalram = total as _;
     kinfo.freeram = free as _;
     kinfo.procs = processes().len() as _;

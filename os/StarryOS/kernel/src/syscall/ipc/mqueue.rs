@@ -330,7 +330,6 @@ pub fn sys_mq_notify(
     mqdes: i32,
     sevp: *const sigevent,
 ) -> crate::StarryResult<isize> {
-    let queue = queue_from_fd(mqdes)?;
     let owner = current.as_thread().proc_data.identity();
     let owner_number = current_pid_view()
         .visible_number(&owner)
@@ -381,7 +380,8 @@ pub fn sys_mq_notify(
             _ => return Err(Errno::EINVAL.into()),
         }
     };
-    queue.register_notify(req, owner, owner_number)?;
+    // Validate and copy the notification before resolving the queue fd.
+    queue_from_fd(mqdes)?.register_notify(req, owner, owner_number)?;
     Ok(0)
 }
 

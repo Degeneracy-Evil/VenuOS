@@ -1,7 +1,10 @@
 //! Process wait channels and immutable exit metadata.
 
 use alloc::sync::Arc;
-use core::task::Poll;
+use core::{
+    sync::atomic::{AtomicBool, Ordering},
+    task::Poll,
+};
 
 use axpoll::IoEvents;
 use axpoll_set::PollSet;
@@ -21,6 +24,7 @@ pub(super) struct ProcessWaitState {
     exit_event: Arc<PollSet>,
     thread_exit_event: Arc<PollSet>,
     exec_lock: Mutex<()>,
+    execed: AtomicBool,
     exit_signal: Option<Signo>,
     wait_parent_tid: TidNumber,
     retired_leader: RawSpinLock<Option<RetiredLeader>>,
@@ -33,6 +37,7 @@ impl ProcessWaitState {
             exit_event: Arc::default(),
             thread_exit_event: Arc::default(),
             exec_lock: Mutex::new(()),
+            execed: AtomicBool::new(false),
             exit_signal,
             wait_parent_tid,
             retired_leader: RawSpinLock::new(None),
@@ -54,6 +59,14 @@ pub async fn wait_on_pollset<T>(poll: &PollSet, mut check: impl FnMut() -> Optio
 }
 
 impl ProcessData {
+    pub(crate) fn mark_execed(&self) {
+        self.wait.execed.store(true, Ordering::Release);
+    }
+
+    pub(crate) fn has_execed(&self) -> bool {
+        self.wait.execed.load(Ordering::Acquire)
+    }
+
     pub fn child_exit_event(&self) -> &PollSet {
         &self.wait.child_exit_event
     }

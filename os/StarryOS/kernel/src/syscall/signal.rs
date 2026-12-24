@@ -172,6 +172,40 @@ pub(crate) fn check_kill_permission_identity(
     }
 }
 
+/// Linux interprets the sender's PID in the receiver's active namespace.
+/// A namespace reaper only accepts caught user signals. SIGKILL/SIGSTOP
+/// from an ancestor remain effective. Kernel-internal delivery bypasses
+/// this filter (e.g. PID namespace teardown).
+pub(crate) fn signal_for_receiver(
+    current: &crate::task::UserTaskRef,
+    target: &PidIdentity,
+    info: Option<SignalInfo>,
+) -> Option<SignalInfo> {
+    let mut info = info?;
+    let sender = current.as_thread().proc_data.identity();
+    let ns = target.active_namespace();
+    let sender_pid = sender.visible_number(&ns);
+    if target.active_number().get() == 1
+        && !(sender_pid.is_none() && matches!(info.signo(), Signo::SIGKILL | Signo::SIGSTOP))
+    {
+        let proc = target.live_data()?;
+        let actions = proc.signal.actions();
+        if matches!(
+            actions.lock_irqsave()[info.signo()].disposition,
+            starry_signal::SignalDisposition::Default
+        ) && !target
+            .live_task()
+            .is_some_and(|task| task.as_thread().signal().signal_blocked(info.signo()))
+        {
+            return None;
+        }
+    }
+    if sender_pid.is_none() || info.code() == SI_USER as i32 || info.code() == SI_TKILL {
+        info.set_sender_pid(sender_pid.map_or(0, |p| p.get()));
+    }
+    Some(info)
+}
+
 fn signal_user_process(identity: &PidIdentity, sig: Option<SignalInfo>) -> StarryResult<()> {
     if let Some(proc_data) = identity.live_data() {
         send_signal_to_process_data(&proc_data, sig)
@@ -185,13 +219,12 @@ fn signal_user_process(identity: &PidIdentity, sig: Option<SignalInfo>) -> Starr
 /// Send a signal to each member of a process group, checking
 /// per-member permission. EPERM for individual members is swallowed
 /// (matches Linux behavior).
-fn kill_process_group_checked(
+pub(crate) fn kill_process_group_checked(
     current: &crate::task::UserTaskRef,
-    pgid: PgidNumber,
+    pg: &crate::task::ProcessGroup,
     sig: Option<SignalInfo>,
 ) -> StarryResult<()> {
     let view = current_pid_view();
-    let pg = view.resolve_group(pgid)?;
     let mut visible_members = 0;
     let mut permitted_members = 0;
     for proc in pg.processes() {
@@ -205,7 +238,10 @@ fn kill_process_group_checked(
             if let Some(sig) = sig.as_ref()
                 && let Some(proc_data) = identity.live_data()
             {
-                let _ = send_signal_to_process_data(&proc_data, Some(*sig));
+                let _ = send_signal_to_process_data(
+                    &proc_data,
+                    signal_for_receiver(current, &identity, Some(*sig)),
+                );
             }
         }
     }
@@ -260,7 +296,7 @@ pub fn sys_kill(current: &crate::task::UserTaskRef, pid: i32, signo: u32) -> Sta
         KillTarget::Process(tgid) => {
             let identity = signal_process_identity(tgid)?;
             check_kill_permission_identity(current, &identity)?;
-            if let Some(sig) = sig {
+            if let Some(sig) = signal_for_receiver(current, &identity, sig) {
                 let curr = current;
                 let thread = curr.as_thread();
                 let signo = sig.signo();
@@ -281,31 +317,40 @@ pub fn sys_kill(current: &crate::task::UserTaskRef, pid: i32, signo: u32) -> Sta
             }
         }
         KillTarget::CurrentProcessGroup => {
-            let pgid = current.as_thread().proc_data.proc.group().pgid_number();
-            kill_process_group_checked(current, pgid, sig)?;
+            kill_process_group_checked(current, &current.as_thread().proc_data.proc.group(), sig)?;
         }
         KillTarget::AllPermittedProcesses => {
-            // Broadcast: send to all processes the caller may signal,
-            // except init and self. EPERM is silently swallowed per Linux.
-            let curr_pid = current.as_thread().proc_data.proc.pid();
-            if let Some(sig) = sig {
-                for proc_data in processes() {
-                    let Some(visible_pid) =
-                        current_pid_view().visible_number(&proc_data.identity())
-                    else {
-                        continue;
-                    };
-                    if visible_pid.get() <= 1 || proc_data.proc.pid() == curr_pid {
-                        continue;
-                    }
-                    if check_kill_permission_identity(current, &proc_data.identity()).is_ok() {
-                        let _ = send_signal_to_process_data(&proc_data, Some(sig));
+            let view = current_pid_view();
+            let caller = current.as_thread().proc_data.identity();
+            let mut found = false;
+            let mut delivered = false;
+            for proc in processes() {
+                let target = proc.identity();
+                if Arc::ptr_eq(&target, &caller)
+                    || !view
+                        .visible_number(&target)
+                        .is_some_and(|pid| pid.get() > 1)
+                {
+                    continue;
+                }
+                found = true;
+                if check_kill_permission_identity(current, &target).is_ok() {
+                    let info = signal_for_receiver(current, &target, sig);
+                    if send_signal_to_process_data(&proc, info).is_ok() {
+                        delivered = true;
                     }
                 }
             }
+            if !found {
+                return Err(StarryError::NoSuchProcess);
+            }
+            if !delivered {
+                return Err(StarryError::OperationNotPermitted);
+            }
         }
         KillTarget::ProcessGroup(pgid) => {
-            kill_process_group_checked(current, pgid, sig)?;
+            let group = current_pid_view().resolve_group(pgid)?;
+            kill_process_group_checked(current, &group, sig)?;
         }
     }
     Ok(0)
@@ -323,6 +368,7 @@ pub fn sys_tkill(
     let task = get_user_task_by_number(tid)?;
     check_kill_permission_identity(current, &task.as_thread().proc_data.identity())?;
     let sig = make_siginfo(current, signo, SI_TKILL)?;
+    let sig = signal_for_receiver(current, &task.as_thread().proc_data.identity(), sig);
     send_signal_to_task(&task, None, sig)?;
     Ok(0)
 }
@@ -340,6 +386,7 @@ pub fn sys_tgkill(
     check_kill_permission_identity(current, &process)?;
     let task = get_user_task_by_number(TidNumber::try_from(tid as u32)?)?;
     let sig = make_siginfo(current, signo, SI_TKILL)?;
+    let sig = signal_for_receiver(current, &process, sig);
     send_signal_to_task(&task, Some(process), sig)?;
     Ok(0)
 }
@@ -374,7 +421,7 @@ pub fn sys_rt_sigqueueinfo(
     let process = signal_process_identity(TgidNumber::try_from(tgid)?)?;
     let sig = make_queue_signal_info(current, &process, signo, sig)?;
     check_kill_permission_identity(current, &process)?;
-    signal_user_process(&process, sig)?;
+    signal_user_process(&process, signal_for_receiver(current, &process, sig))?;
     Ok(0)
 }
 
@@ -390,6 +437,7 @@ pub fn sys_rt_tgsigqueueinfo(
     let sig = make_queue_signal_info(current, &process, signo, sig)?;
     check_kill_permission_identity(current, &process)?;
     let task = get_user_task_by_number(TidNumber::try_from(tid)?)?;
+    let sig = signal_for_receiver(current, &process, sig);
     send_signal_to_task(&task, Some(process), sig)?;
     Ok(0)
 }

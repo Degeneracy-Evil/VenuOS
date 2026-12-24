@@ -15,7 +15,7 @@ use crate::{
     syscall::signal::check_kill_permission_identity,
     task::{
         PidIdentity, PidView, Tgid, TgidNumber, Tid, TidNumber, UserTaskRef,
-        send_signal_to_process_data, send_signal_to_process_group_ref, send_signal_to_task,
+        send_signal_to_process_data, send_signal_to_task,
     },
 };
 
@@ -254,6 +254,11 @@ pub fn sys_pidfd_send_signal(
         Some(info)
     };
 
+    let kinfo = if scope == PidFdSignalScope::ProcessGroup {
+        kinfo
+    } else {
+        crate::syscall::signal::signal_for_receiver(current, &target_process, kinfo)
+    };
     match scope {
         PidFdSignalScope::Thread => {
             check_kill_permission_identity(current, &target_process)?;
@@ -274,7 +279,7 @@ pub fn sys_pidfd_send_signal(
         PidFdSignalScope::ProcessGroup => {
             let process = pidfd_obj.signal_process()?;
             check_kill_permission_identity(current, &target_process)?;
-            send_signal_to_process_group_ref(&process.group(), kinfo)?;
+            crate::syscall::signal::kill_process_group_checked(current, &process.group(), kinfo)?;
         }
     }
 

@@ -36,7 +36,7 @@ use crate::{
     file::{FileLike, IoDst, IoSrc, Kstat},
     sync::{Mutex, RawSpinLock},
     task::{
-        PidIdentity, PidIdentityId, PidNumber, current_pid_view, current_user_task,
+        PidIdentity, PidIdentityId, PidNumber, current_user_task,
         future::{UserWaitOutcome, block_on_user_until_wall, poll_io},
         send_signal_to_process_data,
     },
@@ -973,10 +973,9 @@ fn deliver_notification(n: &Notification) {
             // sender's context (`send` drives it on the current task).
             let sender = crate::task::current_user_task();
             let sender_identity = sender.as_thread().proc_data.identity();
-            let sender_pid = current_pid_view()
-                .visible_number(&sender_identity)
-                .expect("message sender is visible in its active PID namespace")
-                .get();
+            let sender_pid = sender_identity
+                .visible_number(&n.owner.active_namespace())
+                .map_or(0, |pid| pid.get());
             let sender_uid = sender.as_thread().cred().uid;
             let info = SignalInfo::new_mqueue(signo, sender_pid, sender_uid, n.sigev_value);
             // Best-effort: a dead registrant just means no delivery, mirroring

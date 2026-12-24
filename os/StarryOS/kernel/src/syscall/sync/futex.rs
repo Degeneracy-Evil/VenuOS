@@ -443,6 +443,7 @@ pub fn sys_get_robust_list(
     } else {
         get_user_task_by_number(TidNumber::try_from(tid)?)?
     };
+    crate::syscall::task::check_resource_access(current, &task)?;
     head.vm_write(current, task.as_thread().robust_list_head() as _)?;
     size.vm_write(current, size_of::<robust_list_head>())?;
 

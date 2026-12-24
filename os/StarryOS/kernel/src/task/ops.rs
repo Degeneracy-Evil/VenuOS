@@ -701,11 +701,20 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
 
         if let Some(shutdown) = namespace_shutdown.as_ref() {
             let sig = SignalInfo::new_kernel(Signo::SIGKILL);
+            let mut orphans = Vec::new();
             for victim in pid_ns.published_members() {
                 if victim.id() != identity.id()
                     && victim.has_role::<Tgid>()
                     && let Ok(victim_process) = victim.public_process()
                 {
+                    // Only reap children whose waiters also disappear here.
+                    // A parent outside the namespace retains its wait right.
+                    if victim_process
+                        .parent()
+                        .is_some_and(|p| p.identity().visible_number(&pid_ns).is_some())
+                    {
+                        orphans.push(victim_process.clone());
+                    }
                     let _ = send_signal_to_process(victim_process.pid_number(), Some(sig));
                     // The fatal signal is published before interrupting every
                     // runtime thread, matching Linux's signal/wakeup ordering.
@@ -717,6 +726,9 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
                 }
             }
             shutdown.wait_for_descendants_exit();
+            for orphan in orphans {
+                super::process_identity::reap_process(&orphan);
+            }
         }
 
         // Freeze all Linux-visible exit data in the generation-specific PID

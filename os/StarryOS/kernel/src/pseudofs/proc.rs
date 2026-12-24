@@ -1253,17 +1253,17 @@ impl SimpleDirOps for NsDir {
             "uts" => {
                 let nsproxy = proc_data.namespace_snapshot();
                 let ns_id = nsproxy.uts_ns.lock_irqsave().id;
-                format!("uts:[{}]\n", ns_id)
+                format!("uts:[{}]", ns_id)
             }
             "ipc" => {
                 let nsproxy = proc_data.namespace_snapshot();
                 let ns_id = nsproxy.ipc_ns.lock_irqsave().ns_id;
-                format!("ipc:[{}]\n", ns_id)
+                format!("ipc:[{}]", ns_id)
             }
             "mnt" => {
                 let nsproxy = proc_data.namespace_snapshot();
                 let ns_id = nsproxy.mnt_ns.lock_irqsave().id();
-                format!("mnt:[{}]\n", ns_id)
+                format!("mnt:[{}]", ns_id)
             }
             "time" | "time_for_children" => {
                 let ns = proc_data.namespace_snapshot();
@@ -1279,28 +1279,27 @@ impl SimpleDirOps for NsDir {
             }
             "pid" => {
                 let ns_id = proc_data.identity().active_namespace().id().get();
-                format!("pid:[{}]\n", ns_id)
+                format!("pid:[{}]", ns_id)
             }
             "net" => {
                 let nsproxy = proc_data.namespace_snapshot();
                 let ns_id = nsproxy.net_ns.lock_irqsave().ns_id;
-                format!("net:[{}]\n", ns_id)
+                format!("net:[{}]", ns_id)
             }
             "user" => {
                 let nsproxy = proc_data.namespace_snapshot();
                 let ns_id = nsproxy.user_ns.lock_irqsave().id;
-                format!("user:[{}]\n", ns_id)
+                format!("user:[{}]", ns_id)
             }
             "cgroup" => {
                 let nsproxy = proc_data.namespace_snapshot();
                 let ns_id = nsproxy.cgroup_ns.lock_irqsave().id();
-                format!("cgroup:[{}]\n", ns_id)
+                format!("cgroup:[{}]", ns_id)
             }
             _ => return Err(VfsError::NotFound),
         };
 
-        let content = content.into_bytes();
-        Ok(SimpleFile::new_regular(fs, move || Ok(content.clone())).into())
+        Ok(SimpleFile::new(fs, NodeType::Symlink, move || Ok(content.clone())).into())
     }
 
     fn is_cacheable(&self) -> bool {
@@ -2159,7 +2158,9 @@ impl SimpleDirOps for ProcFsHandler {
             let proc_data = task.as_thread().proc_data.clone();
             let path_pid =
                 procfs_visible_pid(&self.view, &proc_data.proc).ok_or(VfsError::NotFound)?;
-            (task, path_pid, None, proc_data)
+            return Ok(SimpleFile::new(self.fs.clone(), NodeType::Symlink, move || {
+                Ok(path_pid.to_string())
+            }).into());
         } else {
             let pid = name.parse::<u32>().map_err(|_| VfsError::NotFound)?;
             let identity = self

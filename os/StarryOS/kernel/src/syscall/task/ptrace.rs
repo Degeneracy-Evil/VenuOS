@@ -1394,7 +1394,9 @@ fn process_vm_tracee(
     if Arc::ptr_eq(&tracee, &current.as_thread().proc_data) {
         return Ok(tracee);
     }
-    ptrace_stopped_tracee(current, PtraceTarget(target.0.pid_number()))
+    // process_vm_* requires ptrace-style credentials, not a ptrace stop.
+    super::check_resource_access(current, &task)?;
+    Ok(tracee)
 }
 
 fn ptrace_tracee_by_pid_or_tid(
