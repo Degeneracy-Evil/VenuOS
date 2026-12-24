@@ -16,7 +16,8 @@ const NESTED_CHILDREN_LOCK_SUBCLASS: u32 = 1;
 const PIDS: u8 = 1;
 const MEMORY: u8 = 2;
 const CPUSET: u8 = 4;
-const ALL: u8 = PIDS | MEMORY | CPUSET;
+const CPU: u8 = 8;
+const ALL: u8 = PIDS | MEMORY | CPUSET | CPU;
 
 fn names(mask: u8) -> &'static [&'static str] {
     match mask {
@@ -26,7 +27,15 @@ fn names(mask: u8) -> &'static [&'static str] {
         3 => &["memory", "pids"],
         5 => &["cpuset", "pids"],
         6 => &["cpuset", "memory"],
-        ALL => &["cpuset", "memory", "pids"],
+        7 => &["cpuset", "memory", "pids"],
+        CPU => &["cpu"],
+        9 => &["cpu", "pids"],
+        10 => &["cpu", "memory"],
+        11 => &["cpu", "memory", "pids"],
+        12 => &["cpuset", "cpu"],
+        13 => &["cpuset", "cpu", "pids"],
+        14 => &["cpuset", "cpu", "memory"],
+        ALL => &["cpuset", "cpu", "memory", "pids"],
         _ => &[],
     }
 }
@@ -123,6 +132,8 @@ impl CgroupNode {
             let (bit, on) = match token {
                 "+pids" => (PIDS, true),
                 "-pids" => (PIDS, false),
+                "+cpu" => (CPU, true),
+                "-cpu" => (CPU, false),
                 "+cpuset" => (CPUSET, true),
                 "-cpuset" => (CPUSET, false),
                 "+memory" => (MEMORY, true),
@@ -166,6 +177,12 @@ impl CgroupNode {
         let old = self.controllers.load(Ordering::Relaxed);
         self.controllers
             .store((old | enable) & !disable, Ordering::Release);
+        drop(members);
+        if old & disable & CPU != 0 {
+            for child in self.children.lock_irqsave().values() {
+                child.cpu.bandwidth.reset();
+            }
+        }
         Ok(())
     }
 
@@ -288,6 +305,7 @@ impl CgroupNode {
             return Err(CgroupError::ResourceBusy);
         }
         child.online.store(false, Ordering::Release);
+        child.cpu.bandwidth.reset();
         children.remove(name);
         Ok(())
     }
@@ -539,7 +557,10 @@ mod tests {
         let root = CgroupNode::new_root();
         let child = root.create_child("child").unwrap();
 
-        assert_eq!(root.available_controllers(), ["cpuset", "memory", "pids"]);
+        assert_eq!(
+            root.available_controllers(),
+            ["cpuset", "cpu", "memory", "pids"]
+        );
         assert!(!child.has_pids_interface());
         assert_eq!(child.pids_max_text(), Err(CgroupError::NotFound));
         assert_eq!(child.pids_peak_text(), Err(CgroupError::NotFound));
@@ -585,7 +606,7 @@ mod tests {
             Err(CgroupError::InvalidInput)
         );
         assert_eq!(
-            root.write_subtree_control("+pids +cpu"),
+            root.write_subtree_control("+pids +invalid"),
             Err(CgroupError::InvalidInput)
         );
         assert!(!child.has_pids_interface());

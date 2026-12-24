@@ -22,6 +22,7 @@ enum CgroupFileKind {
     Kill,
     Events,
     CpuStat,
+    CpuMax,
     Cpus,
     Mems,
     CpusEffective,
@@ -45,6 +46,7 @@ impl CgroupFileKind {
             "cgroup.subtree_control" => Some(Self::SubtreeControl),
             "cgroup.events" => Some(Self::Events),
             "cgroup.kill" => Some(Self::Kill),
+            "cpu.max" => Some(Self::CpuMax),
             "cpu.stat" => Some(Self::CpuStat),
             "cpuset.cpus" => Some(Self::Cpus),
             "cpuset.mems" => Some(Self::Mems),
@@ -71,6 +73,7 @@ impl CgroupFileKind {
             Self::Events => "cgroup.events",
             Self::Kill => "cgroup.kill",
             Self::CpuStat => "cpu.stat",
+            Self::CpuMax => "cpu.max",
             Self::Cpus => "cpuset.cpus",
             Self::Mems => "cpuset.mems",
             Self::CpusEffective => "cpuset.cpus.effective",
@@ -102,7 +105,8 @@ impl CgroupFileKind {
             | Self::PidsPeak
             | Self::PidsEvents => 0o444,
             Self::Kill => 0o200,
-            Self::Cpus
+            Self::CpuMax
+            | Self::Cpus
             | Self::Mems
             | Self::Procs
             | Self::SubtreeControl
@@ -114,6 +118,7 @@ impl CgroupFileKind {
 
     fn is_available(self, cgroup: &CgroupNode) -> bool {
         match self {
+            Self::CpuMax => cgroup.has_cpu_interface(),
             Self::Cpus | Self::Mems => cgroup.parent().is_some() && cgroup.has_cpuset(),
             Self::CpusEffective | Self::MemsEffective => cgroup.has_cpuset(),
             Self::Kill | Self::Events => cgroup.parent().is_some(),
@@ -130,13 +135,14 @@ impl CgroupFileKind {
     }
 }
 
-const CGROUP_FILES: [CgroupFileKind; 19] = [
+const CGROUP_FILES: [CgroupFileKind; 20] = [
     CgroupFileKind::Controllers,
     CgroupFileKind::Procs,
     CgroupFileKind::SubtreeControl,
     CgroupFileKind::Kill,
     CgroupFileKind::Events,
     CgroupFileKind::CpuStat,
+    CgroupFileKind::CpuMax,
     CgroupFileKind::Cpus,
     CgroupFileKind::Mems,
     CgroupFileKind::CpusEffective,
@@ -226,6 +232,11 @@ impl CgroupFile {
                 .as_bytes()
                 .to_vec(),
             CgroupFileKind::Kill => Vec::new(),
+            CgroupFileKind::CpuMax => self
+                .cgroup
+                .cpu_max()
+                .map_err(crate::StarryError::from)?
+                .into_bytes(),
             CgroupFileKind::CpuStat => crate::cgroup::cpu::stat(&self.cgroup).into_bytes(),
             CgroupFileKind::Cpus
             | CgroupFileKind::Mems
@@ -308,6 +319,10 @@ impl DirectRwFsFileOps for CgroupFile {
             return Err(VfsError::NotFound);
         }
         match self.kind {
+            CgroupFileKind::CpuMax => {
+                let text = core::str::from_utf8(buf).map_err(|_| VfsError::InvalidInput)?;
+                crate::cgroup::cpu::write_max(&self.cgroup, text)?;
+            }
             CgroupFileKind::Cpus | CgroupFileKind::Mems => {
                 let text = core::str::from_utf8(buf).map_err(|_| VfsError::InvalidInput)?;
                 crate::cgroup::cpu::write_mask(

@@ -39,13 +39,47 @@ pub(crate) fn flush(proc: &ProcessData) {
     });
 }
 
-pub(crate) fn stat(node: &CgroupNode) -> String {
+fn flush_subtree(node: &CgroupNode) {
     for id in node.subtree_members() {
         if let Some(proc) = super::process_identity(id).and_then(|pid| pid.live_data()) {
             flush(&proc);
         }
     }
-    node.cpu_stat()
+}
+
+pub(crate) fn stat(node: &CgroupNode) -> String {
+    flush_subtree(node);
+    node.cpu_stat_at(hal::time::monotonic_time_nanos())
+}
+
+pub(crate) fn write_max(node: &CgroupNode, text: &str) -> StarryResult<()> {
+    let _guard = CHANGE.lock();
+    flush_subtree(node);
+    Ok(node.set_cpu_max(text, hal::time::monotonic_time_nanos())?)
+}
+
+/// Wait only outside scheduling, accounting and cgroup locks. Recheck the
+/// current membership periodically so migration or lifting a quota takes
+/// effect without waiting for the entire (up to one second) window.
+pub(crate) fn throttle(task: &UserTaskRef) {
+    use crate::task::future::{UserWaitOutcome, block_on_user_timeout};
+    let thread = task.as_thread();
+    loop {
+        thread.commit_cpu_time_now();
+        let node = thread.proc_data.cgroup_node();
+        let delay = node.cpu_delay_ns(hal::time::monotonic_time_nanos());
+        if delay == 0 {
+            return;
+        }
+        drop(node);
+        let wait = core::time::Duration::from_nanos(delay.min(10_000_000));
+        if matches!(
+            block_on_user_timeout(task, Some(wait), core::future::pending::<()>()),
+            UserWaitOutcome::Interrupted
+        ) {
+            return;
+        }
+    }
 }
 
 /// A new user request must intersect the cpuset. A placement change may

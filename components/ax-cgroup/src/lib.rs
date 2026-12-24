@@ -6,6 +6,7 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+mod bandwidth;
 mod cpu;
 mod membership;
 mod memory;
@@ -18,6 +19,7 @@ use alloc::sync::Arc;
 use core::{fmt, num::NonZeroU64};
 
 use ax_lazyinit::LazyInit;
+pub use bandwidth::cpu_bandwidth_active;
 pub use membership::{CgroupChildKind, CgroupForkGuard, CgroupTaskExit, ProcessMembership};
 pub use memory::{MemoryAccount, MemoryCharge, MemoryKind, memory_active};
 pub use namespace::CgroupNamespace;

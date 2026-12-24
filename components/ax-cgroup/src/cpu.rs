@@ -12,15 +12,23 @@ pub(crate) struct CpuState {
     // An empty request inherits the parent's effective mask.
     cpus: RawSpinLock<Arc<[usize]>>,
     mems: RawSpinLock<Arc<[usize]>>,
+    pub(crate) bandwidth: crate::bandwidth::Bandwidth,
     user: AtomicU64,
     system: AtomicU64,
 }
 
 impl CpuState {
+    pub(crate) fn runtime(&self) -> u64 {
+        self.user
+            .load(Ordering::Relaxed)
+            .saturating_add(self.system.load(Ordering::Relaxed))
+    }
+
     pub(crate) fn new() -> Self {
         Self {
             cpus: RawSpinLock::new(Arc::from([])),
             mems: RawSpinLock::new(Arc::from([])),
+            bandwidth: crate::bandwidth::Bandwidth::new(),
             user: AtomicU64::new(0),
             system: AtomicU64::new(0),
         }

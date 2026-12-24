@@ -156,6 +156,36 @@ int main(void)
     CHECK(child > 0 && waitpid(child, &status, 0) == child && status == 0);
     unsigned long after = usage(L "/cpu.stat");
     CHECK(after > before && after == usage(P "/cpu.stat"));
+    CHECK(access(P "/cpu.max", F_OK) < 0 && errno == ENOENT);
+    put(ROOT "/cgroup.subtree_control", "+cpu", 0);
+    CHECK(!strcmp(read_text(P "/cpu.max"), "max 100000\n"));
+    put(P "/cpu.max", "2000 20000", 0);
+    put(P "/cpu.max", "max 0", EINVAL);
+    put(P "/cpu.max", "500 1000", EINVAL);
+    CHECK(!strcmp(read_text(P "/cpu.max"), "2000 20000\n"));
+    CHECK(access(L "/cpu.max", F_OK) < 0 && errno == ENOENT);
+    child = fork();
+    if (!child) {
+        put(L "/cgroup.procs", "0", 0);
+        for (int i = 0; i < 4; ++i) {
+            work();
+            CHECK(syscall(SYS_getpid) > 0);
+        }
+        _exit(0);
+    }
+    CHECK(child > 0 && waitpid(child, &status, 0) == child && status == 0);
+    const char *stats = read_text(P "/cpu.stat");
+    const char *throttle = strstr(stats, "nr_throttled ");
+    unsigned long periods, usec;
+    CHECK(throttle && sscanf(throttle, "nr_throttled %lu throttled_usec %lu",
+            &periods, &usec) == 2 && periods && usec);
+    printf("PASS parent CPU bandwidth applied to leaf (%lu throttles, %lu us)\n",
+           periods, usec);
+    put(P "/cpu.max", "max", 0);
+    CHECK(!strcmp(read_text(P "/cpu.max"), "max 20000\n"));
+    put(ROOT "/cgroup.subtree_control", "-cpu", 0);
+    CHECK(access(P "/cpu.max", F_OK) < 0 && errno == ENOENT);
+    after = usage(L "/cpu.stat");
     CHECK(!rmdir(L));
     CHECK(usage(P "/cpu.stat") == after);
     CHECK(!rmdir(P) && !umount(ROOT) && !rmdir(ROOT));

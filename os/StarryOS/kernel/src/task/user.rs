@@ -281,6 +281,9 @@ pub fn new_user_task(
                 }
             }
 
+            if ax_cgroup::cpu_bandwidth_active() {
+                crate::cgroup::cpu::throttle(&curr);
+            }
             if !thr.unblock_next_signal_check() && thr.has_user_return_work() {
                 let eintr_code = -(crate::Errno::EINTR.into_raw() as isize);
                 let restart = if is_syscall
