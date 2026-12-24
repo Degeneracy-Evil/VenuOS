@@ -24,14 +24,14 @@ impl AddrSpace {
         if plan.preimage != FaultPteSnapshot::NotMapped
             || plan.swapped.is_some()
             || plan.range.size() != PAGE_SIZE_4K
-            || !plan.operation.is_file_backed()
+            || !plan.entry.operation().is_file_backed()
             || plan.vma_flags.contains(MappingFlags::WRITE)
             || !plan.vma_flags.contains(MappingFlags::READ)
             || plan.access_flags.contains(MappingFlags::WRITE)
         {
             return None;
         }
-        let entry = self.vma_root.lookup_entry_ref(plan.vaddr)?;
+        let entry = &plan.entry;
         // Short-lived processes often execute only scattered blocks of a
         // large text segment. Avoid installing entire windows for those jumps.
         if plan.vma_flags.contains(MappingFlags::EXECUTE)
@@ -60,7 +60,8 @@ impl AddrSpace {
         neighbours: &mut ax_fs_ng::file::CachedReadNeighbours,
     ) -> Result<PreparedPageFault, FaultResult> {
         let (materialization, pins) = plan
-            .operation
+            .entry
+            .operation()
             .prepare_fault_read_window(
                 plan.space_id,
                 plan.request,
@@ -85,7 +86,8 @@ impl MmPin {
             return Err(FaultResult::Retry);
         }
         let materialization = plan
-            .operation
+            .entry
+            .operation()
             .prepare_fault_cached_pin(self, plan.request, plan.vma_flags, pin)
             .map_err(|error| AddrSpace::classify_fault_error(true, error))?;
         AddrSpace::prepare_fault_deposit(plan, materialization)
@@ -99,7 +101,7 @@ impl MmPin {
         let Some(window) = window else {
             return self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault);
         };
-        let mapping = plan.operation.mapping_id();
+        let mapping = plan.entry.operation().mapping_id();
         let origin = plan.range.start;
         let mut neighbours = alloc::vec::Vec::new();
         let result = self.resolve_page_fault_plan_with(plan, vaddr, |plan| {
@@ -133,7 +135,7 @@ impl MmPin {
             let Ok(plan) = plan else {
                 continue;
             };
-            if plan.operation.mapping_id() != mapping
+            if plan.entry.operation().mapping_id() != mapping
                 || plan.preimage != FaultPteSnapshot::NotMapped
                 || plan.swapped.is_some()
                 || plan.range.size() != PAGE_SIZE_4K

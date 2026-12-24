@@ -1126,8 +1126,8 @@ impl MmPin {
             let mapped = !matches!(plan.preimage, super::FaultPteSnapshot::NotMapped);
             let stage = match (
                 plan.swapped.is_some(),
-                plan.operation.is_file_backed(),
-                plan.operation.is_private_anonymous(),
+                plan.entry.operation().is_file_backed(),
+                plan.entry.operation().is_private_anonymous(),
                 mapped,
             ) {
                 (true, ..) => Stage::PrepareSwap,

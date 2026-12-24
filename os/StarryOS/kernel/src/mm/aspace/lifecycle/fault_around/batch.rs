@@ -52,7 +52,7 @@ impl PreparedReadLeaf {
             return None;
         }
         let slot = MappingSlot::new_with_frame_offset(
-            prepared.plan.operation.mapping_id(),
+            prepared.plan.entry.operation().mapping_id(),
             prepared.plan.space_id,
             owner.va,
             PageOrder::BASE,
@@ -183,7 +183,7 @@ impl MmPin {
                 ) else {
                     continue;
                 };
-                if plan.operation.mapping_id() == mapping
+                if plan.entry.operation().mapping_id() == mapping
                     && plan.preimage == FaultPteSnapshot::NotMapped
                     && plan.swapped.is_none()
                     && plan.range.size() == PAGE_SIZE_4K
