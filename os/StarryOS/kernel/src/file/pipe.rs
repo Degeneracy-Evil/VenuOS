@@ -35,6 +35,7 @@ use crate::{
 
 mod async_io;
 mod named;
+mod splice;
 
 const RING_BUFFER_INIT_SIZE: usize = 65536; // 64 KiB
 
@@ -1015,10 +1016,106 @@ impl Pipe {
         }
     }
 
+    pub(crate) fn splice_read(&self, dst: &mut IoDst, nowait: bool) -> StarryResult<usize> {
+        if !self.is_read() {
+            return Err(StarryError::BadFileDescriptor);
+        }
+        if dst.is_full() {
+            return Ok(0);
+        }
+        #[cfg(feature = "qperf-metrics")]
+        PIPE_READ_CALLS.fetch_add(1, Ordering::Relaxed);
+
+        let mut operation = |selected_for_handoff: bool| {
+            let (read, writers, wake_writers, wake_next_reader) =
+                self.shared
+                    .update_state(|state| -> StarryResult<(usize, usize, bool, bool)> {
+                        let was_full = !state.has_free_buffer();
+                        // Packet boundaries belong to queued data. F_SETFL
+                        // can change the writer's mode between two writes.
+                        let mut prefix = 0;
+                        let packet_end = state.buffers.iter().find_map(|b| {
+                            if b.packet {
+                                Some(prefix + b.length)
+                            } else {
+                                prefix += b.length;
+                                None
+                            }
+                        });
+                        let limit = packet_end.unwrap_or(prefix);
+                        let (left, right) = state.buffer.as_slices();
+                        let mut count = dst.write(&left[..limit.min(left.len())])?;
+                        if count == left.len() && count < limit {
+                            count += dst.write(&right[..limit - count])?;
+                        }
+                        // A short read discards only the rest of the packet it started.
+                        let consumed = if count > prefix { limit } else { count };
+                        // SAFETY: limit counts only occupied bytes.
+                        unsafe { state.buffer.advance_read_index(consumed) };
+                        state.consume(consumed);
+                        Ok((
+                            count,
+                            state.writers,
+                            count > 0 && was_full && state.has_free_buffer(),
+                            count > 0 && selected_for_handoff && !state.buffer.is_empty(),
+                        ))
+                    })?;
+            if read > 0 {
+                #[cfg(feature = "qperf-metrics")]
+                PIPE_READ_BYTES.fetch_add(read as u64, Ordering::Relaxed);
+                if wake_writers {
+                    // Pipe capacity was freed before waking writers.
+                    wake_pipe_waiter_sync(&self.shared.wait_tx, IoEvents::OUT);
+                }
+                if wake_next_reader {
+                    // A selected reader transfers remaining data to the next
+                    // exclusive waiter.
+                    wake_pipe_waiter_sync(&self.shared.wait_rx, IoEvents::IN);
+                }
+                self.shared.listeners.notify(false);
+                Ok(read)
+            } else if writers == 0 {
+                Ok(0)
+            } else {
+                Err(StarryError::WouldBlock)
+            }
+        };
+
+        let mut selected_for_handoff = false;
+        let mut wait_recorded = false;
+        let mut task = None;
+        loop {
+            match operation(selected_for_handoff) {
+                Ok(result) => return Ok(result),
+                Err(error) if error.is_would_block() && (nowait || self.nonblocking()) => {
+                    return Err(error);
+                }
+                Err(error) if error.is_would_block() => {}
+                Err(error) => return Err(error),
+            }
+            if !wait_recorded {
+                #[cfg(feature = "qperf-metrics")]
+                PIPE_READ_WAITS.fetch_add(1, Ordering::Relaxed);
+                wait_recorded = true;
+            }
+
+            let task = task.get_or_insert_with(current_user_task);
+            if task.take_interrupt() {
+                return Err(StarryError::Interrupted);
+            }
+            selected_for_handoff = self
+                .shared
+                .wait_rx
+                .wait_until(|| self.shared.readiness().read_wait_ready() || task.interrupted());
+        }
+    }
+
     fn write_with_broken_pipe_handler(
         &self,
         src: &mut IoSrc,
         on_broken_pipe: impl Fn(),
+        nowait: bool,
+        short: bool,
     ) -> StarryResult<usize> {
         if !self.is_write() {
             return Err(StarryError::BadFileDescriptor);
@@ -1115,14 +1212,14 @@ impl Pipe {
                 }
                 WriteStep::WouldBlock => {}
                 WriteStep::Wrote => {
-                    if total_written == size || self.nonblocking() {
+                    if total_written == size || short || nowait || self.nonblocking() {
                         self.finish_write_wakes(was_empty, wake_next_writer);
                         return Ok(total_written);
                     }
                 }
             }
 
-            if self.nonblocking() {
+            if nowait || self.nonblocking() {
                 self.finish_write_wakes(was_empty, wake_next_writer);
                 return Err(StarryError::WouldBlock);
             }
@@ -1182,7 +1279,7 @@ impl Pipe {
 
     #[cfg(all(test, axtest))]
     fn write_without_sigpipe_for_test(&self, src: &mut IoSrc) -> StarryResult<usize> {
-        self.write_with_broken_pipe_handler(src, || {})
+        self.write_with_broken_pipe_handler(src, || {}, false, false)
     }
 }
 
@@ -1360,99 +1457,10 @@ impl FileLike for Pipe {
     }
 
     fn read(&self, dst: &mut IoDst) -> StarryResult<usize> {
-        if !self.is_read() {
-            return Err(StarryError::BadFileDescriptor);
-        }
-        if dst.is_full() {
-            return Ok(0);
-        }
-        #[cfg(feature = "qperf-metrics")]
-        PIPE_READ_CALLS.fetch_add(1, Ordering::Relaxed);
-
-        let mut operation = |selected_for_handoff: bool| {
-            let (read, writers, wake_writers, wake_next_reader) =
-                self.shared
-                    .update_state(|state| -> StarryResult<(usize, usize, bool, bool)> {
-                        let was_full = !state.has_free_buffer();
-                        // Packet boundaries belong to queued data. F_SETFL
-                        // can change the writer's mode between two writes.
-                        let mut prefix = 0;
-                        let packet_end = state.buffers.iter().find_map(|b| {
-                            if b.packet {
-                                Some(prefix + b.length)
-                            } else {
-                                prefix += b.length;
-                                None
-                            }
-                        });
-                        let limit = packet_end.unwrap_or(prefix);
-                        let (left, right) = state.buffer.as_slices();
-                        let mut count = dst.write(&left[..limit.min(left.len())])?;
-                        if count == left.len() && count < limit {
-                            count += dst.write(&right[..limit - count])?;
-                        }
-                        // A short read discards only the rest of the packet it started.
-                        let consumed = if count > prefix { limit } else { count };
-                        // SAFETY: limit counts only occupied bytes.
-                        unsafe { state.buffer.advance_read_index(consumed) };
-                        state.consume(consumed);
-                        Ok((
-                            count,
-                            state.writers,
-                            count > 0 && was_full && state.has_free_buffer(),
-                            count > 0 && selected_for_handoff && !state.buffer.is_empty(),
-                        ))
-                    })?;
-            if read > 0 {
-                #[cfg(feature = "qperf-metrics")]
-                PIPE_READ_BYTES.fetch_add(read as u64, Ordering::Relaxed);
-                if wake_writers {
-                    // Pipe capacity was freed before waking writers.
-                    wake_pipe_waiter_sync(&self.shared.wait_tx, IoEvents::OUT);
-                }
-                if wake_next_reader {
-                    // A selected reader transfers remaining data to the next
-                    // exclusive waiter.
-                    wake_pipe_waiter_sync(&self.shared.wait_rx, IoEvents::IN);
-                }
-                self.shared.listeners.notify(false);
-                Ok(read)
-            } else if writers == 0 {
-                Ok(0)
-            } else {
-                Err(StarryError::WouldBlock)
-            }
-        };
-
-        let mut selected_for_handoff = false;
-        let mut wait_recorded = false;
-        let mut task = None;
-        loop {
-            match operation(selected_for_handoff) {
-                Ok(result) => return Ok(result),
-                Err(error) if error.is_would_block() && self.nonblocking() => return Err(error),
-                Err(error) if error.is_would_block() => {}
-                Err(error) => return Err(error),
-            }
-            if !wait_recorded {
-                #[cfg(feature = "qperf-metrics")]
-                PIPE_READ_WAITS.fetch_add(1, Ordering::Relaxed);
-                wait_recorded = true;
-            }
-
-            let task = task.get_or_insert_with(current_user_task);
-            if task.take_interrupt() {
-                return Err(StarryError::Interrupted);
-            }
-            selected_for_handoff = self
-                .shared
-                .wait_rx
-                .wait_until(|| self.shared.readiness().read_wait_ready() || task.interrupted());
-        }
+        self.splice_read(dst, false)
     }
-
     fn write(&self, src: &mut IoSrc) -> StarryResult<usize> {
-        let result = self.write_with_broken_pipe_handler(src, raise_pipe);
+        let result = self.write_with_broken_pipe_handler(src, raise_pipe, false, false);
         if matches!(result, Ok(n) if n > 0) {
             self.shared.listeners.notify(true);
         }

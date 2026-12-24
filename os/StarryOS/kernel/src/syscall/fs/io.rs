@@ -680,10 +680,22 @@ pub fn sys_pwrite64(
     }
     let file_like = get_file_like(fd)?;
     check_access(buf as usize, len)?;
+    let offset = if f.append() {
+        f.inner().location().len()? as i64
+    } else {
+        offset
+    };
     let len = write_len(current, &file_like, Some(offset as u64), len)?;
     memfd_checks_before_write_at(&file_like, offset as u64, len as u64)?;
     let data = copy_user_read_buf(current, buf, len)?;
-    let write = f.inner().write_at(data.as_slice(), offset as _)?;
+    let write = if f.append() {
+        f.inner()
+            .access(FileFlags::WRITE)?
+            .append(data.as_slice())?
+            .0
+    } else {
+        f.inner().write_at(data.as_slice(), offset as _)?
+    };
     if write > 0 {
         dnotify::child(f.inner().location(), dnotify::MODIFY);
     }
@@ -790,6 +802,11 @@ pub fn sys_pwritev2(
     } else {
         let file_like = get_file_like(fd)?;
         let file = positioned_write_file(&file_like)?;
+        let offset = if file.append() {
+            file.inner().location().len()? as i64
+        } else {
+            offset
+        };
         let source = IoVectorBuf::new(current, iov, iovcnt)?;
         let len = write_len(current, &file_like, Some(offset as u64), source.byte_len())?;
         if let Some(memfd) = file_like.downcast_ref::<Memfd>() {
@@ -802,7 +819,14 @@ pub fn sys_pwritev2(
         } else {
             memfd_checks_before_write_at(&file_like, offset as u64, source.byte_len() as u64)?;
             let data = copy_user_iov_read_buf(source)?;
-            let write = file.inner().write_at(&data[..len], offset as _)?;
+            let write = if file.append() {
+                file.inner()
+                    .access(FileFlags::WRITE)?
+                    .append(&data[..len])?
+                    .0
+            } else {
+                file.inner().write_at(&data[..len], offset as _)?
+            };
             if write > 0 {
                 dnotify::child(file.inner().location(), dnotify::MODIFY);
             }
@@ -987,6 +1011,9 @@ pub fn sys_sendfile(
         len
     );
     let out_file = get_file_like(out_fd)?;
+    out_file.validate_write_access()?;
+    let input = File::from_fd(in_fd)?;
+    input.inner().access(FileFlags::READ)?;
     if (out_file.open_flags() & O_APPEND) != 0 {
         return Err(StarryError::InvalidInput);
     }
@@ -994,14 +1021,14 @@ pub fn sys_sendfile(
     let src: SendFile = if !offset.is_null() {
         let pos = offset.vm_read(current)?;
 
-        if pos > u32::MAX as u64 {
+        if pos > i64::MAX as u64 {
             return Err(StarryError::InvalidInput);
         }
 
-        SendFile::Offset(File::from_fd(in_fd)?, offset, pos)
+        // Linux copies the offset back even on a zero-byte transfer.
+        offset.vm_write(current, pos)?;
+        SendFile::Offset(input, offset, pos)
     } else {
-        // 拒绝 pipe 输入：File::from_fd 对 pipe 会失败，但 get_file_like 会成功，后续 read 会返回 EPIPE。Linux sendfile 对 pipe 输入也是 EPIPE。
-        let _in_file = File::from_fd(in_fd)?;
         SendFile::Direct(get_file_like(in_fd)?)
     };
 
@@ -1118,6 +1145,53 @@ pub fn sys_copy_file_range(
     Ok(copied as isize)
 }
 
+const SPLICE_F_MOVE: u32 = 0x01;
+const SPLICE_F_NONBLOCK: u32 = 0x02;
+const SPLICE_F_MORE: u32 = 0x04;
+const SPLICE_F_GIFT: u32 = 0x08;
+const SPLICE_F_ALL: u32 = SPLICE_F_MOVE | SPLICE_F_NONBLOCK | SPLICE_F_MORE | SPLICE_F_GIFT;
+
+pub fn sys_tee(fd_in: c_int, fd_out: c_int, len: usize, flags: u32) -> StarryResult<isize> {
+    if flags & !SPLICE_F_ALL != 0 {
+        return Err(StarryError::InvalidInput);
+    }
+    let src = get_file_like(fd_in)?;
+    let dst = get_file_like(fd_out)?;
+    let src = src
+        .downcast_ref::<Pipe>()
+        .ok_or(StarryError::InvalidInput)?;
+    let dst = dst
+        .downcast_ref::<Pipe>()
+        .ok_or(StarryError::InvalidInput)?;
+    Ok(src.transfer(dst, len, flags & SPLICE_F_NONBLOCK != 0, false)? as _)
+}
+
+pub fn sys_vmsplice(
+    current: &UserTaskRef,
+    fd: c_int,
+    iov: *const IoVec,
+    count: usize,
+    flags: u32,
+) -> StarryResult<isize> {
+    if flags & !SPLICE_F_ALL != 0 {
+        return Err(StarryError::InvalidInput);
+    }
+    let file = get_file_like(fd)?;
+    let pipe = file
+        .downcast_ref::<Pipe>()
+        .ok_or(StarryError::BadFileDescriptor)?;
+    let vec = IoVectorBuf::new(current, iov, count)?;
+    if vec.byte_len() == 0 {
+        return Ok(0);
+    }
+    let nowait = flags & SPLICE_F_NONBLOCK != 0;
+    if pipe.is_write() {
+        Ok(pipe.splice_write(&mut vec.into_io(), nowait)? as _)
+    } else {
+        Ok(pipe.splice_read(&mut vec.into_io(), nowait)? as _)
+    }
+}
+
 pub fn sys_splice(
     current: &UserTaskRef,
     fd_in: c_int,
@@ -1136,12 +1210,6 @@ pub fn sys_splice(
         len,
         flags
     );
-
-    const SPLICE_F_MOVE: u32 = 0x01;
-    const SPLICE_F_NONBLOCK: u32 = 0x02;
-    const SPLICE_F_MORE: u32 = 0x04;
-    const SPLICE_F_GIFT: u32 = 0x08;
-    const SPLICE_F_ALL: u32 = SPLICE_F_MOVE | SPLICE_F_NONBLOCK | SPLICE_F_MORE | SPLICE_F_GIFT;
 
     // 1. 先检查明显非法 fd。
     if DummyFd::from_fd(fd_in).is_ok() || DummyFd::from_fd(fd_out).is_ok() {
@@ -1200,14 +1268,32 @@ pub fn sys_splice(
         _ => {}
     }
 
-    // 7. 同一个 pipe 不能同时作为输入和输出。
-    match (&in_pipe, &out_pipe) {
-        (Some(src), Some(dst)) if alloc::sync::Arc::ptr_eq(src, dst) => {
+    if let (Some(src), Some(dst)) = (&in_pipe, &out_pipe) {
+        return Ok(src.transfer(dst, len, flags & SPLICE_F_NONBLOCK != 0, true)? as _);
+    }
+    // Objects with record-oriented read/write (eventfd, perf, BPF,
+    // etc.) have no byte-stream splice operation. Reject them before
+    // waiting on or draining the pipe.
+    for file in in_file.iter().chain(out_file.iter()) {
+        if !file.is::<File>()
+            && !file.is::<Memfd>()
+            && !file.is::<MountTableFile>()
+            && !file.is::<crate::file::Socket>()
+        {
             return Err(StarryError::InvalidInput);
         }
-        _ => {}
     }
-
+    if let Some(f) = &in_file {
+        if f.is::<Directory>() {
+            return Err(StarryError::InvalidInput);
+        }
+        if let Some(file) = f.downcast_ref::<File>() {
+            file.inner().access(FileFlags::READ)?;
+        }
+    }
+    if let Some(f) = &out_file {
+        f.validate_write_access()?;
+    }
     // 8. 读取 off_in。到这里时，如果 off_in 非空，fd_in 一定不是 pipe
     let in_pos = if !off_in.is_null() {
         let pos = off_in.vm_read(current)?;
@@ -1259,12 +1345,16 @@ pub fn sys_splice(
             get_file_like(fd_out)?
         };
 
-        f.write(&mut b"".as_slice())?;
-
         SendFile::Direct(f)
     };
 
-    let n = do_send(current, src, dst, len, flags & SPLICE_F_NONBLOCK != 0)?;
+    let n = do_send(current, src, dst, len, flags & SPLICE_F_NONBLOCK != 0).map_err(|e| {
+        if out_pipe.is_some() && e.linux_errno() == Errno::ENOTCONN {
+            StarryError::InvalidInput
+        } else {
+            e
+        }
+    })?;
 
     isize::try_from(n).map_err(|_| StarryError::InvalidInput)
 }
