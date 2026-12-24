@@ -19,10 +19,7 @@ use super::memfd::{
 };
 use crate::{
     Errno, StarryError, StarryResult,
-    file::{
-        Directory, File, FileLike, MountTableFile, Pipe, dnotify, get_file_like,
-        memfd::{F_SEAL_ANY_WRITE, F_SEAL_GROW, Memfd},
-    },
+    file::{Directory, File, FileLike, MountTableFile, Pipe, dnotify, get_file_like, memfd::Memfd},
     ipc::mqueue::MqDescriptor,
     mm::{
         IoVec, IoVectorBuf, UserConstPtr, VmBytes, VmBytesMut, VmMutPtr, VmPtr, check_access,
@@ -387,15 +384,6 @@ pub fn sys_ftruncate(fd: c_int, length: __kernel_off_t) -> StarryResult<isize> {
     if length < 0 {
         return Err(StarryError::InvalidInput);
     }
-    if let Ok(memfd) = Memfd::from_fd(fd) {
-        check_growth(
-            &crate::task::current_user_task(),
-            memfd.inner(),
-            length as u64,
-        )?;
-        memfd.set_len_sealed(length as u64)?;
-        return Ok(0);
-    }
     let f = File::from_fd(fd).map_err(|e| {
         if matches!(e, StarryError::IsADirectory) {
             StarryError::from(Errno::EINVAL)
@@ -414,6 +402,15 @@ pub fn sys_ftruncate(fd: c_int, length: __kernel_off_t) -> StarryResult<isize> {
     }
     if (length as u64) > u32::MAX as u64 * 4096 {
         return Err(StarryError::from(Errno::EFBIG));
+    }
+    if let Ok(memfd) = Memfd::from_fd(fd) {
+        check_growth(
+            &crate::task::current_user_task(),
+            memfd.inner(),
+            length as u64,
+        )?;
+        memfd.set_len_sealed(length as u64)?;
+        return Ok(0);
     }
     check_growth(&crate::task::current_user_task(), &f, length as u64)?;
     f.inner().access(FileFlags::WRITE)?.set_len(length as _)?;
@@ -445,7 +442,6 @@ pub fn sys_fallocate(
         return Err(StarryError::OperationNotSupported);
     }
     let f = file_or_espipe_write(fd)?;
-    memfd_check_write_seal(&f_like)?;
     let end = (offset as u64)
         .checked_add(len as u64)
         .ok_or(StarryError::from(Errno::EFBIG))?;
@@ -453,20 +449,10 @@ pub fn sys_fallocate(
     if end > u32::MAX as u64 * 4096 {
         return Err(StarryError::from(Errno::EFBIG));
     }
-    // For memfd fds, enforce the seal mask before changing the size.
-    // `F_SEAL_WRITE`/`F_SEAL_FUTURE_WRITE` already forbid any data-mutating
-    // path; `F_SEAL_GROW` additionally forbids a fallocate that would extend
-    // EOF. Linux surfaces all as EPERM (shmem_fallocate checks the same
-    // `F_SEAL_WRITE | F_SEAL_FUTURE_WRITE` mask; memfd_test.c covers this).
-    if let Ok(memfd) = Memfd::from_fd(fd) {
-        let seals = memfd.get_seals();
-        if seals & F_SEAL_ANY_WRITE != 0 {
-            return Err(StarryError::OperationNotPermitted);
-        }
-        let cur_len = f.inner().backend()?.location().len()?;
-        if !keep_size && end > cur_len && seals & F_SEAL_GROW != 0 {
-            return Err(StarryError::OperationNotPermitted);
-        }
+    // Plain allocation extends a sparse memfd without changing any
+    // existing bytes. Only range mutations require an unsealed writer.
+    if operation != 0 {
+        memfd_check_write_seal(&f_like)?;
     }
     let inner = f.inner();
     let file = inner.access(FileFlags::WRITE)?;
@@ -489,12 +475,12 @@ pub fn sys_fallocate(
 
     match operation {
         0 => {
-            if Memfd::from_fd(fd).is_ok() {
+            if let Ok(memfd) = Memfd::from_fd(fd) {
                 if keep_size {
                     return Err(StarryError::OperationNotSupported);
                 }
                 if new_len != old_len {
-                    file.set_len(new_len)?;
+                    memfd.set_len_sealed(new_len)?;
                 }
             } else {
                 let mode = if keep_size {
@@ -591,7 +577,9 @@ pub fn sys_sync_file_range(fd: c_int, offset: i64, nbytes: i64, flags: u32) -> S
     // stronger whole-file fdatasync-style flush (matches the advisory
     // nature documented in the man page). Invalid fds still surface the
     // underlying error (EBADF). Directory fds are accepted to match fsync.
-    if any.downcast_ref::<File>().is_none()
+    if !any
+        .downcast_ref::<File>()
+        .is_some_and(|file| file.inner().location().node_type() == NodeType::RegularFile)
         && any.downcast_ref::<Directory>().is_none()
         && any.downcast_ref::<Memfd>().is_none()
     {
@@ -663,6 +651,7 @@ pub fn sys_pwrite64(
     // as they do to seq writes; otherwise `pwrite64` would silently
     // bypass the seal by writing straight to the inner file.
     if let Ok(memfd) = Memfd::from_fd(fd) {
+        get_file_like(fd)?.validate_write_access()?;
         if len == 0 {
             return Ok(0);
         }

@@ -28,6 +28,16 @@ pub trait FilesystemMountLease: Send + Sync + core::fmt::Debug {}
 
 /// Trait for filesystem operations
 pub trait FilesystemOps: Send + Sync {
+    /// Allocate an unlinked inode on this filesystem for O_TMPFILE.
+    fn create_tmpfile(
+        &self,
+        _mode: crate::NodePermission,
+        _uid: u32,
+        _gid: u32,
+    ) -> VfsResult<DirEntry> {
+        Err(crate::VfsError::OperationNotSupported)
+    }
+
     /// Gets the name of the filesystem
     fn name(&self) -> &str;
 

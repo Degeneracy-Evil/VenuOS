@@ -2343,6 +2343,10 @@ fn uts_name_proc_file(fs: &Arc<SimpleFs>, field: UtsNameField) -> Arc<SimpleFile
 
 fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
     let mut root = DirMapping::new();
+    root.add(
+        "version",
+        SimpleFile::new_regular(fs.clone(), || Ok("Linux version 10.0.0 (StarryOS)\n")),
+    );
     // Test-only control plane for serializing LLVM coverage into guest memory.
     // Production builds do not compile this procfs entry.
     #[cfg(axtest_coverage)]

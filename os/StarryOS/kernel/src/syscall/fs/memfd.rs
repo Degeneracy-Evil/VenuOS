@@ -9,9 +9,9 @@ pub(crate) use crate::file::memfd::{
     check_write_seal_for_shared_file_backend as memfd_check_write_seal_for_shared_file_backend,
     collect_metas_touching_mprotect_range as memfd_collect_metas_touching_mprotect_range,
     on_after_map as memfd_on_after_map,
-    prepare_new_mapping_delta as memfd_prepare_new_mapping_delta,
     prepare_aspace_replace_deltas as memfd_prepare_aspace_replace_deltas,
     prepare_aspace_unmap_deltas as memfd_prepare_aspace_unmap_deltas,
+    prepare_new_mapping_delta as memfd_prepare_new_mapping_delta,
     resync_shared_writable_counts_after_mprotect as memfd_resync_shared_writable_counts_after_mprotect,
 };
 use crate::{
@@ -20,7 +20,7 @@ use crate::{
         File, FileLike, add_file_like,
         memfd::{Memfd, MemfdRef},
     },
-    mm::vm_load_string,
+    mm::vm_load,
     pseudofs,
 };
 
@@ -45,18 +45,32 @@ pub fn sys_memfd_create(
     flags: u32,
 ) -> crate::StarryResult<isize> {
     let valid_flags = MFD_CLOEXEC | MFD_ALLOW_SEALING | MFD_NOEXEC_SEAL | MFD_EXEC;
-    if flags & !valid_flags != 0 || flags & MFD_HUGETLB != 0 {
+    if flags & !valid_flags != 0
+        || flags & MFD_HUGETLB != 0
+        || (flags & MFD_NOEXEC_SEAL != 0 && flags & MFD_EXEC != 0)
+    {
         return Err(StarryError::InvalidInput);
     }
 
     let cloexec = flags & MFD_CLOEXEC != 0;
     let allow_sealing = flags & MFD_ALLOW_SEALING != 0;
 
-    // Load the name argument. Linux rejects overlong names.
-    let name_str: String = vm_load_string(current, name)?;
-    if name_str.len() > MEMFD_NAME_MAX {
-        return Err(StarryError::InvalidInput);
-    }
+    // Check the byte limit before interpreting text. Do not read beyond
+    // the name limit or across a page boundary after the terminating NUL.
+    let mut bytes = alloc::vec::Vec::new();
+    let name_str = loop {
+        let ptr = name.cast::<u8>().wrapping_add(bytes.len());
+        let len = (4096 - (ptr.addr() & 4095)).min(MEMFD_NAME_MAX + 1 - bytes.len());
+        let chunk = vm_load(current, ptr, len)?;
+        if let Some(end) = chunk.iter().position(|&b| b == 0) {
+            bytes.extend_from_slice(&chunk[..end]);
+            break String::from_utf8_lossy(&bytes).into_owned();
+        }
+        bytes.extend_from_slice(&chunk);
+        if bytes.len() > MEMFD_NAME_MAX {
+            return Err(StarryError::InvalidInput);
+        }
+    };
 
     let (mount_path, tmpfs) = if fs_has_dir("/dev/shm") {
         ("/dev/shm", pseudofs::shm_tmpfs())

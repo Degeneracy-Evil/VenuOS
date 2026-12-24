@@ -245,6 +245,11 @@ impl MemoryFs {
 }
 
 impl FilesystemOps for MemoryFs {
+    fn create_tmpfile(&self, mode: NodePermission, uid: u32, gid: u32) -> VfsResult<DirEntry> {
+        let fs = self.self_ref.upgrade().ok_or(VfsError::BadState)?;
+        Ok(fs.create_anonymous_file("#tmpfile", mode, uid, gid))
+    }
+
     fn mount_lease(&self) -> Option<Arc<dyn FilesystemMountLease>> {
         let mut installed = self.mount_lease.lock_irqsave();
         if let Some(lease) = installed.upgrade() {
@@ -1074,10 +1079,47 @@ impl DirNodeOps for MemoryNode {
         dst_name: &str,
         options: RenameOptions,
     ) -> VfsResult<()> {
-        if options.exchange() || options.whiteout() {
+        let dst_node = dst_dir.downcast::<Self>()?;
+        if options.whiteout() {
             return Err(VfsError::OperationNotSupported);
         }
-        let dst_node = dst_dir.downcast::<Self>()?;
+        if options.exchange() {
+            let src = self.inode.as_dir()?;
+            let dst = dst_node.inode.as_dir()?;
+            // Cookies belong to directory positions. Swap only the inode
+            // references, leaving link counts and readdir cursors intact.
+            let swap = |a: &mut InodeRef, b: &mut InodeRef| {
+                core::mem::swap(&mut a.ino, &mut b.ino);
+                core::mem::swap(&mut a.node_type, &mut b.node_type);
+            };
+            if self.inode.ino == dst_node.inode.ino {
+                let mut entries = src.entries.lock_irqsave();
+                if !entries.contains_key(src_name) || !entries.contains_key(dst_name) {
+                    return Err(VfsError::NotFound);
+                }
+                if src_name != dst_name {
+                    let (key, mut a) = entries.remove_entry(src_name).unwrap();
+                    swap(&mut a, entries.get_mut(dst_name).unwrap());
+                    entries.insert(key, a);
+                }
+            } else {
+                let (first, second) = if self.inode.ino < dst_node.inode.ino {
+                    ((src, src_name), (dst, dst_name))
+                } else {
+                    ((dst, dst_name), (src, src_name))
+                };
+                let mut a = first.0.entries.lock_irqsave();
+                let mut b = second
+                    .0
+                    .entries
+                    .lock_irqsave_nested(TMPFS_NESTED_DIR_ENTRIES_SUBCLASS);
+                swap(
+                    a.get_mut(first.1).ok_or(VfsError::NotFound)?,
+                    b.get_mut(second.1).ok_or(VfsError::NotFound)?,
+                );
+            }
+            return Ok(());
+        }
         if let Ok(entry) = dst_dir.lookup(dst_name) {
             let src_entry = self.lookup(src_name)?;
             if options.no_replace() {

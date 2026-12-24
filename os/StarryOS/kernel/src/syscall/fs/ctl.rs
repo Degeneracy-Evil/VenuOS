@@ -553,6 +553,19 @@ pub fn sys_getdents64(
     // result and must not overwrite bytes beyond the returned record stream.
     vm_write_slice(current, buf, &buffer.buf[..buffer.offset])?;
     position.cursor = next_cursor;
+    drop(position);
+    if dir.open_flags() & O_NOATIME == 0
+        && !dir.inner().is_readonly()
+        && dir.inner().mountpoint().mount_flags() & (MS_NOATIME | MS_NODIRATIME) == 0
+    {
+        let _ = dir.inner().update_metadata(MetadataUpdate {
+            atime: Some(ax_runtime::hal::time::wall_time()),
+            ..Default::default()
+        });
+    }
+    if buffer.offset > 0 {
+        crate::file::inotify::change(dir.inner(), IN_ACCESS);
+    }
 
     Ok(buffer.offset as _)
 }
@@ -599,18 +612,49 @@ pub fn sys_linkat(
     // genuinely empty pathname. With a non-empty pathname it is ignored by
     // linkat(), so ordinary path-based linking remains unprivileged.
     if flags & AT_EMPTY_PATH != 0 && old_path.as_deref().is_none_or(|path| path.is_empty()) {
+        use linux_raw_sys::general::{O_EXCL, O_TMPFILE};
+        if old_dirfd >= 0
+            && crate::file::get_file_like(old_dirfd)?.open_flags() & (O_TMPFILE | O_EXCL)
+                == O_TMPFILE | O_EXCL
+        {
+            return Err(StarryError::NotFound);
+        }
         // Linux requires CAP_DAC_READ_SEARCH for AT_EMPTY_PATH and reports
         // ENOENT when the caller does not have it.
         if !mutation_cred.cap_dac_read_search {
             return Err(StarryError::NotFound);
         }
     }
-    let (old, old_boundary, old_search) = resolve_at_with_boundary_checked(
-        old_dirfd,
-        old_path.as_deref(),
-        resolve_flags,
-        |fs, directory| fs.check_search_path(directory, fs.permission_boundary(), &mutation_cred),
-    )?;
+    // procfs fd links name the original inode, including O_TMPFILE
+    // inodes that have never had a directory entry.
+    let magic = old_path
+        .as_deref()
+        .and_then(super::fd_ops::self_fd_number)
+        .filter(|_| flags & AT_SYMLINK_FOLLOW != 0);
+    let (old, old_boundary, old_search) = if let Some(fd) = magic {
+        let file = get_file_like(fd)?;
+        if file.open_flags() & (O_TMPFILE | O_EXCL) == O_TMPFILE | O_EXCL {
+            return Err(StarryError::NotFound);
+        }
+        let link = resolve_at_checked(AT_FDCWD, old_path.as_deref(), AT_SYMLINK_NOFOLLOW, |dir| {
+            FsContext::check_permission(dir, &mutation_cred, NodePermission::OTHER_EXEC)
+        })?
+        .into_file()
+        .ok_or(StarryError::NotFound)?;
+        if link.node_type() != NodeType::Symlink || link.filesystem().name() != "proc" {
+            return Err(StarryError::NotFound);
+        }
+        (crate::file::resolve_fd(fd)?, None, alloc::vec::Vec::new())
+    } else {
+        resolve_at_with_boundary_checked(
+            old_dirfd,
+            old_path.as_deref(),
+            resolve_flags,
+            |fs, directory| {
+                fs.check_search_path(directory, fs.permission_boundary(), &mutation_cred)
+            },
+        )?
+    };
     let old = old.into_file().ok_or(StarryError::BadFileDescriptor)?;
     // Linux rejects hard links to directories before checking the source
     // parent or the destination. Keep this check at the syscall boundary as
@@ -815,10 +859,26 @@ pub fn sys_readlinkat(
 
     debug!("sys_readlinkat <= dirfd: {dirfd}, path: {path:?}");
 
-    let link = with_fs(dirfd, |fs| {
-        let entry = fs.resolve_no_follow(path)?;
-        Ok(entry.read_link()?)
-    })?;
+    if size as i32 <= 0 {
+        return Err(StarryError::InvalidInput);
+    }
+    if path.is_empty() && dirfd == AT_FDCWD {
+        return Err(StarryError::NotFound);
+    }
+    let cred = current.as_thread().cred();
+    let credentials = mutation_credentials(&cred);
+    let entry = resolve_at_checked(
+        dirfd,
+        Some(&path),
+        AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH,
+        |dir| FsContext::check_permission(dir, &credentials, NodePermission::OTHER_EXEC),
+    )?
+    .into_file()
+    .ok_or(StarryError::InvalidInput)?;
+    if path.is_empty() && entry.node_type() != NodeType::Symlink {
+        return Err(StarryError::NotFound);
+    }
+    let link = entry.read_link()?;
     let read = size.min(link.len());
     vm_write_slice(current, buf, &link.as_bytes()[..read])?;
     Ok(read as isize)
@@ -846,7 +906,7 @@ pub fn sys_lchown(
 }
 
 pub fn sys_fchown(current: &UserTaskRef, fd: i32, uid: i32, gid: i32) -> StarryResult<isize> {
-    if fd < 0 {
+    if fd < 0 || crate::file::fd_is_path(fd) {
         return Err(StarryError::BadFileDescriptor);
     }
     sys_fchownat(current, fd, core::ptr::null(), uid, gid, AT_EMPTY_PATH)
@@ -879,6 +939,16 @@ pub fn sys_fchownat(
     if loc.is_readonly() {
         return Err(StarryError::ReadOnlyFilesystem);
     }
+    let ns = current.as_thread().proc_data.namespace_snapshot();
+    let (uid, gid) = if ns.in_initial_user_ns() {
+        (uid, gid)
+    } else {
+        let user = ns.user_ns.lock_irqsave();
+        (
+            user.map(false).change(uid as u32)? as i32,
+            user.map(true).change(gid as u32)? as i32,
+        )
+    };
     let meta = loc.metadata()?;
 
     // Permission checks following Linux semantics:

@@ -81,6 +81,7 @@ pub struct OpenOptions {
     no_follow: bool,
     direct: bool,
     nonblocking: bool,
+    no_atime: bool,
     user: Option<(u32, u32)>,
     path: bool,
     node_type: NodeType,
@@ -104,6 +105,7 @@ impl OpenOptions {
             no_follow: false,
             direct: false,
             nonblocking: false,
+            no_atime: false,
             user: None,
             path: false,
             node_type: NodeType::RegularFile,
@@ -111,6 +113,12 @@ impl OpenOptions {
             mode: 0o666,
             umask: 0,
         }
+    }
+
+    /// Suppress read access time updates for the owner or CAP_FOWNER.
+    pub fn no_atime(&mut self, enabled: bool) -> &mut Self {
+        self.no_atime = enabled;
+        self
     }
 
     /// Fail a conflicting open after initiating a lease break.
@@ -212,6 +220,40 @@ impl OpenOptions {
         self
     }
 
+    /// Create the file without publishing even a temporary directory entry.
+    pub fn open_tmpfile(
+        &mut self,
+        dir: &Location,
+        credentials: &MutationCredentials<'_>,
+    ) -> VfsResult<OpenResult> {
+        dir.check_is_dir()?;
+        if dir.is_readonly() {
+            return Err(VfsError::ReadOnlyFilesystem);
+        }
+        FsContext::check_permission(
+            dir,
+            credentials,
+            NodePermission::OTHER_EXEC | NodePermission::OTHER_WRITE,
+        )?;
+        let (mode, gid) = FsContext::creation_attributes(
+            dir,
+            NodeType::RegularFile,
+            NodePermission::from_bits_truncate(self.mode as _),
+            credentials.fsgid,
+            credentials,
+        )?;
+        let perm = mode & !NodePermission::from_bits_truncate(self.umask as _);
+        let entry = dir
+            .filesystem()
+            .create_tmpfile(perm, credentials.fsuid, gid)?;
+        self.directory = false;
+        self._open(
+            Location::new(dir.mountpoint().clone(), entry),
+            credentials,
+            true,
+        )
+    }
+
     fn _open(
         &self,
         loc: Location,
@@ -235,6 +277,15 @@ impl OpenOptions {
             return Err(VfsError::ReadOnlyFilesystem);
         }
 
+        if !self.path
+            && loc.mountpoint().mount_flags() & 4 != 0
+            && matches!(
+                loc.node_type(),
+                NodeType::CharacterDevice | NodeType::BlockDevice
+            )
+        {
+            return Err(VfsError::PermissionDenied);
+        }
         if self.directory {
             loc.check_is_dir()?;
         }
@@ -309,6 +360,7 @@ impl OpenOptions {
                 backend.set_len(0)?;
             }
             let mut file = File::new(backend, flags);
+            file.no_atime = self.no_atime;
             file.description = description;
             if flags.contains(FileFlags::WRITE) {
                 file.write_access = write_access.map(Arc::new);
@@ -511,6 +563,10 @@ impl OpenOptions {
             return Ok(());
         }
 
+        if self.no_atime && !credentials.cap_fowner && credentials.fsuid != location.metadata()?.uid
+        {
+            return Err(VfsError::OperationNotPermitted);
+        }
         let mut required = NodePermission::empty();
         if flags.contains(FileFlags::READ) {
             required.insert(NodePermission::OTHER_READ);

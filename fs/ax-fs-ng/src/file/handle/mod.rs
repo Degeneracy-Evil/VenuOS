@@ -27,6 +27,7 @@ pub struct File {
     flags: AtomicU8,
     position: Option<Mutex<u64>>,
     access_flags: AtomicU8,
+    pub(super) no_atime: bool,
 }
 
 impl File {
@@ -53,6 +54,7 @@ impl File {
             flags: AtomicU8::new(flags.bits()),
             position,
             access_flags: AtomicU8::new(0),
+            no_atime: false,
         }
     }
 
@@ -203,7 +205,19 @@ impl File {
 
     /// Reads data from the current position, advancing the cursor.
     pub fn read(&self, dst: impl Write + IoBufMut) -> ax_io::Result<usize> {
-        self.access_flags.fetch_or(1, Ordering::AcqRel);
+        let loc = self.inner.location();
+        if !self.no_atime && !loc.is_readonly() && loc.mountpoint().mount_flags() & 0x400 == 0 {
+            // Explicit strictatime and nodiratime mounts need the new time
+            // visible to stat before the file description is closed.
+            if loc.mountpoint().mount_flags() & (0x1000000 | 0x800) != 0 {
+                let _ = loc.update_metadata(axfs_ng_vfs::MetadataUpdate {
+                    atime: Some(crate::os::wall_time()),
+                    ..Default::default()
+                });
+            } else {
+                self.access_flags.fetch_or(1, Ordering::AcqRel);
+            }
+        }
         if let Some(pos) = self.position.as_ref() {
             let mut pos = pos.lock();
             self.read_at(dst, *pos)
@@ -218,7 +232,7 @@ impl File {
 
     /// Writes data at the current position (or appends), advancing the cursor.
     pub fn write(&self, src: impl Read + IoBuf) -> ax_io::Result<usize> {
-        self.access_flags.fetch_or(3, Ordering::AcqRel);
+        self.access_flags.fetch_or(2, Ordering::AcqRel);
         // WRITE bit is mandatory for any write path, regardless of whether
         // APPEND is set. Otherwise O_RDONLY|O_APPEND fd would silently
         // succeed writes (since access(APPEND) only checks the APPEND bit).

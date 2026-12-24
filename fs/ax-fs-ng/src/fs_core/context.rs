@@ -344,7 +344,7 @@ impl FsContext {
         if loc.node_type() != NodeType::Symlink {
             return Ok(loc);
         }
-        if *follow_count >= SYMLINKS_MAX {
+        if loc.mountpoint().mount_flags() & 256 != 0 || *follow_count >= SYMLINKS_MAX {
             return Err(VfsError::FilesystemLoop);
         }
         *follow_count += 1;
@@ -510,7 +510,7 @@ impl FsContext {
         if loc.node_type() != NodeType::Symlink {
             return Ok(loc);
         }
-        if *follow_count >= SYMLINKS_MAX {
+        if loc.mountpoint().mount_flags() & 256 != 0 || *follow_count >= SYMLINKS_MAX {
             return Err(VfsError::FilesystemLoop);
         }
         *follow_count += 1;

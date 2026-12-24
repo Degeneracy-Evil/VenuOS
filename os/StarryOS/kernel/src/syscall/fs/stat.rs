@@ -3,7 +3,7 @@ use core::{
     mem::{offset_of, size_of},
 };
 
-use ax_fs_ng::vfs::current_fs_context;
+use ax_fs_ng::vfs::FsContext;
 use axfs_ng_vfs::Location;
 use linux_raw_sys::general::{
     __kernel_fsid_t, AT_EACCESS, AT_EMPTY_PATH, AT_NO_AUTOMOUNT, AT_STATX_SYNC_TYPE,
@@ -15,7 +15,7 @@ use crate::{
     Errno, StarryError, StarryResult,
     file::{
         Directory, File, ResolveAtResult, get_file_like, memfd::Memfd, metadata_to_kstat,
-        resolve_at, resolve_at_checked, resolve_fd,
+        resolve_at_checked, resolve_fd,
     },
     mm::{UserPtr, VmMutPtr, VmPtr, vm_load_path_string},
 };
@@ -85,6 +85,22 @@ pub fn sys_lstat(
     sys_fstatat(current, AT_FDCWD, path, statbuf, AT_SYMLINK_NOFOLLOW)
 }
 
+fn lookup_stat(
+    current: &crate::task::UserTaskRef,
+    dirfd: i32,
+    path: Option<&str>,
+    flags: u32,
+) -> StarryResult<ResolveAtResult> {
+    if path.is_none() && flags & AT_EMPTY_PATH == 0 {
+        return Err(StarryError::BadAddress);
+    }
+    let cred = current.as_thread().cred();
+    let credentials = super::mutation_credentials(&cred);
+    resolve_at_checked(dirfd, path, flags, |dir| {
+        FsContext::check_permission(dir, &credentials, axfs_ng_vfs::NodePermission::OTHER_EXEC)
+    })
+}
+
 pub fn sys_fstatat(
     current: &crate::task::UserTaskRef,
     dirfd: i32,
@@ -106,7 +122,7 @@ pub fn sys_fstatat(
 
     debug!("sys_fstatat <= dirfd: {dirfd}, path: {path:?}, flags: {flags}");
 
-    let loc = resolve_at(dirfd, path.as_deref(), flags)?;
+    let loc = lookup_stat(current, dirfd, path.as_deref(), flags)?;
     write_stat(current, statbuf, loc.stat()?.into())?;
 
     Ok(0)
@@ -167,7 +183,7 @@ pub fn sys_statx(
         .transpose()?;
     debug!("sys_statx <= dirfd: {dirfd}, path: {path:?}, flags: {flags}");
 
-    let resolved = resolve_at(dirfd, path.as_deref(), flags)?;
+    let resolved = lookup_stat(current, dirfd, path.as_deref(), flags)?;
     let mut status: statx = resolved.stat()?.into();
     if let ResolveAtResult::File(location) = &resolved {
         status.stx_mask |= linux_raw_sys::general::STATX_MNT_ID;
@@ -307,7 +323,13 @@ fn statfs(loc: &Location) -> StarryResult<statfs> {
 fn statfs_mount_flags(loc: &Location) -> u32 {
     let mountpoint = loc.mountpoint();
     let mount_flags = mountpoint.mount_flags();
-    let mut statfs_flags = mount_flags & (MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_NOATIME);
+    const ST_VALID: u32 = 0x20;
+    const ST_NOSYMFOLLOW: u32 = 0x2000;
+    let mut statfs_flags =
+        ST_VALID | (mount_flags & (MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_NOATIME | 0x800));
+    if mount_flags & 256 != 0 {
+        statfs_flags |= ST_NOSYMFOLLOW;
+    }
     if loc.is_readonly() {
         statfs_flags |= ST_RDONLY;
     }
@@ -325,7 +347,9 @@ pub fn sys_statfs(
     let path = vm_load_path_string(current, path)?;
     debug!("sys_statfs <= path: {path:?}");
 
-    let location = current_fs_context().lock().resolve(path)?;
+    let location = lookup_stat(current, linux_raw_sys::general::AT_FDCWD, Some(&path), 0)?
+        .into_file()
+        .ok_or(StarryError::InvalidInput)?;
     write_statfs(
         current,
         buf,
@@ -353,6 +377,20 @@ pub fn sys_fstatfs(
         file.inner().location()
     } else if let Some(memfd) = file_like.downcast_ref::<Memfd>() {
         memfd.inner().inner().location()
+    } else if file_like.is::<crate::file::Pipe>() || file_like.is::<crate::file::Socket>() {
+        // Anonymous pipes and sockets belong to internal pseudo filesystems.
+        let mut data: statfs = unsafe { core::mem::zeroed() };
+        data.f_type = if file_like.is::<crate::file::Pipe>() {
+            0x50495045
+        } else {
+            0x534f434b
+        };
+        data.f_bsize = 4096;
+        data.f_frsize = 4096;
+        data.f_namelen = 255;
+        data.f_flags = 0x20;
+        write_statfs(current, buf, data)?;
+        return Ok(0);
     } else {
         return Err(StarryError::InvalidInput);
     };
@@ -363,8 +401,14 @@ pub fn sys_fstatfs(
 fn write_stat(
     current: &crate::task::UserTaskRef,
     user: *mut stat,
-    value: stat,
+    mut value: stat,
 ) -> crate::StarryResult<()> {
+    let ns = current.as_thread().proc_data.namespace_snapshot();
+    if !ns.in_initial_user_ns() {
+        let user = ns.user_ns.lock_irqsave();
+        value.st_uid = user.map(false).visible(value.st_uid);
+        value.st_gid = user.map(true).visible(value.st_gid);
+    }
     let mut bytes = [0_u8; size_of::<stat>()];
     UserPtr::from(user).write_abi_fields(current, &mut bytes, |fields| {
         fields.put_field(offset_of!(stat, st_dev), &value.st_dev)?;
@@ -428,8 +472,14 @@ fn write_statx_timestamp(
 fn write_statx(
     current: &crate::task::UserTaskRef,
     user: *mut statx,
-    value: statx,
+    mut value: statx,
 ) -> crate::StarryResult<()> {
+    let ns = current.as_thread().proc_data.namespace_snapshot();
+    if !ns.in_initial_user_ns() {
+        let user = ns.user_ns.lock_irqsave();
+        value.stx_uid = user.map(false).visible(value.stx_uid);
+        value.stx_gid = user.map(true).visible(value.stx_gid);
+    }
     let user = UserPtr::from(user);
     user.write_field(current, offset_of!(statx, stx_mask), value.stx_mask)?;
     user.write_field(current, offset_of!(statx, stx_blksize), value.stx_blksize)?;
@@ -564,7 +614,7 @@ pub fn sys_name_to_handle_at(
     } else {
         (flags & AT_EMPTY_PATH) | AT_SYMLINK_NOFOLLOW
     };
-    let loc = resolve_at(dirfd, path.as_deref(), resolve_flags)?
+    let loc = lookup_stat(current, dirfd, path.as_deref(), resolve_flags)?
         .into_file()
         .ok_or(StarryError::InvalidInput)?;
     let stat = loc.metadata()?;

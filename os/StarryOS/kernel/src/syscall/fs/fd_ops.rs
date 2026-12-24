@@ -34,6 +34,7 @@ fn flags_to_options(flags: c_int, mode: __kernel_mode_t, (uid, gid): (u32, u32))
     options
         .mode(mode)
         .user(uid, gid)
+        .no_atime(flags & O_NOATIME != 0)
         .nonblocking(flags & O_NONBLOCK != 0);
     match flags & 0b11 {
         O_RDONLY => options.read(true),
@@ -246,7 +247,7 @@ fn mount_table_namespace(
     Some(fs_context.lock().mount_namespace().clone())
 }
 
-fn self_fd_number(path: &str) -> Option<c_int> {
+pub(super) fn self_fd_number(path: &str) -> Option<c_int> {
     ["/proc/self/fd/", "/dev/fd/"]
         .into_iter()
         .find_map(|prefix| path.strip_prefix(prefix))?
@@ -303,12 +304,20 @@ fn try_reopen_self_file(
         Ok(file) => file,
         Err(_) => return Some(Err(StarryError::NotFound)),
     };
-    let file = file_like.downcast_ref::<File>().or_else(|| {
-        file_like
-            .downcast_ref::<Pipe>()?
-            .named_file()
-            .map(Arc::as_ref)
-    })?;
+    let memfd = Memfd::from_fd(fd).ok();
+    let file = file_like
+        .downcast_ref::<File>()
+        .or_else(|| {
+            file_like
+                .downcast_ref::<Memfd>()
+                .map(|m| m.inner().as_ref())
+        })
+        .or_else(|| {
+            file_like
+                .downcast_ref::<Pipe>()?
+                .named_file()
+                .map(Arc::as_ref)
+        })?;
     let location = file.inner().location();
     if !matches!(location.node_type(), NodeType::RegularFile | NodeType::Fifo) {
         return None;
@@ -316,14 +325,19 @@ fn try_reopen_self_file(
 
     let cred = current.as_thread().cred();
     let mutation_cred = mutation_credentials(&cred);
-    let options = flags_to_options(flags as i32, 0, (cred.fsuid, cred.fsgid));
-    Some(
-        options
-            .open_loc_with_credentials(location.clone(), &mutation_cred)
-            .map_err(StarryError::from)
-            .and_then(|result| add_to_fd(current, result, flags, None))
-            .map(|fd| fd as isize),
-    )
+    let mut options = flags_to_options(flags as i32, 0, (cred.fsuid, cred.fsgid));
+    let truncate = memfd.filter(|_| flags & (O_TRUNC | O_PATH) == O_TRUNC);
+    if truncate.is_some() {
+        options.truncate(false);
+    }
+    Some((|| {
+        let result = options.open_loc_with_credentials(location.clone(), &mutation_cred)?;
+        if let Some(memfd) = truncate {
+            memfd.set_len_sealed(0)?;
+        }
+        notify_open(&result, flags, false);
+        add_to_fd(current, result, flags, None).map(|fd| fd as isize)
+    })())
 }
 
 #[repr(C)]
@@ -573,6 +587,15 @@ pub fn sys_openat(
     let mutation_cred = mutation_credentials(&cred);
     let mut options = flags_to_options(flags, mode, (cred.fsuid, cred.fsgid));
     options.umask(thread.proc_data.umask());
+    if uflags & O_TMPFILE == O_TMPFILE && uflags & O_PATH == 0 {
+        let result = with_fs(dirfd, |fs| {
+            let (dir, _) = fs.resolve_with_search_checked(&path, |d| {
+                fs.check_search_path(d, fs.permission_boundary(), &mutation_cred)
+            })?;
+            Ok(options.open_tmpfile(&dir, &mutation_cred)?)
+        })?;
+        return add_to_fd(current, result, uflags, None).map(|fd| fd as isize);
+    }
     let should_notify_create = uflags & O_CREAT != 0
         && uflags & O_PATH == 0
         && with_fs(dirfd, |fs| match fs.resolve_no_follow(&path) {
@@ -628,9 +651,13 @@ pub fn sys_openat2(
     if how_value.resolve & !OPENAT2_VALID_RESOLVE != 0 {
         return Err(StarryError::InvalidInput);
     }
-    const NIX_RESTORE_RESOLVE: u64 = (RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS) as u64;
-    if how_value.resolve != 0 && how_value.resolve != NIX_RESTORE_RESOLVE {
-        return Err(StarryError::OperationNotSupported);
+    let resolve = how_value.resolve as u32;
+    if resolve & RESOLVE_BENEATH != 0 && resolve & RESOLVE_IN_ROOT != 0 {
+        return Err(StarryError::InvalidInput);
+    }
+    // The VFS cannot yet promise a nonblocking, cache-only path walk.
+    if resolve & RESOLVE_CACHED != 0 {
+        return Err(StarryError::WouldBlock);
     }
 
     let flags: i32 = how_value
@@ -658,66 +685,132 @@ pub fn sys_openat2(
     if path.is_empty() {
         return Err(StarryError::NotFound);
     }
-    if path.starts_with('/') {
+    let beneath = resolve & RESOLVE_BENEATH != 0;
+    let in_root = resolve & RESOLVE_IN_ROOT != 0;
+    let no_xdev = resolve & RESOLVE_NO_XDEV != 0;
+    if path.starts_with('/') && beneath {
         return Err(StarryError::CrossesDevices);
     }
-
-    let curr = current;
-    let thread = curr.as_thread();
+    let dirfd = if path.starts_with('/') && !in_root {
+        AT_FDCWD
+    } else {
+        dirfd
+    };
+    let thread = current.as_thread();
     let cred = thread.cred();
     let mutation_cred = mutation_credentials(&cred);
     let mut options = flags_to_options(flags, mode, (cred.fsuid, cred.fsgid));
     options.umask(thread.proc_data.umask());
     let mut should_notify_create = false;
     let result = with_fs(dirfd, |fs| {
-        let path_ref = axfs_ng_vfs::path::Path::new(&path);
-        let must_be_dir = path_ref.has_trailing_slash();
-        let dot_only = path_ref
-            .components()
-            .all(|component| matches!(component, axfs_ng_vfs::path::Component::CurDir));
+        use alloc::{collections::VecDeque, string::String};
 
-        // A path made only of `.` components names the already-open dirfd.
-        // Resolving it directly avoids manufacturing a lookup through the
-        // dirfd's parent, which may be intentionally inaccessible. Preserve
-        // O_CREAT|O_EXCL's EEXIST precedence for this existing final entry.
-        if dot_only {
-            if uflags & (O_CREAT | O_EXCL) == (O_CREAT | O_EXCL) {
+        use ax_fs_ng::vfs::FsContext;
+        use axfs_ng_vfs::NodePermission;
+        let anchor = fs.current_dir();
+        let root = if in_root { anchor } else { fs.root_dir() };
+        let mut dir = if path.starts_with('/') {
+            root.clone()
+        } else {
+            anchor.clone()
+        };
+        let mut parts: VecDeque<String> = path
+            .split('/')
+            .filter(|n| !n.is_empty())
+            .map(String::from)
+            .collect();
+        let mut must_be_dir = path.ends_with('/');
+        let mut links = 0;
+        let mut ancestors = Vec::new();
+        while let Some(name) = parts.pop_front() {
+            dir.check_is_dir()?;
+            FsContext::check_permission(&dir, &mutation_cred, NodePermission::OTHER_EXEC)?;
+            if name == "." {
+                continue;
+            }
+            if name == ".." {
+                if let Some(parent) = ancestors.pop() {
+                    dir = parent;
+                } else if beneath {
+                    return Err(StarryError::CrossesDevices);
+                } else if !dir.ptr_eq(root) && !in_root {
+                    dir = dir.parent().unwrap_or(dir);
+                }
+                if no_xdev && !Arc::ptr_eq(dir.mountpoint(), anchor.mountpoint()) {
+                    return Err(StarryError::CrossesDevices);
+                }
+                continue;
+            }
+            let last = parts.is_empty();
+            let child = match dir.lookup_no_follow(&name) {
+                Ok(loc) => loc,
+                Err(VfsError::NotFound) if last && !must_be_dir && uflags & O_CREAT != 0 => {
+                    // Only the already-checked parent and final basename
+                    // are passed to creation. Never follow a racing symlink.
+                    options.no_follow(true);
+                    let parent = fs.with_current_dir(dir)?;
+                    should_notify_create = true;
+                    return Ok(options.open_with_credentials(&parent, &name, &mutation_cred)?);
+                }
+                Err(err) => return Err(err.into()),
+            };
+            if no_xdev && !Arc::ptr_eq(dir.mountpoint(), child.mountpoint()) {
+                return Err(StarryError::CrossesDevices);
+            }
+            if last && uflags & (O_CREAT | O_EXCL) == O_CREAT | O_EXCL {
                 return Err(StarryError::AlreadyExists);
             }
-            let (location, _) =
-                fs.resolve_with_search_checked(axfs_ng_vfs::path::Path::new(&path), |directory| {
-                    fs.check_search_path(directory, fs.permission_boundary(), &mutation_cred)
-                })?;
-            options.no_follow(true);
-            return Ok(options.open_loc_with_credentials(location, &mutation_cred)?);
-        }
-        let (parent, name) = fs
-            .resolve_parent_beneath_no_symlinks_checked(path.as_ref(), |directory| {
-                fs.check_search_path(directory, fs.permission_boundary(), &mutation_cred)
-            })?;
-        match parent.lookup_no_follow(name.as_ref()) {
-            Ok(location) if location.node_type() == NodeType::Symlink => {
-                return Err(StarryError::FilesystemLoop);
-            }
-            Ok(location) => {
-                if must_be_dir && !location.is_dir() {
-                    return Err(StarryError::NotADirectory);
+            if child.node_type() == NodeType::Symlink {
+                if last && !must_be_dir && uflags & O_NOFOLLOW != 0 {
+                    if uflags & O_PATH == 0 {
+                        return Err(StarryError::FilesystemLoop);
+                    }
+                    dir = child;
+                    break;
                 }
-            }
-            Err(VfsError::NotFound) => {
-                // A trailing slash requires a directory and must not create a
-                // regular file while preparing the final lookup.
-                if must_be_dir {
-                    options.create(false).create_new(false);
-                } else {
-                    should_notify_create = uflags & (O_CREAT | O_PATH) == O_CREAT;
+                links += 1;
+                let magic = child.filesystem().name() == "proc"
+                    && (matches!(dir.name().as_ref(), "fd" | "ns")
+                        || matches!(name.as_str(), "exe" | "root" | "cwd"));
+                if child.mountpoint().mount_flags() & 256 != 0
+                    || links > 40
+                    || resolve & RESOLVE_NO_SYMLINKS != 0
+                    || (magic && (beneath || in_root || resolve & RESOLVE_NO_MAGICLINKS != 0))
+                {
+                    return Err(StarryError::FilesystemLoop);
                 }
+                let target = child.read_link()?;
+                if target.is_empty() {
+                    return Err(StarryError::NotFound);
+                }
+                if target.starts_with('/') {
+                    if beneath || (no_xdev && !Arc::ptr_eq(dir.mountpoint(), root.mountpoint())) {
+                        return Err(StarryError::CrossesDevices);
+                    }
+                    ancestors.clear();
+                    dir = root.clone();
+                }
+                if last && target.ends_with('/') {
+                    must_be_dir = true;
+                }
+                for part in target.rsplit('/').filter(|p| !p.is_empty()) {
+                    parts.push_front(part.into());
+                }
+                continue;
             }
-            Err(error) => return Err(error.into()),
+            ancestors.push(dir);
+            dir = child;
         }
-        let fs = fs.with_current_dir(parent)?;
-        options.no_follow(true);
-        Ok(options.open_with_credentials(&fs, name.as_ref(), &mutation_cred)?)
+        if must_be_dir {
+            dir.check_is_dir()?;
+        }
+        if uflags & (O_CREAT | O_EXCL) == O_CREAT | O_EXCL {
+            return Err(StarryError::AlreadyExists);
+        }
+        if uflags & O_TMPFILE == O_TMPFILE {
+            return Ok(options.open_tmpfile(&dir, &mutation_cred)?);
+        }
+        Ok(options.open_loc_with_credentials(dir, &mutation_cred)?)
     })?;
     notify_open(&result, uflags, should_notify_create);
     let mount_table_namespace = mount_table_namespace(current, &result);
@@ -1053,6 +1146,9 @@ pub fn sys_fcntl(
         }
         F_ADD_SEALS => {
             let memfd = Memfd::from_fd(fd)?;
+            if get_file_like(fd)?.validate_write_access().is_err() {
+                return Err(StarryError::OperationNotPermitted);
+            }
             memfd.add_seals(arg as u32)?;
             Ok(0)
         }
