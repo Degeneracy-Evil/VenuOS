@@ -45,6 +45,10 @@ impl ProcessCgroupState {
         Ok(())
     }
 
+    pub(super) fn account_cpu(&self, user: u64, system: u64) {
+        self.charge_node.lock_irqsave().account_cpu(user, system);
+    }
+
     pub(super) fn memory_owner(&self) -> Option<Arc<ax_cgroup::MemoryAccount>> {
         self.charge_node.lock_irqsave().memory_owner()
     }

@@ -125,6 +125,10 @@ pub fn new_user_task(
         info!("Enter user space: ip={:#x}, sp={:#x}", uctx.ip(), uctx.sp());
 
         let thr = curr.as_thread();
+        if ax_runtime::hal::cpu_num() > 1 && crate::cgroup::cpu::attach(&curr).is_err() {
+            super::do_exit(Signo::SIGKILL as i32, false);
+            return;
+        }
         let resumed_from_initial_ptrace_stop =
             if thr.proc_data.ptrace_stop_signo_for(thr.tid()).is_some() {
                 wait_existing_ptrace_stop_current(thr, &mut uctx);

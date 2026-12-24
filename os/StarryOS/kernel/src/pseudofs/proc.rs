@@ -2168,7 +2168,22 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
     root.add(
         "filesystems",
         SimpleFile::new_regular(fs.clone(), || {
-            Ok("nodev\tsysfs\nnodev\tproc\nnodev\ttmpfs\nnodev\tdevtmpfs\n\text4\n")
+            Ok("nodev\tsysfs\nnodev\tproc\nnodev\ttmpfs\nnodev\tdevtmpfs\nnodev\tcgroup2\n\text4\n")
+        }),
+    );
+    root.add(
+        "cgroups",
+        SimpleFile::new_regular(fs.clone(), || {
+            let root = crate::cgroup::root();
+            let mut table = String::from("#subsys_name\thierarchy\tnum_cgroups\tenabled\n");
+            for name in root.available_controllers() {
+                table.push_str(&format!(
+                    "{}\t0\t{}\t1\n",
+                    name,
+                    root.controller_count(name)
+                ));
+            }
+            Ok(table)
         }),
     );
     root.add("stat", SimpleFile::new_regular(fs.clone(), render_stat));
@@ -2249,6 +2264,12 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         sys.add("kernel", {
             let mut kernel = DirMapping::new();
 
+            kernel.add(
+                "tainted",
+                SimpleFile::new_regular(fs.clone(), || {
+                    Ok(format!("{}\n", crate::kmod::taint_flags()))
+                }),
+            );
             kernel.add("pid_max", unsupported_limit_sysctl_file(&fs, "32768\n"));
             kernel.add(
                 "osrelease",

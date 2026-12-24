@@ -15,13 +15,18 @@ static NEXT_CGROUP_ID: AtomicU64 = AtomicU64::new(2);
 const NESTED_CHILDREN_LOCK_SUBCLASS: u32 = 1;
 const PIDS: u8 = 1;
 const MEMORY: u8 = 2;
-const ALL: u8 = PIDS | MEMORY;
+const CPUSET: u8 = 4;
+const ALL: u8 = PIDS | MEMORY | CPUSET;
 
 fn names(mask: u8) -> &'static [&'static str] {
     match mask {
         PIDS => &["pids"],
         MEMORY => &["memory"],
-        ALL => &["memory", "pids"],
+        CPUSET => &["cpuset"],
+        3 => &["memory", "pids"],
+        5 => &["cpuset", "pids"],
+        6 => &["cpuset", "memory"],
+        ALL => &["cpuset", "memory", "pids"],
         _ => &[],
     }
 }
@@ -43,6 +48,7 @@ pub struct CgroupNode {
     members: RawSpinLock<BTreeSet<ProcessId>>,
     permissions: RawSpinLock<BTreeMap<&'static str, CgroupPermissions>>,
     pids: PidsState,
+    pub(crate) cpu: crate::cpu::CpuState,
     online: AtomicBool,
     controllers: AtomicU8,
     memory: Arc<crate::MemoryAccount>,
@@ -64,6 +70,7 @@ impl CgroupNode {
             members: RawSpinLock::new(BTreeSet::new()),
             permissions: RawSpinLock::new(BTreeMap::new()),
             pids: PidsState::new(),
+            cpu: crate::cpu::CpuState::new(),
             online: AtomicBool::new(true),
             controllers: AtomicU8::new(0),
             memory: crate::MemoryAccount::new(None),
@@ -116,6 +123,8 @@ impl CgroupNode {
             let (bit, on) = match token {
                 "+pids" => (PIDS, true),
                 "-pids" => (PIDS, false),
+                "+cpuset" => (CPUSET, true),
+                "-cpuset" => (CPUSET, false),
                 "+memory" => (MEMORY, true),
                 "-memory" => (MEMORY, false),
                 _ => return Err(CgroupError::InvalidInput),
@@ -238,6 +247,7 @@ impl CgroupNode {
             members: RawSpinLock::new(BTreeSet::new()),
             permissions: RawSpinLock::new(BTreeMap::new()),
             pids: PidsState::new(),
+            cpu: crate::cpu::CpuState::new(),
             online: AtomicBool::new(true),
             controllers: AtomicU8::new(0),
             memory: crate::MemoryAccount::new(Some(self.memory.clone())),
@@ -529,7 +539,7 @@ mod tests {
         let root = CgroupNode::new_root();
         let child = root.create_child("child").unwrap();
 
-        assert_eq!(root.available_controllers(), ["memory", "pids"]);
+        assert_eq!(root.available_controllers(), ["cpuset", "memory", "pids"]);
         assert!(!child.has_pids_interface());
         assert_eq!(child.pids_max_text(), Err(CgroupError::NotFound));
         assert_eq!(child.pids_peak_text(), Err(CgroupError::NotFound));

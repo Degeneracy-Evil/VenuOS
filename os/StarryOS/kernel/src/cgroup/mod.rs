@@ -1,5 +1,7 @@
 //! Kernel integration for the reusable cgroup domain model.
 
+pub(crate) mod cpu;
+
 use alloc::{string::String, sync::Arc};
 use core::fmt::Write;
 
@@ -37,10 +39,17 @@ pub fn begin_task(
 
 /// Reserve a process task directly in an explicit target cgroup.
 pub fn begin_process_at(
+    current: &UserTaskRef,
     target: Arc<CgroupNode>,
     child: &Arc<PidIdentity>,
-) -> Result<CgroupForkGuard, CgroupError> {
-    ax_cgroup::begin_process_at(target, process_id(child))
+) -> crate::StarryResult<CgroupForkGuard> {
+    // A directory fd is not an open cgroup.procs file. Authorize the
+    // caller at reservation time against both the source and destination.
+    let _guard = cpu::CHANGE.lock();
+    let caller = ProcsOpener::new(current);
+    caller.authorize(&current.as_thread().proc_data.cgroup_node(), &target)?;
+    caller.check_write(&target)?;
+    Ok(ax_cgroup::begin_process_at(target, process_id(child))?)
 }
 
 /// Rename one exact task generation after execve de-threading.
@@ -150,7 +159,11 @@ impl ProcsOpener {
         }
         // Delegation requires write permission at the common ancestor as
         // well as the destination's open-time DAC check.
-        let attr = common.permissions("cgroup.procs", 0o644);
+        self.check_write(&common)
+    }
+
+    fn check_write(&self, node: &CgroupNode) -> crate::StarryResult<()> {
+        let attr = node.permissions("cgroup.procs", 0o644);
         let bit = if self.cred.fsuid == attr.uid {
             0o200
         } else if self.cred.fsgid == attr.gid || self.cred.groups.contains(&attr.gid) {
@@ -182,15 +195,22 @@ pub(crate) fn write_procs(
         PidView::new(current.as_thread().active_pid_namespace())
             .resolve_process(TgidNumber::try_from(local_pid)?)?
     };
-    identity
-        .live_data()
-        .ok_or(StarryError::NoSuchProcess)?
-        .migrate_cgroup(node, opener)
+    let proc = identity.live_data().ok_or(StarryError::NoSuchProcess)?;
+    let _guard = cpu::CHANGE.lock();
+    opener.authorize(&proc.cgroup_node(), &node)?;
+    let mut change = cpu::Placement::default();
+    if ax_runtime::hal::cpu_num() > 1 {
+        change.process(&proc, &node)?;
+    }
+    cpu::flush(&proc);
+    proc.migrate_cgroup(node, opener)?;
+    change.commit();
+    Ok(())
 }
 
-pub fn write_subtree_control(node: &CgroupNode, data: &[u8]) -> Result<(), StarryError> {
+pub fn write_subtree_control(node: &Arc<CgroupNode>, data: &[u8]) -> Result<(), StarryError> {
     let data = core::str::from_utf8(data).map_err(|_| StarryError::InvalidInput)?;
-    node.write_subtree_control(data).map_err(StarryError::from)
+    cpu::write_control(node, data)
 }
 
 pub fn write_kill(node: &CgroupNode, data: &[u8]) -> Result<(), StarryError> {

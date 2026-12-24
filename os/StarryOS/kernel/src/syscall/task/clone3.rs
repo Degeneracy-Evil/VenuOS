@@ -54,7 +54,11 @@ impl TryFrom<Clone3Args> for CloneArgs {
         if args.set_tid != 0 || args.set_tid_size != 0 {
             warn!("sys_clone3: set_tid/set_tid_size not supported, ignoring");
         }
-        let flags = CloneFlags::from_bits_truncate(args.flags);
+        let flags = CloneFlags::from_bits(args.flags).ok_or(StarryError::InvalidInput)?;
+        if args.exit_signal > 64 || flags.contains(CloneFlags::CLEAR_SIGHAND | CloneFlags::SIGHAND)
+        {
+            return Err(StarryError::InvalidInput);
+        }
 
         if args.exit_signal > 0 && flags.intersects(CloneFlags::THREAD | CloneFlags::PARENT) {
             return Err(StarryError::InvalidInput);
@@ -63,14 +67,14 @@ impl TryFrom<Clone3Args> for CloneArgs {
             return Err(StarryError::InvalidInput);
         }
 
-        let stack = if args.stack > 0 {
-            if args.stack_size > 0 {
-                (args.stack + args.stack_size) as usize
-            } else {
-                args.stack as usize
+        // clone3 specifies a region, unlike clone's top-of-stack pointer.
+        let stack = match (args.stack as usize, args.stack_size as usize) {
+            (0, 0) => 0,
+            (0, _) | (_, 0) => return Err(StarryError::InvalidInput),
+            (base, len) => {
+                crate::mm::check_access(base, len).map_err(|_| StarryError::InvalidInput)?;
+                base.checked_add(len).ok_or(StarryError::InvalidInput)?
             }
-        } else {
-            0
         };
 
         Ok(CloneArgs {
@@ -114,11 +118,17 @@ pub fn sys_clone3(
 
     let clone_args = CloneArgs::try_from(clone3_args)?;
     let requested_cgroup = if clone_args.flags.contains(CloneFlags::INTO_CGROUP) {
+        if size < mem::size_of::<Clone3Args>() {
+            return Err(StarryError::InvalidInput);
+        }
         let cgroup_fd = i32::try_from(clone3_args.cgroup).map_err(|_| StarryError::InvalidInput)?;
         let location = match resolve_fd(cgroup_fd)? {
             ResolveAtResult::File(location) => location,
             ResolveAtResult::Other(_) => return Err(StarryError::InvalidInput),
         };
+        if location.is_readonly() {
+            return Err(StarryError::ReadOnlyFilesystem);
+        }
         Some(
             crate::pseudofs::cgroup::node_from_location(&location)
                 .ok_or(StarryError::InvalidInput)?,
@@ -130,4 +140,26 @@ pub fn sys_clone3(
         None
     };
     clone_args.do_clone_in_cgroup(current, uctx, requested_cgroup)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clone3_requires_a_complete_user_stack_range() {
+        let parse = |stack, stack_size| {
+            CloneArgs::try_from(Clone3Args {
+                stack,
+                stack_size,
+                ..Default::default()
+            })
+        };
+        assert_eq!(parse(0, 0).unwrap().stack, 0);
+        let base = crate::config::USER_SPACE_BASE as u64 + 4096;
+        assert_eq!(parse(base, 4096).unwrap().stack, base as usize + 4096);
+        for (stack, len) in [(0, 1), (base, 0), (u64::MAX - 10, 20), (base, u64::MAX)] {
+            assert!(matches!(parse(stack, len), Err(StarryError::InvalidInput)));
+        }
+    }
 }

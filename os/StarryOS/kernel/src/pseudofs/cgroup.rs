@@ -21,6 +21,11 @@ enum CgroupFileKind {
     SubtreeControl,
     Kill,
     Events,
+    CpuStat,
+    Cpus,
+    Mems,
+    CpusEffective,
+    MemsEffective,
     MemoryMax,
     MemoryCurrent,
     MemoryPeak,
@@ -40,6 +45,11 @@ impl CgroupFileKind {
             "cgroup.subtree_control" => Some(Self::SubtreeControl),
             "cgroup.events" => Some(Self::Events),
             "cgroup.kill" => Some(Self::Kill),
+            "cpu.stat" => Some(Self::CpuStat),
+            "cpuset.cpus" => Some(Self::Cpus),
+            "cpuset.mems" => Some(Self::Mems),
+            "cpuset.cpus.effective" => Some(Self::CpusEffective),
+            "cpuset.mems.effective" => Some(Self::MemsEffective),
             "memory.max" => Some(Self::MemoryMax),
             "memory.current" => Some(Self::MemoryCurrent),
             "memory.peak" => Some(Self::MemoryPeak),
@@ -60,6 +70,11 @@ impl CgroupFileKind {
             Self::SubtreeControl => "cgroup.subtree_control",
             Self::Events => "cgroup.events",
             Self::Kill => "cgroup.kill",
+            Self::CpuStat => "cpu.stat",
+            Self::Cpus => "cpuset.cpus",
+            Self::Mems => "cpuset.mems",
+            Self::CpusEffective => "cpuset.cpus.effective",
+            Self::MemsEffective => "cpuset.mems.effective",
             Self::MemoryMax => "memory.max",
             Self::MemoryCurrent => "memory.current",
             Self::MemoryPeak => "memory.peak",
@@ -74,7 +89,10 @@ impl CgroupFileKind {
 
     fn permission(self) -> NodePermission {
         let mode = match self {
-            Self::Controllers
+            Self::CpuStat
+            | Self::CpusEffective
+            | Self::MemsEffective
+            | Self::Controllers
             | Self::Events
             | Self::MemoryCurrent
             | Self::MemoryPeak
@@ -84,13 +102,20 @@ impl CgroupFileKind {
             | Self::PidsPeak
             | Self::PidsEvents => 0o444,
             Self::Kill => 0o200,
-            Self::Procs | Self::SubtreeControl | Self::MemoryMax | Self::PidsMax => 0o644,
+            Self::Cpus
+            | Self::Mems
+            | Self::Procs
+            | Self::SubtreeControl
+            | Self::MemoryMax
+            | Self::PidsMax => 0o644,
         };
         NodePermission::from_bits_truncate(mode)
     }
 
     fn is_available(self, cgroup: &CgroupNode) -> bool {
         match self {
+            Self::Cpus | Self::Mems => cgroup.parent().is_some() && cgroup.has_cpuset(),
+            Self::CpusEffective | Self::MemsEffective => cgroup.has_cpuset(),
             Self::Kill | Self::Events => cgroup.parent().is_some(),
             Self::MemoryMax
             | Self::MemoryCurrent
@@ -105,12 +130,17 @@ impl CgroupFileKind {
     }
 }
 
-const CGROUP_FILES: [CgroupFileKind; 14] = [
+const CGROUP_FILES: [CgroupFileKind; 19] = [
     CgroupFileKind::Controllers,
     CgroupFileKind::Procs,
     CgroupFileKind::SubtreeControl,
     CgroupFileKind::Kill,
     CgroupFileKind::Events,
+    CgroupFileKind::CpuStat,
+    CgroupFileKind::Cpus,
+    CgroupFileKind::Mems,
+    CgroupFileKind::CpusEffective,
+    CgroupFileKind::MemsEffective,
     CgroupFileKind::MemoryMax,
     CgroupFileKind::MemoryCurrent,
     CgroupFileKind::MemoryPeak,
@@ -196,6 +226,30 @@ impl CgroupFile {
                 .as_bytes()
                 .to_vec(),
             CgroupFileKind::Kill => Vec::new(),
+            CgroupFileKind::CpuStat => crate::cgroup::cpu::stat(&self.cgroup).into_bytes(),
+            CgroupFileKind::Cpus
+            | CgroupFileKind::Mems
+            | CgroupFileKind::CpusEffective
+            | CgroupFileKind::MemsEffective => {
+                if !self.kind.is_available(&self.cgroup) {
+                    return Err(VfsError::NotFound);
+                }
+                let mems = matches!(
+                    self.kind,
+                    CgroupFileKind::Mems | CgroupFileKind::MemsEffective
+                );
+                let effective = matches!(
+                    self.kind,
+                    CgroupFileKind::CpusEffective | CgroupFileKind::MemsEffective
+                );
+                self.cgroup
+                    .cpuset_text(
+                        mems,
+                        if mems { 1 } else { ax_runtime::hal::cpu_num() },
+                        effective,
+                    )
+                    .into_bytes()
+            }
             CgroupFileKind::MemoryMax => self.memory()?.max_text().into_bytes(),
             CgroupFileKind::MemoryCurrent => {
                 alloc::format!("{}\n", self.memory()?.current()).into_bytes()
@@ -254,7 +308,19 @@ impl DirectRwFsFileOps for CgroupFile {
             return Err(VfsError::NotFound);
         }
         match self.kind {
-            CgroupFileKind::Controllers | CgroupFileKind::Events => {
+            CgroupFileKind::Cpus | CgroupFileKind::Mems => {
+                let text = core::str::from_utf8(buf).map_err(|_| VfsError::InvalidInput)?;
+                crate::cgroup::cpu::write_mask(
+                    &self.cgroup,
+                    matches!(self.kind, CgroupFileKind::Mems),
+                    text,
+                )?;
+            }
+            CgroupFileKind::CpuStat
+            | CgroupFileKind::CpusEffective
+            | CgroupFileKind::MemsEffective
+            | CgroupFileKind::Controllers
+            | CgroupFileKind::Events => {
                 return Err(VfsError::PermissionDenied);
             }
             CgroupFileKind::Procs => {

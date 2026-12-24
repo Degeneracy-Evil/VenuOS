@@ -756,11 +756,17 @@ struct SystemDir {
 
 impl SimpleDirOps for SystemDir {
     fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
-        Box::new(["cpu"].into_iter().map(Cow::Borrowed))
+        Box::new(["cpu", "node"].into_iter().map(Cow::Borrowed))
     }
 
     fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux> {
         match name {
+            "node" => Ok(NodeOpsMux::Dir(SimpleDir::new_maker(
+                self.fs.clone(),
+                Arc::new(SystemNodeDir {
+                    fs: self.fs.clone(),
+                }),
+            ))),
             "cpu" => Ok(NodeOpsMux::Dir(SimpleDir::new_maker(
                 self.fs.clone(),
                 Arc::new(SystemCpuDir {
@@ -769,6 +775,32 @@ impl SimpleDirOps for SystemDir {
             ))),
             _ => Err(VfsError::NotFound),
         }
+    }
+}
+
+// The current allocator has a single memory node.
+struct SystemNodeDir {
+    fs: Arc<SimpleFs>,
+}
+
+const NODE_FILES: [&str; 5] = [
+    "online",
+    "possible",
+    "has_cpu",
+    "has_memory",
+    "has_normal_memory",
+];
+
+impl SimpleDirOps for SystemNodeDir {
+    fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
+        Box::new(NODE_FILES.into_iter().map(Cow::Borrowed))
+    }
+
+    fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux> {
+        if !NODE_FILES.contains(&name) {
+            return Err(VfsError::NotFound);
+        }
+        Ok(SimpleFile::new_regular(self.fs.clone(), || Ok("0\n")).into())
     }
 }
 

@@ -364,7 +364,7 @@ impl CloneArgs {
         };
         let mut cgroup_guard = match (child_kind, requested_cgroup) {
             (ax_cgroup::CgroupChildKind::Process, Some(target)) => {
-                crate::cgroup::begin_process_at(target, &identity)?
+                crate::cgroup::begin_process_at(current, target, &identity)?
             }
             (kind, None) => crate::cgroup::begin_task(old_proc_data, &identity, kind)?,
             (ax_cgroup::CgroupChildKind::Thread, Some(_)) => {
@@ -580,6 +580,8 @@ impl CloneArgs {
             curr_thread.signal().blocked(),
             scope,
         )?;
+        let requested = curr_thread.requested_affinity.lock_irqsave().clone();
+        *thr.requested_affinity.lock_irqsave() = requested;
         thr.set_nice(child_nice);
         if flags.contains(CloneFlags::CHILD_CLEARTID) {
             thr.set_clear_child_tid(child_tid);

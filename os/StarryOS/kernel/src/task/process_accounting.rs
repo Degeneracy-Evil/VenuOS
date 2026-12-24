@@ -122,9 +122,14 @@ impl ProcessData {
     }
 
     pub(crate) fn record_cpu_time_transition(&self, transition: impl FnOnce() -> CpuTimeDelta) {
-        self.accounting
-            .process_cpu_time
-            .record_transition(transition);
+        self.accounting.process_cpu_time.record_transition(|| {
+            let delta = transition();
+            let (user, system) = delta.runtime_split();
+            if user != 0 || system != 0 {
+                self.cgroup.account_cpu(user, system);
+            }
+            delta
+        });
     }
 
     /// Returns accumulated CPU time of waited children.

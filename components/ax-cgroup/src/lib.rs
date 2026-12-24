@@ -6,6 +6,7 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+mod cpu;
 mod membership;
 mod memory;
 mod namespace;

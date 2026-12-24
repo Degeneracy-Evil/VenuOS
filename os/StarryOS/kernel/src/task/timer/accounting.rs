@@ -156,6 +156,18 @@ pub(crate) struct CpuTimeDelta {
 }
 
 impl CpuTimeDelta {
+    /// Scale the sampled split to actual charged runtime. As for task CPU
+    /// clocks, runtime before the first sample is assigned to userspace.
+    pub(crate) fn runtime_split(self) -> (u64, u64) {
+        let ticks = u128::from(self.raw_user_ns) + u128::from(self.raw_system_ns);
+        let system = if ticks == 0 {
+            0
+        } else {
+            (u128::from(self.runtime_ns) * u128::from(self.raw_system_ns) / ticks) as u64
+        };
+        (self.runtime_ns - system, system)
+    }
+
     pub(crate) const ZERO: Self = Self {
         raw_user_ns: 0,
         raw_system_ns: 0,

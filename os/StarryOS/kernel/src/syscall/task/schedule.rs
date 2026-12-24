@@ -290,9 +290,14 @@ pub fn sys_sched_setaffinity(
     if !any_cpu {
         return Err(crate::StarryError::InvalidInput);
     }
+    let _guard = crate::cgroup::cpu::CHANGE.lock();
+    let group = task.as_thread().proc_data.cgroup_node();
+    let mask = crate::cgroup::cpu::allowed(&group, Some(&affinity), true)?;
     scheduler::thread::ThreadHandle::lookup(task.id())
-        .and_then(|thread| thread.set_affinity_and_wait(affinity))
+        .and_then(|thread| thread.set_affinity_and_wait(mask))
         .map_err(map_task_error)?;
+    let request = Arc::new(affinity);
+    *task.as_thread().requested_affinity.lock_irqsave() = Some(request);
 
     Ok(0)
 }

@@ -243,6 +243,13 @@ impl KernelModuleHelper for KmodHelper {
 
 type Module = ModuleOwner<KmodHelper>;
 
+// External module taint is sticky, even after the module is unloaded.
+static TAINT: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+
+pub(crate) fn taint_flags() -> u32 {
+    TAINT.load(core::sync::atomic::Ordering::Acquire)
+}
+
 /// Registry of currently-loaded modules, keyed by `modinfo` name.
 static MODULES: RawSpinLock<BTreeMap<String, Module>> = RawSpinLock::new(BTreeMap::new());
 
@@ -292,6 +299,7 @@ pub fn init_module(elf: &[u8], params: Option<&str>) -> StarryResult<()> {
         return Err(StarryError::AlreadyExists);
     }
     modules.insert(name, owner);
+    TAINT.fetch_or(1 << 12, core::sync::atomic::Ordering::Release);
     Ok(())
 }
 
