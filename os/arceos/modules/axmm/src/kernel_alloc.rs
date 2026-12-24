@@ -232,7 +232,7 @@ impl KernelVirtualAllocation {
         if !self.active {
             return Ok(());
         }
-        {
+        let _retire_lease = {
             let mut aspace = kernel_aspace().lock();
             aspace.mark_kernel_virtual_retiring(
                 self.id,
@@ -243,10 +243,11 @@ impl KernelVirtualAllocation {
             // The address-space metadata now owns the frame set. The token can
             // disappear after any later error without exposing or freeing it.
             self.active = false;
-        }
-
-        let _retire_lease =
-            KernelVirtualRetireLease::try_acquire().ok_or(KernelVirtualReleaseError::Busy)?;
+            // Claim the nonblocking retire lease before publishing Retiring
+            // to the retry scan. Otherwise a preemption here can let a scan
+            // fully reclaim this id before our prepare step (BadAddress).
+            KernelVirtualRetireLease::try_acquire().ok_or(KernelVirtualReleaseError::Busy)?
+        };
         let mapped = kernel_aspace().lock().prepare_kernel_virtual_release(
             self.id,
             self.reservation.start,
