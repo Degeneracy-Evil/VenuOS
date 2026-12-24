@@ -275,6 +275,16 @@ impl PidNamespace {
         self.state.lock_irqsave().lifecycle
     }
 
+    pub(crate) fn last_pid(&self) -> u32 {
+        self.state.lock_irqsave().next_number.saturating_sub(1)
+    }
+
+    /// Move only the allocation cursor. Existing reservations and published
+    /// process generations are still skipped by allocate_number.
+    pub(crate) fn set_last_pid(&self, last: u32) {
+        self.state.lock_irqsave().next_number = last.saturating_add(1);
+    }
+
     pub fn init_identity(&self) -> Option<PidIdentityId> {
         self.state.lock_irqsave().init_identity
     }
@@ -1902,6 +1912,21 @@ mod tests {
         let tid = identity.acquire_role::<Tid>().unwrap();
         let tgid = identity.acquire_role::<Tgid>().unwrap();
         (root, identity, tid, tgid)
+    }
+
+    #[test]
+    fn last_pid_rewind_skips_reserved_and_published_slots() {
+        let (root, _init, _tid, _tgid) = root_process();
+        let first = PidReservation::reserve(&root, PidReservationKind::Thread).unwrap();
+        assert_eq!(root.last_pid(), 2);
+        root.set_last_pid(0);
+        let second = PidReservation::reserve(&root, PidReservationKind::Thread).unwrap();
+        assert_eq!(root.last_pid(), 3);
+        drop(first);
+        root.set_last_pid(1);
+        let _third = PidReservation::reserve(&root, PidReservationKind::Thread).unwrap();
+        assert_eq!(root.last_pid(), 2);
+        drop(second);
     }
 
     #[test]

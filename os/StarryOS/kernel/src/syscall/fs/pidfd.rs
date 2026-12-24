@@ -10,7 +10,7 @@ use starry_signal::{SignalInfo, Signo};
 
 use crate::{
     Errno, StarryError, StarryResult,
-    file::{FD_TABLE, FileLike, PidFd, add_file_like, current_fd_table},
+    file::{Directory, FD_TABLE, FileLike, PidFd, add_file_like, current_fd_table, get_file_like},
     mm::VmPtr,
     syscall::signal::check_kill_permission_identity,
     task::{
@@ -76,7 +76,8 @@ impl PidFdOpenTarget {
 }
 
 fn parse_signo(signo: u32) -> StarryResult<Signo> {
-    Signo::from_repr(signo as u8).ok_or(StarryError::InvalidInput)
+    Signo::from_repr(u8::try_from(signo).map_err(|_| StarryError::InvalidInput)?)
+        .ok_or(StarryError::InvalidInput)
 }
 
 fn make_pidfd_siginfo(
@@ -215,8 +216,24 @@ pub fn sys_pidfd_send_signal(
         return Err(StarryError::InvalidInput);
     }
 
-    let pidfd_obj = PidFd::from_fd(pidfd)?;
+    let file = get_file_like(pidfd)?;
+    let proc_pidfd;
+    let pidfd_obj = if let Some(pidfd) = file.downcast_ref::<PidFd>() {
+        pidfd
+    } else {
+        proc_pidfd = file
+            .downcast_ref::<Directory>()
+            .and_then(|dir| crate::pseudofs::proc::signal_pidfd(dir.inner()))
+            .ok_or(StarryError::BadFileDescriptor)?;
+        &proc_pidfd
+    };
     let target_process = pidfd_obj.process_identity();
+    if target_process
+        .visible_number(&current.as_thread().active_pid_namespace())
+        .is_none()
+    {
+        return Err(StarryError::InvalidInput);
+    }
 
     let scope = if flags.contains(PidFdSignalFlags::THREAD)
         || (flags.is_empty() && pidfd_obj.is_thread())
@@ -236,7 +253,7 @@ pub fn sys_pidfd_send_signal(
     } else {
         let signo_parsed = parse_signo(signo)?;
         let info = unsafe { sig.vm_read_uninit(current)?.assume_init() };
-        if info.signo() != signo_parsed {
+        if info.raw_signo() != signo_parsed as i32 {
             return Err(StarryError::InvalidInput);
         }
         if !Arc::ptr_eq(&current.as_thread().proc_data.identity(), &target_process)

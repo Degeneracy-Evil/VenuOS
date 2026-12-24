@@ -814,6 +814,7 @@ impl SimpleDirOps for ProcessTaskDir {
                 fs: self.fs.clone(),
                 task: task.downgrade(),
                 proc_data,
+                thread_identity: Some(identity),
                 path_pid: process.pid().get(),
                 procfs_pid: None,
                 view: self.view.clone(),
@@ -1311,6 +1312,8 @@ impl SimpleDirOps for NsDir {
 /// The /proc/[pid] directory
 struct ThreadDir {
     fs: Arc<SimpleFs>,
+    // Only /proc/<pid>/task/<tid> refers to an individual thread.
+    thread_identity: Option<Arc<crate::task::PidIdentity>>,
     task: WeakUserTaskRef,
     /// Authoritative process state for memory counters (`path_pid` lookup).
     proc_data: Arc<ProcessData>,
@@ -1548,6 +1551,22 @@ impl DirectRwFsFileOps for ProcMemFile {
         ax_cpu::cache::flush_icache_all();
         Ok(buf.len())
     }
+}
+
+/// Resolve the proc inode held by the descriptor, even after a PID is
+/// recycled. Never look up the numeric path again at signal delivery.
+pub(crate) fn signal_pidfd(location: &axfs_ng_vfs::Location) -> Option<PidFd> {
+    let dir = location.entry().downcast::<SimpleDir<ThreadDir>>().ok()?;
+    let node = dir.ops();
+    let process = node.proc_data.identity();
+    Some(match &node.thread_identity {
+        Some(identity) => PidFd::new_detached_thread(
+            identity.clone(),
+            process,
+            TidNumber::from(identity.root_number()),
+        ),
+        None => PidFd::new_process(process),
+    })
 }
 
 impl SimpleDirOps for ThreadDir {
@@ -2015,6 +2034,7 @@ impl SimpleDirOps for ProcFsHandler {
                 fs: self.fs.clone(),
                 task: task.downgrade(),
                 proc_data,
+                thread_identity: None,
                 path_pid,
                 procfs_pid,
                 view: self.view.clone(),
@@ -2373,6 +2393,36 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                 }),
             );
             kernel.add("pid_max", unsupported_limit_sysctl_file(&fs, "32768\n"));
+            kernel.add(
+                "ns_last_pid",
+                SimpleFile::new_sysctl(
+                    fs.clone(),
+                    RwFile::new(|req| {
+                        let task = current_user_task();
+                        let thread = task.as_thread();
+                        let ns = thread.active_pid_namespace();
+                        match req {
+                            SimpleFileOperation::Read => Ok(Some(format!("{}\n", ns.last_pid()))),
+                            SimpleFileOperation::Write(data) => {
+                                let cred = thread.cred();
+                                if !(cred.has_cap_sys_admin()
+                                    || cred.has_cap(linux_raw_sys::general::CAP_CHECKPOINT_RESTORE))
+                                    || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+                                {
+                                    return Err(VfsError::OperationNotPermitted);
+                                }
+                                let last = core::str::from_utf8(data)
+                                    .ok()
+                                    .and_then(|s| s.trim().parse::<u32>().ok())
+                                    .filter(|v| *v <= 32768)
+                                    .ok_or(VfsError::InvalidInput)?;
+                                ns.set_last_pid(last);
+                                Ok(None)
+                            }
+                        }
+                    }),
+                ),
+            );
             kernel.add(
                 "osrelease",
                 SimpleFile::new_regular(fs.clone(), || Ok("6.6.0-starry\n")),
