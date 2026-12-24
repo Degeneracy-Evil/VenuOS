@@ -874,9 +874,35 @@ impl<R: MetadataBlockRead> LegacyBlockReader<'_, '_, R> {
         // read, not only the entry selected by the current lookup. Otherwise
         // latent corruption can be hidden behind a hole or the current inode
         // size and become visible only after a later mutation.
-        for &pointer in &pointers {
-            if pointer != 0 {
-                self.validate_physical_block(AbsoluteBN::from(pointer))?;
+        // Check contiguous runs with a single range query. This keeps the
+        // sibling checks even during sequential allocation of a large file.
+        let limit = self
+            .context
+            .superblock
+            .blocks_count()
+            .min(self.device.total_blocks());
+        let first = u64::from(self.context.superblock.s_first_data_block);
+        let mut i = 0;
+        while i < pointers.len() {
+            let start = u64::from(pointers[i]);
+            i += 1;
+            if start == 0 {
+                continue;
+            }
+            let mut end = start + 1;
+            while i < pointers.len() && u64::from(pointers[i]) == end {
+                i += 1;
+                end += 1;
+            }
+            if start <= first || end > limit {
+                return Err(Ext4Error::corrupted().with_operation("indirect:physical_range"));
+            }
+            if !self
+                .context
+                .system_zones
+                .allows_range(start, end - start, self.inode_number)
+            {
+                return Err(Ext4Error::corrupted().with_operation("indirect:system_metadata"));
             }
         }
         Ok(pointers)
@@ -1361,6 +1387,36 @@ mod tests {
             error.context(),
             Some(ErrorContext::Operation {
                 op: "indirect:physical_range",
+            })
+        );
+    }
+
+    #[test]
+    fn contiguous_siblings_cannot_cross_the_device_end() {
+        let (mut device, mut filesystem) = setup_filesystem();
+        let inode_number = InodeNumber::new(12).unwrap();
+        let root = filesystem.alloc_block(&mut device).unwrap();
+        let end = filesystem
+            .superblock
+            .blocks_count()
+            .min(device.total_blocks());
+        write_pointer(&mut device, root, 0, AbsoluteBN::new(end - 1));
+        write_pointer(&mut device, root, 1, AbsoluteBN::new(end));
+        let mut inode = Ext4Inode::default();
+        inode.i_block[SINGLE_INDIRECT_SLOT] = root.to_u32().unwrap();
+        set_inode_size(&mut inode, 13);
+        let error = resolve_inode_block(
+            &filesystem,
+            &mut device,
+            inode_number,
+            &mut inode,
+            DIRECT_BLOCKS as u32,
+        )
+        .unwrap_err();
+        assert_eq!(
+            error.context(),
+            Some(ErrorContext::Operation {
+                op: "indirect:physical_range"
             })
         );
     }
