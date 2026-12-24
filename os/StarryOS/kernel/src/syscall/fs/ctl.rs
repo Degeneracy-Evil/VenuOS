@@ -1241,6 +1241,9 @@ pub fn sys_utimensat(
         return Err(StarryError::InvalidInput);
     }
     if path.is_null() && dirfd != AT_FDCWD {
+        if flags != 0 {
+            return Err(StarryError::InvalidInput);
+        }
         flags |= AT_EMPTY_PATH;
     }
     fn utime_to_duration(time: &timespec) -> Option<StarryResult<Duration>> {
@@ -1285,7 +1288,8 @@ pub fn sys_utimensat(
     })?
     .into_file()
     .ok_or(StarryError::BadFileDescriptor)?;
-    loc.check_inode_mutation(false)?;
+    // Append-only files permit a write-like touch, never arbitrary times.
+    loc.check_inode_mutation(write_permission_suffices)?;
     if loc.is_readonly() {
         return Err(StarryError::ReadOnlyFilesystem);
     }
