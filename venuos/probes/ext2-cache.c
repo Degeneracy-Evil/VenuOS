@@ -34,6 +34,37 @@ static void test_dir(int create)
     }
 }
 
+// Cross direct, single and double indirect boundaries, including a
+// partial final block and an already allocated block in the middle.
+static void test_runs(int create)
+{
+    enum { full = 1536, tail = 377 };
+    unsigned char data[1024], expected[1024];
+    int fd = open(MNT "/runs", create ? O_CREAT | O_EXCL | O_RDWR : O_RDONLY, 0600);
+    CHECK(fd >= 0);
+    if (create) {
+        CHECK(pwrite(fd, "P", 1, 303 * 1024 + 1) == 1 && fsync(fd) == 0);
+    }
+    for (int block = 0; block <= full; ++block) {
+        size_t n = block == full ? tail : sizeof(data);
+        for (size_t j = 0; j < n; ++j)
+            expected[j] = (unsigned char)(block + (block >> 8) * 7 + j * 3);
+        if (create) {
+            CHECK(write(fd, expected, n) == (ssize_t)n);
+        } else {
+            CHECK(read(fd, data, n) == (ssize_t)n && !memcmp(data, expected, n));
+        }
+    }
+    if (create) {
+        CHECK(fsync(fd) == 0);
+    } else {
+        CHECK(read(fd, data, 1) == 0);
+        CHECK(unlink(MNT "/runs") == 0);
+        puts("PASS indirect runs, existing block and partial EOF across remount");
+    }
+    CHECK(close(fd) == 0);
+}
+
 int main(void)
 {
     // Keep block IO independent of the filesystem supplying the test data.
@@ -57,6 +88,7 @@ int main(void)
     CHECK(mount(loop, MNT, "ext2", 0, NULL) == 0);
     puts("Mounted test volume");
     test_dir(1);
+    test_runs(1);
     char bytes[8192], out[8192];
     memset(bytes, 0x3b, sizeof(bytes));
     int fd = open(DATA, O_CREAT | O_RDWR, 0600);
@@ -66,6 +98,7 @@ int main(void)
     CHECK(mount(loop, MNT, "ext2", 0, NULL) == 0);
     puts("Remounted test volume");
     test_dir(0);
+    test_runs(0);
     fd = open(DATA, O_RDONLY);
     CHECK(fd >= 0 && fgetxattr(fd, "user.probe", out, sizeof(out)) == 2 && !memcmp(out, "ok", 2));
     puts("PASS indirect directory growth and external xattrs across remount");
