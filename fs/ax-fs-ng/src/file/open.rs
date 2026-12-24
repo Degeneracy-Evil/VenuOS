@@ -80,6 +80,7 @@ pub struct OpenOptions {
     directory: bool,
     no_follow: bool,
     direct: bool,
+    nonblocking: bool,
     user: Option<(u32, u32)>,
     path: bool,
     node_type: NodeType,
@@ -102,6 +103,7 @@ impl OpenOptions {
             directory: false,
             no_follow: false,
             direct: false,
+            nonblocking: false,
             user: None,
             path: false,
             node_type: NodeType::RegularFile,
@@ -109,6 +111,12 @@ impl OpenOptions {
             mode: 0o666,
             umask: 0,
         }
+    }
+
+    /// Fail a conflicting open after initiating a lease break.
+    pub fn nonblocking(&mut self, value: bool) -> &mut Self {
+        self.nonblocking = value;
+        self
     }
 
     /// Sets the option for read access.
@@ -272,6 +280,16 @@ impl OpenOptions {
             } else {
                 None
             };
+            let description = if !self.path && loc.node_type() == NodeType::RegularFile {
+                Some(super::lease::Description::open(
+                    &loc,
+                    flags.contains(FileFlags::WRITE),
+                    self.truncate,
+                    self.nonblocking,
+                )?)
+            } else {
+                None
+            };
             // TODO(mivik): is this correct?
             let non_cacheable_type = matches!(
                 loc.metadata()?.node_type,
@@ -291,6 +309,7 @@ impl OpenOptions {
                 backend.set_len(0)?;
             }
             let mut file = File::new(backend, flags);
+            file.description = description;
             if flags.contains(FileFlags::WRITE) {
                 file.write_access = write_access.map(Arc::new);
             }

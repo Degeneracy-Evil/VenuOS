@@ -32,7 +32,10 @@ use super::mutation_credentials;
 fn flags_to_options(flags: c_int, mode: __kernel_mode_t, (uid, gid): (u32, u32)) -> OpenOptions {
     let flags = flags as u32;
     let mut options = OpenOptions::new();
-    options.mode(mode).user(uid, gid);
+    options
+        .mode(mode)
+        .user(uid, gid)
+        .nonblocking(flags & O_NONBLOCK != 0);
     match flags & 0b11 {
         O_RDONLY => options.read(true),
         O_WRONLY => options.write(true),
@@ -965,6 +968,52 @@ pub fn sys_fcntl(
         F_GETOWN => {
             let f = get_file_like(fd)?;
             Ok(f.owner()? as _)
+        }
+        F_SETLEASE | F_GETLEASE => {
+            use ax_fs_ng::file::LeaseKind;
+            use starry_signal::{SignalInfo, Signo};
+            let file = File::from_fd(fd)?;
+            let inner = file.inner();
+            if inner.is_path() {
+                return Err(StarryError::BadFileDescriptor);
+            }
+            if cmd as u32 == F_GETLEASE {
+                return Ok(match inner.lease() {
+                    Some(LeaseKind::Read) => F_RDLCK,
+                    Some(LeaseKind::Write) => F_WRLCK,
+                    None => F_UNLCK,
+                } as isize);
+            }
+            let loc = inner.location();
+            if loc.node_type() != NodeType::RegularFile {
+                return Err(StarryError::InvalidInput);
+            }
+            let cred = current.as_thread().cred();
+            if loc.metadata()?.uid != cred.fsuid && !cred.has_cap(CAP_LEASE) {
+                return Err(StarryError::PermissionDenied);
+            }
+            let kind = match arg as u32 {
+                F_RDLCK => LeaseKind::Read,
+                F_WRLCK => LeaseKind::Write,
+                F_UNLCK => {
+                    inner.set_lease(None)?;
+                    return Ok(0);
+                }
+                _ => return Err(StarryError::InvalidInput),
+            };
+            let owner = Arc::downgrade(&current.as_thread().proc_data);
+            inner.set_lease(Some((
+                kind,
+                Arc::new(move || {
+                    if let Some(process) = owner.upgrade() {
+                        let _ = crate::task::send_signal_to_process_data(
+                            &process,
+                            Some(SignalInfo::new_kernel(Signo::SIGIO)),
+                        );
+                    }
+                }),
+            )))?;
+            Ok(0)
         }
         F_GETPIPE_SZ => {
             let pipe = Pipe::from_fd(fd)?;

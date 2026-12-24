@@ -21,6 +21,7 @@ pub use backend::FileBackend;
 
 /// Provides `std::fs::File`-like interface.
 pub struct File {
+    pub(super) description: Option<super::lease::Description>,
     pub(super) write_access: Option<Arc<WriteAccess>>,
     inner: FileBackend,
     flags: AtomicU8,
@@ -46,12 +47,29 @@ impl File {
             Some(Mutex::new(0))
         };
         Self {
+            description: None,
             write_access: None,
             inner,
             flags: AtomicU8::new(flags.bits()),
             position,
             access_flags: AtomicU8::new(0),
         }
+    }
+
+    /// Current advisory lease for this open description.
+    pub fn lease(&self) -> Option<super::LeaseKind> {
+        self.description.as_ref()?.get()
+    }
+
+    /// Change or release a lease. The notifier must not retain this file.
+    pub fn set_lease(
+        &self,
+        lease: Option<(super::LeaseKind, Arc<dyn Fn() + Send + Sync>)>,
+    ) -> VfsResult<()> {
+        self.description
+            .as_ref()
+            .ok_or(VfsError::InvalidInput)?
+            .set(lease)
     }
 
     /// Returns the writer lease retained by this open file description.
