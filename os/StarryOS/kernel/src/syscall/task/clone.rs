@@ -538,6 +538,15 @@ impl CloneArgs {
         #[cfg(feature = "venuos-fault-metrics")]
         let fd_fs_timer = Timer::start();
         let mut scope = Scope::new();
+        let priority = curr_thread.clone_scope_item(&super::schedule::IO_PRIORITY);
+        let io = &super::schedule::IO_PRIORITY;
+        if flags.contains(CloneFlags::IO) {
+            *io.scope_mut(&mut scope) = priority;
+        } else {
+            use core::sync::atomic::Ordering;
+            io.scope_mut(&mut scope)
+                .store(priority.load(Ordering::Acquire), Ordering::Relaxed);
+        }
         #[cfg(feature = "venuos-fault-metrics")]
         let fd_table_timer = Timer::start();
         let current_fd_table = crate::file::current_fd_table();

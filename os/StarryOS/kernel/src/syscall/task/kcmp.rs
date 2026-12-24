@@ -16,6 +16,7 @@ const KCMP_VM: u32 = 1;
 const KCMP_FILES: u32 = 2;
 const KCMP_FS: u32 = 3;
 const KCMP_SIGHAND: u32 = 4;
+const KCMP_IO: u32 = 5;
 
 /// PTRACE_MODE_READ_REALCREDS. A signal permission check alone does not
 /// authorize observing a different process's file table.
@@ -121,6 +122,11 @@ pub fn sys_kcmp(
             &ta.proc_data.signal.actions(),
             &tb.proc_data.signal.actions(),
         ),
+        KCMP_IO => {
+            let a = ta.clone_scope_item(&super::schedule::IO_PRIORITY);
+            let b = tb.clone_scope_item(&super::schedule::IO_PRIORITY);
+            compare_arc(kind, &a, &b)
+        }
         _ => return Err(StarryError::InvalidInput),
     })
 }

@@ -1,4 +1,5 @@
 use alloc::{sync::Arc, vec, vec::Vec};
+use core::sync::atomic::{AtomicU32, Ordering};
 
 use ax_runtime::hal::{self, time::TimeValue};
 use ax_std::os::arceos::task as scheduler;
@@ -28,6 +29,96 @@ use crate::{
     },
     time::{ClockDeadline, TimeValueLike},
 };
+
+scope_local::scope_local! {
+    /// Per-task Linux I/O context. CLONE_IO shares priority changes.
+    pub static IO_PRIORITY: Arc<AtomicU32> = Arc::new(AtomicU32::new(0));
+}
+
+fn io_targets(
+    current: &UserTaskRef,
+    which: u32,
+    who: u32,
+) -> crate::StarryResult<Vec<UserTaskRef>> {
+    let view = current_pid_view(current);
+    let targets: Vec<_> = match which {
+        1 => vec![priority_process_task(current, who)?],
+        2 => {
+            let group = if who == 0 {
+                current.as_thread().proc_data.proc.group()
+            } else {
+                view.resolve_group(PgidNumber::try_from(who)?)?
+            };
+            tasks_for_processes(
+                processes()
+                    .into_iter()
+                    .filter(|p| Arc::ptr_eq(&group, &p.proc.group())),
+            )
+        }
+        3 => {
+            let uid = if who == 0 {
+                current.as_thread().cred().uid
+            } else {
+                who
+            };
+            tasks_for_processes(processes())
+                .into_iter()
+                .filter(|t| {
+                    t.as_thread().cred().uid == uid
+                        && view.visible_number(&t.as_thread().pid_identity()).is_some()
+                })
+                .collect()
+        }
+        _ => return Err(StarryError::InvalidInput),
+    };
+    if targets.is_empty() {
+        return Err(StarryError::NoSuchProcess);
+    }
+    Ok(targets)
+}
+
+pub fn sys_ioprio_get(current: &UserTaskRef, which: u32, who: u32) -> crate::StarryResult<isize> {
+    let best = io_targets(current, which, who)?
+        .into_iter()
+        .map(|t| {
+            t.as_thread()
+                .clone_scope_item(&IO_PRIORITY)
+                .load(Ordering::Acquire)
+        })
+        .min_by_key(|v| if *v == 0 { (2 << 13) | 4 } else { *v })
+        .ok_or(StarryError::NoSuchProcess)?;
+    Ok(best as isize)
+}
+
+pub fn sys_ioprio_set(
+    current: &UserTaskRef,
+    which: u32,
+    who: u32,
+    value: u32,
+) -> crate::StarryResult<isize> {
+    let caller = current.as_thread().cred();
+    let class = value >> 13;
+    let level = value & 0x1fff;
+    match class {
+        0 if level == 0 => {}
+        1 if !caller.has_cap_sys_admin() && !caller.has_cap_sys_nice() => {
+            return Err(StarryError::OperationNotPermitted);
+        }
+        1 | 2 if level < 8 => {}
+        3 => {}
+        _ => return Err(StarryError::InvalidInput),
+    }
+    for target in io_targets(current, which, who)? {
+        let thread = target.as_thread();
+        if !setpriority_cred_matches(&caller, &thread.cred()) && !caller.has_cap_sys_nice() {
+            return Err(StarryError::OperationNotPermitted);
+        }
+        thread
+            .clone_scope_item(&IO_PRIORITY)
+            .store(value, Ordering::Release);
+    }
+    Ok(0)
+}
 
 #[repr(C)]
 #[derive(Copy, Clone, Pod, Zeroable)]

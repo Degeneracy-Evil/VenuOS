@@ -1184,6 +1184,13 @@ pub fn handle_syscall(
         Sysno::rt_sigsuspend => {
             sys_rt_sigsuspend(current, uctx, uctx.arg0() as _, uctx.arg1() as _)
         }
+        Sysno::ioprio_get => sys_ioprio_get(current, uctx.arg0() as _, uctx.arg1() as _),
+        Sysno::ioprio_set => sys_ioprio_set(
+            current,
+            uctx.arg0() as _,
+            uctx.arg1() as _,
+            uctx.arg2() as _,
+        ),
         Sysno::kcmp => sys_kcmp(
             current,
             uctx.arg0() as _,
