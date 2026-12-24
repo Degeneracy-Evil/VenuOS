@@ -1,4 +1,10 @@
-use alloc::{borrow::Cow, boxed::Box, collections::VecDeque, format, sync::Arc};
+use alloc::{
+    borrow::Cow,
+    boxed::Box,
+    collections::{BTreeMap, VecDeque},
+    format,
+    sync::Arc,
+};
 use core::{
     mem,
     sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
@@ -555,7 +561,54 @@ struct Shared {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct PipeReadiness(u64);
 
+// Charge the creator once per underlying pipe, including FIFO channels.
+// File descriptor clones and /proc/self/fd reopens share the same charge.
+static PIPE_PAGES: Mutex<BTreeMap<u32, usize>> = Mutex::new(BTreeMap::new());
+static PIPE_SOFT: AtomicUsize = AtomicUsize::new(16384);
+static PIPE_HARD: AtomicUsize = AtomicUsize::new(0);
+
+struct PipeCharge {
+    uid: u32,
+    pages: usize,
+}
+
+impl PipeCharge {
+    fn change(&mut self, mut pages: usize, privileged: bool) -> StarryResult<()> {
+        let mut users = PIPE_PAGES.lock();
+        let other = users.get(&self.uid).copied().unwrap_or_default() - self.pages;
+        if !privileged && pages > self.pages {
+            let soft = PIPE_SOFT.load(Ordering::Relaxed);
+            let hard = PIPE_HARD.load(Ordering::Relaxed);
+            if soft != 0 && other.saturating_add(pages) > soft {
+                if self.pages != 0 {
+                    return Err(StarryError::OperationNotPermitted);
+                }
+                // A two-page minimum lets a second producer make progress
+                // while the first buffer is only partially consumed.
+                pages = pages.min(2);
+            }
+            if hard != 0 && other.saturating_add(pages) > hard {
+                return Err(StarryError::OperationNotPermitted);
+            }
+        }
+        if other + pages == 0 {
+            users.remove(&self.uid);
+        } else {
+            users.insert(self.uid, other + pages);
+        }
+        self.pages = pages;
+        Ok(())
+    }
+}
+
+impl Drop for PipeCharge {
+    fn drop(&mut self) {
+        let _ = self.change(0, true);
+    }
+}
+
 struct PipeState {
+    charge: PipeCharge,
     buffer: HeapRb<u8>,
     buffers: VecDeque<PipeBuffer>,
     readers: usize,
@@ -693,19 +746,23 @@ impl PipeReadiness {
 }
 
 impl PipeState {
-    fn empty(privileged: bool) -> Self {
-        Self {
-            buffer: HeapRb::new(if privileged {
-                RING_BUFFER_INIT_SIZE
-            } else {
-                RING_BUFFER_INIT_SIZE.min(Pipe::max_size())
-            }),
+    fn empty(uid: u32, privileged: bool) -> StarryResult<Self> {
+        let mut charge = PipeCharge { uid, pages: 0 };
+        let size = if privileged {
+            RING_BUFFER_INIT_SIZE
+        } else {
+            RING_BUFFER_INIT_SIZE.min(Pipe::max_size())
+        };
+        charge.change(size / PIPE_BUF, privileged)?;
+        Ok(Self {
+            buffer: HeapRb::try_new(charge.pages * PIPE_BUF).map_err(|_| StarryError::NoMemory)?,
+            charge,
             buffers: VecDeque::new(),
             readers: 0,
             writers: 0,
             reader_generation: 0,
             writer_generation: 0,
-        }
+        })
     }
 
     fn add_endpoint(&mut self, access: PipeAccess) {
@@ -875,11 +932,18 @@ impl Drop for Pipe {
 impl Pipe {
     #[cfg(test)]
     pub fn new() -> (Pipe, Pipe) {
-        Self::new_for_user(false)
+        Self::new_for_user(0, true).unwrap()
     }
 
-    pub(crate) fn new_for_user(privileged: bool) -> (Pipe, Pipe) {
-        let mut state = PipeState::empty(privileged);
+    pub(crate) fn page_limits() -> [(&'static str, &'static AtomicUsize); 2] {
+        [
+            ("pipe-user-pages-soft", &PIPE_SOFT),
+            ("pipe-user-pages-hard", &PIPE_HARD),
+        ]
+    }
+
+    pub(crate) fn new_for_user(uid: u32, privileged: bool) -> StarryResult<(Pipe, Pipe)> {
+        let mut state = PipeState::empty(uid, privileged)?;
         state.add_endpoint(PipeAccess::ReadWrite);
         let shared = Arc::new(Shared::new(state));
         let read_end = Pipe {
@@ -898,7 +962,7 @@ impl Pipe {
             non_blocking: AtomicBool::new(false),
             named: None,
         };
-        (read_end, write_end)
+        Ok((read_end, write_end))
     }
 
     /// Opens another file description for the same pipe endpoint.
@@ -950,10 +1014,15 @@ impl Pipe {
     }
 
     pub fn resize(&self, new_size: usize) -> StarryResult<()> {
-        self.resize_with_limit(new_size, RING_BUFFER_MAX_SIZE)
+        self.resize_with_limit(new_size, RING_BUFFER_MAX_SIZE, true)
     }
 
-    pub(crate) fn resize_with_limit(&self, new_size: usize, limit: usize) -> StarryResult<()> {
+    pub(crate) fn resize_with_limit(
+        &self,
+        new_size: usize,
+        limit: usize,
+        privileged: bool,
+    ) -> StarryResult<()> {
         let new_size = rounded_pipe_size(new_size)?;
 
         let expanded = self.shared.update_state(|state| -> StarryResult<bool> {
@@ -967,10 +1036,9 @@ impl Pipe {
             if new_size / PIPE_BUF < state.buffers.len() {
                 return Err(StarryError::ResourceBusy);
             }
-            let old_buffer = mem::replace(
-                &mut state.buffer,
-                HeapRb::try_new(new_size).map_err(|_| StarryError::NoMemory)?,
-            );
+            let buffer = HeapRb::try_new(new_size).map_err(|_| StarryError::NoMemory)?;
+            state.charge.change(new_size / PIPE_BUF, privileged)?;
+            let old_buffer = mem::replace(&mut state.buffer, buffer);
             let (left, right) = old_buffer.as_slices();
             let copied = state.buffer.push_slice(left) + state.buffer.push_slice(right);
             debug_assert_eq!(copied, left.len() + right.len());

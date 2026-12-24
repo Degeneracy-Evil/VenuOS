@@ -32,8 +32,11 @@ pub fn sys_pipe2(
     })?;
 
     let cloexec = flags.contains(PipeFlags::CLOEXEC);
-    let (read_end, write_end) =
-        Pipe::new_for_user(current.as_thread().cred().has_cap_sys_resource());
+    let cred = current.as_thread().cred();
+    let (read_end, write_end) = Pipe::new_for_user(
+        cred.uid,
+        cred.has_cap_sys_resource() || cred.has_cap_sys_admin(),
+    )?;
     write_end.set_packet_mode(flags.contains(PipeFlags::DIRECT));
     if flags.contains(PipeFlags::NONBLOCK) {
         read_end.set_nonblocking(true)?;

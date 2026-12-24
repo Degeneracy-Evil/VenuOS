@@ -2659,6 +2659,44 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                 "core_pattern",
                 SimpleFile::new_regular(fs.clone(), || Ok("core.%p\n")),
             );
+            kernel.add(
+                "printk",
+                SimpleFile::new_sysctl(
+                    fs.clone(),
+                    RwFile::new(|req| match req {
+                        SimpleFileOperation::Read => {
+                            let [console, default, minimum, boot] = crate::syscall::printk_levels();
+                            Ok(Some(
+                                format!("{console}\t{default}\t{minimum}\t{boot}\n").into_bytes(),
+                            ))
+                        }
+                        SimpleFileOperation::Write(data) => {
+                            let user = current_user_task();
+                            let thread = user.as_thread();
+                            if !thread.cred().has_cap_sys_admin()
+                                || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+                            {
+                                return Err(VfsError::OperationNotPermitted);
+                            }
+                            let mut levels = heapless::Vec::<usize, 4>::new();
+                            for part in core::str::from_utf8(data)
+                                .map_err(|_| VfsError::InvalidInput)?
+                                .split_whitespace()
+                            {
+                                let n = part.parse::<u8>().map_err(|_| VfsError::InvalidInput)?;
+                                levels
+                                    .push(n as usize)
+                                    .map_err(|_| VfsError::InvalidInput)?;
+                            }
+                            if levels.is_empty() {
+                                return Err(VfsError::InvalidInput);
+                            }
+                            crate::syscall::set_printk_levels(&levels);
+                            Ok(None)
+                        }
+                    }),
+                ),
+            );
             kernel.add("pid_max", unsupported_limit_sysctl_file(&fs, "32768\n"));
             kernel.add(
                 "ns_last_pid",
@@ -2752,6 +2790,35 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         // /proc/sys/fs — file-descriptor limits some servers read to size tables.
         sys.add("fs", {
             let mut fs_sys = DirMapping::new();
+            let page_limit_file = |value: &'static core::sync::atomic::AtomicUsize| {
+                SimpleFile::new_sysctl(
+                    fs.clone(),
+                    RwFile::new(move |req| match req {
+                        SimpleFileOperation::Read => Ok(Some(
+                            format!("{}\n", value.load(Ordering::Relaxed)).into_bytes(),
+                        )),
+                        SimpleFileOperation::Write(data) => {
+                            let user = current_user_task();
+                            let thread = user.as_thread();
+                            if !thread.cred().has_cap_sys_admin()
+                                || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+                            {
+                                return Err(VfsError::OperationNotPermitted);
+                            }
+                            let n = core::str::from_utf8(data)
+                                .ok()
+                                .and_then(|s| s.trim().parse::<usize>().ok())
+                                .filter(|v| *v <= i32::MAX as usize)
+                                .ok_or(VfsError::InvalidInput)?;
+                            value.store(n, Ordering::Relaxed);
+                            Ok(None)
+                        }
+                    }),
+                )
+            };
+            for (name, value) in crate::file::Pipe::page_limits() {
+                fs_sys.add(name, page_limit_file(value));
+            }
             fs_sys.add("inotify", {
                 use crate::file::inotify::{
                     MAX_QUEUED_EVENTS, MAX_USER_INSTANCES, MAX_USER_WATCHES,
@@ -2762,36 +2829,7 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                     ("max_user_watches", &MAX_USER_WATCHES),
                     ("max_queued_events", &MAX_QUEUED_EVENTS),
                 ] {
-                    dir.add(
-                        name,
-                        SimpleFile::new_sysctl(
-                            fs.clone(),
-                            RwFile::new(move |req| match req {
-                                SimpleFileOperation::Read => Ok(Some(
-                                    format!("{}\n", value.load(Ordering::Relaxed)).into_bytes(),
-                                )),
-                                SimpleFileOperation::Write(data) => {
-                                    let user = current_user_task();
-                                    let thread = user.as_thread();
-                                    if !thread.cred().has_cap_sys_admin()
-                                        || !thread
-                                            .proc_data
-                                            .namespace_snapshot()
-                                            .in_initial_user_ns()
-                                    {
-                                        return Err(VfsError::OperationNotPermitted);
-                                    }
-                                    let n = core::str::from_utf8(data)
-                                        .ok()
-                                        .and_then(|s| s.trim().parse::<usize>().ok())
-                                        .filter(|v| *v <= i32::MAX as usize)
-                                        .ok_or(VfsError::InvalidInput)?;
-                                    value.store(n, Ordering::Relaxed);
-                                    Ok(None)
-                                }
-                            }),
-                        ),
-                    );
+                    dir.add(name, page_limit_file(value));
                 }
                 SimpleDir::new_maker(fs.clone(), Arc::new(dir))
             });

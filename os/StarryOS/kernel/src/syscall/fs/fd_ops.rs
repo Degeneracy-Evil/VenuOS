@@ -1136,7 +1136,11 @@ pub fn sys_fcntl(
             if current.as_thread().cred().has_cap_sys_resource() {
                 set_pipe_size(&pipe, arg)
             } else {
-                pipe.resize_with_limit(arg, Pipe::max_size())?;
+                pipe.resize_with_limit(
+                    arg,
+                    Pipe::max_size(),
+                    current.as_thread().cred().has_cap_sys_admin(),
+                )?;
                 Ok(pipe.capacity() as _)
             }
         }

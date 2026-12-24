@@ -82,7 +82,7 @@ const LINUX_REBOOT_CMD_POWER_OFF: u32 = 0x4321_fedc;
 struct SyslogState {
     buffer: HeapRb<u8>,
     console_enabled: bool,
-    console_level: usize,
+    console_levels: [usize; 4],
 }
 
 impl SyslogState {
@@ -92,7 +92,7 @@ impl SyslogState {
         Self {
             buffer,
             console_enabled: true,
-            console_level: 7,
+            console_levels: [7, 4, 1, 7],
         }
     }
 
@@ -137,6 +137,21 @@ impl SyslogState {
 
 static SYSLOG_STATE: LazyLock<Mutex<SyslogState>> =
     LazyLock::new(|| Mutex::new(SyslogState::new()));
+
+pub(crate) fn printk_levels() -> [usize; 4] {
+    let state = SYSLOG_STATE.lock();
+    let mut levels = state.console_levels;
+    if !state.console_enabled {
+        levels[0] = levels[2];
+    }
+    levels
+}
+
+pub(crate) fn set_printk_levels(levels: &[usize]) {
+    let mut state = SYSLOG_STATE.lock();
+    state.console_levels[..levels.len()].copy_from_slice(levels);
+    state.console_enabled = true;
+}
 
 pub fn sys_reboot(
     current: &crate::task::UserTaskRef,
@@ -968,9 +983,9 @@ pub fn sys_syslog(
                 return Err(StarryError::InvalidInput);
             }
             let mut state = SYSLOG_STATE.lock();
-            let old_level = state.console_level;
-            state.console_level = len as usize;
-            Ok(old_level as isize)
+            state.console_levels[0] = (len as usize).max(state.console_levels[2]);
+            state.console_enabled = true;
+            Ok(0)
         }
         SYSLOG_ACTION_SIZE_UNREAD => {
             require_syslog_privilege(current)?;

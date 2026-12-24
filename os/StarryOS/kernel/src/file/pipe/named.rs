@@ -90,9 +90,11 @@ impl Pipe {
                 if access == PipeAccess::Write && nonblocking {
                     return Err(StarryError::NoSuchDeviceOrAddress);
                 }
+                let cred = task.as_thread().cred();
                 let shared = Arc::new(Shared::new(PipeState::empty(
-                    task.as_thread().cred().has_cap_sys_resource(),
-                )));
+                    cred.uid,
+                    cred.has_cap_sys_resource() || cred.has_cap_sys_admin(),
+                )?));
                 registry.channels.insert(key, Arc::downgrade(&shared));
                 shared
             }
