@@ -345,7 +345,11 @@ impl Mountpoint {
                 propagated.join_shared_group_locked(child);
             }
             Self::attach_child(&target_parent, location, &propagated)?;
-            let mut resolved = target_parent.root_location();
+            let mut resolved = if path_components.is_empty() {
+                target_parent.effective_mountpoint().root_location()
+            } else {
+                target_parent.root_location()
+            };
             for component in &path_components {
                 resolved = resolved.lookup_no_follow(component)?;
             }

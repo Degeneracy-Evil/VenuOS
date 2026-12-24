@@ -85,7 +85,7 @@ pub fn sys_lstat(
     sys_fstatat(current, AT_FDCWD, path, statbuf, AT_SYMLINK_NOFOLLOW)
 }
 
-fn lookup_stat(
+pub(super) fn lookup_stat(
     current: &crate::task::UserTaskRef,
     dirfd: i32,
     path: Option<&str>,
@@ -96,9 +96,13 @@ fn lookup_stat(
     }
     let cred = current.as_thread().cred();
     let credentials = super::mutation_credentials(&cred);
-    resolve_at_checked(dirfd, path, flags, |dir| {
+    let resolved = resolve_at_checked(dirfd, path, flags, |dir| {
         FsContext::check_permission(dir, &credentials, axfs_ng_vfs::NodePermission::OTHER_EXEC)
-    })
+    })?;
+    if let ResolveAtResult::File(location) = &resolved {
+        location.mountpoint().clear_expired();
+    }
+    Ok(resolved)
 }
 
 pub fn sys_fstatat(
@@ -240,6 +244,9 @@ pub fn sys_faccessat2(
         let metadata = metadata_to_kstat(&directory.metadata()?);
         check_dac_access(&cred, &metadata, X_OK).map_err(axfs_ng_vfs::VfsError::from)
     })?;
+    if let ResolveAtResult::File(location) = &file {
+        location.mountpoint().clear_expired();
+    }
     if mode == 0 {
         return Ok(0);
     }

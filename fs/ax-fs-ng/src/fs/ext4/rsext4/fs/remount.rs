@@ -29,22 +29,24 @@ impl Ext4Filesystem {
         if !previous.readonly {
             return Ok(());
         }
-        let permissions = self
-            .permissions
-            .as_ref()
-            .ok_or(VfsError::PermissionDenied)?;
-        permissions
-            .restore_read_write()
-            .map_err(|error| match error {
-                crate::BlockError::Unsupported => VfsError::PermissionDenied,
-                error => crate::block_error_to_vfs_error(error),
-            })?;
+        if let Some(permissions) = &self.permissions {
+            permissions
+                .restore_read_write()
+                .map_err(|error| match error {
+                    crate::BlockError::Unsupported => VfsError::PermissionDenied,
+                    error => crate::block_error_to_vfs_error(error),
+                })?;
+        } else if !self.writable_image {
+            return Err(VfsError::PermissionDenied);
+        }
         let mut writable = previous;
         writable.readonly = false;
         if let Err(error) = state.ext4.remount(writable) {
-            permissions
-                .restrict_read_only()
-                .map_err(crate::block_error_to_vfs_error)?;
+            if let Some(permissions) = &self.permissions {
+                permissions
+                    .restrict_read_only()
+                    .map_err(crate::block_error_to_vfs_error)?;
+            }
             return Err(into_vfs_err(error));
         }
         let needs_mmp = state.ext4.mmp_refresh_interval().is_some();
@@ -57,9 +59,11 @@ impl Ext4Filesystem {
                 self.lock().ext4.report_mmp_runtime_failure(cause);
                 log::error!("ext4 remount rollback failed: {cause}");
             }
-            permissions
-                .restrict_read_only()
-                .map_err(crate::block_error_to_vfs_error)?;
+            if let Some(permissions) = &self.permissions {
+                permissions
+                    .restrict_read_only()
+                    .map_err(crate::block_error_to_vfs_error)?;
+            }
             return Err(error);
         }
         Ok(())

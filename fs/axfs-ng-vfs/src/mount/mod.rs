@@ -334,6 +334,7 @@ impl Mountpoint {
         if state.normally_unmounted {
             return Err(VfsError::NotFound);
         }
+        self.clear_expired();
         state.users += 1;
         Ok(MountUseGuard {
             mountpoint: self.clone(),
@@ -433,9 +434,28 @@ impl Mountpoint {
     }
 
     fn bind(source: &Location, location_in_parent: Location, recursive: bool) -> Arc<Self> {
+        Self::clone_subtree(source, Some(location_in_parent), recursive)
+    }
+
+    /// Clone the selected directory and optional submounts without publishing
+    /// them into the source namespace. The returned root has no parent.
+    pub fn detached_bind(source: &Location, recursive: bool) -> VfsResult<Arc<Self>> {
+        let _topology = MOUNT_TOPOLOGY_MUTATION.lock();
+        if source.mountpoint().is_unbindable() {
+            return Err(VfsError::InvalidInput);
+        }
+        source.check_is_dir()?;
+        Ok(Self::clone_subtree(source, None, recursive))
+    }
+
+    fn clone_subtree(
+        source: &Location,
+        location_in_parent: Option<Location>,
+        recursive: bool,
+    ) -> Arc<Self> {
         let result = Self::new_with_root_and_source(
             source.entry.clone(),
-            Some(location_in_parent),
+            location_in_parent,
             source.mountpoint.device(),
             source.mountpoint.source.clone(),
             source.mountpoint.filesystem_state.clone(),
@@ -1339,6 +1359,9 @@ impl Location {
             .children
             .lock()
             .insert(self.entry.key(), result.clone());
+        if self.mountpoint.is_shared() && self.entry.is_dir() {
+            Mountpoint::propagate_new_child(self.mountpoint(), self, &result)?;
+        }
         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
         Ok(result)
     }

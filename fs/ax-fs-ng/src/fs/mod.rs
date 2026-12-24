@@ -58,11 +58,16 @@ pub fn new_from_handle(
 pub fn new_from_file<L: Send + 'static>(
     backend: crate::file::FileBackend,
     read_only: bool,
+    device_readonly: bool,
     lease: L,
 ) -> VfsResult<Filesystem> {
-    let device = crate::block::file_image::FileImageDevice::new(backend, read_only, lease)?;
+    let device = crate::block::file_image::FileImageDevice::new(backend, device_readonly, lease)?;
     let region = BlockRegion::from_num_blocks(device.num_blocks());
-    new_ext4(Box::new(device), region)
+    if read_only {
+        ext4::Ext4Filesystem::new_with_access(Box::new(device), region, true, None)
+    } else {
+        ext4::Ext4Filesystem::new(Box::new(device), region)
+    }
 }
 
 #[cfg(any(feature = "ext4", feature = "fat"))]
@@ -162,11 +167,6 @@ pub(crate) fn new_from_handle_with_kind_readonly(
     _readonly: bool,
 ) -> VfsResult<Filesystem> {
     Err(axfs_ng_vfs::VfsError::OperationNotSupported)
-}
-
-#[cfg(all(feature = "ext4", feature = "vfs"))]
-fn new_ext4(dev: Box<dyn FsBlockDevice>, region: BlockRegion) -> VfsResult<Filesystem> {
-    ext4::Ext4Filesystem::new(dev, region)
 }
 
 #[cfg(feature = "fat")]

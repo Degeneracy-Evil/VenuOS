@@ -167,6 +167,7 @@ pub struct Ext4Filesystem {
     mount_lease: Mutex<Weak<Ext4MountLease>>,
     /// Original device grant retained for checked read-only-to-writable remounts.
     permissions: Option<ax_block::access::VolumePermissions>,
+    writable_image: bool,
 }
 
 struct Ext4MountLease {
@@ -235,6 +236,9 @@ impl Ext4Filesystem {
         readonly: bool,
         permissions: Option<ax_block::access::VolumePermissions>,
     ) -> VfsResult<Filesystem> {
+        // A loop image has no physical-volume grant to upgrade. Only
+        // allow promotion when the backing handle is itself writable.
+        let writable_image = readonly && permissions.is_none() && !dev.is_read_only();
         let identity = mmp_identity_for_region(dev.name(), region);
         let disk = Ext4Disk::new(dev, region).map_err(into_vfs_err)?;
         let services =
@@ -263,18 +267,19 @@ impl Ext4Filesystem {
                 .restrict_read_only()
                 .map_err(crate::block_error_to_vfs_error)?;
         }
-        Self::from_mounted_with_permissions(ext4, permissions)
+        Self::from_mounted_with_permissions(ext4, permissions, writable_image)
     }
 
     /// Publishes the already recovered owner without opening another mount.
     pub(crate) fn from_mounted(ext4: MountedExt4) -> VfsResult<Filesystem> {
-        Self::from_mounted_with_permissions(ext4, None)
+        Self::from_mounted_with_permissions(ext4, None, false)
     }
 
     /// Retains the original grant without creating a second device owner.
     fn from_mounted_with_permissions(
         mut ext4: MountedExt4,
         permissions: Option<ax_block::access::VolumePermissions>,
+        writable_image: bool,
     ) -> VfsResult<Filesystem> {
         let background_writeback = Self::configure_writeback(&mut ext4)?;
         let inode_metadata = ext4.inode_metadata_reader();
@@ -298,6 +303,7 @@ impl Ext4Filesystem {
             root_dir: Mutex::new(None),
             mount_lease: Mutex::new(Weak::new()),
             permissions,
+            writable_image,
         });
         if fs.lock().ext4.mmp_refresh_interval().is_some()
             && let Err(error) = fs.start_mmp_worker()
