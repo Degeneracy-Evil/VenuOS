@@ -1284,6 +1284,20 @@ pub fn validate_name(name: &str) -> StarryResult<&str> {
 }
 
 impl MqNamespace {
+    pub(crate) fn unlink(&self, key: &str, fsuid: u32, can_fowner: bool) -> StarryResult<()> {
+        let mut registry = self.registry.lock();
+        let Some(queue) = registry.get(key) else {
+            return Err(Errno::ENOENT.into());
+        };
+        // `check_sticky`: owner of victim, owner of the sticky dir (mqueuefs root,
+        // uid 0), or CAP_FOWNER.
+        if fsuid != queue.uid() && fsuid != 0 && !can_fowner {
+            return Err(Errno::EPERM.into());
+        }
+        registry.remove(key);
+        Ok(())
+    }
+
     /// Iterate registry entries (used by `/dev/mqueue`). The leading `/` is
     /// stripped, matching the filenames Linux exposes under the mqueuefs mount.
     pub(crate) fn registry_names(&self) -> Vec<String> {

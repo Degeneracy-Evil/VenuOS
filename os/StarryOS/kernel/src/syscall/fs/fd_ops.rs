@@ -95,6 +95,12 @@ fn add_to_fd(
             if flags & O_PATH != 0 {
                 return add_file_like(Arc::new(File::new(file, flags)), flags & O_CLOEXEC != 0);
             }
+            if let Ok(simple) = file.location().entry().downcast::<crate::pseudofs::SimpleFile>()
+                && let Some(queue) = simple.message_queue()
+            {
+                let desc = crate::ipc::mqueue::MqDescriptor::new(queue, flags);
+                return add_file_like(Arc::new(desc), flags & O_CLOEXEC != 0);
+            }
             if file.location().node_type() == NodeType::Fifo {
                 let reservation = crate::file::FileDescriptorReservation::new()?;
                 let pipe = Pipe::open_fifo(current, file, flags)?;

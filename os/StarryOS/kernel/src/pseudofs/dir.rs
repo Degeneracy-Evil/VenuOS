@@ -25,6 +25,27 @@ pub trait SimpleDirOps: Send + Sync + 'static {
     /// Look up a child directory or file by name.
     fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux>;
 
+    /// Mode for a newly instantiated directory.
+    fn directory_mode(&self) -> u16 {
+        0o755
+    }
+
+    /// Mutable pseudo filesystems may create regular files backed by live objects.
+    fn create_file(
+        &self,
+        _name: &str,
+        _mode: NodePermission,
+        _uid: u32,
+        _gid: u32,
+    ) -> VfsResult<NodeOpsMux> {
+        Err(VfsError::OperationNotPermitted)
+    }
+
+    /// Remove a previously named object.
+    fn unlink_file(&self, _name: &str) -> VfsResult<()> {
+        Err(VfsError::OperationNotPermitted)
+    }
+
     /// Check if the directory is cacheable.
     ///
     /// See [`DirNodeOps::is_cacheable`].
@@ -148,6 +169,19 @@ impl<O: SimpleDirOps> SimpleDir<O> {
         &self.ops
     }
 
+    fn make_entry(&self, name: &str, ops: NodeOpsMux) -> VfsResult<DirEntry> {
+        let reference = Reference::new(self.this.upgrade(), name.to_owned());
+        Ok(match ops {
+            NodeOpsMux::Dir(maker) => {
+                DirEntry::new_dir(|this| DirNode::new(maker(this)), reference)
+            }
+            NodeOpsMux::File(ops) => {
+                let node_type = ops.metadata()?.node_type;
+                DirEntry::new_file(FileNode::new(ops.clone()), node_type, reference)
+            }
+        })
+    }
+
     /// Create a [`DirMaker`] from given directory operations.
     pub fn new_maker(fs: Arc<SimpleFs>, ops: Arc<O>) -> DirMaker {
         Arc::new(move |this| {
@@ -155,7 +189,7 @@ impl<O: SimpleDirOps> SimpleDir<O> {
                 SimpleFsNode::new(
                     fs.clone(),
                     NodeType::Directory,
-                    NodePermission::from_bits_truncate(0o755),
+                    NodePermission::from_bits_truncate(ops.directory_mode()),
                 ),
                 ops.clone(),
                 this,
@@ -219,16 +253,7 @@ impl<O: SimpleDirOps> DirNodeOps for SimpleDir<O> {
 
     fn lookup(&self, name: &str) -> VfsResult<DirEntry> {
         let ops = self.ops.lookup_child(name)?;
-        let reference = Reference::new(self.this.upgrade(), name.to_owned());
-        Ok(match ops {
-            NodeOpsMux::Dir(maker) => {
-                DirEntry::new_dir(|this| DirNode::new(maker(this)), reference)
-            }
-            NodeOpsMux::File(ops) => {
-                let node_type = ops.metadata()?.node_type;
-                DirEntry::new_file(FileNode::new(ops.clone()), node_type, reference)
-            }
-        })
+        self.make_entry(name, ops)
     }
 
     fn is_cacheable(&self) -> bool {
@@ -241,13 +266,16 @@ impl<O: SimpleDirOps> DirNodeOps for SimpleDir<O> {
 
     fn create(
         &self,
-        _name: &str,
-        _node_type: NodeType,
-        _permission: NodePermission,
-        _uid: u32,
-        _gid: u32,
+        name: &str,
+        node_type: NodeType,
+        permission: NodePermission,
+        uid: u32,
+        gid: u32,
     ) -> VfsResult<DirEntry> {
-        Err(VfsError::OperationNotPermitted)
+        if node_type != NodeType::RegularFile {
+            return Err(VfsError::OperationNotPermitted);
+        }
+        self.make_entry(name, self.ops.create_file(name, permission, uid, gid)?)
     }
 
     fn create_symlink(
@@ -265,8 +293,11 @@ impl<O: SimpleDirOps> DirNodeOps for SimpleDir<O> {
         Err(VfsError::OperationNotPermitted)
     }
 
-    fn unlink(&self, _name: &str, _is_dir: bool) -> VfsResult<()> {
-        Err(VfsError::OperationNotPermitted)
+    fn unlink(&self, name: &str, is_dir: bool) -> VfsResult<()> {
+        if is_dir {
+            return Err(VfsError::OperationNotPermitted);
+        }
+        self.ops.unlink_file(name)
     }
 
     fn rename(

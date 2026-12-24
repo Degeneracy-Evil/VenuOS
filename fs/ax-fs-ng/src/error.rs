@@ -72,6 +72,7 @@ pub(crate) fn vfs_error_to_io_error(error: VfsError) -> IoError {
         // deadline flavor folds into the plain timeout here.
         VfsError::TimerExpired => IoError::TimedOut,
         VfsError::TooManyLinks => IoError::Io,
+        VfsError::TooManyOpenFiles => IoError::TooManyOpenFiles,
         VfsError::Unsupported => IoError::Unsupported,
         VfsError::OutOfRange | VfsError::ValueOverflow => IoError::OutOfRange,
         VfsError::WouldBlock => IoError::WouldBlock,

@@ -13,6 +13,10 @@ use crate::sync::Mutex;
 
 /// Operations for a simple file.
 pub trait SimpleFileOps: Send + Sync + 'static {
+    /// Queue backing this file, when opened via a mounted mqueuefs.
+    fn message_queue(&self) -> Option<Arc<crate::ipc::mqueue::MessageQueue>> {
+        None
+    }
     /// Reads all content in the file.
     fn read_all(&self) -> VfsResult<Cow<'_, [u8]>>;
     /// Replaces the file's content with `data`.
@@ -105,6 +109,10 @@ pub struct SimpleFile {
 }
 
 impl SimpleFile {
+    pub(crate) fn message_queue(&self) -> Option<Arc<crate::ipc::mqueue::MessageQueue>> {
+        self.ops.message_queue()
+    }
+
     /// Creates a simple file from given file operations.
     pub fn new(fs: Arc<SimpleFs>, ty: NodeType, ops: impl SimpleFileOps) -> Arc<Self> {
         let node = SimpleFsNode::new(fs, ty, NodePermission::default());
@@ -243,7 +251,7 @@ impl FileNodeOps for SimpleFile {
 
     fn set_len(&self, len: u64) -> VfsResult<()> {
         // Opening a proc control with O_TRUNC must not issue an empty command.
-        if self.scalar_sysctl && len == 0 {
+        if len == 0 && (self.scalar_sysctl || self.message_queue().is_some()) {
             return Ok(());
         }
         let data = self.ops.read_all()?;

@@ -238,16 +238,7 @@ pub fn sys_mq_unlink(
     let (fsuid, can_fowner) = (cred.fsuid, cred.has_cap_fowner());
 
     let namespace = MqNamespace::for_task(current);
-    let mut registry = namespace.registry.lock();
-    let Some(queue) = registry.get(&key) else {
-        return Err(Errno::ENOENT.into());
-    };
-    // `check_sticky`: owner of victim, owner of the sticky dir (mqueuefs root,
-    // uid 0), or CAP_FOWNER.
-    if fsuid != queue.uid() && fsuid != 0 && !can_fowner {
-        return Err(Errno::EPERM.into());
-    }
-    registry.remove(&key);
+    namespace.unlink(&key, fsuid, can_fowner)?;
     Ok(0)
 }
 

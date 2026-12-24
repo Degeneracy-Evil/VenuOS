@@ -89,7 +89,7 @@ fn namespace_vfs_error(error: axfs_ng_vfs::VfsError) -> ax_net::NetError {
         // Unix socket path operations never surface the deadline flavor
         // (DRM-only); fold it into the plain timeout at this edge.
         VfsError::TimerExpired => NetError::TimedOut,
-        VfsError::TooManyLinks => NetError::OperationNotSupported,
+        VfsError::TooManyLinks | VfsError::TooManyOpenFiles => NetError::OperationNotSupported,
         VfsError::Unsupported => NetError::Unsupported,
         VfsError::OutOfRange | VfsError::ValueOverflow => NetError::InvalidInput,
         VfsError::WouldBlock => NetError::WouldBlock,

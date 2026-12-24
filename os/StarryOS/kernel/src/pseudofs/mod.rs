@@ -110,7 +110,7 @@ pub fn mount_all() -> StarryResult<()> {
         })?;
     }
 
-    let queues = crate::namespace::ROOT_IPC_NS.lock_irqsave().mqueue.clone();
+    let queues = &crate::namespace::ROOT_IPC_NS;
     mount_at(&fs, "/dev/mqueue", mqueue::new_mqueuefs(queues))?;
 
     mount_at(

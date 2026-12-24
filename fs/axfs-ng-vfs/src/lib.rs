@@ -92,6 +92,8 @@ pub enum VfsError {
     TimerExpired,
     #[error("filesystem object has too many links")]
     TooManyLinks,
+    #[error("too many open files")]
+    TooManyOpenFiles,
     #[error("filesystem operation is not implemented")]
     Unsupported,
     #[error("filesystem operation would block")]

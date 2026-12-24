@@ -934,8 +934,8 @@ pub fn sys_mount(
     match fs_type.as_str() {
         "proc" | "mqueue" => {
             let fs = if fs_type == "mqueue" {
-                let namespace = crate::ipc::mqueue::MqNamespace::for_task(current);
-                crate::pseudofs::mqueue::new_mqueuefs(namespace)
+                let ns = current.as_thread().proc_data.namespace_snapshot();
+                crate::pseudofs::mqueue::new_mqueuefs(&ns.ipc_ns)
             } else {
                 crate::pseudofs::proc::new_procfs(current.as_thread().active_pid_namespace())
             };
