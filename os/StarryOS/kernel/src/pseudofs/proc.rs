@@ -2420,7 +2420,9 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
             );
             fs_sys.add(
                 "nr_open",
-                SimpleFile::new_regular(fs.clone(), || Ok("1048576\n")),
+                SimpleFile::new_regular(fs.clone(), || {
+                    Ok(format!("{}\n", crate::task::AX_FILE_LIMIT))
+                }),
             );
             // /proc/sys/fs/mqueue/{queues_max,msg_max,msgsize_max,
             // msg_default,msgsize_default} — the writable POSIX message-queue

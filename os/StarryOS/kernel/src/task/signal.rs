@@ -463,6 +463,35 @@ pub(crate) fn check_signals_with_outcome(
     outcome
 }
 
+/// Scheduler accounting publishes a process-wide sample before this hook.
+/// Serialize the one-second soft-limit advance across all threads so only
+/// one SIGXCPU is generated per threshold.
+pub(super) fn queue_cpu_limit_signal(thr: &Thread) {
+    use linux_raw_sys::general::RLIMIT_CPU;
+    let process = &thr.proc_data;
+    let soft = process.rlimit_current(RLIMIT_CPU);
+    if soft == u64::MAX {
+        return;
+    }
+    let (user, system) = process.scheduler_tick_cpu_time_snapshot().output();
+    let seconds = user.saturating_add(system).as_secs();
+    if seconds < soft {
+        return;
+    }
+    let update = process.rlimit_update(RLIMIT_CPU);
+    let limit = update.snapshot();
+    let signo = if seconds >= limit.max {
+        drop(update);
+        Signo::SIGKILL
+    } else if seconds >= limit.current {
+        update.replace(super::Rlimit::new(limit.current + 1, limit.max));
+        Signo::SIGXCPU
+    } else {
+        return;
+    };
+    let _ = send_signal_to_process_data(process, Some(SignalInfo::new_kernel(signo)));
+}
+
 pub(super) fn queue_rttime_limit_signal_from_scheduler_tick(thr: &Thread, _observed_ns: u64) {
     if thr.proc_data.rlimit_current(RLIMIT_RTTIME) == u64::MAX {
         return;

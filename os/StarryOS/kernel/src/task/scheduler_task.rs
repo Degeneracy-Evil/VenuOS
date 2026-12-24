@@ -831,6 +831,7 @@ unsafe extern "Rust" fn starry_user_task_scheduler_tick(
     extension.thread.sample_scheduler_tick_cpu_time(observed_ns);
     #[cfg(target_arch = "aarch64")]
     crate::perf::task::perf_sched_tick(&extension.thread);
+    super::signal::queue_cpu_limit_signal(&extension.thread);
     super::signal::queue_rttime_limit_signal_from_scheduler_tick(&extension.thread, observed_ns);
     super::poll_process_cpu_timers_from_scheduler_tick(&extension.thread.proc_data);
     scheduler::runtime::service::SchedulerTickWorkDisposition::Complete

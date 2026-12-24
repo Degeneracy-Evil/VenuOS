@@ -3,8 +3,8 @@
 use core::ops::{Index, IndexMut};
 
 use linux_raw_sys::general::{
-    RLIM_NLIMITS, RLIMIT_DATA, RLIMIT_MEMLOCK, RLIMIT_MSGQUEUE, RLIMIT_NOFILE, RLIMIT_RTTIME,
-    RLIMIT_STACK,
+    RLIM_NLIMITS, RLIMIT_CPU, RLIMIT_DATA, RLIMIT_FSIZE, RLIMIT_MEMLOCK, RLIMIT_MSGQUEUE,
+    RLIMIT_NOFILE, RLIMIT_RTTIME, RLIMIT_STACK,
 };
 
 /// The maximum number of open files
@@ -75,6 +75,9 @@ impl Default for Rlimits {
         // advertised limit matches the mapped stack VMA.
         result[RLIMIT_STACK] = (crate::config::USER_STACK_SIZE as u64).into();
         result[RLIMIT_NOFILE] = (AX_FILE_LIMIT as u64).into();
+        // Linux starts with unrestricted regular-file growth.
+        result[RLIMIT_CPU] = Rlimit::from(u64::MAX);
+        result[RLIMIT_FSIZE] = Rlimit::from(u64::MAX);
         // Linux default: RLIMIT_DATA is unlimited
         result[RLIMIT_DATA] = Rlimit::new(u64::MAX, u64::MAX);
         result[RLIMIT_MEMLOCK] = Rlimit::new(MLOCK_LIMIT, MLOCK_LIMIT);
@@ -107,6 +110,10 @@ fn resource_limit_defaults_hold_for_test() -> bool {
 
     limits[RLIMIT_STACK].current == crate::config::USER_STACK_SIZE as u64
         && limits[RLIMIT_STACK].max == crate::config::USER_STACK_SIZE as u64
+        && limits[RLIMIT_CPU].current == u64::MAX
+        && limits[RLIMIT_CPU].max == u64::MAX
+        && limits[RLIMIT_FSIZE].current == u64::MAX
+        && limits[RLIMIT_FSIZE].max == u64::MAX
         && limits[RLIMIT_DATA].current == u64::MAX
         && limits[RLIMIT_DATA].max == u64::MAX
         && limits[RLIMIT_MEMLOCK].current == MLOCK_LIMIT

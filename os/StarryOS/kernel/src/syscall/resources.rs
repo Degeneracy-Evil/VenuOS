@@ -2,7 +2,9 @@ use core::mem::offset_of;
 
 use ax_memory_addr::PAGE_SIZE_4K;
 use ax_runtime::hal::time::TimeValue;
-use linux_raw_sys::general::{__kernel_old_timeval, RLIM_NLIMITS, RLIMIT_RTTIME, rlimit64, rusage};
+use linux_raw_sys::general::{
+    __kernel_old_timeval, RLIM_NLIMITS, RLIMIT_CPU, RLIMIT_NOFILE, RLIMIT_RTTIME, rlimit64, rusage,
+};
 
 use crate::{
     StarryError, StarryResult,
@@ -46,11 +48,12 @@ pub fn sys_prlimit64(
             return Err(StarryError::InvalidInput);
         }
 
+        if resource == RLIMIT_NOFILE && new_limit.rlim_max > crate::task::AX_FILE_LIMIT as u64 {
+            return Err(StarryError::OperationNotPermitted);
+        }
         let limit = proc_data.rlimit_update(resource);
         let previous = limit.snapshot();
         // Raising the hard limit requires CAP_SYS_RESOURCE.
-        // TODO: has_cap_sys_resource() is currently euid==0 until a
-        // fine-grained capability bitmap is implemented (see cred.rs).
         if new_limit.rlim_max > previous.max {
             let cred = current.as_thread().cred();
             if !cred.has_cap_sys_resource() {
@@ -58,8 +61,8 @@ pub fn sys_prlimit64(
             }
         }
         limit.replace(Rlimit::new(new_limit.rlim_cur, new_limit.rlim_max));
-        if resource == RLIMIT_RTTIME {
-            proc_data.publish_rttime_watchdog_limit();
+        if matches!(resource, RLIMIT_RTTIME | RLIMIT_CPU) {
+            proc_data.publish_cpu_limits();
         }
     }
 

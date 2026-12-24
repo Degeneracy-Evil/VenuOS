@@ -9,7 +9,7 @@ use core::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 
 use ax_memory_addr::PAGE_SIZE_4K;
 use ax_runtime::{hal::time::TimeValue, task::runtime::service::SchedulerTickGate};
-use linux_raw_sys::general::RLIMIT_RTTIME;
+use linux_raw_sys::general::{RLIMIT_CPU, RLIMIT_RTTIME};
 
 use super::{
     AlarmChange, AlarmToken, CpuTimeDelta, ITimerSetting, ITimerType, PendingTimerActions,
@@ -76,7 +76,9 @@ impl ProcessData {
                 self.accounting
                     .realtime_tick_gate
                     .set_enabled(has_rttime_watchdog);
-                let enabled = has_cpu_interval_timer || has_rttime_watchdog;
+                let enabled = has_cpu_interval_timer
+                    || has_rttime_watchdog
+                    || self.rlimit_current(RLIMIT_CPU) != u64::MAX;
                 #[cfg(target_arch = "aarch64")]
                 let enabled = enabled
                     || self
@@ -97,7 +99,7 @@ impl ProcessData {
         self.refresh_scheduler_tick_gate();
     }
 
-    pub(crate) fn publish_rttime_watchdog_limit(&self) {
+    pub(crate) fn publish_cpu_limits(&self) {
         self.refresh_scheduler_tick_gate();
     }
 

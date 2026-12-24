@@ -148,6 +148,64 @@ pub fn sys_readv(
         .map(|n| n as _)
 }
 
+fn file_size_limit(current: &UserTaskRef) -> u64 {
+    current
+        .as_thread()
+        .proc_data
+        .rlimit(linux_raw_sys::general::RLIMIT_FSIZE)
+        .current
+}
+
+fn file_too_large(current: &UserTaskRef) -> StarryError {
+    use starry_signal::{SignalInfo, Signo};
+    let _ = crate::task::send_signal_to_task(
+        current,
+        None,
+        Some(SignalInfo::new_kernel(Signo::SIGXFSZ)),
+    );
+    StarryError::from(Errno::EFBIG)
+}
+
+fn check_growth(current: &UserTaskRef, file: &File, size: u64) -> StarryResult<()> {
+    if size > file_size_limit(current) && size > file.inner().location().len()? {
+        return Err(file_too_large(current));
+    }
+    Ok(())
+}
+
+/// A write reaching the limit can commit its prefix. Signal only if no
+/// bytes fit. Non-regular descriptors do not consume RLIMIT_FSIZE.
+fn write_len(
+    current: &UserTaskRef,
+    target: &Arc<dyn FileLike>,
+    offset: Option<u64>,
+    len: usize,
+) -> StarryResult<usize> {
+    let limit = file_size_limit(current);
+    if len == 0 || limit == u64::MAX {
+        return Ok(len);
+    }
+    let file = if let Some(f) = target.downcast_ref::<File>() {
+        f
+    } else if let Some(m) = target.downcast_ref::<Memfd>() {
+        m.inner().as_ref()
+    } else {
+        return Ok(len);
+    };
+    if file.inner().location().node_type() != NodeType::RegularFile {
+        return Ok(len);
+    }
+    let start = match offset {
+        Some(pos) => pos,
+        None if file.append() => file.inner().location().len()?,
+        None => file.inner().position().unwrap_or(0),
+    };
+    if start >= limit {
+        return Err(file_too_large(current));
+    }
+    Ok((len as u64).min(limit - start) as usize)
+}
+
 /// Write data to the file indicated by `fd`.
 ///
 /// Return the written size if success.
@@ -159,6 +217,7 @@ pub fn sys_write(current: &UserTaskRef, fd: i32, buf: *mut u8, len: usize) -> St
     if len != 0 {
         check_access(buf as usize, len)?;
     }
+    let len = write_len(current, &file_like, None, len)?;
     memfd_checks_before_stream_write(&file_like, len as u64)?;
     Ok(file_like.write(&mut VmBytes::new(current, buf.cast_const(), len))? as _)
 }
@@ -186,7 +245,8 @@ pub fn sys_writev(
     }
     // Other backends still require a stable payload before publishing state.
     let data = copy_user_iov_read_buf(source)?;
-    file_like.write(&mut data.as_slice()).map(|n| n as _)
+    let len = write_len(current, &file_like, None, data.len())?;
+    file_like.write(&mut &data[..len]).map(|n| n as _)
 }
 
 pub fn sys_lseek(fd: c_int, offset: __kernel_off_t, whence: c_int) -> StarryResult<isize> {
@@ -309,6 +369,9 @@ pub fn sys_truncate(
             return Err(StarryError::from(Errno::EACCES));
         }
     }
+    if length as u64 > file_size_limit(current) && length as u64 > location.len()? {
+        return Err(file_too_large(current));
+    }
     // Linux checks write permission before acquiring inode write access.
     let file = OpenOptions::new()
         .write(true)
@@ -324,6 +387,11 @@ pub fn sys_ftruncate(fd: c_int, length: __kernel_off_t) -> StarryResult<isize> {
         return Err(StarryError::InvalidInput);
     }
     if let Ok(memfd) = Memfd::from_fd(fd) {
+        check_growth(
+            &crate::task::current_user_task(),
+            memfd.inner(),
+            length as u64,
+        )?;
         memfd.set_len_sealed(length as u64)?;
         return Ok(0);
     }
@@ -346,6 +414,7 @@ pub fn sys_ftruncate(fd: c_int, length: __kernel_off_t) -> StarryResult<isize> {
     if (length as u64) > u32::MAX as u64 * 4096 {
         return Err(StarryError::from(Errno::EFBIG));
     }
+    check_growth(&crate::task::current_user_task(), &f, length as u64)?;
     f.inner().access(FileFlags::WRITE)?.set_len(length as _)?;
     Ok(0)
 }
@@ -414,6 +483,7 @@ pub fn sys_fallocate(
         return Err(StarryError::from(Errno::EFBIG));
     }
     memfd_check_resize_seals(&f_like, old_len, new_len)?;
+    check_growth(&crate::task::current_user_task(), &f, new_len)?;
 
     match operation {
         0 => {
@@ -593,6 +663,7 @@ pub fn sys_pwrite64(
         }
         check_access(buf as usize, len)?;
         memfd.check_write_seal()?;
+        let len = write_len(current, &get_file_like(fd)?, Some(offset as u64), len)?;
         let data = copy_user_read_buf(current, buf, len)?;
         let write = memfd.write_at(data.as_slice(), offset as u64)?;
         return Ok(write as _);
@@ -604,6 +675,7 @@ pub fn sys_pwrite64(
     }
     let file_like = get_file_like(fd)?;
     check_access(buf as usize, len)?;
+    let len = write_len(current, &file_like, Some(offset as u64), len)?;
     memfd_checks_before_write_at(&file_like, offset as u64, len as u64)?;
     let data = copy_user_read_buf(current, buf, len)?;
     let write = f.inner().write_at(data.as_slice(), offset as _)?;
@@ -701,22 +773,24 @@ pub fn sys_pwritev2(
         })?;
         memfd_checks_before_stream_write(&file_like, source.byte_len() as u64)?;
         let data = copy_user_iov_read_buf(source)?;
-        file_like.write(&mut data.as_slice()).map(|n| n as _)
+        let len = write_len(current, &file_like, None, data.len())?;
+        file_like.write(&mut &data[..len]).map(|n| n as _)
     } else {
         let file_like = get_file_like(fd)?;
         let file = positioned_write_file(&file_like)?;
         let source = IoVectorBuf::new(current, iov, iovcnt)?;
+        let len = write_len(current, &file_like, Some(offset as u64), source.byte_len())?;
         if let Some(memfd) = file_like.downcast_ref::<Memfd>() {
             // Route memfd offset writes through the seal-aware path.
             if source.byte_len() != 0 {
                 memfd.check_write_seal()?;
             }
             let data = copy_user_iov_read_buf(source)?;
-            Ok(memfd.write_at(data.as_slice(), offset as u64)? as _)
+            Ok(memfd.write_at(&data[..len], offset as u64)? as _)
         } else {
             memfd_checks_before_write_at(&file_like, offset as u64, source.byte_len() as u64)?;
             let data = copy_user_iov_read_buf(source)?;
-            Ok(file.inner().write_at(data.as_slice(), offset as _)? as _)
+            Ok(file.inner().write_at(&data[..len], offset as _)? as _)
         }
     }
 }
@@ -797,11 +871,13 @@ impl SendFile {
     fn write(&mut self, current: &UserTaskRef, mut buf: &[u8]) -> StarryResult<usize> {
         match self {
             SendFile::Direct(file) => {
+                buf = &buf[..write_len(current, file, None, buf.len())?];
                 super::memfd::memfd_checks_before_stream_write(file, buf.len() as u64)?;
                 file.write(&mut buf)
             }
             SendFile::Offset(file, user, pos) => {
                 let file_like: Arc<dyn FileLike> = file.clone();
+                buf = &buf[..write_len(current, &file_like, Some(*pos), buf.len())?];
                 super::memfd::memfd_checks_before_write_at(&file_like, *pos, buf.len() as u64)?;
                 let bytes_written = file.inner().write_at(buf, *pos)?;
                 *pos += bytes_written as u64;
@@ -810,6 +886,8 @@ impl SendFile {
             }
             SendFile::OffsetMemfd(memfd, offset) => {
                 let off = offset.vm_read(current)?;
+                let file_like: Arc<dyn FileLike> = memfd.clone();
+                buf = &buf[..write_len(current, &file_like, Some(off), buf.len())?];
                 let bytes_written = memfd.write_at(buf, off)?;
                 offset.vm_write(current, off + bytes_written as u64)?;
                 Ok(bytes_written)
