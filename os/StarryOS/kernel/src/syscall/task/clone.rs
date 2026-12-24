@@ -509,12 +509,7 @@ impl CloneArgs {
                     .expect("process clone must own one TGID lease"),
                 process_init,
             );
-            // Snapshot both fields under the parent's writer lock before
-            // applying them to the unpublished child, including explicit zeroes.
-            let inherited_nproc = old_proc_data.rlimit_update(RLIMIT_NPROC).snapshot();
-            proc_data
-                .rlimit_update(RLIMIT_NPROC)
-                .replace(inherited_nproc);
+            proc_data.inherit_rlimits(old_proc_data);
             proc_data.set_umask(old_proc_data.umask());
             proc_data.replace_personality(old_proc_data.personality());
             // Inherit parent dumpable (PR_SET_DUMPABLE state). Linux: child

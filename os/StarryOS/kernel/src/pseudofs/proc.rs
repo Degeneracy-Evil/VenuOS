@@ -2537,6 +2537,10 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
                     Ok(format!("{SEMMSL}\t{SEMMNS}\t{SEMOPM}\t{SEMMNI}\n"))
                 }),
             );
+            kernel.add(
+                "core_pattern",
+                SimpleFile::new_regular(fs.clone(), || Ok("core.%p\n")),
+            );
             kernel.add("pid_max", unsupported_limit_sysctl_file(&fs, "32768\n"));
             kernel.add(
                 "ns_last_pid",

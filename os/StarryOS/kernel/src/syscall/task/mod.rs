@@ -1,6 +1,8 @@
 mod clone;
 mod clone3;
+mod core_dump;
 mod ctl;
+pub(crate) use core_dump::write_core_dump;
 mod execve;
 mod exit;
 mod job;

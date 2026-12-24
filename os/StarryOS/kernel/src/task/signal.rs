@@ -454,7 +454,8 @@ pub(crate) fn check_signals_with_outcome(
             if dump_on_terminate {
                 dump_user_crash_context(current, uctx);
             }
-            do_exit(128 + signo as i32, true);
+            let dumped = crate::syscall::write_core_dump(current, uctx, &sig).is_ok();
+            do_exit(signo as i32 | if dumped { 0x80 } else { 0 }, true);
         }
         SignalOSAction::Stop => do_job_stop(thr, signo, uctx),
         SignalOSAction::Continue => {}

@@ -120,6 +120,19 @@ impl ProcessData {
         self.policy.thread_group_update.lock()
     }
 
+    /// Fork calls this before publishing the child. Only the parent needs
+    /// serialization, and a single lock covers every soft/hard pair.
+    pub(crate) fn inherit_rlimits(&self, parent: &Self) {
+        let source = &parent.policy.rlimits;
+        {
+            let _guard = source.writer.lock();
+            for (dst, src) in self.policy.rlimits.entries.iter().zip(&source.entries) {
+                dst.replace(src.snapshot());
+            }
+        }
+        self.publish_cpu_limits();
+    }
+
     pub fn rlimit(&self, resource: u32) -> Rlimit {
         self.policy.rlimit(resource)
     }

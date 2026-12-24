@@ -103,6 +103,11 @@ const AARCH64_BRK_INSN: u32 = 0xd4200000;
 #[cfg(target_arch = "loongarch64")]
 const LOONGARCH_BREAK_INSN: u32 = 0x002a0000;
 
+/// Serialize the same general registers as PTRACE_GETREGSET for NT_PRSTATUS.
+pub(super) fn core_registers(uctx: &ax_runtime::hal::cpu::user::UserContext) -> alloc::vec::Vec<u8> {
+    bytemuck::bytes_of(&ArchUserRegs::from(uctx)).to_vec()
+}
+
 #[cfg(target_arch = "riscv64")]
 type ArchUserRegs = RiscvUserRegs;
 #[cfg(target_arch = "aarch64")]
@@ -122,7 +127,7 @@ type ArchFpRegs = X8664FpRegs;
 
 #[cfg(target_arch = "riscv64")]
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::NoUninit)]
 struct RiscvUserRegs {
     pc: usize,
     ra: usize,
@@ -178,7 +183,7 @@ struct Aarch64FpRegs {
 
 #[cfg(target_arch = "aarch64")]
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::NoUninit)]
 struct Aarch64UserRegs {
     regs: [u64; 31],
     sp: u64,
@@ -188,7 +193,7 @@ struct Aarch64UserRegs {
 
 #[cfg(target_arch = "loongarch64")]
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::NoUninit)]
 struct LoongarchUserRegs {
     regs: [u64; 32],
     orig_a0: u64,
@@ -209,7 +214,7 @@ struct LoongarchFpRegs {
 /// Linux `user_regs_struct` for x86_64 (`arch/x86/include/uapi/asm/user.h`).
 #[cfg(target_arch = "x86_64")]
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, bytemuck::NoUninit)]
 struct X8664UserRegs {
     r15: u64,
     r14: u64,
