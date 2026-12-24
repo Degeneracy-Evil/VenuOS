@@ -249,6 +249,7 @@ impl ThreadSecurity {
 /// Probe, crash-dump, and PMU state observed from trap or scheduler context.
 struct ThreadTrace {
     fault_dump_signo: AtomicU8,
+    memory_fault_signals: [AtomicU32; 2],
     kretprobe_stack:
         RawSpinLock<BoundedStack<kprobe::retprobe::RetprobeInstance, KRETPROBE_STACK_CAPACITY>>,
     #[cfg(target_arch = "aarch64")]
@@ -259,6 +260,7 @@ impl ThreadTrace {
     fn new() -> Self {
         Self {
             fault_dump_signo: AtomicU8::new(0),
+            memory_fault_signals: [const { AtomicU32::new(0) }; 2],
             kretprobe_stack: RawSpinLock::new(BoundedStack::new()),
             #[cfg(target_arch = "aarch64")]
             perf: crate::perf::task_context::ThreadPerfContext::new(),
@@ -1034,6 +1036,13 @@ impl Thread {
     /// Updates the `setgroups` deny state.
     pub fn set_setgroups_deny(&self, val: bool) {
         self.security.setgroups_deny.store(val, Ordering::Relaxed);
+    }
+
+    /// Keep SIGBUS diagnostics independent of a stream of caught SIGSEGVs.
+    pub(crate) fn count_memory_fault_signal(&self, signo: Signo) -> u32 {
+        self.trace.memory_fault_signals[usize::from(signo == Signo::SIGBUS)]
+            .fetch_add(1, Ordering::Relaxed)
+            .wrapping_add(1)
     }
 
     pub(crate) fn claim_fault_dump(&self, signo: u8) -> bool {

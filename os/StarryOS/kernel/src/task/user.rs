@@ -53,10 +53,26 @@ fn handle_user_page_fault(
         }
     };
     if let Some((signo, si_code)) = signal {
-        warn!(
-            "{:?}: synchronous {signo:?} memory fault at {:#x} {:?}",
-            thread.proc_data.proc, address, flags
-        );
+        // Programs may deliberately fault in a loop (e.g. lmbench lat_sig).
+        // Sample caught faults at powers of two. Disposition here is only a
+        // logging hint; signal delivery still checks the authoritative action.
+        let count = thread.count_memory_fault_signal(signo);
+        if count.is_power_of_two()
+            || !matches!(
+                thread.proc_data.signal.actions().lock()[signo].disposition,
+                starry_signal::SignalDisposition::Handler(_)
+            )
+        {
+            warn!(
+                "{:?}: synchronous {:?} memory fault at {:#x} {:?} count={}",
+                thread.proc_data.proc, signo, address, flags, count
+            );
+        } else {
+            debug!(
+                "{:?}: synchronous {:?} memory fault at {:#x} {:?} count={}",
+                thread.proc_data.proc, signo, address, flags, count
+            );
+        }
         raise_signal_fatal(
             SignalInfo::new_fault(signo, si_code, address.as_usize()),
             context,
