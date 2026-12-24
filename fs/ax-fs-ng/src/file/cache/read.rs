@@ -17,6 +17,68 @@ struct CachedRead<'a> {
 }
 
 impl CachedFile {
+    /// Speculative reads never extend a file or allocate holes in shmem.
+    /// Like automatic read-ahead, bound each request to one backing window.
+    pub fn advise_willneed(&self, offset: u64, count: u64) {
+        if self.in_memory || offset >= self.len() || count == 0 {
+            return;
+        }
+        let first = offset / PAGE_SIZE as u64;
+        let end = offset
+            .saturating_add(count)
+            .min(self.len())
+            .div_ceil(PAGE_SIZE as u64);
+        if let Ok(pn) = u32::try_from(first) {
+            let _ = self.prefetch_page_window(pn, (end - first) as usize);
+        }
+    }
+
+    /// Read only stable cache hits. Never enter the backing fill/wait path,
+    /// and never hold a cache lock across a faultable userspace transfer.
+    pub(crate) fn read_nowait(
+        &self,
+        mut dst: impl Write + IoBufMut,
+        offset: u64,
+    ) -> VfsResult<usize> {
+        let end = offset
+            .saturating_add(dst.remaining_mut() as u64)
+            .min(self.len());
+        if offset >= end {
+            return Ok(0);
+        }
+        let mut scratch = PageCache::new()?;
+        let mut total = 0;
+        while offset + (total as u64) < end {
+            let pos = offset + total as u64;
+            let pn = u32::try_from(pos / PAGE_SIZE as u64)
+                .map_err(|_| axfs_ng_vfs::VfsError::FileTooLarge)?;
+            let first = pos as usize % PAGE_SIZE;
+            let n = (PAGE_SIZE - first).min((end - pos) as usize);
+            let mut bytes = scratch.data();
+            let mut snapshot = BorrowedBuf::from(&mut *bytes);
+            let Some(copied) =
+                self.shared
+                    .try_copy_cached_page(pn, first..first + n, snapshot.unfilled())
+            else {
+                if total != 0 {
+                    break;
+                }
+                return Err(axfs_ng_vfs::VfsError::WouldBlock);
+            };
+            if copied == 0 {
+                break;
+            }
+            if let Err(e) = dst.write_all(snapshot.filled()) {
+                if total != 0 {
+                    break;
+                }
+                return Err(crate::io_error_to_vfs_error(e));
+            }
+            total += copied;
+        }
+        Ok(total)
+    }
+
     /// Reads into a resident kernel buffer without an intermediate page.
     ///
     /// The cursor's storage must remain resident and exclusively borrowed for

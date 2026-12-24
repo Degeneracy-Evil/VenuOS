@@ -325,6 +325,13 @@ pub(crate) struct UserTaskIrqView {
 }
 
 impl UserTaskIrqView {
+    pub(crate) fn record_cache_io(&self, read: usize, dirtied: usize, cancelled: usize) {
+        self.extension()
+            .thread
+            .proc_data
+            .record_cache_io(read, dirtied, cancelled);
+    }
+
     pub(crate) fn has_memory_owner(&self) -> bool {
         self.extension()
             .thread

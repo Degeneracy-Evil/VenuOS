@@ -13,6 +13,20 @@ use crate::os::{
     sync::{Mutex, MutexGuard},
 };
 
+type IoObserver = fn(read: usize, dirtied: usize, cancelled: usize);
+static CACHE_IO: ax_lazyinit::LazyInit<IoObserver> = ax_lazyinit::LazyInit::new();
+
+/// Observe backing reads and first dirties. The callback cannot block.
+pub fn install_cache_io(observer: IoObserver) {
+    CACHE_IO.init_once(observer);
+}
+
+pub(super) fn account_io(read: usize, dirtied: usize) {
+    if let Some(observer) = CACHE_IO.get() {
+        observer(read, dirtied, 0);
+    }
+}
+
 type Charge = Box<dyn Send + Sync>;
 struct ChargeProvider {
     reserve: fn(usize, bool) -> VfsResult<Option<Charge>>,
@@ -210,6 +224,11 @@ impl PageCache {
     /// owner makes it impossible to accidentally restore invalidated dirty
     /// contents to the cache after this transition.
     pub(super) fn retire_invalidated(mut self) {
+        if self.dirty
+            && let Some(observer) = CACHE_IO.get()
+        {
+            observer(0, 0, PAGE_SIZE);
+        }
         self.dirty = false;
     }
 

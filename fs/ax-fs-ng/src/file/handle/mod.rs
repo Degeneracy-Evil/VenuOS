@@ -203,6 +203,25 @@ impl File {
         self.inner.sync(data_only)
     }
 
+    /// RWF_NOWAIT with an optional explicit offset. Serialize a shared
+    /// cursor without waiting on another open-file-description operation.
+    pub fn read_nowait(&self, dst: impl Write + IoBufMut, offset: Option<u64>) -> VfsResult<usize> {
+        let FileBackend::Cached(file) = self.access(FileFlags::READ)? else {
+            return Err(VfsError::OperationNotSupported);
+        };
+        if let Some(pos) = offset {
+            return file.read_nowait(dst, pos);
+        }
+        let cursor = self
+            .position
+            .as_ref()
+            .ok_or(VfsError::OperationNotSupported)?;
+        let mut pos = cursor.try_lock().ok_or(VfsError::WouldBlock)?;
+        let count = file.read_nowait(dst, *pos)?;
+        *pos += count as u64;
+        Ok(count)
+    }
+
     /// Reads data from the current position, advancing the cursor.
     pub fn read(&self, dst: impl Write + IoBufMut) -> ax_io::Result<usize> {
         let loc = self.inner.location();

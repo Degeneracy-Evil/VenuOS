@@ -341,6 +341,44 @@ fn resolve_searchable_directory(
     Ok(loc)
 }
 
+pub fn sys_acct(current: &UserTaskRef, path: *const c_char) -> StarryResult<isize> {
+    let thread = current.as_thread();
+    let cred = thread.cred();
+    if !cred.has_cap(CAP_SYS_PACCT) || !thread.proc_data.namespace_snapshot().in_initial_user_ns() {
+        return Err(StarryError::OperationNotPermitted);
+    }
+    let file = if path.is_null() {
+        None
+    } else {
+        let path = vm_load_path_string(current, path)?;
+        let credentials = mutation_credentials(&cred);
+        let loc = resolve_at_checked(AT_FDCWD, Some(&path), 0, |dir| {
+            FsContext::check_permission(dir, &credentials, NodePermission::OTHER_EXEC)
+        })?
+        .into_file()
+        .ok_or(StarryError::IsADirectory)?;
+        if loc.node_type() == NodeType::Directory {
+            return Err(StarryError::IsADirectory);
+        }
+        if loc.node_type() != NodeType::RegularFile {
+            return Err(StarryError::PermissionDenied);
+        }
+        let result = ax_fs_ng::file::OpenOptions::new()
+            .write(true)
+            .append(true)
+            .open_loc_with_credentials(loc, &credentials)?;
+        let ax_fs_ng::file::OpenResult::File(file) = result else {
+            return Err(StarryError::IsADirectory);
+        };
+        if !matches!(file.backend()?, ax_fs_ng::file::FileBackend::Cached(_)) {
+            return Err(StarryError::PermissionDenied);
+        }
+        Some(file)
+    };
+    thread.active_pid_namespace().set_accounting_file(file);
+    Ok(0)
+}
+
 pub fn sys_chroot(current: &UserTaskRef, path: *const c_char) -> StarryResult<isize> {
     let path = vm_load_path_string(current, path)?;
     debug!("sys_chroot <= path: {path}");

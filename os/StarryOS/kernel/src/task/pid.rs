@@ -221,6 +221,7 @@ struct PidNamespaceState {
 
 /// Immutable namespace topology plus its synchronized number slots.
 pub struct PidNamespace {
+    pub(super) acct: super::acct::AccountingFile,
     pub(crate) owner: crate::namespace::user::Namespace,
     id: PidNamespaceId,
     level: u32,
@@ -245,6 +246,7 @@ impl PidNamespace {
                 .expect("PID namespace level overflow")
         });
         Self {
+            acct: Default::default(),
             owner: crate::namespace::ROOT_USER_NS.clone(),
             id: PidNamespaceId::allocate(),
             level,

@@ -64,6 +64,11 @@ pub fn rename_task(
 /// Initialize the cgroup hierarchy and task ledger.
 pub fn init() {
     ax_cgroup::init();
+    ax_fs_ng::file::install_cache_io(|read, dirtied, cancelled| {
+        if let Some(view) = crate::task::try_current_user_irq_view() {
+            view.record_cache_io(read, dirtied, cancelled);
+        }
+    });
     ax_fs_ng::file::install_cache_charge(
         |bytes, in_memory| {
             let kind = if in_memory {

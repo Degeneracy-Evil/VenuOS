@@ -1706,6 +1706,7 @@ impl SimpleDirOps for ThreadDir {
                 "task",
                 "maps",
                 "smaps",
+                "io",
                 "pagemap",
                 "coredump_filter",
                 "mem",
@@ -1867,6 +1868,22 @@ impl SimpleDirOps for ThreadDir {
                 }),
             )
             .into(),
+            "io" => {
+                let owner = ProcMemFile {
+                    proc_data: task.as_thread().proc_data.clone(),
+                };
+                SimpleFile::new_regular(fs, move || {
+                    let current = current_user_task();
+                    let caller = current.as_thread();
+                    if !caller.cred().has_cap_sys_ptrace()
+                        || !caller.proc_data.namespace_snapshot().in_initial_user_ns()
+                    {
+                        owner.check_access()?;
+                    }
+                    Ok(owner.proc_data.proc_io())
+                })
+                .into()
+            }
             "pagemap" => SpecialFsFile::new_regular_with_perm(
                 fs,
                 ProcPagemap(ProcMemFile {

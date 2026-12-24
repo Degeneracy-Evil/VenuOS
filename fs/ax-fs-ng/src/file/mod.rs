@@ -29,4 +29,6 @@ pub(crate) use cache::{
 pub use handle::{File, FileBackend};
 pub use lease::LeaseKind;
 pub use open::{FileFlags, OpenOptions, OpenResult};
-pub use page::{CachedPageBacking, CachedPageBytes, PageCache, install_cache_charge};
+pub use page::{
+    CachedPageBacking, CachedPageBytes, PageCache, install_cache_charge, install_cache_io,
+};

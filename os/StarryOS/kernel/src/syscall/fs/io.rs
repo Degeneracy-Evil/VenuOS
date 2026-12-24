@@ -600,6 +600,26 @@ pub fn sys_sync_file_range(fd: c_int, offset: i64, nbytes: i64, flags: u32) -> S
     Ok(0)
 }
 
+pub fn sys_readahead(fd: c_int, offset: i64, count: usize) -> StarryResult<isize> {
+    let any = get_file_like(fd)?;
+    use linux_raw_sys::general::{O_ACCMODE, O_PATH, O_WRONLY};
+    if any.open_flags() & O_ACCMODE == O_WRONLY || any.open_flags() & O_PATH != 0 {
+        return Err(StarryError::BadFileDescriptor);
+    }
+    let file = File::from_fd(fd).map_err(|_| StarryError::InvalidInput)?;
+    let backend = file.inner().access(FileFlags::READ)?;
+    if !matches!(
+        backend.location().node_type(),
+        NodeType::RegularFile | NodeType::BlockDevice
+    ) {
+        return Err(StarryError::InvalidInput);
+    }
+    if let ax_fs_ng::vfs::FileBackend::Cached(cache) = file.file_mmap()?.0 {
+        cache.advise_willneed(offset as u64, count as u64);
+    }
+    Ok(0)
+}
+
 pub fn sys_fadvise64(
     fd: c_int,
     offset: __kernel_off_t,
@@ -622,6 +642,28 @@ pub fn sys_fadvise64(
     }
     if advice > 5 {
         return Err(StarryError::InvalidInput);
+    }
+    if matches!(advice, 3 | 4)
+        && let Ok(file) = File::from_fd(fd)
+        && let ax_fs_ng::vfs::FileBackend::Cached(cache) = file.file_mmap()?.0
+    {
+        let start = offset as u64;
+        let count = if len == 0 { u64::MAX } else { len as u64 };
+        if advice == 3 {
+            cache.advise_willneed(start, count);
+        } else if advice == 4 && !cache.in_memory() && start < cache.len() {
+            let end = start.saturating_add(count).min(cache.len());
+            let last = if end == cache.len() {
+                end.div_ceil(4096)
+            } else {
+                end / 4096
+            };
+            let first = start.div_ceil(4096);
+            if first < last {
+                let _ =
+                    cache.invalidate_clean_pages(first as u32, last.min(u32::MAX as u64) as u32);
+            }
+        }
     }
     Ok(0)
 }
@@ -736,7 +778,7 @@ pub fn sys_pwritev(
 }
 
 /// Validate preadv2/pwritev2 flags.
-/// Currently no RWF_* flags are supported; any non-zero value is rejected.
+/// A read can opt in to cache-only IO. Other flags require backend support.
 fn validate_rwf_flags(flags: u32) -> StarryResult<()> {
     if flags != 0 {
         return Err(StarryError::OperationNotSupported);
@@ -755,11 +797,22 @@ pub fn sys_preadv2(
 ) -> StarryResult<isize> {
     let offset = offset_from_hilo(pos_l, pos_h);
     debug!("sys_preadv2 <= fd: {fd}, iovcnt: {iovcnt}, offset: {offset}, flags: {flags}");
-    validate_rwf_flags(flags)?;
+    const RWF_NOWAIT: u32 = 8;
+    validate_rwf_flags(flags & !RWF_NOWAIT)?;
     if offset < -1 {
         return Err(StarryError::InvalidInput);
     }
     let mut io_buf = IoVectorBuf::new(current, iov, iovcnt)?.into_io();
+    if flags & RWF_NOWAIT != 0 {
+        let file = file_or_espipe(fd)?;
+        let n = file
+            .inner()
+            .read_nowait(io_buf, (offset >= 0).then_some(offset as u64))?;
+        if n != 0 {
+            dnotify::child(file.inner().location(), dnotify::ACCESS);
+        }
+        return Ok(n as _);
+    }
     if offset == -1 {
         // offset == -1: use current file position (like readv)
         let f = get_file_like(fd)?;

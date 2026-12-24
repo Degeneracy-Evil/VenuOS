@@ -216,6 +216,7 @@ pub fn handle_syscall(
         ),
         Sysno::chdir => sys_chdir(current, uctx.arg0() as _),
         Sysno::fchdir => sys_fchdir(current, uctx.arg0() as _),
+        Sysno::acct => sys_acct(current, uctx.arg0() as _),
         Sysno::chroot => sys_chroot(current, uctx.arg0() as _),
         #[cfg(target_arch = "x86_64")]
         Sysno::mkdir => sys_mkdir(current, uctx.arg0() as _, uctx.arg1() as _),
@@ -538,6 +539,7 @@ pub fn handle_syscall(
             uctx.arg2() as _,
             uctx.arg3() as _,
         ),
+        Sysno::readahead => sys_readahead(uctx.arg0() as _, uctx.arg1() as _, uctx.arg2()),
         Sysno::fadvise64 => sys_fadvise64(
             uctx.arg0() as _,
             uctx.arg1() as _,
@@ -1660,6 +1662,19 @@ pub fn handle_syscall(
             Err(StarryError::Unsupported)
         }
     };
+    match sysno {
+        Sysno::read | Sysno::readv | Sysno::pread64 | Sysno::preadv | Sysno::preadv2 => current
+            .as_thread()
+            .proc_data
+            .record_io_call(false, result.as_ref().copied().unwrap_or(0).max(0) as u64),
+        Sysno::write | Sysno::writev | Sysno::pwrite64 | Sysno::pwritev | Sysno::pwritev2 => {
+            current
+                .as_thread()
+                .proc_data
+                .record_io_call(true, result.as_ref().copied().unwrap_or(0).max(0) as u64)
+        }
+        _ => {}
+    }
     debug!("Syscall {sysno} return {result:?}");
     let restart = if matches!(&result, Err(StarryError::InterruptedNoRestart)) {
         SyscallRestart::Suppressed

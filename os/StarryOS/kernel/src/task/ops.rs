@@ -733,6 +733,7 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
 
         // Freeze all Linux-visible exit data in the generation-specific PID
         // identity. This is the sole Live -> Zombie state transition.
+        super::acct::on_exit(&curr, exit_owner.exit_code(), exit_owner.cpu_time());
         let zombie_cred = thr.cred();
         let ptrace_tracer = thr.proc_data.ptrace_tracer_identity();
         let is_clone_child = thr.proc_data.is_clone_child();

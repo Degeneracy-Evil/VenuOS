@@ -236,6 +236,7 @@ impl FillOwner<'_> {
         if read > readable {
             return Err(VfsError::Io);
         }
+        crate::file::page::account_io(read, 0);
         // The initialized staging buffer preserves EOF/short-read zero tails.
         // Each allocated page is fully overwritten, not cleared a second time.
         let mut pages = Vec::new();

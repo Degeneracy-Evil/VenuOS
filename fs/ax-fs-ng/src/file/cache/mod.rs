@@ -1063,6 +1063,7 @@ impl CachedFile {
             // physical memory past EOF — POSIX/Linux require those bytes to read as 0
             // (e.g. an mmap of a 100-byte file must see `[100, PAGE_SIZE)` as zero).
             let read = file.read_at(&mut page.data(), pn as u64 * PAGE_SIZE as u64)?;
+            super::page::account_io(read, 0);
             page.data()[read..].fill(0);
         }
         Ok(page)
@@ -1162,7 +1163,11 @@ impl CachedFile {
             return Err(VfsError::ResourceBusy);
         }
         let mut guard = self.shared.page_cache.lock();
-        guard.get_mut(&pn).ok_or(VfsError::BadState)?.mark_dirty();
+        let mut page = guard.get_mut(&pn).ok_or(VfsError::BadState)?;
+        if !self.in_memory && !page.dirty {
+            super::page::account_io(0, PAGE_SIZE);
+        }
+        page.mark_dirty();
         Ok(())
     }
 
@@ -1304,6 +1309,9 @@ impl CachedFile {
             self.with_page_or_insert(file, pn, read_backing, |page, _| {
                 page.data()[page_offset..page_offset + n].copy_from_slice(&scratch.data()[..n]);
                 if !self.in_memory {
+                    if !page.dirty {
+                        super::page::account_io(0, PAGE_SIZE);
+                    }
                     page.mark_dirty();
                 }
             })?;

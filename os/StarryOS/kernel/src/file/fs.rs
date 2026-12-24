@@ -342,7 +342,29 @@ impl FileLike for File {
     }
 
     fn file_mmap(&self) -> StarryResult<(FileBackend, FileFlags)> {
-        Ok((self.inner().backend()?.clone(), self.inner().flags()))
+        let flags = self.inner().flags();
+        let backend = self.inner().backend()?;
+        // An overlay entry is non-cacheable. All VM and read-ahead access
+        // must share the real backing inode's cache, including after copy-up.
+        if let FileBackend::Direct(loc) = backend
+            && loc.node_type() == axfs_ng_vfs::NodeType::RegularFile
+            && loc.filesystem().name() == "overlay"
+        {
+            let target = if flags.contains(FileFlags::WRITE) {
+                crate::pseudofs::overlay::ensure_copy_up_target(loc)?
+            } else {
+                crate::pseudofs::overlay::visible_target(loc)?
+            };
+            if target
+                .flags()
+                .contains(axfs_ng_vfs::NodeFlags::NON_CACHEABLE)
+            {
+                return Err(StarryError::NoSuchDevice);
+            }
+            let cache = ax_fs_ng::vfs::CachedFile::get_or_create(target)?;
+            return Ok((FileBackend::Cached(cache), flags));
+        }
+        Ok((backend.clone(), flags))
     }
 
     fn set_nonblocking(&self, flag: bool) -> StarryResult {

@@ -21,8 +21,17 @@ use crate::sync::{Mutex, RawSpinLock};
 const CPU_INTERVAL_TIMER_MASK: u8 =
     (1 << ITimerType::Virtual as usize) | (1 << ITimerType::Prof as usize);
 
+#[derive(Default)]
+struct IoAccounting {
+    calls: [AtomicU64; 2],
+    chars: [AtomicU64; 2],
+    storage: [AtomicU64; 3],
+}
+
 /// Accounting state and timer tables shared by a thread group.
 pub(super) struct ProcessAccountingState {
+    pub(super) started_ns: u64,
+    io: IoAccounting,
     children_cpu_time: RawSpinLock<(TimeValue, TimeValue)>,
     children_min_flt: AtomicU64,
     children_max_rss_kb: AtomicU64,
@@ -45,6 +54,8 @@ pub(super) struct ProcessAccountingState {
 impl ProcessAccountingState {
     pub(super) fn new() -> Self {
         Self {
+            started_ns: ax_runtime::hal::time::monotonic_time_nanos(),
+            io: IoAccounting::default(),
             children_cpu_time: RawSpinLock::new((TimeValue::ZERO, TimeValue::ZERO)),
             children_min_flt: AtomicU64::new(0),
             children_max_rss_kb: AtomicU64::new(0),
@@ -63,6 +74,44 @@ impl ProcessAccountingState {
 }
 
 impl ProcessData {
+    pub(crate) fn record_io_call(&self, write: bool, bytes: u64) {
+        let io = &self.accounting.io;
+        let index = usize::from(write);
+        io.calls[index].fetch_add(1, Ordering::Relaxed);
+        if bytes != 0 {
+            io.chars[index].fetch_add(bytes, Ordering::Relaxed);
+        }
+    }
+
+    pub(super) fn record_cache_io(&self, read: usize, dirtied: usize, cancelled: usize) {
+        let storage = &self.accounting.io.storage;
+        if cancelled != 0 {
+            storage[2].fetch_add(cancelled as u64, Ordering::Relaxed);
+        }
+        if read != 0 {
+            storage[0].fetch_add(read as u64, Ordering::Relaxed);
+        }
+        if dirtied != 0 {
+            storage[1].fetch_add(dirtied as u64, Ordering::Relaxed);
+        }
+    }
+
+    pub(crate) fn proc_io(&self) -> alloc::string::String {
+        let io = &self.accounting.io;
+        let load = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
+        alloc::format!(
+            "rchar: {}\nwchar: {}\nsyscr: {}\nsyscw: {}\nread_bytes: {}\nwrite_bytes: \
+             {}\ncancelled_write_bytes: {}\n",
+            load(&io.chars[0]),
+            load(&io.chars[1]),
+            load(&io.calls[0]),
+            load(&io.calls[1]),
+            load(&io.storage[0]),
+            load(&io.storage[1]),
+            load(&io.storage[2]),
+        )
+    }
+
     pub(crate) fn refresh_scheduler_tick_gate(&self) {
         self.accounting.publish_scheduler_tick_gate(
             || {
