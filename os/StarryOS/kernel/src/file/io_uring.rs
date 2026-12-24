@@ -1,4 +1,4 @@
-use alloc::{borrow::Cow, sync::Arc};
+use alloc::{borrow::Cow, sync::Arc, vec::Vec};
 use core::mem::size_of;
 
 use ax_alloc::{UsageKind, global_allocator};
@@ -177,9 +177,130 @@ impl IoUringRings {
     }
 }
 
+struct FixedBuffer {
+    start: usize,
+    end: usize,
+    pages: Vec<crate::mm::FrameLease>,
+}
+
+pub(crate) struct FixedBuffers {
+    owner: crate::mm::AddressSpaceId,
+    entries: Vec<FixedBuffer>,
+    _charge: crate::mm::IoPinCharge,
+}
+
+impl FixedBuffers {
+    pub(crate) fn pin(
+        task: &crate::task::UserTaskRef,
+        address: usize,
+        count: usize,
+    ) -> StarryResult<Self> {
+        use ax_runtime::hal::trap::PageFaultFlags;
+
+        use crate::mm::{MemlockLimit, VmPtr};
+        if count == 0 || count > 1024 {
+            return Err(StarryError::InvalidInput);
+        }
+        let mut total = 0usize;
+        let mut entries = Vec::new();
+        entries
+            .try_reserve_exact(count)
+            .map_err(|_| StarryError::NoMemory)?;
+        for i in 0..count {
+            let [start, len] = (address as *const [usize; 2])
+                .wrapping_add(i)
+                .vm_read(task)?;
+            if len == 0 || len > 1 << 30 {
+                return Err(StarryError::InvalidInput);
+            }
+            crate::mm::check_access(start, len)?;
+            let end = start.checked_add(len).ok_or(StarryError::BadAddress)?;
+            let n = (end - 1) / PAGE_SIZE_4K - start / PAGE_SIZE_4K + 1;
+            total = total.checked_add(n).ok_or(StarryError::NoMemory)?;
+            entries.push(FixedBuffer {
+                start,
+                end,
+                pages: Vec::new(),
+            });
+        }
+        let thread = task.as_thread();
+        let mm = thread.proc_data.pin_aspace()?;
+        let limit = MemlockLimit::for_mlock(
+            thread
+                .proc_data
+                .rlimit_current(linux_raw_sys::general::RLIMIT_MEMLOCK),
+            thread.cred().has_cap_ipc_lock(),
+        );
+        if total > ax_runtime::hal::mem::total_ram_size() / PAGE_SIZE_4K {
+            return Err(StarryError::NoMemory);
+        }
+        let charge = mm.lock().charge_io_pins(total, limit)?;
+        for entry in &mut entries {
+            let first = entry.start / PAGE_SIZE_4K;
+            let last = (entry.end - 1) / PAGE_SIZE_4K;
+            entry
+                .pages
+                .try_reserve_exact(last - first + 1)
+                .map_err(|_| StarryError::NoMemory)?;
+            for page in first..=last {
+                let va = VirtAddr::from(page * PAGE_SIZE_4K);
+                let ready = mm.lock().io_frame(va);
+                let lease = if let Some(lease) = ready {
+                    lease
+                } else {
+                    if !mm.handle_page_fault(va, PageFaultFlags::USER | PageFaultFlags::WRITE) {
+                        return Err(StarryError::BadAddress);
+                    }
+                    mm.lock().io_frame(va).ok_or(StarryError::BadAddress)?
+                };
+                entry.pages.push(lease);
+            }
+        }
+        Ok(Self {
+            owner: mm.id(),
+            entries,
+            _charge: charge,
+        })
+    }
+
+    /// This inline provider transfers via ordinary usercopy, so reject
+    /// another address space and mappings no longer backed by the pin.
+    pub(crate) fn validate(
+        &self,
+        task: &crate::task::UserTaskRef,
+        sqe: &IoUringSqe,
+    ) -> StarryResult<()> {
+        let entry = self
+            .entries
+            .get(sqe.buf_index as usize)
+            .ok_or(StarryError::BadAddress)?;
+        let start = sqe.addr as usize;
+        let end = start
+            .checked_add(sqe.len as usize)
+            .ok_or(StarryError::BadAddress)?;
+        let mm = task.as_thread().proc_data.pin_aspace()?;
+        if self.owner != mm.id() || start < entry.start || end > entry.end {
+            return Err(StarryError::BadAddress);
+        }
+        if start != end {
+            let mm = mm.lock();
+            for page in start / PAGE_SIZE_4K..=(end - 1) / PAGE_SIZE_4K {
+                let pinned = &entry.pages[page - entry.start / PAGE_SIZE_4K];
+                let va = VirtAddr::from(page * PAGE_SIZE_4K);
+                if mm.query_mapping(va).map(|(pa, _)| pa) != Some(pinned.paddr().as_usize()) {
+                    return Err(StarryError::BadAddress);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
 pub struct IoUring {
     rings: Arc<IoUringRings>,
     submit_lock: Mutex<()>,
+    pub(crate) buffers: Mutex<Option<Arc<FixedBuffers>>>,
+    event: Mutex<Option<(Arc<super::event::EventFd>, bool)>>,
     poll_cq: PollSet,
 }
 
@@ -188,8 +309,28 @@ impl IoUring {
         Ok(Self {
             rings: Arc::new(IoUringRings::new(entries, cq_entries)?),
             submit_lock: Mutex::new(()),
+            buffers: Mutex::new(None),
+            event: Mutex::new(None),
             poll_cq: PollSet::new(),
         })
+    }
+
+    pub(crate) fn register_event(
+        &self,
+        event: Arc<super::event::EventFd>,
+        async_only: bool,
+    ) -> StarryResult<()> {
+        let mut slot = self.event.lock();
+        if slot.is_some() {
+            return Err(StarryError::ResourceBusy);
+        }
+        *slot = Some((event, async_only));
+        Ok(())
+    }
+
+    pub(crate) fn unregister_event(&self) -> StarryResult<()> {
+        let previous = self.event.lock().take();
+        previous.map(|_| ()).ok_or(crate::Errno::ENXIO.into())
     }
 
     pub fn fill_params(&self, params: &mut io_uring_params) {
@@ -224,12 +365,13 @@ impl IoUring {
     where
         F: FnMut(&IoUringSqe) -> i32,
     {
-        let _guard = self.submit_lock.lock();
+        let guard = self.submit_lock.lock();
         let sq_head = self.rings.sq_ring.read_u32(SQ_HEAD_OFFSET);
         let sq_tail = self.rings.sq_ring.read_u32(SQ_TAIL_OFFSET);
         let pending = sq_tail.wrapping_sub(sq_head).min(self.rings.entries);
         let count = pending.min(to_submit);
         let mut submitted = 0;
+        let mut completions = 0;
 
         while submitted < count {
             let sq_pos = sq_head.wrapping_add(submitted) & (self.rings.entries - 1);
@@ -247,11 +389,13 @@ impl IoUring {
 
             let sqe = self.rings.sqes.read_sqe(sqe_index);
             let res = execute(&sqe);
-            self.push_cqe(IoUringCqe {
+            if self.push_cqe(IoUringCqe {
                 user_data: sqe.user_data,
                 res,
                 flags: 0,
-            });
+            }) {
+                completions += 1;
+            }
             submitted += 1;
         }
 
@@ -259,6 +403,16 @@ impl IoUring {
             self.rings
                 .sq_ring
                 .write_u32(SQ_HEAD_OFFSET, sq_head.wrapping_add(submitted));
+            let event = self.event.lock().clone();
+            drop(guard);
+            if completions != 0 {
+                // Both heads are visible before poll or eventfd callbacks.
+                unsafe { self.poll_cq.wake(IoEvents::IN) };
+                // Current SQEs all complete in the submitting task.
+                if let Some((counter, false)) = event {
+                    counter.signal_kernel_saturating(1);
+                }
+            }
             Ok(submitted)
         } else if count == 0 {
             Ok(0)
@@ -273,7 +427,7 @@ impl IoUring {
         tail.wrapping_sub(head).min(self.rings.cq_entries)
     }
 
-    fn push_cqe(&self, cqe: IoUringCqe) {
+    fn push_cqe(&self, cqe: IoUringCqe) -> bool {
         let head = self.rings.cq_ring.read_u32(CQ_HEAD_OFFSET);
         let tail = self.rings.cq_ring.read_u32(CQ_TAIL_OFFSET);
         if tail.wrapping_sub(head) >= self.rings.cq_entries {
@@ -281,7 +435,7 @@ impl IoUring {
             self.rings
                 .cq_ring
                 .write_u32(CQ_OVERFLOW_OFFSET, overflow.wrapping_add(1));
-            return;
+            return false;
         }
 
         let cq_pos = tail & (self.rings.cq_entries - 1);
@@ -289,8 +443,7 @@ impl IoUring {
         self.rings
             .cq_ring
             .write_u32(CQ_TAIL_OFFSET, tail.wrapping_add(1));
-        // CQ tail is published before waking completion waiters.
-        unsafe { self.poll_cq.wake(IoEvents::IN) };
+        true
     }
 }
 

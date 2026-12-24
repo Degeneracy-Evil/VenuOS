@@ -25,11 +25,22 @@ const IORING_OP_NOP: u8 = 0;
 const IORING_OP_READV: u8 = 1;
 const IORING_OP_WRITEV: u8 = 2;
 const IORING_OP_FSYNC: u8 = 3;
+const IORING_OP_READ_FIXED: u8 = 4;
+const IORING_OP_WRITE_FIXED: u8 = 5;
+const IORING_OP_SENDMSG: u8 = 9;
+const IORING_OP_RECVMSG: u8 = 10;
 const IORING_OP_TIMEOUT: u8 = 11;
+const IORING_OP_OPENAT: u8 = 18;
+const IORING_OP_CLOSE: u8 = 19;
+const IOSQE_IO_LINK: u8 = 1 << 2;
+const IOSQE_IO_HARDLINK: u8 = 1 << 3;
+const IOSQE_ASYNC: u8 = 1 << 4;
 const IORING_OP_READ: u8 = 22;
 const IORING_OP_WRITE: u8 = 23;
 
 const IORING_FSYNC_DATASYNC: u32 = 1;
+const IORING_REGISTER_BUFFERS: u32 = 0;
+const IORING_UNREGISTER_BUFFERS: u32 = 1;
 const IORING_REGISTER_EVENTFD: u32 = 4;
 const IORING_UNREGISTER_EVENTFD: u32 = 5;
 const IORING_REGISTER_EVENTFD_ASYNC: u32 = 7;
@@ -39,12 +50,18 @@ const IO_URING_OP_SUPPORTED: u16 = 1 << 0;
 
 const SUPPORTED_SETUP_FLAGS: u32 = IORING_SETUP_CQSIZE | IORING_SETUP_CLAMP;
 const SUPPORTED_ENTER_FLAGS: u32 = IORING_ENTER_GETEVENTS;
-const SUPPORTED_OPS: [u8; 7] = [
+const SUPPORTED_OPS: [u8; 13] = [
     IORING_OP_NOP,
     IORING_OP_READV,
     IORING_OP_WRITEV,
     IORING_OP_FSYNC,
+    IORING_OP_READ_FIXED,
+    IORING_OP_WRITE_FIXED,
+    IORING_OP_SENDMSG,
+    IORING_OP_RECVMSG,
     IORING_OP_TIMEOUT,
+    IORING_OP_OPENAT,
+    IORING_OP_CLOSE,
     IORING_OP_READ,
     IORING_OP_WRITE,
 ];
@@ -148,14 +165,41 @@ fn execute_timeout(
     Ok(0)
 }
 
-fn execute_sqe(current: &crate::task::UserTaskRef, sqe: &IoUringSqe) -> i32 {
-    if sqe.flags != 0 {
+fn execute_sqe(current: &crate::task::UserTaskRef, ring: &IoUring, sqe: &IoUringSqe) -> i32 {
+    // Keep resolution in the caller's filesystem and credential context.
+    // IOSQE_ASYNC is accepted as a scheduling hint by this inline executor.
+    if sqe.flags & !(IOSQE_IO_LINK | IOSQE_IO_HARDLINK | IOSQE_ASYNC) != 0 || sqe.personality != 0 {
         return result_to_cqe_res(Err(StarryError::OperationNotSupported));
     }
 
+    let _pin = if matches!(sqe.opcode, IORING_OP_READ_FIXED | IORING_OP_WRITE_FIXED) {
+        let Some(pin) = ring.buffers.lock().clone() else {
+            return -crate::Errno::EFAULT.into_raw();
+        };
+        if let Err(err) = pin.validate(current, sqe) {
+            return -err.linux_errno().into_raw();
+        }
+        Some(pin)
+    } else {
+        None
+    };
     let offset = sqe.off as i64;
     let result = match sqe.opcode {
         IORING_OP_NOP => Ok(0),
+        IORING_OP_OPENAT if sqe.splice_fd_in == 0 => super::sys_openat(
+            current,
+            sqe.fd,
+            sqe.addr as *const _,
+            sqe.rw_flags as i32,
+            sqe.len as _,
+        ),
+        IORING_OP_CLOSE if sqe.splice_fd_in == 0 => {
+            if IoUring::from_fd(sqe.fd).is_ok() {
+                Err(StarryError::BadFileDescriptor)
+            } else {
+                super::sys_close(sqe.fd)
+            }
+        }
         IORING_OP_READV => sys_preadv2(
             current,
             sqe.fd,
@@ -180,7 +224,19 @@ fn execute_sqe(current: &crate::task::UserTaskRef, sqe: &IoUringSqe) -> i32 {
             _ => Err(StarryError::InvalidInput),
         },
         IORING_OP_TIMEOUT => execute_timeout(current, sqe),
-        IORING_OP_READ => {
+        IORING_OP_SENDMSG => crate::syscall::net::sys_sendmsg(
+            current,
+            sqe.fd,
+            (sqe.addr as *const linux_raw_sys::net::msghdr).into(),
+            sqe.rw_flags,
+        ),
+        IORING_OP_RECVMSG => crate::syscall::net::sys_recvmsg(
+            current,
+            sqe.fd,
+            (sqe.addr as *mut linux_raw_sys::net::msghdr).into(),
+            sqe.rw_flags,
+        ),
+        IORING_OP_READ | IORING_OP_READ_FIXED => {
             if sqe.rw_flags != 0 {
                 Err(StarryError::OperationNotSupported)
             } else if offset == -1 {
@@ -195,7 +251,7 @@ fn execute_sqe(current: &crate::task::UserTaskRef, sqe: &IoUringSqe) -> i32 {
                 )
             }
         }
-        IORING_OP_WRITE => {
+        IORING_OP_WRITE | IORING_OP_WRITE_FIXED => {
             if sqe.rw_flags != 0 {
                 Err(StarryError::OperationNotSupported)
             } else if offset == -1 {
@@ -268,8 +324,18 @@ pub fn sys_io_uring_enter(
     }
     let to_submit = u32::try_from(to_submit).map_err(|_| StarryError::InvalidInput)?;
     let ring = IoUring::from_fd(fd)?;
-    ring.submit(to_submit, |sqe| execute_sqe(current, sqe))
-        .map(|submitted| submitted as isize)
+    let mut cancelled = false;
+    ring.submit(to_submit, |sqe| {
+        let res = if cancelled {
+            -crate::Errno::ECANCELED.into_raw()
+        } else {
+            execute_sqe(current, &ring, sqe)
+        };
+        cancelled = (cancelled && sqe.flags & IOSQE_IO_HARDLINK != 0)
+            || (res < 0 && sqe.flags & IOSQE_IO_LINK != 0);
+        res
+    })
+    .map(|submitted| submitted as isize)
 }
 
 fn write_probe(
@@ -315,11 +381,45 @@ pub fn sys_io_uring_register(
     nr_args: usize,
 ) -> StarryResult<isize> {
     debug!("sys_io_uring_register <= fd: {fd}, opcode: {opcode}, nr_args: {nr_args}");
-    let _ring = IoUring::from_fd(fd)?;
+    let ring = IoUring::from_fd(fd)?;
     match opcode {
+        IORING_REGISTER_BUFFERS => {
+            if ring.buffers.lock().is_some() {
+                return Err(StarryError::ResourceBusy);
+            }
+            let pins = alloc::sync::Arc::new(crate::file::io_uring::FixedBuffers::pin(
+                current, arg, nr_args,
+            )?);
+            let mut slot = ring.buffers.lock();
+            if slot.is_some() {
+                return Err(StarryError::ResourceBusy);
+            }
+            *slot = Some(pins);
+            Ok(0)
+        }
+        IORING_UNREGISTER_BUFFERS => {
+            let pins = ring.buffers.lock().take();
+            if pins.is_none() {
+                return Err(crate::Errno::ENXIO.into());
+            }
+            Ok(0)
+        }
         IORING_REGISTER_PROBE => write_probe(current, arg as *mut u8, nr_args),
-        IORING_REGISTER_EVENTFD | IORING_UNREGISTER_EVENTFD | IORING_REGISTER_EVENTFD_ASYNC => {
-            Err(StarryError::OperationNotSupported)
+        IORING_REGISTER_EVENTFD | IORING_REGISTER_EVENTFD_ASYNC => {
+            if nr_args != 1 {
+                return Err(StarryError::InvalidInput);
+            }
+            let fd = (arg as *const i32).vm_read(current)?;
+            let event = crate::file::event::EventFd::from_fd(fd)?;
+            ring.register_event(event, opcode == IORING_REGISTER_EVENTFD_ASYNC)?;
+            Ok(0)
+        }
+        IORING_UNREGISTER_EVENTFD => {
+            if arg != 0 || nr_args != 0 {
+                return Err(StarryError::InvalidInput);
+            }
+            ring.unregister_event()?;
+            Ok(0)
         }
         _ => Err(StarryError::OperationNotSupported),
     }

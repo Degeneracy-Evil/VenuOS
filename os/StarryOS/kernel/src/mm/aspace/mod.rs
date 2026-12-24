@@ -760,6 +760,7 @@ pub(crate) enum EvictMappingOutcome {
 pub struct AddrSpace {
     /// MCL_FUTURE belongs to this mm and is reset on fork and exec.
     pub(crate) future_lock: VmaLockMode,
+    io_pins: Option<Arc<AtomicUsize>>,
     id: AddressSpaceId,
     /// Immutable ABI and hardware address limits captured at MM creation.
     layout: UserVirtualAddressLayout,
@@ -815,6 +816,18 @@ pub struct AddrSpace {
     /// uncommitted mutation that entered NeedsRepair deliberately leaves its
     /// batch here, preventing teardown from fabricating a successful retire.
     retired_mapping_batches: RawSpinLock<Vec<RetiredMappingBatch>>,
+}
+
+pub(crate) struct IoPinCharge {
+    counter: Arc<AtomicUsize>,
+    count: usize,
+}
+
+impl Drop for IoPinCharge {
+    fn drop(&mut self) {
+        self.counter
+            .fetch_sub(self.count, core::sync::atomic::Ordering::AcqRel);
+    }
 }
 
 impl AddrSpace {
@@ -1844,6 +1857,7 @@ impl AddrSpace {
             id: AddressSpaceId::allocate(),
             layout,
             future_lock: VmaLockMode::Unlocked,
+            io_pins: None,
             vma_root: Arc::new(VmaMap::default()),
             heap: HeapState::new(USER_HEAP_BASE),
             coredump_filter: 0x33,
@@ -2940,6 +2954,59 @@ impl AddrSpace {
         )
     }
 
+    fn pinned_pages(&self) -> u64 {
+        self.io_pins
+            .as_ref()
+            .map_or(0, |v| v.load(core::sync::atomic::Ordering::Acquire) as u64)
+    }
+
+    /// Charge the whole vector before faulting anything in. Its owner can
+    /// outlive exec or exit, so release never depends on a live mm.
+    pub(crate) fn charge_io_pins(
+        &mut self,
+        count: usize,
+        limit: MemlockLimit,
+    ) -> StarryResult<IoPinCharge> {
+        let locked = self.vma_root.locked_pages().ok_or(StarryError::BadState)?;
+        limit.validate(
+            locked
+                .saturating_add(self.pinned_pages())
+                .saturating_add(count as u64),
+        )?;
+        let counter = self
+            .io_pins
+            .get_or_insert_with(|| Arc::new(AtomicUsize::new(0)))
+            .clone();
+        counter.fetch_add(count, core::sync::atomic::Ordering::AcqRel);
+        Ok(IoPinCharge { counter, count })
+    }
+
+    /// Retain the frame via its VM owner, including the correct subpage
+    /// offset for a split huge folio. Never pin device pages.
+    pub(crate) fn io_frame(&self, va: VirtAddr) -> Option<FrameLease> {
+        let key = MappingSlotKey {
+            space_id: self.id,
+            va,
+        };
+        let (_, slot) = self.mapping_slots.range(..=key).next_back()?;
+        let (pa, flags) = self.query_mapping(va)?;
+        if !flags.contains(MappingFlags::USER | MappingFlags::WRITE)
+            || slot.state() != SlotState::Present
+            || slot.resident_kind().is_none()
+        {
+            return None;
+        }
+        let offset = va.as_usize().checked_sub(slot.va.as_usize())?;
+        if offset >= PAGE_SIZE_4K.checked_shl(slot.page_order.get().into())? {
+            return None;
+        }
+        let lease = slot
+            .page
+            .frame()
+            .sublease(slot.frame_offset().checked_add(offset)?, PAGE_SIZE_4K)?;
+        (lease.paddr().as_usize() == pa).then_some(lease)
+    }
+
     fn validate_memlock_successor(
         &self,
         successor: &VmaMap,
@@ -2952,7 +3019,7 @@ impl AddrSpace {
         }
         memlock_limit
             .ok_or(StarryError::BadState)?
-            .validate(successor_locked)
+            .validate(successor_locked.saturating_add(self.pinned_pages()))
     }
 
     fn publish_vma_metadata_successor(
@@ -3086,7 +3153,11 @@ impl AddrSpace {
                     .ok_or(StarryError::NoMemory)?;
             }
             if let Some(limit) = limit {
-                limit.validate(next.locked_pages().ok_or(StarryError::BadState)?)?;
+                limit.validate(
+                    next.locked_pages()
+                        .ok_or(StarryError::BadState)?
+                        .saturating_add(self.pinned_pages()),
+                )?;
             }
             self.publish_vma_metadata_successor(previous, next, "lockall")?;
         }
