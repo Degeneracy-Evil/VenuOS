@@ -78,6 +78,18 @@ fn handle_user_page_fault(
                     .is_ok()
                     {
                         limit.record_oom_kill();
+                        static KILLS: core::sync::atomic::AtomicUsize =
+                            core::sync::atomic::AtomicUsize::new(0);
+                        let n = KILLS
+                            .fetch_add(1, core::sync::atomic::Ordering::Relaxed)
+                            .wrapping_add(1);
+                        if n <= 4 || n.is_power_of_two() {
+                            warn!(
+                                "memcg OOM #{n} pid={} addr={address:?} current={} bytes",
+                                thread.proc_data.proc.pid_number().get(),
+                                limit.current()
+                            );
+                        }
                     }
                 }
                 return;

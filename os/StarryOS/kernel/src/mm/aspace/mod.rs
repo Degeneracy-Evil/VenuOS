@@ -2929,12 +2929,17 @@ impl AddrSpace {
         page: u32,
         limit: MemlockLimit,
     ) -> StarryResult {
-        let end = start.as_usize().checked_add(size).ok_or(StarryError::InvalidInput)?;
+        let end = start
+            .as_usize()
+            .checked_add(size)
+            .ok_or(StarryError::InvalidInput)?;
         let source = self.mremap_source(start).ok_or(StarryError::InvalidInput)?;
         let backend = source.file_window(start, page)?;
         let mut cursor = source.end();
         while cursor.as_usize() < end {
-            let next = self.mremap_source(cursor).ok_or(StarryError::InvalidInput)?;
+            let next = self
+                .mremap_source(cursor)
+                .ok_or(StarryError::InvalidInput)?;
             if !source.same_window_policy(&next) {
                 return Err(StarryError::InvalidInput);
             }
@@ -7224,6 +7229,18 @@ impl AddrSpace {
                 if Self::fault_should_retry(file_backed, &error) {
                     debug!("retrying page fault for {:?}: {:?}", plan.vaddr, error);
                     return Err(FaultResult::Retry);
+                }
+                // A memcg charge can be retried after leaving the MM. Report
+                // only terminal denials in the user-fault handler. Unrelated
+                // allocator failures still need the full fault descriptor.
+                if matches!(
+                    &error,
+                    StarryError::NoMemory | StarryError::Vfs(axfs_ng_vfs::VfsError::NoMemory)
+                ) && ax_cgroup::memory_active()
+                    && crate::task::try_current_user_irq_view()
+                        .is_some_and(|view| view.pending_fault_denial())
+                {
+                    return Err(FaultResult::NoMemory);
                 }
                 warn!(
                     "failed to prepare page fault for {:?} ({:?}): {error}; access={:?}, \
