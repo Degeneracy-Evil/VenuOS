@@ -13,7 +13,7 @@
 use alloc::{
     collections::BTreeMap,
     string::{String, ToString},
-    sync::Arc,
+    sync::{Arc, Weak},
     vec::Vec,
 };
 use core::any::Any;
@@ -65,21 +65,14 @@ pub fn new_overlayfs(options: OverlayOptions) -> VfsResult<Filesystem> {
         lower.check_is_dir()?;
     }
 
-    let fs = Arc::new(OverlayFs {
+    let fs = Arc::new_cyclic(|this| OverlayFs {
+        this: this.clone(),
         lower_dirs: options.lower_dirs,
         upper_dir: options.upper_dir,
         _work_dir: options.work_dir,
         root: RawSpinLock::new(None),
         origins: Mutex::new(BTreeMap::new()),
     });
-    let root = OverlayDir::entry(
-        fs.clone(),
-        fs.upper_dir.clone(),
-        fs.lower_dirs.clone(),
-        Vec::new(),
-        None,
-    );
-    *fs.root.lock_irqsave() = Some(root);
     Ok(Filesystem::new(fs))
 }
 
@@ -121,7 +114,8 @@ struct OverlayFs {
     upper_dir: Option<Location>,
     _work_dir: Option<Location>,
     // root_dir() may be called from VFS mount paths with preemption disabled.
-    root: RawSpinLock<Option<DirEntry>>,
+    this: Weak<OverlayFs>,
+    root: RawSpinLock<Option<WeakDirEntry>>,
 }
 
 impl FilesystemOps for OverlayFs {
@@ -130,7 +124,21 @@ impl FilesystemOps for OverlayFs {
     }
 
     fn root_dir(&self) -> DirEntry {
-        self.root.lock_irqsave().clone().unwrap()
+        // A strong cached root would form fs -> root -> OverlayDir -> fs,
+        // retaining the underlying mounts and their loop devices forever.
+        let mut slot = self.root.lock_irqsave();
+        if let Some(root) = slot.as_ref().and_then(WeakDirEntry::upgrade) {
+            return root;
+        }
+        let root = OverlayDir::entry(
+            self.this.upgrade().expect("live overlay"),
+            self.upper_dir.clone(),
+            self.lower_dirs.clone(),
+            Vec::new(),
+            None,
+        );
+        *slot = Some(root.downgrade());
+        root
     }
 
     fn stat(&self) -> VfsResult<StatFs> {
@@ -539,7 +547,7 @@ impl OverlayDir {
                     upper_dir: Mutex::new(self.existing_upper_dir()),
                     parent_path: self.path.clone(),
                     name: name.to_string(),
-                    upper,
+                    upper: Mutex::new(upper),
                     lower,
                 })),
                 node_type,
@@ -811,8 +819,8 @@ struct OverlayFile {
     /// Parent path from overlay root, used to materialize the upper parent.
     parent_path: Vec<String>,
     name: String,
-    /// Upper file captured when the entry was built.
-    upper: Option<Location>,
+    /// Keep the opened inode even if its name is unlinked or replaced.
+    upper: Mutex<Option<Location>>,
     /// Lower file captured when the entry was built.
     lower: Option<Location>,
 }
@@ -852,29 +860,30 @@ impl OverlayFile {
 
     /// Return the currently visible backing file.
     fn current(&self) -> VfsResult<Location> {
-        if let Some(upper_dir) = self.existing_upper_dir()
-            && let Some(upper) = lookup_visible_upper(&upper_dir, &self.name)?
-        {
-            return Ok(upper);
-        }
-        self.lower.clone().ok_or(VfsError::NotFound)
+        self.upper
+            .lock()
+            .clone()
+            .or_else(|| self.lower.clone())
+            .ok_or(VfsError::NotFound)
     }
 
     /// Ensure this file has a writable upper backing file.
     fn ensure_upper(&self) -> VfsResult<Location> {
-        if let Some(upper_dir) = self.existing_upper_dir()
-            && let Some(upper) = lookup_visible_upper(&upper_dir, &self.name)?
-        {
-            return Ok(upper);
+        let mut slot = self.upper.lock();
+        if let Some(upper) = slot.as_ref() {
+            return Ok(upper.clone());
         }
         let lower = self.lower.as_ref().ok_or(VfsError::NotFound)?;
-        ensure_upper_from_lower(&self.fs, &self.materialize_upper_dir()?, lower, &self.name)
+        let upper =
+            ensure_upper_from_lower(&self.fs, &self.materialize_upper_dir()?, lower, &self.name)?;
+        *slot = Some(upper.clone());
+        Ok(upper)
     }
 }
 
 impl NodeOps for OverlayFile {
     fn inode(&self) -> u64 {
-        if let Some(upper) = &self.upper {
+        if let Some(upper) = self.upper.lock().as_ref() {
             let ino = upper.inode();
             return self.fs.origins.lock().get(&ino).copied().unwrap_or(ino);
         }
