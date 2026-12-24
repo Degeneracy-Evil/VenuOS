@@ -114,8 +114,22 @@ pub fn new_user_task(
 ) -> impl FnOnce() + Send + 'static {
     move || {
         let curr = current_user_task();
-        let mut uctx = UserExecutionContext::bind(uctx)
-            .expect("user register image must bind to its current runtime context");
+        let (entry_ip, entry_sp) = (uctx.ip(), uctx.sp());
+        let mut uctx = match UserExecutionContext::bind(uctx) {
+            Ok(bound) => bound,
+            Err(err) => {
+                // Never run this register image in an unvalidated address space.
+                error!(
+                    "user context bind failed tid={} task={} ip={:#x} sp={:#x} error={err:?}",
+                    child_tid.get(),
+                    curr.id().as_u64(),
+                    entry_ip,
+                    entry_sp
+                );
+                super::do_exit(Signo::SIGKILL as i32, false);
+                return;
+            }
+        };
         let mut futex_context = FutexContext::new(&curr);
 
         if let Some(tid) = (set_child_tid as *mut u32).nullable() {

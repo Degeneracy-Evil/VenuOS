@@ -704,10 +704,12 @@ pub(super) fn validate_current_user_address_space(
     selected: AddressSpaceHandle,
 ) -> Result<(), RuntimeStatus> {
     if selected.is_none() {
+        error!("user entry has no selected address space");
         return Err(RuntimeStatus::InvalidHandle);
     }
     let active_raw = ACTIVE_ADDRESS_SPACE.read_current(pin);
     if active_raw == 0 {
+        error!("user entry has no active address space");
         return Err(RuntimeStatus::InvalidHandle);
     }
     // SAFETY: a non-zero CPU-local publication originates from a live active
@@ -720,6 +722,16 @@ pub(super) fn validate_current_user_address_space(
         || active.cpu_state.active_mask() & cpu_bit == 0
         || current_hardware_root() != active.root()
     {
+        error!(
+            "user entry mm mismatch selected={:#x} active={:#x} hardware={:#x} leases={} \
+             mask={:#x} cpu={:#x}",
+            selected.root(),
+            active.root(),
+            current_hardware_root(),
+            active.active_leases.load(Ordering::Acquire),
+            active.cpu_state.active_mask(),
+            cpu_bit
+        );
         return Err(RuntimeStatus::InvalidHandle);
     }
     Ok(())
