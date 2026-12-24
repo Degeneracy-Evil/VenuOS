@@ -1,6 +1,6 @@
 //! Extended attribute syscalls backed by filesystem inode capabilities.
 //!
-//! Only the `user.*` namespace is currently exposed by Starry. Persistent
+//! Namespace and inode access checks precede mutation or copy-up. Persistent
 //! storage and create/replace atomicity belong to the selected filesystem;
 //! this layer owns userspace validation, overlay copy-up, and Linux ABI sizes.
 
@@ -11,8 +11,9 @@ use core::{
     slice,
 };
 
+use ax_fs_ng::vfs::FsContext;
 use ax_memory_addr::PAGE_SIZE_4K;
-use axfs_ng_vfs::{Location, VfsError, XattrSetMode};
+use axfs_ng_vfs::{Location, NodePermission, NodeType, VfsError, XattrSetMode};
 use linux_raw_sys::general::{
     AT_EMPTY_PATH, AT_FDCWD, AT_SYMLINK_NOFOLLOW, XATTR_CREATE, XATTR_LIST_MAX, XATTR_NAME_MAX,
     XATTR_REPLACE, XATTR_SIZE_MAX, xattr_args,
@@ -20,7 +21,7 @@ use linux_raw_sys::general::{
 
 use crate::{
     StarryError, StarryResult,
-    file::{fd_is_path, resolve_at},
+    file::{fd_is_path, resolve_at_checked},
     mm::{vm_load_path_string, vm_load_string, vm_read_slice, vm_write_slice},
     pseudofs::overlay,
     task::UserTaskRef,
@@ -29,14 +30,65 @@ use crate::{
 /// Read and validate an xattr name from userspace.
 fn read_name(current: &UserTaskRef, name: *const c_char) -> StarryResult<String> {
     let name = vm_load_string(current, name)?;
-    let bytes = name.as_bytes();
-    if bytes.is_empty() || bytes.len() > XATTR_NAME_MAX as usize {
-        return Err(StarryError::InvalidInput);
+    if name.is_empty() || name.len() > XATTR_NAME_MAX as usize {
+        return Err(StarryError::OutOfRange);
     }
-    if !name.starts_with("user.") {
-        return Err(StarryError::OperationNotSupported);
+    match name.split_once('.') {
+        Some(("user" | "trusted" | "security", "")) => Err(StarryError::InvalidInput),
+        Some(("user" | "trusted" | "security", _)) => Ok(name),
+        _ => Err(StarryError::OperationNotSupported),
     }
-    Ok(name)
+}
+
+fn authorize(current: &UserTaskRef, loc: &Location, name: &str, write: bool) -> StarryResult<()> {
+    let cred = current.as_thread().cred();
+    if name.starts_with("trusted.") {
+        if !cred.has_cap_sys_admin() {
+            return Err(if write {
+                StarryError::OperationNotPermitted
+            } else {
+                VfsError::DataMissing.into()
+            });
+        }
+        return Ok(());
+    }
+    if name.starts_with("security.") {
+        // No file capability interpreter or LSM is installed. Do not let
+        // generic label writes create executable capabilities.
+        if write && name == "security.capability" {
+            return Err(StarryError::OperationNotSupported);
+        }
+        if write && !cred.has_cap_sys_admin() {
+            return Err(StarryError::OperationNotPermitted);
+        }
+        return Ok(());
+    }
+    if !matches!(loc.node_type(), NodeType::RegularFile | NodeType::Directory) {
+        return Err(if write {
+            StarryError::OperationNotPermitted
+        } else {
+            VfsError::DataMissing.into()
+        });
+    }
+    if write && loc.is_dir() {
+        let meta = loc.metadata()?;
+        if meta.mode.contains(NodePermission::STICKY)
+            && cred.fsuid != meta.uid
+            && !cred.has_cap_fowner()
+        {
+            return Err(StarryError::OperationNotPermitted);
+        }
+    }
+    FsContext::check_permission(
+        loc,
+        &super::mutation_credentials(&cred),
+        if write {
+            NodePermission::OTHER_WRITE
+        } else {
+            NodePermission::OTHER_READ
+        },
+    )?;
+    Ok(())
 }
 
 /// Read an xattr value from userspace with Linux size limits.
@@ -63,9 +115,15 @@ fn resolve_path(
 ) -> StarryResult<Location> {
     let path = vm_load_path_string(current, path)?;
     let flags = if nofollow { AT_SYMLINK_NOFOLLOW } else { 0 };
-    resolve_at(AT_FDCWD, Some(&path), flags)?
-        .into_file()
-        .ok_or(StarryError::BadFileDescriptor)
+    resolve_at_checked(AT_FDCWD, Some(&path), flags, |dir| {
+        FsContext::check_permission(
+            dir,
+            &super::mutation_credentials(&current.as_thread().cred()),
+            NodePermission::OTHER_EXEC,
+        )
+    })?
+    .into_file()
+    .ok_or(StarryError::BadFileDescriptor)
 }
 
 fn resolve_xattrat(
@@ -80,9 +138,15 @@ fn resolve_xattrat(
         return Err(StarryError::InvalidInput);
     }
     let path = vm_load_path_string(current, path)?;
-    resolve_at(dirfd, Some(&path), at_flags)?
-        .into_file()
-        .ok_or(StarryError::BadFileDescriptor)
+    resolve_at_checked(dirfd, Some(&path), at_flags, |dir| {
+        FsContext::check_permission(
+            dir,
+            &super::mutation_credentials(&current.as_thread().cred()),
+            NodePermission::OTHER_EXEC,
+        )
+    })?
+    .into_file()
+    .ok_or(StarryError::BadFileDescriptor)
 }
 
 /// Resolve an fd argument used by fd-based xattr syscalls.
@@ -190,6 +254,7 @@ fn get_xattr(
 ) -> StarryResult<isize> {
     let name = read_name(current, name)?;
     let loc = overlay::visible_target(&loc)?;
+    authorize(current, &loc, &name, false)?;
     let value = loc.get_xattr(name.as_bytes())?;
     copy_value_to_user(current, &value, user_value, size)
 }
@@ -202,7 +267,11 @@ fn list_xattr(
     size: usize,
 ) -> StarryResult<isize> {
     let loc = overlay::visible_target(&loc)?;
-    let names = serialize_names(&loc.list_xattrs()?)?;
+    let mut attrs = loc.list_xattrs()?;
+    if !current.as_thread().cred().has_cap_sys_admin() {
+        attrs.retain(|attr| !attr.starts_with(b"trusted."));
+    }
+    let names = serialize_names(&attrs)?;
     copy_list_to_user(current, &names, list, size)
 }
 
@@ -244,6 +313,7 @@ fn set_xattr(
         return Err(StarryError::ReadOnlyFilesystem);
     }
     let source = overlay::visible_target(&loc)?;
+    authorize(current, &source, &name, true)?;
     let target = overlay::ensure_copy_up_target(&loc)?;
     copy_up_xattrs(&source, &target)?;
     let mode = if flags & XATTR_CREATE != 0 {
@@ -264,6 +334,7 @@ fn remove_xattr(current: &UserTaskRef, loc: Location, name: *const c_char) -> St
         return Err(StarryError::ReadOnlyFilesystem);
     }
     let source = overlay::visible_target(&loc)?;
+    authorize(current, &source, &name, true)?;
     // Probe before copy-up so removing a missing lower attribute does not
     // materialize an upper inode.
     source.get_xattr(name.as_bytes())?;
@@ -339,7 +410,16 @@ pub fn sys_fgetxattr(
     value: *mut u8,
     size: usize,
 ) -> StarryResult<isize> {
-    get_xattr(current, resolve_fd(fd)?, name, value, size)
+    if fd_is_path(fd) {
+        return Err(StarryError::BadFileDescriptor);
+    }
+    match crate::file::resolve_fd(fd)? {
+        crate::file::ResolveAtResult::File(loc) => get_xattr(current, loc, name, value, size),
+        crate::file::ResolveAtResult::Other(_) => {
+            read_name(current, name)?;
+            Err(VfsError::DataMissing.into())
+        }
+    }
 }
 
 pub fn sys_getxattrat(
