@@ -23,8 +23,10 @@ const SINGLE_INDIRECT_SLOT: usize = 12;
 const DOUBLE_INDIRECT_SLOT: usize = 13;
 const TRIPLE_INDIRECT_SLOT: usize = 14;
 
+mod run;
 mod truncate;
 
+pub(crate) use run::try_write_hole_run;
 pub(crate) use truncate::{
     LegacyTransactionFootprint, LegacyTruncatePlan, plan_legacy_inode_range_removal,
     plan_legacy_inode_truncate,
@@ -219,6 +221,7 @@ struct LegacyAllocationRollback {
     published_pointer: u32,
     metadata_blocks: Vec<AbsoluteBN>,
     data_block: AbsoluteBN,
+    data_count: u32,
     previous_i_blocks_lo: u32,
     previous_i_blocks_high: u16,
     previous_huge_file: bool,
@@ -262,7 +265,17 @@ impl LegacyBlockAllocation {
             }
             LegacyPointerOwner::Indirect { block, index } => {
                 let mut reader = LegacyBlockReader::new(filesystem, device, inode_number)?;
-                reader.replace_pointer(block, index, rollback.published_pointer, 0)?;
+                if rollback.data_count > 1 {
+                    reader.clear_run(
+                        block,
+                        index,
+                        rollback.published_pointer,
+                        rollback.data_count,
+                        false,
+                    )?;
+                } else {
+                    reader.replace_pointer(block, index, rollback.published_pointer, 0)?;
+                }
             }
         }
 
@@ -274,6 +287,9 @@ impl LegacyBlockAllocation {
             inode.i_flags &= !Ext4Inode::EXT4_HUGE_FILE_FL;
         }
 
+        if rollback.data_count > 1 {
+            return run::discard_run(filesystem, device, rollback.data_block, rollback.data_count);
+        }
         discard_unpublished_branch(
             filesystem,
             device,
@@ -281,6 +297,27 @@ impl LegacyBlockAllocation {
             &rollback.metadata_blocks,
         )
     }
+}
+
+fn account_legacy_blocks(
+    filesystem: &Ext4FileSystem,
+    inode: &Ext4Inode,
+    added_blocks: u64,
+) -> Ext4Result<Ext4Inode> {
+    let block_size = filesystem.block_size() as u32;
+    let huge_file_feature = filesystem
+        .superblock
+        .has_feature_ro_compat(Ext4Superblock::EXT4_FEATURE_RO_COMPAT_HUGE_FILE);
+    let mut updated_accounting = *inode;
+    let added_sectors = added_blocks
+        .checked_mul(u64::from(block_size / 512))
+        .ok_or_else(Ext4Error::overflow)?;
+    let updated_sectors = inode
+        .blocks_count(block_size, huge_file_feature)
+        .checked_add(added_sectors)
+        .ok_or_else(Ext4Error::overflow)?;
+    updated_accounting.set_blocks_count(updated_sectors, block_size, huge_file_feature)?;
+    Ok(updated_accounting)
 }
 
 /// Allocates a complete missing legacy branch before publishing its first pointer.
@@ -314,19 +351,7 @@ pub(crate) fn allocate_legacy_inode_block<B: BlockIo>(
         .map_err(|_| Ext4Error::overflow())?
         .checked_add(1)
         .ok_or_else(Ext4Error::overflow)?;
-    let block_size = filesystem.block_size() as u32;
-    let huge_file_feature = filesystem
-        .superblock
-        .has_feature_ro_compat(Ext4Superblock::EXT4_FEATURE_RO_COMPAT_HUGE_FILE);
-    let mut updated_accounting = *inode;
-    let added_sectors = added_blocks
-        .checked_mul(u64::from(block_size / 512))
-        .ok_or_else(Ext4Error::overflow)?;
-    let updated_sectors = inode
-        .blocks_count(block_size, huge_file_feature)
-        .checked_add(added_sectors)
-        .ok_or_else(Ext4Error::overflow)?;
-    updated_accounting.set_blocks_count(updated_sectors, block_size, huge_file_feature)?;
+    let updated_accounting = account_legacy_blocks(filesystem, inode, added_blocks)?;
 
     let mut metadata_blocks = Vec::with_capacity(missing.metadata_offsets.len());
     for _ in &missing.metadata_offsets {
@@ -424,6 +449,7 @@ pub(crate) fn allocate_legacy_inode_block<B: BlockIo>(
             published_pointer,
             metadata_blocks,
             data_block,
+            data_count: 1,
             previous_i_blocks_lo,
             previous_i_blocks_high,
             previous_huge_file,
@@ -1042,6 +1068,7 @@ mod tests {
         bytes: alloc::vec::Vec<u8>,
         block_count: u64,
         now: Cell<i64>,
+        fail_run: alloc::sync::Arc<core::sync::atomic::AtomicBool>,
     }
 
     impl MemBlockDevice {
@@ -1050,6 +1077,7 @@ mod tests {
                 bytes: vec![0; block_count as usize * BLOCK_SIZE],
                 block_count,
                 now: Cell::new(1_700_000_000),
+                fail_run: Default::default(),
             }
         }
     }
@@ -1074,6 +1102,9 @@ mod tests {
         }
 
         fn write(&mut self, buffer: &[u8], sector: SectorId, count: u32) -> Ext4Result<()> {
+            if count > 1 && self.fail_run.load(core::sync::atomic::Ordering::Relaxed) {
+                return Err(Ext4Error::io());
+            }
             let required = BLOCK_SIZE * count as usize;
             let start = sector.as_usize()? * BLOCK_SIZE;
             let end = start
@@ -1495,6 +1526,70 @@ mod tests {
                 op: "indirect:physical_range"
             })
         );
+    }
+
+    #[test]
+    fn full_run_stops_at_mapped_sibling_and_rolls_back_on_io_error() {
+        use core::sync::atomic::Ordering;
+        let backend = MemBlockDevice::new(16 * 1024);
+        let fail = backend.fail_run.clone();
+        let mut device = Jbd2Dev::initial_jbd2dev(0, backend, false);
+        mkfs(&mut device).unwrap();
+        let mut fs = Ext4FileSystem::mount(&mut device).unwrap();
+        let number = InodeNumber::new(12).unwrap();
+        let logical = (DIRECT_BLOCKS + BLOCK_SIZE / size_of::<u32>()) as u32;
+        let mut inode = Ext4Inode::default();
+        set_inode_size(&mut inode, u64::from(logical) + 6);
+        let sibling =
+            allocate_legacy_inode_block(&mut fs, &mut device, number, &mut inode, logical + 3)
+                .unwrap();
+        let free = fs.superblock.free_blocks_count();
+        let sectors = inode.blocks_count(BLOCK_SIZE as u32, true);
+        let mut payload = vec![0x35; BLOCK_SIZE * 6];
+        payload[BLOCK_SIZE] = 0xf1;
+        fail.store(true, Ordering::Relaxed);
+        assert!(
+            super::try_write_hole_run(&mut fs, &mut device, number, &mut inode, logical, &payload)
+                .is_err()
+        );
+        fail.store(false, Ordering::Relaxed);
+        assert_eq!(fs.superblock.free_blocks_count(), free);
+        assert_eq!(inode.blocks_count(BLOCK_SIZE as u32, true), sectors);
+        let (run, count) =
+            super::try_write_hole_run(&mut fs, &mut device, number, &mut inode, logical, &payload)
+                .unwrap()
+                .unwrap();
+        assert_eq!(count, 3);
+        assert_eq!(fs.superblock.free_blocks_count(), free - 3);
+        assert_eq!(
+            inode.blocks_count(BLOCK_SIZE as u32, true),
+            sectors + 3 * (BLOCK_SIZE / 512) as u64
+        );
+        let mut bytes = vec![0; BLOCK_SIZE * 3];
+        fs.datablock_cache
+            .read_run(&mut device, run.physical(), count, &mut bytes)
+            .unwrap();
+        assert_eq!(bytes, payload[..BLOCK_SIZE * 3]);
+        for i in 0..count {
+            assert_eq!(
+                resolve_inode_block(&fs, &mut device, number, &mut inode, logical + i).unwrap(),
+                Some(run.physical().checked_add(i).unwrap())
+            );
+        }
+        run.rollback(&mut fs, &mut device, number, &mut inode)
+            .unwrap();
+        for i in 0..count {
+            assert_eq!(
+                resolve_inode_block(&fs, &mut device, number, &mut inode, logical + i).unwrap(),
+                None
+            );
+        }
+        assert_eq!(
+            resolve_inode_block(&fs, &mut device, number, &mut inode, logical + 3).unwrap(),
+            Some(sibling.physical())
+        );
+        assert_eq!(fs.superblock.free_blocks_count(), free);
+        assert_eq!(inode.blocks_count(BLOCK_SIZE as u32, true), sectors);
     }
 
     #[test]

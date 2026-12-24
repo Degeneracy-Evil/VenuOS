@@ -17,8 +17,26 @@ pub(super) fn write_legacy_inode_data<B: BlockIo>(
     let mut allocations = Vec::new();
     let mut inode_update_attempted = false;
     let operation = (|| {
-        for lbn in start_lbn..=end_lbn {
+        let mut lbn = start_lbn;
+        while lbn <= end_lbn {
             let logical = u32::try_from(lbn).map_err(|_| Ext4Error::file_too_large())?;
+            let block_start = lbn * block_bytes;
+            if block_start >= write.offset {
+                let offset = (block_start - write.offset) as usize;
+                let bytes = &write.data[offset..];
+                if let Some((run, count)) = crate::indirect::try_write_hole_run(
+                    fs,
+                    device,
+                    inode_num,
+                    &mut inode,
+                    logical,
+                    &bytes[..bytes.len().min(super::super::io::MAX_RUN_IO_BYTES)],
+                )? {
+                    allocations.push(run);
+                    lbn += u64::from(count);
+                    continue;
+                }
+            }
             let allocation = crate::indirect::allocate_legacy_inode_block(
                 fs, device, inode_num, &mut inode, logical,
             )?;
@@ -28,6 +46,7 @@ pub(super) fn write_legacy_inode_data<B: BlockIo>(
                 allocations.push(allocation);
             }
             write_inode_block_data(device, fs, physical, lbn, &write, newly_allocated)?;
+            lbn += 1;
         }
 
         if write.end > old_size {
