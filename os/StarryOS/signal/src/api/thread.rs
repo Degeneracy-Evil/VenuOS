@@ -12,8 +12,8 @@ use starry_vm::{VmIo, VmMutPtr, VmPtr};
 
 use super::ProcessSignalManager;
 use crate::{
-    DefaultSignalAction, PendingSignals, SignalAction, SignalActionFlags, SignalDisposition,
-    SignalInfo, SignalOSAction, SignalResult, SignalSet, SignalStack, Signo, arch::UContext,
+    DefaultSignalAction, PendingSignals, SignalActionFlags, SignalDisposition, SignalInfo,
+    SignalOSAction, SignalResult, SignalSet, SignalStack, Signo, arch::UContext,
 };
 
 #[repr(C, align(16))]
@@ -277,7 +277,7 @@ impl ThreadSignalManager {
                 return (action.is_restartable(), PreparedSignal::Ignore);
             }
             if action.flags.contains(SignalActionFlags::RESETHAND) {
-                actions[signo] = SignalAction::default();
+                actions[signo].disposition = SignalDisposition::Default;
             }
             action
         };

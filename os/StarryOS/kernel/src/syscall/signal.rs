@@ -234,7 +234,7 @@ impl TryFrom<i32> for KillTarget {
             0 => Ok(Self::CurrentProcessGroup),
             -1 => Ok(Self::AllPermittedProcesses),
             ..-1 => Ok(Self::ProcessGroup(PgidNumber::try_from(
-                pid.checked_neg().ok_or(StarryError::InvalidInput)? as u32,
+                pid.checked_neg().ok_or(StarryError::NoSuchProcess)? as u32,
             )?)),
         }
     }
