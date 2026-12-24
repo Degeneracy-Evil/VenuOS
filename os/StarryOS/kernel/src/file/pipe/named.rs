@@ -90,7 +90,9 @@ impl Pipe {
                 if access == PipeAccess::Write && nonblocking {
                     return Err(StarryError::NoSuchDeviceOrAddress);
                 }
-                let shared = Arc::new(Shared::new(PipeState::empty()));
+                let shared = Arc::new(Shared::new(PipeState::empty(
+                    task.as_thread().cred().has_cap_sys_resource(),
+                )));
                 registry.channels.insert(key, Arc::downgrade(&shared));
                 shared
             }
@@ -117,6 +119,9 @@ impl Pipe {
         let endpoint = Self {
             access,
             shared,
+            packet: core::sync::atomic::AtomicBool::new(
+                flags & linux_raw_sys::general::O_DIRECT != 0,
+            ),
             non_blocking: core::sync::atomic::AtomicBool::new(nonblocking),
             named: Some(NamedFile {
                 file,

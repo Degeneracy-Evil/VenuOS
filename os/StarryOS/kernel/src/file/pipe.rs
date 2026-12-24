@@ -1,7 +1,7 @@
 use alloc::{borrow::Cow, boxed::Box, collections::VecDeque, format, sync::Arc};
 use core::{
     mem,
-    sync::atomic::{AtomicBool, AtomicU64, Ordering},
+    sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
     task::Waker,
 };
 
@@ -38,6 +38,8 @@ mod named;
 const RING_BUFFER_INIT_SIZE: usize = 65536; // 64 KiB
 
 const RING_BUFFER_MAX_SIZE: usize = 1024 * 1024; // 1 MiB
+
+static PIPE_MAX_SIZE: AtomicUsize = AtomicUsize::new(RING_BUFFER_MAX_SIZE);
 
 const PIPE_BUF: usize = PAGE_SIZE_4K;
 
@@ -560,6 +562,7 @@ struct PipeState {
 }
 
 struct PipeBuffer {
+    packet: bool,
     offset: usize,
     length: usize,
 }
@@ -567,14 +570,20 @@ struct PipeBuffer {
 impl PipeBuffer {
     fn new(length: usize) -> Self {
         debug_assert!((1..=PIPE_BUF).contains(&length));
-        Self { offset: 0, length }
+        Self {
+            offset: 0,
+            length,
+            packet: false,
+        }
     }
 
     fn can_merge(&self, bytes: usize) -> bool {
-        self.offset
-            .checked_add(self.length)
-            .and_then(|end| end.checked_add(bytes))
-            .is_some_and(|end| end <= PIPE_BUF)
+        !self.packet
+            && self
+                .offset
+                .checked_add(self.length)
+                .and_then(|end| end.checked_add(bytes))
+                .is_some_and(|end| end <= PIPE_BUF)
     }
 
     fn consume(&mut self, bytes: usize) {
@@ -680,9 +689,13 @@ impl PipeReadiness {
 }
 
 impl PipeState {
-    fn empty() -> Self {
+    fn empty(privileged: bool) -> Self {
         Self {
-            buffer: HeapRb::new(RING_BUFFER_INIT_SIZE),
+            buffer: HeapRb::new(if privileged {
+                RING_BUFFER_INIT_SIZE
+            } else {
+                RING_BUFFER_INIT_SIZE.min(Pipe::max_size())
+            }),
             buffers: VecDeque::new(),
             readers: 0,
             writers: 0,
@@ -823,6 +836,7 @@ impl PipeAccess {
 pub struct Pipe {
     access: PipeAccess,
     shared: Arc<Shared>,
+    packet: AtomicBool,
     non_blocking: AtomicBool,
     named: Option<named::NamedFile>,
 }
@@ -854,19 +868,26 @@ impl Drop for Pipe {
 }
 
 impl Pipe {
+    #[cfg(test)]
     pub fn new() -> (Pipe, Pipe) {
-        let mut state = PipeState::empty();
+        Self::new_for_user(false)
+    }
+
+    pub(crate) fn new_for_user(privileged: bool) -> (Pipe, Pipe) {
+        let mut state = PipeState::empty(privileged);
         state.add_endpoint(PipeAccess::ReadWrite);
         let shared = Arc::new(Shared::new(state));
         let read_end = Pipe {
             access: PipeAccess::Read,
             shared: shared.clone(),
+            packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(false),
             named: None,
         };
         let write_end = Pipe {
             access: PipeAccess::Write,
             shared,
+            packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(false),
             named: None,
         };
@@ -886,6 +907,7 @@ impl Pipe {
         Pipe {
             access: self.access,
             shared: self.shared.clone(),
+            packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(non_blocking),
             named: None,
         }
@@ -903,11 +925,34 @@ impl Pipe {
         self.shared.state.lock().buffer.capacity().get()
     }
 
+    pub(crate) fn set_packet_mode(&self, enabled: bool) {
+        self.packet.store(enabled, Ordering::Relaxed);
+    }
+
+    pub(crate) fn max_size() -> usize {
+        PIPE_MAX_SIZE.load(Ordering::Relaxed)
+    }
+
+    pub(crate) fn set_max_size(size: usize) -> StarryResult<()> {
+        if size < PAGE_SIZE_4K {
+            return Err(StarryError::InvalidInput);
+        }
+        PIPE_MAX_SIZE.store(rounded_pipe_size(size)?, Ordering::Relaxed);
+        Ok(())
+    }
+
     pub fn resize(&self, new_size: usize) -> StarryResult<()> {
+        self.resize_with_limit(new_size, RING_BUFFER_MAX_SIZE)
+    }
+
+    pub(crate) fn resize_with_limit(&self, new_size: usize, limit: usize) -> StarryResult<()> {
         let new_size = rounded_pipe_size(new_size)?;
 
         let expanded = self.shared.update_state(|state| -> StarryResult<bool> {
             let old_size = state.buffer.capacity().get();
+            if new_size > old_size && new_size > limit {
+                return Err(StarryError::OperationNotPermitted);
+            }
             if new_size == old_size {
                 return Ok(false);
             }
@@ -985,7 +1030,8 @@ impl Pipe {
         }
 
         let mut total_written = 0;
-        let mut merge_pending = true;
+        let packet = self.packet.load(Ordering::Relaxed);
+        let mut merge_pending = !packet;
         let merge_bytes = size % PIPE_BUF;
         let mut sample_initial_was_empty = true;
         let mut refresh_was_empty_after_wait = false;
@@ -1020,6 +1066,9 @@ impl Pipe {
                     }
                     while src.remaining() > 0 && state.has_free_buffer() {
                         let appended = state.append_from(src)?;
+                        if packet && appended != 0 {
+                            state.buffers.back_mut().unwrap().packet = true;
+                        }
                         written += appended;
                         if appended == 0 {
                             break;
@@ -1103,6 +1152,7 @@ impl Pipe {
         Pipe {
             access: PipeAccess::Read,
             shared: self.shared.clone(),
+            packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(self.nonblocking()),
             named: None,
         }
@@ -1115,6 +1165,7 @@ impl Pipe {
         Pipe {
             access: PipeAccess::Write,
             shared: self.shared.clone(),
+            packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(self.nonblocking()),
             named: None,
         }
@@ -1127,6 +1178,9 @@ impl Pipe {
 }
 
 fn rounded_pipe_size(size: usize) -> StarryResult<usize> {
+    if size > 1 << 31 {
+        return Err(StarryError::InvalidInput);
+    }
     let page_count = size.div_ceil(PAGE_SIZE_4K).max(1);
     let page_count = page_count
         .checked_next_power_of_two()
@@ -1220,6 +1274,26 @@ fn pipe_linux_io_semantics_hold_for_test() -> bool {
             && !atomic_can_commit
     };
 
+    let packet_boundaries_match = {
+        let (reader, writer) = Pipe::new();
+        writer.set_packet_mode(true);
+        let mut first: &[u8] = b"abcd";
+        let mut second: &[u8] = b"ef";
+        let mut third: &[u8] = b"g";
+        let sent = matches!(writer.write_without_sigpipe_for_test(&mut first), Ok(4))
+            && matches!(writer.write_without_sigpipe_for_test(&mut second), Ok(2));
+        writer.set_packet_mode(false);
+        let sent = sent && matches!(writer.write_without_sigpipe_for_test(&mut third), Ok(1));
+        drop(writer);
+        let mut out = [0; 5];
+        sent && matches!(reader.read(&mut &mut out[..2]), Ok(2))
+            && &out[..2] == b"ab"
+            && matches!(reader.read(&mut &mut out[..]), Ok(2))
+            && &out[..2] == b"ef"
+            && matches!(reader.read(&mut &mut out[..]), Ok(1))
+            && out[0] == b'g'
+    };
+
     let published_readiness_matches = {
         let (read_end, write_end) = Pipe::new();
         let resized_to_one_slot = write_end.resize(PIPE_BUF).is_ok();
@@ -1254,6 +1328,7 @@ fn pipe_linux_io_semantics_hold_for_test() -> bool {
         && closed_reader_poll_matches
         && duplicates_preserve_nonblocking
         && page_slot_fragmentation_matches
+        && packet_boundaries_match
         && published_readiness_matches
 }
 
@@ -1290,13 +1365,28 @@ impl FileLike for Pipe {
                 self.shared
                     .update_state(|state| -> StarryResult<(usize, usize, bool, bool)> {
                         let was_full = !state.has_free_buffer();
+                        // Packet boundaries belong to queued data. F_SETFL
+                        // can change the writer's mode between two writes.
+                        let mut prefix = 0;
+                        let packet_end = state.buffers.iter().find_map(|b| {
+                            if b.packet {
+                                Some(prefix + b.length)
+                            } else {
+                                prefix += b.length;
+                                None
+                            }
+                        });
+                        let limit = packet_end.unwrap_or(prefix);
                         let (left, right) = state.buffer.as_slices();
-                        let mut count = dst.write(left)?;
-                        if count >= left.len() {
-                            count += dst.write(right)?;
+                        let mut count = dst.write(&left[..limit.min(left.len())])?;
+                        if count == left.len() && count < limit {
+                            count += dst.write(&right[..limit - count])?;
                         }
-                        unsafe { state.buffer.advance_read_index(count) };
-                        state.consume(count);
+                        // A short read discards only the rest of the packet it started.
+                        let consumed = if count > prefix { limit } else { count };
+                        // SAFETY: limit counts only occupied bytes.
+                        unsafe { state.buffer.advance_read_index(consumed) };
+                        state.consume(consumed);
                         Ok((
                             count,
                             state.writers,
@@ -1384,11 +1474,20 @@ impl FileLike for Pipe {
     }
 
     fn open_flags(&self) -> u32 {
-        if let Some(file) = self.named_file() {
-            return file.open_flags()
-                & !(linux_raw_sys::general::O_NONBLOCK | linux_raw_sys::general::O_APPEND);
-        }
-        if self.is_read() { O_RDONLY } else { O_WRONLY }
+        use linux_raw_sys::general::{O_APPEND, O_DIRECT, O_NONBLOCK};
+        let flags = if let Some(file) = self.named_file() {
+            file.open_flags() & !(O_NONBLOCK | O_APPEND | O_DIRECT)
+        } else if self.is_read() {
+            O_RDONLY
+        } else {
+            O_WRONLY
+        };
+        flags
+            | if self.packet.load(Ordering::Relaxed) {
+                O_DIRECT
+            } else {
+                0
+            }
     }
 
     fn append(&self) -> bool {

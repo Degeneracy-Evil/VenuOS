@@ -76,7 +76,7 @@ pub(super) fn prepare_nested_link(
     }
     let upstream = scan_epoll_topology(source, TopologyDirection::Parents, None, scanned)?;
     if upstream.max_depth + 1 + downstream.max_depth > MAX_NESTED_EPOLL_EDGES {
-        return Err(StarryError::FilesystemLoop);
+        return Err(StarryError::InvalidInput);
     }
 
     let edge_id = NEXT_EPOLL_EDGE_ID

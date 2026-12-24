@@ -913,6 +913,9 @@ pub fn sys_fcntl(
             }
             f.set_nonblocking(arg & (O_NONBLOCK as usize) > 0)?;
             f.set_append(arg & (O_APPEND as usize) > 0)?;
+            if let Some(pipe) = f.downcast_ref::<Pipe>() {
+                pipe.set_packet_mode(arg & O_DIRECT as usize != 0);
+            }
             if async_mode_changed {
                 f.set_async_mode(async_mode)?;
             }
@@ -965,7 +968,12 @@ pub fn sys_fcntl(
         }
         F_SETPIPE_SZ => {
             let pipe = Pipe::from_fd(fd)?;
-            set_pipe_size(&pipe, arg)
+            if current.as_thread().cred().has_cap_sys_resource() {
+                set_pipe_size(&pipe, arg)
+            } else {
+                pipe.resize_with_limit(arg, Pipe::max_size())?;
+                Ok(pipe.capacity() as _)
+            }
         }
         F_GET_SEALS => {
             let memfd = Memfd::from_fd(fd)?;

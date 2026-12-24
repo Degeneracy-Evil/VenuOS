@@ -2334,6 +2334,37 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         sys.add("fs", {
             let mut fs_sys = DirMapping::new();
             fs_sys.add(
+                "pipe-max-size",
+                SimpleFile::new_sysctl(
+                    fs.clone(),
+                    RwFile::new(|req| {
+                        use crate::file::Pipe;
+                        match req {
+                            SimpleFileOperation::Read => {
+                                Ok(Some(format!("{}\n", Pipe::max_size()).into_bytes()))
+                            }
+                            SimpleFileOperation::Write(data) => {
+                                if !current_user_task()
+                                    .as_thread()
+                                    .cred()
+                                    .has_cap_sys_resource()
+                                {
+                                    return Err(VfsError::OperationNotPermitted);
+                                }
+                                if !data.is_empty() {
+                                    let text = core::str::from_utf8(data)
+                                        .map_err(|_| VfsError::InvalidInput)?;
+                                    let size =
+                                        text.trim().parse().map_err(|_| VfsError::InvalidInput)?;
+                                    Pipe::set_max_size(size).map_err(|_| VfsError::InvalidInput)?;
+                                }
+                                Ok(None)
+                            }
+                        }
+                    }),
+                ),
+            );
+            fs_sys.add(
                 "file-max",
                 SimpleFile::new_regular(fs.clone(), || Ok("1048576\n")),
             );

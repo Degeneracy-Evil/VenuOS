@@ -1,7 +1,7 @@
 use core::ffi::c_int;
 
 use bitflags::bitflags;
-use linux_raw_sys::general::{O_CLOEXEC, O_NONBLOCK};
+use linux_raw_sys::general::{O_CLOEXEC, O_DIRECT, O_NONBLOCK};
 
 use crate::{
     StarryError,
@@ -17,6 +17,7 @@ bitflags! {
         const CLOEXEC = O_CLOEXEC;
         /// Create a non-blocking pipe.
         const NONBLOCK = O_NONBLOCK;
+        const DIRECT = O_DIRECT;
     }
 }
 
@@ -31,7 +32,9 @@ pub fn sys_pipe2(
     })?;
 
     let cloexec = flags.contains(PipeFlags::CLOEXEC);
-    let (read_end, write_end) = Pipe::new();
+    let (read_end, write_end) =
+        Pipe::new_for_user(current.as_thread().cred().has_cap_sys_resource());
+    write_end.set_packet_mode(flags.contains(PipeFlags::DIRECT));
     if flags.contains(PipeFlags::NONBLOCK) {
         read_end.set_nonblocking(true)?;
         write_end.set_nonblocking(true)?;

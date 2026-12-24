@@ -1064,17 +1064,20 @@ pub fn fcntl_getlk(
             #[cfg(feature = "qperf-metrics")]
             let acquired = ax_runtime::hal::time::monotonic_time();
             let mut stale = false;
+            // Splits and unlocks can leave entries out of offset order.
+            let mut first_start = None;
             let mut report = None;
             for entry in entries.iter() {
                 if entry.owner.is_dead() {
                     stale = true;
                     continue;
                 }
-                if report.is_none()
+                if first_start.is_none_or(|first| entry.start < first)
                     && !entry.owner.same_as(&requester)
                     && ranges_overlap(entry.start, entry.end, start, end)
                     && kinds_conflict(entry.kind, req_kind)
                 {
+                    first_start = Some(entry.start);
                     report = Some((
                         entry.kind,
                         entry.owner.report_pid(observer),
