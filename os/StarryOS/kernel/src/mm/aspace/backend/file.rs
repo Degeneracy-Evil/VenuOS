@@ -666,7 +666,7 @@ impl FileRollbackOwner {
 }
 
 impl FileBackend {
-    fn with_coordinates(&self, start: VirtAddr, offset_page: u32) -> Self {
+    pub(super) fn with_coordinates(&self, start: VirtAddr, offset_page: u32) -> Self {
         Self(Arc::new(FileBackendInner {
             mapping_id: self.0.mapping_id,
             page_domain: self.0.page_domain.clone(),

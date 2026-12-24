@@ -2920,6 +2920,45 @@ impl AddrSpace {
         )
     }
 
+    /// Emulate nonlinear file windows by replacing a range of one shared
+    /// mapping. Check all fragments before publishing any change.
+    pub(crate) fn remap_file_pages(
+        &mut self,
+        start: VirtAddr,
+        size: usize,
+        page: u32,
+        limit: MemlockLimit,
+    ) -> StarryResult {
+        let end = start.as_usize().checked_add(size).ok_or(StarryError::InvalidInput)?;
+        let source = self.mremap_source(start).ok_or(StarryError::InvalidInput)?;
+        let backend = source.file_window(start, page)?;
+        let mut cursor = source.end();
+        while cursor.as_usize() < end {
+            let next = self.mremap_source(cursor).ok_or(StarryError::InvalidInput)?;
+            if !source.same_window_policy(&next) {
+                return Err(StarryError::InvalidInput);
+            }
+            cursor = next.end();
+        }
+        self.map_mremap_duplicate(
+            start,
+            size,
+            MappingPermissions {
+                current: source.rights(),
+                reported: source.reported_rights(),
+                maximum: source.max_rights(),
+            },
+            backend,
+            MappingPublication::mremap(
+                true,
+                source.huge_page_advice(),
+                source.lock_mode(),
+                source.advice_policy(),
+                source.lock_mode().is_locked().then_some(limit),
+            ),
+        )
+    }
+
     pub(crate) fn duplicate_shared_mremap_source(
         &mut self,
         source: &VmaMremapSource,

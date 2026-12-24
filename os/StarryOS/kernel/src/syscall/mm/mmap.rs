@@ -1265,6 +1265,31 @@ fn mremap_move(aspace: &mut crate::mm::AddrSpace, move_args: MremapMove<'_>) -> 
     )
 }
 
+pub fn sys_remap_file_pages(
+    current: &crate::task::UserTaskRef,
+    start: usize,
+    size: usize,
+    prot: usize,
+    page: usize,
+    _flags: usize,
+) -> StarryResult<isize> {
+    let start = start & !(PAGE_SIZE_4K - 1);
+    let size = size & !(PAGE_SIZE_4K - 1);
+    if prot != 0 || size == 0
+        || page.checked_add(size / PAGE_SIZE_4K).is_none_or(|n| n > u32::MAX as usize)
+    {
+        return Err(StarryError::InvalidInput);
+    }
+    let thread = current.as_thread();
+    let limit = MemlockLimit::for_mapping(
+        thread.proc_data.rlimit_current(RLIMIT_MEMLOCK),
+        thread.cred().has_cap_ipc_lock(),
+    );
+    let mm = thread.proc_data.pin_aspace()?;
+    mm.lock().remap_file_pages(VirtAddr::from(start), size, page as u32, limit)?;
+    Ok(0)
+}
+
 pub fn sys_mremap(
     current: &crate::task::UserTaskRef,
     addr: usize,

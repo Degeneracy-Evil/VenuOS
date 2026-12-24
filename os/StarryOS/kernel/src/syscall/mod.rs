@@ -959,6 +959,14 @@ pub fn handle_syscall(
             uctx.arg1() as _,
             uctx.arg2() as _,
         ),
+        Sysno::remap_file_pages => sys_remap_file_pages(
+            current,
+            uctx.arg0(),
+            uctx.arg1(),
+            uctx.arg2(),
+            uctx.arg3(),
+            uctx.arg4(),
+        ),
         Sysno::mremap => sys_mremap(
             current,
             uctx.arg0(),

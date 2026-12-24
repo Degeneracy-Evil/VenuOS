@@ -516,6 +516,20 @@ impl VmaMremapSource {
         self.operation.shared_memory_object()
     }
 
+    pub(super) fn file_window(&self, start: VirtAddr, page: u32) -> StarryResult<MappingOperation> {
+        self.operation.remapped_file(start, page)
+    }
+
+    pub(super) fn same_window_policy(&self, other: &Self) -> bool {
+        self.operation.mapping_id() == other.operation.mapping_id()
+            && self.rights() == other.rights()
+            && self.reported_rights() == other.reported_rights()
+            && self.max_rights() == other.max_rights()
+            && self.lock_mode() == other.lock_mode()
+            && self.advice_policy() == other.advice_policy()
+            && self.huge_page_advice() == other.huge_page_advice()
+    }
+
     pub(super) fn relocated_operation(
         &self,
         target: VirtAddr,

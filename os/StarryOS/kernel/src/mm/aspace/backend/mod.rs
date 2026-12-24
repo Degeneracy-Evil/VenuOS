@@ -1486,6 +1486,20 @@ impl MappingOperation {
         }
     }
 
+    /// Change only the file coordinates. Keep the mapping identity, page
+    /// domain and writable open description alive across replacement.
+    pub(super) fn remapped_file(&self, start: VirtAddr, page: u32) -> StarryResult<Self> {
+        let MappingOperationKind::File(file) = &self.kind else {
+            return Err(StarryError::InvalidInput);
+        };
+        if !file.is_shared_file_map() {
+            return Err(StarryError::InvalidInput);
+        }
+        let mut op = Self::from_file(file.with_coordinates(start, page));
+        op.write_access = self.write_access.clone();
+        Ok(op)
+    }
+
     /// Clone with a different base address (for mremap moves).
     /// `src_offset` is the distance from the original VMA start to the
     /// mremap source address, used to adjust file/page offsets.
