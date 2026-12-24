@@ -1,3 +1,6 @@
+mod timex;
+pub use timex::sys_clock_adjtime;
+
 use core::mem::{offset_of, size_of};
 
 use ax_runtime::hal::time::{NANOS_PER_SEC, TimeValue, monotonic_time, set_wall_time, wall_time};
@@ -37,10 +40,14 @@ pub fn sys_clock_settime(
         return Err(StarryError::OperationNotPermitted);
     }
     set_wall_time(requested).map_err(|_| StarryError::InvalidInput)?;
+    notify_clock_step();
+    Ok(0)
+}
+
+fn notify_clock_step() {
     crate::file::timerfd::notify_realtime_clock_changed();
     crate::task::notify_realtime_clock_changed();
     crate::task::future::notify_wall_clock_changed();
-    Ok(0)
 }
 
 pub(crate) fn write_timespec(
@@ -148,6 +155,7 @@ pub fn sys_clock_gettime(
 ) -> crate::StarryResult<isize> {
     let now = match clock_id as u32 {
         CLOCK_REALTIME | CLOCK_REALTIME_COARSE => wall_time(),
+        linux_raw_sys::general::CLOCK_TAI => timex::tai_time(),
         CLOCK_MONOTONIC | CLOCK_MONOTONIC_RAW | CLOCK_MONOTONIC_COARSE | CLOCK_BOOTTIME => {
             monotonic_time()
         }
@@ -233,6 +241,7 @@ pub fn sys_clock_getres(
 ) -> crate::StarryResult<isize> {
     let resolution = match clock_id as u32 {
         CLOCK_REALTIME
+        | linux_raw_sys::general::CLOCK_TAI
         | CLOCK_MONOTONIC
         | CLOCK_MONOTONIC_RAW
         | CLOCK_BOOTTIME

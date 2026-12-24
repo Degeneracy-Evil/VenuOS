@@ -170,7 +170,13 @@ pub fn sys_clock_nanosleep(
 ) -> crate::StarryResult<isize> {
     let absolute_deadline = match clock_id as u32 {
         CLOCK_REALTIME => ClockDeadline::Realtime,
-        CLOCK_MONOTONIC => ClockDeadline::Monotonic,
+        CLOCK_MONOTONIC | linux_raw_sys::general::CLOCK_BOOTTIME => ClockDeadline::Monotonic,
+        linux_raw_sys::general::CLOCK_THREAD_CPUTIME_ID
+        | linux_raw_sys::general::CLOCK_MONOTONIC_RAW
+        | linux_raw_sys::general::CLOCK_MONOTONIC_COARSE
+        | linux_raw_sys::general::CLOCK_REALTIME_COARSE => {
+            return Err(StarryError::OperationNotSupported);
+        }
         _ => {
             warn!("Unsupported clock_id: {clock_id}");
             return Err(StarryError::InvalidInput);

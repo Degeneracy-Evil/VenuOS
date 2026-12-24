@@ -1,6 +1,6 @@
 //! Time-related operations.
 
-use core::sync::atomic::{AtomicI64, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 pub use core::time::Duration;
 
 /// A measurement of the system clock.
@@ -10,6 +10,30 @@ pub use core::time::Duration;
 pub type TimeValue = Duration;
 
 static WALL_TIME_ADJUSTMENT_NANOS: AtomicI64 = AtomicI64::new(0);
+static RATE_ACTIVE: AtomicBool = AtomicBool::new(false);
+static RATE: ax_sync::RawSpinLock<WallRate> = ax_sync::RawSpinLock::new(WallRate {
+    start: 0,
+    ppb: 0,
+    slew: 0,
+});
+
+struct WallRate {
+    start: u64,
+    ppb: i64,
+    slew: i64,
+}
+
+impl WallRate {
+    // Return elapsed correction and the unconsumed part of adjtime.
+    // The phase adjustment runs at 500 ppm and stops exactly at its target.
+    fn sample(&self, now: u64) -> (i64, i64) {
+        let elapsed = now.saturating_sub(self.start);
+        let budget = (elapsed / 2000) as i64;
+        let applied = self.slew.clamp(-budget, budget);
+        let drift = (elapsed as i128 * self.ppb as i128 / 1_000_000_000) as i64;
+        (drift.saturating_add(applied), self.slew - applied)
+    }
+}
 
 /// Number of milliseconds in a second.
 pub const MILLIS_PER_SEC: u64 = 1_000;
@@ -236,9 +260,20 @@ pub fn monotonic_time() -> TimeValue {
 
 /// Returns nanoseconds elapsed since epoch (also known as realtime).
 pub fn wall_time_nanos() -> u64 {
+    if !RATE_ACTIVE.load(Ordering::Acquire) {
+        return adjusted_wall_time_nanos(
+            base_wall_time_nanos(),
+            WALL_TIME_ADJUSTMENT_NANOS.load(Ordering::Acquire),
+        );
+    }
+    let rate = RATE.lock_irqsave();
+    let now = monotonic_time_nanos();
+    let correction = rate.sample(now).0;
     adjusted_wall_time_nanos(
-        base_wall_time_nanos(),
-        WALL_TIME_ADJUSTMENT_NANOS.load(Ordering::Acquire),
+        now.saturating_add(epochoffset_nanos()),
+        WALL_TIME_ADJUSTMENT_NANOS
+            .load(Ordering::Relaxed)
+            .saturating_add(correction),
     )
 }
 
@@ -261,6 +296,7 @@ pub fn wall_time() -> TimeValue {
 /// [`WallTimeError::AdjustmentOutOfRange`] if either the timestamp or its
 /// adjustment cannot be represented by the shared clock state.
 pub fn set_wall_time(new_time: TimeValue) -> Result<(), WallTimeError> {
+    let mut rate = RATE.lock_irqsave();
     let monotonic_nanos = monotonic_time_nanos();
     let requested_nanos =
         u64::try_from(new_time.as_nanos()).map_err(|_| WallTimeError::AdjustmentOutOfRange)?;
@@ -275,8 +311,45 @@ pub fn set_wall_time(new_time: TimeValue) -> Result<(), WallTimeError> {
     let base_nanos = monotonic_nanos.saturating_add(epochoffset_nanos());
     let adjustment = i128::from(requested_nanos) - i128::from(base_nanos);
     let adjustment = i64::try_from(adjustment).map_err(|_| WallTimeError::AdjustmentOutOfRange)?;
+    rate.start = monotonic_nanos;
+    rate.slew = 0;
     WALL_TIME_ADJUSTMENT_NANOS.store(adjustment, Ordering::Release);
+    RATE_ACTIVE.store(rate.ppb != 0, Ordering::Release);
     Ok(())
+}
+
+/// Set the realtime frequency (parts per billion), step the clock by
+/// `step` nanoseconds and optionally replace its pending phase adjustment.
+/// Returns the previous remaining adjustment in nanoseconds. The monotonic
+/// clock and scheduler deadlines are independent of this state.
+pub fn adjust_wall_time(ppb: i64, step: i64, slew: Option<i64>) -> Result<i64, WallTimeError> {
+    if ppb.unsigned_abs() > 101_000_000 {
+        return Err(WallTimeError::AdjustmentOutOfRange);
+    }
+    let mut rate = RATE.lock_irqsave();
+    let now = monotonic_time_nanos();
+    let (elapsed, remaining) = rate.sample(now);
+    let offset = WALL_TIME_ADJUSTMENT_NANOS
+        .load(Ordering::Relaxed)
+        .checked_add(elapsed)
+        .and_then(|n| n.checked_add(step))
+        .ok_or(WallTimeError::AdjustmentOutOfRange)?;
+    if step != 0 && (epochoffset_nanos() as i128 + offset as i128) < 0 {
+        return Err(WallTimeError::BeforeMonotonic);
+    }
+    *rate = WallRate {
+        start: now,
+        ppb,
+        slew: slew.unwrap_or(remaining),
+    };
+    WALL_TIME_ADJUSTMENT_NANOS.store(offset, Ordering::Release);
+    RATE_ACTIVE.store(rate.slew != 0 || ppb != 0, Ordering::Release);
+    Ok(remaining)
+}
+
+/// Remaining gradual wall-clock adjustment in nanoseconds.
+pub fn pending_wall_adjustment() -> i64 {
+    RATE.lock_irqsave().sample(monotonic_time_nanos()).1
 }
 
 fn base_wall_time_nanos() -> u64 {
@@ -306,6 +379,18 @@ pub fn busy_wait_until(deadline: TimeValue) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn phase_adjustment_is_bounded_and_drift_continues_after_completion() {
+        let rate = WallRate {
+            start: 100,
+            ppb: 1000,
+            slew: -750_000,
+        };
+        assert_eq!(rate.sample(100), (0, -750_000));
+        assert_eq!(rate.sample(1_000_000_100), (-499_000, -250_000));
+        assert_eq!(rate.sample(2_000_000_100), (-748_000, 0));
+    }
 
     #[test]
     fn wall_time_adjustment_moves_forward_and_backward() {

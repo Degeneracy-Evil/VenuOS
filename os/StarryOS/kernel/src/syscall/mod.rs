@@ -1310,6 +1310,8 @@ pub fn handle_syscall(
         Sysno::gettimeofday => sys_gettimeofday(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::times => sys_times(current, uctx.arg0() as _),
         Sysno::clock_gettime => sys_clock_gettime(current, uctx.arg0() as _, uctx.arg1() as _),
+        Sysno::adjtimex => sys_clock_adjtime(current, 0, uctx.arg0() as _),
+        Sysno::clock_adjtime => sys_clock_adjtime(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::clock_settime => sys_clock_settime(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::clock_getres => sys_clock_getres(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::getitimer => sys_getitimer(current, uctx.arg0() as _, uctx.arg1() as _),
