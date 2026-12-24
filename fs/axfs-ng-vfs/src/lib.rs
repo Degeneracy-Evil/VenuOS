@@ -96,6 +96,8 @@ pub enum VfsError {
     Unsupported,
     #[error("filesystem operation would block")]
     WouldBlock,
+    #[error("filesystem value is outside the allowed range")]
+    OutOfRange,
     #[error("filesystem value cannot be represented")]
     ValueOverflow,
 }

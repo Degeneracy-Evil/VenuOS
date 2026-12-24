@@ -397,6 +397,7 @@ fn vfs_error_from_errno(errno: Errno) -> VfsError {
         Errno::ETIME => VfsError::TimerExpired,
         Errno::EMLINK => VfsError::TooManyLinks,
         Errno::ENOSYS => VfsError::Unsupported,
+        Errno::ERANGE => VfsError::OutOfRange,
         Errno::EOVERFLOW => VfsError::ValueOverflow,
         Errno::EAGAIN => VfsError::WouldBlock,
         _ => VfsError::Io,
@@ -564,6 +565,7 @@ fn vfs_errno(error: VfsError) -> Errno {
         VfsError::TimerExpired => Errno::ETIME,
         VfsError::TooManyLinks => Errno::EMLINK,
         VfsError::Unsupported => Errno::ENOSYS,
+        VfsError::OutOfRange => Errno::ERANGE,
         VfsError::ValueOverflow => Errno::EOVERFLOW,
         VfsError::WouldBlock => Errno::EAGAIN,
     }
@@ -662,6 +664,7 @@ fn vfs_errno_mappings_hold() -> bool {
         (VfsError::TimedOut.into(), Errno::ETIMEDOUT),
         (VfsError::TooManyLinks.into(), Errno::EMLINK),
         (VfsError::Unsupported.into(), Errno::ENOSYS),
+        (VfsError::OutOfRange.into(), Errno::ERANGE),
         (VfsError::ValueOverflow.into(), Errno::EOVERFLOW),
         (VfsError::WouldBlock.into(), Errno::EAGAIN),
     ])

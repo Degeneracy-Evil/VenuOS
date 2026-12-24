@@ -152,6 +152,7 @@ fn vfs_error_to_errno(error: VfsError) -> Errno {
         VfsError::TimerExpired => Errno::ETIME,
         VfsError::TooManyLinks => Errno::EMLINK,
         VfsError::Unsupported => Errno::ENOSYS,
+        VfsError::OutOfRange => Errno::ERANGE,
         VfsError::ValueOverflow => Errno::EOVERFLOW,
         VfsError::WouldBlock => Errno::EAGAIN,
     }

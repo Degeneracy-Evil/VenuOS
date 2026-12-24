@@ -141,7 +141,7 @@ fn vfs_error_to_io_error(error: VfsError) -> IoError {
         VfsError::TimerExpired => IoError::TimedOut,
         VfsError::TooManyLinks => IoError::Io,
         VfsError::Unsupported => IoError::Unsupported,
-        VfsError::ValueOverflow => IoError::OutOfRange,
+        VfsError::OutOfRange | VfsError::ValueOverflow => IoError::OutOfRange,
         VfsError::WouldBlock => IoError::WouldBlock,
     }
 }

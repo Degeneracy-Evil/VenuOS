@@ -91,7 +91,7 @@ fn namespace_vfs_error(error: axfs_ng_vfs::VfsError) -> ax_net::NetError {
         VfsError::TimerExpired => NetError::TimedOut,
         VfsError::TooManyLinks => NetError::OperationNotSupported,
         VfsError::Unsupported => NetError::Unsupported,
-        VfsError::ValueOverflow => NetError::InvalidInput,
+        VfsError::OutOfRange | VfsError::ValueOverflow => NetError::InvalidInput,
         VfsError::WouldBlock => NetError::WouldBlock,
     }
 }

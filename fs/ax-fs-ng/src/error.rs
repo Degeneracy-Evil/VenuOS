@@ -73,7 +73,7 @@ pub(crate) fn vfs_error_to_io_error(error: VfsError) -> IoError {
         VfsError::TimerExpired => IoError::TimedOut,
         VfsError::TooManyLinks => IoError::Io,
         VfsError::Unsupported => IoError::Unsupported,
-        VfsError::ValueOverflow => IoError::OutOfRange,
+        VfsError::OutOfRange | VfsError::ValueOverflow => IoError::OutOfRange,
         VfsError::WouldBlock => IoError::WouldBlock,
     }
 }
@@ -100,6 +100,7 @@ pub(crate) fn io_error_to_vfs_error(error: IoError) -> VfsError {
         IoError::NotADirectory => VfsError::NotADirectory,
         IoError::NotATty => VfsError::NotATty,
         IoError::NotFound => VfsError::NotFound,
+        IoError::OutOfRange => VfsError::OutOfRange,
         IoError::OperationNotPermitted => VfsError::OperationNotPermitted,
         IoError::OperationNotSupported => VfsError::OperationNotSupported,
         IoError::PermissionDenied => VfsError::PermissionDenied,
