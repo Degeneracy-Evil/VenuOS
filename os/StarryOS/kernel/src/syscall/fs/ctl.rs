@@ -1,9 +1,4 @@
-use alloc::{
-    ffi::CString,
-    string::{String, ToString},
-    vec,
-    vec::Vec,
-};
+use alloc::{ffi::CString, string::ToString, vec, vec::Vec};
 use core::{
     ffi::{c_char, c_int},
     mem::{offset_of, size_of},
@@ -25,7 +20,7 @@ use super::mutation_credentials;
 use crate::{
     Errno, StarryError, StarryResult,
     file::{
-        Directory, FileLike, current_fd_table, fd_is_path, get_file_like,
+        Directory, FileLike, current_fd_table, dnotify, fd_is_path, get_file_like,
         resolve_at_checked, resolve_at_with_boundary_checked, with_fs,
     },
     mm::{VmMutPtr, VmPtr, vm_load_path_string, vm_load_string, vm_write_slice},
@@ -79,14 +74,6 @@ const _: () = {
     assert!(size_of::<FiemapExtent>() == 56);
     assert!(offset_of!(FiemapExtent, flags) == 40);
 };
-
-fn path_info_at(dirfd: i32, path: &str) -> StarryResult<(String, bool)> {
-    with_fs(dirfd, |fs| {
-        let loc = fs.resolve_no_follow(path)?;
-        let is_dir = loc.metadata()?.node_type == NodeType::Directory;
-        Ok((loc.absolute_path()?.to_string(), is_dir))
-    })
-}
 
 /// The ioctl() system call manipulates the underlying device parameters
 /// of special files.
@@ -386,7 +373,7 @@ pub fn sys_mkdirat(
     };
     let result = with_fs(resolve_dirfd, |fs| {
         match fs.create_dir(&path, mode, uid, gid, &mutation_cred) {
-            Ok(_) => Ok(0),
+            Ok(loc) => Ok(loc),
             // mkdir on an existing path should report EEXIST.
             // Use no-follow lookup so dangling symlinks are treated as existing
             // entries, and avoid converting empty-path invalid input.
@@ -398,12 +385,12 @@ pub fn sys_mkdirat(
             Err(err) => Err(err.into()),
         }
     });
-    if result.is_ok()
-        && let Ok((path, _)) = path_info_at(dirfd, &path)
-    {
-        crate::file::inotify::notify_create_path(&path, true);
+    let dir = result?;
+    dnotify::child(&dir, dnotify::CREATE);
+    if let Ok(path) = dir.absolute_path() {
+        crate::file::inotify::notify_create_path(&path.to_string(), true);
     }
-    result
+    Ok(0)
 }
 
 pub fn sys_mknodat(
@@ -464,9 +451,10 @@ pub fn sys_mknodat(
             })?;
         }
 
-        Ok(0)
+        Ok(loc)
     })?;
-    Ok(res)
+    dnotify::child(&res, dnotify::CREATE);
+    Ok(0)
 }
 
 // Directory buffer for getdents64 syscall.
@@ -662,6 +650,7 @@ pub fn sys_linkat(
         )?;
         Ok(())
     })?;
+    dnotify::notify(&new_dir, dnotify::CREATE);
     Ok(0)
 }
 
@@ -698,12 +687,20 @@ pub fn sys_unlinkat(
         return Err(StarryError::InvalidInput);
     }
 
-    let deleted = path_info_at(dirfd, &path).ok();
     let resolve_dirfd = if path.starts_with('/') {
         AT_FDCWD
     } else {
         dirfd
     };
+    let deleted = with_fs(resolve_dirfd, |fs| {
+        let loc = fs.resolve_no_follow(&path)?;
+        Ok((
+            loc.parent(),
+            loc.absolute_path().ok().map(|p| p.to_string()),
+            loc.node_type() == NodeType::Directory,
+        ))
+    })
+    .ok();
     let result = with_fs(resolve_dirfd, |fs| {
         if flags & AT_REMOVEDIR as i32 != 0 {
             fs.remove_dir(&path, &mutation_cred)?;
@@ -713,10 +710,15 @@ pub fn sys_unlinkat(
         Ok(0)
     });
     if result.is_ok()
-        && let Some((path, is_dir)) = deleted
+        && let Some((parent, path, is_dir)) = deleted
     {
         // Notify watchers only after the filesystem deletion has succeeded.
-        crate::file::inotify::notify_delete_path(&path, is_dir);
+        if let Some(parent) = parent {
+            dnotify::notify(&parent, dnotify::DELETE);
+        }
+        if let Some(path) = path {
+            crate::file::inotify::notify_delete_path(&path, is_dir);
+        }
     }
     result
 }
@@ -786,10 +788,11 @@ pub fn sys_symlinkat(
     } else {
         new_dirfd
     };
-    with_fs(resolve_dirfd, |fs| {
-        fs.symlink(target, linkpath, uid, gid, &mutation_cred)?;
-        Ok(0)
-    })
+    let link = with_fs(resolve_dirfd, |fs| {
+        Ok(fs.symlink(target, linkpath, uid, gid, &mutation_cred)?)
+    })?;
+    dnotify::child(&link, dnotify::CREATE);
+    Ok(0)
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -931,6 +934,7 @@ pub fn sys_fchownat(
         mode: Some(mode),
         ..Default::default()
     })?;
+    dnotify::attrib(&loc);
     Ok(0)
 }
 
@@ -1011,6 +1015,7 @@ pub fn sys_fchmodat(
         mode: Some(mode),
         ..Default::default()
     })?;
+    dnotify::attrib(&loc);
     Ok(0)
 }
 
@@ -1171,6 +1176,7 @@ pub fn sys_utimensat(
         mtime,
         ..Default::default()
     })?;
+    dnotify::attrib(&loc);
     Ok(0)
 }
 
@@ -1274,6 +1280,12 @@ pub fn sys_renameat2(
             &mutation_cred,
         )?)
     })?;
+    dnotify::renamed(
+        &old_dir,
+        &new_dir,
+        old_name == new_name,
+        flags & RENAME_EXCHANGE != 0,
+    );
     Ok(0)
 }
 

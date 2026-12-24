@@ -484,6 +484,17 @@ ax_tracepoint::define_event_trace!(
     })
 );
 
+fn notify_open(result: &OpenResult, flags: u32, created: bool) {
+    use crate::file::dnotify;
+    if let OpenResult::File(file) = result {
+        if created {
+            dnotify::child(file.location(), dnotify::CREATE);
+        } else if flags & (O_TRUNC | O_PATH) == O_TRUNC {
+            dnotify::child(file.location(), dnotify::MODIFY);
+        }
+    }
+}
+
 /// Open or create a file.
 /// fd: file descriptor
 /// filename: file path to be opened or created
@@ -570,6 +581,7 @@ pub fn sys_openat(
 
     // Open first, then install the file so filesystem errors propagate unchanged.
     let result = with_fs(dirfd, |fs| Ok(options.open_with_credentials(fs, path, &mutation_cred)?))?;
+    notify_open(&result, uflags, should_notify_create);
     let mount_table_namespace = mount_table_namespace(current, &result);
     let fd = add_to_fd(current, result, flags as _, mount_table_namespace)?;
     if should_notify_create {
@@ -656,6 +668,7 @@ pub fn sys_openat2(
     let mutation_cred = mutation_credentials(&cred);
     let mut options = flags_to_options(flags, mode, (cred.fsuid, cred.fsgid));
     options.umask(thread.proc_data.umask());
+    let mut should_notify_create = false;
     let result = with_fs(dirfd, |fs| {
         let path_ref = axfs_ng_vfs::path::Path::new(&path);
         let must_be_dir = path_ref.has_trailing_slash();
@@ -695,6 +708,8 @@ pub fn sys_openat2(
                 // regular file while preparing the final lookup.
                 if must_be_dir {
                     options.create(false).create_new(false);
+                } else {
+                    should_notify_create = uflags & (O_CREAT | O_PATH) == O_CREAT;
                 }
             }
             Err(error) => return Err(error.into()),
@@ -703,6 +718,7 @@ pub fn sys_openat2(
         options.no_follow(true);
         Ok(options.open_with_credentials(&fs, name.as_ref(), &mutation_cred)?)
     })?;
+    notify_open(&result, uflags, should_notify_create);
     let mount_table_namespace = mount_table_namespace(current, &result);
     add_to_fd(current, result, flags as u32, mount_table_namespace).map(|fd| fd as isize)
 }
@@ -1059,8 +1075,14 @@ pub fn sys_fcntl(
             }
             Ok(0)
         }
+        1026 => crate::file::dnotify::register(fd, arg as u32), // F_NOTIFY
         10 | 11 | 15 | 16 => {
             let f = get_file_like(fd)?;
+            if matches!(cmd, 10 | 11)
+                && let Some(dir) = f.downcast_ref::<Directory>()
+            {
+                return dir.notify_signal((cmd == 10).then_some(arg));
+            }
             // Other descriptor kinds retain their advisory fallback.
             let Some(pipe) = f.downcast_ref::<Pipe>() else {
                 return Ok(0);

@@ -1,5 +1,6 @@
 // Shared contiguous dma-buf primitive for GPUs and other DMA devices.
 pub mod dmabuf;
+pub(crate) mod dnotify;
 pub mod epoll;
 #[cfg(test)]
 mod epoll_axtest;

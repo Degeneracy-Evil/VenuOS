@@ -2,7 +2,7 @@ use alloc::{borrow::Cow, boxed::Box, string::ToString, sync::Arc, vec::Vec};
 use core::{
     ffi::c_int,
     hint::likely,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicBool, AtomicU8, Ordering},
 };
 
 use ax_fs_ng::vfs::{FileBackend, FileFlags, FsContext};
@@ -247,7 +247,7 @@ impl FileLike for File {
 
     fn read(&self, dst: &mut IoDst) -> StarryResult<usize> {
         let inner = self.inner();
-        if likely(self.is_blocking()) {
+        let result: StarryResult<usize> = if likely(self.is_blocking()) {
             Ok(inner.read(dst)?)
         } else {
             let task = current_user_task();
@@ -258,7 +258,11 @@ impl FileLike for File {
                 }),
             )
             .into_result()?
+        };
+        if matches!(result,Ok(n) if n>0) {
+            super::dnotify::child(inner.location(), super::dnotify::ACCESS);
         }
+        result
     }
 
     fn write(&self, src: &mut IoSrc) -> StarryResult<usize> {
@@ -282,6 +286,7 @@ impl FileLike for File {
             && bytes > 0
         {
             let path = path_for(inner.location()).into_owned();
+            super::dnotify::child(inner.location(), super::dnotify::MODIFY);
             crate::file::inotify::notify_modify_path(&path);
         }
         result
@@ -403,6 +408,7 @@ impl Pollable for File {
 
 /// Directory wrapper for `ax_fs_ng::fops::Directory`.
 pub struct Directory {
+    pub(super) notify_signo: AtomicU8,
     inner: Location,
     // Serialize the complete getdents/lseek transition for one open file
     // description. This is a sleepable mutex because filesystem reads may
@@ -431,6 +437,7 @@ impl Directory {
                 read_state: None,
             }),
             open_flags,
+            notify_signo: AtomicU8::new(0),
             detached_mount_handle: false,
         }
     }
@@ -443,6 +450,7 @@ impl Directory {
                 read_state: None,
             }),
             open_flags,
+            notify_signo: AtomicU8::new(0),
             detached_mount_handle: true,
         }
     }
@@ -458,6 +466,10 @@ impl Directory {
 }
 
 impl FileLike for Directory {
+    fn on_close(&self, owner: crate::task::PidIdentityId) {
+        super::dnotify::close(self, owner);
+    }
+
     fn supports_epoll(&self) -> bool {
         false
     }

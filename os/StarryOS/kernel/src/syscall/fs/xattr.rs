@@ -324,6 +324,7 @@ fn set_xattr(
         XattrSetMode::Upsert
     };
     target.set_xattr(name.as_bytes(), &value, mode)?;
+    crate::file::dnotify::attrib(&loc);
     Ok(0)
 }
 
@@ -341,6 +342,7 @@ fn remove_xattr(current: &UserTaskRef, loc: Location, name: *const c_char) -> St
     let target = overlay::ensure_copy_up_target(&loc)?;
     copy_up_xattrs(&source, &target)?;
     target.remove_xattr(name.as_bytes())?;
+    crate::file::dnotify::attrib(&loc);
     Ok(0)
 }
 

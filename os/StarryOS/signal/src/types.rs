@@ -292,6 +292,19 @@ impl SignalInfo {
         result
     }
 
+    /// Queued F_NOTIFY delivery uses POLL_MSG and carries the registered fd.
+    pub fn new_dnotify(signo: Signo, fd: i32) -> Self {
+        let mut info = Self::new_poll(signo, fd, true);
+        info.set_code(3);
+        info.0
+            .__bindgen_anon_1
+            .__bindgen_anon_1
+            ._sifields
+            ._sigpoll
+            ._band = 0x441;
+        info
+    }
+
     pub fn new_user(signo: Signo, code: i32, pid: u32, uid: u32) -> Self {
         let mut result = Self::zeroed();
         result.set_signo(signo);
