@@ -399,6 +399,9 @@ pub fn sys_timer_settime(
     let curr = current;
     let thr = curr.as_thread();
 
+    if new_value.is_null() {
+        return Err(StarryError::InvalidInput);
+    }
     let new = unsafe { new_value.vm_read_uninit(current)?.assume_init() };
 
     let (old_interval, old_remaining) = thr
@@ -419,6 +422,8 @@ pub fn sys_timer_settime(
             },
         )
         .map_err(|_| StarryError::InvalidInput)?;
+
+    thr.proc_data.refresh_scheduler_tick_gate();
 
     if let Some(old_value) = old_value.nullable() {
         let old_iv_sec = (old_interval / NANOS_PER_SEC) as i64;
@@ -442,6 +447,19 @@ pub fn sys_timer_settime(
     }
 
     Ok(0)
+}
+
+pub fn sys_timer_getoverrun(
+    current: &crate::task::UserTaskRef,
+    timerid: __kernel_timer_t,
+) -> crate::StarryResult<isize> {
+    current
+        .as_thread()
+        .proc_data
+        .posix_timers()
+        .overrun(timerid)
+        .map(|value| value as isize)
+        .ok_or(StarryError::InvalidInput)
 }
 
 pub fn sys_timer_gettime(
@@ -489,6 +507,7 @@ pub fn sys_timer_delete(
     let thr = curr.as_thread();
 
     if thr.proc_data.posix_timers().delete(timerid) {
+        thr.proc_data.refresh_scheduler_tick_gate();
         Ok(0)
     } else {
         Err(StarryError::InvalidInput)

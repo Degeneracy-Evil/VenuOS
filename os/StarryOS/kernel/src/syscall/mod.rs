@@ -1573,6 +1573,7 @@ pub fn handle_syscall(
             uctx.arg2() as _,
             uctx.arg3() as _,
         ),
+        Sysno::timer_getoverrun => sys_timer_getoverrun(current, uctx.arg0() as _),
         Sysno::timer_gettime => sys_timer_gettime(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::timer_delete => sys_timer_delete(current, uctx.arg0() as _),
 

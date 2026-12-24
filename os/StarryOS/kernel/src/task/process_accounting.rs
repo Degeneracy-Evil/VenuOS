@@ -63,7 +63,7 @@ impl ProcessAccountingState {
 }
 
 impl ProcessData {
-    fn refresh_scheduler_tick_gate(&self) {
+    pub(crate) fn refresh_scheduler_tick_gate(&self) {
         self.accounting.publish_scheduler_tick_gate(
             || {
                 let has_cpu_interval_timer = self
@@ -77,6 +77,7 @@ impl ProcessData {
                     .realtime_tick_gate
                     .set_enabled(has_rttime_watchdog);
                 let enabled = has_cpu_interval_timer
+                    || self.posix_timers().has_cpu_timers()
                     || has_rttime_watchdog
                     || self.rlimit_current(RLIMIT_CPU) != u64::MAX;
                 #[cfg(target_arch = "aarch64")]

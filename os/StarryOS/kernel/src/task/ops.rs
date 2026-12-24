@@ -259,13 +259,32 @@ fn poll_interval_timers(proc_data: &ProcessData, token: Option<&AlarmToken>) {
     }
 }
 
-pub(crate) fn poll_process_cpu_timers_from_scheduler_tick(proc_data: &ProcessData) {
-    if !proc_data.has_active_cpu_interval_timers() {
+pub(crate) fn poll_process_cpu_timers_from_scheduler_tick(
+    thread: &Thread,
+    owner: super::WeakUserTaskRef,
+) {
+    let proc_data = &thread.proc_data;
+    let timers = proc_data.posix_timers();
+    if !proc_data.has_active_cpu_interval_timers() && !timers.has_cpu_timers() {
         return;
     }
     let snapshot = proc_data.scheduler_tick_cpu_time_snapshot();
     if let Some(pending) = proc_data.poll_cpu_interval_timers(snapshot) {
         apply_process_timer_actions(proc_data, pending);
+    }
+    if timers.has_cpu_timers() {
+        timers.poll_cpu(
+            AlarmTarget::Process(Arc::downgrade(&proc_data.identity())),
+            owner,
+            snapshot.output(),
+            thread.cpu_time_output(),
+            |sig| {
+                let _ = send_signal_to_process_data(proc_data, Some(sig));
+            },
+        );
+        if !timers.has_cpu_timers() {
+            proc_data.refresh_scheduler_tick_gate();
+        }
     }
 }
 
@@ -553,6 +572,10 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
     #[cfg(target_arch = "aarch64")]
     crate::perf::task::on_task_exit(thr);
     crate::perf::sw::on_task_exit(thr);
+
+    if thr.proc_data.posix_timers().retire_thread(curr.downgrade()) {
+        thr.proc_data.refresh_scheduler_tick_gate();
+    }
 
     // Robust futex ownership must be released before clone-child-tid wakes a
     // pthread joiner; otherwise userspace can observe thread exit before the

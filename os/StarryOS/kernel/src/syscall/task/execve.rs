@@ -450,6 +450,7 @@ fn do_execve(
     proc_data.signal.reset_actions_for_exec();
     thr.signal().reset_stack();
     proc_data.posix_timers().clear();
+    proc_data.refresh_scheduler_tick_gate();
     if proc_data.nsproxy.lock_irqsave().time_pending() {
         let update = proc_data.namespace_update();
         let mut ns = update.snapshot().clone_for_unshare();

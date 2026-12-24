@@ -36,6 +36,7 @@ struct TimerClockSnapshot {
     realtime: u64,
     monotonic: u64,
     boottime: u64,
+    cpu: u64,
 }
 
 impl TimerClockSnapshot {
@@ -44,6 +45,7 @@ impl TimerClockSnapshot {
             realtime: now_ns(CLOCK_REALTIME),
             monotonic: now_ns(CLOCK_MONOTONIC),
             boottime: now_ns(CLOCK_BOOTTIME),
+            cpu: 0,
         }
     }
 
@@ -52,6 +54,7 @@ impl TimerClockSnapshot {
             CLOCK_REALTIME => self.realtime,
             CLOCK_MONOTONIC => self.monotonic,
             CLOCK_BOOTTIME => self.boottime,
+            CLOCK_PROCESS_CPUTIME_ID | CLOCK_THREAD_CPUTIME_ID => self.cpu,
             _ => unreachable!("unsupported POSIX timer clock"),
         }
     }
@@ -60,6 +63,7 @@ impl TimerClockSnapshot {
 struct ExpiryOutcome {
     signal: Option<SignalInfo>,
     alarm_change: AlarmChange,
+    uses_cpu: bool,
 }
 
 impl ExpiryOutcome {
@@ -73,7 +77,9 @@ impl ExpiryOutcome {
         {
             emitter(signal);
         }
-        self.alarm_change.apply(target);
+        if !self.uses_cpu {
+            self.alarm_change.apply(target);
+        }
     }
 }
 
@@ -107,6 +113,10 @@ impl ExpiryScanBatch {
 
 /// Kernel-side representation of a POSIX timer.
 struct PosixTimer {
+    /// Stable creating thread for CLOCK_THREAD_CPUTIME_ID.
+    thread: Option<super::WeakUserTaskRef>,
+    /// Extra periods coalesced into the most recent timer notification.
+    overrun: i32,
     /// The clock used by this timer.
     clock_id: u32,
     /// Signal to deliver on expiry (None for SIGEV_NONE).
@@ -125,12 +135,23 @@ struct PosixTimer {
 }
 
 impl PosixTimer {
-    fn alarm_deadline(&self) -> ClockDeadline {
+    fn uses_cpu(&self) -> bool {
+        matches!(
+            self.clock_id,
+            CLOCK_PROCESS_CPUTIME_ID | CLOCK_THREAD_CPUTIME_ID
+        )
+    }
+
+    fn alarm_deadline(&self) -> Option<ClockDeadline> {
+        // CPU timers are driven exclusively by scheduler accounting.
+        if self.uses_cpu() {
+            return None;
+        }
         let deadline = Duration::from_nanos(self.deadline_ns);
         if self.deadline_clock_id == CLOCK_REALTIME {
-            ClockDeadline::Realtime(deadline)
+            Some(ClockDeadline::Realtime(deadline))
         } else {
-            ClockDeadline::Monotonic(deadline)
+            Some(ClockDeadline::Monotonic(deadline))
         }
     }
 
@@ -148,6 +169,9 @@ impl PosixTimer {
                 .checked_div(self.interval_ns)
                 .unwrap_or(0)
                 .min(i32::MAX as u64) as i32;
+            if self.signo.is_some() {
+                self.overrun = overrun;
+            }
             let signal = self
                 .signo
                 .map(|signo| SignalInfo::new_timer(signo, self.sigev_value, overrun));
@@ -161,7 +185,7 @@ impl PosixTimer {
                     .deadline_ns
                     .saturating_add(periods.saturating_mul(self.interval_ns))
                     .min(MAX_TIMER_NANOS);
-                self.alarm_slot.replace(Some(self.alarm_deadline()))
+                self.alarm_slot.replace(self.alarm_deadline())
             } else {
                 self.deadline_ns = 0;
                 self.alarm_slot.replace(None)
@@ -169,6 +193,7 @@ impl PosixTimer {
             return Some(ExpiryOutcome {
                 signal,
                 alarm_change,
+                uses_cpu: self.uses_cpu(),
             });
         }
 
@@ -178,7 +203,8 @@ impl PosixTimer {
             // again.
             ExpiryOutcome {
                 signal: None,
-                alarm_change: self.alarm_slot.replace(Some(self.alarm_deadline())),
+                uses_cpu: false,
+                alarm_change: self.alarm_slot.replace(self.alarm_deadline()),
             }
         })
     }
@@ -196,6 +222,8 @@ pub struct TimerSpec {
 pub struct PosixTimerTable {
     next_id: AtomicI32,
     armed: AtomicBool,
+    cpu_armed: AtomicBool,
+    has_thread_clocks: AtomicBool,
     timers: Mutex<BTreeMap<i32, PosixTimer>>,
 }
 
@@ -204,6 +232,8 @@ impl Default for PosixTimerTable {
         Self {
             next_id: AtomicI32::new(0),
             armed: AtomicBool::new(false),
+            cpu_armed: AtomicBool::new(false),
+            has_thread_clocks: AtomicBool::new(false),
             timers: Mutex::new(BTreeMap::new()),
         }
     }
@@ -212,7 +242,14 @@ impl Default for PosixTimerTable {
 /// Returns true if the clock is valid for use with POSIX timers (timer_create).
 /// Linux returns EOPNOTSUPP for RAW/COARSE clocks.
 fn is_supported_timer_clock(clock_id: u32) -> bool {
-    matches!(clock_id, CLOCK_REALTIME | CLOCK_MONOTONIC | CLOCK_BOOTTIME)
+    matches!(
+        clock_id,
+        CLOCK_REALTIME
+            | CLOCK_MONOTONIC
+            | CLOCK_BOOTTIME
+            | CLOCK_PROCESS_CPUTIME_ID
+            | CLOCK_THREAD_CPUTIME_ID
+    )
 }
 
 /// Returns true if the clock is known by the system at all.
@@ -242,6 +279,12 @@ fn clock_now_ns(clock_id: u32) -> u64 {
     }
 }
 
+fn cpu_nanos((user, system): (Duration, Duration)) -> u64 {
+    user.saturating_add(system)
+        .as_nanos()
+        .min(MAX_TIMER_NANOS as u128) as u64
+}
+
 fn timespec_to_nanos_saturated(seconds: i64, nanoseconds: i64) -> u64 {
     (seconds as u64)
         .saturating_mul(NANOS_PER_SEC)
@@ -251,13 +294,29 @@ fn timespec_to_nanos_saturated(seconds: i64, nanoseconds: i64) -> u64 {
 
 impl PosixTimerTable {
     fn publish_armed_state(&self, timers: &BTreeMap<i32, PosixTimer>) {
+        self.cpu_armed.store(
+            timers
+                .values()
+                .any(|timer| timer.deadline_ns != 0 && timer.uses_cpu()),
+            Ordering::Release,
+        );
         self.armed.store(
-            timers.values().any(|timer| timer.deadline_ns != 0),
+            timers
+                .values()
+                .any(|timer| timer.deadline_ns != 0 && !timer.uses_cpu()),
             Ordering::Release,
         );
     }
 
-    /// Returns whether an expiry scan can observe an armed timer.
+    pub(crate) fn has_cpu_timers(&self) -> bool {
+        self.cpu_armed.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn overrun(&self, id: i32) -> Option<i32> {
+        self.timers.lock().get(&id).map(|timer| timer.overrun)
+    }
+
+    /// Returns whether a system clock expiry scan can observe an armed timer.
     pub fn has_armed_timers(&self) -> bool {
         self.armed.load(Ordering::Acquire)
     }
@@ -291,6 +350,9 @@ impl PosixTimerTable {
 
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let timer = PosixTimer {
+            thread: (clock_id == CLOCK_THREAD_CPUTIME_ID)
+                .then(|| super::current_user_task().downgrade()),
+            overrun: 0,
             clock_id,
             signo,
             sigev_value,
@@ -299,7 +361,11 @@ impl PosixTimerTable {
             deadline_ns: 0,
             alarm_slot: AlarmSlot::new(),
         };
-        self.timers.lock().insert(id, timer);
+        let mut timers = self.timers.lock();
+        if timer.thread.is_some() {
+            self.has_thread_clocks.store(true, Ordering::Release);
+        }
+        timers.insert(id, timer);
         Ok(id)
     }
 
@@ -326,12 +392,61 @@ impl PosixTimerTable {
             let mut timers = self.timers.lock();
             let removed = mem::take(&mut *timers);
             self.armed.store(false, Ordering::Release);
+            self.cpu_armed.store(false, Ordering::Release);
+            self.has_thread_clocks.store(false, Ordering::Release);
             removed
         };
         for timer in timers.into_values() {
             let cancellation = timer.alarm_slot.replace(None);
             cancellation.apply_cancellation();
         }
+    }
+
+    /// An exited thread cannot accumulate more CPU time. Invalidate pending
+    /// expirations without deleting IDs owned by the surviving thread group.
+    pub(super) fn retire_thread(&self, owner: super::WeakUserTaskRef) -> bool {
+        if !self.has_thread_clocks.load(Ordering::Acquire) {
+            return false;
+        }
+        let mut timers = self.timers.lock();
+        let mut changed = false;
+        for timer in timers
+            .values_mut()
+            .filter(|timer| timer.thread == Some(owner))
+        {
+            timer.thread = None;
+            timer.deadline_ns = 0;
+            let _ = timer.alarm_slot.replace(None);
+            changed = true;
+        }
+        self.has_thread_clocks.store(
+            timers.values().any(|timer| timer.thread.is_some()),
+            Ordering::Release,
+        );
+        self.publish_armed_state(&timers);
+        changed
+    }
+
+    // Read the clock owner under the table lock, then sample
+    // scheduler state without the lock. Timer IDs are never reused on delete.
+    fn sample(&self, id: i32) -> Result<TimerClockSnapshot, ()> {
+        let (clock, owner) = {
+            let timers = self.timers.lock();
+            let timer = timers.get(&id).ok_or(())?;
+            (timer.clock_id, timer.thread)
+        };
+        let mut clocks = TimerClockSnapshot::capture(clock_now_ns);
+        clocks.cpu = match clock {
+            CLOCK_PROCESS_CPUTIME_ID => {
+                cpu_nanos(super::current_user_task().as_thread().proc_data.cpu_time())
+            }
+            CLOCK_THREAD_CPUTIME_ID => {
+                let task = owner.ok_or(())?.upgrade().map_err(|_| ())?.ok_or(())?;
+                cpu_nanos(task.as_thread().cpu_time_output())
+            }
+            _ => 0,
+        };
+        Ok(clocks)
     }
 
     /// Set (arm/disarm) a timer. Returns the old (interval, remaining) in nanos.
@@ -362,11 +477,14 @@ impl PosixTimerTable {
         if interval_sec < 0 {
             return Err(());
         }
-        let clocks = TimerClockSnapshot::capture(clock_now_ns);
+        let clocks = self.sample(id)?;
 
         let (old, alarm_change) = {
             let mut timers = self.timers.lock();
             let timer = timers.get_mut(&id).ok_or(())?;
+            if timer.clock_id == CLOCK_THREAD_CPUTIME_ID && timer.thread.is_none() {
+                return Err(());
+            }
 
             // Compute old remaining time
             let old_interval = timer.interval_ns;
@@ -382,13 +500,14 @@ impl PosixTimerTable {
             let new_interval_ns = timespec_to_nanos_saturated(interval_sec, interval_nsec);
 
             timer.interval_ns = new_interval_ns;
+            timer.overrun = 0;
 
             let deadline = if new_value_ns == 0 {
                 timer.deadline_ns = 0;
                 None
             } else {
                 let absolute = flags & 1 != 0; // TIMER_ABSTIME
-                timer.deadline_clock_id = if absolute {
+                timer.deadline_clock_id = if absolute || timer.uses_cpu() {
                     timer.clock_id
                 } else {
                     CLOCK_MONOTONIC
@@ -406,24 +525,27 @@ impl PosixTimerTable {
                         .saturating_add(new_value_ns)
                         .min(MAX_TIMER_NANOS)
                 };
-                Some(timer.alarm_deadline())
+                timer.alarm_deadline()
             };
 
-            let alarm_change = timer.alarm_slot.replace(deadline);
+            let change = timer.alarm_slot.replace(deadline);
+            let alarm_change = (!timer.uses_cpu()).then_some(change);
             self.publish_armed_state(&timers);
             ((old_interval, old_remaining), alarm_change)
         };
 
         // The alarm queue is a sleeping task-context boundary. Never enter it
         // while the per-process timer metadata is locked.
-        alarm_change.apply(target);
+        if let Some(change) = alarm_change {
+            change.apply(target);
+        }
 
         Ok(old)
     }
 
     /// Get the current timer state. Returns (interval_ns, remaining_ns).
     pub fn gettime(&self, id: i32) -> Result<(u64, u64), ()> {
-        let clocks = TimerClockSnapshot::capture(clock_now_ns);
+        let clocks = self.sample(id)?;
         let timers = self.timers.lock();
         let timer = timers.get(&id).ok_or(())?;
 
@@ -457,6 +579,43 @@ impl PosixTimerTable {
         mut emitter: impl FnMut(SignalInfo),
     ) {
         let clocks = TimerClockSnapshot::capture(now_ns);
+        self.poll_matching(
+            target,
+            trigger,
+            |timer| (!timer.uses_cpu()).then(|| clocks.now(timer.deadline_clock_id)),
+            &mut emitter,
+        );
+    }
+
+    pub(crate) fn poll_cpu(
+        &self,
+        target: AlarmTarget,
+        owner: super::WeakUserTaskRef,
+        process: (Duration, Duration),
+        thread: (Duration, Duration),
+        mut emitter: impl FnMut(SignalInfo),
+    ) {
+        let process = cpu_nanos(process);
+        let thread = cpu_nanos(thread);
+        self.poll_matching(
+            target,
+            None,
+            |timer| match timer.clock_id {
+                CLOCK_PROCESS_CPUTIME_ID => Some(process),
+                CLOCK_THREAD_CPUTIME_ID if timer.thread == Some(owner) => Some(thread),
+                _ => None,
+            },
+            &mut emitter,
+        );
+    }
+
+    fn poll_matching(
+        &self,
+        target: AlarmTarget,
+        trigger: Option<&AlarmToken>,
+        sample: impl Fn(&PosixTimer) -> Option<u64>,
+        emitter: &mut impl FnMut(SignalInfo),
+    ) {
         let upper_id = {
             let timers = self.timers.lock();
             timers.last_key_value().map(|(&id, _)| id)
@@ -467,10 +626,10 @@ impl PosixTimerTable {
 
         let mut cursor = None;
         loop {
-            let batch = self.collect_expiry_batch(cursor, upper_id, trigger, clocks);
+            let batch = self.collect_expiry_batch(cursor, upper_id, trigger, &sample);
             let complete = batch.complete;
             let next_cursor = batch.last_scanned_id;
-            batch.apply(target.clone(), &mut emitter);
+            batch.apply(target.clone(), emitter);
             if complete {
                 break;
             }
@@ -486,7 +645,7 @@ impl PosixTimerTable {
         start_after: Option<i32>,
         upper_id: i32,
         trigger: Option<&AlarmToken>,
-        clocks: TimerClockSnapshot,
+        sample: impl Fn(&PosixTimer) -> Option<u64>,
     ) -> ExpiryScanBatch {
         let mut batch = ExpiryScanBatch::new();
         let mut timers = self.timers.lock();
@@ -498,8 +657,8 @@ impl PosixTimerTable {
                     break;
                 };
                 batch.last_scanned_id = Some(id);
-                if let Some(outcome) =
-                    timer.poll_expiry(clocks.now(timer.deadline_clock_id), trigger)
+                if let Some(now) = sample(timer)
+                    && let Some(outcome) = timer.poll_expiry(now, trigger)
                 {
                     batch.push(outcome);
                 }
@@ -518,10 +677,11 @@ fn posix_timer_clock_validation_rules_hold_for_test() -> bool {
         CLOCK_PROCESS_CPUTIME_ID, CLOCK_REALTIME, CLOCK_REALTIME_COARSE, CLOCK_THREAD_CPUTIME_ID,
     };
 
-    // is_supported_timer_clock: only REALTIME, MONOTONIC, BOOTTIME are supported for timer_create.
     let supported = is_supported_timer_clock(CLOCK_REALTIME)
         && is_supported_timer_clock(CLOCK_MONOTONIC)
-        && is_supported_timer_clock(CLOCK_BOOTTIME);
+        && is_supported_timer_clock(CLOCK_BOOTTIME)
+        && is_supported_timer_clock(CLOCK_PROCESS_CPUTIME_ID)
+        && is_supported_timer_clock(CLOCK_THREAD_CPUTIME_ID);
     let unsupported_raw = !is_supported_timer_clock(CLOCK_MONOTONIC_RAW);
     let unsupported_coarse = !is_supported_timer_clock(CLOCK_MONOTONIC_COARSE);
     let unsupported_coarse_rt = !is_supported_timer_clock(CLOCK_REALTIME_COARSE);
@@ -598,6 +758,8 @@ fn posix_timer_clock_sampling_rules_hold_for_test() -> bool {
         timers.insert(
             1,
             PosixTimer {
+                overrun: 0,
+                thread: None,
                 clock_id: CLOCK_MONOTONIC,
                 deadline_clock_id: CLOCK_MONOTONIC,
                 signo: None,
@@ -665,6 +827,8 @@ fn posix_timer_expiry_batch_rules_hold_for_test() -> bool {
             timers.insert(
                 id,
                 PosixTimer {
+                    overrun: 0,
+                    thread: None,
                     clock_id: CLOCK_MONOTONIC,
                     deadline_clock_id: CLOCK_MONOTONIC,
                     signo: Some(Signo::SIGALRM),
@@ -705,6 +869,8 @@ fn posix_timer_stale_expiry_signal_is_suppressed_for_test() -> bool {
         timers.insert(
             1,
             PosixTimer {
+                overrun: 0,
+                thread: None,
                 clock_id: CLOCK_MONOTONIC,
                 deadline_clock_id: CLOCK_MONOTONIC,
                 signo: Some(Signo::SIGALRM),
@@ -717,16 +883,7 @@ fn posix_timer_stale_expiry_signal_is_suppressed_for_test() -> bool {
         table.publish_armed_state(&timers);
     }
 
-    let batch = table.collect_expiry_batch(
-        None,
-        1,
-        None,
-        TimerClockSnapshot {
-            realtime: 2,
-            monotonic: 2,
-            boottime: 2,
-        },
-    );
+    let batch = table.collect_expiry_batch(None, 1, None, |_| Some(2));
     if batch.outcomes.len() != 1 {
         return false;
     }
@@ -763,6 +920,31 @@ mod tests {
     #[test]
     fn posix_timer_clock_validation_rules_hold() {
         assert!(posix_timer_clock_validation_rules_hold_for_test());
+    }
+
+    #[test]
+    fn cpu_expiry_coalesces_periods_without_a_wall_alarm() {
+        use super::*;
+        let mut timer = PosixTimer {
+            clock_id: CLOCK_PROCESS_CPUTIME_ID,
+            deadline_clock_id: CLOCK_PROCESS_CPUTIME_ID,
+            thread: None,
+            overrun: 0,
+            signo: Some(Signo::SIGALRM),
+            sigev_value: 0,
+            interval_ns: 5,
+            deadline_ns: 10,
+            alarm_slot: AlarmSlot::new(),
+        };
+        assert!(timer.poll_expiry(9, None).is_none());
+        let outcome = timer.poll_expiry(26, None).unwrap();
+        assert_eq!(timer.deadline_ns, 30);
+        assert_eq!(timer.overrun, 3);
+        assert_eq!(outcome.signal.unwrap().timer_overrun(), 3);
+        assert!(timer.alarm_deadline().is_none());
+        timer.interval_ns = 1;
+        timer.poll_expiry(MAX_TIMER_NANOS - 1, None);
+        assert_eq!(timer.overrun, i32::MAX);
     }
 
     #[test]

@@ -824,7 +824,7 @@ unsafe extern "Rust" fn starry_user_task_deadline_overrun(
 
 unsafe extern "Rust" fn starry_user_task_scheduler_tick(
     data: usize,
-    _thread: scheduler::thread::ThreadId,
+    thread: scheduler::thread::ThreadId,
     observed_ns: u64,
 ) -> scheduler::runtime::service::SchedulerTickWorkDisposition {
     let extension = unsafe { extension_data_from_raw(data) };
@@ -833,7 +833,12 @@ unsafe extern "Rust" fn starry_user_task_scheduler_tick(
     crate::perf::task::perf_sched_tick(&extension.thread);
     super::signal::queue_cpu_limit_signal(&extension.thread);
     super::signal::queue_rttime_limit_signal_from_scheduler_tick(&extension.thread, observed_ns);
-    super::poll_process_cpu_timers_from_scheduler_tick(&extension.thread.proc_data);
+    super::poll_process_cpu_timers_from_scheduler_tick(
+        &extension.thread,
+        WeakUserTaskRef {
+            scheduler_id: thread,
+        },
+    );
     scheduler::runtime::service::SchedulerTickWorkDisposition::Complete
 }
 
