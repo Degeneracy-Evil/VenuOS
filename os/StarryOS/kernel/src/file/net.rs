@@ -76,6 +76,7 @@ const SOCKET_RECEIVE_STAGING_LIMIT: usize = 64 * 1024;
 pub struct Socket {
     inner: SocketInner,
     ip_domain: u32,
+    pub(crate) oob_inline: AtomicBool,
     async_mode: AtomicBool,
     owner: AtomicI32,
 }
@@ -85,6 +86,7 @@ impl Socket {
         Self {
             inner,
             ip_domain,
+            oob_inline: AtomicBool::new(false),
             async_mode: AtomicBool::new(false),
             owner: AtomicI32::new(0),
         }
@@ -894,6 +896,9 @@ impl FileLike for Socket {
     where
         Self: Sized + 'static,
     {
+        if super::fd_is_path(fd) {
+            return Err(StarryError::BadFileDescriptor);
+        }
         get_file_like(fd)?
             .downcast_arc()
             .map_err(|_| StarryError::NotASocket)

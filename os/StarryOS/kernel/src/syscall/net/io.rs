@@ -111,10 +111,20 @@ fn send_impl(
     }
 
     if let Ok(socket) = Socket::from_fd(fd) {
+        let tcp = matches!(&**socket, ax_net::Socket::Tcp(_));
         let addr = if addr.is_null() {
             // addr == NULL: treat as no address regardless of addrlen.
             // Linux sendto(..., NULL, nonzero) sends to connected peer or
             // returns EDESTADDRREQ on unconnected socket, never EINVAL.
+            None
+        } else if addrlen > 128 {
+            return Err(StarryError::InvalidInput);
+        } else if tcp {
+            // TCP already has a peer. Check the user range like move_addr_to_kernel
+            // but do not parse or route by a destination supplied to sendto.
+            if addrlen != 0 {
+                UserConstPtr::from(addr.cast::<u8>()).read_slice(current, addrlen as usize)?;
+            }
             None
         } else if addrlen == 0 {
             return Err(StarryError::InvalidInput);
@@ -124,22 +134,47 @@ fn send_impl(
             if socket.ip_domain() == linux_raw_sys::net::AF_INET6 {
                 addr = normalize_socket_addr_ex_for_ip_stack(addr, false)?;
             }
-            Some(addr)
+            Some(super::addr::destination_addr(addr))
         };
 
+        // An oversized datagram can never become writable. Reject it
+        // before copying into staging or waiting for buffer space.
+        if matches!(&**socket, ax_net::Socket::Udp(_)) && src.remaining() > 65507 {
+            return Err(crate::Errno::EMSGSIZE.into());
+        }
         let send_flags = SendFlags::from_bits_retain(flags);
 
         debug!("sys_send <= fd: {fd}, flags: {flags:#x}, addr: {addr:?}");
 
-        let sent = socket.send_from_user(
-            &mut src,
-            Socket::with_current_sender_credentials(SendOptions {
-                to: addr,
-                flags: send_flags,
-                cmsg,
-                ..Default::default()
-            }),
-        )?;
+        let sent = socket
+            .send_from_user(
+                &mut src,
+                Socket::with_current_sender_credentials(SendOptions {
+                    to: addr,
+                    flags: send_flags,
+                    cmsg,
+                    ..Default::default()
+                }),
+            )
+            .map_err(|error| {
+                if tcp
+                    && matches!(
+                        error.linux_errno(),
+                        crate::Errno::ENOTCONN | crate::Errno::EPIPE
+                    )
+                {
+                    if flags & linux_raw_sys::net::MSG_NOSIGNAL == 0 {
+                        use starry_signal::{SignalInfo, Signo};
+                        let _ = crate::task::send_signal_to_process(
+                            current.as_thread().proc_data.proc.pid_number(),
+                            Some(SignalInfo::new_kernel(Signo::SIGPIPE)),
+                        );
+                    }
+                    StarryError::BrokenPipe
+                } else {
+                    error
+                }
+            })?;
 
         return Ok(sent as isize);
     }
@@ -295,6 +330,16 @@ fn recv_impl(
         get_file_like(fd)?;
         return Err(StarryError::NotASocket);
     };
+    let tcp = matches!(&**socket, ax_net::Socket::Tcp(_));
+    if flags & linux_raw_sys::net::MSG_ERRQUEUE != 0
+        && (tcp || matches!(&**socket, ax_net::Socket::Udp(_)))
+    {
+        // No ancillary errors are queued by this stack.
+        return Err(StarryError::WouldBlock);
+    }
+    if tcp && flags & MSG_OOB != 0 {
+        return Err(StarryError::InvalidInput);
+    }
     let mut recv_flags = RecvFlags::empty();
     if flags & MSG_PEEK != 0 {
         recv_flags |= RecvFlags::PEEK;
@@ -327,11 +372,19 @@ fn recv_impl(
 
     let name_len = if let (Some(remote_addr), Some(name)) = (remote_addr, name) {
         let mut len = name.capacity.read(current)?;
-        socket_addr_ex_for_user_name(socket.ip_domain(), remote_addr).write_to_user(
-            current,
-            UserPtr::from(name.addr),
-            &mut len,
-        )?;
+        if tcp {
+            // A TCP receive carries no per-message source sockaddr.
+            if len > i32::MAX as u32 {
+                return Err(StarryError::InvalidInput);
+            }
+            len = 0;
+        } else {
+            socket_addr_ex_for_user_name(socket.ip_domain(), remote_addr).write_to_user(
+                current,
+                UserPtr::from(name.addr),
+                &mut len,
+            )?;
+        }
         Some(len)
     } else {
         None

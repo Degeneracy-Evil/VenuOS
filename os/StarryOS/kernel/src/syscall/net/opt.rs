@@ -1,4 +1,5 @@
 use alloc::vec;
+use core::sync::atomic::Ordering;
 
 use ax_net::{
     InterfaceId, SocketOps,
@@ -469,6 +470,28 @@ pub fn sys_getsockopt(
     }
     let socket = Socket::from_fd(fd)?;
 
+    if initial_optlen > i32::MAX as u32 {
+        return Err(StarryError::InvalidInput);
+    }
+    if matches!(&**socket, ax_net::Socket::Tcp(_))
+        && !matches!(level, PROTO_TCP | PROTO_IP | linux_raw_sys::net::SOL_SOCKET)
+        && level != IPPROTO_IPV6 as u32
+    {
+        return Err(StarryError::OperationNotSupported);
+    }
+    if (level, optname)
+        == (
+            linux_raw_sys::net::SOL_SOCKET,
+            linux_raw_sys::net::SO_OOBINLINE,
+        )
+    {
+        let value = i32::from(socket.oob_inline.load(Ordering::Relaxed));
+        let n = (optlen as usize).min(size_of::<i32>());
+        optval.write_slice(current, &value.to_ne_bytes()[..n])?;
+        optlen_ptr.write(current, n as socklen_t)?;
+        return Ok(0);
+    }
+
     // SO_TYPE is normally implied by the kernel socket variant. Raw and Unix
     // transports have multiple Linux-visible socket types, so query their
     // per-socket options instead.
@@ -692,6 +715,19 @@ pub fn sys_setsockopt(
     }
 
     let socket = Socket::from_fd(fd)?;
+    if optlen > i32::MAX as u32 {
+        return Err(StarryError::InvalidInput);
+    }
+    if (level, optname)
+        == (
+            linux_raw_sys::net::SOL_SOCKET,
+            linux_raw_sys::net::SO_OOBINLINE,
+        )
+    {
+        let value = read_int_sockopt(current, optval, optlen)?;
+        socket.oob_inline.store(value != 0, Ordering::Relaxed);
+        return Ok(0);
+    }
     if level == PROTO_TCP && optname == TCP_INFO {
         return Err(StarryError::from(Errno::ENOPROTOOPT));
     }

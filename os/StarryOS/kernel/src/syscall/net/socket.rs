@@ -1,13 +1,13 @@
 use alloc::boxed::Box;
 
 use ax_fs_ng::vfs::current_fs_context;
-use ax_net::vsock::VsockSocket;
 use ax_net::{
     Shutdown, Socket as SocketInner, SocketAddrEx, SocketOps,
     raw::{IpProtocol, IpVersion, RawSocket},
     tcp::TcpSocket,
     udp::UdpSocket,
     unix::{DgramTransport, StreamTransport, UnixSocket, UnixSocketAddr},
+    vsock::VsockSocket,
 };
 use axfs_ng_vfs::{MetadataUpdate, NodeType};
 use linux_raw_sys::{
@@ -179,7 +179,21 @@ pub fn sys_bind(
     };
     let cred = current.as_thread().cred();
 
-    socket.bind(addr)?;
+    let inet = matches!(&**socket, SocketInner::Tcp(_) | SocketInner::Udp(_));
+    if inet
+        && matches!(&addr, SocketAddrEx::Ip(ip) if (1..1024).contains(&ip.port()))
+        && !cred.has_cap(linux_raw_sys::general::CAP_NET_BIND_SERVICE)
+    {
+        return Err(StarryError::PermissionDenied);
+    }
+    socket.bind(addr).map_err(|err| {
+        let err = StarryError::from(err);
+        if inet && err.linux_errno() == Errno::ENXIO {
+            StarryError::from(Errno::EADDRNOTAVAIL)
+        } else {
+            err
+        }
+    })?;
 
     if let Some(path) = unix_path
         && let Err(err) = current_fs_context()
@@ -214,7 +228,7 @@ pub fn sys_connect(
     }
     debug!("sys_connect <= fd: {fd}, addr: {addr:?}");
 
-    socket.connect_user(current, addr)?;
+    socket.connect_user(current, super::addr::destination_addr(addr))?;
 
     Ok(0)
 }
@@ -311,10 +325,27 @@ pub fn sys_socketpair(
             UserPtr::from(output.as_ptr().wrapping_add(1)).write(current, numbers[1])
         },
         || {
+            if matches!(domain, AF_INET | AF_INET6) {
+                let protocol = match ty {
+                    SOCK_STREAM => IPPROTO_TCP as u32,
+                    SOCK_DGRAM => IPPROTO_UDP as u32,
+                    SOCK_RAW if proto == 0 => {
+                        return Err(StarryError::from(Errno::EPROTONOSUPPORT));
+                    }
+                    _ => return Err(StarryError::from(Errno::ESOCKTNOSUPPORT)),
+                };
+                if proto != 0 && proto != protocol {
+                    return Err(StarryError::from(Errno::EPROTONOSUPPORT));
+                }
+                return Err(StarryError::OperationNotSupported);
+            }
             if domain != AF_UNIX {
                 return Err(StarryError::from(Errno::EAFNOSUPPORT));
             }
 
+            if proto != 0 && proto != AF_UNIX {
+                return Err(StarryError::from(Errno::EPROTONOSUPPORT));
+            }
             let credentials = Socket::current_unix_credentials();
             let (sock1, sock2) = match ty {
                 SOCK_STREAM => {

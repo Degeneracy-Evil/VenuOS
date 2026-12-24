@@ -7,8 +7,7 @@ use core::{
     net::{Ipv4Addr, Ipv6Addr, SocketAddr, SocketAddrV4, SocketAddrV6},
 };
 
-use ax_net::vsock::VsockAddr;
-use ax_net::{SocketAddrEx, unix::UnixSocketAddr};
+use ax_net::{SocketAddrEx, unix::UnixSocketAddr, vsock::VsockAddr};
 use bytemuck::AnyBitPattern;
 use linux_raw_sys::{net::*, netlink::sockaddr_nl};
 
@@ -47,6 +46,16 @@ pub fn normalize_socket_addr_ex_for_ip_stack(
         SocketAddrEx::Unix(_) => Ok(addr),
         SocketAddrEx::Vsock(_) => Ok(addr),
     }
+}
+
+/// Linux routes a wildcard IPv4 destination locally. Bind retains INADDR_ANY.
+pub fn destination_addr(mut addr: SocketAddrEx) -> SocketAddrEx {
+    if let SocketAddrEx::Ip(SocketAddr::V4(v4)) = &mut addr {
+        if v4.ip().is_unspecified() {
+            v4.set_ip(Ipv4Addr::LOCALHOST);
+        }
+    }
+    addr
 }
 
 pub fn socket_addr_ex_for_user_name(domain: u32, addr: SocketAddrEx) -> SocketAddrEx {
@@ -109,6 +118,9 @@ fn fill_addr(
     addrlen: &mut socklen_t,
     data: &[u8],
 ) -> crate::StarryResult<()> {
+    if *addrlen > i32::MAX as u32 {
+        return Err(StarryError::InvalidInput);
+    }
     let len = (*addrlen as usize).min(data.len());
     addr.cast::<u8>().write_slice(current, &data[..len])?;
     *addrlen = data.len() as _;
