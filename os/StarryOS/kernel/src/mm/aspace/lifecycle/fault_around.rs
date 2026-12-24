@@ -6,7 +6,7 @@ use ax_runtime::hal::paging::MappingFlags;
 use ax_runtime::hal::trap::PageFaultFlags;
 
 use super::{AddrSpace, FaultResult, MmPin, PageFaultPlan};
-use crate::mm::aspace::{FaultPteSnapshot, PreparedPageFault};
+use crate::mm::aspace::{FaultPteSnapshot, MappingSlotKey, PreparedPageFault, VmaAccessPattern};
 
 #[cfg(feature = "venuos-fault-around-batch")]
 mod batch;
@@ -32,21 +32,52 @@ impl AddrSpace {
             return None;
         }
         let entry = &plan.entry;
-        // Short-lived processes often execute only scattered blocks of a
-        // large text segment. Avoid installing entire windows for those jumps.
-        if plan.vma_flags.contains(MappingFlags::EXECUTE)
-            && entry.size() > FAULT_AROUND_PAGES * PAGE_SIZE_4K
-        {
+        let pattern = entry.snapshot().advice_policy.access_pattern;
+        if pattern == VmaAccessPattern::Random {
             return None;
+        }
+        let origin = plan.range.start.as_usize();
+        let resident = |address: VirtAddr| {
+            self.mapping_slots.contains_key(&MappingSlotKey {
+                space_id: self.id,
+                va: address,
+            })
+        };
+        // A large sparse mapping should not install an entire cached window
+        // for a single distant read. Infer direction from adjacent resident
+        // leaves within this VMA. Text needs a longer run: short-lived tasks
+        // frequently jump among unrelated basic blocks.
+        let text = plan.vma_flags.contains(MappingFlags::EXECUTE);
+        let mut first = entry.start().as_usize();
+        let mut last = entry.end().as_usize();
+        if pattern == VmaAccessPattern::Normal && entry.size() > FAULT_AROUND_PAGES * PAGE_SIZE_4K {
+            let run = if text { 8 } else { 1 };
+            let span = if text { 16 } else { FAULT_AROUND_PAGES };
+            if origin - first >= run * PAGE_SIZE_4K
+                && (1..=run).all(|n| resident(VirtAddr::from_usize(origin - n * PAGE_SIZE_4K)))
+            {
+                first = origin;
+                last = last.min(origin.saturating_add((span + 1) * PAGE_SIZE_4K));
+            } else if last - origin > run * PAGE_SIZE_4K
+                && (1..=run).all(|n| resident(VirtAddr::from_usize(origin + n * PAGE_SIZE_4K)))
+            {
+                last = origin + PAGE_SIZE_4K;
+                first = first.max(origin.saturating_sub(span * PAGE_SIZE_4K));
+            } else {
+                return None;
+            }
         }
         let block = plan.range.start.as_usize() & !(FAULT_AROUND_PAGES * PAGE_SIZE_4K - 1);
         let slot = ((plan.range.start.as_usize() - block) / PAGE_SIZE_4K) as u8;
         let mut wanted = 0_u64;
         for bit in 0..FAULT_AROUND_PAGES {
             let address = VirtAddr::from_usize(block + bit * PAGE_SIZE_4K);
-            if entry.snapshot().range.contains(address)
+            // This is a speculative pin mask only. Each actual publication
+            // still plans and revalidates the leaf under the MM lock.
+            if address.as_usize() >= first
+                && address.as_usize() < last
                 && !self.swapped_pages.contains_key(&address)
-                && FaultPteSnapshot::NotMapped.matches(address, &self.pt)
+                && !resident(address)
             {
                 wanted |= 1 << bit;
             }

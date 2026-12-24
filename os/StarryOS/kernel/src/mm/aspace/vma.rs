@@ -322,7 +322,7 @@ impl VmaLockMode {
 /// successful no-op that disappears at the next VMA mutation.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct VmaAdvicePolicy {
-    access_pattern: VmaAccessPattern,
+    pub(super) access_pattern: VmaAccessPattern,
     dont_fork: bool,
     wipe_on_fork: bool,
     pub(super) dont_dump: bool,
