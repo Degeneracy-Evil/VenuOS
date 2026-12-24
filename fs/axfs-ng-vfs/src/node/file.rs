@@ -74,6 +74,18 @@ pub trait FileNodeOps: NodeOps + Pollable {
     /// Sets the size of the file.
     fn set_len(&self, len: u64) -> VfsResult<()>;
 
+    /// Resolve SEEK_DATA or SEEK_HOLE. Filesystems without sparse extent
+    /// tracking may report a dense file with its only hole at EOF.
+    fn seek_region(&self, offset: u64, data: bool) -> VfsResult<Option<u64>> {
+        let len = self.len()?;
+        Ok((offset < len).then_some(if data { offset } else { len }))
+    }
+
+    /// Record data stored entirely in a memory-backed page cache.
+    fn record_cached_write(&self, _offset: u64, _len: u64) -> VfsResult<()> {
+        Ok(())
+    }
+
     /// Applies one storage or mapping operation to a byte range.
     fn operate_range(
         &self,

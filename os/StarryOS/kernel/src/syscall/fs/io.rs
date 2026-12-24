@@ -191,6 +191,28 @@ pub fn sys_writev(
 
 pub fn sys_lseek(fd: c_int, offset: __kernel_off_t, whence: c_int) -> StarryResult<isize> {
     debug!("sys_lseek <= {fd} {offset} {whence}");
+    if matches!(
+        whence as u32,
+        linux_raw_sys::general::SEEK_DATA | linux_raw_sys::general::SEEK_HOLE
+    ) {
+        let file = File::from_fd(fd).map_err(|err| match err {
+            StarryError::BadFileDescriptor => err,
+            _ => StarryError::from(Errno::ESPIPE),
+        })?;
+        let loc = file.inner().location();
+        if loc.node_type() != NodeType::RegularFile {
+            return Err(StarryError::InvalidInput);
+        }
+        let next = loc
+            .entry()
+            .as_file()?
+            .seek_region(
+                offset as u64,
+                whence as u32 == linux_raw_sys::general::SEEK_DATA,
+            )?
+            .ok_or(StarryError::NoSuchDeviceOrAddress)?;
+        return Ok(file.inner().seek(SeekFrom::Start(next))? as isize);
+    }
     let pos = match whence {
         0 => {
             if offset < 0 {

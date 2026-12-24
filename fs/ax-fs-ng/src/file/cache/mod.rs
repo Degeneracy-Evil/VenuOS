@@ -1085,7 +1085,8 @@ impl CachedFile {
     pub fn mark_mmap_dirty_page(&self, pn: u32) -> VfsResult<()> {
         let _write = axfs_ng_vfs::CachedWriteGuard::acquire(self.inner.filesystem())?;
         if self.in_memory {
-            return Ok(());
+            let start = u64::from(pn) * PAGE_SIZE as u64;
+            return self.inner.entry().as_file()?.record_cached_write(start, PAGE_SIZE as u64);
         }
         if self
             .shared
@@ -1232,6 +1233,9 @@ impl CachedFile {
             self.shared.update_len_max(current + n as u64);
 
             let read_backing = page_start < old_len && !(page_offset == 0 && n == PAGE_SIZE);
+            if self.in_memory {
+                file.record_cached_write(current, n as u64)?;
+            }
             self.with_page_or_insert(file, pn, read_backing, |page, _| {
                 page.data()[page_offset..page_offset + n].copy_from_slice(&scratch.data()[..n]);
                 if !self.in_memory {

@@ -318,12 +318,101 @@ fn release_inode(fs: &MemoryFs, inode: &Arc<Inode>, nlink: u64) {
 
 #[derive(Default)]
 struct FileContent {
-    /// The length of the file content.
-    ///
-    /// We only need to store the length here because we delegate the actual
-    /// content management to page cache.
     length: AtomicU64,
+    // Data lives in the page cache, which can also hold zero pages from
+    // reads through holes. Keep allocation separate from cache residency.
+    allocation: Mutex<Allocation>,
+    reserved: AtomicU64,
     symlink: Mutex<Option<String>>,
+}
+
+/// Non-overlapping runs of allocated pages, sorted by page number.
+#[derive(Default)]
+struct Allocation(Vec<core::ops::Range<u64>>);
+
+impl Allocation {
+    fn add(&mut self, start: u64, end: u64) -> VfsResult<()> {
+        if start >= end {
+            return Ok(());
+        }
+        let mut run = start / STATFS_BLOCK_SIZE..end.div_ceil(STATFS_BLOCK_SIZE);
+        let i = self.0.partition_point(|r| r.end < run.start);
+        let mut j = i;
+        while j < self.0.len() && self.0[j].start <= run.end {
+            run.start = run.start.min(self.0[j].start);
+            run.end = run.end.max(self.0[j].end);
+            j += 1;
+        }
+        if j == i {
+            self.0.try_reserve(1).map_err(|_| VfsError::NoMemory)?;
+            self.0.insert(i, run);
+        } else {
+            self.0[i] = run;
+            self.0.drain(i + 1..j);
+        }
+        Ok(())
+    }
+
+    fn remove(&mut self, start: u64, end: u64) -> VfsResult<()> {
+        if start >= end {
+            return Ok(());
+        }
+        let mut i = self.0.partition_point(|r| r.end <= start);
+        while i < self.0.len() && self.0[i].start < end {
+            let run = self.0[i].clone();
+            if run.start < start && run.end > end {
+                self.0.try_reserve(1).map_err(|_| VfsError::NoMemory)?;
+                self.0[i].end = start;
+                self.0.insert(i + 1, end..run.end);
+                break;
+            } else if run.start < start {
+                self.0[i].end = start;
+                i += 1;
+            } else if run.end > end {
+                self.0[i].start = end;
+                break;
+            } else {
+                self.0.remove(i);
+            }
+        }
+        Ok(())
+    }
+
+    fn blocks(&self) -> u64 {
+        self.0.iter().map(|r| r.end - r.start).sum::<u64>() * (STATFS_BLOCK_SIZE / 512)
+    }
+
+    // tmpfs charges the logical length, plus reservations beyond EOF.
+    fn beyond_eof(&self, length: u64) -> u64 {
+        let eof = length.div_ceil(STATFS_BLOCK_SIZE);
+        self.0
+            .iter()
+            .rev()
+            .take_while(|r| r.end > eof)
+            .map(|r| r.end - r.start.max(eof))
+            .sum::<u64>()
+            * STATFS_BLOCK_SIZE
+    }
+
+    fn seek(&self, offset: u64, length: u64, data: bool) -> Option<u64> {
+        if offset >= length {
+            return None;
+        }
+        let page = offset / STATFS_BLOCK_SIZE;
+        let i = self.0.partition_point(|r| r.end <= page);
+        match self.0.get(i) {
+            Some(run) if run.contains(&page) => Some(if data {
+                offset
+            } else {
+                (run.end * STATFS_BLOCK_SIZE).min(length)
+            }),
+            Some(run) if data => {
+                let next = run.start * STATFS_BLOCK_SIZE;
+                (next < length).then_some(next)
+            }
+            _ => (!data).then_some(offset),
+        }
+    }
 }
 
 struct DirContent {
@@ -445,7 +534,9 @@ impl Drop for Inode {
             return;
         };
         let length = content.length.load(AtomicOrdering::Acquire);
-        fs.used_bytes.fetch_sub(length, AtomicOrdering::AcqRel);
+        let reserved = content.reserved.load(AtomicOrdering::Acquire);
+        fs.used_bytes
+            .fetch_sub(length + reserved, AtomicOrdering::AcqRel);
     }
 }
 
@@ -652,35 +743,103 @@ impl FileNodeOps for MemoryNode {
 
     fn set_len(&self, len: u64) -> VfsResult<()> {
         let file = self.inode.as_file()?;
+        let mut allocation = file.allocation.lock();
         let old_len = file.length.load(AtomicOrdering::Acquire);
-        self.fs.resize_usage(old_len, len)?;
+        let reserved = file.reserved.load(AtomicOrdering::Acquire);
+        let extra = if len < old_len {
+            0
+        } else {
+            allocation.beyond_eof(len)
+        };
+        self.fs.resize_usage(
+            old_len + reserved,
+            len.checked_add(extra).ok_or(VfsError::StorageFull)?,
+        )?;
+        if len < old_len {
+            allocation.remove(len.div_ceil(STATFS_BLOCK_SIZE), u64::MAX)?;
+        }
+        file.reserved.store(extra, AtomicOrdering::Release);
         file.length.store(len, AtomicOrdering::Release);
         if len != old_len {
             let now = crate::os::wall_time();
+            let blocks = allocation.blocks();
             let mut metadata = self.inode.metadata.lock_irqsave();
+            metadata.blocks = blocks;
             metadata.mtime = now;
             metadata.ctime = now;
         }
         Ok(())
     }
 
+    fn seek_region(&self, offset: u64, data: bool) -> VfsResult<Option<u64>> {
+        let file = self.inode.as_file()?;
+        let allocation = file.allocation.lock();
+        Ok(allocation.seek(offset, file.length.load(AtomicOrdering::Acquire), data))
+    }
+
+    fn record_cached_write(&self, offset: u64, len: u64) -> VfsResult<()> {
+        let file = self.inode.as_file()?;
+        let mut allocation = file.allocation.lock();
+        let end = offset
+            .saturating_add(len)
+            .min(file.length.load(AtomicOrdering::Acquire));
+        if offset >= end {
+            return Ok(());
+        }
+        allocation.add(offset, end)?;
+        let now = crate::os::wall_time();
+        let blocks = allocation.blocks();
+        let mut metadata = self.inode.metadata.lock_irqsave();
+        metadata.blocks = blocks;
+        metadata.mtime = now;
+        metadata.ctime = now;
+        Ok(())
+    }
+
     fn operate_range(&self, offset: u64, len: u64, operation: FileRangeOperation) -> VfsResult<()> {
         let end = offset.checked_add(len).ok_or(VfsError::InvalidInput)?;
-        match operation {
-            FileRangeOperation::Allocate(PreallocationMode::KeepSize) => {
-                Err(VfsError::OperationNotSupported)
+        let file = self.inode.as_file()?;
+        let mut allocation = file.allocation.lock();
+        let length = file.length.load(AtomicOrdering::Acquire);
+        let reserved = file.reserved.load(AtomicOrdering::Acquire);
+        // Prepare the replacement before changing quota or publishing size.
+        let mut next = Allocation::default();
+        next.0
+            .try_reserve(allocation.0.len() + 1)
+            .map_err(|_| VfsError::NoMemory)?;
+        next.0.extend_from_slice(&allocation.0);
+        let new_len = match operation {
+            FileRangeOperation::Allocate(mode) | FileRangeOperation::ZeroRange(mode) => {
+                next.add(offset, end)?;
+                if mode == PreallocationMode::ExtendSize {
+                    length.max(end)
+                } else {
+                    length
+                }
             }
-            FileRangeOperation::Allocate(PreallocationMode::ExtendSize)
-            | FileRangeOperation::ZeroRange(PreallocationMode::ExtendSize) => {
-                let current = self.inode.as_file()?.length.load(AtomicOrdering::Acquire);
-                self.set_len(current.max(end))
+            FileRangeOperation::PunchHole => {
+                next.remove(offset.div_ceil(STATFS_BLOCK_SIZE), end / STATFS_BLOCK_SIZE)?;
+                length
             }
-            FileRangeOperation::PunchHole
-            | FileRangeOperation::ZeroRange(PreallocationMode::KeepSize) => Ok(()),
             FileRangeOperation::CollapseRange | FileRangeOperation::InsertRange => {
-                Err(VfsError::OperationNotSupported)
+                return Err(VfsError::OperationNotSupported);
             }
-        }
+        };
+        let extra = next.beyond_eof(new_len);
+        self.fs.resize_usage(
+            length + reserved,
+            new_len.checked_add(extra).ok_or(VfsError::StorageFull)?,
+        )?;
+        *allocation = next;
+        file.reserved.store(extra, AtomicOrdering::Release);
+        file.length.store(new_len, AtomicOrdering::Release);
+        let now = crate::os::wall_time();
+        let blocks = allocation.blocks();
+        let mut metadata = self.inode.metadata.lock_irqsave();
+        metadata.blocks = blocks;
+        metadata.mtime = now;
+        metadata.ctime = now;
+        Ok(())
     }
 }
 impl Pollable for MemoryNode {
@@ -1001,6 +1160,25 @@ fn failed_symlink_capacity_reservation_does_not_publish_name_for_test() -> bool 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn sparse_ranges_merge_split_and_preserve_eof() {
+        let mut extents = super::Allocation::default();
+        extents.add(8192, 12288).unwrap();
+        extents.add(0, 1024).unwrap();
+        assert_eq!(extents.seek(1024, 10240, false), Some(4096));
+        assert_eq!(extents.seek(4096, 10240, true), Some(8192));
+        assert_eq!(extents.seek(10240, 10240, true), None);
+        assert_eq!(extents.seek(8192, 10240, false), Some(10240));
+        assert_eq!(extents.beyond_eof(1024), 4096);
+        extents.add(4096, 8192).unwrap();
+        assert_eq!(extents.0.len(), 1);
+        extents.remove(1, 2).unwrap();
+        assert_eq!(extents.blocks(), 16);
+        extents.remove(1, u64::MAX).unwrap();
+        assert_eq!(extents.seek(4096, 8192, true), None);
+        assert_eq!(extents.blocks(), 8);
+    }
+
     #[cfg(all(test, axtest))]
     #[axtest::axtest]
     fn failed_symlink_capacity_reservation_does_not_publish_name() {

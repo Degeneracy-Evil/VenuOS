@@ -25,7 +25,7 @@ use super::mutation_credentials;
 use crate::{
     Errno, StarryError, StarryResult,
     file::{
-        Directory, FileLike, current_fd_table, fd_is_path, get_file_like, resolve_at,
+        Directory, FileLike, current_fd_table, fd_is_path, get_file_like,
         resolve_at_checked, resolve_at_with_boundary_checked, with_fs,
     },
     mm::{VmMutPtr, VmPtr, vm_load_path_string, vm_load_string, vm_write_slice},
@@ -1027,7 +1027,7 @@ fn update_times(
         .nullable()
         .map(|path| vm_load_string(current, path))
         .transpose()?;
-    resolve_at(dirfd, path.as_deref(), flags)?
+    crate::file::resolve_at(dirfd, path.as_deref(), flags)?
         .into_file()
         .ok_or(StarryError::BadFileDescriptor)?
         .update_metadata(MetadataUpdate {
@@ -1137,11 +1137,16 @@ pub fn sys_utimensat(
         .nullable()
         .map(|path| vm_load_path_string(current, path))
         .transpose()?;
-    let loc = resolve_at(dirfd, path.as_deref(), flags)?
-        .into_file()
-        .ok_or(StarryError::BadFileDescriptor)?;
-
     let cred = current.as_thread().cred();
+    let credentials = mutation_credentials(&cred);
+    let loc = resolve_at_checked(dirfd, path.as_deref(), flags, |dir| {
+        FsContext::check_permission(dir, &credentials, NodePermission::OTHER_EXEC)
+    })?
+    .into_file()
+    .ok_or(StarryError::BadFileDescriptor)?;
+    if loc.is_readonly() {
+        return Err(StarryError::ReadOnlyFilesystem);
+    }
     if !cred.has_cap_fowner() {
         let meta = loc.metadata()?;
         if cred.fsuid != meta.uid {
