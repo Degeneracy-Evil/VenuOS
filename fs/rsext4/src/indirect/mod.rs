@@ -1,6 +1,7 @@
 //! Checked legacy direct and indirect block mapping.
 
 use alloc::{
+    borrow::Cow,
     collections::{BTreeMap, BTreeSet},
     vec::Vec,
 };
@@ -601,10 +602,7 @@ impl<'fs, 'dev, R: MetadataBlockRead> LegacyBlockReader<'fs, 'dev, R> {
             let metadata = AbsoluteBN::from(pointer);
             self.enter_metadata_block(metadata)?;
             let index = path.offsets[path_index];
-            let pointers = self.read_pointer_block(metadata)?;
-            pointer = *pointers
-                .get(index)
-                .ok_or_else(|| Ext4Error::corrupted().with_operation("indirect:pointer_offset"))?;
+            pointer = self.read_pointer(metadata, index)?;
             if pointer == 0 {
                 return Ok(LegacyMappingState::Hole(MissingLegacyBranch {
                     owner: LegacyPointerOwner::Indirect {
@@ -631,10 +629,7 @@ impl<'fs, 'dev, B: BlockIo> LegacyBlockReader<'fs, 'dev, Jbd2Dev<B>> {
         replacement: u32,
     ) -> Ext4Result<()> {
         self.enter_metadata_block(metadata)?;
-        let pointers = self.read_pointer_block(metadata)?;
-        if pointers.get(index).copied() != Some(expected) {
-            return Err(Ext4Error::corrupted().with_operation("indirect:pointer_changed"));
-        }
+        let bounds = self.pointer_bounds();
         let start = index
             .checked_mul(size_of::<u32>())
             .ok_or_else(Ext4Error::overflow)?;
@@ -642,6 +637,11 @@ impl<'fs, 'dev, B: BlockIo> LegacyBlockReader<'fs, 'dev, Jbd2Dev<B>> {
             .checked_add(size_of::<u32>())
             .ok_or_else(Ext4Error::overflow)?;
         self.device.update_block(metadata, true, |buffer| {
+            // Validate the very image we are about to edit. update_block
+            // discards the held buffer if validation or comparison fails.
+            if bounds.checked(buffer)?.get(index).copied() != Some(expected) {
+                return Err(Ext4Error::corrupted().with_operation("indirect:pointer_changed"));
+            }
             let target = buffer
                 .get_mut(start..end)
                 .ok_or_else(|| Ext4Error::corrupted().with_operation("indirect:pointer_offset"))?;
@@ -660,11 +660,7 @@ impl<'fs, 'dev, B: BlockIo> LegacyBlockReader<'fs, 'dev, Jbd2Dev<B>> {
         previous: u32,
     ) -> Ext4Result<()> {
         self.enter_metadata_block(metadata)?;
-        let pointers = self.read_pointer_block(metadata)?;
-        let current = pointers
-            .get(index)
-            .copied()
-            .ok_or_else(|| Ext4Error::corrupted().with_operation("indirect:pointer_offset"))?;
+        let current = self.read_pointer(metadata, index)?;
         if current == previous {
             self.metadata_path.pop();
             return Ok(());
@@ -691,7 +687,7 @@ impl<'fs, 'dev, B: BlockIo> LegacyBlockReader<'fs, 'dev, Jbd2Dev<B>> {
     }
 }
 
-impl<R: MetadataBlockRead> LegacyBlockReader<'_, '_, R> {
+impl<'fs, R: MetadataBlockRead> LegacyBlockReader<'fs, '_, R> {
     fn resolve_path(
         &mut self,
         inode: &Ext4Inode,
@@ -853,59 +849,112 @@ impl<R: MetadataBlockRead> LegacyBlockReader<'_, '_, R> {
         Ok(())
     }
 
+    fn pointer_bounds(&self) -> PointerBounds<'fs> {
+        PointerBounds {
+            context: self.context,
+            inode: self.inode_number,
+            limit: self
+                .context
+                .superblock
+                .blocks_count()
+                .min(self.device.total_blocks()),
+        }
+    }
+
     fn read_pointer(&mut self, metadata: AbsoluteBN, index: usize) -> Ext4Result<u32> {
-        self.read_pointer_block(metadata)?
-            .get(index)
-            .copied()
-            .ok_or_else(|| Ext4Error::corrupted().with_operation("indirect:pointer_offset"))
+        let bounds = self.pointer_bounds();
+        self.device.with_block(metadata, |bytes| {
+            bounds
+                .checked(bytes)?
+                .get(index)
+                .copied()
+                .ok_or_else(|| Ext4Error::corrupted().with_operation("indirect:pointer_offset"))
+        })
     }
 
     fn read_pointer_block(&mut self, metadata: AbsoluteBN) -> Ext4Result<Vec<u32>> {
-        let pointers: Vec<u32> = self.device.with_block(metadata, |bytes| {
-            Ok(bytes
-                .as_chunks::<{ size_of::<u32>() }>()
-                .0
-                .iter()
-                .map(|bytes| read_u32_le(bytes))
-                .collect())
-        })?;
+        let bounds = self.pointer_bounds();
+        self.device
+            .with_block(metadata, |bytes| Ok(bounds.checked(bytes)?.into_owned()))
+    }
+}
 
-        // Linux validates every non-zero entry when an indirect block is
-        // read, not only the entry selected by the current lookup. Otherwise
-        // latent corruption can be hidden behind a hole or the current inode
-        // size and become visible only after a later mutation.
-        // Check contiguous runs with a single range query. This keeps the
-        // sibling checks even during sequential allocation of a large file.
-        let limit = self
-            .context
-            .superblock
-            .blocks_count()
-            .min(self.device.total_blocks());
-        let first = u64::from(self.context.superblock.s_first_data_block);
-        let mut i = 0;
-        while i < pointers.len() {
-            let start = u64::from(pointers[i]);
-            i += 1;
-            if start == 0 {
-                continue;
+struct PointerBounds<'fs> {
+    context: BlockMapContext<'fs>,
+    inode: InodeNumber,
+    limit: u64,
+}
+
+impl PointerBounds<'_> {
+    fn checked<'a>(&self, bytes: &'a [u8]) -> Ext4Result<Cow<'a, [u32]>> {
+        if bytes.len() != self.context.block_size() {
+            return Err(Ext4Error::corrupted().with_operation("indirect:block_size"));
+        }
+        let pointers = Self::decode(bytes);
+        // Validate all nonzero siblings, even for a single lookup. When
+        // the whole span is allowed, sparse and contiguous blocks alike
+        // need only one system-zone lookup. A gap can contain metadata,
+        // so fall back to checking individual runs before rejecting it.
+        let mut lo = u32::MAX;
+        let mut hi = 0;
+        for &block in pointers.iter() {
+            if block != 0 {
+                lo = lo.min(block);
+                hi = hi.max(block);
             }
-            let mut end = start + 1;
-            while i < pointers.len() && u64::from(pointers[i]) == end {
+        }
+        if hi == 0 {
+            return Ok(pointers);
+        }
+        if lo <= self.context.superblock.s_first_data_block || u64::from(hi) >= self.limit {
+            return Err(Ext4Error::corrupted().with_operation("indirect:physical_range"));
+        }
+        let zones = self.context.system_zones;
+        if !zones.allows_range(u64::from(lo), u64::from(hi - lo) + 1, self.inode) {
+            let mut i = 0;
+            while i < pointers.len() {
+                let start = u64::from(pointers[i]);
                 i += 1;
-                end += 1;
-            }
-            if start <= first || end > limit {
-                return Err(Ext4Error::corrupted().with_operation("indirect:physical_range"));
-            }
-            if !self
-                .context
-                .system_zones
-                .allows_range(start, end - start, self.inode_number)
-            {
-                return Err(Ext4Error::corrupted().with_operation("indirect:system_metadata"));
+                if start == 0 {
+                    continue;
+                }
+                let mut end = start + 1;
+                while i < pointers.len() && u64::from(pointers[i]) == end {
+                    i += 1;
+                    end += 1;
+                }
+                if !zones.allows_range(start, end - start, self.inode) {
+                    return Err(Ext4Error::corrupted().with_operation("indirect:system_metadata"));
+                }
             }
         }
         Ok(pointers)
+    }
+
+    fn decode(bytes: &[u8]) -> Cow<'_, [u32]> {
+        #[cfg(target_endian = "little")]
+        {
+            // SAFETY: initialized bytes have no invalid u32 bit patterns.
+            // align_to supplies the alignment and the shared borrow ends
+            // before the journal buffer may be mutated or released.
+            let ([], words, []) = (unsafe { bytes.align_to::<u32>() }) else {
+                return Self::decode_owned(bytes);
+            };
+            Cow::Borrowed(words)
+        }
+        #[cfg(target_endian = "big")]
+        Self::decode_owned(bytes)
+    }
+
+    fn decode_owned(bytes: &[u8]) -> Cow<'_, [u32]> {
+        Cow::Owned(
+            bytes
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|word| read_u32_le(word))
+                .collect(),
+        )
     }
 }
 
@@ -1354,6 +1403,33 @@ mod tests {
         );
 
         assert!(has_legacy_indirect_mapping(&filesystem, &inode));
+    }
+
+    #[test]
+    fn pointer_validation_allows_reserved_gaps_but_rejects_reserved_siblings() {
+        let (mut device, mut fs) = setup_filesystem();
+        let data = fs.alloc_blocks(&mut device, 3).unwrap();
+        let owner = InodeNumber::new(13).unwrap();
+        fs.system_zones = fs
+            .system_zones
+            .with_owned_blocks(&fs.superblock, owner, &data[1..2])
+            .unwrap();
+        let bounds = super::PointerBounds {
+            context: super::BlockMapContext::from_filesystem(&fs),
+            inode: InodeNumber::new(12).unwrap(),
+            limit: device.total_blocks(),
+        };
+        let mut storage = vec![0; BLOCK_SIZE + 4];
+        for offset in 0..4 {
+            let bytes = &mut storage[offset..offset + BLOCK_SIZE];
+            bytes.fill(0);
+            write_u32_le(data[0].to_u32().unwrap(), bytes);
+            write_u32_le(data[2].to_u32().unwrap(), &mut bytes[8..]);
+            assert_eq!(bounds.checked(bytes).unwrap()[2], data[2].to_u32().unwrap());
+            write_u32_le(data[1].to_u32().unwrap(), &mut bytes[BLOCK_SIZE - 4..]);
+            assert!(bounds.checked(bytes).is_err());
+            assert!(bounds.checked(&bytes[..BLOCK_SIZE - 1]).is_err());
+        }
     }
 
     #[test]
