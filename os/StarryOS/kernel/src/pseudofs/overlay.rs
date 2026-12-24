@@ -70,6 +70,7 @@ pub fn new_overlayfs(options: OverlayOptions) -> VfsResult<Filesystem> {
         upper_dir: options.upper_dir,
         _work_dir: options.work_dir,
         root: RawSpinLock::new(None),
+        origins: Mutex::new(BTreeMap::new()),
     });
     let root = OverlayDir::entry(
         fs.clone(),
@@ -113,6 +114,9 @@ pub(crate) fn ensure_copy_up_target(loc: &Location) -> VfsResult<Location> {
 }
 
 struct OverlayFs {
+    // Overlay dentries are transient. Keep the visible inode number across
+    // lower-to-upper copy-up so open descriptions and watches stay coherent.
+    origins: Mutex<BTreeMap<u64, u64>>,
     lower_dirs: Vec<Location>,
     upper_dir: Option<Location>,
     _work_dir: Option<Location>,
@@ -304,14 +308,23 @@ fn copy_metadata(src: &Location, dst: &Location) -> VfsResult<()> {
     dst.update_metadata(MetadataUpdate {
         mode: Some(meta.mode),
         owner: Some((meta.uid, meta.gid)),
-        rdev: Some(meta.rdev),
+        rdev: matches!(
+            meta.node_type,
+            NodeType::CharacterDevice | NodeType::BlockDevice
+        )
+        .then_some(meta.rdev),
         atime: Some(meta.atime),
         mtime: Some(meta.mtime),
     })
 }
 
 /// Copy a lower entry into an upper directory.
-fn copy_entry(src: &Location, dst_dir: &Location, name: &str) -> VfsResult<Location> {
+fn copy_entry(
+    fs: &OverlayFs,
+    src: &Location,
+    dst_dir: &Location,
+    name: &str,
+) -> VfsResult<Location> {
     let meta = src.metadata()?;
     let dst = match meta.node_type {
         NodeType::Symlink => {
@@ -327,11 +340,13 @@ fn copy_entry(src: &Location, dst_dir: &Location, name: &str) -> VfsResult<Locat
         _ => {}
     }
     copy_metadata(src, &dst)?;
+    fs.origins.lock().insert(dst.inode(), src.inode());
     Ok(dst)
 }
 
 /// Return an existing upper entry or copy the lower entry up.
 fn ensure_upper_from_lower(
+    fs: &OverlayFs,
     upper_dir: &Location,
     lower: &Location,
     name: &str,
@@ -339,7 +354,7 @@ fn ensure_upper_from_lower(
     if let Some(upper) = lookup_visible_upper(upper_dir, name)? {
         return Ok(upper);
     }
-    copy_entry(lower, upper_dir, name)
+    copy_entry(fs, lower, upper_dir, name)
 }
 
 #[derive(Clone)]
@@ -445,7 +460,7 @@ impl OverlayDir {
             } else {
                 let lower = lookup_lower(&lower_dirs, name)?.ok_or(VfsError::NotFound)?;
                 lower.check_is_dir()?;
-                upper_dir = copy_entry(&lower, &upper_dir, name)?;
+                upper_dir = copy_entry(&self.fs, &lower, &upper_dir, name)?;
             }
             lower_dirs = Self::lower_dirs_for_child_in(&lower_dirs, name);
         }
@@ -561,11 +576,17 @@ impl OverlayDir {
 
 impl NodeOps for OverlayDir {
     fn inode(&self) -> u64 {
-        self.current_dir().map_or(0, |loc| loc.inode())
+        if let Some(upper) = self.existing_upper_dir() {
+            let ino = upper.inode();
+            return self.fs.origins.lock().get(&ino).copied().unwrap_or(ino);
+        }
+        self.lower_dirs.first().map_or(0, Location::inode)
     }
 
     fn metadata(&self) -> VfsResult<Metadata> {
-        self.current_dir()?.metadata()
+        let mut metadata = self.current_dir()?.metadata()?;
+        metadata.inode = self.inode();
+        Ok(metadata)
     }
 
     fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()> {
@@ -761,7 +782,7 @@ impl DirNodeOps for OverlayDir {
                 if lower.is_dir() {
                     return Err(VfsError::CrossesDevices);
                 }
-                ensure_upper_from_lower(&self.materialize_upper_dir()?, &lower, src_name)?
+                ensure_upper_from_lower(&self.fs, &self.materialize_upper_dir()?, &lower, src_name)?
             }
         };
         dst.remove_existing_whiteout(dst_name)?;
@@ -820,7 +841,7 @@ impl OverlayFile {
             } else {
                 let lower = lookup_lower(&lower_dirs, name)?.ok_or(VfsError::NotFound)?;
                 lower.check_is_dir()?;
-                upper_dir = copy_entry(&lower, &upper_dir, name)?;
+                upper_dir = copy_entry(&self.fs, &lower, &upper_dir, name)?;
             }
             lower_dirs = OverlayDir::lower_dirs_for_child_in(&lower_dirs, name);
         }
@@ -847,20 +868,23 @@ impl OverlayFile {
             return Ok(upper);
         }
         let lower = self.lower.as_ref().ok_or(VfsError::NotFound)?;
-        ensure_upper_from_lower(&self.materialize_upper_dir()?, lower, &self.name)
+        ensure_upper_from_lower(&self.fs, &self.materialize_upper_dir()?, lower, &self.name)
     }
 }
 
 impl NodeOps for OverlayFile {
     fn inode(&self) -> u64 {
-        self.upper
-            .as_ref()
-            .or(self.lower.as_ref())
-            .map_or(0, Location::inode)
+        if let Some(upper) = &self.upper {
+            let ino = upper.inode();
+            return self.fs.origins.lock().get(&ino).copied().unwrap_or(ino);
+        }
+        self.lower.as_ref().map_or(0, Location::inode)
     }
 
     fn metadata(&self) -> VfsResult<Metadata> {
-        self.current()?.metadata()
+        let mut metadata = self.current()?.metadata()?;
+        metadata.inode = self.inode();
+        Ok(metadata)
     }
 
     fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()> {

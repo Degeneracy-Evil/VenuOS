@@ -148,10 +148,10 @@ impl Cred {
             return;
         }
 
-        let old_all_root = old.uid == 0 && old.euid == 0 && old.suid == 0;
+        let old_any_root = old.uid == 0 || old.euid == 0 || old.suid == 0;
         let new_all_nonroot = self.uid != 0 && self.euid != 0 && self.suid != 0;
 
-        if old_all_root && new_all_nonroot {
+        if old_any_root && new_all_nonroot {
             if old.securebits & SECBIT_KEEP_CAPS == 0 && !old.keep_capabilities {
                 self.cap_permitted = 0;
             }
@@ -162,6 +162,31 @@ impl Cred {
             self.cap_ambient = 0;
         } else if old.euid != 0 && self.euid == 0 {
             self.cap_effective = self.cap_permitted;
+        }
+
+        // setfsuid changes the filesystem subset of effective capabilities.
+        // Setting the fsuid back to root may only restore permitted bits.
+        if old.fsuid != self.fsuid && old.euid == self.euid {
+            use linux_raw_sys::general::{
+                CAP_FSETID, CAP_LINUX_IMMUTABLE, CAP_MAC_OVERRIDE, CAP_MKNOD,
+            };
+            let fs_caps = [
+                CAP_CHOWN,
+                CAP_DAC_OVERRIDE,
+                CAP_DAC_READ_SEARCH,
+                CAP_FOWNER,
+                CAP_FSETID,
+                CAP_MAC_OVERRIDE,
+                CAP_MKNOD,
+                CAP_LINUX_IMMUTABLE,
+            ]
+            .into_iter()
+            .fold(0, |bits, cap| bits | cap_bit(cap));
+            if old.fsuid == 0 {
+                self.cap_effective &= !fs_caps;
+            } else if self.fsuid == 0 {
+                self.cap_effective |= self.cap_permitted & fs_caps;
+            }
         }
 
         self.cap_permitted &= CAP_MASK;
