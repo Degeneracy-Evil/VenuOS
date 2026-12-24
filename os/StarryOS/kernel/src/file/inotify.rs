@@ -379,6 +379,32 @@ fn dispatch(loc: &Location, mask: u32, cookie: u32, name: Option<&str>, unlinked
     }
 }
 
+/// A watch belongs to an inode, so removing a single bind mount must
+/// not retire it while the same filesystem still has active mounts.
+pub(crate) fn unmounted(filesystem: axfs_ng_vfs::FilesystemId) {
+    if !active() {
+        return;
+    }
+    let live = snapshot_live_instances(&mut INOTIFY_INSTANCES.lock());
+    for instance in live {
+        let mut state = instance.state.lock();
+        let retired: Vec<_> = state
+            .watches
+            .iter()
+            .filter_map(|(&wd, watch)| (watch.key.filesystem == filesystem).then_some(wd))
+            .collect();
+        if retired.is_empty() {
+            continue;
+        }
+        for wd in retired {
+            instance.enqueue(&mut state, wd, linux_raw_sys::general::IN_UNMOUNT, 0, None);
+            let _ = instance.remove(&mut state, wd);
+        }
+        drop(state);
+        unsafe { instance.poll_rx.wake(IoEvents::IN) };
+    }
+}
+
 pub(crate) fn change(loc: &Location, mask: u32) {
     if !active() {
         return;

@@ -193,6 +193,24 @@ fn fd_points_to_mount(fd: &dyn FileLike, mp: &Arc<axfs_ng_vfs::Mountpoint>) -> b
             .is_some_and(|d| Arc::ptr_eq(d.inner().mountpoint(), mp))
 }
 
+fn has_writable_open(mount: &Mountpoint) -> bool {
+    tasks().into_iter().any(|task| {
+        let table = task.as_thread().clone_scope_item(&FD_TABLE);
+        let table = table.read();
+        table.ids().any(|id| {
+            table.get(id).is_some_and(|fd| {
+                fd.inner.downcast_ref::<File>().is_some_and(|file| {
+                    file.inner()
+                        .flags()
+                        .contains(ax_fs_ng::vfs::FileFlags::WRITE)
+                        && file.inner().location().mountpoint().filesystem_id()
+                            == mount.filesystem_id()
+                })
+            })
+        })
+    })
+}
+
 fn is_mount_busy(mp: &Arc<axfs_ng_vfs::Mountpoint>) -> bool {
     if fs_is_mount_busy(mp) {
         return true;
@@ -848,6 +866,13 @@ pub fn sys_mount(
         if !target.is_root_of_mount() {
             return Err(StarryError::InvalidInput);
         }
+        if flags & MS_BIND == 0
+            && flags & MS_RDONLY != 0
+            && !target.is_readonly()
+            && has_writable_open(target.mountpoint())
+        {
+            return Err(StarryError::ResourceBusy);
+        }
         // Reconfigure the same backend before publishing VFS write access.
         // Physical read-only devices and conflicting owners leave flags intact.
         if flags & MS_BIND == 0 && flags & MS_RDONLY == 0 {
@@ -883,6 +908,9 @@ pub fn sys_mount(
         return Ok(0);
     }
 
+    if fs_type.is_empty() {
+        return Err(StarryError::InvalidInput);
+    }
     match fs_type.as_str() {
         "proc" | "mqueue" => {
             let fs = if fs_type == "mqueue" {
@@ -1023,6 +1051,9 @@ fn open_ext_filesystem(source: &str, readonly: bool, legacy: bool) -> StarryResu
 
     use crate::pseudofs::{Device, dev::r#loop::LoopDevice};
 
+    if source.is_empty() {
+        return Err(StarryError::InvalidInput);
+    }
     let source_location = ax_fs_ng::vfs::current_fs_context().lock().resolve(source)?;
     if source_location.metadata()?.node_type != NodeType::BlockDevice {
         return Err(Errno::ENOTBLK.into());
@@ -1145,6 +1176,9 @@ pub fn sys_umount2(
         return Err(StarryError::from(Errno::EBUSY));
     }
     target.commit_unmount(plan)?;
+    if !target.mountpoint().filesystem_has_mounts() {
+        crate::file::inotify::unmounted(target.mountpoint().filesystem_id());
+    }
     crate::file::notify_mount_namespace_changed(&mount_namespace);
 
     Ok(0)

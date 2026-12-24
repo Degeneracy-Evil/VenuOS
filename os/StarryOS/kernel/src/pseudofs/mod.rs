@@ -21,7 +21,8 @@ pub use ax_fs_ng::MemoryFs;
 use ax_fs_ng::vfs::{FsContext, current_fs_context};
 use ax_lazyinit::LazyInit;
 use axfs_ng_vfs::{
-    DirNodeOps, FileNodeOps, Filesystem, MutationCredentials, NodePermission, WeakDirEntry,
+    DirNodeOps, FileNodeOps, Filesystem, MetadataUpdate, MutationCredentials, NodePermission,
+    WeakDirEntry,
 };
 
 pub use self::{device::*, dir::*, file::*, fs::*};
@@ -102,6 +103,12 @@ pub fn mount_all() -> StarryResult<()> {
     let (tmp_fs, tmp_handle) = MemoryFs::new_with_handle();
     mount_at(&fs, "/tmp", tmp_fs)?;
     TMP_TMPFS.init_once(tmp_handle);
+    for path in ["/tmp", "/dev/shm"] {
+        fs.resolve(path)?.update_metadata(MetadataUpdate {
+            mode: Some(NodePermission::from_bits_truncate(0o1777)),
+            ..Default::default()
+        })?;
+    }
 
     let queues = crate::namespace::ROOT_IPC_NS.lock_irqsave().mqueue.clone();
     mount_at(&fs, "/dev/mqueue", mqueue::new_mqueuefs(queues))?;

@@ -431,6 +431,23 @@ pub fn sys_mknodat(
         dirfd
     };
     let res = with_fs(resolve_dirfd, |fs| {
+        if matches!(node_type, NodeType::CharacterDevice | NodeType::BlockDevice)
+            && !(node_type == NodeType::CharacterDevice && dev == 0)
+            && !cred.has_cap(linux_raw_sys::general::CAP_MKNOD)
+        {
+            let (parent, name, _) = fs
+                .resolve_parent_with_search_checked(Path::new(&path), |dir| {
+                    fs.check_search_path(dir, fs.permission_boundary(), &mutation_cred)
+                })?;
+            if parent.lookup_no_follow(&name).is_ok() {
+                return Err(StarryError::AlreadyExists);
+            }
+            if parent.is_readonly() {
+                return Err(StarryError::ReadOnlyFilesystem);
+            }
+            FsContext::check_permission(&parent, &mutation_cred, NodePermission::OTHER_WRITE)?;
+            return Err(StarryError::OperationNotPermitted);
+        }
         let loc = fs.create_node(
             Path::new(&path),
             node_type,
@@ -656,13 +673,6 @@ pub fn sys_linkat(
         )?
     };
     let old = old.into_file().ok_or(StarryError::BadFileDescriptor)?;
-    // Linux rejects hard links to directories before checking the source
-    // parent or the destination. Keep this check at the syscall boundary as
-    // well as in the VFS helper, because dirfd/`.` resolution is allowed to
-    // return an already-open directory without a normal parent walk.
-    if old.is_dir() {
-        return Err(StarryError::OperationNotPermitted);
-    }
     // An absolute destination path is rooted at the process filesystem and
     // ignores new_dirfd, including an invalid or non-directory descriptor.
     let new_dirfd = if new_path.starts_with('/') {
@@ -682,6 +692,14 @@ pub fn sys_linkat(
             searched,
         ))
     })?;
+    if new_dir.is_readonly()
+        && matches!(
+            new_dir.lookup_no_follow(&new_name),
+            Err(axfs_ng_vfs::VfsError::NotFound)
+        )
+    {
+        return Err(StarryError::ReadOnlyFilesystem);
+    }
     with_fs(AT_FDCWD, |fs| {
         fs.link_locations_with_boundaries_and_search(
             (&old, &old_search),

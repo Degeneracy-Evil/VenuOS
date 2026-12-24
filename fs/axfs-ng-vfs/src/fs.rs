@@ -96,6 +96,7 @@ static NEXT_FILESYSTEM_ID: AtomicU64 = AtomicU64::new(1);
 #[derive(Debug)]
 pub(crate) struct FilesystemMountState {
     pub(crate) id: FilesystemId,
+    pub(crate) mounts: AtomicU64,
     readonly: AtomicBool,
 }
 
@@ -106,6 +107,7 @@ impl FilesystemMountState {
             .expect("filesystem identity space exhausted");
         Self {
             id: FilesystemId(id),
+            mounts: AtomicU64::new(0),
             readonly: AtomicBool::new(readonly),
         }
     }

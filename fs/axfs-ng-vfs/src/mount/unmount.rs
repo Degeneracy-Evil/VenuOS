@@ -108,6 +108,11 @@ impl UnmountPlan {
                 .map_err(|_| UnmountCommitError::TopologyChanged)?;
             if self.kind == UnmountKind::Normal {
                 target.mountpoint.active_uses.lock().normally_unmounted = true;
+                target
+                    .mountpoint
+                    .filesystem_state
+                    .mounts
+                    .fetch_sub(1, Ordering::AcqRel);
             }
         }
         let mut retired = Vec::new();

@@ -320,7 +320,20 @@ pub struct Mountpoint {
     _filesystem_lease: Option<Arc<dyn FilesystemMountLease>>,
 }
 
+impl Drop for Mountpoint {
+    fn drop(&mut self) {
+        if !self.active_uses.lock().normally_unmounted {
+            self.filesystem_state.mounts.fetch_sub(1, Ordering::AcqRel);
+        }
+    }
+}
+
 impl Mountpoint {
+    /// Counts bind mounts and namespace clones as users of the same superblock.
+    pub fn filesystem_has_mounts(&self) -> bool {
+        self.filesystem_state.mounts.load(Ordering::Acquire) != 0
+    }
+
     /// Identifies the filesystem independently of mount-local device numbers.
     pub fn filesystem_id(&self) -> crate::FilesystemId {
         self.filesystem_state.id
@@ -359,6 +372,7 @@ impl Mountpoint {
         filesystem_state: Arc<FilesystemMountState>,
     ) -> Arc<Self> {
         let filesystem_lease = root.filesystem().mount_lease();
+        filesystem_state.mounts.fetch_add(1, Ordering::AcqRel);
         Arc::new(Self {
             root,
             location: RawSpinLock::new(location_in_parent),

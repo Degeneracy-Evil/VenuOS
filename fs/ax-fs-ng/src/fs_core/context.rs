@@ -975,6 +975,9 @@ impl FsContext {
         credentials: &MutationCredentials<'_>,
     ) -> VfsResult<()> {
         self.check_search_path(directory, boundary, credentials)?;
+        if directory.is_readonly() {
+            return Err(VfsError::ReadOnlyFilesystem);
+        }
         Self::check_permission(directory, credentials, NodePermission::OTHER_WRITE)
     }
 
