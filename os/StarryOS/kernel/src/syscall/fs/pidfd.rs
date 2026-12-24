@@ -10,7 +10,7 @@ use starry_signal::{SignalInfo, Signo};
 
 use crate::{
     Errno, StarryError, StarryResult,
-    file::{Directory, FD_TABLE, FileLike, PidFd, add_file_like, current_fd_table, get_file_like},
+    file::{Directory, FD_TABLE, FileLike, PidFd, add_file_like, get_file_like},
     mm::VmPtr,
     syscall::signal::check_kill_permission_identity,
     task::{
@@ -173,29 +173,19 @@ pub fn sys_pidfd_getfd(
     }
 
     let pidfd = PidFd::from_fd(pidfd)?;
-    let proc_data = pidfd.process_data()?;
-    let curr_proc_data = current.as_thread().proc_data.clone();
-    let is_current = Arc::ptr_eq(&proc_data, &curr_proc_data);
-    if !is_current {
-        // Linux __pidfd_fget() uses ptrace_may_access(PTRACE_MODE_ATTACH_REALCREDS).
-        // Until Starry has that, require at least kill-style credentials on the target.
-        check_kill_permission_identity(current, &proc_data.identity())?;
-    }
-    let fd_entry = if is_current {
-        // Use the calling thread's live fd table, including any table installed
-        // by unshare(CLONE_FILES) or close_range(CLOSE_RANGE_UNSHARE).
-        current_fd_table().read().get(target_fd as usize).cloned()
-    } else {
-        let task = pidfd
-            .process_identity()
-            .live_task()
-            .ok_or(StarryError::NoSuchProcess)?;
-        task.as_thread()
-            .clone_scope_item(&FD_TABLE)
-            .read()
-            .get(target_fd as usize)
-            .cloned()
-    };
+    // Use the task selected by the descriptor. A sibling in the same
+    // process may have unshared its fd table.
+    let task = pidfd
+        .identity()
+        .live_task()
+        .ok_or(StarryError::NoSuchProcess)?;
+    crate::syscall::task::check_resource_access(current, &task)?;
+    let fd_entry = task
+        .as_thread()
+        .clone_scope_item(&FD_TABLE)
+        .read()
+        .get(target_fd as usize)
+        .cloned();
     fd_entry
         .ok_or(StarryError::BadFileDescriptor)
         .and_then(|fd| {

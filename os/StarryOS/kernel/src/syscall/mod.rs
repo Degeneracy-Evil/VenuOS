@@ -1184,6 +1184,14 @@ pub fn handle_syscall(
         Sysno::rt_sigsuspend => {
             sys_rt_sigsuspend(current, uctx, uctx.arg0() as _, uctx.arg1() as _)
         }
+        Sysno::kcmp => sys_kcmp(
+            current,
+            uctx.arg0() as _,
+            uctx.arg1() as _,
+            uctx.arg2() as _,
+            uctx.arg3() as _,
+            uctx.arg4() as _,
+        ),
         Sysno::kill => sys_kill(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::tkill => sys_tkill(current, uctx.arg0() as _, uctx.arg1() as _),
         Sysno::tgkill => sys_tgkill(
