@@ -28,6 +28,7 @@ pub(crate) fn mutation_credentials(cred: &Cred) -> MutationCredentials<'_> {
         cap_dac_override: cred.has_cap_dac_override(),
         cap_dac_read_search: cred.has_cap_dac_read_search(),
         cap_fowner: cred.has_cap_fowner(),
+        cap_fsetid: cred.has_cap(linux_raw_sys::general::CAP_FSETID),
     }
 }
 

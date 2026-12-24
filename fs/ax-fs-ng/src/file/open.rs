@@ -85,6 +85,7 @@ pub struct OpenOptions {
     node_type: NodeType,
     // system-specific
     mode: u32,
+    umask: u32,
 }
 
 impl OpenOptions {
@@ -106,6 +107,7 @@ impl OpenOptions {
             node_type: NodeType::RegularFile,
             // system-specific
             mode: 0o666,
+            umask: 0,
         }
     }
 
@@ -186,6 +188,12 @@ impl OpenOptions {
     #[cfg(feature = "vfs")]
     pub fn node_type(&mut self, node_type: NodeType) -> &mut Self {
         self.node_type = node_type;
+        self
+    }
+
+    /// Apply the mask after setgid inheritance and privilege checks.
+    pub fn umask(&mut self, mask: u32) -> &mut Self {
+        self.umask = mask & 0o777;
         self
     }
 
@@ -367,12 +375,24 @@ impl OpenOptions {
                     // original O_CREAT flag so _open() returns EISDIR.
                     let effective_create = self.create && (!must_be_dir || existing);
                     let effective_create_new = self.create_new && (!must_be_dir || existing);
+                    let mut permission = NodePermission::from_bits_truncate(self.mode as _);
+                    let mut user = self.user;
                     if (effective_create || effective_create_new) && !existing {
                         context.check_mutation_parent_with_search(
                             &parent,
                             &searched,
                             credentials,
                         )?;
+                        let (uid, gid) = user.unwrap_or((credentials.fsuid, credentials.fsgid));
+                        let (mode, gid) = FsContext::creation_attributes(
+                            &parent,
+                            self.node_type,
+                            permission,
+                            gid,
+                            credentials,
+                        )?;
+                        permission = mode & !NodePermission::from_bits_truncate(self.umask as _);
+                        user = Some((uid, gid));
                     }
                     let (mut loc, newly_created) = parent.open_file_with_status(
                         &name,
@@ -380,8 +400,8 @@ impl OpenOptions {
                             create: effective_create,
                             create_new: effective_create_new,
                             node_type: self.node_type,
-                            permission: NodePermission::from_bits_truncate(self.mode as _),
-                            user: self.user,
+                            permission,
+                            user,
                         },
                     )?;
                     if !self.no_follow {
@@ -659,7 +679,44 @@ mod tests {
             cap_dac_override: false,
             cap_dac_read_search: false,
             cap_fowner: false,
+            cap_fsetid: false,
         }
+    }
+
+    #[test]
+    fn setgid_directory_selects_child_group_and_filters_executable_mode() {
+        let parent = test_location(metadata(100, 200, 1, NodePermission::SET_GID));
+        let requested = NodePermission::SET_GID | NodePermission::GROUP_EXEC;
+        let outsider = credentials(300, 400, &[]);
+        let child = |kind, mode, cred: &MutationCredentials<'_>| {
+            let (mode, gid) =
+                FsContext::creation_attributes(&parent, kind, mode, 400, cred).unwrap();
+            (mode.bits(), gid)
+        };
+        assert_eq!(
+            child(NodeType::Directory, NodePermission::empty(), &outsider),
+            (NodePermission::SET_GID.bits(), 200)
+        );
+        assert_eq!(
+            child(NodeType::RegularFile, requested, &outsider),
+            (NodePermission::GROUP_EXEC.bits(), 200)
+        );
+        assert_eq!(
+            child(
+                NodeType::RegularFile,
+                requested,
+                &credentials(300, 400, &[200])
+            ),
+            (requested.bits(), 200)
+        );
+        assert_eq!(
+            child(
+                NodeType::RegularFile,
+                requested,
+                &MutationCredentials::root()
+            ),
+            (requested.bits(), 200)
+        );
     }
 
     #[test]

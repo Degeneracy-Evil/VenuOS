@@ -16,6 +16,8 @@ use crate::{
     task::{Cred, TidNumber, get_user_task_by_number},
 };
 
+const CAPABILITY_VERSION_1: u32 = 0x19980330;
+const CAPABILITY_VERSION_2: u32 = 0x20071026;
 const CAPABILITY_VERSION_3: u32 = 0x20080522;
 const CAP_U32S_3: usize = 2;
 const PERSONALITY_GET: u32 = 0xffff_ffff;
@@ -98,27 +100,38 @@ enum CapabilityTarget {
 fn validate_cap_header(
     current: &crate::task::UserTaskRef,
     header_ptr: *mut __user_cap_header_struct,
-) -> StarryResult<CapabilityTarget> {
+    probe: bool,
+) -> StarryResult<(CapabilityTarget, usize)> {
     // FIXME: AnyBitPattern
     let mut header = unsafe { header_ptr.vm_read_uninit(current)?.assume_init() };
-    if header.version != CAPABILITY_VERSION_3 {
-        header.version = CAPABILITY_VERSION_3;
-        UserPtr::<__user_cap_header_struct>::from(header_ptr).write_field(
-            current,
-            offset_of!(__user_cap_header_struct, version),
-            header.version,
-        )?;
-        return Err(crate::StarryError::InvalidInput);
+    let words = match header.version {
+        CAPABILITY_VERSION_1 => 1,
+        CAPABILITY_VERSION_2 | CAPABILITY_VERSION_3 => 2,
+        _ => {
+            header.version = CAPABILITY_VERSION_3;
+            UserPtr::<__user_cap_header_struct>::from(header_ptr).write_field(
+                current,
+                offset_of!(__user_cap_header_struct, version),
+                header.version,
+            )?;
+            if !probe {
+                return Err(StarryError::InvalidInput);
+            }
+            0
+        }
+    };
+    if probe {
+        return Ok((CapabilityTarget::Current, words));
     }
     if header.pid < 0 {
         return Err(StarryError::InvalidInput);
     }
     if header.pid == 0 {
-        Ok(CapabilityTarget::Current)
+        Ok((CapabilityTarget::Current, words))
     } else {
         let tid = TidNumber::try_from(header.pid as u32)?;
         let _ = get_user_task_by_number(tid)?;
-        Ok(CapabilityTarget::Thread(tid))
+        Ok((CapabilityTarget::Thread(tid), words))
     }
 }
 
@@ -194,7 +207,7 @@ fn write_cap_data(
 
 /// Implement `capget(2)`.
 ///
-/// StarryOS supports the Linux V3 capability ABI.  When `data` is null, the
+/// V1 transfers one word per set. V2 and V3 transfer two.  When `data` is null, the
 /// call only validates/fixes the header version as Linux does.  Otherwise, the
 /// selected thread's effective, permitted, and inheritable sets are copied to
 /// userspace.
@@ -203,7 +216,7 @@ pub fn sys_capget(
     header: *mut __user_cap_header_struct,
     data: *mut __user_cap_data_struct,
 ) -> StarryResult<isize> {
-    let target = validate_cap_header(current, header)?;
+    let (target, words) = validate_cap_header(current, header, data.is_null())?;
 
     if data.is_null() {
         return Ok(0);
@@ -212,11 +225,14 @@ pub fn sys_capget(
     let cred = cred_for_target(current, target)?;
     let cap_data = cap_data_from_cred(&cred);
     let first = UserPtr::from(data);
+    write_cap_data(current, first, cap_data[0])?;
+    if words == 1 {
+        return Ok(0);
+    }
     let second_address = data
         .addr()
         .checked_add(size_of::<__user_cap_data_struct>())
         .ok_or(crate::StarryError::BadAddress)?;
-    write_cap_data(current, first, cap_data[0])?;
     write_cap_data(current, UserPtr::from(second_address), cap_data[1])?;
     Ok(0)
 }
@@ -232,7 +248,7 @@ pub fn sys_capset(
     header: *mut __user_cap_header_struct,
     data: *mut __user_cap_data_struct,
 ) -> StarryResult<isize> {
-    let target = validate_cap_header(current, header)?;
+    let (target, words) = validate_cap_header(current, header, false)?;
     if data.is_null() {
         return Err(StarryError::BadAddress);
     }
@@ -246,7 +262,15 @@ pub fn sys_capset(
     let requested = unsafe {
         [
             data.vm_read_uninit(current)?.assume_init(),
-            data.add(1).vm_read_uninit(current)?.assume_init(),
+            if words == 1 {
+                __user_cap_data_struct {
+                    effective: 0,
+                    permitted: 0,
+                    inheritable: 0,
+                }
+            } else {
+                data.wrapping_add(1).vm_read_uninit(current)?.assume_init()
+            },
         ]
     };
     let old = thread.cred();

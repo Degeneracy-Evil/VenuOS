@@ -89,6 +89,7 @@ if [ ! -e /etc/passwd ] && [ ! -L /etc/passwd ]; then
 fi
 if [ ! -e /etc/group ] && [ ! -L /etc/group ]; then
   echo 'root:x:0:' > /etc/group
+  echo 'daemon:x:1:' >> /etc/group
   echo 'nogroup:x:65534:' >> /etc/group
 fi
 /bin/busybox ln -sf /bin/busybox /usr/bin/env

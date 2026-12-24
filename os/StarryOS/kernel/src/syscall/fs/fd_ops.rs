@@ -545,8 +545,6 @@ pub fn sys_openat(
         dirfd
     };
 
-    let mode = mode & !thread.proc_data.umask();
-
     // Intercept /proc/<pid>/ns/<type> opens: create an NsFd instead of
     // a regular file descriptor so that setns(2) receives a valid target.
     if let Some(result) = try_open_nsfd(current, &path, uflags) {
@@ -555,7 +553,8 @@ pub fn sys_openat(
 
     let cred = thread.cred();
     let mutation_cred = mutation_credentials(&cred);
-    let options = flags_to_options(flags, mode, (cred.fsuid, cred.fsgid));
+    let mut options = flags_to_options(flags, mode, (cred.fsuid, cred.fsgid));
+    options.umask(thread.proc_data.umask());
     let should_notify_create = uflags & O_CREAT != 0
         && uflags & O_PATH == 0
         && with_fs(dirfd, |fs| match fs.resolve_no_follow(&path) {
@@ -648,10 +647,10 @@ pub fn sys_openat2(
 
     let curr = current;
     let thread = curr.as_thread();
-    let mode = mode & !thread.proc_data.umask();
     let cred = thread.cred();
     let mutation_cred = mutation_credentials(&cred);
     let mut options = flags_to_options(flags, mode, (cred.fsuid, cred.fsgid));
+    options.umask(thread.proc_data.umask());
     let result = with_fs(dirfd, |fs| {
         let path_ref = axfs_ng_vfs::path::Path::new(&path);
         let must_be_dir = path_ref.has_trailing_slash();

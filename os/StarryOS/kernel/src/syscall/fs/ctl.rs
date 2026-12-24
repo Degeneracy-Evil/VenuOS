@@ -26,7 +26,7 @@ use crate::{
     Errno, StarryError, StarryResult,
     file::{
         Directory, FileLike, current_fd_table, fd_is_path, get_file_like, resolve_at,
-        resolve_at_with_boundary_checked, with_fs,
+        resolve_at_checked, resolve_at_with_boundary_checked, with_fs,
     },
     mm::{VmMutPtr, VmPtr, vm_load_path_string, vm_load_string, vm_write_slice},
     task::UserTaskRef,
@@ -244,18 +244,30 @@ pub fn sys_chdir(current: &UserTaskRef, path: *const c_char) -> StarryResult<isi
 
     let fs_context = current_fs_context();
     let mut fs = fs_context.lock();
-    let entry = fs.resolve(path)?;
+    let entry = resolve_searchable_directory(current, &fs, &path)?;
     fs.set_current_dir(entry)?;
     let cwd = fs.current_dir().absolute_path()?.to_string();
     current.as_thread().proc_data.set_cwd_path(cwd);
     Ok(0)
 }
 
-pub fn sys_fchdir(dirfd: i32) -> StarryResult<isize> {
+pub fn sys_fchdir(current: &UserTaskRef, dirfd: i32) -> StarryResult<isize> {
     debug!("sys_fchdir <= dirfd: {dirfd}");
 
     let entry = with_fs(dirfd, |fs| Ok(fs.current_dir().clone()))?;
-    current_fs_context().lock().set_current_dir(entry)?;
+    let cred = current.as_thread().cred();
+    FsContext::check_permission(
+        &entry,
+        &mutation_credentials(&cred),
+        NodePermission::OTHER_EXEC,
+    )?;
+    let context = current_fs_context();
+    let mut fs = context.lock();
+    fs.set_current_dir(entry)?;
+    current
+        .as_thread()
+        .proc_data
+        .set_cwd_path(fs.current_dir().absolute_path()?.to_string());
     Ok(0)
 }
 
@@ -274,15 +286,32 @@ pub fn sys_mknod(
     sys_mknodat(current, AT_FDCWD, path, mode, dev)
 }
 
+fn resolve_searchable_directory(
+    current: &UserTaskRef,
+    fs: &FsContext,
+    path: &str,
+) -> StarryResult<axfs_ng_vfs::Location> {
+    let cred = current.as_thread().cred();
+    let credentials = mutation_credentials(&cred);
+    let (loc, _) = fs.resolve_with_search_checked(Path::new(path), |dir| {
+        FsContext::check_permission(dir, &credentials, NodePermission::OTHER_EXEC)
+    })?;
+    if loc.node_type() != NodeType::Directory {
+        return Err(StarryError::NotADirectory);
+    }
+    FsContext::check_permission(&loc, &credentials, NodePermission::OTHER_EXEC)?;
+    Ok(loc)
+}
+
 pub fn sys_chroot(current: &UserTaskRef, path: *const c_char) -> StarryResult<isize> {
     let path = vm_load_path_string(current, path)?;
     debug!("sys_chroot <= path: {path}");
 
     let fs_context = current_fs_context();
     let mut fs = fs_context.lock();
-    let loc = fs.resolve(path)?;
-    if loc.node_type() != NodeType::Directory {
-        return Err(StarryError::NotADirectory);
+    let loc = resolve_searchable_directory(current, &fs, &path)?;
+    if !current.as_thread().cred().has_cap(CAP_SYS_CHROOT) {
+        return Err(StarryError::OperationNotPermitted);
     }
     *fs = FsContext::new(loc);
     let root = fs.root_dir().absolute_path()?.to_string();
@@ -842,12 +871,17 @@ pub fn sys_fchownat(
         .nullable()
         .map(|path| vm_load_path_string(current, path))
         .transpose()?;
-    let loc = resolve_at(dirfd, path.as_deref(), flags)?
-        .into_file()
-        .ok_or(StarryError::BadFileDescriptor)?;
-    let meta = loc.metadata()?;
-
     let cred = current.as_thread().cred();
+    let credentials = mutation_credentials(&cred);
+    let loc = resolve_at_checked(dirfd, path.as_deref(), flags, |dir| {
+        FsContext::check_permission(dir, &credentials, NodePermission::OTHER_EXEC)
+    })?
+    .into_file()
+    .ok_or(StarryError::BadFileDescriptor)?;
+    if loc.is_readonly() {
+        return Err(StarryError::ReadOnlyFilesystem);
+    }
+    let meta = loc.metadata()?;
 
     // Permission checks following Linux semantics:
     // - Changing the file owner (uid) requires CAP_CHOWN.
@@ -953,21 +987,28 @@ pub fn sys_fchmodat(
         return Err(StarryError::BadFileDescriptor); // (2) and (3)
     }
 
-    let loc = resolve_at(dirfd, path.as_deref(), flags)?
-        .into_file()
-        .ok_or(StarryError::BadFileDescriptor)?;
-
-    // Only the file owner or a process with CAP_FOWNER may change mode bits.
     let cred = current.as_thread().cred();
-    if !cred.has_cap_fowner() {
-        let meta = loc.metadata()?;
-        if cred.fsuid != meta.uid {
-            return Err(StarryError::OperationNotPermitted);
-        }
+    let credentials = mutation_credentials(&cred);
+    let loc = resolve_at_checked(dirfd, path.as_deref(), flags, |dir| {
+        FsContext::check_permission(dir, &credentials, NodePermission::OTHER_EXEC)
+    })?
+    .into_file()
+    .ok_or(StarryError::BadFileDescriptor)?;
+    if loc.is_readonly() {
+        return Err(StarryError::ReadOnlyFilesystem);
+    }
+
+    let meta = loc.metadata()?;
+    if cred.fsuid != meta.uid && !cred.has_cap_fowner() {
+        return Err(StarryError::OperationNotPermitted);
+    }
+    let mut mode = NodePermission::from_bits_truncate(mode as u16);
+    if !credentials.cap_fsetid && !credentials.in_group(meta.gid) {
+        mode.remove(NodePermission::SET_GID);
     }
 
     loc.update_metadata(MetadataUpdate {
-        mode: Some(NodePermission::from_bits_truncate(mode as u16)),
+        mode: Some(mode),
         ..Default::default()
     })?;
     Ok(0)

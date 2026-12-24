@@ -124,6 +124,8 @@ pub struct MutationCredentials<'a> {
     pub cap_dac_read_search: bool,
     /// Whether the caller has `CAP_FOWNER`.
     pub cap_fowner: bool,
+    /// Whether the caller may retain setgid outside its groups.
+    pub cap_fsetid: bool,
 }
 
 impl MutationCredentials<'static> {
@@ -136,6 +138,7 @@ impl MutationCredentials<'static> {
             cap_dac_override: true,
             cap_dac_read_search: true,
             cap_fowner: true,
+            cap_fsetid: true,
         }
     }
 }

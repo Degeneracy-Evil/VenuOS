@@ -893,7 +893,7 @@ impl FsContext {
     }
 
     /// Check one DAC permission class for a filesystem location.
-    pub(crate) fn check_permission(
+    pub fn check_permission(
         location: &Location,
         credentials: &MutationCredentials<'_>,
         required: NodePermission,
@@ -1259,6 +1259,29 @@ impl FsContext {
         src_dir.rename_with_options(src_name, dst_dir, dst_name, options)
     }
 
+    /// Apply setgid inheritance before passing ownership to the backend.
+    pub(crate) fn creation_attributes(
+        parent: &Location,
+        kind: NodeType,
+        mut mode: NodePermission,
+        gid: u32,
+        credentials: &MutationCredentials<'_>,
+    ) -> VfsResult<(NodePermission, u32)> {
+        let meta = parent.metadata()?;
+        if !meta.mode.contains(NodePermission::SET_GID) {
+            return Ok((mode, gid));
+        }
+        if kind == NodeType::Directory {
+            mode.insert(NodePermission::SET_GID);
+        } else if mode.contains(NodePermission::GROUP_EXEC)
+            && !credentials.cap_fsetid
+            && !credentials.in_group(meta.gid)
+        {
+            mode.remove(NodePermission::SET_GID);
+        }
+        Ok((mode, meta.gid))
+    }
+
     /// Creates a new, empty directory at the provided path.
     pub fn create_dir(
         &self,
@@ -1281,6 +1304,8 @@ impl FsContext {
             Err(error) => return Err(error),
         }
         self.check_mutation_parent_with_search(&dir, &searched, credentials)?;
+        let (mode, gid) =
+            Self::creation_attributes(&dir, NodeType::Directory, mode, gid, credentials)?;
         dir.create(&name, NodeType::Directory, mode, uid, gid)
     }
 
@@ -1432,6 +1457,8 @@ impl FsContext {
             Err(error) => return Err(error),
         }
         self.check_mutation_parent_with_search(&dir, &searched, credentials)?;
+        let (permission, gid) =
+            Self::creation_attributes(&dir, node_type, permission, gid, credentials)?;
         dir.create(&name, node_type, permission, uid, gid)
     }
 
