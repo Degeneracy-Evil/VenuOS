@@ -77,6 +77,23 @@ pub fn new_sysfs() -> Filesystem {
 
 fn builder(fs: Arc<SimpleFs>) -> DirMaker {
     let mut root = DirMapping::new();
+    root.add("module", {
+        let mut modules = DirMapping::new();
+        let mut driver = DirMapping::new();
+        let mut params = DirMapping::new();
+        params.add(
+            "max_loop",
+            SimpleFile::new_regular(fs.clone(), || {
+                Ok(format!("{}\n", super::dev::r#loop::LOOP_COUNT))
+            }),
+        );
+        driver.add(
+            "parameters",
+            SimpleDir::new_maker(fs.clone(), Arc::new(params)),
+        );
+        modules.add("loop", SimpleDir::new_maker(fs.clone(), Arc::new(driver)));
+        SimpleDir::new_maker(fs.clone(), Arc::new(modules))
+    });
     root.add("block", {
         use super::dev::r#loop::{LOOP_COUNT, stat_line};
         let mut devices = DirMapping::new();
@@ -90,6 +107,22 @@ fn builder(fs: Arc<SimpleFs>) -> DirMaker {
                 "stat",
                 SimpleFile::new_regular(fs.clone(), move || Ok(stat_line(i))),
             );
+            let attribute = |name: &'static str| SimpleFile::new_regular(fs.clone(), move || {
+                super::dev::r#loop::DEVICES[i].attribute(name)
+            });
+            for name in ["size", "ro"] {
+                device.add(name, attribute(name));
+            }
+            let mut queue = DirMapping::new();
+            for name in ["logical_block_size", "physical_block_size", "minimum_io_size"] {
+                queue.add(name, attribute(name));
+            }
+            device.add("queue", SimpleDir::new_maker(fs.clone(), Arc::new(queue)));
+            let mut info = DirMapping::new();
+            for name in ["backing_file", "offset", "sizelimit", "partscan", "autoclear"] {
+                info.add(name, attribute(name));
+            }
+            device.add("loop", SimpleDir::new_maker(fs.clone(), Arc::new(info)));
             devices.add(
                 format!("loop{i}"),
                 SimpleDir::new_maker(fs.clone(), Arc::new(device)),

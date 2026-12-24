@@ -129,7 +129,7 @@ impl FileBackend {
                             .write_at(&buf[chunk_written..read], offset)
                         {
                             Ok(written) => written,
-                            Err(VfsError::WouldBlock) if total > 0 => return Ok(total),
+                            Err(_) if total > 0 => return Ok(total),
                             Err(err) => return Err(err),
                         };
                         if written == 0 {

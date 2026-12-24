@@ -837,6 +837,15 @@ fn builder(fs: Arc<SimpleFs>, root_mount_device: u64) -> DirMaker {
     }
     root.add("dri", SimpleDir::new_maker(fs.clone(), Arc::new(dri_dir)));
 
+    root.add(
+        "loop-control",
+        Device::new(
+            fs.clone(),
+            NodeType::CharacterDevice,
+            DeviceId::new(10, 237),
+            Arc::new(r#loop::LoopControl),
+        ),
+    );
     // Loop devices (major 7, minor = device index)
     for i in 0..r#loop::LOOP_COUNT as u32 {
         let dev_id = DeviceId::new(7, i);
@@ -846,7 +855,7 @@ fn builder(fs: Arc<SimpleFs>, root_mount_device: u64) -> DirMaker {
                 fs.clone(),
                 NodeType::BlockDevice,
                 dev_id,
-                Arc::new(r#loop::LoopDevice::new(i, dev_id)),
+                r#loop::DEVICES[i as usize].clone(),
             ),
         );
     }

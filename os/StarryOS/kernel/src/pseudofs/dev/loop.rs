@@ -1,3 +1,4 @@
+use alloc::sync::Arc;
 use core::{
     any::Any,
     mem::offset_of,
@@ -15,9 +16,9 @@ use linux_raw_sys::{
         BLKROGET, BLKROSET, BLKRRPART, BLKSSZGET,
     },
     loop_device::{
-        LO_FLAGS_AUTOCLEAR, LO_FLAGS_READ_ONLY, LOOP_CLR_FD, LOOP_CONFIGURE, LOOP_GET_STATUS,
-        LOOP_GET_STATUS64, LOOP_SET_FD, LOOP_SET_STATUS, LOOP_SET_STATUS64, loop_config, loop_info,
-        loop_info64,
+        LO_FLAGS_AUTOCLEAR, LO_FLAGS_PARTSCAN, LO_FLAGS_READ_ONLY, LOOP_CHANGE_FD, LOOP_CLR_FD,
+        LOOP_CONFIGURE, LOOP_GET_STATUS, LOOP_GET_STATUS64, LOOP_SET_BLOCK_SIZE, LOOP_SET_CAPACITY,
+        LOOP_SET_FD, LOOP_SET_STATUS, LOOP_SET_STATUS64, loop_config, loop_info, loop_info64,
     },
 };
 
@@ -29,6 +30,40 @@ use crate::{
 };
 
 pub(crate) const LOOP_COUNT: usize = 16;
+
+/// The block nodes, sysfs and loop-control all observe the same bindings.
+pub(crate) static DEVICES: ax_lazyinit::LazyLock<[Arc<LoopDevice>; LOOP_COUNT]> =
+    ax_lazyinit::LazyLock::new(|| {
+        core::array::from_fn(|i| Arc::new(LoopDevice::new(i as u32, DeviceId::new(7, i as u32))))
+    });
+
+pub(crate) struct LoopControl;
+
+impl DeviceOps for LoopControl {
+    fn read_at(&self, _: &mut [u8], _: u64) -> VfsResult<usize> {
+        Err(VfsError::InvalidInput)
+    }
+    fn write_at(&self, _: &[u8], _: u64) -> VfsResult<usize> {
+        Err(VfsError::InvalidInput)
+    }
+    fn ioctl(&self, _: &crate::task::UserTaskRef, cmd: u32, arg: usize) -> VfsResult<usize> {
+        use linux_raw_sys::loop_device::{LOOP_CTL_ADD, LOOP_CTL_GET_FREE, LOOP_CTL_REMOVE};
+        match cmd {
+            // Lookup is advisory. Only binding under the state lock claims a slot.
+            LOOP_CTL_GET_FREE => DEVICES
+                .iter()
+                .position(|dev| dev.state.lock().binding.is_none())
+                .ok_or(VfsError::NoSuchDevice),
+            LOOP_CTL_ADD if arg < LOOP_COUNT => Err(VfsError::AlreadyExists),
+            LOOP_CTL_REMOVE if arg >= LOOP_COUNT => Err(VfsError::NoSuchDevice),
+            LOOP_CTL_ADD | LOOP_CTL_REMOVE => Err(VfsError::OperationNotSupported),
+            _ => Err(VfsError::NotATty),
+        }
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
 
 struct LoopStats {
     timing: crate::sync::RawSpinLock<LoopTiming>,
@@ -149,7 +184,53 @@ struct LoopBinding {
     file: FileBackend,
     file_name: [u8; 64],
     flags: u32,
-    rundown: bool,
+    readonly_file: bool,
+    offset: u64,
+    limit: u64,
+    capacity: u64,
+    block_size: u32,
+}
+
+const MUTABLE: u32 = LO_FLAGS_AUTOCLEAR as u32 | LO_FLAGS_PARTSCAN as u32;
+
+fn block_size(size: u32) -> VfsResult<u32> {
+    if !(512..=4096).contains(&size) || !size.is_power_of_two() {
+        return Err(VfsError::InvalidInput);
+    }
+    Ok(size)
+}
+
+fn capacity(len: u64, offset: u64, limit: u64) -> VfsResult<u64> {
+    if offset > i64::MAX as u64 || limit > i64::MAX as u64 {
+        return Err(VfsError::ValueOverflow);
+    }
+    let available = len.saturating_sub(offset);
+    Ok((if limit == 0 {
+        available
+    } else {
+        available.min(limit)
+    }) & !511)
+}
+
+impl LoopBinding {
+    fn update(&mut self, flags: u32, offset: u64, limit: u64, name: [u8; 64]) -> VfsResult<()> {
+        let size = capacity(self.file.len()?, offset, limit)?;
+        self.offset = offset;
+        self.limit = limit;
+        self.capacity = size;
+        self.file_name = name;
+        // A status update cannot grant write access or turn off PARTSCAN.
+        self.flags = (self.flags & !(LO_FLAGS_AUTOCLEAR as u32)) | (flags & MUTABLE);
+        Ok(())
+    }
+    fn window(&self, pos: u64, count: usize) -> (FileBackend, u64, usize) {
+        let len = self.capacity.saturating_sub(pos).min(count as u64);
+        (
+            self.file.clone(),
+            self.offset.saturating_add(pos),
+            len as usize,
+        )
+    }
 }
 
 #[derive(Default)]
@@ -161,17 +242,11 @@ struct LoopState {
 
 impl LoopState {
     fn binding(&self) -> VfsResult<&LoopBinding> {
-        self.binding
-            .as_ref()
-            .filter(|binding| !binding.rundown)
-            .ok_or(VfsError::NoSuchDeviceOrAddress)
+        self.binding.as_ref().ok_or(VfsError::NoSuchDeviceOrAddress)
     }
 
     fn binding_mut(&mut self) -> VfsResult<&mut LoopBinding> {
-        self.binding
-            .as_mut()
-            .filter(|binding| !binding.rundown)
-            .ok_or(VfsError::NoSuchDeviceOrAddress)
+        self.binding.as_mut().ok_or(VfsError::NoSuchDeviceOrAddress)
     }
 }
 
@@ -209,22 +284,71 @@ impl LoopDevice {
         Ok(filesystem)
     }
 
-    fn bind(&self, file: &crate::file::File, name: [u8; 64], mut flags: u32) -> VfsResult<()> {
-        let backend = file.inner().backend()?.clone();
-        if file.open_flags() & O_ACCMODE == O_RDONLY {
+    fn backing(file: &crate::file::File) -> VfsResult<FileBackend> {
+        let backend = file.inner().backend()?;
+        if backend.location().node_type() != axfs_ng_vfs::NodeType::RegularFile
+            || file.open_flags() & O_ACCMODE == linux_raw_sys::general::O_WRONLY
+        {
+            return Err(VfsError::InvalidInput);
+        }
+        Ok(backend.clone())
+    }
+
+    fn bind(&self, file: &crate::file::File, info: &loop_info64, block: u32) -> VfsResult<()> {
+        let backend = Self::backing(file)?;
+        let mut flags = info.lo_flags;
+        if flags & !(MUTABLE | LO_FLAGS_READ_ONLY as u32) != 0 || info.lo_encrypt_type != 0 {
+            return Err(VfsError::InvalidInput);
+        }
+        let readonly_file =
+            file.open_flags() & O_ACCMODE == O_RDONLY || backend.location().is_readonly();
+        if readonly_file {
             flags |= LO_FLAGS_READ_ONLY as u32;
         }
+        let size = capacity(backend.len()?, info.lo_offset, info.lo_sizelimit)?;
+        let block = if block == 0 { 512 } else { block_size(block)? };
         let mut state = self.state.lock();
         if state.binding.is_some() {
             return Err(VfsError::ResourceBusy);
         }
         state.binding = Some(LoopBinding {
             file: backend,
-            file_name: name,
+            file_name: info.lo_file_name,
+            readonly_file,
+            offset: info.lo_offset,
+            limit: info.lo_sizelimit,
+            capacity: size,
+            block_size: block,
             flags,
-            rundown: false,
         });
         Ok(())
+    }
+
+    pub(crate) fn attribute(&self, key: &str) -> VfsResult<alloc::string::String> {
+        let state = self.state.lock();
+        let binding = state.binding().ok();
+        let value = match key {
+            "size" => binding.map_or(0, |b| b.capacity / 512),
+            "ro" => binding.is_some_and(|b| b.flags & LO_FLAGS_READ_ONLY as u32 != 0) as u64,
+            "logical_block_size" | "physical_block_size" | "minimum_io_size" => {
+                binding.map_or(512, |b| b.block_size as u64)
+            }
+            "backing_file" => {
+                let file = state.binding()?.file.clone();
+                drop(state);
+                return Ok(alloc::format!("{}\n", file.location().absolute_path()?));
+            }
+            "offset" => state.binding()?.offset,
+            "sizelimit" => state.binding()?.limit,
+            "partscan" => (state.binding()?.flags & LO_FLAGS_PARTSCAN as u32 != 0) as u64,
+            "autoclear" => (state.binding()?.flags & LO_FLAGS_AUTOCLEAR as u32 != 0) as u64,
+            _ => return Err(VfsError::NotFound),
+        };
+        Ok(alloc::format!("{value}\n"))
+    }
+
+    fn block_size(&self) -> u32 {
+        self.state.lock().binding().map_or(512, |b| b.block_size)
     }
 
     /// Get information about the loop device.
@@ -233,6 +357,11 @@ impl LoopDevice {
         let binding = state.binding()?;
         let mut res: loop_info = unsafe { core::mem::zeroed() };
         res.lo_number = self.number as _;
+        res.lo_inode = binding.file.location().inode() as _;
+        res.lo_offset = binding
+            .offset
+            .try_into()
+            .map_err(|_| VfsError::ValueOverflow)?;
         res.lo_rdevice = self.dev_id.0 as _;
         res.lo_flags = binding.flags as _;
         let name = &binding.file_name;
@@ -253,7 +382,13 @@ impl LoopDevice {
         let binding = state.binding()?;
         let mut res: loop_info64 = unsafe { core::mem::zeroed() };
         res.lo_number = self.number as _;
+        res.lo_inode = binding.file.location().inode() as _;
+        res.lo_offset = binding
+            .offset
+            .try_into()
+            .map_err(|_| VfsError::ValueOverflow)?;
         res.lo_rdevice = self.dev_id.0 as _;
+        res.lo_sizelimit = binding.limit;
         res.lo_file_name = binding.file_name;
         res.lo_flags = binding.flags;
         Ok(res)
@@ -267,7 +402,7 @@ impl LoopDevice {
 
 impl DeviceOps for LoopDevice {
     fn len(&self) -> VfsResult<u64> {
-        self.clone_file()?.len()
+        Ok(self.state.lock().binding()?.capacity)
     }
 
     fn sync(&self, data_only: bool) -> VfsResult<()> {
@@ -281,7 +416,11 @@ impl DeviceOps for LoopDevice {
 
     fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
         let _request = LoopRequest::begin(self.number, 0);
-        let n = self.clone_file()?.read_at(buf, offset)?;
+        let (file, start, len) = self.state.lock().binding()?.window(offset, buf.len());
+        if len == 0 {
+            return Ok(0);
+        }
+        let n = file.read_at(&mut buf[..len], start)?;
         let stats = &STATS[self.number as usize];
         stats.reads.fetch_add(1, Ordering::Relaxed);
         stats
@@ -292,15 +431,18 @@ impl DeviceOps for LoopDevice {
 
     fn write_at(&self, buf: &[u8], offset: u64) -> VfsResult<usize> {
         let _request = LoopRequest::begin(self.number, 1);
-        let file = {
+        let (file, start, len) = {
             let state = self.state.lock();
             let binding = state.binding()?;
             if binding.flags & LO_FLAGS_READ_ONLY as u32 != 0 {
                 return Err(VfsError::ReadOnlyFilesystem);
             }
-            binding.file.clone()
+            binding.window(offset, buf.len())
         };
-        let n = file.write_at(buf, offset)?;
+        if len == 0 && !buf.is_empty() {
+            return Err(VfsError::StorageFull);
+        }
+        let n = file.write_at(&buf[..len], start)?;
         let stats = &STATS[self.number as usize];
         stats.writes.fetch_add(1, Ordering::Relaxed);
         stats
@@ -311,13 +453,6 @@ impl DeviceOps for LoopDevice {
 
     fn open(&self, exclusive: bool) -> VfsResult<()> {
         let mut state = self.state.lock();
-        if state
-            .binding
-            .as_ref()
-            .is_some_and(|binding| binding.rundown)
-        {
-            return Err(VfsError::NoSuchDeviceOrAddress);
-        }
         if state.exclusive {
             return Err(VfsError::ResourceBusy);
         }
@@ -361,14 +496,55 @@ impl DeviceOps for LoopDevice {
                 let Some(file) = f.downcast_ref::<crate::file::File>() else {
                     return Err(VfsError::InvalidInput);
                 };
-                self.bind(file, [0; 64], 0)?;
+                // All fields are integer scalars or byte arrays.
+                let info: loop_info64 = unsafe { core::mem::zeroed() };
+                self.bind(file, &info, 0)?;
+            }
+            LOOP_CHANGE_FD => {
+                if !self.is_read_only()? {
+                    return Err(VfsError::InvalidInput);
+                }
+                let f = get_file_like(arg as i32)?;
+                let file = f
+                    .downcast_ref::<crate::file::File>()
+                    .ok_or(VfsError::InvalidInput)?;
+                let backend = Self::backing(file)?;
+                let len = backend.len()?;
+                let mut state = self.state.lock();
+                let b = state.binding_mut()?;
+                if b.flags & LO_FLAGS_READ_ONLY as u32 == 0
+                    || capacity(len, b.offset, b.limit)? != b.capacity
+                {
+                    return Err(VfsError::InvalidInput);
+                }
+                b.readonly_file = true;
+                let old = core::mem::replace(&mut b.file, backend);
+                drop(state);
+                drop(old);
+            }
+            LOOP_SET_CAPACITY => {
+                let mut state = self.state.lock();
+                let b = state.binding_mut()?;
+                b.capacity = capacity(b.file.len()?, b.offset, b.limit)?;
+            }
+            LOOP_SET_BLOCK_SIZE => {
+                let mut state = self.state.lock();
+                let b = state.binding_mut()?;
+                b.block_size = block_size(u32::try_from(arg).map_err(|_| VfsError::InvalidInput)?)?;
             }
             LOOP_CLR_FD => {
                 let mut state = self.state.lock();
-                let only_opener = state.openers == 1;
-                let binding = state.binding_mut()?;
-                binding.flags |= LO_FLAGS_AUTOCLEAR as u32;
-                binding.rundown = only_opener;
+                if state.openers > 1 {
+                    state.binding_mut()?.flags |= LO_FLAGS_AUTOCLEAR as u32;
+                } else {
+                    // Allow immediate reconfiguration via the same open fd.
+                    let old = state
+                        .binding
+                        .take()
+                        .ok_or(VfsError::NoSuchDeviceOrAddress)?;
+                    drop(state);
+                    drop(old);
+                }
             }
             LOOP_GET_STATUS => {
                 write_loop_info(current, arg as *mut loop_info, self.get_info()?)?;
@@ -383,16 +559,15 @@ impl DeviceOps for LoopDevice {
                 };
                 let mut state = self.state.lock();
                 let binding = state.binding_mut()?;
-                let name = &mut binding.file_name;
-                for (i, &c) in info.lo_name.iter().enumerate() {
-                    if i < 64 {
-                        name[i] = c as _;
-                    }
-                    if c == 0 {
-                        break;
-                    }
+                if info.lo_encrypt_type != 0 {
+                    return Err(VfsError::InvalidInput);
                 }
-                binding.flags = info.lo_flags as u32;
+                binding.update(
+                    info.lo_flags as u32,
+                    info.lo_offset as u64,
+                    0,
+                    info.lo_name.map(|c| c as u8),
+                )?;
             }
             LOOP_GET_STATUS64 => {
                 write_loop_info64(current, arg as *mut loop_info64, self.get_info64()?)?;
@@ -407,8 +582,15 @@ impl DeviceOps for LoopDevice {
                 };
                 let mut state = self.state.lock();
                 let binding = state.binding_mut()?;
-                binding.file_name = info.lo_file_name;
-                binding.flags = info.lo_flags;
+                if info.lo_encrypt_type != 0 {
+                    return Err(VfsError::InvalidInput);
+                }
+                binding.update(
+                    info.lo_flags,
+                    info.lo_offset,
+                    info.lo_sizelimit,
+                    info.lo_file_name,
+                )?;
             }
             LOOP_CONFIGURE => {
                 // `loop_config` is a C ioctl payload copied from the guest ABI.
@@ -426,16 +608,12 @@ impl DeviceOps for LoopDevice {
                 let Some(file) = f.downcast_ref::<crate::file::File>() else {
                     return Err(VfsError::InvalidInput);
                 };
-                self.bind(file, cfg.info.lo_file_name, cfg.info.lo_flags)?;
+                self.bind(file, &cfg.info, cfg.block_size)?;
             }
             BLKGETSIZE | BLKGETSIZE64 => {
-                let sectors = if let Ok(f) = self.clone_file() {
-                    f.len()? / 512
-                } else {
-                    return Err(VfsError::NoSuchDeviceOrAddress);
-                };
+                let sectors = self.len()? / 512;
                 if cmd == BLKGETSIZE {
-                    (arg as *mut u32)
+                    (arg as *mut usize)
                         .vm_write(current, sectors as _)
                         .map_err(vm_error_to_vfs)?;
                 } else {
@@ -446,7 +624,7 @@ impl DeviceOps for LoopDevice {
             }
             BLKSSZGET => {
                 (arg as *mut u32)
-                    .vm_write(current, 512)
+                    .vm_write(current, self.block_size())
                     .map_err(vm_error_to_vfs)?;
             }
             #[cfg(any(
@@ -456,7 +634,7 @@ impl DeviceOps for LoopDevice {
             ))]
             linux_raw_sys::ioctl::BLKPBSZGET => {
                 (arg as *mut u32)
-                    .vm_write(current, 512)
+                    .vm_write(current, self.block_size())
                     .map_err(vm_error_to_vfs)?;
             }
             BLKROGET => {
@@ -477,6 +655,9 @@ impl DeviceOps for LoopDevice {
                 if ro != 0 {
                     flags |= LO_FLAGS_READ_ONLY as u32;
                 } else {
+                    if binding.readonly_file {
+                        return Err(VfsError::OperationNotPermitted);
+                    }
                     flags &= !(LO_FLAGS_READ_ONLY as u32);
                 }
                 binding.flags = flags;
@@ -507,13 +688,13 @@ impl DeviceOps for LoopDevice {
             BLKIOMIN => {
                 // minimum I/O size
                 (arg as *mut u32)
-                    .vm_write(current, 512)
+                    .vm_write(current, self.block_size())
                     .map_err(vm_error_to_vfs)?;
             }
             BLKIOOPT => {
                 // optimal I/O size
                 (arg as *mut u32)
-                    .vm_write(current, 512)
+                    .vm_write(current, self.block_size())
                     .map_err(vm_error_to_vfs)?;
             }
             // HDIO_GETGEO: virtual CHS geometry for fdisk
@@ -561,11 +742,17 @@ impl DeviceOps for LoopDevice {
     }
 
     fn mmap(&self, _offset: u64, _length: u64) -> DeviceMmap {
-        if let Ok(FileBackend::Cached(cache)) = self.clone_file() {
-            DeviceMmap::Cache(cache)
-        } else {
-            DeviceMmap::None
+        let state = self.state.lock();
+        if let Ok(b) = state.binding()
+            && b.offset == 0
+            && b.limit == 0
+            && b.flags & LO_FLAGS_READ_ONLY as u32 == 0
+            && let FileBackend::Cached(cache) = &b.file
+            && cache.len() == b.capacity
+        {
+            return DeviceMmap::Cache(cache.clone());
         }
+        DeviceMmap::None
     }
 
     fn flags(&self) -> NodeFlags {
