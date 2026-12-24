@@ -172,7 +172,13 @@ fn dump_user_crash_context(current: &UserTaskRef, uctx: &UserContext) {
         warn!(
             "user register dump:\n  rip={:#018x} rsp={:#018x} rflags={:#018x}\n  rax={:#018x} \
              rdi={:#018x} rsi={:#018x} rdx={:#018x}",
-            uctx.rip, uctx.rsp, uctx.rflags, uctx.regs.rax, uctx.regs.rdi, uctx.regs.rsi, uctx.regs.rdx,
+            uctx.rip,
+            uctx.rsp,
+            uctx.rflags,
+            uctx.regs.rax,
+            uctx.regs.rdi,
+            uctx.regs.rsi,
+            uctx.regs.rdx,
         );
     }
     #[cfg(target_arch = "loongarch64")]
@@ -690,14 +696,51 @@ pub fn send_signal_to_thread(
     send_signal_to_task(&task, expected_process, sig)
 }
 
+/// One strong reference per pending, user-queued real-time signal. Serialize
+/// reservations across thread and process queues for the target's real UID.
+/// Token destruction on dequeue needs no additional locks.
+fn signal_charge(thread: &Thread, sig: &SignalInfo) -> StarryResult<Option<Arc<()>>> {
+    use alloc::{collections::BTreeMap, sync::Weak};
+
+    use linux_raw_sys::general::RLIMIT_SIGPENDING;
+
+    use crate::sync::Mutex;
+    static USERS: Mutex<BTreeMap<u32, Weak<()>>> = Mutex::new(BTreeMap::new());
+    if !sig.signo().is_realtime() || sig.code() >= 0 {
+        return Ok(None);
+    }
+    let uid = thread.cred().uid;
+    let limit = thread.proc_data.rlimit_current(RLIMIT_SIGPENDING);
+    let mut users = USERS.lock();
+    if let Some(token) = users.get(&uid).and_then(Weak::upgrade) {
+        if Arc::strong_count(&token) as u64 > limit {
+            return Err(StarryError::WouldBlock);
+        }
+        return Ok(Some(token));
+    }
+    if limit == 0 {
+        return Err(StarryError::WouldBlock);
+    }
+    users.retain(|_, entry| entry.strong_count() != 0);
+    let token = Arc::new(());
+    users.insert(uid, Arc::downgrade(&token));
+    Ok(Some(token))
+}
+
 /// Queues a thread signal under the common clone/exit publication gate.
 /// All scheduler notifications happen after the gate and disposition lock.
 pub(crate) fn queue_thread_signal(thread: &Thread, sig: SignalInfo) -> bool {
+    queue_charged_thread_signal(thread, sig, None)
+}
+
+fn queue_charged_thread_signal(thread: &Thread, sig: SignalInfo, charge: Option<Arc<()>>) -> bool {
     let process = &thread.proc_data;
     let deliverable = {
         let _update = process.thread_group_update();
         let defer_fatal = process.ptrace_tracer_identity().is_some() || process.is_job_stopped();
-        thread.signal().send_signal(sig, defer_fatal)
+        thread
+            .signal()
+            .send_signal_charged(sig, defer_fatal, charge)
     };
     if !wake_exiting_signal_group(process)
         && deliverable
@@ -749,7 +792,8 @@ pub(crate) fn send_signal_to_task(
         // (not blocked/not ignored).  Sending a blocked signal via
         // tkill/tgkill must NOT interrupt the target per POSIX; the signal
         // is queued as pending and stays invisible until unblocked.
-        queue_thread_signal(thread, sig);
+        let charge = signal_charge(thread, &sig)?;
+        queue_charged_thread_signal(thread, sig, charge);
         // Always wake signalfd waiters — even blocked signals should be
         // visible via signalfd in an epoll event loop.
         thread.wake_signalfd();
@@ -796,12 +840,21 @@ pub(crate) fn send_signal_to_process_data(
             .flatten();
         if signo == Signo::SIGKILL {
             let _wake_tid = publish_before_fatal_stop_release(
-                || publish_process_signal(proc_data, sig, ptrace_stop_tid),
+                || publish_process_signal(proc_data, sig, ptrace_stop_tid, None),
                 ptrace_stop_tid.map(|_| || proc_data.clear_ptrace_stop()),
                 || proc_data.clear_job_stop_for_kill(),
             );
         } else {
-            let _wake_tid = publish_process_signal(proc_data, sig, ptrace_stop_tid);
+            let charge = if signo.is_realtime() && sig.code() < 0 {
+                let task = proc_data
+                    .identity()
+                    .live_task()
+                    .ok_or(StarryError::NoSuchProcess)?;
+                signal_charge(task.as_thread(), &sig)?
+            } else {
+                None
+            };
+            let _wake_tid = publish_process_signal(proc_data, sig, ptrace_stop_tid, charge);
         }
         // Wake signalfd waiters on every thread: even blocked process-level
         // signals must be visible from signalfd in an epoll event loop.
@@ -831,6 +884,7 @@ fn publish_process_signal(
     proc_data: &ProcessData,
     sig: SignalInfo,
     ptrace_stop_tid: Option<TidNumber>,
+    charge: Option<Arc<()>>,
 ) -> Option<TidNumber> {
     let wake_tid = {
         let _update = proc_data.thread_group_update();
@@ -838,7 +892,7 @@ fn publish_process_signal(
             proc_data.ptrace_tracer_identity().is_some() || proc_data.is_job_stopped();
         proc_data
             .signal
-            .send_signal(sig, defer_fatal)
+            .send_signal_charged(sig, defer_fatal, charge)
             .and_then(|tid| TidNumber::try_from(tid).ok())
     };
     if wake_exiting_signal_group(proc_data) {

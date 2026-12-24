@@ -292,8 +292,19 @@ impl ProcessSignalManager {
     /// shared GroupExit decision is set, and must do so after publication.
     #[must_use]
     pub fn send_signal(&self, sig: SignalInfo, defer_fatal: bool) -> Option<u32> {
+        self.send_signal_charged(sig, defer_fatal, None)
+    }
+
+    /// Send a signal, moving the caller's realtime quota token into the queue.
+    #[must_use]
+    pub fn send_signal_charged(
+        &self,
+        sig: SignalInfo,
+        defer_fatal: bool,
+        charge: Option<Arc<()>>,
+    ) -> Option<u32> {
         let signo = sig.signo();
-        let mut prepared = Some(crate::pending::PreparedSignalInfo::new(sig));
+        let mut prepared = Some(crate::pending::PreparedSignalInfo::new(sig, charge));
         let (result, children) = self.publish_with_targets(|actions, children| {
             if self.rejects_kernel_only_signal(signo) {
                 return None;

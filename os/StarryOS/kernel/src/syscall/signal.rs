@@ -364,6 +364,7 @@ pub fn sys_rt_sigqueueinfo(
     let tgid = TgidNumber::try_from(tgid)?;
     let sig = make_queue_signal_info(current, tgid, signo, sig)?;
     let process = current_pid_view().resolve_process(tgid)?;
+    check_kill_permission_identity(current, &process)?;
     signal_user_process(&process, sig)?;
     Ok(0)
 }
@@ -378,6 +379,7 @@ pub fn sys_rt_tgsigqueueinfo(
     let tgid = TgidNumber::try_from(tgid)?;
     let sig = make_queue_signal_info(current, tgid, signo, sig)?;
     let process = current_pid_view().resolve_process(tgid)?;
+    check_kill_permission_identity(current, &process)?;
     let task = get_user_task_by_number(TidNumber::try_from(tid)?)?;
     send_signal_to_task(&task, Some(process), sig)?;
     Ok(0)

@@ -574,8 +574,19 @@ impl ThreadSignalManager {
     /// See [`ProcessSignalManager::send_signal`] for the process-level version.
     #[must_use]
     pub fn send_signal(&self, sig: SignalInfo, defer_fatal: bool) -> bool {
+        self.send_signal_charged(sig, defer_fatal, None)
+    }
+
+    /// Send a signal, moving the caller's realtime quota token into the queue.
+    #[must_use]
+    pub fn send_signal_charged(
+        &self,
+        sig: SignalInfo,
+        defer_fatal: bool,
+        charge: Option<Arc<()>>,
+    ) -> bool {
         let signo = sig.signo();
-        let mut prepared = Some(crate::pending::PreparedSignalInfo::new(sig));
+        let mut prepared = Some(crate::pending::PreparedSignalInfo::new(sig, charge));
         let (deliverable, _targets) = self.proc.publish_with_targets(|actions, targets| {
             if self.proc.rejects_kernel_only_signal(signo) {
                 return false;

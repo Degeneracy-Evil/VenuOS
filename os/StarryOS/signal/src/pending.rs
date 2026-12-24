@@ -1,20 +1,31 @@
-use alloc::{boxed::Box, collections::LinkedList};
+use alloc::{boxed::Box, collections::LinkedList, sync::Arc};
 use core::array;
 
 use crate::{SI_USER, SYNCHRONOUS_MASK, SignalInfo, SignalSet};
+
+/// A charge is held for exactly the lifetime of a queued realtime signal.
+/// Kernel-generated signals may have no charge. Dropping a pending queue
+/// releases its charges even if the thread exits before dequeue.
+pub(crate) struct RealtimeEntry {
+    info: SignalInfo,
+    _charge: Option<Arc<()>>,
+}
 
 /// Owns the signal queue allocation before entering signal locks.
 /// A duplicate is returned to its caller for destruction after unlocking.
 pub(crate) enum PreparedSignalInfo {
     Standard(Box<SignalInfo>),
-    Realtime(LinkedList<SignalInfo>),
+    Realtime(LinkedList<RealtimeEntry>),
 }
 
 impl PreparedSignalInfo {
-    pub(crate) fn new(signal: SignalInfo) -> Self {
+    pub(crate) fn new(signal: SignalInfo, charge: Option<Arc<()>>) -> Self {
         if signal.signo().is_realtime() {
             let mut entry = LinkedList::new();
-            entry.push_back(signal);
+            entry.push_back(RealtimeEntry {
+                info: signal,
+                _charge: charge,
+            });
             Self::Realtime(entry)
         } else {
             Self::Standard(Box::new(signal))
@@ -36,7 +47,7 @@ pub struct PendingSignals {
     info_std: [Option<Box<SignalInfo>>; 32],
     /// Linux sigqueue-style FIFO: each node is prepared outside signal locks,
     /// then spliced into the pending queue without allocation.
-    info_rt: [LinkedList<SignalInfo>; 33],
+    info_rt: [LinkedList<RealtimeEntry>; 33],
 }
 
 impl Default for PendingSignals {
@@ -55,7 +66,8 @@ impl PendingSignals {
     /// Returns `true` if the signal was added, `false` if the signal is
     /// standard and ignored (i.e. already pending).
     pub fn put_signal(&mut self, sig: SignalInfo) -> bool {
-        self.put_prepared(PreparedSignalInfo::new(sig)).is_none()
+        self.put_prepared(PreparedSignalInfo::new(sig, None))
+            .is_none()
     }
 
     pub(crate) fn put_prepared(
@@ -65,7 +77,7 @@ impl PendingSignals {
         let signo = match &prepared {
             PreparedSignalInfo::Standard(info) => info.signo(),
             PreparedSignalInfo::Realtime(info) => {
-                info.front().expect("prepared realtime node").signo()
+                info.front().expect("prepared realtime node").info.signo()
             }
         };
         if !signo.is_realtime() && self.set.has(signo) {
@@ -86,7 +98,7 @@ impl PendingSignals {
         self.set.dequeue(mask).and_then(|signo| {
             if signo.is_realtime() {
                 let queue = &mut self.info_rt[signo as usize - 32];
-                let result = queue.pop_front();
+                let result = queue.pop_front().map(|entry| entry.info);
                 if !queue.is_empty() {
                     self.set.add(signo);
                 }
