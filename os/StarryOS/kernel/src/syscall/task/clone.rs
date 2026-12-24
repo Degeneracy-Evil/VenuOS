@@ -602,7 +602,7 @@ impl CloneArgs {
         #[cfg(feature = "venuos-fault-metrics")]
         let thread_new_timer = Timer::start();
         let parent_cred = Some(curr_thread.cred());
-        let thr = Thread::new(
+        let mut thr = Thread::new(
             identity.clone(),
             tid_lease,
             new_proc_data.clone(),
@@ -610,6 +610,7 @@ impl CloneArgs {
             curr_thread.signal().blocked(),
             scope,
         )?;
+        thr.inherit_thread_policy(curr_thread);
         let requested = curr_thread.requested_affinity.lock_irqsave().clone();
         *thr.requested_affinity.lock_irqsave() = requested;
         thr.set_nice(child_nice);

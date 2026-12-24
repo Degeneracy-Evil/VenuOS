@@ -225,6 +225,8 @@ pub enum SeccompDecision {
     Allow,
     /// Return `-errno` to userspace without invoking the syscall.
     Errno(u16),
+    /// Strict mode terminates with SIGKILL. Filter kill actions use SIGSYS.
+    StrictKill,
     /// Terminate every thread in the current process.
     KillProcess,
     /// Terminate only the syscalling thread.
@@ -243,6 +245,14 @@ struct SeccompData {
 }
 
 impl SeccompState {
+    pub(crate) fn mode_number(&self) -> isize {
+        match self.mode {
+            SeccompMode::Disabled => 0,
+            SeccompMode::Strict => 1,
+            SeccompMode::Filter => 2,
+        }
+    }
+
     pub(crate) fn is_active(&self) -> bool {
         self.mode != SeccompMode::Disabled
     }
@@ -453,7 +463,7 @@ fn strict_decision(sysno: usize) -> SeccompDecision {
         Some(
             Sysno::read | Sysno::write | Sysno::exit | Sysno::exit_group | Sysno::rt_sigreturn,
         ) => SeccompDecision::Allow,
-        _ => SeccompDecision::KillProcess,
+        _ => SeccompDecision::StrictKill,
     }
 }
 
@@ -634,7 +644,7 @@ fn seccomp_filter_rules_hold_for_test() -> bool {
 
     SeccompFilter::new(alloc::vec![]).is_err()
         && strict_decision(Sysno::read as usize) == SeccompDecision::Allow
-        && strict_decision(Sysno::openat as usize) == SeccompDecision::KillProcess
+        && strict_decision(Sysno::openat as usize) == SeccompDecision::StrictKill
         // Cover every strict_decision branch (exit/exit_group/rt_sigreturn allow).
         && strict_decision(Sysno::write as usize) == SeccompDecision::Allow
         && strict_decision(Sysno::exit as usize) == SeccompDecision::Allow

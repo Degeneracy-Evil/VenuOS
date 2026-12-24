@@ -340,6 +340,10 @@ pub struct Thread {
     signals: ThreadSignals,
     security: ThreadSecurity,
     trace: ThreadTrace,
+    // A zero timer slack request resets to the value inherited at clone.
+    timer_slack: AtomicUsize,
+    default_timer_slack: usize,
+    pub(crate) mce_kill: AtomicU32,
     // User-requested affinity survives temporary cpuset restrictions.
     pub(crate) requested_affinity: RawSpinLock<Option<Arc<ax_runtime::task::sched::CpuSet>>>,
     pub(super) memory_denial: RawSpinLock<Option<Arc<ax_cgroup::MemoryAccount>>>,
@@ -448,6 +452,9 @@ impl Thread {
             wait: ThreadWaitState::new(),
             security: ThreadSecurity::new(parent_cred)?,
             trace: ThreadTrace::new(),
+            timer_slack: AtomicUsize::new(50_000),
+            default_timer_slack: 50_000,
+            mce_kill: AtomicU32::new(linux_raw_sys::prctl::PR_MCE_KILL_DEFAULT),
             requested_affinity: RawSpinLock::new(None),
             memory_denial: RawSpinLock::new(None),
             perf_sw_counters: super::allocation::try_arc(Default::default())?,
@@ -588,6 +595,27 @@ impl Thread {
         };
         previous_identity.mark_task_exited().complete();
         identity.transfer_task(task, &self.proc_data.identity(), self.exit_flag());
+    }
+
+    pub(crate) fn timer_slack(&self) -> usize {
+        self.timer_slack.load(Ordering::Relaxed)
+    }
+
+    pub(crate) fn set_timer_slack(&self, ns: usize) {
+        self.timer_slack.store(
+            if ns == 0 {
+                self.default_timer_slack
+            } else {
+                ns
+            },
+            Ordering::Relaxed,
+        );
+    }
+
+    pub(crate) fn inherit_thread_policy(&mut self, parent: &Thread) {
+        self.default_timer_slack = parent.timer_slack();
+        self.set_timer_slack(0);
+        *self.mce_kill.get_mut() = parent.mce_kill.load(Ordering::Relaxed);
     }
 
     /// Returns this Linux task's retained nice value.

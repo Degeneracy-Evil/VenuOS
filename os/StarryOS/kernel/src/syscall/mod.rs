@@ -169,6 +169,10 @@ pub fn handle_syscall(
                 // represent a restartable interruption of a blocking syscall.
                 return SyscallRestart::Suppressed;
             }
+            SeccompDecision::StrictKill => {
+                do_exit(Signo::SIGKILL as i32, true);
+                return SyscallRestart::Allowed;
+            }
             SeccompDecision::KillProcess => {
                 do_exit(Signo::SIGSYS as i32, true);
                 return SyscallRestart::Allowed;

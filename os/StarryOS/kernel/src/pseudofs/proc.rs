@@ -1582,6 +1582,7 @@ impl SimpleDirOps for ThreadDir {
                 "statm",
                 "status",
                 "oom_score_adj",
+                "timerslack_ns",
                 "task",
                 "maps",
                 "mem",
@@ -1643,6 +1644,34 @@ impl SimpleDirOps for ThreadDir {
                 })
                 .into()
             }
+            "timerslack_ns" => SimpleFile::new_regular(
+                fs,
+                RwFile::new(move |req| {
+                    let caller = current_user_task();
+                    let thread = task.as_thread();
+                    if !core::ptr::eq(caller.as_thread(), thread)
+                        && !caller.as_thread().cred().has_cap_sys_nice()
+                    {
+                        return Err(VfsError::OperationNotPermitted);
+                    }
+                    match req {
+                        SimpleFileOperation::Read => {
+                            Ok(Some(format!("{}\n", thread.timer_slack())))
+                        }
+                        SimpleFileOperation::Write(data) => {
+                            if !data.is_empty() {
+                                let ns = str::from_utf8(data)
+                                    .ok()
+                                    .and_then(|s| s.trim().parse::<usize>().ok())
+                                    .ok_or(VfsError::InvalidInput)?;
+                                thread.set_timer_slack(ns);
+                            }
+                            Ok(None)
+                        }
+                    }
+                }),
+            )
+            .into(),
             "oom_score_adj" => SimpleFile::new_regular(
                 fs,
                 RwFile::new(move |req| match req {

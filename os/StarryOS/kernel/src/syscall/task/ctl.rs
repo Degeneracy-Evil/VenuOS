@@ -657,7 +657,32 @@ pub fn sys_prctl(
             // seccomp layer translates prctl's mode values to seccomp(2) ops.
             crate::syscall::prctl_set_seccomp(current, arg2, arg3 as *const ())?;
         }
-        PR_MCE_KILL => {}
+        PR_GET_SECCOMP => return Ok(current.as_thread().seccomp_state().mode_number()),
+        PR_GET_TIMERSLACK => return Ok(current.as_thread().timer_slack() as isize),
+        PR_SET_TIMERSLACK => current.as_thread().set_timer_slack(arg2),
+        PR_MCE_KILL => {
+            if arg4 != 0 || arg5 != 0 {
+                return Err(StarryError::InvalidInput);
+            }
+            let policy = match arg2 {
+                0 if arg3 == 0 => PR_MCE_KILL_DEFAULT,
+                1 if arg3 <= PR_MCE_KILL_DEFAULT as usize => arg3 as u32,
+                _ => return Err(StarryError::InvalidInput),
+            };
+            current
+                .as_thread()
+                .mce_kill
+                .store(policy, core::sync::atomic::Ordering::Relaxed);
+        }
+        PR_MCE_KILL_GET => {
+            if arg2 | arg3 | arg4 | arg5 != 0 {
+                return Err(StarryError::InvalidInput);
+            }
+            return Ok(current
+                .as_thread()
+                .mce_kill
+                .load(core::sync::atomic::Ordering::Relaxed) as isize);
+        }
         PR_SET_NO_NEW_PRIVS => {
             if arg2 != 1 || arg3 != 0 || arg4 != 0 || arg5 != 0 {
                 return Err(StarryError::InvalidInput);
@@ -665,6 +690,9 @@ pub fn sys_prctl(
             current.as_thread().set_no_new_privs();
         }
         PR_GET_NO_NEW_PRIVS => {
+            if arg2 | arg3 | arg4 | arg5 != 0 {
+                return Err(StarryError::InvalidInput);
+            }
             return Ok(current.as_thread().no_new_privs() as isize);
         }
         PR_SET_THP_DISABLE => {
