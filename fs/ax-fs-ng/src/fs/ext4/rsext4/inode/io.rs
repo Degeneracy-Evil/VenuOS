@@ -45,12 +45,17 @@ impl FileNodeOps for Inode {
 
     fn set_len(&self, len: u64) -> VfsResult<()> {
         let _inode = self.content_access().write()?;
-        // An open-unlinked regular file stays alive by inode number, not by a
-        // directory entry.
-        let mut resize = rsext4::InodeResize::new(self.number(), len);
-        self.mutate(|ext4| ext4.resize_inode(&mut resize))
-            .map_err(into_vfs_err)?;
+        self.resize_locked(len)?;
         self.finish_metadata_change()
+    }
+
+    fn extend_for_write(&self, _offset: u64, end: u64) -> VfsResult<()> {
+        let _inode = self.content_access().write()?;
+        // This is the reservation phase of a buffered write. Publish EOF
+        // under inode exclusion, but keep it dirty with the incoming data.
+        // FileBackend completes synchronous writes after dirtying the pages,
+        // and a later writeback or fsync drains the ordinary inode.
+        self.resize_locked(end)
     }
 
     fn operate_range(&self, offset: u64, len: u64, operation: VfsRangeOperation) -> VfsResult<()> {
@@ -98,6 +103,13 @@ impl Pollable for Inode {
 }
 
 impl Inode {
+    fn resize_locked(&self, len: u64) -> VfsResult<()> {
+        // An open-unlinked regular file stays alive by inode number.
+        let mut resize = rsext4::InodeResize::new(self.number(), len);
+        self.mutate(|ext4| ext4.resize_inode(&mut resize))
+            .map_err(into_vfs_err)
+    }
+
     fn write_locked(&self, bytes: &[u8], offset: u64) -> rsext4::Ext4Result<()> {
         if self
             .fs()

@@ -70,7 +70,7 @@ impl InodeResize {
                 finish_orphaned_truncate(device, fs, self.inode)?;
             }
         } else {
-            truncate_inode(device, fs, self.inode, self.target_size)?;
+            truncate_loaded_inode(device, fs, self.inode, self.target_size, inode)?;
         }
         self.complete = true;
         Ok(())
@@ -84,18 +84,31 @@ pub fn truncate_inode<B: BlockIo>(
     truncate_size: u64,
 ) -> Ext4Result<()> {
     let inode = fs.get_inode_by_num(device, inode_num)?;
+    truncate_loaded_inode(device, fs, inode_num, truncate_size, inode)
+}
+
+fn truncate_loaded_inode<B: BlockIo>(
+    device: &mut Jbd2Dev<B>,
+    fs: &mut Ext4FileSystem,
+    inode_num: InodeNumber,
+    truncate_size: u64,
+    mut inode: Ext4Inode,
+) -> Ext4Result<()> {
     if inode.i_links_count != 0 && fs.orphan_contains(device, inode_num)? {
         // A prior bounded truncate may have published its new size before
         // yielding for journal space. Finish that exact orphan intent before
         // interpreting another resize; size equality alone is not completion.
         recover_linked_truncate_inode(device, fs, inode_num, inode.size())?;
+        // Recovery may have changed both allocation and inode metadata.
+        inode = fs.get_inode_by_num(device, inode_num)?;
     }
-    truncate_inode_mapping(
+    resize_mapping(
         device,
         fs,
         inode_num,
         truncate_size,
         TruncatePurpose::UserResize,
+        inode,
     )
 }
 
@@ -147,8 +160,18 @@ fn truncate_inode_mapping<B: BlockIo>(
     truncate_size: u64,
     purpose: TruncatePurpose,
 ) -> Ext4Result<()> {
-    let mut inode = fs.get_inode_by_num(device, inode_num)?;
+    let inode = fs.get_inode_by_num(device, inode_num)?;
+    resize_mapping(device, fs, inode_num, truncate_size, purpose, inode)
+}
 
+fn resize_mapping<B: BlockIo>(
+    device: &mut Jbd2Dev<B>,
+    fs: &mut Ext4FileSystem,
+    inode_num: InodeNumber,
+    truncate_size: u64,
+    purpose: TruncatePurpose,
+    mut inode: Ext4Inode,
+) -> Ext4Result<()> {
     if inode.is_symlink() && !purpose.accepts_non_file() {
         return Err(Ext4Error::unsupported());
     } else if !inode.is_file() && !purpose.accepts_non_file() {
