@@ -148,6 +148,10 @@ pub fn sys_execveat(
     // fds (sockets, eventfd, …) are not executable.
     let (loc, disp_path) = match resolve_at(dirfd, Some(path.as_str()), flags)? {
         ResolveAtResult::File(loc) => {
+            if flags & AT_SYMLINK_NOFOLLOW != 0 && loc.node_type() == axfs_ng_vfs::NodeType::Symlink
+            {
+                return Err(StarryError::FilesystemLoop);
+            }
             let disp = loc.absolute_path().map(|p| p.to_string()).unwrap_or(path);
             (loc, disp)
         }

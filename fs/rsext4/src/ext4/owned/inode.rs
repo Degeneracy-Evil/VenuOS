@@ -88,8 +88,11 @@ pub struct InodeInfo {
     pub size: u64,
     pub blocks: u64,
     pub atime: u32,
+    pub atime_nsec: u32,
     pub ctime: u32,
+    pub ctime_nsec: u32,
     pub mtime: u32,
+    pub mtime_nsec: u32,
     pub btime: u32,
     /// Persistent ext4 change attribute used to invalidate directory state.
     pub change_attribute: u64,

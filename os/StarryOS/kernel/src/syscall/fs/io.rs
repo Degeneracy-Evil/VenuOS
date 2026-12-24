@@ -986,7 +986,20 @@ pub fn sys_copy_file_range(
         SendFile::Direct(get_file_like(fd_out)?)
     };
 
-    do_send(current, src, dst, len, false).map(|n: usize| n as isize)
+    let copied = do_send(current, src, dst, len, false)?;
+    if copied != 0 {
+        // Both descriptors may stay open after a copy. Publish the
+        // timestamps now, including positional copies through write_at.
+        let now = ax_runtime::hal::time::wall_time();
+        let _ = file_out
+            .inner()
+            .location()
+            .update_metadata(axfs_ng_vfs::MetadataUpdate {
+                mtime: Some(now),
+                ..Default::default()
+            });
+    }
+    Ok(copied as isize)
 }
 
 pub fn sys_splice(

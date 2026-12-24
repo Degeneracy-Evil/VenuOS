@@ -25,8 +25,8 @@ fn metadata_owner_and_times_remain_durable_after_explicit_sync() {
     let update = MetadataUpdate {
         mode: Some(NodePermission::from_bits_truncate(0o640)),
         owner: Some((123_456, 234_567)),
-        atime: Some(Duration::from_secs(123)),
-        mtime: Some(Duration::from_secs(456)),
+        atime: Some(Duration::new(123, 123456789)),
+        mtime: Some(Duration::new(456, 987654321)),
         ..Default::default()
     };
 

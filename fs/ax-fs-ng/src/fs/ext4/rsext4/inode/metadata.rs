@@ -35,9 +35,9 @@ impl NodeOps for Inode {
                 .device_number
                 .map(|device| DeviceId::new(device.major(), device.minor()))
                 .unwrap_or_default(),
-            atime: core::time::Duration::from_secs(u64::from(inode.atime)),
-            mtime: core::time::Duration::from_secs(u64::from(inode.mtime)),
-            ctime: core::time::Duration::from_secs(u64::from(inode.ctime)),
+            atime: core::time::Duration::new(u64::from(inode.atime), inode.atime_nsec),
+            mtime: core::time::Duration::new(u64::from(inode.mtime), inode.mtime_nsec),
+            ctime: core::time::Duration::new(u64::from(inode.ctime), inode.ctime_nsec),
         })
     }
 

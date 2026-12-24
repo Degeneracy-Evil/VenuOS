@@ -1136,10 +1136,54 @@ impl SimpleDirOps for ThreadFdInfoDir {
 
         // Linux exposes these fields for pidfds. systemd uses `Pid:` to recover
         // the child PID after pidfd_spawn(), with `NSpid:` as a namespace-aware
-        // fallback. Other descriptor kinds still have an fdinfo entry, even
-        // though StarryOS does not yet expose their type-specific fields.
+        // fallback. Resolve other descriptors at read time so opening an
+        // fdinfo entry does not keep a pipe endpoint or file alive.
         let Some(identity) = pidfd else {
-            return Ok(SimpleFile::new_regular(fs, || Ok(Vec::new())).into());
+            let target = self.task.clone();
+            return Ok(SimpleFile::new_regular(fs, move || {
+                use linux_raw_sys::general::{FASYNC, O_APPEND, O_CLOEXEC, O_NONBLOCK};
+                let task = require_proc_task(&target)?;
+                let table = task.as_thread().clone_scope_item(&FD_TABLE);
+                let (file, cloexec) = {
+                    let table = table.read();
+                    let desc = table.get(fd as _).ok_or(VfsError::NotFound)?;
+                    (desc.inner.clone(), desc.cloexec)
+                };
+                let mut flags = file.open_flags() & !(O_CLOEXEC | O_APPEND | O_NONBLOCK | FASYNC);
+                for (active, bit) in [
+                    (cloexec, O_CLOEXEC),
+                    (file.append(), O_APPEND),
+                    (file.nonblocking(), O_NONBLOCK),
+                    (file.async_mode(), FASYNC),
+                ] {
+                    if active {
+                        flags |= bit;
+                    }
+                }
+                let (pos, loc) = if let Some(f) = file.downcast_ref::<crate::file::File>() {
+                    (
+                        f.inner().position().unwrap_or(0),
+                        Some(f.inner().location()),
+                    )
+                } else if let Some(dir) = file.downcast_ref::<crate::file::Directory>() {
+                    (
+                        dir.position.lock().cursor.offset() as u64,
+                        Some(dir.inner()),
+                    )
+                } else {
+                    (0, None)
+                };
+                let mut info = format!("pos:\t{pos}\nflags:\t0{flags:o}\n");
+                if let Some(loc) = loc {
+                    info.push_str(&format!(
+                        "mnt_id:\t{}\nino:\t{}\n",
+                        loc.mountpoint().mount_id(),
+                        loc.inode()
+                    ));
+                }
+                Ok(info.into_bytes())
+            })
+            .into());
         };
 
         Ok(SimpleFile::new_regular(fs, move || {

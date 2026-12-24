@@ -10,7 +10,6 @@ use core::{
     borrow::Borrow,
     cmp::Ordering,
     sync::atomic::{AtomicU64, Ordering as AtomicOrdering},
-    time::Duration,
 };
 
 use axfs_ng_vfs::{
@@ -375,6 +374,7 @@ impl Inode {
         let mut inodes = fs.inodes.lock_irqsave();
         let entry = inodes.vacant_entry();
         let ino = entry.key() as u64 + 1;
+        let now = crate::os::wall_time();
         let metadata = Metadata {
             device: 0,
             inode: ino,
@@ -389,9 +389,9 @@ impl Inode {
             block_size: 4096,
             blocks: 0,
             rdev: DeviceId::default(),
-            atime: Duration::default(),
-            mtime: Duration::default(),
-            ctime: Duration::default(),
+            atime: now,
+            mtime: now,
+            ctime: now,
         };
         let content = match node_type {
             NodeType::Directory => NodeContent::Dir(DirContent::default()),
@@ -605,6 +605,7 @@ impl NodeOps for MemoryNode {
         if let Some(mtime) = update.mtime {
             metadata.mtime = mtime;
         }
+        metadata.ctime = crate::os::wall_time();
         Ok(())
     }
 
@@ -654,6 +655,12 @@ impl FileNodeOps for MemoryNode {
         let old_len = file.length.load(AtomicOrdering::Acquire);
         self.fs.resize_usage(old_len, len)?;
         file.length.store(len, AtomicOrdering::Release);
+        if len != old_len {
+            let now = crate::os::wall_time();
+            let mut metadata = self.inode.metadata.lock_irqsave();
+            metadata.mtime = now;
+            metadata.ctime = now;
+        }
         Ok(())
     }
 
