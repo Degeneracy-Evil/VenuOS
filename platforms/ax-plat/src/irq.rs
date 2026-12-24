@@ -101,6 +101,13 @@ struct PlatIrqOps;
 impl IrqOps for PlatIrqOps {
     type LocalIrqState = usize;
 
+    // Host unit tests run in process context without a kernel CPU-local area.
+    #[cfg(test)]
+    fn current_cpu(&self) -> CpuId {
+        CpuId(0)
+    }
+
+    #[cfg(not(test))]
     fn current_cpu(&self) -> CpuId {
         CpuId(crate::percpu::this_cpu_id())
     }
@@ -109,6 +116,12 @@ impl IrqOps for PlatIrqOps {
         is_cpu_online(cpu.0)
     }
 
+    #[cfg(test)]
+    fn in_irq_context(&self) -> bool {
+        false
+    }
+
+    #[cfg(not(test))]
     fn in_irq_context(&self) -> bool {
         crate::irq::in_irq_context()
     }
@@ -421,15 +434,18 @@ pub trait IrqIf {
 #[cfg(test)]
 mod tests {
     use core::{
-        cell::RefCell,
+        cell::{Cell, RefCell},
         sync::atomic::{AtomicUsize, Ordering},
     };
 
     use super::*;
     use crate::impl_plat_interface;
 
-    static ENABLE_CALLS: AtomicUsize = AtomicUsize::new(0);
-    static FAIL_ENABLE: AtomicUsize = AtomicUsize::new(0);
+    // Global lines are programmed synchronously by the requesting thread.
+    std::thread_local! {
+        static ENABLE_CALLS: Cell<usize> = const { Cell::new(0) };
+        static FAIL_ENABLE: Cell<bool> = const { Cell::new(false) };
+    }
     static FAIL_SEND_IPI: AtomicUsize = AtomicUsize::new(0);
 
     struct TestContextOps;
@@ -468,10 +484,13 @@ mod tests {
             Ok(())
         }
 
-        fn set_enable(_irq: IrqId, _enabled: bool) -> Result<(), IrqError> {
-            ENABLE_CALLS.fetch_add(1, Ordering::Relaxed);
-            if FAIL_ENABLE.load(Ordering::Relaxed) != 0 {
-                return Err(IrqError::Controller);
+        fn set_enable(_irq: IrqId, enabled: bool) -> Result<(), IrqError> {
+            // Registration masks the line before inserting the action.
+            if enabled {
+                ENABLE_CALLS.set(ENABLE_CALLS.get() + 1);
+                if FAIL_ENABLE.get() {
+                    return Err(IrqError::Controller);
+                }
             }
             Ok(())
         }
@@ -540,11 +559,11 @@ mod tests {
         let irq = IrqId::new(IrqDomainId(0xff), HwIrq(1));
         let request = IrqRequest::new(|_| IrqReturn::Handled).auto_enable(AutoEnable::No);
 
-        ENABLE_CALLS.store(0, Ordering::Relaxed);
+        ENABLE_CALLS.set(0);
         let handle = request_irq(irq, request).unwrap();
 
-        assert_eq!(ENABLE_CALLS.load(Ordering::Relaxed), 0);
-        assert_eq!(irq_status(handle).unwrap().action_enabled, false);
+        assert_eq!(ENABLE_CALLS.get(), 0);
+        assert!(!irq_status(handle).unwrap().action_enabled);
 
         free_irq(handle).unwrap();
     }
@@ -554,16 +573,17 @@ mod tests {
         let irq = IrqId::new(IrqDomainId(0xff), HwIrq(2));
         let request = || IrqRequest::new(|_| IrqReturn::Handled);
 
-        ENABLE_CALLS.store(0, Ordering::Relaxed);
-        FAIL_ENABLE.store(1, Ordering::Relaxed);
+        ENABLE_CALLS.set(0);
+        FAIL_ENABLE.set(true);
         let err = request_irq(irq, request()).unwrap_err();
 
         assert_eq!(err, IrqError::Controller);
-        assert_eq!(ENABLE_CALLS.load(Ordering::Relaxed), 1);
+        assert_eq!(ENABLE_CALLS.get(), 1);
 
-        FAIL_ENABLE.store(0, Ordering::Relaxed);
+        FAIL_ENABLE.set(false);
         let handle = request_irq(irq, request()).unwrap();
-        assert_eq!(irq_status(handle).unwrap().action_enabled, true);
+        assert_eq!(ENABLE_CALLS.get(), 2);
+        assert!(irq_status(handle).unwrap().action_enabled);
 
         free_irq(handle).unwrap();
     }
