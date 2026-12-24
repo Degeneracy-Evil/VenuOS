@@ -12,7 +12,7 @@ use venuos_fault_metrics::{Stage, Timer};
 use super::{ptrace::PTRACE_EVENT_STOP, wait_scan::WaitCandidateScan};
 use crate::{
     Errno, StarryError, StarryResult,
-    file::{PidFd, get_file_like},
+    file::{FileLike, PidFd, get_file_like},
     mm::{VmMutPtr, VmPtr},
     syscall::resources::write_rusage,
     task::{
@@ -63,7 +63,10 @@ enum WaitTarget {
     /// Wait for children in one exact process-group generation.
     Group(Arc<ProcessGroup>),
     /// Wait for the exact generation referenced by a pidfd.
-    PidFd(Arc<PidIdentity>),
+    PidFd {
+        identity: Arc<PidIdentity>,
+        nonblocking: bool,
+    },
 }
 
 enum WaitSelector {
@@ -143,7 +146,7 @@ impl WaitTarget {
             WaitTarget::Any => true,
             WaitTarget::Identity(identity) => identity.matches_process(child),
             WaitTarget::Group(group) => Arc::ptr_eq(group, &child.group()),
-            WaitTarget::PidFd(identity) => identity.matches_process(child),
+            WaitTarget::PidFd { identity, .. } => identity.matches_process(child),
         }
     }
 
@@ -160,7 +163,7 @@ impl WaitTarget {
             {
                 Some(TidNumber::from(identity.root_number()))
             }
-            WaitTarget::PidFd(identity) => Some(TidNumber::from(identity.root_number())),
+            WaitTarget::PidFd { identity, .. } => Some(TidNumber::from(identity.root_number())),
             _ => None,
         }
     }
@@ -191,7 +194,10 @@ fn waitid_pidfd_target(fd: i32) -> StarryResult<WaitTarget> {
     let pidfd = get_file_like(fd)?
         .downcast_arc::<PidFd>()
         .map_err(|_| StarryError::BadFileDescriptor)?;
-    Ok(WaitTarget::PidFd(pidfd.identity()))
+    Ok(WaitTarget::PidFd {
+        identity: pidfd.identity(),
+        nonblocking: pidfd.nonblocking(),
+    })
 }
 fn stopped_wait_signo(stop: PtraceWaitStop) -> i32 {
     let event = stop.event;
@@ -300,7 +306,7 @@ fn waitable_processes(
     filter: WaitChildFilter,
 ) -> Vec<Arc<Process>> {
     let mut candidates = match target {
-        WaitTarget::Identity(identity) | WaitTarget::PidFd(identity) => {
+        WaitTarget::Identity(identity) | WaitTarget::PidFd { identity, .. } => {
             // The relation table is keyed by root PID. Check identity after
             // dropping its lock to reject PID reuse and keep lock ordering.
             let child = proc.children.lock().child(identity.root_number());
@@ -675,6 +681,15 @@ pub fn sys_waitid(
                 infop.cast::<SignalInfo>().vm_write(current, zeroed)?;
             }
             Ok(Some(0))
+        } else if matches!(
+            target,
+            WaitTarget::PidFd {
+                nonblocking: true,
+                ..
+            }
+        ) {
+            // Explicit WNOHANG takes precedence and returns a zeroed siginfo.
+            Err(StarryError::WouldBlock)
         } else {
             Ok(None)
         }
