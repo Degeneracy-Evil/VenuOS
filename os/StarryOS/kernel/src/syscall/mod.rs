@@ -931,7 +931,12 @@ pub fn handle_syscall(
             uctx.arg3() as _,
             uctx.arg4() as _,
         ),
-        Sysno::open_by_handle_at => Err(StarryError::OperationNotSupported),
+        Sysno::open_by_handle_at => sys_open_by_handle_at(
+            current,
+            uctx.arg0() as _,
+            uctx.arg1() as _,
+            uctx.arg2() as _,
+        ),
 
         // mm
         Sysno::brk => sys_brk(current, uctx.arg0() as _),

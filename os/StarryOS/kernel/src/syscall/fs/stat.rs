@@ -22,7 +22,7 @@ use crate::{
 
 const FILE_HANDLE_BYTES: usize = size_of::<u64>() * 2;
 
-const FILE_HANDLE_TYPE_DEV_INO: i32 = 1;
+const FILE_HANDLE_TYPE_GENERATION_INO: i32 = 1;
 
 const MS_NOSUID: u32 = 1 << 1;
 
@@ -602,6 +602,45 @@ fn write_statfs(
     user.write_field(current, offset_of!(statfs, f_spare), value.f_spare)
 }
 
+pub fn sys_open_by_handle_at(
+    current: &crate::task::UserTaskRef,
+    mount_fd: c_int,
+    handle: *const FileHandleHeader,
+    flags: u32,
+) -> StarryResult<isize> {
+    let thread = current.as_thread();
+    if !thread.cred().has_cap(CAP_DAC_READ_SEARCH)
+        || !thread.proc_data.namespace_snapshot().in_initial_user_ns()
+    {
+        return Err(StarryError::OperationNotPermitted);
+    }
+    let mount = if mount_fd == linux_raw_sys::general::AT_FDCWD {
+        ax_fs_ng::vfs::current_fs_context()
+            .lock()
+            .current_dir()
+            .clone()
+    } else {
+        resolve_fd(mount_fd)?.into_file().ok_or(Errno::ESTALE)?
+    };
+    let header = handle.vm_read(current)?;
+    if !(1..=128).contains(&header.handle_bytes) {
+        return Err(StarryError::InvalidInput);
+    }
+    if header.handle_type != FILE_HANDLE_TYPE_GENERATION_INO
+        || header.handle_bytes as usize != FILE_HANDLE_BYTES
+    {
+        return Err(Errno::ESTALE.into());
+    }
+    let data = (handle as usize)
+        .checked_add(size_of::<FileHandleHeader>())
+        .ok_or(StarryError::BadAddress)?;
+    let bytes = (data as *const [u8; FILE_HANDLE_BYTES]).vm_read(current)?;
+    let generation = u64::from_ne_bytes(bytes[..8].try_into().unwrap());
+    let inode = u64::from_ne_bytes(bytes[8..].try_into().unwrap());
+    let loc = Location::from_export(mount.mountpoint(), generation, inode).ok_or(Errno::ESTALE)?;
+    super::fd_ops::open_export(current, loc, flags)
+}
+
 pub fn sys_name_to_handle_at(
     current: &crate::task::UserTaskRef,
     dirfd: c_int,
@@ -634,26 +673,28 @@ pub fn sys_name_to_handle_at(
     let header_ptr = UserPtr::<FileHandleHeader>::from(handle);
     let mut header = header_ptr.read(current)?;
     let capacity = header.handle_bytes as usize;
+    if capacity > 128 {
+        return Err(StarryError::InvalidInput);
+    }
+    let resolved_mount_id = c_int::try_from(loc.mountpoint().mount_id())
+        .map_err(|_| StarryError::from(Errno::EOVERFLOW))?;
+    (mount_id as *mut c_int).vm_write(current, resolved_mount_id)?;
     header.handle_bytes = FILE_HANDLE_BYTES as u32;
-    handle.vm_write(current, header)?;
     if capacity < FILE_HANDLE_BYTES {
         header_ptr.write(current, header)?;
         return Err(crate::StarryError::from(crate::Errno::EOVERFLOW));
     }
 
-    header.handle_type = FILE_HANDLE_TYPE_DEV_INO;
+    header.handle_type = FILE_HANDLE_TYPE_GENERATION_INO;
     header_ptr.write(current, header)?;
     let mut bytes = [0u8; FILE_HANDLE_BYTES];
-    bytes[..size_of::<u64>()].copy_from_slice(&stat.device.to_ne_bytes());
+    bytes[..size_of::<u64>()].copy_from_slice(&loc.export_generation().to_ne_bytes());
     bytes[size_of::<u64>()..].copy_from_slice(&stat.inode.to_ne_bytes());
     let data_ptr = (handle as usize)
         .checked_add(size_of::<FileHandleHeader>())
         .ok_or(crate::StarryError::InvalidInput)? as *mut u8;
     UserPtr::<u8>::from(data_ptr).write_slice(current, &bytes)?;
 
-    let resolved_mount_id = c_int::try_from(loc.mountpoint().mount_id())
-        .map_err(|_| StarryError::from(Errno::EOVERFLOW))?;
-    (mount_id as *mut c_int).vm_write(current, resolved_mount_id)?;
     Ok(0)
 }
 

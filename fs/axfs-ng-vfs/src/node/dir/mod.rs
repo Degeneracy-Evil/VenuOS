@@ -504,6 +504,9 @@ impl DirNode {
             let mut source_data = source.user_data();
             mem::take(source_data.deref_mut())
         };
+        if let Some(export) = user_data.get::<super::export::Export>() {
+            export.rebind(destination);
+        }
         *destination.user_data().deref_mut() = user_data;
         if let (Ok(source_dir), Ok(destination_dir)) = (source.as_dir(), destination.as_dir()) {
             // Child entries retain parent references and must be looked up

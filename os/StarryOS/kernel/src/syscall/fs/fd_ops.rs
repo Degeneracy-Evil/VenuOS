@@ -505,6 +505,28 @@ fn notify_open(result: &OpenResult, flags: u32, created: bool) {
     }
 }
 
+pub(super) fn open_export(
+    current: &crate::task::UserTaskRef,
+    loc: Location,
+    flags: u32,
+) -> StarryResult<isize> {
+    if flags & (O_CREAT | O_EXCL) != 0
+        || flags & O_TMPFILE == O_TMPFILE
+        || flags & O_ACCMODE == O_ACCMODE
+    {
+        return Err(StarryError::InvalidInput);
+    }
+    if loc.node_type() == NodeType::Symlink && flags & O_PATH == 0 {
+        return Err(StarryError::FilesystemLoop);
+    }
+    let cred = current.as_thread().cred();
+    let options = flags_to_options(flags as i32, 0, (cred.fsuid, cred.fsgid));
+    let result = options.open_loc_with_credentials(loc, &mutation_credentials(&cred))?;
+    notify_open(&result, flags, false);
+    let ns = mount_table_namespace(current, &result);
+    add_to_fd(current, result, flags, ns).map(|fd| fd as isize)
+}
+
 /// Open or create a file.
 /// fd: file descriptor
 /// filename: file path to be opened or created

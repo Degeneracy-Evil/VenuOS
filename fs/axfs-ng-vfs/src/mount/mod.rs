@@ -942,6 +942,18 @@ impl Location {
         self.entry.ptr_eq(&self.mountpoint.root)
     }
 
+    /// An append-only directory accepts new entries but protects existing
+    /// names. Regular files accept only atomic append operations.
+    pub fn check_inode_mutation(&self, append: bool) -> VfsResult<()> {
+        use crate::InodeAttributes as Attr;
+        if let Some(flags) = self.entry.inode_attributes()?
+            && (flags.contains(Attr::IMMUTABLE) || (!append && flags.contains(Attr::APPEND_ONLY)))
+        {
+            return Err(VfsError::OperationNotPermitted);
+        }
+        Ok(())
+    }
+
     pub fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()> {
         if self.is_readonly() {
             return Err(VfsError::ReadOnlyFilesystem);
@@ -953,6 +965,7 @@ impl Location {
         if self.is_readonly() {
             return Err(VfsError::ReadOnlyFilesystem);
         }
+        self.check_inode_mutation(false)?;
         self.entry.set_xattr(name, value, mode)
     }
 
@@ -960,6 +973,7 @@ impl Location {
         if self.is_readonly() {
             return Err(VfsError::ReadOnlyFilesystem);
         }
+        self.check_inode_mutation(false)?;
         self.entry.remove_xattr(name)
     }
 
