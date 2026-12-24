@@ -35,6 +35,16 @@ const SOCK_MAX: u32 = 11;
 
 const SOCK_FLAGS_MASK: u32 = O_NONBLOCK | O_CLOEXEC;
 
+fn network_namespace_id(current: &crate::task::UserTaskRef) -> u64 {
+    current
+        .as_thread()
+        .proc_data
+        .namespace_snapshot()
+        .net_ns
+        .lock_irqsave()
+        .ns_id
+}
+
 pub fn sys_socket(
     current: &crate::task::UserTaskRef,
     domain: u32,
@@ -92,10 +102,16 @@ pub fn sys_socket(
             }
             UdpSocket::new().into()
         }
-        (AF_UNIX, SOCK_STREAM) => UnixSocket::new(StreamTransport::new(unix_credentials)).into(),
-        (AF_UNIX, SOCK_DGRAM) => UnixSocket::new(DgramTransport::new(unix_credentials)).into(),
+        (AF_UNIX, SOCK_STREAM) => UnixSocket::new(StreamTransport::new(unix_credentials))
+            .in_network_namespace(network_namespace_id(current))
+            .into(),
+        (AF_UNIX, SOCK_DGRAM) => UnixSocket::new(DgramTransport::new(unix_credentials))
+            .in_network_namespace(network_namespace_id(current))
+            .into(),
         (AF_UNIX, SOCK_SEQPACKET) => {
-            UnixSocket::new(DgramTransport::new_seqpacket(unix_credentials)).into()
+            UnixSocket::new(DgramTransport::new_seqpacket(unix_credentials))
+                .in_network_namespace(network_namespace_id(current))
+                .into()
         }
         (AF_NETLINK, SOCK_RAW) | (AF_NETLINK, SOCK_DGRAM) => {
             match proto {
@@ -384,8 +400,9 @@ pub fn sys_socketpair(
                     return Err(StarryError::from(Errno::ESOCKTNOSUPPORT));
                 }
             };
-            let sock1 = Socket::new(sock1.into(), AF_UNIX);
-            let sock2 = Socket::new(sock2.into(), AF_UNIX);
+            let id = network_namespace_id(current);
+            let sock1 = Socket::new(sock1.in_network_namespace(id).into(), AF_UNIX);
+            let sock2 = Socket::new(sock2.in_network_namespace(id).into(), AF_UNIX);
 
             if raw_ty & O_NONBLOCK != 0 {
                 sock1.set_nonblocking(true)?;

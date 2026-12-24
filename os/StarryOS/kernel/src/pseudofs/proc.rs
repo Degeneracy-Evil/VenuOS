@@ -469,7 +469,10 @@ fn render_proc_net_arp() -> String {
 }
 
 fn render_proc_net_dev() -> String {
-    let stats = ax_net::net_dev_stats();
+    let mut stats = ax_net::net_dev_stats();
+    if !crate::file::net::in_root_net_ns() {
+        stats.retain(|dev| dev.name == "lo");
+    }
     render_proc_net_dev_from_stats(&stats)
 }
 

@@ -332,21 +332,35 @@ fn allocate_socket_staging(len: usize) -> StarryResult<Vec<u8>> {
 /// also invoked outside syscall dispatch. A future network-namespace ownership
 /// refactor should attach the namespace to each socket, as Linux does, instead
 /// of extending a syscall task capability into the portable socket layer.
-pub(super) fn in_root_net_ns() -> bool {
+pub(crate) fn in_root_net_ns() -> bool {
     let current = current_user_task();
     let namespace = current.as_thread().proc_data.namespace_snapshot();
     namespace.net_ns.lock_irqsave().ns_id == 0
 }
 
-pub(super) fn visible_interfaces() -> impl Iterator<Item = InterfaceInfo> {
-    ax_net::interfaces()
-        .into_iter()
-        .filter(|info| in_root_net_ns() || info.kind == InterfaceKind::Loopback)
+fn visible_interface(mut info: InterfaceInfo) -> Option<InterfaceInfo> {
+    let task = current_user_task();
+    let snapshot = task.as_thread().proc_data.namespace_snapshot();
+    let ns = snapshot.net_ns.lock_irqsave();
+    if info.kind == InterfaceKind::Loopback {
+        info.flags
+            .set(InterfaceFlags::UP | InterfaceFlags::RUNNING, ns.loopback_up);
+        info.mtu = ns.loopback_mtu.unwrap_or(info.mtu);
+    } else if ns.ns_id != 0 {
+        return None;
+    }
+    Some(info)
 }
 
-pub(super) fn visible_interface_by_id(id: InterfaceId) -> StarryResult<InterfaceInfo> {
+pub(crate) fn visible_interfaces() -> impl Iterator<Item = InterfaceInfo> {
+    ax_net::interfaces()
+        .into_iter()
+        .filter_map(visible_interface)
+}
+
+pub(crate) fn visible_interface_by_id(id: InterfaceId) -> StarryResult<InterfaceInfo> {
     ax_net::interface_by_id(id)
-        .filter(|info| in_root_net_ns() || info.kind == InterfaceKind::Loopback)
+        .and_then(visible_interface)
         .ok_or(StarryError::NoSuchDevice)
 }
 
@@ -382,7 +396,7 @@ fn read_ifreq_interface(
 ) -> StarryResult<InterfaceInfo> {
     let name = read_ifreq_name(current, arg)?;
     ax_net::interface_by_name(&name)
-        .filter(|info| in_root_net_ns() || info.kind == InterfaceKind::Loopback)
+        .and_then(visible_interface)
         .ok_or(StarryError::NoSuchDevice)
 }
 
@@ -452,7 +466,15 @@ pub(super) fn device_ioctl(
                 let flags = read_ifreq_flags(current, arg)?;
                 require_net_admin(current)?;
                 let info = read_ifreq_interface(current, arg)?;
-                if info.kind.is_tun_tap() {
+                if info.kind == InterfaceKind::Loopback {
+                    current
+                        .as_thread()
+                        .proc_data
+                        .namespace_snapshot()
+                        .net_ns
+                        .lock_irqsave()
+                        .loopback_up = flags & IFF_UP != 0;
+                } else if info.kind.is_tun_tap() {
                     ax_net::set_interface_up(info.id, flags & IFF_UP != 0)?;
                 } else if flags != linux_flags(&info) {
                     return Err(StarryError::OperationNotSupported);
@@ -466,7 +488,25 @@ pub(super) fn device_ioctl(
                 require_net_admin(current)?;
                 let info = read_ifreq_interface(current, arg)?;
                 let mtu = usize::try_from(mtu).map_err(|_| StarryError::InvalidInput)?;
-                ax_net::set_interface_mtu(info.id, mtu)?;
+                if info.kind == InterfaceKind::Loopback {
+                    if !(68..=65536).contains(&mtu) {
+                        return Err(StarryError::InvalidInput);
+                    }
+                    current
+                        .as_thread()
+                        .proc_data
+                        .namespace_snapshot()
+                        .net_ns
+                        .lock_irqsave()
+                        .loopback_mtu = Some(mtu);
+                } else {
+                    ax_net::set_interface_mtu(info.id, mtu)?;
+                }
+            }
+            SIOCSIFADDR | SIOCSIFNETMASK | SIOCADDRT | SIOCDELRT if !in_root_net_ns() => {
+                // Routing and IPv4 address updates operate on the root stack.
+                require_net_admin(current)?;
+                return Err(StarryError::OperationNotSupported);
             }
             SIOCSIFADDR => {
                 let sockaddr = read_ifreq_sockaddr(current, arg)?;
@@ -586,7 +626,12 @@ pub(super) fn device_ioctl(
 
 /// `dev_ioctl` and `devinet_ioctl` require `CAP_NET_ADMIN` for changes.
 fn require_net_admin(current: &crate::task::UserTaskRef) -> StarryResult<()> {
-    if current.as_thread().cred().has_cap(CAP_NET_ADMIN) {
+    let thread = current.as_thread();
+    let ns = thread.proc_data.namespace_snapshot();
+    let owner = ns.net_ns.lock_irqsave().owner.clone();
+    if thread.cred().has_cap(CAP_NET_ADMIN)
+        && (ns.in_initial_user_ns() || Arc::ptr_eq(&ns.user_ns, &owner))
+    {
         Ok(())
     } else {
         Err(StarryError::OperationNotPermitted)
@@ -715,7 +760,7 @@ fn write_route(current: &crate::task::UserTaskRef, cmd: u32, arg: usize) -> Star
         .ok()
         .filter(|name| !name.contains(':'))
         .and_then(ax_net::interface_by_name)
-        .filter(|info| in_root_net_ns() || info.kind == InterfaceKind::Loopback)
+        .and_then(visible_interface)
         .ok_or(StarryError::NoSuchDevice)?;
 
     let gateway = (family(RT_GATEWAY) == AF_INET as u16 && address(RT_GATEWAY) != [0; 4])
@@ -799,7 +844,7 @@ fn ipv4_broadcast(config: ax_net::Ipv4InterfaceConfig) -> [u8; 4] {
     (ip | !mask).to_be_bytes()
 }
 
-fn linux_flags(info: &InterfaceInfo) -> i16 {
+pub(crate) fn linux_flags(info: &InterfaceInfo) -> i16 {
     let mut flags = 0;
     if info.flags.contains(InterfaceFlags::UP) {
         flags |= IFF_UP;

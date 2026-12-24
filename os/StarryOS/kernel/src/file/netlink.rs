@@ -767,8 +767,7 @@ impl Pollable for NetlinkSocket {
 }
 
 fn link_infos() -> Vec<LinkInfo> {
-    ax_net::interfaces()
-        .into_iter()
+    super::net::visible_interfaces()
         .map(|info| {
             let flags = linux_link_flags(&info);
             let mut address = [0; 6];
@@ -809,8 +808,7 @@ fn link_infos() -> Vec<LinkInfo> {
 }
 
 fn addr_infos() -> Vec<AddrInfo> {
-    ax_net::interfaces()
-        .into_iter()
+    super::net::visible_interfaces()
         .filter_map(|info| {
             let ipv4 = info.ipv4?;
             let local = ipv4.address.address().octets();

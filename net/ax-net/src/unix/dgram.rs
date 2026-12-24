@@ -168,6 +168,7 @@ impl SeqBind {
 
 /// Datagram transport for Unix domain sockets.
 pub struct DgramTransport {
+    pub(super) netns: u64,
     /// Receiver installed when the socket is bound or paired.
     data_rx: RawSpinLock<Option<(async_channel::Receiver<Packet>, Arc<PollSet>)>>,
     /// Direct peer channel for connected datagram sockets.
@@ -201,6 +202,9 @@ pub struct DgramTransport {
     credentials: UnixCredentials,
 }
 impl DgramTransport {
+    pub(super) fn socket_kind(&self) -> u8 {
+        if self.is_seqpacket { 5 } else { 2 }
+    }
     /// Create a new unconnected `SOCK_DGRAM` transport.
     pub fn new(credentials: impl Into<UnixCredentials>) -> Self {
         Self::new_typed(credentials.into(), 2) // SOCK_DGRAM
@@ -226,6 +230,7 @@ impl DgramTransport {
             connected: RawSpinRwLock::new(None),
             local_addr: RawSpinRwLock::new(UnixSocketAddr::Unnamed),
             peeked: RawSpinLock::new(None),
+            netns: 0,
             is_seqpacket: socket_type == 5,
             conn_rx: RawSpinLock::new(None),
             listening: Arc::new(AtomicBool::new(false)),
@@ -250,6 +255,7 @@ impl DgramTransport {
             connected: RawSpinRwLock::new(Some(connected)),
             local_addr: RawSpinRwLock::new(UnixSocketAddr::Unnamed),
             peeked: RawSpinLock::new(None),
+            netns: 0,
             is_seqpacket: socket_type == 5,
             conn_rx: RawSpinLock::new(None),
             listening: Arc::new(AtomicBool::new(false)),
@@ -524,7 +530,7 @@ impl TransportOps for DgramTransport {
 
         let wake_poll = if let Some(addr) = options.to.clone() {
             let addr = addr.into_unix()?;
-            with_slot(&addr, |slot| {
+            with_slot((self.netns, self.socket_kind()), &addr, |slot| {
                 if let Some(bind) = slot.dgram.lock().as_ref() {
                     if bind.receive_credentials.load(Ordering::Acquire)
                         && let Some(credentials) = sender_credentials.clone()

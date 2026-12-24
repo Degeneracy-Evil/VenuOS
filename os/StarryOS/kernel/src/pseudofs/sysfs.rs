@@ -268,19 +268,84 @@ impl SimpleDirOps for DevCharDir {
 // /sys/class
 // ========================================================================
 
+struct NetClassDir(Arc<SimpleFs>);
+
+impl SimpleDirOps for NetClassDir {
+    fn is_cacheable(&self) -> bool {
+        false
+    }
+
+    fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
+        Box::new(crate::file::net::visible_interfaces().map(|dev| Cow::Owned(dev.name)))
+    }
+
+    fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux> {
+        use crate::file::net::{linux_flags, visible_interface_by_id, visible_interfaces};
+        let id = visible_interfaces()
+            .find(|dev| dev.name == name)
+            .ok_or(VfsError::NotFound)?
+            .id;
+        let mut dir = DirMapping::new();
+        for field in [
+            "ifindex",
+            "iflink",
+            "mtu",
+            "flags",
+            "operstate",
+            "type",
+            "address",
+        ] {
+            dir.add(
+                field,
+                SimpleFile::new_regular(self.0.clone(), move || {
+                    let dev = visible_interface_by_id(id).map_err(|_| VfsError::NoSuchDevice)?;
+                    let text = match field {
+                        "ifindex" | "iflink" => format!("{}\n", id.get()),
+                        "mtu" => format!("{}\n", dev.mtu),
+                        "flags" => format!("0x{:x}\n", linux_flags(&dev) as u16),
+                        "operstate" if !dev.flags.contains(ax_net::InterfaceFlags::UP) => {
+                            "down\n".into()
+                        }
+                        "operstate" if dev.kind == ax_net::InterfaceKind::Loopback => {
+                            "unknown\n".into()
+                        }
+                        "operstate" => "up\n".into(),
+                        "type" => match dev.kind {
+                            ax_net::InterfaceKind::Loopback => "772\n".into(),
+                            ax_net::InterfaceKind::Tun => "65534\n".into(),
+                            _ => "1\n".into(),
+                        },
+                        "address" => {
+                            let [a, b, c, d, e, f] = dev.mac.map_or([0; 6], |mac| mac.0);
+                            format!("{a:02x}:{b:02x}:{c:02x}:{d:02x}:{e:02x}:{f:02x}\n")
+                        }
+                        _ => return Err(VfsError::NotFound),
+                    };
+                    Ok(text)
+                }),
+            );
+        }
+        Ok(NodeOpsMux::Dir(SimpleDir::new_maker(
+            self.0.clone(),
+            Arc::new(dir),
+        )))
+    }
+}
+
 struct ClassDir {
     fs: Arc<SimpleFs>,
 }
 
 impl SimpleDirOps for ClassDir {
     fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
-                let names: &'static [&'static str] = &["drm", "graphics", "input", "pwm"];
+        let names: &'static [&'static str] = &["drm", "graphics", "input", "net", "pwm"];
         Box::new(names.iter().copied().map(Cow::Borrowed))
     }
 
     fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux> {
         let fs = self.fs.clone();
         Ok(NodeOpsMux::Dir(match name {
+            "net" => SimpleDir::new_maker(fs.clone(), Arc::new(NetClassDir(fs))),
             "drm" => {
                 let names = if gpu_present() { &["card0", "renderD128"][..] } else { &[] };
                 SimpleDir::new_maker(fs.clone(), Arc::new(ClassSubsystemDir::new(fs, "drm", names)))

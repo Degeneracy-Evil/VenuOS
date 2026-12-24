@@ -14,7 +14,7 @@ pub mod io_uring;
 pub mod ion;
 pub mod memfd;
 mod mount_table;
-mod net;
+pub(crate) mod net;
 pub mod netlink;
 mod nsfd;
 mod packet;

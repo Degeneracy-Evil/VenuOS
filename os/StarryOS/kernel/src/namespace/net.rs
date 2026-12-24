@@ -17,6 +17,8 @@ pub struct NetNamespace {
     pub(crate) all_tag: i32,
     pub(crate) default_tag: i32,
     pub(crate) loopback_tag: i32,
+    pub(crate) loopback_up: bool,
+    pub(crate) loopback_mtu: Option<usize>,
 }
 
 impl NetNamespace {
@@ -26,12 +28,17 @@ impl NetNamespace {
             all_tag: 0,
             default_tag: 0,
             loopback_tag: 0,
+            loopback_up: true,
+            loopback_mtu: None,
             ns_id: NEXT_NET_NS_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
         }
     }
 
     pub fn clone_ns(&self) -> Self {
         // Each new netns creates its own loopback device with fresh defaults.
-        Self::new_root()
+        Self {
+            loopback_up: false,
+            ..Self::new_root()
+        }
     }
 }

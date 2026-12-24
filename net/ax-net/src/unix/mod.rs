@@ -155,23 +155,27 @@ pub struct BindSlot {
     seqpacket: RawSpinLock<Option<dgram::SeqBind>>,
 }
 
-static ABSTRACT_BINDS: LazyLock<RawSpinLock<HashMap<Arc<[u8]>, BindSlot>>> =
+// Pathname sockets use the caller's filesystem. Abstract names instead
+// belong to the creating socket's network namespace and socket type.
+type AbstractKey = (u64, u8, Arc<[u8]>);
+static ABSTRACT_BINDS: LazyLock<RawSpinLock<HashMap<AbstractKey, Arc<BindSlot>>>> =
     LazyLock::new(|| RawSpinLock::new(HashMap::new()));
 
 /// Resolves an existing bind slot and runs `f` with it.
-pub(crate) fn with_slot<R>(
+fn with_slot<R>(
+    scope: (u64, u8),
     addr: &UnixSocketAddr,
     f: impl FnOnce(&BindSlot) -> NetResult<R>,
 ) -> NetResult<R> {
     match addr {
         UnixSocketAddr::Unnamed => Err(NetError::InvalidInput),
         UnixSocketAddr::Abstract(name) => {
-            let binds = ABSTRACT_BINDS.lock();
-            if let Some(slot) = binds.get(name) {
-                f(slot)
-            } else {
-                Err(NetError::NotFound)
-            }
+            let slot = ABSTRACT_BINDS
+                .lock()
+                .get(&(scope.0, scope.1, name.clone()))
+                .cloned()
+                .ok_or(NetError::ConnectionRefused)?;
+            f(&slot)
         }
         UnixSocketAddr::Path(path) => namespace::with_namespace(|ns| {
             let slot = ns.resolve(path.as_ref())?;
@@ -181,14 +185,22 @@ pub(crate) fn with_slot<R>(
 }
 /// Resolves or creates a bind slot and runs `f` with it.
 fn with_slot_or_insert<R>(
+    scope: (u64, u8),
     addr: &UnixSocketAddr,
     f: impl FnOnce(&BindSlot) -> NetResult<R>,
 ) -> NetResult<R> {
     match addr {
         UnixSocketAddr::Unnamed => Err(NetError::InvalidInput),
         UnixSocketAddr::Abstract(name) => {
+            let slot = Arc::new(BindSlot::default());
             let mut binds = ABSTRACT_BINDS.lock();
-            f(binds.entry(name.clone()).or_default())
+            let key = (scope.0, scope.1, name.clone());
+            if binds.contains_key(&key) {
+                return Err(NetError::AddrInUse);
+            }
+            let result = f(&slot)?;
+            binds.insert(key, slot);
+            Ok(result)
         }
         UnixSocketAddr::Path(path) => namespace::with_namespace(|ns| {
             let slot = ns.bind(path.as_ref())?;
@@ -199,6 +211,7 @@ fn with_slot_or_insert<R>(
 
 /// A Unix domain socket.
 pub struct UnixSocket {
+    netns: u64,
     /// Concrete stream or datagram transport.
     transport: Transport,
     /// Serializes bind, including filesystem namespace creation which may sleep.
@@ -216,6 +229,7 @@ impl UnixSocket {
     /// Create a new Unix socket with the given transport.
     pub fn new(transport: impl Into<Transport>) -> Self {
         Self {
+            netns: 0,
             transport: transport.into(),
             local_addr: Mutex::new(UnixSocketAddr::Unnamed),
             remote_addr: Mutex::new(None),
@@ -226,11 +240,35 @@ impl UnixSocket {
     /// Create one endpoint of an already-connected anonymous socket pair.
     pub fn new_connected(transport: impl Into<Transport>) -> Self {
         Self {
+            netns: 0,
             transport: transport.into(),
             local_addr: Mutex::new(UnixSocketAddr::Unnamed),
             remote_addr: Mutex::new(Some(UnixSocketAddr::Unnamed)),
             owns_bind: AtomicBool::new(false),
         }
+    }
+
+    /// Select the namespace before publication. Passing a descriptor or
+    /// changing the caller's namespace does not change this association.
+    pub fn in_network_namespace(mut self, id: u64) -> Self {
+        if self.owns_bind.load(Ordering::Acquire) {
+            return self;
+        }
+        self.netns = id;
+        if let Transport::Dgram(dgram) = &mut self.transport {
+            dgram.netns = id;
+        }
+        self
+    }
+
+    fn scope(&self) -> (u64, u8) {
+        (
+            self.netns,
+            match &self.transport {
+                Transport::Stream(_) => 1,
+                Transport::Dgram(dgram) => dgram.socket_kind(),
+            },
+        )
     }
 
     fn write_connected_peer_address(&self, from: Option<&mut SocketAddrEx>) {
@@ -255,7 +293,9 @@ impl SocketOps for UnixSocket {
         let local_addr = local_addr.into_unix()?;
         let mut guard = self.local_addr.lock();
         if matches!(&*guard, UnixSocketAddr::Unnamed) {
-            with_slot_or_insert(&local_addr, |slot| self.transport.bind(slot, &local_addr))?;
+            with_slot_or_insert(self.scope(), &local_addr, |slot| {
+                self.transport.bind(slot, &local_addr)
+            })?;
             *guard = local_addr;
             self.owns_bind.store(true, Ordering::Release);
         } else {
@@ -272,7 +312,7 @@ impl SocketOps for UnixSocket {
             if guard.is_some() {
                 return Err(NetError::InvalidInput);
             }
-            let accept_poll = with_slot(&remote_addr, |slot| {
+            let accept_poll = with_slot(self.scope(), &remote_addr, |slot| {
                 self.transport.connect(slot, &local_addr)
             })?;
             *guard = Some(remote_addr);
@@ -293,11 +333,13 @@ impl SocketOps for UnixSocket {
     fn try_accept(&self) -> NetResult<Socket> {
         let (transport, peer_addr) = self.transport.try_accept()?;
         Ok(Self {
+            netns: self.netns,
             transport,
             local_addr: Mutex::new(self.local_addr.lock().clone()),
             remote_addr: Mutex::new(Some(peer_addr)),
             owns_bind: AtomicBool::new(false),
         }
+        .in_network_namespace(self.netns)
         .into())
     }
 
@@ -341,12 +383,13 @@ impl Drop for UnixSocket {
         if !self.owns_bind.load(Ordering::Acquire) {
             return;
         }
+        let (id, kind) = self.scope();
         let UnixSocketAddr::Abstract(name) = self.local_addr.get_mut() else {
             // Pathname socket nodes persist after close and are removed only by
             // an explicit filesystem unlink, matching Linux.
             return;
         };
-        let removed = ABSTRACT_BINDS.lock().remove(name);
+        let removed = ABSTRACT_BINDS.lock().remove(&(id, kind, name.clone()));
         drop(removed);
     }
 }
