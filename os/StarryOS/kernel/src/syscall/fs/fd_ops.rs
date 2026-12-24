@@ -917,7 +917,11 @@ pub fn sys_fcntl(
                 pipe.set_packet_mode(arg & O_DIRECT as usize != 0);
             }
             if async_mode_changed {
-                f.set_async_mode(async_mode)?;
+                if let Some(pipe) = f.downcast_ref::<Pipe>() {
+                    pipe.configure_async(async_mode.then_some(fd));
+                } else {
+                    f.set_async_mode(async_mode)?;
+                }
             }
             Ok(0)
         }
@@ -1004,13 +1008,24 @@ pub fn sys_fcntl(
             }
             Ok(0)
         }
-        // Advisory fcntl commands with no per-fd state in StarryOS, reported as
-        // no-op success to match common Linux feature-detection usage:
-        // F_SETSIG (10) / F_GETSIG (11) / F_SETOWN_EX (15) / F_GETOWN_EX (16).
-        // (F_GETLK=5 / F_SETLK=6 are POSIX file locks already handled earlier by
-        // `dispatch_fcntl`, and F_GETOWN=8 / F_SETOWN=9 are handled above — none
-        // of those reach this arm.)
-        10 | 11 | 15 | 16 => Ok(0),
+        10 | 11 | 15 | 16 => {
+            let f = get_file_like(fd)?;
+            // Other descriptor kinds retain their advisory fallback.
+            let Some(pipe) = f.downcast_ref::<Pipe>() else {
+                return Ok(0);
+            };
+            match cmd {
+                10 => pipe.set_async_signal(arg)?,
+                11 => return Ok(pipe.async_signal()),
+                15 => {
+                    let [kind, pid] = (arg as *const [i32; 2]).vm_read(current)?;
+                    pipe.set_async_owner(kind, pid)?;
+                }
+                16 => (arg as *mut [i32; 2]).vm_write(current, pipe.async_owner())?,
+                _ => unreachable!(),
+            }
+            Ok(0)
+        }
         _ => {
             warn!("unsupported fcntl parameters: cmd: {cmd}");
             Err(StarryError::InvalidInput)

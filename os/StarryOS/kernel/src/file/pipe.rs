@@ -33,6 +33,7 @@ use crate::{
     task::{current_user_task, send_signal_to_process},
 };
 
+mod async_io;
 mod named;
 
 const RING_BUFFER_INIT_SIZE: usize = 65536; // 64 KiB
@@ -540,6 +541,7 @@ impl Drop for PipeWaitSet {
 }
 
 struct Shared {
+    listeners: async_io::Listeners,
     state: Mutex<PipeState>,
     // One coherent Linux-style READ_ONCE view of data, capacity, and peers.
     readiness: AtomicU64,
@@ -616,6 +618,7 @@ impl Shared {
     fn new(state: PipeState) -> Self {
         let readiness = state.readiness();
         Self {
+            listeners: Default::default(),
             state: Mutex::new(state),
             readiness: AtomicU64::new(readiness.0),
             wait_rx: PipeWaitSet::new(),
@@ -834,6 +837,7 @@ impl PipeAccess {
 }
 
 pub struct Pipe {
+    registration: async_io::Registration,
     access: PipeAccess,
     shared: Arc<Shared>,
     packet: AtomicBool,
@@ -880,6 +884,7 @@ impl Pipe {
         let read_end = Pipe {
             access: PipeAccess::Read,
             shared: shared.clone(),
+            registration: Default::default(),
             packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(false),
             named: None,
@@ -887,6 +892,7 @@ impl Pipe {
         let write_end = Pipe {
             access: PipeAccess::Write,
             shared,
+            registration: Default::default(),
             packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(false),
             named: None,
@@ -907,6 +913,7 @@ impl Pipe {
         Pipe {
             access: self.access,
             shared: self.shared.clone(),
+            registration: Default::default(),
             packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(non_blocking),
             named: None,
@@ -1152,6 +1159,7 @@ impl Pipe {
         Pipe {
             access: PipeAccess::Read,
             shared: self.shared.clone(),
+            registration: Default::default(),
             packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(self.nonblocking()),
             named: None,
@@ -1165,6 +1173,7 @@ impl Pipe {
         Pipe {
             access: PipeAccess::Write,
             shared: self.shared.clone(),
+            registration: Default::default(),
             packet: AtomicBool::new(false),
             non_blocking: AtomicBool::new(self.nonblocking()),
             named: None,
@@ -1406,6 +1415,7 @@ impl FileLike for Pipe {
                     // exclusive waiter.
                     wake_pipe_waiter_sync(&self.shared.wait_rx, IoEvents::IN);
                 }
+                self.shared.listeners.notify(false);
                 Ok(read)
             } else if writers == 0 {
                 Ok(0)
@@ -1443,6 +1453,9 @@ impl FileLike for Pipe {
 
     fn write(&self, src: &mut IoSrc) -> StarryResult<usize> {
         let result = self.write_with_broken_pipe_handler(src, raise_pipe);
+        if matches!(result, Ok(n) if n > 0) {
+            self.shared.listeners.notify(true);
+        }
         if let Ok(bytes) = result
             && bytes > 0
             && let Some(file) = self.named_file()
@@ -1499,6 +1512,24 @@ impl FileLike for Pipe {
             file.set_append(append)?;
         }
         Ok(())
+    }
+
+    fn supports_async_mode(&self) -> bool {
+        true
+    }
+
+    fn async_mode(&self) -> bool {
+        self.async_enabled()
+    }
+
+    fn owner(&self) -> StarryResult<i32> {
+        let [kind, pid] = self.async_owner();
+        Ok(if kind == 2 { -pid } else { pid })
+    }
+
+    fn set_owner(&self, owner: i32) -> StarryResult {
+        let pid = owner.checked_abs().ok_or(StarryError::InvalidInput)?;
+        self.set_async_owner(if owner < 0 { 2 } else { 1 }, pid)
     }
 
     fn set_nonblocking(&self, nonblocking: bool) -> StarryResult {

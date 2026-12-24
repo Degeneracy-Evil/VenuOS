@@ -119,6 +119,7 @@ impl Pipe {
         let endpoint = Self {
             access,
             shared,
+            registration: Default::default(),
             packet: core::sync::atomic::AtomicBool::new(
                 flags & linux_raw_sys::general::O_DIRECT != 0,
             ),

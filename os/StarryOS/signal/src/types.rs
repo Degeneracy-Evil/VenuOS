@@ -270,6 +270,28 @@ impl SignalInfo {
         result
     }
 
+    /// Queued signal selected by F_SETSIG, with POLL_IN or POLL_OUT.
+    pub fn new_poll(signo: Signo, fd: i32, readable: bool) -> Self {
+        let mut result = Self::zeroed();
+        result.set_signo(signo);
+        result.set_code(if readable { 1 } else { 2 });
+        result
+            .0
+            .__bindgen_anon_1
+            .__bindgen_anon_1
+            ._sifields
+            ._sigpoll
+            ._fd = fd;
+        result
+            .0
+            .__bindgen_anon_1
+            .__bindgen_anon_1
+            ._sifields
+            ._sigpoll
+            ._band = if readable { 0x41 } else { 0x304 };
+        result
+    }
+
     pub fn new_user(signo: Signo, code: i32, pid: u32, uid: u32) -> Self {
         let mut result = Self::zeroed();
         result.set_signo(signo);
