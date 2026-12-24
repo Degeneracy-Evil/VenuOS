@@ -31,6 +31,7 @@ impl Ext4Inode {
     pub const EXT4_RESERVED_FL: u32 = 0x80000000; // Reserved internal flag bit.
 
     pub const EXT4_FL_USER_MODIFIABLE: u32 = Self::EXT4_SYNC_FL
+        | Self::EXT4_COMPR_FL
         | Self::EXT4_IMMUTABLE_FL
         | Self::EXT4_APPEND_FL
         | Self::EXT4_NODUMP_FL

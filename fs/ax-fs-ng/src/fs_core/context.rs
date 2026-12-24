@@ -898,6 +898,9 @@ impl FsContext {
         credentials: &MutationCredentials<'_>,
         required: NodePermission,
     ) -> VfsResult<()> {
+        if required.contains(NodePermission::OTHER_WRITE) {
+            location.check_inode_mutation(true)?;
+        }
         if credentials.cap_dac_override {
             return Ok(());
         }
@@ -1026,6 +1029,8 @@ impl FsContext {
         target: &Location,
         credentials: &MutationCredentials<'_>,
     ) -> VfsResult<()> {
+        directory.check_inode_mutation(false)?;
+        target.check_inode_mutation(false)?;
         let directory_metadata = directory.metadata()?;
         if !directory_metadata.mode.contains(NodePermission::STICKY) {
             return Ok(());
@@ -1048,10 +1053,24 @@ impl FsContext {
         path: impl AsRef<Path>,
         credentials: &MutationCredentials<'_>,
     ) -> VfsResult<()> {
+        let check = |directory: &Location| {
+            self.check_search_path(directory, self.permission_root.as_ref(), credentials)
+        };
         let (entry, searched) =
-            self.resolve_no_follow_with_search_checked(path.as_ref(), |directory| {
-                self.check_search_path(directory, self.permission_root.as_ref(), credentials)
-            })?;
+            match self.resolve_no_follow_with_search_checked(path.as_ref(), check) {
+                Err(VfsError::NotFound) => {
+                    // Linux takes the mount write reference before looking up
+                    // the final component. Missing parents still take precedence.
+                    if let Ok((parent, ..)) =
+                        self.resolve_parent_with_search_checked(path.as_ref(), check)
+                        && parent.is_readonly()
+                    {
+                        return Err(VfsError::ReadOnlyFilesystem);
+                    }
+                    return Err(VfsError::NotFound);
+                }
+                result => result?,
+            };
         if entry.ptr_eq(&self.root_dir) {
             return Err(VfsError::IsADirectory);
         }
@@ -1400,6 +1419,7 @@ impl FsContext {
             new_boundary,
             credentials,
         )?;
+        old.check_inode_mutation(false)?;
         let old_metadata = old.metadata()?;
         let can_link_non_owned = credentials.cap_dac_override || {
             let mode = if credentials.fsuid == old_metadata.uid {

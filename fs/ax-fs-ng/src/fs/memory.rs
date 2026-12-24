@@ -74,6 +74,7 @@ pub struct MemoryFs {
     name: &'static str,
     fs_type: u32,
     size_limit: Option<u64>,
+    block_quota: bool,
     used_bytes: AtomicU64,
     // Inodes may be released from atomic cleanup paths, so the slab and
     // metadata locks must not sleep.
@@ -147,7 +148,7 @@ impl MemoryFs {
 
     /// Creates an empty ramfs instance with the Linux-visible ramfs identity.
     pub fn new_ramfs() -> Filesystem {
-        let (fs, handle) = Self::new_named_with_handle("ramfs", RAMFS_MAGIC, None);
+        let (fs, handle) = Self::new_named_with_handle("ramfs", RAMFS_MAGIC, None, false);
         drop(handle);
         fs
     }
@@ -159,19 +160,28 @@ impl MemoryFs {
     }
 
     fn new_with_handle_and_limit(size_limit: Option<u64>) -> (Filesystem, Arc<Self>) {
-        Self::new_named_with_handle("tmpfs", TMPFS_MAGIC, size_limit)
+        Self::new_named_with_handle("tmpfs", TMPFS_MAGIC, size_limit, false)
+    }
+
+    /// Mounted tmpfs charges allocated blocks, including KEEP_SIZE
+    /// reservations. Sparse holes consume no quota. The byte-limited
+    /// constructor remains available to kernel-internal filesystems.
+    pub fn new_with_block_limit(bytes: u64) -> (Filesystem, Arc<Self>) {
+        Self::new_named_with_handle("tmpfs", TMPFS_MAGIC, Some(bytes), true)
     }
 
     fn new_named_with_handle(
         name: &'static str,
         fs_type: u32,
         size_limit: Option<u64>,
+        block_quota: bool,
     ) -> (Filesystem, Arc<Self>) {
         let handle = Arc::new_cyclic(|this| Self {
             self_ref: this.clone(),
             name,
             fs_type,
             size_limit,
+            block_quota,
             used_bytes: AtomicU64::new(0),
             inodes: RawSpinLock::new(Slab::new()),
             root: RawSpinLock::new(None),
@@ -327,7 +337,7 @@ struct FileContent {
     // Data lives in the page cache, which can also hold zero pages from
     // reads through holes. Keep allocation separate from cache residency.
     allocation: Mutex<Allocation>,
-    reserved: AtomicU64,
+    charged: AtomicU64,
     symlink: Mutex<Option<String>>,
 }
 
@@ -446,6 +456,7 @@ struct Inode {
     fs: Weak<MemoryFs>,
     ino: u64,
     metadata: RawSpinLock<Metadata>,
+    attributes: core::sync::atomic::AtomicU32,
     content: NodeContent,
     // Page-cache and other inode state must survive dentry eviction and hard links.
     user_data: axfs_ng_vfs::RawSpinLock<TypeMap>,
@@ -495,6 +506,7 @@ impl Inode {
             fs: Arc::downgrade(fs),
             ino,
             metadata: RawSpinLock::new(metadata),
+            attributes: core::sync::atomic::AtomicU32::new(0),
             content,
             user_data: axfs_ng_vfs::RawSpinLock::new(TypeMap::new()),
             xattrs: Mutex::new(BTreeMap::new()),
@@ -538,10 +550,8 @@ impl Drop for Inode {
         let Some(fs) = self.fs.upgrade() else {
             return;
         };
-        let length = content.length.load(AtomicOrdering::Acquire);
-        let reserved = content.reserved.load(AtomicOrdering::Acquire);
-        fs.used_bytes
-            .fetch_sub(length + reserved, AtomicOrdering::AcqRel);
+        let charged = content.charged.load(AtomicOrdering::Acquire);
+        fs.used_bytes.fetch_sub(charged, AtomicOrdering::AcqRel);
     }
 }
 
@@ -662,6 +672,20 @@ impl MemoryNode {
 }
 
 impl NodeOps for MemoryNode {
+    fn inode_attributes(&self) -> VfsResult<Option<axfs_ng_vfs::InodeAttributes>> {
+        Ok(Some(axfs_ng_vfs::InodeAttributes::from_bits_truncate(
+            self.inode.attributes.load(AtomicOrdering::Acquire),
+        )))
+    }
+
+    fn set_inode_attributes(&self, attributes: axfs_ng_vfs::InodeAttributes) -> VfsResult<()> {
+        self.inode
+            .attributes
+            .store(attributes.bits(), AtomicOrdering::Release);
+        self.inode.metadata.lock_irqsave().ctime = crate::os::wall_time();
+        Ok(())
+    }
+
     fn inode_user_data(&self) -> Option<&axfs_ng_vfs::RawSpinLock<TypeMap>> {
         Some(&self.inode.user_data)
     }
@@ -750,20 +774,18 @@ impl FileNodeOps for MemoryNode {
         let file = self.inode.as_file()?;
         let mut allocation = file.allocation.lock();
         let old_len = file.length.load(AtomicOrdering::Acquire);
-        let reserved = file.reserved.load(AtomicOrdering::Acquire);
-        let extra = if len < old_len {
-            0
-        } else {
-            allocation.beyond_eof(len)
-        };
-        self.fs.resize_usage(
-            old_len + reserved,
-            len.checked_add(extra).ok_or(VfsError::StorageFull)?,
-        )?;
+        let old_charge = file.charged.load(AtomicOrdering::Acquire);
         if len < old_len {
             allocation.remove(len.div_ceil(STATFS_BLOCK_SIZE), u64::MAX)?;
         }
-        file.reserved.store(extra, AtomicOrdering::Release);
+        let charge = if self.fs.block_quota {
+            allocation.blocks() * 512
+        } else {
+            len.checked_add(allocation.beyond_eof(len))
+                .ok_or(VfsError::StorageFull)?
+        };
+        self.fs.resize_usage(old_charge, charge)?;
+        file.charged.store(charge, AtomicOrdering::Release);
         file.length.store(len, AtomicOrdering::Release);
         if len != old_len {
             let now = crate::os::wall_time();
@@ -774,6 +796,18 @@ impl FileNodeOps for MemoryNode {
             metadata.ctime = now;
         }
         Ok(())
+    }
+
+    fn extend_for_write(&self, offset: u64, end: u64) -> VfsResult<()> {
+        if self.fs.block_quota {
+            self.operate_range(
+                offset,
+                end - offset,
+                FileRangeOperation::Allocate(PreallocationMode::ExtendSize),
+            )
+        } else {
+            self.set_len(end)
+        }
     }
 
     fn seek_region(&self, offset: u64, data: bool) -> VfsResult<Option<u64>> {
@@ -791,7 +825,32 @@ impl FileNodeOps for MemoryNode {
         if offset >= end {
             return Ok(());
         }
-        allocation.add(offset, end)?;
+        if self.fs.block_quota {
+            // Cached writes arrive page by page, including shared mmap
+            // dirty faults in a previously punched page.
+            let first = offset / STATFS_BLOCK_SIZE;
+            let last = end.div_ceil(STATFS_BLOCK_SIZE);
+            let index = allocation.0.partition_point(|r| r.end <= first);
+            if !allocation
+                .0
+                .get(index)
+                .is_some_and(|r| r.start <= first && r.end >= last)
+            {
+                let mut next = Allocation::default();
+                next.0
+                    .try_reserve(allocation.0.len() + 1)
+                    .map_err(|_| VfsError::NoMemory)?;
+                next.0.extend_from_slice(&allocation.0);
+                next.add(offset, end)?;
+                let charge = next.blocks() * 512;
+                self.fs
+                    .resize_usage(file.charged.load(AtomicOrdering::Acquire), charge)?;
+                file.charged.store(charge, AtomicOrdering::Release);
+                *allocation = next;
+            }
+        } else {
+            allocation.add(offset, end)?;
+        }
         let now = crate::os::wall_time();
         let blocks = allocation.blocks();
         let mut metadata = self.inode.metadata.lock_irqsave();
@@ -806,7 +865,7 @@ impl FileNodeOps for MemoryNode {
         let file = self.inode.as_file()?;
         let mut allocation = file.allocation.lock();
         let length = file.length.load(AtomicOrdering::Acquire);
-        let reserved = file.reserved.load(AtomicOrdering::Acquire);
+        let old_charge = file.charged.load(AtomicOrdering::Acquire);
         // Prepare the replacement before changing quota or publishing size.
         let mut next = Allocation::default();
         next.0
@@ -830,13 +889,16 @@ impl FileNodeOps for MemoryNode {
                 return Err(VfsError::OperationNotSupported);
             }
         };
-        let extra = next.beyond_eof(new_len);
-        self.fs.resize_usage(
-            length + reserved,
-            new_len.checked_add(extra).ok_or(VfsError::StorageFull)?,
-        )?;
+        let charge = if self.fs.block_quota {
+            next.blocks() * 512
+        } else {
+            new_len
+                .checked_add(next.beyond_eof(new_len))
+                .ok_or(VfsError::StorageFull)?
+        };
+        self.fs.resize_usage(old_charge, charge)?;
         *allocation = next;
-        file.reserved.store(extra, AtomicOrdering::Release);
+        file.charged.store(charge, AtomicOrdering::Release);
         file.length.store(new_len, AtomicOrdering::Release);
         let now = crate::os::wall_time();
         let blocks = allocation.blocks();
@@ -990,6 +1052,7 @@ impl DirNodeOps for MemoryNode {
             return Err(VfsError::InvalidData);
         };
         file.length.store(target_len, AtomicOrdering::Release);
+        file.charged.store(target_len, AtomicOrdering::Release);
         // The symlink payload uses a sleepable mutex. Initialize it before taking the
         // IRQ-safe directory lock so no blocking lock is acquired in atomic context.
         *file.symlink.lock() = Some(target);
@@ -1006,9 +1069,7 @@ impl DirNodeOps for MemoryNode {
         if entries.contains_key(name) {
             drop(entries);
             drop(entry);
-            self.fs
-                .used_bytes
-                .fetch_sub(target_len, AtomicOrdering::AcqRel);
+            // Inode::drop returns this reservation exactly once.
             release_inode(&self.fs, &inode, 0);
             return Err(VfsError::AlreadyExists);
         }
@@ -1066,6 +1127,8 @@ impl DirNodeOps for MemoryNode {
         };
 
         Self::clear_dir_entries(&inode);
+        // InodeRef::drop checks for its own and the table's last references.
+        drop(inode);
         drop(entry);
 
         Ok(())

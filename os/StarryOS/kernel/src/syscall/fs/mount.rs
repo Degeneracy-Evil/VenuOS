@@ -265,7 +265,13 @@ impl MountContext {
             state: Mutex::new(MountContextState {
                 filesystem: None,
                 source: None,
-                root_mode: NodePermission::from_bits_truncate(0o755),
+                root_mode: NodePermission::from_bits_truncate(
+                    if matches!(kind, MountContextKind::Tmpfs) {
+                        0o1777
+                    } else {
+                        0o755
+                    },
+                ),
                 devpts_options: DevPtsOptions::mounted(),
                 tmpfs_size_limit: None,
                 unsupported_tmpfs_limits: false,
@@ -296,6 +302,22 @@ impl Pollable for MountContext {
         _sink: &mut dyn axpoll::SharedRegistrationSink,
         _events: IoEvents,
     ) {
+    }
+}
+
+// Like Linux, limit a new tmpfs to half of guest RAM by default. Without
+// this bound a full-filesystem workload can exhaust the kernel allocator.
+fn mounted_tmpfs(size: Option<u64>) -> axfs_ng_vfs::Filesystem {
+    match size {
+        Some(0) => MemoryFs::new(),
+        limit => {
+            MemoryFs::new_with_block_limit(
+                limit.unwrap_or_else(|| {
+                    (ax_runtime::hal::mem::total_ram_size() as u64 / 2).max(4096)
+                }),
+            )
+            .0
+        }
     }
 }
 
@@ -551,9 +573,7 @@ pub fn sys_fsconfig(
                     let source = state.source.as_deref().ok_or(StarryError::InvalidInput)?;
                     open_ext_filesystem(source, state.readonly.unwrap_or(false), legacy)?
                 }
-                MountContextKind::Tmpfs => state
-                    .tmpfs_size_limit
-                    .map_or_else(MemoryFs::new, MemoryFs::new_with_size_limit),
+                MountContextKind::Tmpfs => mounted_tmpfs(state.tmpfs_size_limit),
                 MountContextKind::Ramfs => MemoryFs::new_ramfs(),
                 MountContextKind::DevPts => {
                     new_devptsfs(DevPtsMount::NewInstance(state.devpts_options))
@@ -930,7 +950,57 @@ pub fn sys_mount(
             mp.set_mount_flags((flags & MOUNT_OPTION_FLAGS) as u32);
         }
         "sysfs" | "devtmpfs" | "tmpfs" => {
-            let fs = MemoryFs::new();
+            let fs = if fs_type == "tmpfs" {
+                let mut limit = None;
+                let mut mode = NodePermission::from_bits_truncate(0o1777);
+                let cred = current.as_thread().cred();
+                let (mut uid, mut gid) = (cred.fsuid, cred.fsgid);
+                if !data.is_null() {
+                    let options = vm_load_string(current, data.cast())?;
+                    let ns = current
+                        .as_thread()
+                        .proc_data
+                        .namespace_snapshot()
+                        .user_ns
+                        .clone();
+                    for option in options.split(',') {
+                        let Some((name, value)) = option.split_once('=') else {
+                            continue;
+                        };
+                        match name {
+                            "size" => {
+                                limit = Some(if value == "0" {
+                                    0
+                                } else {
+                                    parse_tmpfs_size(value)?
+                                })
+                            }
+                            "mode" => mode = parse_devpts_mode(value)?,
+                            "uid" | "gid" => {
+                                let id = value
+                                    .parse::<u32>()
+                                    .map_err(|_| StarryError::InvalidInput)?;
+                                let map = ns.lock_irqsave().map(name == "gid");
+                                if name == "uid" {
+                                    uid = map.global(id)?;
+                                } else {
+                                    gid = map.global(id)?;
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                let fs = mounted_tmpfs(limit);
+                fs.root_dir().update_metadata(MetadataUpdate {
+                    mode: Some(mode),
+                    owner: Some((uid, gid)),
+                    ..Default::default()
+                })?;
+                fs
+            } else {
+                MemoryFs::new()
+            };
             let target = ax_fs_ng::vfs::current_fs_context().lock().resolve(target)?;
             if flags & MS_RDONLY != 0 {
                 fs.set_readonly(true);

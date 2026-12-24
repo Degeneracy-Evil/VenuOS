@@ -41,6 +41,38 @@ impl NodeOps for Inode {
         })
     }
 
+    fn inode_attribute_mask(&self) -> axfs_ng_vfs::InodeAttributes {
+        axfs_ng_vfs::InodeAttributes::all()
+    }
+
+    fn inode_attributes(&self) -> VfsResult<Option<axfs_ng_vfs::InodeAttributes>> {
+        let inode = self.lifetime.metadata().map_err(into_vfs_err)?;
+        Ok(Some(axfs_ng_vfs::InodeAttributes::from_bits_truncate(
+            inode.flags.bits(),
+        )))
+    }
+
+    fn set_inode_attributes(&self, attributes: axfs_ng_vfs::InodeAttributes) -> VfsResult<()> {
+        let _inode = self.content_access().write()?;
+        self.mutate(|ext4| {
+            let old = ext4.inode(self.number())?.flags;
+            let mask = InodeFlags::COMPRESSION_REQUEST
+                | InodeFlags::IMMUTABLE
+                | InodeFlags::APPEND
+                | InodeFlags::NO_DUMP;
+            let flags = (old - mask) | InodeFlags::from_bits_truncate(attributes.bits());
+            ext4.update_inode_metadata(
+                self.number(),
+                InodeMetadataUpdate {
+                    flags: Some(flags),
+                    ..Default::default()
+                },
+            )
+        })
+        .map_err(into_vfs_err)?;
+        self.finish_metadata_change()
+    }
+
     fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()> {
         let _inode = self.content_access().write()?;
         let metadata = InodeMetadataUpdate {

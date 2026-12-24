@@ -74,6 +74,13 @@ pub trait FileNodeOps: NodeOps + Pollable {
     /// Sets the size of the file.
     fn set_len(&self, len: u64) -> VfsResult<()>;
 
+    /// Reserve the written extent before publishing a larger cache length.
+    /// Most filesystems allocate lazily on writeback. tmpfs must instead
+    /// account for pages here so ENOSPC leaves the original EOF intact.
+    fn extend_for_write(&self, _offset: u64, end: u64) -> VfsResult<()> {
+        self.set_len(end)
+    }
+
     /// Resolve SEEK_DATA or SEEK_HOLE. Filesystems without sparse extent
     /// tracking may report a dense file with its only hole at EOF.
     fn seek_region(&self, offset: u64, data: bool) -> VfsResult<Option<u64>> {

@@ -13,7 +13,7 @@ use axfs_ng_vfs::{
 };
 use linux_raw_sys::{
     general::*,
-    ioctl::{FIOASYNC, FIONBIO, FS_IOC_FIEMAP},
+    ioctl::{FIOASYNC, FIONBIO, FS_IOC_FIEMAP, FS_IOC_GETFLAGS, FS_IOC_SETFLAGS},
 };
 
 use super::mutation_credentials;
@@ -88,6 +88,57 @@ pub fn sys_ioctl(current: &UserTaskRef, fd: i32, cmd: u32, arg: usize) -> Starry
     if cmd == FIOASYNC {
         let val: i32 = (arg as *const i32).vm_read(current)?;
         f.set_async_mode(val != 0)?;
+        return Ok(0);
+    }
+    if matches!(cmd, FS_IOC_GETFLAGS | FS_IOC_SETFLAGS) {
+        use axfs_ng_vfs::InodeAttributes as Attr;
+        if fd_is_path(fd) {
+            return Err(StarryError::BadFileDescriptor);
+        }
+        let loc = crate::file::resolve_fd(fd)?
+            .into_file()
+            .ok_or(StarryError::NotATty)?;
+        let old = loc
+            .entry()
+            .inode_attributes()?
+            .ok_or(StarryError::NotATty)?;
+        if cmd == FS_IOC_GETFLAGS {
+            (arg as *mut u32).vm_write(current, old.bits())?;
+            return Ok(0);
+        }
+        if loc.is_readonly() {
+            return Err(StarryError::ReadOnlyFilesystem);
+        }
+        let cred = current.as_thread().cred();
+        if cred.fsuid != loc.metadata()?.uid && !cred.has_cap_fowner() {
+            return Err(StarryError::OperationNotPermitted);
+        }
+        let flags = Attr::from_bits((arg as *const u32).vm_read(current)?)
+            .ok_or(StarryError::OperationNotSupported)?;
+        if !loc.entry().inode_attribute_mask().contains(flags) {
+            return Err(StarryError::OperationNotSupported);
+        }
+        if (flags ^ old).intersects(Attr::IMMUTABLE | Attr::APPEND_ONLY)
+            && (!cred.has_cap(CAP_LINUX_IMMUTABLE)
+                || !current
+                    .as_thread()
+                    .proc_data
+                    .namespace_snapshot()
+                    .in_initial_user_ns())
+        {
+            return Err(StarryError::OperationNotPermitted);
+        }
+        if flags != old {
+            if loc.node_type() == NodeType::RegularFile {
+                ax_fs_ng::vfs::CachedFile::get_or_create(loc.clone())?
+                    .set_inode_attributes(flags)?;
+            } else if loc.is_dir() {
+                loc.entry().set_inode_attributes(flags)?;
+            } else {
+                return Err(StarryError::OperationNotSupported);
+            }
+            dnotify::attrib(&loc);
+        }
         return Ok(0);
     }
     if cmd == FS_IOC_FIEMAP {
@@ -954,6 +1005,7 @@ pub fn sys_fchownat(
     })?
     .into_file()
     .ok_or(StarryError::BadFileDescriptor)?;
+    loc.check_inode_mutation(false)?;
     if loc.is_readonly() {
         return Err(StarryError::ReadOnlyFilesystem);
     }
@@ -1081,6 +1133,7 @@ pub fn sys_fchmodat(
     })?
     .into_file()
     .ok_or(StarryError::BadFileDescriptor)?;
+    loc.check_inode_mutation(false)?;
     if loc.is_readonly() {
         return Err(StarryError::ReadOnlyFilesystem);
     }
@@ -1232,6 +1285,7 @@ pub fn sys_utimensat(
     })?
     .into_file()
     .ok_or(StarryError::BadFileDescriptor)?;
+    loc.check_inode_mutation(false)?;
     if loc.is_readonly() {
         return Err(StarryError::ReadOnlyFilesystem);
     }

@@ -195,6 +195,11 @@ pub fn sys_statx(
     let resolved = lookup_stat(current, dirfd, path.as_deref(), flags)?;
     let mut status: statx = resolved.stat()?.into();
     if let ResolveAtResult::File(location) = &resolved {
+        status.stx_attributes_mask |= linux_raw_sys::general::STATX_ATTR_MOUNT_ROOT as u64;
+        if let Some(attrs) = location.entry().inode_attributes()? {
+            status.stx_attributes_mask |= location.entry().inode_attribute_mask().bits() as u64;
+            status.stx_attributes |= attrs.bits() as u64;
+        }
         status.stx_mask |= linux_raw_sys::general::STATX_MNT_ID;
         status.stx_mnt_id = location.mountpoint().mount_id();
         if location.is_root_of_mount() {

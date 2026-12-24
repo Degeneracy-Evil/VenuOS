@@ -98,6 +98,7 @@ impl FileBackend {
 
     /// Writes `src` to the file at `offset`.
     pub fn write_at(&self, mut src: impl Read + IoBuf, mut offset: u64) -> VfsResult<usize> {
+        self.location().check_inode_mutation(false)?;
         match self {
             Self::Cached(cached) => cached.write_at_with_completion(src, offset, |written| {
                 Self::finish_cached_write(cached, written)
@@ -146,6 +147,7 @@ impl FileBackend {
 
     /// Appends `src` to the end of the file. Returns `(bytes_written, new_end)`.
     pub fn append(&self, mut src: impl Read + IoBuf) -> VfsResult<(usize, u64)> {
+        self.location().check_inode_mutation(true)?;
         match self {
             Self::Cached(cached) => cached
                 .append_with_completion(src, |written| Self::finish_cached_write(cached, written)),
@@ -222,6 +224,7 @@ impl FileBackend {
 
     /// Truncates or extends the file to `len` bytes.
     pub fn set_len(&self, len: u64) -> VfsResult<()> {
+        self.location().check_inode_mutation(false)?;
         match self {
             Self::Cached(cached) => cached.set_len(len),
             Self::Direct(loc) => loc.entry().as_file()?.set_len(len),
@@ -240,6 +243,7 @@ impl FileBackend {
         len: u64,
         operation: FileRangeOperation,
     ) -> VfsResult<()> {
+        self.location().check_inode_mutation(false)?;
         match self {
             Self::Cached(cached) => cached.operate_range(offset, len, operation),
             Self::Direct(loc) => loc.entry().as_file()?.operate_range(offset, len, operation),

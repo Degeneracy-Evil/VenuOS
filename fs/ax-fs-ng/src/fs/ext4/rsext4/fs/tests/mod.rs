@@ -201,6 +201,7 @@ fn mount_test_storage(
             root_dir: Mutex::new(None),
             mount_lease: Mutex::new(Weak::new()),
             permissions: None,
+            writable_image: false,
         },
         flushes,
     )

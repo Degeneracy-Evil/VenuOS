@@ -360,7 +360,10 @@ pub fn sys_mmap(
             _ => false,
         };
         if needs_file_mmap_checks {
-            let (_backend, flags) = fl.file_mmap()?;
+            let (backend, flags) = fl.file_mmap()?;
+            if matches!(map_type, MmapFlags::SHARED) && flags.contains(FileFlags::WRITE) {
+                backend.location().check_inode_mutation(false)?;
+            }
             if !flags.contains(FileFlags::READ) {
                 return Err(StarryError::PermissionDenied);
             }

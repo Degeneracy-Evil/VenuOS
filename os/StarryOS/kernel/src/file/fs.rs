@@ -359,6 +359,9 @@ impl FileLike for File {
     }
 
     fn set_append(&self, flag: bool) -> StarryResult {
+        if !flag && self.append() {
+            self.inner().location().check_inode_mutation(false)?;
+        }
         self.append.store(flag, Ordering::Release);
         self.inner().set_flag(FileFlags::APPEND, flag);
         Ok(())

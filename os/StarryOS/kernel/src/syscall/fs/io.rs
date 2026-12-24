@@ -1102,6 +1102,7 @@ pub fn sys_copy_file_range(
 
     file_in.inner().access(FileFlags::READ)?;
     file_out.inner().access(FileFlags::WRITE)?;
+    file_out.inner().location().check_inode_mutation(false)?;
     if pos_in > i64::MAX as u64 || pos_out > i64::MAX as u64 {
         return Err(StarryError::InvalidInput);
     }

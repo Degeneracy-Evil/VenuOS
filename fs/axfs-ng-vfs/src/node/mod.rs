@@ -28,6 +28,18 @@ use crate::{
 };
 
 bitflags! {
+    /// Linux FS_IOC_{GET,SET}FLAGS bits also exposed by statx.
+    #[derive(Debug, Clone, Copy, Eq, PartialEq)]
+    pub struct InodeAttributes: u32 {
+        // Legacy chattr +c request, distinct from encoded data blocks.
+        const COMPRESSION_REQUEST = 0x04;
+        const IMMUTABLE = 0x10;
+        const APPEND_ONLY = 0x20;
+        const NO_DUMP = 0x40;
+    }
+}
+
+bitflags! {
     #[derive(Debug, Clone, Copy)]
     pub struct NodeFlags: u32 {
         /// Indicates that this file behaves like a stream.
@@ -74,6 +86,18 @@ pub trait NodeOps: Send + Sync + 'static {
 
     /// Updates the metadata of the node.
     fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()>;
+
+    fn inode_attribute_mask(&self) -> InodeAttributes {
+        InodeAttributes::all() - InodeAttributes::COMPRESSION_REQUEST
+    }
+
+    fn inode_attributes(&self) -> VfsResult<Option<InodeAttributes>> {
+        Ok(None)
+    }
+
+    fn set_inode_attributes(&self, _attributes: InodeAttributes) -> VfsResult<()> {
+        Err(VfsError::OperationNotSupported)
+    }
 
     /// Gets the filesystem
     fn filesystem(&self) -> &dyn FilesystemOps;
@@ -277,6 +301,9 @@ impl DirEntry {
     pub fn len(&self) -> VfsResult<u64>;
 
     pub fn flags(&self) -> NodeFlags;
+    pub fn inode_attribute_mask(&self) -> InodeAttributes;
+    pub fn inode_attributes(&self) -> VfsResult<Option<InodeAttributes>>;
+    pub fn set_inode_attributes(&self, attributes: InodeAttributes) -> VfsResult<()>;
 
     pub fn writeback_policy(&self) -> VfsResult<WritebackPolicy>;
 

@@ -56,6 +56,8 @@ bitflags! {
     /// never cross this boundary and cannot be changed by callers.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct InodeFlags: u32 {
+        // Legacy compression request bit, independent of data encoding.
+        const COMPRESSION_REQUEST = Ext4Inode::EXT4_COMPR_FL;
         const SYNC = Ext4Inode::EXT4_SYNC_FL;
         const IMMUTABLE = Ext4Inode::EXT4_IMMUTABLE_FL;
         const APPEND = Ext4Inode::EXT4_APPEND_FL;

@@ -277,6 +277,10 @@ impl OpenOptions {
             return Err(VfsError::ReadOnlyFilesystem);
         }
 
+        if !self.path && (flags.contains(FileFlags::WRITE) || self.truncate) {
+            loc.check_inode_mutation(self.append && !self.truncate)?;
+        }
+
         if !self.path
             && loc.mountpoint().mount_flags() & 4 != 0
             && matches!(

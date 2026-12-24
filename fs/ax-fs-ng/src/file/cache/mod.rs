@@ -820,6 +820,24 @@ impl CachedFile {
         self.inner.len()
     }
 
+    /// Refuse to tighten write restrictions while the VM holds shared
+    /// access to cached pages. A live PTE could otherwise bypass write(2).
+    pub fn set_inode_attributes(&self, flags: axfs_ng_vfs::InodeAttributes) -> VfsResult<()> {
+        use axfs_ng_vfs::InodeAttributes as Attr;
+        let _layout = self.shared.mapping_layout_lock.lock();
+        if flags.intersects(Attr::IMMUTABLE | Attr::APPEND_ONLY)
+            && self
+                .shared
+                .mapping_endpoint
+                .lock()
+                .as_ref()
+                .is_some_and(|owner| owner.strong_count() != 0)
+        {
+            return Err(VfsError::ResourceBusy);
+        }
+        self.inner.entry().set_inode_attributes(flags)
+    }
+
     /// Current generation of the file's page-to-offset mapping.
     pub fn mapping_epoch(&self) -> u64 {
         self.shared.mapping_epoch.load(Ordering::Acquire)
@@ -1244,7 +1262,7 @@ impl CachedFile {
                         (end - page_start).min(PAGE_SIZE as u64) as usize,
                     )?;
                 }
-                file.set_len(end)?;
+                file.extend_for_write(offset, end)?;
                 self.shared.update_len_max(end);
                 self.shared.publish_mapping_epoch(next_epoch);
                 Ok(())
