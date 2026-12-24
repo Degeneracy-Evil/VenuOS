@@ -537,6 +537,7 @@ pub fn sys_waitid(
     id: i32,
     infop: *mut linux_raw_sys::general::siginfo,
     options: u32,
+    rusage: *mut rusage,
 ) -> crate::StarryResult<isize> {
     let curr = current;
     let thr = curr.as_thread();
@@ -587,7 +588,7 @@ pub fn sys_waitid(
     let check_children = || {
         let children = candidate_scan.collect();
         if options.contains(WaitIdOptions::WUNTRACED)
-            && let Some((child, stop)) = children.iter().find_map(|child| {
+            && let Some((child, data, stop)) = children.iter().find_map(|child| {
                 child.identity().live_data().and_then(|data| {
                     let action = if options.contains(WaitIdOptions::WNOWAIT) {
                         PtraceWaitAction::Observe
@@ -595,7 +596,7 @@ pub fn sys_waitid(
                         PtraceWaitAction::Consume
                     };
                     data.ptrace_wait_stop(target.ptrace_target_tid(child), action)
-                        .map(|stop| (child, stop))
+                        .map(|stop| (child, data, stop))
                 })
             })
         {
@@ -610,6 +611,9 @@ pub fn sys_waitid(
                     stopped_wait_signo(stop),
                 );
                 infop.cast::<SignalInfo>().vm_write(current, siginfo)?;
+            }
+            if !rusage.is_null() {
+                write_wait_rusage(current, rusage, data.usage())?;
             }
             return Ok(Some(0));
         }
@@ -640,6 +644,9 @@ pub fn sys_waitid(
                         );
                         infop.cast::<SignalInfo>().vm_write(current, siginfo)?;
                     }
+                    if !rusage.is_null() {
+                        write_wait_rusage(current, rusage, data.usage())?;
+                    }
                     if !options.contains(WaitIdOptions::WNOWAIT) {
                         data.take_job_status_if(want_stopped, want_continued);
                     }
@@ -663,10 +670,20 @@ pub fn sys_waitid(
             }
 
             if options.contains(WaitIdOptions::WNOWAIT) {
+                // Observe the same frozen counters as the later consuming
+                // wait, but never charge them to the parent twice.
+                if !rusage.is_null() {
+                    let usage = child
+                        .identity()
+                        .zombie_snapshot(|z| z.usage)
+                        .ok_or(Errno::ECHILD)?;
+                    write_wait_rusage(current, rusage, usage)?;
+                }
                 return Ok(Some(0));
             }
             if let Some(usage) = reap_process(child) {
                 proc_data.add_child_usage(usage);
+                write_wait_rusage(current, rusage, usage)?;
                 return Ok(Some(0));
             }
         }
