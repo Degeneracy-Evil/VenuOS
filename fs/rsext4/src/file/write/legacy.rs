@@ -24,7 +24,7 @@ pub(super) fn write_legacy_inode_data<B: BlockIo>(
             if block_start >= write.offset {
                 let offset = (block_start - write.offset) as usize;
                 let bytes = &write.data[offset..];
-                if let Some((run, count)) = crate::indirect::try_write_hole_run(
+                if let Some((run, count)) = crate::indirect::try_write_full_blocks(
                     fs,
                     device,
                     inode_num,
@@ -32,7 +32,9 @@ pub(super) fn write_legacy_inode_data<B: BlockIo>(
                     logical,
                     &bytes[..bytes.len().min(super::super::io::MAX_RUN_IO_BYTES)],
                 )? {
-                    allocations.push(run);
+                    if run.is_new() {
+                        allocations.push(run);
+                    }
                     lbn += u64::from(count);
                     continue;
                 }

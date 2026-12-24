@@ -1089,8 +1089,7 @@ impl CachedFile {
         let mut update = Some(update);
         {
             let mut cache = self.shared.page_cache.lock();
-            if cache.contains(&pn) {
-                let mut page = cache.get_mut(&pn).ok_or(VfsError::BadState)?;
+            if let Some(mut page) = cache.get_mut(&pn) {
                 return Ok(update.take().ok_or(VfsError::BadState)?(&mut page, false));
             }
         }

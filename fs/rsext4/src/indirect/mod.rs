@@ -26,7 +26,7 @@ const TRIPLE_INDIRECT_SLOT: usize = 14;
 mod run;
 mod truncate;
 
-pub(crate) use run::try_write_hole_run;
+pub(crate) use run::try_write_full_blocks;
 pub(crate) use truncate::{
     LegacyTransactionFootprint, LegacyTruncatePlan, plan_legacy_inode_range_removal,
     plan_legacy_inode_truncate,
@@ -1549,16 +1549,29 @@ mod tests {
         payload[BLOCK_SIZE] = 0xf1;
         fail.store(true, Ordering::Relaxed);
         assert!(
-            super::try_write_hole_run(&mut fs, &mut device, number, &mut inode, logical, &payload)
-                .is_err()
+            super::try_write_full_blocks(
+                &mut fs,
+                &mut device,
+                number,
+                &mut inode,
+                logical,
+                &payload
+            )
+            .is_err()
         );
         fail.store(false, Ordering::Relaxed);
         assert_eq!(fs.superblock.free_blocks_count(), free);
         assert_eq!(inode.blocks_count(BLOCK_SIZE as u32, true), sectors);
-        let (run, count) =
-            super::try_write_hole_run(&mut fs, &mut device, number, &mut inode, logical, &payload)
-                .unwrap()
-                .unwrap();
+        let (run, count) = super::try_write_full_blocks(
+            &mut fs,
+            &mut device,
+            number,
+            &mut inode,
+            logical,
+            &payload,
+        )
+        .unwrap()
+        .unwrap();
         assert_eq!(count, 3);
         assert_eq!(fs.superblock.free_blocks_count(), free - 3);
         assert_eq!(

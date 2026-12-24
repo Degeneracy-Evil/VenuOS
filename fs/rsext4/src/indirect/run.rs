@@ -4,9 +4,9 @@
 use super::*;
 use crate::error::Ext4ErrorKind;
 
-/// Keep partial blocks, new metadata branches, fragmented space and existing
-/// mappings on the ordinary per-block path.
-pub(crate) fn try_write_hole_run<B: BlockIo>(
+/// Keep partial blocks, new metadata branches and fragmented space on
+/// the ordinary per-block path. Reuse the lookup for a mapped full block.
+pub(crate) fn try_write_full_blocks<B: BlockIo>(
     fs: &mut Ext4FileSystem,
     device: &mut Jbd2Dev<B>,
     number: InodeNumber,
@@ -24,16 +24,27 @@ pub(crate) fn try_write_hole_run<B: BlockIo>(
     }
     let path = block_to_path(size, logical)?;
     let mut reader = LegacyBlockReader::new(fs, device, number)?;
-    let LegacyMappingState::Hole(MissingLegacyBranch {
-        owner: LegacyPointerOwner::Indirect { block, index },
-        metadata_offsets,
-    }) = reader.mapping_state(inode, path)?
-    else {
-        return Ok(None);
+    let (block, index) = match reader.mapping_state(inode, path)? {
+        LegacyMappingState::Mapped(physical) => {
+            // Same complete overwrite as write_inode_block_data. No second
+            // pointer walk and no rollback record for an existing block.
+            fs.datablock_cache.modify_new(device, physical, |dst| {
+                dst.copy_from_slice(&bytes[..size]);
+            })?;
+            return Ok(Some((
+                LegacyBlockAllocation {
+                    physical,
+                    rollback: None,
+                },
+                1,
+            )));
+        }
+        LegacyMappingState::Hole(MissingLegacyBranch {
+            owner: LegacyPointerOwner::Indirect { block, index },
+            metadata_offsets,
+        }) if metadata_offsets.is_empty() => (block, index),
+        _ => return Ok(None),
     };
-    if !metadata_offsets.is_empty() {
-        return Ok(None);
-    }
     let leaf = reader.read_pointer_block(block)?;
     let count = leaf[index..]
         .iter()
