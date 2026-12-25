@@ -696,12 +696,6 @@ impl PageFaultApplyAttempt {
             .expect("page-fault apply attempt must retain its prepared token")
     }
 
-    fn take_prepared(&mut self) -> PreparedPageFault {
-        self.prepared
-            .take()
-            .expect("page-fault apply attempt must consume its prepared token once")
-    }
-
     fn cancel(self) -> StarryResult {
         let Self {
             prepared,
@@ -7575,6 +7569,10 @@ impl AddrSpace {
         })
     }
 
+    fn page_fault_plan_vma_and_epoch_current(&self, plan: &PageFaultPlan) -> bool {
+        self.vm_epoch() == plan.base_epoch && self.page_fault_vma_is_current(plan)
+    }
+
     fn page_fault_plan_is_current(&self, plan: &PageFaultPlan) -> bool {
         if self.vm_epoch() != plan.base_epoch {
             return false;
@@ -7608,7 +7606,24 @@ impl AddrSpace {
         &mut self,
         attempt: &mut PageFaultApplyAttempt,
     ) -> PageFaultApplyOutcome {
-        if !self.page_fault_plan_is_current(&attempt.prepared().plan) {
+        let fresh_base_install = {
+            let prepared = attempt.prepared();
+            prepared.plan.preimage == FaultPteSnapshot::NotMapped
+                && prepared.plan.range.size() == PAGE_SIZE_4K
+                && prepared
+                    .materialization
+                    .owner()
+                    .is_some_and(|owner| owner.transition == PteOwnerTransition::Installed)
+        };
+        // For a fresh 4 KiB install, `try_map_page_with_slot` atomically
+        // revalidates the captured page-table prefix and verifies that the leaf
+        // slot is unused before modifying any PTE, avoiding a redundant walk.
+        let plan_current = if fresh_base_install {
+            self.page_fault_plan_vma_and_epoch_current(&attempt.prepared().plan)
+        } else {
+            self.page_fault_plan_is_current(&attempt.prepared().plan)
+        };
+        if !plan_current {
             return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
         }
 
@@ -7838,6 +7853,9 @@ impl AddrSpace {
             timer.finish(Stage::FaultApplyPte, self.id.get());
         }
         if let Err(error) = apply_result {
+            if fresh_install && matches!(error, PagingError::StaleMapDeposit { .. }) {
+                return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+            }
             warn!("could not apply prepared page fault for {vaddr:?}: {error}");
             if fault_preimage.matches(range.start, &self.pt) {
                 return PageFaultApplyOutcome::Cancel(FaultResult::Retry);

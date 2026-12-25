@@ -131,7 +131,7 @@ struct ReservedTable<T: TableMeta, A: FrameAllocator> {
 /// unpublished suffix recursively returns every reserved table frame.
 struct ReservedMapPath<T: TableMeta, A: FrameAllocator> {
     root: Option<Frame<T, A>>,
-    root_level: usize,
+    root_level: u8,
 }
 
 /// Allocation-free description of where one absent leaf may be installed.
@@ -144,8 +144,8 @@ pub struct PageTableMapPlan<T: TableMeta, A: FrameAllocator> {
     parent_paddr: PhysAddr,
     vaddr: VirtAddr,
     page_size: usize,
-    attach_level: usize,
-    target_level: usize,
+    attach_level: u8,
+    target_level: u8,
     allocator: A,
     _marker: PhantomData<T>,
 }
@@ -420,7 +420,7 @@ impl<T: TableMeta, A: FrameAllocator> ReservedMapPath<T, A> {
 impl<T: TableMeta, A: FrameAllocator> Drop for ReservedMapPath<T, A> {
     fn drop(&mut self) {
         if let Some(mut root) = self.root.take() {
-            root.deallocate_recursive(self.root_level);
+            root.deallocate_recursive(usize::from(self.root_level));
         }
     }
 }
@@ -451,8 +451,9 @@ impl<T: TableMeta, A: FrameAllocator> PageTableMapPlan<T, A> {
             root_level,
         };
         let mut current = path.root();
-        let mut current_level = root_level;
-        while current_level > self.target_level {
+        let mut current_level = usize::from(root_level);
+        let target_level = usize::from(self.target_level);
+        while current_level > target_level {
             let child = Frame::<T, A>::new(self.allocator.clone())?;
             let index = Frame::<T, A>::virt_to_index(self.vaddr, current_level);
             current.as_slice_mut()[index] = T::P::new_table(child.paddr);
@@ -488,16 +489,17 @@ impl<T: TableMeta, A: FrameAllocator> PageTableMapPlan<T, A> {
                 root_level,
             };
             let mut current = path.root();
-            let mut current_level = root_level;
-            while current_level > self.target_level {
+            let mut current_level = usize::from(root_level);
+            let target_level = usize::from(self.target_level);
+            while current_level > target_level {
                 let child = Frame::<T, A>::new(self.allocator.clone())?;
                 let index = Frame::<T, A>::virt_to_index(self.vaddr, current_level);
                 current.as_slice_mut()[index] = T::P::new_table(child.paddr);
                 current = child;
                 current_level -= 1;
             }
-            let index = Frame::<T, A>::virt_to_index(self.vaddr, self.target_level);
-            current.as_slice_mut()[index] = T::P::new_page(paddr, config, self.target_level > 1);
+            let index = Frame::<T, A>::virt_to_index(self.vaddr, target_level);
+            current.as_slice_mut()[index] = T::P::new_page(paddr, config, target_level > 1);
             Some(path)
         };
 
@@ -1418,8 +1420,8 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
                     parent_paddr: parent.paddr,
                     vaddr,
                     page_size,
-                    attach_level: level,
-                    target_level,
+                    attach_level: level as u8,
+                    target_level: target_level as u8,
                     allocator: self.root.allocator.clone(),
                     _marker: PhantomData,
                 });
@@ -1460,7 +1462,7 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
                     parent_paddr: parent.paddr,
                     vaddr,
                     page_size: base_size,
-                    attach_level: level,
+                    attach_level: level as u8,
                     target_level: 1,
                     allocator: self.root.allocator.clone(),
                     _marker: PhantomData,
@@ -1506,7 +1508,8 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
 
         let mut parent = self.root.clone();
         let mut level = Frame::<T, A>::PT_LEVEL;
-        while level > deposit.plan.attach_level {
+        let attach_level = usize::from(deposit.plan.attach_level);
+        while level > attach_level {
             let index = Frame::<T, A>::virt_to_index(deposit.plan.vaddr, level);
             let entry = parent.as_slice()[index];
             if entry.unused() || entry.huge(true) || !entry.present() {
@@ -1557,7 +1560,8 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
 
         let mut parent = self.root.clone();
         let mut level = Frame::<T, A>::PT_LEVEL;
-        while level > deposit.plan.attach_level {
+        let attach_level = usize::from(deposit.plan.attach_level);
+        while level > attach_level {
             let index = Frame::<T, A>::virt_to_index(deposit.plan.vaddr, level);
             let entry = parent.as_slice()[index];
             if entry.unused() || entry.huge(true) || !entry.present() {
@@ -1620,7 +1624,8 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
 
         let mut parent = self.root.clone();
         let mut level = Frame::<T, A>::PT_LEVEL;
-        while level > deposit.plan.attach_level {
+        let attach_level = usize::from(deposit.plan.attach_level);
+        while level > attach_level {
             let index = Frame::<T, A>::virt_to_index(deposit.plan.vaddr, level);
             let entry = parent.as_slice()[index];
             if entry.unused() || entry.huge(true) || !entry.present() {
@@ -1769,7 +1774,8 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
         }
         let mut parent = self.root.clone();
         let mut level = Frame::<T, A>::PT_LEVEL;
-        while level > plan.target_level {
+        let target_level = usize::from(plan.target_level);
+        while level > target_level {
             let index = Frame::<T, A>::virt_to_index(plan.vaddr, level);
             let entry = parent.as_slice()[index];
             if entry.unused() || entry.huge(true) || !entry.present() {
@@ -1885,7 +1891,7 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
                     Frame::from_paddr(target.parent_paddr, allocator.clone());
                 fence(Ordering::Release);
                 destination_parent.as_slice_mut()
-                    [Frame::<T, A>::virt_to_index(target.vaddr, target.target_level)] =
+                    [Frame::<T, A>::virt_to_index(target.vaddr, usize::from(target.target_level))] =
                     T::P::new_page(
                         plan.source.paddr,
                         plan.source.config,

@@ -1042,7 +1042,10 @@ impl MmPin {
     ) -> FaultResult {
         #[cfg(feature = "venuos-fault-metrics")]
         let timer = Timer::start();
-        let plan = |aspace: &mut AddrSpace| {
+        #[cfg(feature = "venuos-fault-around")]
+        let mut window = None;
+        #[cfg_attr(not(feature = "venuos-fault-around"), allow(unused_mut))]
+        let mut plan_fn = |aspace: &mut AddrSpace| {
             if available < ax_runtime::hal::mem::total_ram_size() / 8 {
                 // Couple reclaim to allocation when the background worker
                 // cannot keep up. Scan only this MM and only one bounded
@@ -1064,14 +1067,11 @@ impl MmPin {
                 plan = aspace.plan_page_fault(vaddr, access_flags, mode);
             }
             #[cfg(feature = "venuos-fault-around")]
-            let plan = plan.map(|plan| {
-                let window = if available >= ax_runtime::hal::mem::total_ram_size() / 8 {
-                    aspace.fault_around_window(&plan)
-                } else {
-                    None
-                };
-                (plan, window)
-            });
+            if let Ok(ref plan) = plan
+                && available >= ax_runtime::hal::mem::total_ram_size() / 8
+            {
+                window = aspace.fault_around_window(plan);
+            }
             plan
         };
         #[cfg(feature = "venuos-fault-metrics")]
@@ -1079,13 +1079,13 @@ impl MmPin {
             LockSite::MmPlan,
             self.id().get(),
             || self.0.aspace.lock(),
-            plan,
+            plan_fn,
         );
         #[cfg(not(feature = "venuos-fault-metrics"))]
-        let plan = plan(&mut self.0.aspace.lock());
+        let plan = plan_fn(&mut self.0.aspace.lock());
         let result = match plan {
             #[cfg(feature = "venuos-fault-around")]
-            Ok((plan, window)) => self.resolve_page_fault_around(plan, vaddr, window),
+            Ok(plan) => self.resolve_page_fault_around(plan, vaddr, window),
             #[cfg(not(feature = "venuos-fault-around"))]
             Ok(plan) => self.resolve_page_fault_plan(plan, vaddr),
             Err(result) => result,
@@ -1112,7 +1112,7 @@ impl MmPin {
     #[inline(always)]
     fn resolve_page_fault_plan_with(
         &self,
-        mut plan: PageFaultPlan,
+        plan: PageFaultPlan,
         vaddr: VirtAddr,
         prepare_materialization: impl FnOnce(
             &PageFaultPlan,
@@ -1124,8 +1124,20 @@ impl MmPin {
         let base_epoch = plan.base_epoch;
         let range_start = plan.range.start;
         let preimage = plan.preimage;
+        // Place `plan` directly in its final apply slot so preparing
+        // materialization and map_deposit populates fields in place without
+        // moving a 350+ byte `PreparedPageFault` across stack frames.
+        let mut attempt = super::PageFaultApplyAttempt {
+            prepared: Some(super::PreparedPageFault {
+                plan,
+                materialization: super::backend::FaultMaterialization::empty(),
+                map_deposit: None,
+            }),
+            orphaned_map_deposit: None,
+        };
         #[cfg(feature = "venuos-fault-metrics")]
         let preparation = Timer::start().map(|timer| {
+            let plan = &attempt.prepared().plan;
             let mapped = !matches!(plan.preimage, super::FaultPteSnapshot::NotMapped);
             let stage = match (
                 plan.swapped.is_some(),
@@ -1145,50 +1157,54 @@ impl MmPin {
         });
         #[cfg(feature = "venuos-fault-metrics")]
         let materialization_timer = Timer::start();
-        let materialization = prepare_materialization(&plan);
-        #[cfg(feature = "venuos-fault-metrics")]
-        if let Some(timer) = materialization_timer {
-            timer.finish(Stage::FaultPrepareMaterialization, self.id().get());
-        }
-        let prepared = materialization.and_then(|mut materialization| {
+        let prepared_result = {
+            let prepared = attempt.prepared_mut();
+            let materialization = prepare_materialization(&prepared.plan);
             #[cfg(feature = "venuos-fault-metrics")]
-            let deposit_timer = Timer::start();
-            let map_deposit =
-                AddrSpace::prepare_fault_deposit_in_place(&mut plan, &mut materialization)?;
-            #[cfg(feature = "venuos-fault-metrics")]
-            if let Some(timer) = deposit_timer {
-                timer.finish(Stage::FaultPrepareDeposit, self.id().get());
+            if let Some(timer) = materialization_timer {
+                timer.finish(Stage::FaultPrepareMaterialization, self.id().get());
             }
-            Ok((materialization, map_deposit))
-        });
+            match materialization {
+                Ok(materialization) => {
+                    prepared.materialization = materialization;
+                    #[cfg(feature = "venuos-fault-metrics")]
+                    let deposit_timer = Timer::start();
+                    let deposit = AddrSpace::prepare_fault_deposit_in_place(
+                        &mut prepared.plan,
+                        &mut prepared.materialization,
+                    );
+                    #[cfg(feature = "venuos-fault-metrics")]
+                    if let Some(timer) = deposit_timer {
+                        timer.finish(Stage::FaultPrepareDeposit, self.id().get());
+                    }
+                    match deposit {
+                        Ok(map_deposit) => {
+                            prepared.map_deposit = map_deposit;
+                            Ok(())
+                        }
+                        Err(result) => Err(result),
+                    }
+                }
+                Err(result) => Err(result),
+            }
+        };
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some((timer, stage)) = preparation {
             timer.finish(stage, self.id().get());
         }
-        let (materialization, map_deposit) = match prepared {
-            Ok(parts) => parts,
-            Err(result) => {
-                // A competing fault can retire the old COW owner before
-                // preparation looks it up. An error from that obsolete view
-                // must not become a signal against the replacement mapping.
-                let aspace = self.0.aspace.lock();
-                return if aspace.vm_epoch() != base_epoch
-                    || !preimage.matches(range_start, &aspace.pt)
-                {
-                    FaultResult::Retry
-                } else {
-                    result
-                };
-            }
-        };
-        let mut attempt = super::PageFaultApplyAttempt {
-            prepared: Some(super::PreparedPageFault {
-                plan,
-                materialization,
-                map_deposit,
-            }),
-            orphaned_map_deposit: None,
-        };
+        if let Err(result) = prepared_result {
+            drop(attempt);
+            // A competing fault can retire the old COW owner before
+            // preparation looks it up. An error from that obsolete view
+            // must not become a signal against the replacement mapping.
+            let aspace = self.0.aspace.lock();
+            return if aspace.vm_epoch() != base_epoch || !preimage.matches(range_start, &aspace.pt)
+            {
+                FaultResult::Retry
+            } else {
+                result
+            };
+        }
         #[cfg(feature = "venuos-fault-metrics")]
         let outcome = measure_lock(
             LockSite::MmApply,

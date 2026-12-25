@@ -22,7 +22,7 @@ impl AddrSpace {
     ) -> PageFaultApplyOutcome {
         if batch.leaves.iter().any(|leaf| {
             let plan = &leaf.attempt.prepared().plan;
-            !self.page_fault_plan_is_current(plan)
+            !self.page_fault_plan_vma_and_epoch_current(plan)
                 || self.mapping_slots.contains_key(&MappingSlotKey {
                     space_id: self.id,
                     va: plan.range.start,
@@ -109,7 +109,7 @@ impl AddrSpace {
             {
                 return self.rollback_read_batch(batch, applied);
             }
-            drop(leaf.attempt.take_prepared());
+            leaf.attempt.prepared = None;
             #[cfg(all(test, axtest))]
             if failure == Some(TestFailure::AfterOwner) {
                 return self.rollback_read_batch(batch, applied);
