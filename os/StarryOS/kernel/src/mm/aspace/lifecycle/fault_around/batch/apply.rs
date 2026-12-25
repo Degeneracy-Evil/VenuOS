@@ -1,7 +1,5 @@
 //! One MM receipt for a bounded set of fresh, optional read-only leaves.
 
-use alloc::boxed::Box;
-
 use ax_runtime::hal::paging::PagingError;
 
 #[cfg(all(test, axtest))]
@@ -39,7 +37,7 @@ impl AddrSpace {
         }
         if let Some(request) = self.mutation_gate.pending_overlap_request(&mutation) {
             return PageFaultApplyOutcome::CancelPendingTlb {
-                request: Box::new(request),
+                request,
                 targets: self.tlb_targets(),
             };
         }
@@ -136,7 +134,7 @@ impl AddrSpace {
             | Err(CommitMutationError::PublishedPendingTlb(_)) => {
                 if let Some(request) = self.mutation_gate.pending_request(self.id, epoch) {
                     PageFaultApplyOutcome::PendingTlb {
-                        request: Box::new(request),
+                        request,
                         targets: self.tlb_targets(),
                     }
                 } else {

@@ -1044,8 +1044,7 @@ impl MmPin {
         let timer = Timer::start();
         #[cfg(feature = "venuos-fault-around")]
         let mut window = None;
-        #[cfg_attr(not(feature = "venuos-fault-around"), allow(unused_mut))]
-        let mut plan_fn = |aspace: &mut AddrSpace| {
+        let plan_fn = |aspace: &mut AddrSpace| {
             if available < ax_runtime::hal::mem::total_ram_size() / 8 {
                 // Couple reclaim to allocation when the background worker
                 // cannot keep up. Scan only this MM and only one bounded
@@ -1082,7 +1081,11 @@ impl MmPin {
             plan_fn,
         );
         #[cfg(not(feature = "venuos-fault-metrics"))]
-        let plan = plan_fn(&mut self.0.aspace.lock());
+        let plan = {
+            #[cfg(feature = "venuos-fault-around")]
+            let mut plan_fn = plan_fn;
+            plan_fn(&mut self.0.aspace.lock())
+        };
         let result = match plan {
             #[cfg(feature = "venuos-fault-around")]
             Ok(plan) => self.resolve_page_fault_around(plan, vaddr, window),
@@ -1244,7 +1247,7 @@ impl MmPin {
                 // and make every subsequent refault hit the same blocker.
                 if attempt.cancel().is_ok() && flush(&request, &targets).is_ok() {
                     let aspace = self.0.aspace.lock();
-                    let _ = aspace.acknowledge_tlb_requests(core::slice::from_ref(&*request));
+                    let _ = aspace.acknowledge_tlb_requests(core::slice::from_ref(&request));
                 }
                 FaultResult::Retry
             }
@@ -1254,7 +1257,7 @@ impl MmPin {
                 } else {
                     let aspace = self.0.aspace.lock();
                     if aspace
-                        .acknowledge_tlb_requests(core::slice::from_ref(&*request))
+                        .acknowledge_tlb_requests(core::slice::from_ref(&request))
                         .is_ok()
                     {
                         FaultResult::Handled

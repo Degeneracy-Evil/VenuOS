@@ -274,13 +274,13 @@ impl MmPin {
             self.0.aspace.lock().mutation_gate.mark_needs_repair();
         }
         if let Some((request, targets)) = pending
-            && AddrSpace::flush_tlb_requests(core::slice::from_ref(&*request), &targets).is_ok()
+            && AddrSpace::flush_tlb_requests(core::slice::from_ref(&request), &targets).is_ok()
         {
             let _ = self
                 .0
                 .aspace
                 .lock()
-                .acknowledge_tlb_requests(core::slice::from_ref(&*request));
+                .acknowledge_tlb_requests(core::slice::from_ref(&request));
         }
         if installed {
             for range in ranges {

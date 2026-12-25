@@ -1,5 +1,4 @@
 use alloc::{
-    boxed::Box,
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
     vec::Vec,
@@ -621,7 +620,8 @@ struct PageFaultPlan {
 
 struct PageFaultMapPlans {
     preferred: PageTableMapPlan,
-    fallback: Option<Box<PageTableMapPlan>>,
+    // Retain the original walk even when the huge-page allocation fails.
+    fallback: Option<PageTableMapPlan>,
 }
 
 fn prepare_mapping_publication_mutation(
@@ -720,6 +720,8 @@ impl PageFaultApplyAttempt {
     }
 }
 
+// A pending shootdown may already be published. Keep the request inline
+// so handing it to the lock-external flush path cannot fail under pressure.
 enum PageFaultApplyOutcome {
     Complete(FaultResult),
     Cancel(FaultResult),
@@ -727,11 +729,11 @@ enum PageFaultApplyOutcome {
     /// No PTE or owner was published. Cancel the prepared candidate before
     /// servicing this older obligation, then plan the fault again.
     CancelPendingTlb {
-        request: Box<TlbRequest>,
+        request: TlbRequest,
         targets: Arc<AtomicUsize>,
     },
     PendingTlb {
-        request: Box<TlbRequest>,
+        request: TlbRequest,
         targets: Arc<AtomicUsize>,
     },
 }
@@ -7253,7 +7255,7 @@ impl AddrSpace {
                         }
                     };
                     let fallback = if fault_fallback == FaultFallback::BasePage {
-                        Some(Box::new(base_plan))
+                        Some(base_plan)
                     } else {
                         None
                     };
@@ -7751,7 +7753,7 @@ impl AddrSpace {
                 .pending_overlap_single_range(self.id, tlb_range)
         {
             return PageFaultApplyOutcome::CancelPendingTlb {
-                request: Box::new(request),
+                request,
                 targets: self.tlb_targets(),
             };
         }
@@ -7955,7 +7957,7 @@ impl AddrSpace {
                     return PageFaultApplyOutcome::Complete(FaultResult::Retry);
                 };
                 PageFaultApplyOutcome::PendingTlb {
-                    request: Box::new(request),
+                    request,
                     targets: self.tlb_targets(),
                 }
             }
@@ -7986,7 +7988,7 @@ impl AddrSpace {
                     return PageFaultApplyOutcome::Complete(FaultResult::Retry);
                 };
                 PageFaultApplyOutcome::PendingTlb {
-                    request: Box::new(request),
+                    request,
                     targets: self.tlb_targets(),
                 }
             }
@@ -8030,16 +8032,16 @@ impl AddrSpace {
             }
             PageFaultApplyOutcome::CancelPendingTlb { request, targets } => {
                 if attempt.cancel().is_ok()
-                    && Self::flush_tlb_requests(core::slice::from_ref(&*request), &targets).is_ok()
+                    && Self::flush_tlb_requests(core::slice::from_ref(&request), &targets).is_ok()
                 {
-                    let _ = self.acknowledge_tlb_requests(core::slice::from_ref(&*request));
+                    let _ = self.acknowledge_tlb_requests(core::slice::from_ref(&request));
                 }
                 FaultResult::Retry
             }
             PageFaultApplyOutcome::PendingTlb { request, targets } => {
-                if Self::flush_tlb_requests(core::slice::from_ref(&*request), &targets).is_ok()
+                if Self::flush_tlb_requests(core::slice::from_ref(&request), &targets).is_ok()
                     && self
-                        .acknowledge_tlb_requests(core::slice::from_ref(&*request))
+                        .acknowledge_tlb_requests(core::slice::from_ref(&request))
                         .is_ok()
                 {
                     FaultResult::Handled

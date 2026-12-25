@@ -2,7 +2,6 @@
 
 use core::{
     alloc::{GlobalAlloc, Layout},
-    cell::UnsafeCell,
     ptr::NonNull,
     slice,
     sync::atomic::{AtomicUsize, Ordering},
@@ -35,21 +34,17 @@ static SLAB_POOL: SlabPool = SlabPool;
 
 struct PercpuSlab<const PAGE_SIZE: usize = 0x1000> {
     cpu_id: Option<u16>,
-    /// Protected by `GlobalAllocator::heap_gate`, which disables preemption and
-    /// local IRQs and serializes all byte-allocator slab operations across CPUs.
-    inner: UnsafeCell<SlabAllocator<PAGE_SIZE>>,
+    // SlabTrait is safe and shared. A caller can reach owner_slab() without
+    // going through GlobalAllocator, so heap_gate alone cannot protect this.
+    inner: RawSpinLock<SlabAllocator<PAGE_SIZE>>,
     remote_hint: RemoteFreeHint,
 }
-
-// SAFETY: Every access to `inner` after per-CPU bring-up runs while
-// `GLOBAL_ALLOCATOR.heap_gate` is held with IRQs and preemption disabled.
-unsafe impl<const PAGE_SIZE: usize> Sync for PercpuSlab<PAGE_SIZE> {}
 
 impl<const PAGE_SIZE: usize> PercpuSlab<PAGE_SIZE> {
     const fn new_uninit() -> Self {
         Self {
             cpu_id: None,
-            inner: UnsafeCell::new(SlabAllocator::new()),
+            inner: RawSpinLock::new(SlabAllocator::new()),
             remote_hint: RemoteFreeHint::new(),
         }
     }
@@ -81,19 +76,19 @@ impl<const PAGE_SIZE: usize> SlabTrait for PercpuSlab<PAGE_SIZE> {
     }
 
     fn alloc(&self, layout: Layout) -> buddy_slab_allocator::AllocResult<SlabAllocResult> {
-        // SAFETY: `GlobalAllocator::alloc` holds `heap_gate.lock_irqsave()`,
-        // excluding concurrent CPUs and local IRQ re-entry.
-        unsafe { &mut *self.inner.get() }.alloc_hinted(layout, Some(&self.remote_hint))
+        self.inner
+            .lock_irqsave()
+            .alloc_hinted(layout, Some(&self.remote_hint))
     }
 
     fn add_slab(&self, size_class: SizeClass, base: usize, bytes: usize) {
-        // SAFETY: `GlobalAllocator::alloc` holds `heap_gate.lock_irqsave()`.
-        unsafe { &mut *self.inner.get() }.add_slab(size_class, base, bytes, self.cpu_id_checked());
+        self.inner
+            .lock_irqsave()
+            .add_slab(size_class, base, bytes, self.cpu_id_checked());
     }
 
     fn dealloc_local(&self, ptr: NonNull<u8>, layout: Layout) -> SlabDeallocResult {
-        // SAFETY: `GlobalAllocator::dealloc` holds `heap_gate.lock_irqsave()`.
-        unsafe { &mut *self.inner.get() }.dealloc(ptr, layout)
+        self.inner.lock_irqsave().dealloc(ptr, layout)
     }
 
     fn remote_free_hint(&self) -> Option<&RemoteFreeHint> {
@@ -128,7 +123,7 @@ impl SlabPoolTrait for SlabPool {
 
     fn owner_slab(&self, cpu_idx: usize) -> &dyn SlabTrait {
         // SAFETY: the selected area is permanent and PercpuSlab serializes all
-        // local and remote interior mutation through `GlobalAllocator::heap_gate`.
+        // local and remote interior mutation through its IRQ-safe lock.
         unsafe { remote_percpu_slab(cpu_idx).as_ref() }
     }
 }

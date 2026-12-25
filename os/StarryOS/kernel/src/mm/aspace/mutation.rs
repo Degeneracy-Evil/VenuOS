@@ -621,16 +621,16 @@ impl MutationGate {
         mutation.receipt.tlb_obligation.epoch = new_epoch;
         if mutation.receipt.tlb_obligation.is_complete() {
             mutation.receipt.state = MutationState::Retired;
+            let _ = mutation.receipt.events.push(PublishEvent::MappingPublished {
+                space_id: mutation.receipt.tlb_obligation.space_id,
+                epoch: new_epoch,
+            });
+            let _ = mutation.receipt.events.push(PublishEvent::MappingRetired {
+                space_id: mutation.receipt.tlb_obligation.space_id,
+                epoch: new_epoch,
+            });
             #[cfg(test)]
             {
-                let _ = mutation.receipt.events.push(PublishEvent::MappingPublished {
-                    space_id: mutation.receipt.tlb_obligation.space_id,
-                    epoch: new_epoch,
-                });
-                let _ = mutation.receipt.events.push(PublishEvent::MappingRetired {
-                    space_id: mutation.receipt.tlb_obligation.space_id,
-                    epoch: new_epoch,
-                });
                 *self.last_retired_receipt.lock_irqsave() = Some(mutation.receipt.clone());
             }
             return Ok(new_epoch);
@@ -1158,6 +1158,23 @@ mod tests {
             .expect("completed local flush needs no queue allocation");
         assert_eq!(quarantine.pending(), 0);
         assert!(quarantine.requests().unwrap().is_empty());
+    }
+
+    #[cfg_attr(axtest, axtest::axtest)]
+    #[cfg_attr(not(axtest), test)]
+    fn immediate_commit_reports_publication_and_retirement() {
+        let gate = MutationGate::new();
+        let space_id = AddressSpaceId::allocate();
+        let receipt = gate.commit(gate.begin(space_id, 0)).unwrap();
+        let epoch = gate.current_epoch();
+        assert_eq!(receipt.state(), MutationState::Retired);
+        assert_eq!(
+            receipt.events(),
+            &[
+                PublishEvent::MappingPublished { space_id, epoch },
+                PublishEvent::MappingRetired { space_id, epoch },
+            ]
+        );
     }
 
     #[cfg_attr(axtest, axtest::axtest)]

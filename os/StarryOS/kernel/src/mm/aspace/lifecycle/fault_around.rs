@@ -6,7 +6,9 @@ use ax_runtime::hal::paging::MappingFlags;
 use ax_runtime::hal::trap::PageFaultFlags;
 
 use super::{AddrSpace, FaultResult, MmPin, PageFaultPlan};
-use crate::mm::aspace::{FaultPteSnapshot, MappingSlotKey, PreparedPageFault, VmaAccessPattern};
+#[cfg(feature = "venuos-fault-around-batch")]
+use crate::mm::aspace::PreparedPageFault;
+use crate::mm::aspace::{FaultPteSnapshot, MappingSlotKey, VmaAccessPattern};
 
 #[cfg(feature = "venuos-fault-around-batch")]
 mod batch;
