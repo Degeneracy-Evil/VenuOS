@@ -26,6 +26,54 @@ pub fn init(args: &[String], envs: &[String]) {
     init_candidates(&[args[0].clone()], &args[1..], envs);
 }
 
+// One streaming reader per LTP group. Keep the original case boundaries,
+// result summaries and diagnostics. Helpers invoked without arguments can
+// print megabytes of identical errors or ever-growing paths in a few seconds.
+// Never buffer a whole case, and flush each record before a possible timeout.
+// @ltp reports case number, guest uptime and elapsed seconds, including
+// wrapper cleanup. Keep the script separate from the shell format string.
+const LTP_LOG: &str = r#"
+function uptime(    line) {
+    getline line < "/proc/uptime"
+    close("/proc/uptime")
+    return line + 0
+}
+function emit() { print; fflush() }
+BEGIN { status = 1 }
+$1 == trailer && NF == 2 { status = $2; exit }
+/^RUN LTP CASE / {
+    count++
+    start = uptime()
+    extra = omitted = 0
+    active = 1
+    emit()
+    next
+}
+/^FAIL LTP CASE / {
+    now = uptime()
+    emit()
+    if (omitted) print "@omitted", omitted
+    if (count % 32 == 0 || now - start >= 2) {
+        printf "@ltp %d %.2f %.2f\n", count, now, now - start
+        fflush()
+    }
+    active = 0
+    next
+}
+!active || /^#### OS COMP TEST GROUP / { emit(); next }
+/^Summary:|^(passed|failed|broken|skipped|warnings)[[:space:]]|TFAIL|TBROK|TWARN|TCONF/ {
+    emit()
+    next
+}
+/TPASS:|TINFO:|^[[:space:]]*$/ { next }
+{
+    extra += length($0) + 1
+    if (extra <= 768) emit()
+    else omitted++
+}
+END { exit status }
+"#;
+
 /// Builds the fallback init command for the OS competition disk image.
 ///
 /// The competition root filesystem is an ext4 image containing only the
@@ -175,6 +223,8 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
       export PATH=/bin:/usr/bin:/sbin:/usr/sbin:"$dir/ltp/testcases/bin"
       export LD_LIBRARY_PATH="$dir/lib"
       export LTPROOT="$dir/ltp"
+      read begin junk < /proc/uptime
+      echo "@begin $libc $script $begin"
       if [ "$script" = ltp_testcode.sh ]; then
         $bb sh /tmp/ltp_gc.sh
         # Keep the original exit code and case name. The last write of a
@@ -184,7 +234,12 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
           -e '/^ *echo "FAIL LTP CASE /i\  echo' \
           -e 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$file" </dev/null|' \
           "$dir/$script" > /tmp/ltp_$libc.sh
-        ( cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh )
+        # Send the group status through the pipe. An orphaned helper may
+        # retain the write end after timeout, so do not wait for EOF.
+        (
+          cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh
+          printf '\n@ltp-end-%s %s\n' "$$" "$?"
+        ) 2>&1 | $bb awk -v trailer="@ltp-end-$$" '{LTP_LOG}'
         rc=$?
         if [ "$rc" -ne 0 ]; then $bb sleep 20; fi
         $bb sh /tmp/ltp_gc.sh
@@ -201,6 +256,8 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
       if [ "$rc" -ne 0 ]; then
         echo '#### OS COMP TEST GROUP END '"${{script%_testcode.sh}}-$libc"' ####'
       fi
+      read end junk < /proc/uptime
+      echo "@end $libc $script $end $rc"
     fi
   done
 done

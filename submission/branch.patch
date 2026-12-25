@@ -1,11 +1,59 @@
 diff --git a/os/StarryOS/kernel/src/entry.rs b/os/StarryOS/kernel/src/entry.rs
-index b4288361..a72ed233 100644
+index 5484806a..41a5ae1f 100644
 --- a/os/StarryOS/kernel/src/entry.rs
 +++ b/os/StarryOS/kernel/src/entry.rs
-@@ -25,6 +25,182 @@ pub fn init(args: &[String], envs: &[String]) {
+@@ -25,6 +25,248 @@ pub fn init(args: &[String], envs: &[String]) {
      init_candidates(&[args[0].clone()], &args[1..], envs);
  }
  
++// One streaming reader per LTP group. Keep the original case boundaries,
++// result summaries and diagnostics. Helpers invoked without arguments can
++// print megabytes of identical errors or ever-growing paths in a few seconds.
++// Never buffer a whole case, and flush each record before a possible timeout.
++// @ltp reports case number, guest uptime and elapsed seconds, including
++// wrapper cleanup. Keep the script separate from the shell format string.
++const LTP_LOG: &str = r#"
++function uptime(    line) {
++    getline line < "/proc/uptime"
++    close("/proc/uptime")
++    return line + 0
++}
++function emit() { print; fflush() }
++BEGIN { status = 1 }
++$1 == trailer && NF == 2 { status = $2; exit }
++/^RUN LTP CASE / {
++    count++
++    start = uptime()
++    extra = omitted = 0
++    active = 1
++    emit()
++    next
++}
++/^FAIL LTP CASE / {
++    now = uptime()
++    emit()
++    if (omitted) print "@omitted", omitted
++    if (count % 32 == 0 || now - start >= 2) {
++        printf "@ltp %d %.2f %.2f\n", count, now, now - start
++        fflush()
++    }
++    active = 0
++    next
++}
++!active || /^#### OS COMP TEST GROUP / { emit(); next }
++/^Summary:|^(passed|failed|broken|skipped|warnings)[[:space:]]|TFAIL|TBROK|TWARN|TCONF/ {
++    emit()
++    next
++}
++/TPASS:|TINFO:|^[[:space:]]*$/ { next }
++{
++    extra += length($0) + 1
++    if (extra <= 768) emit()
++    else omitted++
++}
++END { exit status }
++"#;
++
 +/// Builds the fallback init command for the OS competition disk image.
 +///
 +/// The competition root filesystem is an ext4 image containing only the
@@ -109,7 +157,16 @@ index b4288361..a72ed233 100644
 +LTP_CLEANUP_EOF
 +{busybox} cat > /tmp/ltp_case.sh <<'LTP_CASE_EOF'
 +#!/bin/sh
-+/bin/busybox timeout -s TERM 8 /bin/busybox timeout -s KILL 12 "$1" </dev/null
++# The image may default to hush, which loses eval-created local
++# variables in the LTP shell timer. Use the image's ash for sh scripts.
++export LTP_COLORIZE_OUTPUT=n
++case "$1" in
++  *.sh)
++    if [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1" && [ "$interp" = '#!/bin/sh' ]; then
++      set -- /bin/busybox ash "$@"
++    fi ;;
++esac
++/bin/busybox timeout -s TERM 8 /bin/busybox timeout -s KILL 12 "$@" </dev/null
 +rc=$?
 +need=0
 +if [ "$rc" -ge 128 ]; then need=1; fi
@@ -146,6 +203,8 @@ index b4288361..a72ed233 100644
 +      export PATH=/bin:/usr/bin:/sbin:/usr/sbin:"$dir/ltp/testcases/bin"
 +      export LD_LIBRARY_PATH="$dir/lib"
 +      export LTPROOT="$dir/ltp"
++      read begin junk < /proc/uptime
++      echo "@begin $libc $script $begin"
 +      if [ "$script" = ltp_testcode.sh ]; then
 +        $bb sh /tmp/ltp_gc.sh
 +        # Keep the original exit code and case name. The last write of a
@@ -155,7 +214,12 @@ index b4288361..a72ed233 100644
 +          -e '/^ *echo "FAIL LTP CASE /i\  echo' \
 +          -e 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$file" </dev/null|' \
 +          "$dir/$script" > /tmp/ltp_$libc.sh
-+        ( cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh )
++        # Send the group status through the pipe. An orphaned helper may
++        # retain the write end after timeout, so do not wait for EOF.
++        (
++          cd "$dir" && $bb timeout -s KILL 1200 $bb sh /tmp/ltp_$libc.sh
++          printf '\n@ltp-end-%s %s\n' "$$" "$?"
++        ) 2>&1 | $bb awk -v trailer="@ltp-end-$$" '{LTP_LOG}'
 +        rc=$?
 +        if [ "$rc" -ne 0 ]; then $bb sleep 20; fi
 +        $bb sh /tmp/ltp_gc.sh
@@ -172,6 +236,8 @@ index b4288361..a72ed233 100644
 +      if [ "$rc" -ne 0 ]; then
 +        echo '#### OS COMP TEST GROUP END '"${{script%_testcode.sh}}-$libc"' ####'
 +      fi
++      read end junk < /proc/uptime
++      echo "@end $libc $script $end $rc"
 +    fi
 +  done
 +done
@@ -185,7 +251,7 @@ index b4288361..a72ed233 100644
  /// Starts an init candidate on the root already selected during boot.
  pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) {
      // Install task-context diagnostics and contention backoff before userspace.
-@@ -54,27 +230,46 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String])
+@@ -54,27 +296,46 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String])
      ax_alloc::register_page_reclaim_fn(ax_fs_ng::vfs::page_cache_reclaim);
  
      let mut selected = None;
@@ -243,6 +309,67 @@ index b4288361..a72ed233 100644
          }
      }
      let (loc, image_builder, loaded_image, args) =
+diff --git a/os/StarryOS/kernel/src/syscall/fs/lock.rs b/os/StarryOS/kernel/src/syscall/fs/lock.rs
+index a1fd7185..19c19dcb 100644
+--- a/os/StarryOS/kernel/src/syscall/fs/lock.rs
++++ b/os/StarryOS/kernel/src/syscall/fs/lock.rs
+@@ -535,12 +535,11 @@ fn current_process_pid_snapshot(current: &crate::task::UserTaskRef) -> PidSnapsh
+     current.as_thread().proc_data.identity().snapshot()
+ }
+
+-/// Resolve `fd` to an inode-keyed lockable file. Returns `EBADF` when the
+-/// file description does not expose a lock identity.
+-fn lockable(fd: c_int) -> StarryResult<(InodeKey, Arc<dyn FileLike>)> {
+-    let f = get_file_like(fd)?;
+-    let key = f.inode_key().ok_or(StarryError::BadFileDescriptor)?;
+-    Ok((key, f))
++/// Check for an advisory-lock identity only after validating the request.
++/// A valid descriptor (e.g. an anonymous pipe) may have no key. Rejecting
++/// it before decoding the lock would mask malformed arguments with EBADF.
++fn lock_key(file: &dyn FileLike) -> StarryResult<InodeKey> {
++    file.inode_key().ok_or(StarryError::BadFileDescriptor)
+ }
+
+ /// Resolve `flock64.l_start` relative to `l_whence`, matching Linux
+@@ -931,7 +930,7 @@ pub fn fcntl_setlk(
+     if ofd && fl.l_pid != 0 {
+         return Err(StarryError::InvalidInput);
+     }
+-    let (key, file) = lockable(fd)?;
++    let file = get_file_like(fd)?;
+     let abs_start = resolve_l_start(&file, fl.l_whence, fl.l_start)?;
+     let (start, end) = flock_range(abs_start, fl.l_len)?;
+
+@@ -950,6 +949,7 @@ pub fn fcntl_setlk(
+         return Err(StarryError::BadFileDescriptor);
+     }
+
++    let key = lock_key(file.as_ref())?;
+     loop {
+         let owner = make_owner(current, ofd, &file);
+         match try_setlk_once(key, owner, start, end, kind) {
+@@ -1039,9 +1039,10 @@ pub fn fcntl_getlk(
+         F_WRLCK => LockKind::Write,
+         _ => return Err(StarryError::InvalidInput),
+     };
+-    let (key, file) = lockable(fd)?;
++    let file = get_file_like(fd)?;
+     let abs_start = resolve_l_start(&file, fl.l_whence, fl.l_start)?;
+     let (start, end) = flock_range(abs_start, fl.l_len)?;
++    let key = lock_key(file.as_ref())?;
+
+     let requester = if ofd {
+         FOwner::Ofd {
+@@ -1426,7 +1427,8 @@ pub fn flock_op(
+         _ => return Err(StarryError::InvalidInput),
+     };
+
+-    let (key, file) = lockable(fd)?;
++    let file = get_file_like(fd)?;
++    let key = lock_key(file.as_ref())?;
+     let addr = ofd_addr(&file);
+
+     loop {
 diff --git a/platforms/someboot/src/arch/loongarch64/entry.rs b/platforms/someboot/src/arch/loongarch64/entry.rs
 index c7a1a71f..4d0be126 100644
 --- a/platforms/someboot/src/arch/loongarch64/entry.rs

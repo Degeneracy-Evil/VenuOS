@@ -113,13 +113,18 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 - LTP 每用例 8s 发 SIGTERM、12s 发 SIGKILL，用例在独立 session 中运行，避免
   辅助程序的 `kill(0, ...)` 误杀测试 runner；超时后清理子进程、`/tmp` 挂载、
   临时目录和 loop 设备，并补发测试结束标记，防止 1G 内存下泄漏导致 OOM；
+- 每套 libc 的 LTP 分组上限为 1200 秒。每组使用一个 awk 进程精简输出。保留
+  RUN、FAIL、Summary 及失败诊断，管道传回原组状态。同步时一并保留文件锁的
+  参数校验顺序，避免标准输出接入管道后错误地返回 EBADF。
+- `@begin` 和 `@end` 标记每组的客体时间。LTP 每 32 项或单项耗时达到 2 秒时
+  输出 `@ltp`，记录序号、结束时刻和包含清理的耗时。
 - 运行完毕后执行 `poweroff -f`。
 
 ### 2.7 维护与记录（本次整理）
 
 - 根目录新增 `.gitignore`，忽略 `target/`、`kernel-rv`、`kernel-la`、`.cargo/`
   和 Python 缓存。
-- `submission/branch.patch` 当前保存 `entry.rs` 中的比赛测试运行器以及
+- `submission/branch.patch` 当前保存 `entry.rs` 中的比赛测试运行器、锁参数校验以及
   someboot 的 QEMU 直启兼容，由同步脚本在 `old_toolchain.patch` 之后应用。
 - `submission/eval/` 包含分数提取脚本、历史索引和每次评测的逐测试点报告。
 - 同步脚本在解包上游文件时保留可执行位；此前快照中脚本的执行权限是丢失的。
@@ -127,10 +132,11 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 ## 3. branch.patch 覆盖的文件
 
 在 PCI、根挂载和 virtio-blk flush 修复 upstream 到 `main` 之后，当前
-`branch.patch` 包含以下六个上游文件：
+`branch.patch` 包含以下七个上游文件：
 
 ```text
 os/StarryOS/kernel/src/entry.rs
+os/StarryOS/kernel/src/syscall/fs/lock.rs
 platforms/someboot/src/arch/loongarch64/entry.rs
 platforms/someboot/src/arch/loongarch64/mod.rs
 platforms/someboot/src/efi_stub/loongarch64/mod.rs
@@ -236,6 +242,7 @@ git worktree add --detach "$tmp" main
 
     paths=(
         os/StarryOS/kernel/src/entry.rs
+        os/StarryOS/kernel/src/syscall/fs/lock.rs
         platforms/someboot/src/arch/loongarch64/entry.rs
         platforms/someboot/src/arch/loongarch64/mod.rs
         platforms/someboot/src/efi_stub/loongarch64/mod.rs
