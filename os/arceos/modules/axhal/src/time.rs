@@ -2,13 +2,13 @@
 
 pub use ax_plat::time::{
     Duration, MICROS_PER_SEC, MILLIS_PER_SEC, NANOS_PER_MICROS, NANOS_PER_MILLIS, NANOS_PER_SEC,
-    SchedulerClockError, SchedulerClockStability, TimeValue, WallTimeError, adjust_wall_time,
-    busy_wait, busy_wait_until, cancel_oneshot_timer, current_ticks, epochoffset_nanos,
-    init_scheduler_clock, irq_num, monotonic_time, monotonic_time_nanos, nanos_to_ticks,
-    oneshot_timer_requires_irq_quiesce, pending_wall_adjustment, resume_oneshot_timer,
-    scheduler_clock_hardirq_sample, scheduler_clock_source, scheduler_clock_stability,
-    scheduler_clock_tick, set_oneshot_timer, set_wall_time, shutdown_scheduler_clock,
-    ticks_to_nanos, wall_time, wall_time_nanos,
+    SchedulerClockError, SchedulerClockStability, TimeValue, WallTimeError, adjust_wall_phase,
+    adjust_wall_time, busy_wait, busy_wait_until, cancel_oneshot_timer, current_ticks,
+    epochoffset_nanos, init_scheduler_clock, irq_num, monotonic_time, monotonic_time_nanos,
+    nanos_to_ticks, oneshot_timer_requires_irq_quiesce, pending_wall_adjustment,
+    pending_wall_phase, resume_oneshot_timer, scheduler_clock_hardirq_sample,
+    scheduler_clock_source, scheduler_clock_stability, scheduler_clock_tick, set_oneshot_timer,
+    set_wall_time, shutdown_scheduler_clock, ticks_to_nanos, wall_time, wall_time_nanos,
 };
 
 pub fn try_init_epoch_offset(epoch_time_nanos: u64) -> bool {

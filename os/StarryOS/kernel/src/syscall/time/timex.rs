@@ -1,6 +1,8 @@
 //! Linux 64-bit timex ABI. Only the realtime clock is adjustable.
 //! Phase and frequency changes are applied by the platform wall clock.
-use ax_runtime::hal::time::{adjust_wall_time, pending_wall_adjustment, wall_time};
+use ax_runtime::hal::time::{
+    adjust_wall_phase, adjust_wall_time, pending_wall_adjustment, pending_wall_phase, wall_time,
+};
 use bytemuck::{Pod, Zeroable};
 use linux_raw_sys::general::{CLOCK_REALTIME, CLOCK_TAI};
 
@@ -96,7 +98,10 @@ fn offset_ns(tx: &Timex) -> StarryResult<i64> {
 impl Discipline {
     fn apply(&mut self, tx: &Timex) -> StarryResult<i64> {
         let modes = tx.modes;
-        if matches!(modes, 0 | ADJ_OFFSET_SS_READ) {
+        if modes == 0 {
+            return Ok(pending_wall_phase());
+        }
+        if modes == ADJ_OFFSET_SS_READ {
             return Ok(pending_wall_adjustment());
         }
         let mut next = *self;
@@ -157,9 +162,14 @@ impl Discipline {
             }
         }
         let ppb = (next.tick - TICK_US) * 100_000 + next.freq * 1000 / 65536;
-        let previous = adjust_wall_time(ppb, step, phase).map_err(|_| StarryError::InvalidInput)?;
+        let offset = if modes == ADJ_OFFSET_SINGLESHOT {
+            adjust_wall_time(ppb, step, phase).map_err(|_| StarryError::InvalidInput)?
+        } else {
+            adjust_wall_phase(ppb, step, phase).map_err(|_| StarryError::InvalidInput)?;
+            pending_wall_phase()
+        };
         *self = next;
-        Ok(previous)
+        Ok(offset)
     }
 }
 
@@ -184,10 +194,10 @@ pub fn sys_clock_adjtime(
     if !matches!(modes, 0 | ADJ_OFFSET_SS_READ) && !current.as_thread().cred().has_cap_sys_time() {
         return Err(StarryError::OperationNotPermitted);
     }
-    let (state, previous) = {
+    let (state, offset_ns) = {
         let mut state = CLOCK.lock();
-        let previous = state.apply(&input)?;
-        (*state, previous)
+        let offset_ns = state.apply(&input)?;
+        (*state, offset_ns)
     };
     if modes & ADJ_SETOFFSET != 0 {
         super::notify_clock_step();
@@ -199,9 +209,9 @@ pub fn sys_clock_adjtime(
         1000
     };
     let offset = if modes & 0x8000 != 0 {
-        previous / 1000
+        offset_ns / 1000
     } else {
-        pending_wall_adjustment() / unit
+        offset_ns / unit
     };
     user.write(
         current,

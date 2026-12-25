@@ -15,12 +15,40 @@ static RATE: ax_sync::RawSpinLock<WallRate> = ax_sync::RawSpinLock::new(WallRate
     start: 0,
     ppb: 0,
     slew: 0,
+    phase: Phase::ZERO,
 });
+
+/// A phase correction is reported at discipline updates (once per second),
+/// while realtime interpolates continuously between those updates. Keep its
+/// original start across changes to frequency and independent adjtime slews.
+#[derive(Clone, Copy)]
+struct Phase {
+    start: u64,
+    offset: i64,
+}
+
+impl Phase {
+    const ZERO: Self = Self {
+        start: 0,
+        offset: 0,
+    };
+
+    fn applied(self, now: u64) -> i64 {
+        let budget = (now.saturating_sub(self.start) / 2000) as i64;
+        self.offset.clamp(-budget, budget)
+    }
+
+    fn reported(self, now: u64) -> i64 {
+        let elapsed = now.saturating_sub(self.start);
+        self.offset - self.applied(self.start + (elapsed / NANOS_PER_SEC) * NANOS_PER_SEC)
+    }
+}
 
 struct WallRate {
     start: u64,
     ppb: i64,
     slew: i64,
+    phase: Phase,
 }
 
 impl WallRate {
@@ -31,7 +59,12 @@ impl WallRate {
         let budget = (elapsed / 2000) as i64;
         let applied = self.slew.clamp(-budget, budget);
         let drift = (elapsed as i128 * self.ppb as i128 / 1_000_000_000) as i64;
-        (drift.saturating_add(applied), self.slew - applied)
+        // The base adjustment already includes corrections up to self.start.
+        let phase = self.phase.applied(now) - self.phase.applied(self.start);
+        (
+            drift.saturating_add(applied).saturating_add(phase),
+            self.slew - applied,
+        )
     }
 }
 
@@ -313,6 +346,7 @@ pub fn set_wall_time(new_time: TimeValue) -> Result<(), WallTimeError> {
     let adjustment = i64::try_from(adjustment).map_err(|_| WallTimeError::AdjustmentOutOfRange)?;
     rate.start = monotonic_nanos;
     rate.slew = 0;
+    rate.phase = Phase::ZERO;
     WALL_TIME_ADJUSTMENT_NANOS.store(adjustment, Ordering::Release);
     RATE_ACTIVE.store(rate.ppb != 0, Ordering::Release);
     Ok(())
@@ -323,6 +357,26 @@ pub fn set_wall_time(new_time: TimeValue) -> Result<(), WallTimeError> {
 /// Returns the previous remaining adjustment in nanoseconds. The monotonic
 /// clock and scheduler deadlines are independent of this state.
 pub fn adjust_wall_time(ppb: i64, step: i64, slew: Option<i64>) -> Result<i64, WallTimeError> {
+    update_wall_rate(ppb, step, slew, None)
+}
+
+/// Update the clock discipline without replacing an independent adjtime slew.
+/// The optional signed phase is in nanoseconds.
+pub fn adjust_wall_phase(ppb: i64, step: i64, phase: Option<i64>) -> Result<(), WallTimeError> {
+    update_wall_rate(ppb, step, None, phase).map(|_| ())
+}
+
+/// Residual phase at the last clock discipline update, in nanoseconds.
+pub fn pending_wall_phase() -> i64 {
+    RATE.lock_irqsave().phase.reported(monotonic_time_nanos())
+}
+
+fn update_wall_rate(
+    ppb: i64,
+    step: i64,
+    slew: Option<i64>,
+    phase: Option<i64>,
+) -> Result<i64, WallTimeError> {
     if ppb.unsigned_abs() > 101_000_000 {
         return Err(WallTimeError::AdjustmentOutOfRange);
     }
@@ -341,9 +395,13 @@ pub fn adjust_wall_time(ppb: i64, step: i64, slew: Option<i64>) -> Result<i64, W
         start: now,
         ppb,
         slew: slew.unwrap_or(remaining),
+        phase: phase.map_or(rate.phase, |offset| Phase { start: now, offset }),
     };
     WALL_TIME_ADJUSTMENT_NANOS.store(offset, Ordering::Release);
-    RATE_ACTIVE.store(rate.slew != 0 || ppb != 0, Ordering::Release);
+    RATE_ACTIVE.store(
+        rate.slew != 0 || ppb != 0 || rate.phase.applied(now) != rate.phase.offset,
+        Ordering::Release,
+    );
     Ok(remaining)
 }
 
@@ -386,10 +444,39 @@ mod tests {
             start: 100,
             ppb: 1000,
             slew: -750_000,
+            phase: Phase::ZERO,
         };
         assert_eq!(rate.sample(100), (0, -750_000));
         assert_eq!(rate.sample(1_000_000_100), (-499_000, -250_000));
         assert_eq!(rate.sample(2_000_000_100), (-748_000, 0));
+    }
+
+    #[test]
+    fn phase_reports_at_update_boundaries_and_keeps_slew_independent() {
+        for sign in [1, -1] {
+            let phase = Phase {
+                start: 100,
+                offset: sign * 750_001,
+            };
+            assert_eq!(phase.reported(2100), phase.offset);
+            assert_eq!(phase.reported(1_000_000_099), phase.offset);
+            assert_eq!(phase.reported(1_000_000_100), sign * 250_001);
+            assert_eq!(phase.reported(2_000_000_100), 0);
+            // Rebase halfway through the first interval. Only subsequent
+            // phase progress counts towards the new realtime base.
+            let rate = WallRate {
+                start: 500_000_100,
+                ppb: 0,
+                slew: 300_000,
+                phase,
+            };
+            assert_eq!(rate.sample(rate.start), (0, 300_000));
+            assert_eq!(
+                rate.sample(1_000_000_100),
+                (250_000 + sign * 250_000, 50_000)
+            );
+            assert_eq!(rate.sample(2_000_000_100), (300_000 + sign * 500_001, 0));
+        }
     }
 
     #[test]
