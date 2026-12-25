@@ -1,5 +1,4 @@
 use alloc::{
-    format,
     string::{String, ToString},
     vec::Vec,
 };
@@ -37,24 +36,17 @@ pub fn render_mountinfo(fs_context: &FsContext) -> String {
         let options = render_options(mp.is_readonly(), mp.mount_flags());
         let super_options = render_options(mp.is_filesystem_readonly(), 0);
 
-        let optional_fields = if mp.is_shared() {
-            let gid = mp.peer_group_id();
-            if gid != 0 {
-                Some(format!("shared:{gid}"))
-            } else {
-                None
-            }
-        } else if mp.is_slave() {
-            mp.first_master_peer_group_id()
-                .map(|gid| format!("master:{gid}"))
-        } else if mp.is_unbindable() {
-            Some("unbindable".into())
-        } else {
-            None
-        };
-        let optional_fields = optional_fields
-            .as_deref()
-            .map_or(String::new(), |fields| format!(" {fields}"));
+        let mut optional_fields = String::new();
+        let group = mp.peer_group_id();
+        if group != 0 {
+            let _ = write!(optional_fields, " shared:{group}");
+        }
+        if let Some(master) = mp.first_master_peer_group_id() {
+            let _ = write!(optional_fields, " master:{master}");
+        }
+        if mp.is_unbindable() {
+            optional_fields.push_str(" unbindable");
+        }
 
         let _ = writeln!(
             &mut buf,

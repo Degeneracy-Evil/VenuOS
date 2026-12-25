@@ -835,7 +835,13 @@ pub fn sys_mount(
 
     let fs_context = ax_fs_ng::vfs::current_fs_context();
     let mount_namespace = fs_context.lock().mount_namespace().clone();
-    let propagation = flags & PROPAGATION_FLAGS;
+    // Like do_mount(), select bind/remount before interpreting any
+    // propagation bits supplied in the same mount(2) invocation.
+    let propagation = if flags & (MS_BIND | MS_REMOUNT) == 0 {
+        flags & PROPAGATION_FLAGS
+    } else {
+        0
+    };
 
     if propagation.count_ones() > 1 {
         return Err(StarryError::InvalidInput);

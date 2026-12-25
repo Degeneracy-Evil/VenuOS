@@ -55,7 +55,11 @@ impl UnmountPlan {
         self.targets.iter().any(|target| {
             let children = target.mountpoint.children.lock();
             match &target.cover {
-                None => !children.is_empty(),
+                // Moving onto a peer can put one receiver beneath
+                // another. Only children in this same transaction go away.
+                None => children
+                    .values()
+                    .any(|child| !self.targets().any(|planned| Arc::ptr_eq(child, planned))),
                 Some(cover) => {
                     children.len() != 1
                         || !children
@@ -217,9 +221,26 @@ impl Mountpoint {
             }
         }
 
+        let source_group = self
+            .location()
+            .ok_or(VfsError::InvalidInput)?
+            .mountpoint
+            .peer_group_id();
         let mut targets = Vec::with_capacity(mounts.len());
         for mountpoint in mounts {
             let location = mountpoint.location().ok_or(VfsError::InvalidInput)?;
+            // A downstream namespace can have private branches invisible
+            // to the sender. Leave such a dependent receiver attached. The
+            // initiating group still has to pass the usual busy checks.
+            if kind == UnmountKind::Normal
+                && location.mountpoint.peer_group_id() != source_group
+                && location.mountpoint.is_slave()
+                && mountpoint.children.lock().iter().any(|(key, child)| {
+                    *key != mountpoint.root.key() && !visited.contains(&child.mount_id())
+                })
+            {
+                continue;
+            }
             // Only receivers can be covered. Never lift an ordinary
             // submount or a layer which is itself in this transaction.
             let cover = if kind == UnmountKind::Normal && !Arc::ptr_eq(&mountpoint, self) {

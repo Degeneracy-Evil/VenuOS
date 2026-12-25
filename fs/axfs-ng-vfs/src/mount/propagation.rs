@@ -6,7 +6,9 @@ use super::*;
 pub(super) struct PropagationDestinations {
     shared: bool,
     occupied: bool,
-    locations: Vec<Location>,
+    // The sender index refers to the source (0) or an earlier receiver.
+    // Preserve it so each downstream group gets its own immediate master.
+    locations: Vec<(Location, usize)>,
 }
 
 impl Mountpoint {
@@ -89,6 +91,11 @@ impl Mountpoint {
 
     pub fn is_slave(&self) -> bool {
         self.propagation() == PropagationType::Slave
+            || self
+                .masters
+                .lock()
+                .iter()
+                .any(|master| master.strong_count() != 0)
     }
 
     pub fn is_unbindable(&self) -> bool {
@@ -191,7 +198,8 @@ impl Mountpoint {
     }
 
     pub(super) fn set_shared_locked(self: &Arc<Self>) {
-        self.leave_propagation_relations_locked();
+        // Shared and slave are independent. Promoting a slave to the
+        // leader of a peer group keeps its upstream and downstream edges.
         *self.propagation.lock() = PropagationType::Shared;
         if self.peer_group_id.load(Ordering::Acquire) == 0 {
             self.peer_group_id.store(
@@ -213,7 +221,10 @@ impl Mountpoint {
             masters.extend(self.peers.lock().iter().filter_map(Weak::upgrade));
         }
 
-        self.leave_propagation_relations_locked();
+        self.remove_from_shared_group();
+        if !masters.is_empty() {
+            self.remove_from_masters();
+        }
         *self.propagation.lock() = PropagationType::Slave;
         self.peer_group_id.store(0, Ordering::Release);
         for master in masters {
@@ -296,6 +307,7 @@ impl Mountpoint {
         let mut group = vec![source.clone()];
         group.extend(Self::prune_relations(&mut source.peers.lock()));
 
+        self.leave_propagation_relations_locked();
         self.set_shared_locked();
         let source_group = source.peer_group_id.load(Ordering::Acquire);
         if source_group != 0 {
@@ -330,18 +342,18 @@ impl Mountpoint {
 
         let mut visited = HashSet::new();
         visited.insert(parent.mount_id());
-        let mut frontier = vec![parent.clone()];
+        let mut frontier = vec![(parent.clone(), 0)];
         let path = Self::relative_path_from_mount_root(source)?;
-        while let Some(sender) = frontier.pop() {
+        while let Some((sender, index)) = frontier.pop() {
             for receiver in sender.propagation_targets() {
                 if !visited.insert(receiver.mount_id()) {
                     continue;
                 }
                 // Traverse slaves of peers and downstream slave chains even
                 // when this particular receiver already has a covering mount.
-                frontier.push(receiver.clone());
                 let location = if receiver.has_different_bind_root(parent) {
                     if !receiver.root.is_ancestor_of(&source.entry)? {
+                        frontier.push((receiver, index));
                         continue;
                     }
                     Location::new(receiver.clone(), source.entry.clone())
@@ -356,10 +368,12 @@ impl Mountpoint {
                 // by another mount in this receiver's children map.
                 if !Arc::ptr_eq(location.mountpoint(), &receiver) || location.is_mountpoint() {
                     destinations.occupied = true;
+                    frontier.push((receiver, index));
                     continue;
                 }
                 location.check_is_dir()?;
-                destinations.locations.push(location);
+                destinations.locations.push((location, index));
+                frontier.push((receiver, destinations.locations.len()));
             }
         }
         Ok(destinations)
@@ -369,11 +383,17 @@ impl Mountpoint {
     pub(super) fn propagate_new_child(destinations: PropagationDestinations, child: &Arc<Self>) {
         // A new private mount under a shared parent needs its own peer
         // group even before the first bind or namespace clone creates a peer.
-        if destinations.shared
-            && (child.propagation() == PropagationType::Private
-                || (!child.is_shared() && !destinations.locations.is_empty()))
-        {
-            child.set_shared_locked();
+        if !destinations.shared {
+            return;
+        }
+        // A recursive attachment shares the descendants too. Snapshot the
+        // entire moved tree before inserting replicas into any of its peers.
+        let mut pending = vec![child.clone()];
+        while let Some(mount) = pending.pop() {
+            if !mount.is_shared() && !mount.is_unbindable() {
+                mount.set_shared_locked();
+            }
+            pending.extend(mount.children());
         }
         // Never unmount a pre-existing layer skipped by this event. Keep
         // the identity through namespace copies and recursive binds, even
@@ -386,20 +406,50 @@ impl Mountpoint {
             },
             Ordering::Relaxed,
         );
-        for location in destinations.locations {
+        if destinations.locations.is_empty() {
+            return;
+        }
+        let mut copies = vec![child.clone()];
+        let mut groups = HashMap::new();
+        let source_parent = child.location().unwrap().mountpoint;
+        groups.insert(source_parent.peer_group_id(), 0);
+        for (location, sender) in &destinations.locations {
             let parent = location.mountpoint();
-            let propagated = Self::clone_shallow(child, Some(location.clone()));
-            if parent.is_slave() {
-                *propagated.propagation.lock() = PropagationType::Slave;
-                propagated.peer_group_id.store(0, Ordering::Release);
-                Self::attach_master_locked(&propagated, child);
+            let group = parent.peer_group_id();
+            let peer = groups.get(&group).copied();
+            let source = &copies[peer.unwrap_or(*sender)];
+            let replica = Self::clone_shallow(source, Some(location.clone()));
+            let mut clones = vec![(source.clone(), replica.clone())];
+            Self::clone_children_from(source, &replica, false, None, &mut clones);
+            if peer.is_some() {
+                Self::rebuild_cloned_relations(&clones);
             } else {
-                propagated.join_shared_group_locked(child);
+                // This is the first copy in a downstream group. Never join
+                // the master's peer group or events could travel upstream.
+                for (master, slave) in &clones {
+                    slave.peer_group_id.store(0, Ordering::Release);
+                    *slave.propagation.lock() = PropagationType::Slave;
+                    Self::attach_master_locked(slave, master);
+                    if parent.is_shared() {
+                        slave.set_shared_locked();
+                    }
+                }
+                if parent.is_shared() {
+                    groups.insert(group, copies.len());
+                }
             }
-            let previous = parent
+            copies.push(replica);
+        }
+        for ((location, _), replica) in destinations
+            .locations
+            .into_iter()
+            .zip(copies.into_iter().skip(1))
+        {
+            let previous = location
+                .mountpoint
                 .children
                 .lock()
-                .insert(location.entry.key(), propagated);
+                .insert(location.entry.key(), replica);
             debug_assert!(previous.is_none());
         }
     }

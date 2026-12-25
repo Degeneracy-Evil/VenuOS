@@ -829,6 +829,21 @@ impl Mountpoint {
             return Err(VfsError::InvalidInput);
         };
 
+        // Moving a mount out of a shared parent would leave unmatched
+        // peers. A shared destination must be able to copy the full tree.
+        if old_location.mountpoint.is_shared() {
+            return Err(VfsError::InvalidInput);
+        }
+        if new_location.mountpoint.is_shared() {
+            let mut pending = vec![self.clone()];
+            while let Some(mount) = pending.pop() {
+                if mount.is_unbindable() {
+                    return Err(VfsError::InvalidInput);
+                }
+                pending.extend(mount.children());
+            }
+        }
+        let destinations = Self::propagation_destinations(new_location)?;
         let removed_child = {
             let mut children = old_location.mountpoint.children.lock();
             children.remove(&old_location.entry.key())
@@ -846,6 +861,7 @@ impl Mountpoint {
             location.replace(new_location.clone())
         };
         drop(old_location);
+        Self::propagate_new_child(destinations, self);
         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
         Ok(())
     }
@@ -1376,8 +1392,11 @@ impl Location {
         let result = Mountpoint::bind(source, self.clone(), recursive);
         if source.mountpoint().is_shared() {
             result.join_shared_group_locked(source.mountpoint());
-        } else if source.mountpoint().is_slave() {
-            *result.propagation.lock() = PropagationType::Slave;
+        }
+        if source.mountpoint().is_slave() {
+            if !result.is_shared() {
+                *result.propagation.lock() = PropagationType::Slave;
+            }
             let masters: Vec<_> = source
                 .mountpoint()
                 .masters
@@ -2726,7 +2745,7 @@ mod tests {
         let copy = cover
             .children()
             .into_iter()
-            .find(|mp| mp.is_shared())
+            .find(|mp| mp.peer_group_id() == backing.peer_group_id())
             .unwrap();
         copy.root_location().unmount().unwrap();
         assert!(Arc::ptr_eq(&backing.effective_mountpoint(), &cover));
@@ -2851,6 +2870,70 @@ mod tests {
                 .is_some_and(|location| Arc::ptr_eq(location.mountpoint(), &peer_parent)),
             "propagated child location must belong to its destination parent"
         );
+    }
+
+    #[test]
+    fn shared_slave_forwards_without_sending_back_or_blocking_master() {
+        let fs = mock_filesystem();
+        let master = Mountpoint::new_root(&fs);
+        master.set_shared();
+        let middle = master.clone_tree();
+        middle.set_slave();
+        middle.set_shared();
+        let leaf = middle.clone_tree();
+        leaf.set_slave();
+        assert!(middle.is_slave() && middle.is_shared());
+        let top = master.root_location().mount(&fs).unwrap();
+        let receiver = middle.effective_mountpoint();
+        let downstream = leaf.effective_mountpoint();
+        assert!(receiver.is_slave() && receiver.is_shared());
+        assert!(downstream.is_slave() && !downstream.is_shared());
+        let nested = receiver.root_location().mount(&fs).unwrap();
+        assert!(top.children().is_empty());
+        assert_eq!(downstream.children().len(), 1);
+        nested.root_location().unmount().unwrap();
+        assert!(downstream.children().is_empty());
+
+        let slot = make_child_dir_entry(Some(downstream.root.clone()), "local");
+        let local = Location::new(downstream.clone(), slot).mount(&fs).unwrap();
+        top.root_location().unmount().unwrap();
+        assert!(master.children().is_empty() && middle.children().is_empty());
+        assert!(downstream.location().is_some() && local.location().is_some());
+        local.root_location().unmount().unwrap();
+        downstream.root_location().unmount().unwrap();
+    }
+
+    #[test]
+    fn moving_a_tree_to_a_shared_parent_validates_then_replicates_descendants() {
+        let fs = mock_filesystem();
+        let old = Mountpoint::new_root(&fs);
+        let tree = old.root_location().mount(&fs).unwrap();
+        let sub = tree.root_location().mount(&fs).unwrap();
+        let target = Mountpoint::new_root(&fs);
+        target.set_shared();
+        let peer = target.clone_tree();
+        sub.set_unbindable();
+        assert_eq!(
+            tree.move_to(&target.root_location()),
+            Err(VfsError::InvalidInput)
+        );
+        assert!(peer.children().is_empty() && target.children().is_empty());
+        assert_eq!(old.children().len(), 1);
+        sub.set_private();
+        tree.move_to(&target.root_location()).unwrap();
+        assert!(old.children().is_empty());
+        assert!(tree.is_shared() && sub.is_shared());
+        assert_eq!(
+            peer.effective_mountpoint().peer_group_id(),
+            sub.peer_group_id()
+        );
+        assert_eq!(
+            tree.move_to(&old.root_location()),
+            Err(VfsError::InvalidInput)
+        );
+        sub.root_location().unmount().unwrap();
+        tree.root_location().unmount().unwrap();
+        assert!(peer.children().is_empty());
     }
 
     #[test]
