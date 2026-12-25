@@ -295,24 +295,24 @@ fn occupied_leaf_ranges(
     range: VirtAddrRange,
     pt: &PageTable,
 ) -> StarryResult<Vec<(VirtAddr, usize)>> {
-    collect_occupied_leaves(range, pt, |vaddr, page_size, _, _| Ok((vaddr, page_size)))
+    let mut leaves = Vec::new();
+    visit_occupied_leaves(range, pt, |vaddr, page_size, _, _| {
+        leaves.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
+        leaves.push((vaddr, page_size));
+        Ok(())
+    })?;
+    Ok(leaves)
 }
 
-fn collect_occupied_leaves<T>(
+fn visit_occupied_leaves(
     range: VirtAddrRange,
     pt: &PageTable,
-    mut collect: impl FnMut(VirtAddr, usize, PhysAddr, MappingFlags) -> StarryResult<T>,
-) -> StarryResult<Vec<T>> {
+    mut visit: impl FnMut(VirtAddr, usize, PhysAddr, MappingFlags) -> StarryResult,
+) -> StarryResult {
     if range.is_empty() || !range.start.is_aligned_4k() || !range.end.is_aligned_4k() {
         return Err(StarryError::InvalidInput);
     }
-    let occupied = pt.walk_occupied_range(range.start, range.end);
-    let (lower, upper) = occupied.size_hint();
-    let mut leaves = Vec::new();
-    leaves
-        .try_reserve(upper.unwrap_or(lower))
-        .map_err(|_| StarryError::NoMemory)?;
-    for entry in occupied {
+    for entry in pt.walk_occupied_range(range.start, range.end) {
         let leaf_size = pt
             .mapping_size_for_level(entry.level)
             .ok_or(StarryError::BadState)?;
@@ -327,15 +327,14 @@ fn collect_occupied_leaves<T>(
         {
             return Err(StarryError::OperationNotSupported);
         }
-        leaves.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-        leaves.push(collect(
+        visit(
             entry.vaddr,
             leaf_size,
             entry.pte.paddr(entry.level > 1),
             entry.pte.config(entry.level > 1),
-        )?);
+        )?;
     }
-    Ok(leaves)
+    Ok(())
 }
 
 fn validate_occupied_leaf_range(

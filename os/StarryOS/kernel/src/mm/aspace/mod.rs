@@ -8276,9 +8276,8 @@ impl AddrSpace {
         trace.stage = "mm/try_clone/parent_prepare";
         #[cfg(feature = "venuos-fault-metrics")]
         let prof_key = self.id.get();
-        // Capture every fallible parent-side allocation and PTE preimage before
-        // constructing the child. No published parent state changes in this
-        // phase, so a child preparation failure is a true abort.
+        // Stage protection records as the child is built. No published
+        // parent state changes until all the child mappings are ready.
         #[cfg(feature = "venuos-fault-metrics")]
         let parent_prepare_timer = Timer::start();
         let mut parent_mutation = self.prepare_fork_parent_mutation();

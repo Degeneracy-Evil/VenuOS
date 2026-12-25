@@ -31,9 +31,10 @@ use super::{
     },
     FaultFallback, FaultMaterialization, FaultPteSnapshot, MappingExecution, MappingFileInfo,
     MappingMutationContext, MappingOperation, PopulateRequest, PreparedPteOwner,
-    ProviderPublication, PteMaterialization, RssKind, collect_occupied_leaves,
+    ProviderPublication, PteMaterialization, RssKind,
     file::{CachedFilePage, FilePageDomain},
     occupied_leaf_ranges, pages_in, rollback_live_mapped_pages, validate_occupied_leaf_range,
+    visit_occupied_leaves,
     zero::ZeroPage,
 };
 use crate::{StarryError, StarryResult, sync::RawSpinLock};
@@ -1547,53 +1548,38 @@ fn allocate_transparent_fault_with<T>(
     }
 }
 
+/// Installed owners double as the rollback log for this unpublished VMA.
+/// Reserve space before touching a PTE, then record each successful map
+/// before doing anything fallible. Skipped cache leaves need no storage.
 struct CowChildCloneTransaction<'a> {
-    mapped_pages: Vec<(VirtAddr, PhysAddr, usize)>,
+    mapped: PteMaterialization,
     rollback: PageTableCowCloneRollback<'a>,
-    committed: bool,
 }
 
 impl<'a> CowChildCloneTransaction<'a> {
-    fn new(child_page_table: &'a mut PageTable, capacity: usize) -> StarryResult<Self> {
-        let mut mapped_pages = Vec::new();
-        mapped_pages
-            .try_reserve_exact(capacity)
-            .map_err(|_| StarryError::NoMemory)?;
-        Ok(Self {
-            mapped_pages,
-            rollback: PageTableCowCloneRollback {
-                page_table: child_page_table,
-            },
-            committed: false,
-        })
+    fn new(page_table: &'a mut PageTable) -> Self {
+        Self {
+            mapped: PteMaterialization::empty(),
+            rollback: PageTableCowCloneRollback { page_table },
+        }
     }
 
     fn page_table_mut(&mut self) -> &mut PageTable {
         self.rollback.page_table
     }
 
-    fn record_mapped_page(&mut self, vaddr: VirtAddr, paddr: PhysAddr, page_size: usize) {
-        self.mapped_pages.push((vaddr, paddr, page_size));
-    }
-
-    fn commit(mut self) {
-        self.committed = true;
+    fn commit(mut self) -> PteMaterialization {
+        core::mem::replace(&mut self.mapped, PteMaterialization::empty())
     }
 }
 
 impl Drop for CowChildCloneTransaction<'_> {
     fn drop(&mut self) {
-        if self.committed {
-            return;
-        }
-        let mapped_pages = core::mem::take(&mut self.mapped_pages);
-        for (vaddr, paddr, page_size) in mapped_pages.into_iter().rev() {
-            // The child page table is unpublished, nevertheless a local
-            // speculative walk may have cached the entry. The parent
-            // MappingSlot keeps the PageObject alive while this child PTE is
-            // cleared and synchronously invalidated.
-            if !self.rollback.rollback_page(vaddr, paddr, page_size) {
-                warn!("could not confirm COW child rollback for frame {paddr:?} at {vaddr:?}");
+        for owner in self.mapped.owners().iter().rev() {
+            // Keep all owners alive through synchronous invalidation.
+            let (va, pa) = (owner.va, owner.paddr);
+            if !self.rollback.rollback_page(va, pa, owner.page_size) {
+                warn!("could not confirm COW child rollback for frame {pa:?} at {va:?}");
             }
         }
     }
@@ -1918,14 +1904,9 @@ impl MappingExecution for CowBackend {
         parent: &mut super::super::PreparedForkParentMutation,
     ) -> StarryResult<(MappingOperation, PteMaterialization)> {
         let cow_flags = flags - MappingFlags::WRITE;
-        let leaves = collect_occupied_leaves(range, old_pt, |vaddr, size, paddr, original| {
-            parent.record(range, vaddr, size, paddr, original)?;
-            Ok((vaddr, size, paddr))
-        })?;
-        let capacity = leaves.len();
-        let mut transaction = CowChildCloneTransaction::new(new_pt, capacity)?;
-        let mut materialization = PteMaterialization::with_capacity(capacity)?;
-        for (vaddr, page_size, paddr) in leaves {
+        let mut transaction = CowChildCloneTransaction::new(new_pt);
+        visit_occupied_leaves(range, old_pt, |vaddr, page_size, paddr, original| {
+            parent.record(range, vaddr, page_size, paddr, original)?;
             // PROT_NONE disables translation while retaining the physical
             // owner. Fork must preserve that owner and its inaccessible PTE.
             let page = self
@@ -1940,8 +1921,13 @@ impl MappingExecution for CowBackend {
             // provider, not the VMA or RSS kind: a private copy or partial EOF
             // page must retain its actual contents across fork.
             if !self.shared && page.frame().provider::<CachedFilePage>().is_some() {
-                continue;
+                return Ok(());
             }
+            transaction
+                .mapped
+                .owners
+                .try_reserve(1)
+                .map_err(|_| StarryError::NoMemory)?;
             page.prepare_executable_mapping(paddr, page_size, cow_flags);
             let mapped = if cfg!(all(
                 feature = "venuos-fork-defer-flush",
@@ -1969,21 +1955,23 @@ impl MappingExecution for CowBackend {
             if let Err(err) = mapped {
                 return Err(err.into());
             }
-            // The parent's slot is the strong owner until the unpublished
-            // child address space reconciles and publishes its own MappingSlot.
-            transaction.record_mapped_page(vaddr, paddr, page_size);
-            materialization.push(PreparedPteOwner::installed(
+            let kind = page.resident_kind();
+            transaction.mapped.push(PreparedPteOwner::installed(
                 vaddr,
                 paddr,
                 page_size,
-                page.clone(),
-                page.resident_kind(),
+                page,
+                kind,
                 ProviderPublication::Complete,
             ));
-            materialization.increment_satisfied(page_size / PAGE_SIZE_4K)?;
-        }
-        transaction.commit();
-        Ok((MappingOperation::from_cow(self.clone()), materialization))
+            transaction
+                .mapped
+                .increment_satisfied(page_size / PAGE_SIZE_4K)
+        })?;
+        Ok((
+            MappingOperation::from_cow(self.clone()),
+            transaction.commit(),
+        ))
     }
 
     fn split(&mut self, align_diff: usize) -> Option<MappingOperation> {
