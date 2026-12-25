@@ -88,12 +88,21 @@ impl ThreadWakeBatch {
     /// Wakes all selected threads in FIFO order.
     pub fn wake_all(mut self) -> usize {
         let count = self.len;
-        while let Some(wake) = self.pop() {
-            // Pair node release with a full barrier before scheduler wakeup,
-            // as wake_up_q relies on wake_up_process to do in Linux. A racing
-            // coalesced insertion must not lose its preceding domain state.
-            fence(Ordering::SeqCst);
-            let _result = wake.wake();
+        // A reschedule on every activation can strand the waker behind
+        // the threads it has just made runnable. Give each chunk a chance
+        // to reach the runqueue first, then honour pending preemption. No
+        // domain lock is held, interrupts stay enabled and a large broadcast
+        // cannot defer preemption for an unbounded number of activations.
+        const CHUNK: usize = 32;
+        while !self.is_empty() {
+            let _guard = (self.len > 1).then(crate::sync::PreemptGuard::new);
+            for _ in 0..self.len.min(CHUNK) {
+                let wake = self.pop().expect("wake count matches linked handles");
+                // Pair node release with a full barrier before scheduler
+                // wakeup, including coalesced insertions on remote CPUs.
+                fence(Ordering::SeqCst);
+                let _result = wake.wake();
+            }
         }
         count
     }

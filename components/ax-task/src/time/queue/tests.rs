@@ -311,3 +311,34 @@ const fn park(generation: u64) -> TaskDeadlineKind {
 const fn thread(slot: u32) -> crate::thread::ThreadId {
     crate::thread::ThreadId::from_parts(slot, 1)
 }
+
+#[test]
+fn colliding_timer_nodes_survive_cancel_rearm_and_expiry() {
+    // Force two live nodes into one bucket without depending on the order
+    // of global identity allocation in concurrent tests.
+    let mut timers = TaskDeadlineQueue::new(2);
+    let (a, b, c) = (timer(1), timer(2), timer(3));
+    let even_a = a.identity().unwrap().as_u64() % 2 == 0;
+    let even_b = b.identity().unwrap().as_u64() % 2 == 0;
+    let (first, second) = if even_a == even_b {
+        (a, b)
+    } else if (c.identity().unwrap().as_u64() % 2 == 0) == even_a {
+        (a, c)
+    } else {
+        (b, c)
+    };
+    let r1 = timers.arm(&first, deadline(5), park(1)).unwrap();
+    let r2 = timers.arm(&second, deadline(10), park(2)).unwrap();
+    let txn = timers.begin_cancel(&r1).unwrap();
+    txn.rollback(&mut timers);
+    assert!(timers.cancel(&r1));
+    let r3 = timers.arm(&second, deadline(20), park(3)).unwrap();
+    assert!(!timers.cancel(&r2));
+    assert_eq!(timers.next_deadline(), Some(deadline(20)));
+    let mut expired = [ExpiredTaskDeadline::EMPTY; 2];
+    let result = timers.expire(TaskDeadlineExpireRequest::new(now(30), 2), &mut expired);
+    assert_eq!(result.expired(), 1);
+    assert!(!timers.cancel(&r3));
+    assert!(timers.next_deadline().is_none());
+    assert!(timers.heaps.iter().all(|heap| heap.is_empty()));
+}

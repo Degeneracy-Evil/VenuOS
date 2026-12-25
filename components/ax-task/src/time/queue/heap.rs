@@ -75,6 +75,10 @@ impl TimerEntry {
 #[derive(Debug)]
 pub(super) struct TimerHeap {
     entries: Vec<TimerEntry>,
+    // Negative lookup filter for rearm checks. Entries change position on
+    // every sift, but their bucket occupancy changes only on insert/remove.
+    // Collisions always fall back to the full generation-aware comparison.
+    node_counts: Vec<usize>,
     capacity: usize,
 }
 
@@ -82,6 +86,7 @@ impl TimerHeap {
     pub(super) fn new(capacity: usize) -> Self {
         Self {
             entries: Vec::with_capacity(capacity),
+            node_counts: alloc::vec![0; capacity.min(2048).next_power_of_two()],
             capacity,
         }
     }
@@ -98,10 +103,14 @@ impl TimerHeap {
         self.entries.len() == self.capacity
     }
 
+    fn bucket(&self, node: TaskDeadlineNodeId) -> usize {
+        node.as_u64() as usize & (self.node_counts.len() - 1)
+    }
+
     pub(super) fn contains_node(&self, node: TaskDeadlineNodeId) -> bool {
-        self.entries
-            .iter()
-            .any(|entry| entry.token().node() == node)
+        !self.entries.is_empty()
+            && self.node_counts[self.bucket(node)] != 0
+            && self.entries.iter().any(|entry| entry.token().node() == node)
     }
 
     pub(super) fn peek(&self) -> Option<&TimerEntry> {
@@ -113,18 +122,15 @@ impl TimerHeap {
             !self.is_full(),
             "fixed task deadline heap capacity invariant violated"
         );
+        let bucket = self.bucket(entry.token().node());
+        self.node_counts[bucket] += 1;
         self.entries.push(entry);
         self.sift_up(self.entries.len() - 1);
     }
 
     pub(super) fn pop_min(&mut self) -> Option<TimerEntry> {
-        let last = self.entries.pop()?;
-        if self.entries.is_empty() {
-            return Some(last);
-        }
-        let minimum = core::mem::replace(&mut self.entries[0], last);
-        self.sift_down(0);
-        Some(minimum)
+        self.entries.first()?;
+        Some(self.remove_at(0))
     }
 
     pub(super) fn remove(
@@ -136,18 +142,7 @@ impl TimerHeap {
         let index = self.entries.iter().position(|entry| {
             entry.thread() == thread && entry.token() == token && entry.kind() == kind
         })?;
-        let removed = self.entries.swap_remove(index);
-        if index < self.entries.len() {
-            if index > 0 {
-                let parent = (index - 1) / 2;
-                if self.entries[index].precedes(&self.entries[parent]) {
-                    self.sift_up(index);
-                    return Some(removed);
-                }
-            }
-            self.sift_down(index);
-        }
-        Some(removed)
+        Some(self.remove_at(index))
     }
 
     pub(super) fn remove_node(&mut self, node: TaskDeadlineNodeId) -> Option<TimerEntry> {
@@ -155,18 +150,21 @@ impl TimerHeap {
             .entries
             .iter()
             .position(|entry| entry.token().node() == node)?;
+        Some(self.remove_at(index))
+    }
+
+    fn remove_at(&mut self, index: usize) -> TimerEntry {
         let removed = self.entries.swap_remove(index);
+        let bucket = self.bucket(removed.token().node());
+        self.node_counts[bucket] -= 1;
         if index < self.entries.len() {
-            if index > 0 {
-                let parent = (index - 1) / 2;
-                if self.entries[index].precedes(&self.entries[parent]) {
-                    self.sift_up(index);
-                    return Some(removed);
-                }
+            if index > 0 && self.entries[index].precedes(&self.entries[(index - 1) / 2]) {
+                self.sift_up(index);
+            } else {
+                self.sift_down(index);
             }
-            self.sift_down(index);
         }
-        Some(removed)
+        removed
     }
 
     fn sift_up(&mut self, mut index: usize) {
