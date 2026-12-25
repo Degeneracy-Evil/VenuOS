@@ -1,7 +1,7 @@
 //! Folio ownership and a frame budget shared by resident and in-flight data.
 
 use alloc::sync::Arc;
-use core::sync::atomic::{AtomicUsize, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use super::folio::CacheFolio;
 use crate::os::{sync::Mutex, waiters::TaskWaiters};
@@ -55,6 +55,9 @@ pub(super) struct FolioEntry {
     // held while waiting for these locks or issuing device I/O.
     pub(super) io: Mutex<()>,
     pub(super) data: Mutex<CacheFolio>,
+    // Only a filter for writeback scans. Publish changes while holding
+    // data. The slot bits and generation remain authoritative for I/O.
+    dirty: AtomicBool,
     _permit: FramePermit,
 }
 
@@ -62,9 +65,24 @@ impl FolioEntry {
     pub(super) fn new(data: CacheFolio, permit: FramePermit) -> Self {
         Self {
             io: Mutex::new(()),
+            dirty: AtomicBool::new(data.has_dirty_slots()),
             data: Mutex::new(data),
             _permit: permit,
         }
+    }
+
+    pub(super) fn may_need_writeback(&self) -> bool {
+        self.dirty.load(Ordering::Acquire)
+    }
+
+    pub(super) fn mark_dirty(&self) {
+        self.dirty.store(true, Ordering::Release);
+    }
+
+    /// Called under the data lock after completing a writeback. Concurrent
+    /// writes during device I/O must remain visible to the next flush.
+    pub(super) fn refresh_dirty(&self, data: &CacheFolio) {
+        self.dirty.store(data.has_dirty_slots(), Ordering::Release);
     }
 }
 

@@ -165,6 +165,12 @@ impl<T> FolioCache<T> {
         self.least_recent
     }
 
+    pub(super) fn iter(&self) -> impl Iterator<Item = (u64, &T)> + '_ {
+        self.entries
+            .iter()
+            .map(|(&frame, entry)| (frame, &entry.folio))
+    }
+
     pub(super) fn frames(&self) -> impl Iterator<Item = u64> + '_ {
         self.entries.keys().copied()
     }

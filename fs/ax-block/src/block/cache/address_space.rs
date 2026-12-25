@@ -123,13 +123,12 @@ impl BlockAddressSpace {
 
     #[cfg(test)]
     pub(crate) fn has_dirty(&self) -> bool {
-        self.frames()
-            .expect("test cache index snapshot")
-            .into_iter()
-            .any(|frame| {
-                self.pin(frame)
-                    .is_some_and(|pin| pin.entry.data.lock().has_dirty_slots())
-            })
+        // Verify slot state independently of the writeback filter.
+        let frames: Vec<_> = self.folios.lock().frames().collect();
+        frames.into_iter().any(|frame| {
+            self.pin(frame)
+                .is_some_and(|pin| pin.entry.data.lock().has_dirty_slots())
+        })
     }
 
     pub(crate) fn read_buffered<T: BlockDevice>(
@@ -178,6 +177,7 @@ impl BlockAddressSpace {
         let count = usize::try_from(count).map_err(|_| BlockError::InvalidRequest)?;
         folio.copy_into_slots(slot, count, src)?;
         folio.mark_slots_dirty(slot, count);
+        pin.entry.mark_dirty();
         Ok(())
     }
 
@@ -191,14 +191,10 @@ impl BlockAddressSpace {
             Some((first, count)) => Some(self.frame_bounds(first, count)?),
             None => None,
         };
-        let frames = self.frames()?;
+        let frames = self.dirty_frames(bounds)?;
         let mut index = 0;
         while index < frames.len() {
             let frame = frames[index];
-            if bounds.is_some_and(|(first, last)| frame < first || frame > last) {
-                index += 1;
-                continue;
-            }
             let written = self.writeback_full_run(
                 dev,
                 &frames[index..],
@@ -226,7 +222,7 @@ impl BlockAddressSpace {
         last: u64,
     ) -> BlockResult<usize> {
         let max_frames = WRITEBACK_BATCH_BYTES / self.geometry.folio_size();
-        if max_frames < 2 {
+        if max_frames < 2 || frames.len() < 2 || frames[0].checked_add(1) != Some(frames[1]) {
             return Ok(0);
         }
         let mut pins = Vec::new();
@@ -279,10 +275,9 @@ impl BlockAddressSpace {
         // permits outlive `bytes`, including this error path.
         dev.write_block(self.geometry.frame_base_block(frames[0]), &bytes)?;
         for (pin, generation) in pins.iter().zip(generations) {
-            pin.entry
-                .data
-                .lock()
-                .finish_writeback_generation(generation, 0, self.geometry.slots());
+            let mut folio = pin.entry.data.lock();
+            folio.finish_writeback_generation(generation, 0, self.geometry.slots());
+            pin.entry.refresh_dirty(&folio);
         }
         Ok(pins.len())
     }
@@ -366,14 +361,26 @@ impl BlockAddressSpace {
         Ok((self.geometry.frame_of(first), self.geometry.frame_of(last)))
     }
 
-    fn frames(&self) -> BlockResult<Vec<u64>> {
-        let folios = self.folios.lock();
+    // Snapshot candidates without pinning clean folios or promoting them
+    // in the LRU. Never take an I/O or data lock under the index lock.
+    fn dirty_frames(&self, bounds: Option<(u64, u64)>) -> BlockResult<Vec<u64>> {
         let mut frames = Vec::new();
-        frames
-            .try_reserve_exact(folios.len())
-            .map_err(|_| BlockError::NoMemory)?;
-        frames.extend(folios.frames());
-        drop(folios);
+        {
+            let folios = self.folios.lock();
+            for (frame, entry) in folios.iter() {
+                if bounds.is_some_and(|(first, last)| frame < first || frame > last)
+                    || !entry.may_need_writeback()
+                {
+                    continue;
+                }
+                if frames.is_empty() {
+                    frames
+                        .try_reserve_exact(folios.len())
+                        .map_err(|_| BlockError::NoMemory)?;
+                }
+                frames.push(frame);
+            }
+        }
         frames.sort_unstable();
         Ok(frames)
     }
@@ -474,6 +481,7 @@ impl BlockAddressSpace {
         let _io = entry.io.lock();
         let mut folio = entry.data.lock();
         if !folio.has_dirty_slots() {
+            entry.refresh_dirty(&folio);
             return Ok(());
         }
         let base = self.geometry.frame_base_block(frame);
@@ -482,7 +490,10 @@ impl BlockAddressSpace {
             drop(folio);
             while let Some((slot, count)) = snapshot.dirty_runs().next() {
                 dev.write_block(base + slot as u64, snapshot.slot_bytes_mut(slot, count))?;
-                entry.data.lock().finish_writeback(&snapshot, slot, count);
+                let mut current = entry.data.lock();
+                current.finish_writeback(&snapshot, slot, count);
+                entry.refresh_dirty(&current);
+                drop(current);
                 snapshot.clear_dirty_slots(slot, count);
             }
             drop(snapshot);
@@ -494,6 +505,7 @@ impl BlockAddressSpace {
                 dev.write_block(base + slot as u64, folio.slot_bytes_mut(slot, count))?;
                 folio.clear_dirty_slots(slot, count);
             }
+            entry.refresh_dirty(&folio);
         }
         Ok(())
     }

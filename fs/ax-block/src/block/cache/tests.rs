@@ -65,6 +65,7 @@ struct RecordingState {
 #[derive(Clone)]
 struct RecordingDevice {
     state: Arc<Mutex<RecordingState>>,
+    redirty_on_write: Option<Arc<BlockAddressSpace>>,
     block_size: usize,
 }
 
@@ -151,6 +152,7 @@ impl RecordingDevice {
         (
             Self {
                 state: state.clone(),
+                redirty_on_write: None,
                 block_size,
             },
             state,
@@ -195,6 +197,10 @@ impl BlockDevice for RecordingDevice {
     }
 
     fn write_block(&mut self, block_id: u64, buf: &[u8]) -> BlockResult<()> {
+        // Inject a buffered write after the snapshot and before completion.
+        if let Some(tree) = self.redirty_on_write.take() {
+            tree.write_buffered(self, block_id, 1, &[0xB2; 512])?;
+        }
         let mut state = self.state.lock().unwrap();
         if state.fail_writes {
             return Err(BlockError::Io);
@@ -1015,6 +1021,32 @@ fn folio_allocation_failure_returns_no_memory_without_io() {
     );
     assert!(!tree.has_dirty());
     assert_eq!(io_calls.load(Ordering::Acquire), 0);
+}
+
+#[test]
+fn redirty_during_single_and_merged_writeback_is_visible_to_next_flush() {
+    for merged in [false, true] {
+        let (mut dev, state) = RecordingDevice::new(64, 512);
+        let tree = Arc::new(BlockAddressSpace::with_capacity(
+            FolioGeometry::new(512).unwrap(),
+            8,
+        ));
+        if merged {
+            for first in [0, 8] {
+                tree.write_buffered(&mut dev, first, 8, &[0xA1; 4096])
+                    .unwrap();
+            }
+        } else {
+            tree.write_buffered(&mut dev, 0, 1, &[0xA1; 512]).unwrap();
+        }
+        dev.redirty_on_write = Some(tree.clone());
+        tree.writeback_dirty(&mut dev, None).unwrap();
+        assert_eq!(state.lock().unwrap().storage[0], 0xA1);
+        assert!(tree.has_dirty());
+        tree.writeback_dirty(&mut dev, None).unwrap();
+        assert_eq!(&state.lock().unwrap().storage[..512], &[0xB2; 512]);
+        assert!(!tree.has_dirty());
+    }
 }
 
 #[test]
