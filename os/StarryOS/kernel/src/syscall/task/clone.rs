@@ -394,6 +394,7 @@ impl CloneArgs {
             ax_cgroup::CgroupChildKind::Process
         };
         trace.stage = "cgroup/reserve";
+        let legacy_groups = curr_thread.legacy_groups.fork()?;
         let mut cgroup_guard = match (child_kind, requested_cgroup) {
             (ax_cgroup::CgroupChildKind::Process, Some(target)) => {
                 crate::cgroup::begin_process_at(current, target, &identity)?
@@ -639,6 +640,7 @@ impl CloneArgs {
             curr_thread.signal().blocked(),
             scope,
         )?;
+        thr.legacy_groups = legacy_groups;
         thr.inherit_thread_policy(curr_thread);
         let requested = curr_thread.requested_affinity.lock_irqsave().clone();
         *thr.requested_affinity.lock_irqsave() = requested;

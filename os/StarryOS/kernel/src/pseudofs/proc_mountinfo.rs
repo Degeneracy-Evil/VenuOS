@@ -34,7 +34,10 @@ pub fn render_mountinfo(fs_context: &FsContext) -> String {
         let dev = DeviceId(mp.device());
 
         let options = render_options(mp.is_readonly(), mp.mount_flags());
-        let super_options = render_options(mp.is_filesystem_readonly(), 0);
+        let mut super_options = render_options(mp.is_filesystem_readonly(), 0);
+        if fstype == "cgroup" {
+            super::cgroup_v1::append_options(&root_loc, &mut super_options);
+        }
 
         let mut optional_fields = String::new();
         let group = mp.peer_group_id();
@@ -72,7 +75,10 @@ pub fn render_mounts(fs_context: &FsContext) -> String {
 
         let fstype = root_loc.filesystem().name();
         let source = mp.source();
-        let options = render_options(root_loc.is_readonly(), mp.mount_flags());
+        let mut options = render_options(root_loc.is_readonly(), mp.mount_flags());
+        if fstype == "cgroup" {
+            super::cgroup_v1::append_options(&root_loc, &mut options);
+        }
 
         let _ = writeln!(&mut buf, "{source} {mount_point} {fstype} {options} 0 0",);
     }

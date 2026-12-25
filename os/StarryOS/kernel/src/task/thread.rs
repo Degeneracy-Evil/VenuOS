@@ -325,6 +325,7 @@ pub struct Thread {
 
     /// The process data shared by all threads in the process.
     pub proc_data: Arc<ProcessData>,
+    pub(crate) legacy_groups: crate::pseudofs::cgroup_v1::Memberships,
 
     scope: ThreadScope,
     accounting: ThreadAccounting,
@@ -464,6 +465,7 @@ impl Thread {
                 tid_lease: Some(tid_lease),
             }),
             proc_data,
+            legacy_groups: Default::default(),
             scope: ThreadScope::new(scope),
             accounting,
             lifecycle: ThreadLifecycle::new()?,
@@ -758,7 +760,13 @@ impl Thread {
 
     /// Claims this thread's exit transaction exactly once.
     pub fn begin_exit(&self) -> bool {
-        self.signal().begin_exit()
+        if !self.signal().begin_exit() {
+            return false;
+        }
+        // Release pids charges before clear_child_tid wakes pthread_join
+        // and before publishing the exit to a waiting parent.
+        self.legacy_groups.clear();
+        true
     }
 
     /// Publishes completion of the thread exit transaction.

@@ -1036,6 +1036,18 @@ pub fn sys_mount(
             }
             mp.set_mount_flags((flags & MOUNT_OPTION_FLAGS) as u32);
         }
+        "cgroup" => {
+            let options = if data.is_null() {
+                String::new()
+            } else {
+                vm_load_string(current, data.cast())?
+            };
+            let target = fs_context.lock().resolve(target)?;
+            let fs = crate::pseudofs::cgroup_v1::mount(&options)?;
+            let mp = target.mount_with_source(&fs, mount_source(&source))?;
+            mp.set_readonly(flags & MS_RDONLY != 0);
+            mp.set_mount_flags((flags & MOUNT_OPTION_FLAGS) as u32);
+        }
         "cgroup2" => {
             let (cgroup_root, cgroup_root_pin) = {
                 let task = current;

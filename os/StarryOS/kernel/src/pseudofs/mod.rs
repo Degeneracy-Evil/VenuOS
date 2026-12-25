@@ -1,6 +1,7 @@
 //! Basic virtual filesystem support
 
 pub(crate) mod cgroup;
+pub(crate) mod cgroup_v1;
 pub mod debug;
 pub mod dev;
 mod device;

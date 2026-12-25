@@ -2103,7 +2103,8 @@ impl SimpleDirOps for ThreadDir {
                 let reader_root = reader_cgroup_ns.lock().root();
                 let target_membership = task.as_thread().proc_data.cgroup_node();
                 let path = crate::cgroup::relative_path(&reader_root, &target_membership);
-                Ok(format!("0::{path}\n"))
+                let legacy = super::cgroup_v1::membership_text(task.as_thread());
+                Ok(format!("{legacy}0::{path}\n"))
             })
             .into(),
             "ns" => SimpleDir::new_maker(
@@ -2544,7 +2545,7 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
     root.add(
         "filesystems",
         SimpleFile::new_regular(fs.clone(), || {
-            Ok("nodev\tsysfs\nnodev\tproc\nnodev\ttmpfs\nnodev\tdevtmpfs\nnodev\tcgroup2\n\text2\n\text4\n")
+            Ok("nodev\tsysfs\nnodev\tproc\nnodev\ttmpfs\nnodev\tdevtmpfs\nnodev\tcgroup\nnodev\tcgroup2\n\text2\n\text4\n")
         }),
     );
     root.add(
@@ -2553,11 +2554,9 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
             let root = crate::cgroup::root();
             let mut table = String::from("#subsys_name\thierarchy\tnum_cgroups\tenabled\n");
             for name in root.available_controllers() {
-                table.push_str(&format!(
-                    "{}\t0\t{}\t1\n",
-                    name,
-                    root.controller_count(name)
-                ));
+                let (id, count) = super::cgroup_v1::controller_info(name)
+                    .unwrap_or_else(|| (0, root.controller_count(name) as usize));
+                table.push_str(&format!("{name}\t{id}\t{count}\t1\n"));
             }
             Ok(table)
         }),
