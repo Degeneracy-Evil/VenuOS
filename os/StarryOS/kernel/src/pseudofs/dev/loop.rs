@@ -549,7 +549,19 @@ impl DeviceOps for LoopDevice {
             LOOP_CLR_FD => {
                 let mut state = self.state.lock();
                 if state.openers > 1 {
-                    state.binding_mut()?.flags |= LO_FLAGS_AUTOCLEAR as u32;
+                    let binding = state.binding_mut()?;
+                    let deferred = binding.flags & LO_FLAGS_AUTOCLEAR as u32 != 0;
+                    binding.flags |= LO_FLAGS_AUTOCLEAR as u32;
+                    drop(state);
+                    // A clean, closed file may still pin the filesystem's
+                    // device lease after unmount. Give those caches one
+                    // chance to retire when detach first becomes pending.
+                    // Pruning can re-enter close, so hold no loop lock.
+                    // Live openers still defer detach until the last close.
+                    if !deferred {
+                        #[cfg(feature = "ext4")]
+                        ax_fs_ng::file::prune_cached_files();
+                    }
                 } else {
                     // Allow immediate reconfiguration via the same open fd.
                     let old = state
