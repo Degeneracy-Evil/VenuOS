@@ -28,6 +28,9 @@ impl From<UnmountCommitError> for VfsError {
 struct UnmountTarget {
     mountpoint: Arc<Mountpoint>,
     location: Location,
+    // A propagated unmount can remove a layer from below an overmount.
+    // The covering tree survives at the old attachment point.
+    cover: Option<Arc<Mountpoint>>,
 }
 
 #[derive(Debug)]
@@ -46,6 +49,21 @@ impl UnmountPlan {
         self.targets
             .iter()
             .any(|target| !target.mountpoint.children.lock().is_empty())
+    }
+
+    fn has_blocking_children(&self) -> bool {
+        self.targets.iter().any(|target| {
+            let children = target.mountpoint.children.lock();
+            match &target.cover {
+                None => !children.is_empty(),
+                Some(cover) => {
+                    children.len() != 1
+                        || !children
+                            .get(&target.mountpoint.root.key())
+                            .is_some_and(|current| Arc::ptr_eq(current, cover))
+                }
+            }
+        })
     }
 
     fn has_active_uses(&self) -> bool {
@@ -86,7 +104,9 @@ impl UnmountPlan {
                 return Err(UnmountCommitError::TopologyChanged);
             }
         }
-        if self.kind == UnmountKind::Normal && (self.has_children() || self.has_active_uses()) {
+        if self.kind == UnmountKind::Normal
+            && (self.has_blocking_children() || self.has_active_uses())
+        {
             return Err(UnmountCommitError::ResourceBusy);
         }
         Ok(())
@@ -104,8 +124,16 @@ impl UnmountPlan {
 
     fn detach_targets_locked(&self) -> Result<Vec<Arc<dyn Any + Send + Sync>>, UnmountCommitError> {
         for target in &self.targets {
-            Mountpoint::detach_from_parent_locked(&target.mountpoint)
-                .map_err(|_| UnmountCommitError::TopologyChanged)?;
+            if let Some(cover) = &target.cover {
+                let mount = &target.mountpoint;
+                let mut siblings = target.location.mountpoint.children.lock();
+                mount.children.lock().remove(&mount.root.key());
+                *cover.location.lock() = mount.location.lock().take();
+                siblings.insert(target.location.entry.key(), cover.clone());
+            } else {
+                Mountpoint::detach_from_parent_locked(&target.mountpoint)
+                    .map_err(|_| UnmountCommitError::TopologyChanged)?;
+            }
             if self.kind == UnmountKind::Normal {
                 target.mountpoint.active_uses.lock().normally_unmounted = true;
                 target
@@ -192,9 +220,32 @@ impl Mountpoint {
         let mut targets = Vec::with_capacity(mounts.len());
         for mountpoint in mounts {
             let location = mountpoint.location().ok_or(VfsError::InvalidInput)?;
+            // Only receivers can be covered. Never lift an ordinary
+            // submount or a layer which is itself in this transaction.
+            let cover = if kind == UnmountKind::Normal && !Arc::ptr_eq(&mountpoint, self) {
+                mountpoint
+                    .children
+                    .lock()
+                    .get(&mountpoint.root.key())
+                    .cloned()
+                    .filter(|child| !visited.contains(&child.mount_id()))
+            } else {
+                None
+            };
+            // When a recursive bind covers its own peer, keep the backing
+            // layer while other branches still depend on this cover.
+            if cover.as_ref().is_some_and(|c| {
+                self.location()
+                    .is_some_and(|loc| Arc::ptr_eq(c, loc.mountpoint()))
+                    && c.children.lock().len() > 1
+                    && mountpoint.children.lock().len() == 1
+            }) {
+                continue;
+            }
             targets.push(UnmountTarget {
                 mountpoint,
                 location,
+                cover,
             });
         }
         let plan = UnmountPlan {
@@ -202,7 +253,7 @@ impl Mountpoint {
             topology_version: MOUNT_TOPOLOGY_VERSION.load(Ordering::Acquire),
             targets,
         };
-        if kind == UnmountKind::Normal && (plan.has_children() || plan.has_active_uses()) {
+        if kind == UnmountKind::Normal && (plan.has_blocking_children() || plan.has_active_uses()) {
             return Err(VfsError::ResourceBusy);
         }
         Ok(plan)
@@ -227,6 +278,8 @@ impl Mountpoint {
         );
         for parent in receiving_parents {
             if let Some(corresponding) = Self::corresponding_child(&parent, &location)?
+                && corresponding.propagation_event.load(Ordering::Relaxed)
+                    == mountpoint.propagation_event.load(Ordering::Relaxed)
                 && visited.insert(corresponding.mount_id())
             {
                 targets.push(corresponding);

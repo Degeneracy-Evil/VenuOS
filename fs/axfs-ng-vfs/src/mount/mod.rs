@@ -290,6 +290,9 @@ pub struct Mountpoint {
     /// Unique mount identifier (Linux `mnt_id`), assigned from `MOUNT_ID_COUNTER`.
     /// Distinct from `device` which is the filesystem's device number.
     mount_id: u64,
+    /// Identifies one mount event and its copies if it encountered an
+    /// occupied receiver. Zero means ordinary path correspondence suffices.
+    propagation_event: AtomicU64,
     /// Peer group ID for shared mounts (Linux `mnt_group_id`). 0 = not shared.
     /// Assigned when `set_shared()` is first called; shared among all mounts in
     /// the same peer group.
@@ -380,6 +383,7 @@ impl Mountpoint {
             device,
             source,
             mount_id: MOUNT_ID_COUNTER.fetch_add(1, Ordering::Relaxed),
+            propagation_event: AtomicU64::new(0),
             peer_group_id: AtomicU64::new(0),
             readonly: AtomicBool::new(false),
             filesystem_state,
@@ -504,6 +508,10 @@ impl Mountpoint {
         result
             .mount_flags
             .store(source.mount_flags(), Ordering::Release);
+        result.propagation_event.store(
+            source.propagation_event.load(Ordering::Relaxed),
+            Ordering::Relaxed,
+        );
         result
             .peer_group_id
             .store(source.peer_group_id(), Ordering::Release);
@@ -2637,6 +2645,100 @@ mod tests {
     }
 
     #[test]
+    fn first_child_of_shared_parent_propagates_to_future_peers() {
+        let fs = mock_filesystem();
+        let parent = Mountpoint::new_root(&fs);
+        parent.set_shared();
+        let source = Mountpoint::new_root(&fs);
+        let child = parent
+            .root_location()
+            .bind_mount(&source.root_location(), false)
+            .unwrap();
+        assert!(child.is_shared());
+        assert_ne!(child.peer_group_id(), parent.peer_group_id());
+        assert!(!source.is_shared());
+
+        let cloned = parent.clone_tree();
+        let peer = cloned.effective_mountpoint();
+        assert_eq!(peer.peer_group_id(), child.peer_group_id());
+        let nested = peer.root_location().mount(&fs).unwrap();
+        assert_eq!(
+            child.effective_mountpoint().peer_group_id(),
+            nested.peer_group_id()
+        );
+        nested.root_location().unmount().unwrap();
+        assert!(child.children().is_empty());
+        child.root_location().unmount().unwrap();
+        assert!(cloned.children().is_empty());
+    }
+
+    #[test]
+    fn recursive_bind_into_shared_child_lifts_cover_only_on_receiver() {
+        let fs = mock_filesystem();
+        let parent = Mountpoint::new_root(&fs);
+        let entry = make_child_dir_entry(Some(parent.root.clone()), "child");
+        let slot = Location::new(parent.clone(), entry);
+        let child = slot.bind_mount(&slot, false).unwrap();
+        parent.set_shared();
+        child.set_shared();
+        let cover = child
+            .root_location()
+            .bind_mount(&parent.root_location(), true)
+            .unwrap();
+        let replica = cover.children().pop().unwrap();
+        assert_eq!(child.root_location().unmount(), Err(VfsError::ResourceBusy));
+        let plan = replica.plan_unmount(UnmountKind::Normal).unwrap();
+        let lease = child.acquire_use().unwrap();
+        assert_eq!(
+            replica.root_location().commit_unmount(plan),
+            Err(VfsError::ResourceBusy)
+        );
+        assert!(Arc::ptr_eq(&child.effective_mountpoint(), &cover));
+        assert!(replica.location().is_some());
+        drop(lease);
+
+        let lease = cover.acquire_use().unwrap();
+        replica.root_location().unmount().unwrap();
+        assert!(child.location().is_none());
+        assert!(child.children().is_empty());
+        assert!(cover.children().is_empty());
+        assert!(cover.location().unwrap().ptr_eq(&slot));
+        assert!(Arc::ptr_eq(&parent.children()[0], &cover));
+        drop(lease);
+        cover.root_location().unmount().unwrap();
+        assert!(parent.children().is_empty());
+    }
+
+    #[test]
+    fn recursive_bind_with_another_branch_keeps_its_backing_layer() {
+        let fs = mock_filesystem();
+        let parent = Mountpoint::new_root(&fs);
+        let left = make_child_dir_entry(Some(parent.root.clone()), "left");
+        let right = make_child_dir_entry(Some(parent.root.clone()), "right");
+        let branch = Location::new(parent.clone(), left).mount(&fs).unwrap();
+        let backing = Location::new(parent.clone(), right).mount(&fs).unwrap();
+        parent.set_shared();
+        backing.set_shared();
+        let cover = backing
+            .root_location()
+            .bind_mount(&parent.root_location(), true)
+            .unwrap();
+        let copy = cover
+            .children()
+            .into_iter()
+            .find(|mp| mp.is_shared())
+            .unwrap();
+        copy.root_location().unmount().unwrap();
+        assert!(Arc::ptr_eq(&backing.effective_mountpoint(), &cover));
+        assert!(backing.location().is_some());
+        assert_eq!(cover.root_location().unmount(), Err(VfsError::ResourceBusy));
+        branch.root_location().unmount().unwrap();
+        cover.root_location().unmount().unwrap();
+        backing.root_location().unmount().unwrap();
+        assert!(parent.children().is_empty());
+    }
+
+    #[test]
     fn self_bind_below_shared_root_does_not_propagate_into_itself() {
         let parent = Mountpoint::new_root(&mock_filesystem());
         parent.set_shared();
@@ -2646,6 +2748,34 @@ mod tests {
         assert!(bound.children().is_empty());
         assert_eq!(parent.children().len(), 1);
         bound.detach().unwrap();
+    }
+
+    #[test]
+    fn shared_subdirectory_only_receives_events_inside_its_bind_root() {
+        let parent = Mountpoint::new_root(&mock_filesystem());
+        parent.set_shared();
+        let dir = make_child_dir_entry(Some(parent.root.clone()), "dir");
+        let slot = Location::new(parent.clone(), dir.clone());
+        let sub = slot.bind_mount(&slot, false).unwrap();
+        sub.set_shared_recursive();
+        assert!(
+            parent
+                .propagation_targets()
+                .iter()
+                .any(|peer| Arc::ptr_eq(peer, &sub))
+        );
+
+        let sibling = make_child_dir_entry(Some(parent.root.clone()), "sibling");
+        let outside = Location::new(parent.clone(), sibling)
+            .mount(&mock_filesystem())
+            .unwrap();
+        assert!(sub.children().is_empty());
+        outside.root_location().unmount().unwrap();
+
+        let cover = sub.root_location().mount(&mock_filesystem()).unwrap();
+        cover.root_location().unmount().unwrap();
+        assert!(sub.location().unwrap().ptr_eq(&slot));
+        sub.root_location().unmount().unwrap();
     }
 
     #[test]
@@ -2680,6 +2810,9 @@ mod tests {
         let child = parent.root_location().mount(&mock_filesystem()).unwrap();
         assert!(Arc::ptr_eq(&existing, &peer.effective_mountpoint()));
         assert!(Arc::ptr_eq(&child, &parent.effective_mountpoint()));
+        child.root_location().unmount().unwrap();
+        assert!(Arc::ptr_eq(&existing, &peer.effective_mountpoint()));
+        existing.root_location().unmount().unwrap();
     }
 
     #[test]

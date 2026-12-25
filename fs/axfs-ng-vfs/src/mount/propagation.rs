@@ -2,6 +2,13 @@ use hashbrown::HashSet;
 
 use super::*;
 
+#[derive(Default)]
+pub(super) struct PropagationDestinations {
+    shared: bool,
+    occupied: bool,
+    locations: Vec<Location>,
+}
+
 impl Mountpoint {
     fn relative_path_from_mount_root(location: &Location) -> VfsResult<Vec<String>> {
         let mut components = Vec::new();
@@ -14,10 +21,25 @@ impl Mountpoint {
         Ok(components)
     }
 
+    fn has_different_bind_root(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.filesystem_state, &other.filesystem_state)
+            && !self.root.ptr_eq(&other.root)
+            && self.root.key() != other.root.key()
+    }
+
     pub(super) fn corresponding_child(
         parent: &Arc<Self>,
         source_location: &Location,
     ) -> VfsResult<Option<Arc<Self>>> {
+        if parent.has_different_bind_root(source_location.mountpoint()) {
+            // A bind of a subdirectory can be a peer of its own parent.
+            // Match the backing dentry, never the same name below another root.
+            return Ok(parent
+                .children
+                .lock()
+                .get(&source_location.entry.key())
+                .cloned());
+        }
         let source_path = Self::relative_path_from_mount_root(source_location)?;
         for child in parent.children() {
             let Some(location) = child.location() else {
@@ -208,6 +230,8 @@ impl Mountpoint {
     fn set_propagation_locked(self: &Arc<Self>, propagation: PropagationType) {
         match propagation {
             PropagationType::Private => self.set_private_locked(),
+            // Reapplying MS_SHARED must preserve existing peers and slaves.
+            PropagationType::Shared if self.is_shared() => {}
             PropagationType::Shared => self.set_shared_locked(),
             PropagationType::Slave => self.set_slave_locked(),
             PropagationType::Unbindable => self.set_unbindable_locked(),
@@ -292,16 +316,21 @@ impl Mountpoint {
     /// publishing the new mount. A bind can join the receiving peer group.
     /// Walking the live graph while propagating would then also visit every
     /// newly created replica, each of which has a fresh mount ID.
-    pub(super) fn propagation_destinations(source: &Location) -> VfsResult<Vec<Location>> {
+    pub(super) fn propagation_destinations(
+        source: &Location,
+    ) -> VfsResult<PropagationDestinations> {
         let parent = source.mountpoint();
-        if !parent.is_shared() || !source.entry.is_dir() {
-            return Ok(Vec::new());
+        let mut destinations = PropagationDestinations {
+            shared: parent.is_shared(),
+            ..Default::default()
+        };
+        if !destinations.shared || !source.entry.is_dir() {
+            return Ok(destinations);
         }
 
         let mut visited = HashSet::new();
         visited.insert(parent.mount_id());
         let mut frontier = vec![parent.clone()];
-        let mut destinations = Vec::new();
         let path = Self::relative_path_from_mount_root(source)?;
         while let Some(sender) = frontier.pop() {
             for receiver in sender.propagation_targets() {
@@ -311,30 +340,55 @@ impl Mountpoint {
                 // Traverse slaves of peers and downstream slave chains even
                 // when this particular receiver already has a covering mount.
                 frontier.push(receiver.clone());
-                let mut location = receiver.root_location();
-                for component in &path {
-                    location = location.lookup_no_follow(component)?;
-                }
+                let location = if receiver.has_different_bind_root(parent) {
+                    if !receiver.root.is_ancestor_of(&source.entry)? {
+                        continue;
+                    }
+                    Location::new(receiver.clone(), source.entry.clone())
+                } else {
+                    let mut location = receiver.root_location();
+                    for component in &path {
+                        location = location.lookup_no_follow(component)?;
+                    }
+                    location
+                };
                 // Never replace an existing child or store a location owned
                 // by another mount in this receiver's children map.
                 if !Arc::ptr_eq(location.mountpoint(), &receiver) || location.is_mountpoint() {
+                    destinations.occupied = true;
                     continue;
                 }
                 location.check_is_dir()?;
-                destinations.push(location);
+                destinations.locations.push(location);
             }
         }
         Ok(destinations)
     }
 
     /// All fallible path lookups precede publication of the original child.
-    pub(super) fn propagate_new_child(destinations: Vec<Location>, child: &Arc<Self>) {
-        for location in destinations {
+    pub(super) fn propagate_new_child(destinations: PropagationDestinations, child: &Arc<Self>) {
+        // A new private mount under a shared parent needs its own peer
+        // group even before the first bind or namespace clone creates a peer.
+        if destinations.shared
+            && (child.propagation() == PropagationType::Private
+                || (!child.is_shared() && !destinations.locations.is_empty()))
+        {
+            child.set_shared_locked();
+        }
+        // Never unmount a pre-existing layer skipped by this event. Keep
+        // the identity through namespace copies and recursive binds, even
+        // if a later MS_PRIVATE breaks the shared peer relationships.
+        child.propagation_event.store(
+            if destinations.occupied {
+                child.mount_id()
+            } else {
+                0
+            },
+            Ordering::Relaxed,
+        );
+        for location in destinations.locations {
             let parent = location.mountpoint();
             let propagated = Self::clone_shallow(child, Some(location.clone()));
-            if !child.is_shared() {
-                child.set_shared_locked();
-            }
             if parent.is_slave() {
                 *propagated.propagation.lock() = PropagationType::Slave;
                 propagated.peer_group_id.store(0, Ordering::Release);
