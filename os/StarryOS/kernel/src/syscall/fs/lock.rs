@@ -535,12 +535,11 @@ fn current_process_pid_snapshot(current: &crate::task::UserTaskRef) -> PidSnapsh
     current.as_thread().proc_data.identity().snapshot()
 }
 
-/// Resolve `fd` to an inode-keyed lockable file. Returns `EBADF` when the
-/// file description does not expose a lock identity.
-fn lockable(fd: c_int) -> StarryResult<(InodeKey, Arc<dyn FileLike>)> {
-    let f = get_file_like(fd)?;
-    let key = f.inode_key().ok_or(StarryError::BadFileDescriptor)?;
-    Ok((key, f))
+/// Check for an advisory-lock identity only after validating the request.
+/// A valid descriptor (e.g. an anonymous pipe) may have no key. Rejecting
+/// it before decoding the lock would mask malformed arguments with EBADF.
+fn lock_key(file: &dyn FileLike) -> StarryResult<InodeKey> {
+    file.inode_key().ok_or(StarryError::BadFileDescriptor)
 }
 
 /// Resolve `flock64.l_start` relative to `l_whence`, matching Linux
@@ -931,7 +930,7 @@ pub fn fcntl_setlk(
     if ofd && fl.l_pid != 0 {
         return Err(StarryError::InvalidInput);
     }
-    let (key, file) = lockable(fd)?;
+    let file = get_file_like(fd)?;
     let abs_start = resolve_l_start(&file, fl.l_whence, fl.l_start)?;
     let (start, end) = flock_range(abs_start, fl.l_len)?;
 
@@ -950,6 +949,7 @@ pub fn fcntl_setlk(
         return Err(StarryError::BadFileDescriptor);
     }
 
+    let key = lock_key(file.as_ref())?;
     loop {
         let owner = make_owner(current, ofd, &file);
         match try_setlk_once(key, owner, start, end, kind) {
@@ -1039,9 +1039,10 @@ pub fn fcntl_getlk(
         F_WRLCK => LockKind::Write,
         _ => return Err(StarryError::InvalidInput),
     };
-    let (key, file) = lockable(fd)?;
+    let file = get_file_like(fd)?;
     let abs_start = resolve_l_start(&file, fl.l_whence, fl.l_start)?;
     let (start, end) = flock_range(abs_start, fl.l_len)?;
+    let key = lock_key(file.as_ref())?;
 
     let requester = if ofd {
         FOwner::Ofd {
@@ -1429,7 +1430,8 @@ pub fn flock_op(
         _ => return Err(StarryError::InvalidInput),
     };
 
-    let (key, file) = lockable(fd)?;
+    let file = get_file_like(fd)?;
+    let key = lock_key(file.as_ref())?;
     let addr = ofd_addr(&file);
 
     loop {
