@@ -161,7 +161,7 @@ fn supervise(pid: usize, start: i64) -> (usize, bool) {
 // A case may fork a worker which writes its result just after the original
 // process exits. Reap adopted descendants before printing the case boundary.
 // Bound the grace period and never extend the original TERM deadline.
-fn descendants_left(until: i64) -> bool {
+fn descendants_left(until: i64, wait_live: bool) -> bool {
     loop {
         // SAFETY: wait4(-1, NULL, WNOHANG, NULL) only consumes our children.
         let result = unsafe { syscall5(usize::MAX, 0, WNOHANG, 0, 0, 260) };
@@ -173,6 +173,9 @@ fn descendants_left(until: i64) -> bool {
             return true;
         }
         if result == 0 {
+            if !wait_live {
+                return true;
+            }
             let pause = [0, left.min(2_000_000)];
             // SAFETY: nanosleep borrows the timespec until it returns.
             unsafe { syscall5(pause.as_ptr() as usize, 0, 0, 0, 0, 101) };
@@ -356,16 +359,21 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
     let start = now();
     let (rc, expired) = supervise(pid as usize, start);
     let grace = || now().saturating_add(100_000_000);
-    if expired
-        || rc >= 128
-        || (subreaper && descendants_left(grace().min(start.saturating_add(8 * SECOND))))
-        || has_tmp_mount()
-    {
+    // Reap zombies before scanning /proc, even on timeout. Do not sleep
+    // for live descendants when the case already needs to be killed.
+    let abnormal = expired || rc >= 128;
+    let until = if abnormal {
+        grace()
+    } else {
+        grace().min(start.saturating_add(8 * SECOND))
+    };
+    let left = subreaper && descendants_left(until, !abnormal);
+    if abnormal || left || has_tmp_mount() {
         cleanup(sid as usize, env, rc);
         if subreaper {
             // Cleanup sends SIGKILL from another session. Reap the resulting
             // zombies here, before PID 1 has to adopt them a second time.
-            let _ = descendants_left(grace());
+            let _ = descendants_left(grace(), true);
         }
     }
     exit(rc)

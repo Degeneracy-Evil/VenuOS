@@ -192,13 +192,30 @@ in_session() {{
   set -- ${{stat##*) }}
   [ "$1" != Z ] && [ "$4" = "$sid" ]
 }}
+# The shell reads one byte per syscall, and procfs regenerates stat
+# on every read. Use buffered getline to prefilter the session. Open
+# each path explicitly so an exiting task cannot abort the whole scan.
+session_candidates() {{
+  /bin/busybox awk -v sid="$sid" 'BEGIN {{
+    for (i = 1; i < ARGC; i++) {{
+      path = ARGV[i]
+      if ((getline line < path) > 0) {{
+        sub(/^.*\) /, "", line)
+        split(line, fields, " ")
+        if (fields[1] != "Z" && fields[4] == sid) print path
+      }}
+      close(path)
+    }}
+    exit
+  }}' /proc/[0-9]*/stat || printf '%s\n' /proc/[0-9]*/stat
+}}
 i=0
 while [ "$i" -lt 5 ]; do
   found=0
-  for f in /proc/[0-9]*/stat; do
+  for f in $(session_candidates); do
     pid=${{f#/proc/}}
     pid=${{pid%/stat}}
-    [ "$pid" != "$sid" ] && in_session "$f" || continue
+    [ "$pid" != "$sid" ] || continue
     # Recheck membership immediately before signalling a possibly reused PID.
     in_session "$f" && kill -9 "$pid" && found=1
   done
