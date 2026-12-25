@@ -305,19 +305,11 @@ impl Pollable for MountContext {
     }
 }
 
-// Like Linux, limit a new tmpfs to half of guest RAM by default. Without
-// this bound a full-filesystem workload can exhaust the kernel allocator.
 fn mounted_tmpfs(size: Option<u64>) -> axfs_ng_vfs::Filesystem {
     match size {
+        None => crate::pseudofs::default_tmpfs().0,
         Some(0) => MemoryFs::new(),
-        limit => {
-            MemoryFs::new_with_block_limit(
-                limit.unwrap_or_else(|| {
-                    (ax_runtime::hal::mem::total_ram_size() as u64 / 2).max(4096)
-                }),
-            )
-            .0
-        }
+        Some(bytes) => MemoryFs::new_with_block_limit(bytes).0,
     }
 }
 

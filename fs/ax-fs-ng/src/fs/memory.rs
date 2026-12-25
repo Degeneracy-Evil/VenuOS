@@ -857,15 +857,12 @@ impl FileNodeOps for MemoryNode {
     }
 
     fn extend_for_write(&self, offset: u64, end: u64) -> VfsResult<()> {
-        if self.fs.block_quota {
-            self.operate_range(
-                offset,
-                end - offset,
-                FileRangeOperation::Allocate(PreallocationMode::ExtendSize),
-            )
-        } else {
-            self.set_len(end)
-        }
+        // Commit the extent and size together once the cache has a frame.
+        self.operate_range(
+            offset,
+            end - offset,
+            FileRangeOperation::Allocate(PreallocationMode::ExtendSize),
+        )
     }
 
     fn seek_region(&self, offset: u64, data: bool) -> VfsResult<Option<u64>> {

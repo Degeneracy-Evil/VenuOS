@@ -72,6 +72,13 @@ pub fn tmp_tmpfs() -> Option<Arc<MemoryFs>> {
     TMP_TMPFS.get().map(Arc::clone)
 }
 
+/// Boot and ordinary tmpfs mounts must advertise the same capacity they
+/// enforce. Charge allocated blocks, not the logical size of sparse files.
+pub(crate) fn default_tmpfs() -> (Filesystem, Arc<MemoryFs>) {
+    let bytes = ax_runtime::hal::mem::total_ram_size() as u64;
+    MemoryFs::new_with_block_limit((bytes / 2).max(4096))
+}
+
 fn mount_at(fs: &FsContext, path: &str, mount_fs: Filesystem) -> StarryResult<()> {
     let initial_resolve = fs.resolve(path);
     if initial_resolve.is_err() {
@@ -96,11 +103,11 @@ pub fn mount_all() -> StarryResult<()> {
         mount_at(&fs, "/dev/bus/usb", dev_usbfs)?;
     }
 
-    let (shm_fs, shm_handle) = MemoryFs::new_with_handle();
+    let (shm_fs, shm_handle) = default_tmpfs();
     mount_at(&fs, "/dev/shm", shm_fs)?;
     SHM_TMPFS.init_once(shm_handle);
 
-    let (tmp_fs, tmp_handle) = MemoryFs::new_with_handle();
+    let (tmp_fs, tmp_handle) = default_tmpfs();
     mount_at(&fs, "/tmp", tmp_fs)?;
     TMP_TMPFS.init_once(tmp_handle);
     for path in ["/tmp", "/dev/shm"] {

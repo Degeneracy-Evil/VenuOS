@@ -1247,6 +1247,60 @@ impl CachedFile {
         CachedPagePin::new(&self.shared, pn, page).map(Some)
     }
 
+    /// The layout and I/O locks serialize this update. Memory-backed pages
+    /// have no backing store to fall back on if allocation fails. Prepare
+    /// the frame before committing a block charge or advancing EOF.
+    fn write_memory_chunk(
+        &self,
+        file: &FileNode,
+        pn: u32,
+        offset: u64,
+        bytes: &[u8],
+    ) -> VfsResult<()> {
+        let prepared = if self.shared.page_cache.read().contains(&pn) {
+            None
+        } else {
+            Some(self.prepare_cache_page(file, pn, false)?)
+        };
+        let old_len = self.shared.len();
+        let end = offset + bytes.len() as u64;
+        let epoch = if end > old_len {
+            let epoch = self.shared.prepare_mapping_epoch()?;
+            file.extend_for_write(offset, end)?;
+            Some(epoch)
+        } else {
+            file.record_cached_write(offset, bytes.len() as u64)?;
+            None
+        };
+
+        let mut cache = self.shared.page_cache.lock();
+        if offset > old_len && !old_len.is_multiple_of(PAGE_SIZE as u64) {
+            // Clear stale mmap bytes in the old EOF page. A missing page
+            // already represents zeros and must remain a sparse hole.
+            let old_pn = (old_len / PAGE_SIZE as u64) as u32;
+            if let Some(mut page) = cache.get_mut(&old_pn) {
+                let start = old_len as usize % PAGE_SIZE;
+                let stop = (offset - u64::from(old_pn) * PAGE_SIZE as u64).min(PAGE_SIZE as u64);
+                page.data()[start..stop as usize].fill(0);
+            }
+        }
+        let start = offset as usize % PAGE_SIZE;
+        if let Some(mut page) = prepared {
+            page.data()[start..start + bytes.len()].copy_from_slice(bytes);
+            let replaced = cache.put(pn, page);
+            debug_assert!(replaced.is_none());
+        } else {
+            let mut page = cache.get_mut(&pn).ok_or(VfsError::BadState)?;
+            page.data()[start..start + bytes.len()].copy_from_slice(bytes);
+        }
+        drop(cache);
+        if let Some(epoch) = epoch {
+            self.shared.update_len_max(end);
+            self.shared.publish_mapping_epoch(epoch);
+        }
+        Ok(())
+    }
+
     fn write_at_locked(
         &self,
         mut buf: impl Read + IoBuf,
@@ -1264,7 +1318,7 @@ impl CachedFile {
             .ok_or(VfsError::FileTooLarge)?;
         Self::check_cache_end(end)?;
         let old_len = self.shared.len();
-        if end > old_len {
+        if !self.in_memory && end > old_len {
             update.without_io(|| -> VfsResult<()> {
                 let _writeback = self.shared.writeback_lock.lock();
                 let _update = self.shared.lock_for_update();
@@ -1316,22 +1370,24 @@ impl CachedFile {
             if n == 0 {
                 break;
             }
-            self.shared.update_len_max(current + n as u64);
-
-            let read_backing = page_start < old_len && !(page_offset == 0 && n == PAGE_SIZE);
             if self.in_memory {
-                file.record_cached_write(current, n as u64)?;
-            }
-            self.with_page_or_insert(file, pn, read_backing, |page, _| {
-                page.data()[page_offset..page_offset + n].copy_from_slice(&scratch[..n]);
-                if !self.in_memory {
+                if let Err(error) = self.write_memory_chunk(file, pn, current, &scratch[..n]) {
+                    return if written == 0 {
+                        Err(error)
+                    } else {
+                        Ok(written)
+                    };
+                }
+            } else {
+                self.shared.update_len_max(current + n as u64);
+                let read_backing = page_start < old_len && !(page_offset == 0 && n == PAGE_SIZE);
+                self.with_page_or_insert(file, pn, read_backing, |page, _| {
+                    page.data()[page_offset..page_offset + n].copy_from_slice(&scratch[..n]);
                     if !page.dirty {
                         super::page::account_io(0, PAGE_SIZE);
                     }
                     page.mark_dirty();
-                }
-            })?;
-            if !self.in_memory {
+                })?;
                 update.without_io(|| self.shared.balance_dirty_pages(end > old_len))?;
             }
 
