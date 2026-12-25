@@ -12,6 +12,8 @@
 
 ## 本地耗时复核
 
+[fs_bind 与 cgroup v1 回归](ltp-fs-cgroup-20261225.md) 对照上一轮 P0，双架构两套 libc 的 fs_bind 均通过 96 项，检查数由 2489 增至 2583。另附 cgroup 原始调用与带参数单测的结果和计时。
+
 [共享挂载和 cgroup 清理复测](ltp-p0-20261225.md) 覆盖双架构、两套 libc，6 项原超时挂载用例全部通过。每套 fs_bind 的通过检查数由 2231 增至 2489。
 
 [RV 启动时间、LTP 耗时与串口输出](time-20261225.md) 记录了 `841bca5f` 的验证结果。新格式的评测页面或串口可用 `python3 submission/eval/timing.py <文件>` 查看组时长和慢例。

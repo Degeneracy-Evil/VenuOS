@@ -27,7 +27,7 @@
 | --- | --- |
 | `Makefile`、`submission/`、`venuos/patches/kbpf-basic/`、`.gitignore` | 分支自有文件，同步脚本在重建前后原样保留 |
 | `submission/old_toolchain.patch` | `nightly-2025-05-20` 工具链兼容改动，脚本会自动应用 |
-| `submission/branch.patch` | QEMU 直启、比赛运行器、文件锁参数校验和共享挂载传播，脚本会自动应用 |
+| `submission/branch.patch` | QEMU 直启、比赛运行器、文件锁参数校验、共享挂载传播和 cgroup v1，脚本会自动应用 |
 | 同步脚本自身改写的内容 | 根 `Cargo.toml` 的 workspace members、`rust-toolchain.toml`、`Cargo.lock` |
 
 **重要规则：**如果修改了 `main` 中的源码文件（即上表之外的普通源码），必须先把改动
@@ -126,7 +126,7 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 
 - 根目录新增 `.gitignore`，忽略 `target/`、`kernel-rv`、`kernel-la`、`.cargo/`
   和 Python 缓存。
-- `submission/branch.patch` 当前保存 `entry.rs` 中的比赛测试运行器、锁参数校验、共享挂载传播和
+- `submission/branch.patch` 当前保存 `entry.rs` 中的比赛测试运行器、锁参数校验、共享挂载传播、cgroup v1 和
   someboot 的 QEMU 直启兼容，由同步脚本在 `old_toolchain.patch` 之后应用。
 - `submission/eval/` 包含分数提取脚本、历史索引和每次评测的逐测试点报告。
 - 同步脚本在解包上游文件时保留可执行位；此前快照中脚本的执行权限是丢失的。
@@ -134,7 +134,7 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 ## 3. branch.patch 覆盖的文件
 
 在 PCI、根挂载和 virtio-blk flush 修复 upstream 到 `main` 之后，当前
-`branch.patch` 包含以下十个上游文件：
+`branch.patch` 涉及以下 17 个文件，其中 cgroup_v1.rs 为新增文件。
 
 ```text
 os/StarryOS/kernel/src/entry.rs
@@ -147,6 +147,13 @@ platforms/someboot/src/fdt/mod.rs
 fs/axfs-ng-vfs/src/mount/mod.rs
 fs/axfs-ng-vfs/src/mount/propagation.rs
 fs/axfs-ng-vfs/src/mount/unmount.rs
+os/StarryOS/kernel/src/pseudofs/cgroup_v1.rs
+os/StarryOS/kernel/src/pseudofs/mod.rs
+os/StarryOS/kernel/src/pseudofs/proc.rs
+os/StarryOS/kernel/src/pseudofs/proc_mountinfo.rs
+os/StarryOS/kernel/src/syscall/fs/mount.rs
+os/StarryOS/kernel/src/syscall/task/clone.rs
+os/StarryOS/kernel/src/task/thread.rs
 ```
 
 比赛测试运行器和 QEMU 直启兼容只依赖这份补丁；如果以后新增比赛专属的上游源码
@@ -231,9 +238,10 @@ git commit -m "docs(submission): record evaluation result"
 
 如果在 `submission` 上改了 `main` 的普通源码并希望保留，先提交这些改动，再按下面
 步骤生成 `branch.patch`。思路是：在临时 worktree 中构造“最新 main + 旧工具链
-补丁”的基线。挂载模块只重放已验证的传播和卸载改动及依赖，整文件覆盖还会引入
-其他分支特有的文件系统字段。如果本次也修改了挂载模块，请在临时目录中补上对应增量，
-并核对相关依赖。
+补丁”的基线。挂载与 cgroup 相关的上游文件只重放补丁中的改动。两分支的
+proc、clone 和 v2 控制器接口有差异。当前补丁按 main 的可用控制器生成表格，
+main 暂无 v2 的 controller_count，未挂载 v1 时按根组计数。若修改这些上游文件，
+请在下面 git apply 之后、生成差异之前补上增量并核对依赖。
 
 ```sh
 repo=$(git rev-parse --show-toplevel)
@@ -260,8 +268,13 @@ git worktree add --detach "$tmp" main
         mkdir -p "$(dirname "$p")"
         git -C "$repo" show "HEAD:$p" > "$p"
     done
-    git apply --include='fs/axfs-ng-vfs/src/mount/*' "$repo/submission/branch.patch" || exit 1
-    git diff --binary -- "${paths[@]}" fs/axfs-ng-vfs/src/mount > "$repo/submission/branch.patch"
+    k=os/StarryOS/kernel/src
+    git apply --include='fs/axfs-ng-vfs/src/mount/*' --include="$k/pseudofs/*" \
+        --include="$k/syscall/fs/mount.rs" --include="$k/syscall/task/clone.rs" \
+        --include="$k/task/thread.rs" "$repo/submission/branch.patch" || exit 1
+    git -C "$repo" show "HEAD:$k/pseudofs/cgroup_v1.rs" > "$k/pseudofs/cgroup_v1.rs"
+    git add -N "$k/pseudofs/cgroup_v1.rs"
+    git diff --binary > "$repo/submission/branch.patch"
 )
 
 git worktree remove --force "$tmp"

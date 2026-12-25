@@ -603,7 +603,7 @@ index ea207247..e012e6e8 100644
      let fdt_addr = unsafe { FDT_ADDR };
      if fdt_addr == 0 {
 diff --git a/fs/axfs-ng-vfs/src/mount/mod.rs b/fs/axfs-ng-vfs/src/mount/mod.rs
-index efb67c7a..68843a31 100644
+index efb67c7a..7d0dba3a 100644
 --- a/fs/axfs-ng-vfs/src/mount/mod.rs
 +++ b/fs/axfs-ng-vfs/src/mount/mod.rs
 @@ -290,6 +290,9 @@ pub struct Mountpoint {
@@ -665,7 +665,37 @@ index efb67c7a..68843a31 100644
          result
              .peer_group_id
              .store(source.peer_group_id(), Ordering::Release);
-@@ -833,15 +860,14 @@ impl Mountpoint {
+@@ -787,6 +814,21 @@ impl Mountpoint {
+             return Err(VfsError::InvalidInput);
+         };
+
++        // Moving a mount out of a shared parent would leave unmatched
++        // peers. A shared destination must be able to copy the full tree.
++        if old_location.mountpoint.is_shared() {
++            return Err(VfsError::InvalidInput);
++        }
++        if new_location.mountpoint.is_shared() {
++            let mut pending = vec![self.clone()];
++            while let Some(mount) = pending.pop() {
++                if mount.is_unbindable() {
++                    return Err(VfsError::InvalidInput);
++                }
++                pending.extend(mount.children());
++            }
++        }
++        let destinations = Self::propagation_destinations(new_location)?;
+         let removed_child = {
+             let mut children = old_location.mountpoint.children.lock();
+             children.remove(&old_location.entry.key())
+@@ -804,6 +846,7 @@ impl Mountpoint {
+             location.replace(new_location.clone())
+         };
+         drop(old_location);
++        Self::propagate_new_child(destinations, self);
+         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
+         Ok(())
+     }
+@@ -833,15 +876,14 @@ impl Mountpoint {
              current = location.parent();
          }
 
@@ -683,7 +713,7 @@ index efb67c7a..68843a31 100644
          MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
          Ok(())
      }
-@@ -1286,8 +1312,8 @@ impl Location {
+@@ -1286,8 +1328,8 @@ impl Location {
          // the global guard.
          let result = Mountpoint::new_with_device_source(fs, Some(self.clone()), device, source);
          let _topology = MOUNT_TOPOLOGY_MUTATION.lock();
@@ -693,7 +723,7 @@ index efb67c7a..68843a31 100644
          {
              let mut children = self.mountpoint.children.lock();
              if children.contains_key(&self.entry.key()) {
-@@ -1295,9 +1321,7 @@ impl Location {
+@@ -1295,9 +1337,7 @@ impl Location {
              }
              children.insert(self.entry.key(), result.clone());
          }
@@ -704,7 +734,7 @@ index efb67c7a..68843a31 100644
          MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
          Ok(result)
      }
-@@ -1319,6 +1343,7 @@ impl Location {
+@@ -1319,11 +1359,15 @@ impl Location {
          {
              return Err(VfsError::ResourceBusy);
          }
@@ -712,7 +742,17 @@ index efb67c7a..68843a31 100644
          let result = Mountpoint::bind(source, self.clone(), recursive);
          if source.mountpoint().is_shared() {
              result.join_shared_group_locked(source.mountpoint());
-@@ -1339,6 +1364,7 @@ impl Location {
+-        } else if source.mountpoint().is_slave() {
+-            *result.propagation.lock() = PropagationType::Slave;
++        }
++        if source.mountpoint().is_slave() {
++            if !result.is_shared() {
++                *result.propagation.lock() = PropagationType::Slave;
++            }
+             let masters: Vec<_> = source
+                 .mountpoint()
+                 .masters
+@@ -1339,6 +1383,7 @@ impl Location {
              .children
              .lock()
              .insert(self.entry.key(), result.clone());
@@ -720,7 +760,7 @@ index efb67c7a..68843a31 100644
          MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
          Ok(result)
      }
-@@ -2566,6 +2592,200 @@ mod tests {
+@@ -2566,6 +2611,200 @@ mod tests {
          assert!(child_master.slaves.lock().is_empty());
      }
 
@@ -829,7 +869,7 @@ index efb67c7a..68843a31 100644
 +        let copy = cover
 +            .children()
 +            .into_iter()
-+            .find(|mp| mp.is_shared())
++            .find(|mp| mp.peer_group_id() == backing.peer_group_id())
 +            .unwrap();
 +        copy.root_location().unmount().unwrap();
 +        assert!(Arc::ptr_eq(&backing.effective_mountpoint(), &cover));
@@ -921,7 +961,7 @@ index efb67c7a..68843a31 100644
      #[test]
      fn propagated_child_has_destination_specific_mount_identity() {
          let fs = mock_filesystem();
-@@ -2585,8 +2805,8 @@ mod tests {
+@@ -2585,8 +2824,8 @@ mod tests {
              .lock()
              .insert(source_location.entry.key(), child.clone());
 
@@ -932,7 +972,78 @@ index efb67c7a..68843a31 100644
 
          let peer_child = peer_parent
              .children
-@@ -2628,8 +2848,8 @@ mod tests {
+@@ -2604,6 +2843,70 @@ mod tests {
+         );
+     }
+
++    #[test]
++    fn shared_slave_forwards_without_sending_back_or_blocking_master() {
++        let fs = mock_filesystem();
++        let master = Mountpoint::new_root(&fs);
++        master.set_shared();
++        let middle = master.clone_tree();
++        middle.set_slave();
++        middle.set_shared();
++        let leaf = middle.clone_tree();
++        leaf.set_slave();
++        assert!(middle.is_slave() && middle.is_shared());
++        let top = master.root_location().mount(&fs).unwrap();
++        let receiver = middle.effective_mountpoint();
++        let downstream = leaf.effective_mountpoint();
++        assert!(receiver.is_slave() && receiver.is_shared());
++        assert!(downstream.is_slave() && !downstream.is_shared());
++        let nested = receiver.root_location().mount(&fs).unwrap();
++        assert!(top.children().is_empty());
++        assert_eq!(downstream.children().len(), 1);
++        nested.root_location().unmount().unwrap();
++        assert!(downstream.children().is_empty());
++
++        let slot = make_child_dir_entry(Some(downstream.root.clone()), "local");
++        let local = Location::new(downstream.clone(), slot).mount(&fs).unwrap();
++        top.root_location().unmount().unwrap();
++        assert!(master.children().is_empty() && middle.children().is_empty());
++        assert!(downstream.location().is_some() && local.location().is_some());
++        local.root_location().unmount().unwrap();
++        downstream.root_location().unmount().unwrap();
++    }
++
++    #[test]
++    fn moving_a_tree_to_a_shared_parent_validates_then_replicates_descendants() {
++        let fs = mock_filesystem();
++        let old = Mountpoint::new_root(&fs);
++        let tree = old.root_location().mount(&fs).unwrap();
++        let sub = tree.root_location().mount(&fs).unwrap();
++        let target = Mountpoint::new_root(&fs);
++        target.set_shared();
++        let peer = target.clone_tree();
++        sub.set_unbindable();
++        assert_eq!(
++            tree.move_to(&target.root_location()),
++            Err(VfsError::InvalidInput)
++        );
++        assert!(peer.children().is_empty() && target.children().is_empty());
++        assert_eq!(old.children().len(), 1);
++        sub.set_private();
++        tree.move_to(&target.root_location()).unwrap();
++        assert!(old.children().is_empty());
++        assert!(tree.is_shared() && sub.is_shared());
++        assert_eq!(
++            peer.effective_mountpoint().peer_group_id(),
++            sub.peer_group_id()
++        );
++        assert_eq!(
++            tree.move_to(&old.root_location()),
++            Err(VfsError::InvalidInput)
++        );
++        sub.root_location().unmount().unwrap();
++        tree.root_location().unmount().unwrap();
++        assert!(peer.children().is_empty());
++    }
++
+     #[test]
+     fn propagate_new_child_reaches_slave_of_slave() {
+         let fs = mock_filesystem();
+@@ -2628,8 +2931,8 @@ mod tests {
              .lock()
              .insert(source_location.entry.key(), child.clone());
 
@@ -944,10 +1055,10 @@ index efb67c7a..68843a31 100644
          let middle_child = middle_parent
              .children
 diff --git a/fs/axfs-ng-vfs/src/mount/propagation.rs b/fs/axfs-ng-vfs/src/mount/propagation.rs
-index 2a6572e1..dbb35b1c 100644
+index 2a6572e1..ef398aef 100644
 --- a/fs/axfs-ng-vfs/src/mount/propagation.rs
 +++ b/fs/axfs-ng-vfs/src/mount/propagation.rs
-@@ -1,8 +1,14 @@
+@@ -1,8 +1,16 @@
  use hashbrown::HashSet;
 -use log::warn;
 
@@ -957,13 +1068,15 @@ index 2a6572e1..dbb35b1c 100644
 +pub(super) struct PropagationDestinations {
 +    shared: bool,
 +    occupied: bool,
-+    locations: Vec<Location>,
++    // The sender index refers to the source (0) or an earlier receiver.
++    // Preserve it so each downstream group gets its own immediate master.
++    locations: Vec<(Location, usize)>,
 +}
 +
  impl Mountpoint {
      fn relative_path_from_mount_root(location: &Location) -> VfsResult<Vec<String>> {
          let mut components = Vec::new();
-@@ -15,10 +21,25 @@ impl Mountpoint {
+@@ -15,10 +23,25 @@ impl Mountpoint {
          Ok(components)
      }
 
@@ -989,7 +1102,41 @@ index 2a6572e1..dbb35b1c 100644
          let source_path = Self::relative_path_from_mount_root(source_location)?;
          for child in parent.children() {
              let Some(location) = child.location() else {
-@@ -209,6 +230,8 @@ impl Mountpoint {
+@@ -68,6 +91,11 @@ impl Mountpoint {
+
+     pub fn is_slave(&self) -> bool {
+         self.propagation() == PropagationType::Slave
++            || self
++                .masters
++                .lock()
++                .iter()
++                .any(|master| master.strong_count() != 0)
+     }
+
+     pub fn is_unbindable(&self) -> bool {
+@@ -170,7 +198,8 @@ impl Mountpoint {
+     }
+
+     pub(super) fn set_shared_locked(self: &Arc<Self>) {
+-        self.leave_propagation_relations_locked();
++        // Shared and slave are independent. Promoting a slave to the
++        // leader of a peer group keeps its upstream and downstream edges.
+         *self.propagation.lock() = PropagationType::Shared;
+         if self.peer_group_id.load(Ordering::Acquire) == 0 {
+             self.peer_group_id.store(
+@@ -192,7 +221,10 @@ impl Mountpoint {
+             masters.extend(self.peers.lock().iter().filter_map(Weak::upgrade));
+         }
+
+-        self.leave_propagation_relations_locked();
++        self.remove_from_shared_group();
++        if !masters.is_empty() {
++            self.remove_from_masters();
++        }
+         *self.propagation.lock() = PropagationType::Slave;
+         self.peer_group_id.store(0, Ordering::Release);
+         for master in masters {
+@@ -209,6 +241,8 @@ impl Mountpoint {
      fn set_propagation_locked(self: &Arc<Self>, propagation: PropagationType) {
          match propagation {
              PropagationType::Private => self.set_private_locked(),
@@ -998,7 +1145,15 @@ index 2a6572e1..dbb35b1c 100644
              PropagationType::Shared => self.set_shared_locked(),
              PropagationType::Slave => self.set_slave_locked(),
              PropagationType::Unbindable => self.set_unbindable_locked(),
-@@ -289,80 +312,96 @@ impl Mountpoint {
+@@ -273,6 +307,7 @@ impl Mountpoint {
+         let mut group = vec![source.clone()];
+         group.extend(Self::prune_relations(&mut source.peers.lock()));
+
++        self.leave_propagation_relations_locked();
+         self.set_shared_locked();
+         let source_group = source.peer_group_id.load(Ordering::Acquire);
+         if source_group != 0 {
+@@ -289,80 +324,134 @@ impl Mountpoint {
          MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
      }
 
@@ -1051,18 +1206,18 @@ index 2a6572e1..dbb35b1c 100644
 -                frontier.push(receiver);
 +        let mut visited = HashSet::new();
 +        visited.insert(parent.mount_id());
-+        let mut frontier = vec![parent.clone()];
++        let mut frontier = vec![(parent.clone(), 0)];
 +        let path = Self::relative_path_from_mount_root(source)?;
-+        while let Some(sender) = frontier.pop() {
++        while let Some((sender, index)) = frontier.pop() {
 +            for receiver in sender.propagation_targets() {
 +                if !visited.insert(receiver.mount_id()) {
 +                    continue;
 +                }
 +                // Traverse slaves of peers and downstream slave chains even
 +                // when this particular receiver already has a covering mount.
-+                frontier.push(receiver.clone());
 +                let location = if receiver.has_different_bind_root(parent) {
 +                    if !receiver.root.is_ancestor_of(&source.entry)? {
++                        frontier.push((receiver, index));
 +                        continue;
 +                    }
 +                    Location::new(receiver.clone(), source.entry.clone())
@@ -1077,10 +1232,12 @@ index 2a6572e1..dbb35b1c 100644
 +                // by another mount in this receiver's children map.
 +                if !Arc::ptr_eq(location.mountpoint(), &receiver) || location.is_mountpoint() {
 +                    destinations.occupied = true;
++                    frontier.push((receiver, index));
 +                    continue;
 +                }
 +                location.check_is_dir()?;
-+                destinations.locations.push(location);
++                destinations.locations.push((location, index));
++                frontier.push((receiver, destinations.locations.len()));
              }
 +        }
 +        Ok(destinations)
@@ -1089,17 +1246,32 @@ index 2a6572e1..dbb35b1c 100644
 -            let mut location = target_parent.root_location();
 -            for component in &path_components {
 -                location = location.lookup_no_follow(component)?;
--            }
--            let inserted_key = location.entry.key();
 +    /// All fallible path lookups precede publication of the original child.
 +    pub(super) fn propagate_new_child(destinations: PropagationDestinations, child: &Arc<Self>) {
 +        // A new private mount under a shared parent needs its own peer
 +        // group even before the first bind or namespace clone creates a peer.
-+        if destinations.shared
-+            && (child.propagation() == PropagationType::Private
-+                || (!child.is_shared() && !destinations.locations.is_empty()))
-+        {
-+            child.set_shared_locked();
++        if !destinations.shared {
++            return;
++        }
++        // A recursive attachment shares the descendants too. Snapshot the
++        // entire moved tree before inserting replicas into any of its peers.
++        let mut pending = vec![child.clone()];
++        while let Some(mount) = pending.pop() {
++            if !mount.is_shared() && !mount.is_unbindable() {
++                mount.set_shared_locked();
+             }
+-            let inserted_key = location.entry.key();
+-            let propagated = Self::clone_shallow(child, Some(location.clone()));
+-            if target_parent.is_slave() {
+-                if !child.is_shared() {
+-                    child.set_shared_locked();
+-                }
+-                propagated.join_shared_group_locked(child);
+-                propagated.leave_propagation_relations_locked();
+-                *propagated.propagation.lock() = PropagationType::Slave;
+-                propagated.peer_group_id.store(0, Ordering::Release);
+-                Self::attach_master_locked(&propagated, child);
++            pending.extend(mount.children());
 +        }
 +        // Never unmount a pre-existing layer skipped by this event. Keep
 +        // the identity through namespace copies and recursive binds, even
@@ -1107,30 +1279,46 @@ index 2a6572e1..dbb35b1c 100644
 +        child.propagation_event.store(
 +            if destinations.occupied {
 +                child.mount_id()
-+            } else {
+             } else {
+-                if !child.is_shared() {
+-                    child.set_shared_locked();
 +                0
 +            },
 +            Ordering::Relaxed,
 +        );
-+        for location in destinations.locations {
++        if destinations.locations.is_empty() {
++            return;
++        }
++        let mut copies = vec![child.clone()];
++        let mut groups = HashMap::new();
++        let source_parent = child.location().unwrap().mountpoint;
++        groups.insert(source_parent.peer_group_id(), 0);
++        for (location, sender) in &destinations.locations {
 +            let parent = location.mountpoint();
-             let propagated = Self::clone_shallow(child, Some(location.clone()));
--            if target_parent.is_slave() {
--                if !child.is_shared() {
--                    child.set_shared_locked();
--                }
++            let group = parent.peer_group_id();
++            let peer = groups.get(&group).copied();
++            let source = &copies[peer.unwrap_or(*sender)];
++            let replica = Self::clone_shallow(source, Some(location.clone()));
++            let mut clones = vec![(source.clone(), replica.clone())];
++            Self::clone_children_from(source, &replica, false, None, &mut clones);
++            if peer.is_some() {
++                Self::rebuild_cloned_relations(&clones);
++            } else {
++                // This is the first copy in a downstream group. Never join
++                // the master's peer group or events could travel upstream.
++                for (master, slave) in &clones {
++                    slave.peer_group_id.store(0, Ordering::Release);
++                    *slave.propagation.lock() = PropagationType::Slave;
++                    Self::attach_master_locked(slave, master);
++                    if parent.is_shared() {
++                        slave.set_shared_locked();
++                    }
++                }
++                if parent.is_shared() {
++                    groups.insert(group, copies.len());
+                 }
 -                propagated.join_shared_group_locked(child);
--                propagated.leave_propagation_relations_locked();
-+            if parent.is_slave() {
-                 *propagated.propagation.lock() = PropagationType::Slave;
-                 propagated.peer_group_id.store(0, Ordering::Release);
-                 Self::attach_master_locked(&propagated, child);
-             } else {
--                if !child.is_shared() {
--                    child.set_shared_locked();
--                }
-                 propagated.join_shared_group_locked(child);
-             }
+-            }
 -            Self::attach_child(&target_parent, location, &propagated)?;
 -            let mut resolved = target_parent.root_location();
 -            for component in &path_components {
@@ -1147,11 +1335,19 @@ index 2a6572e1..dbb35b1c 100644
 -                    resolved.mountpoint().device(),
 -                    child.device(),
 -                );
--            }
-+            let previous = parent
+             }
++            copies.push(replica);
++        }
++        for ((location, _), replica) in destinations
++            .locations
++            .into_iter()
++            .zip(copies.into_iter().skip(1))
++        {
++            let previous = location
++                .mountpoint
 +                .children
 +                .lock()
-+                .insert(location.entry.key(), propagated);
++                .insert(location.entry.key(), replica);
 +            debug_assert!(previous.is_none());
          }
 -        Ok(())
@@ -1159,7 +1355,7 @@ index 2a6572e1..dbb35b1c 100644
 
      pub(super) fn propagation_targets(self: &Arc<Self>) -> Vec<Arc<Self>> {
 diff --git a/fs/axfs-ng-vfs/src/mount/unmount.rs b/fs/axfs-ng-vfs/src/mount/unmount.rs
-index 6fed7bf5..0c4b3ec5 100644
+index 6fed7bf5..eb085950 100644
 --- a/fs/axfs-ng-vfs/src/mount/unmount.rs
 +++ b/fs/axfs-ng-vfs/src/mount/unmount.rs
 @@ -28,6 +28,9 @@ impl From<UnmountCommitError> for VfsError {
@@ -1172,7 +1368,7 @@ index 6fed7bf5..0c4b3ec5 100644
  }
 
  #[derive(Debug)]
-@@ -48,6 +51,21 @@ impl UnmountPlan {
+@@ -48,6 +51,25 @@ impl UnmountPlan {
              .any(|target| !target.mountpoint.children.lock().is_empty())
      }
 
@@ -1180,7 +1376,11 @@ index 6fed7bf5..0c4b3ec5 100644
 +        self.targets.iter().any(|target| {
 +            let children = target.mountpoint.children.lock();
 +            match &target.cover {
-+                None => !children.is_empty(),
++                // Moving onto a peer can put one receiver beneath
++                // another. Only children in this same transaction go away.
++                None => children
++                    .values()
++                    .any(|child| !self.targets().any(|planned| Arc::ptr_eq(child, planned))),
 +                Some(cover) => {
 +                    children.len() != 1
 +                        || !children
@@ -1194,7 +1394,7 @@ index 6fed7bf5..0c4b3ec5 100644
      fn has_active_uses(&self) -> bool {
          self.targets()
              .any(|mount| mount.active_uses.lock().users != 0)
-@@ -86,7 +104,9 @@ impl UnmountPlan {
+@@ -86,7 +108,9 @@ impl UnmountPlan {
                  return Err(UnmountCommitError::TopologyChanged);
              }
          }
@@ -1205,7 +1405,7 @@ index 6fed7bf5..0c4b3ec5 100644
              return Err(UnmountCommitError::ResourceBusy);
          }
          Ok(())
-@@ -104,8 +124,16 @@ impl UnmountPlan {
+@@ -104,8 +128,16 @@ impl UnmountPlan {
 
      fn detach_targets_locked(&self) -> Result<Vec<Arc<dyn Any + Send + Sync>>, UnmountCommitError> {
          for target in &self.targets {
@@ -1224,10 +1424,30 @@ index 6fed7bf5..0c4b3ec5 100644
              if self.kind == UnmountKind::Normal {
                  target.mountpoint.active_uses.lock().normally_unmounted = true;
              }
-@@ -187,9 +215,32 @@ impl Mountpoint {
+@@ -184,12 +216,52 @@ impl Mountpoint {
+             }
+         }
+
++        let source_group = self
++            .location()
++            .ok_or(VfsError::InvalidInput)?
++            .mountpoint
++            .peer_group_id();
          let mut targets = Vec::with_capacity(mounts.len());
          for mountpoint in mounts {
              let location = mountpoint.location().ok_or(VfsError::InvalidInput)?;
++            // A downstream namespace can have private branches invisible
++            // to the sender. Leave such a dependent receiver attached. The
++            // initiating group still has to pass the usual busy checks.
++            if kind == UnmountKind::Normal
++                && location.mountpoint.peer_group_id() != source_group
++                && location.mountpoint.is_slave()
++                && mountpoint.children.lock().iter().any(|(key, child)| {
++                    *key != mountpoint.root.key() && !visited.contains(&child.mount_id())
++                })
++            {
++                continue;
++            }
 +            // Only receivers can be covered. Never lift an ordinary
 +            // submount or a layer which is itself in this transaction.
 +            let cover = if kind == UnmountKind::Normal && !Arc::ptr_eq(&mountpoint, self) {
@@ -1257,7 +1477,7 @@ index 6fed7bf5..0c4b3ec5 100644
              });
          }
          let plan = UnmountPlan {
-@@ -197,7 +248,7 @@ impl Mountpoint {
+@@ -197,7 +269,7 @@ impl Mountpoint {
              topology_version: MOUNT_TOPOLOGY_VERSION.load(Ordering::Acquire),
              targets,
          };
@@ -1266,7 +1486,7 @@ index 6fed7bf5..0c4b3ec5 100644
              return Err(VfsError::ResourceBusy);
          }
          Ok(plan)
-@@ -222,6 +273,8 @@ impl Mountpoint {
+@@ -222,6 +294,8 @@ impl Mountpoint {
          );
          for parent in receiving_parents {
              if let Some(corresponding) = Self::corresponding_child(&parent, &location)?
@@ -1275,3 +1495,1049 @@ index 6fed7bf5..0c4b3ec5 100644
                  && visited.insert(corresponding.mount_id())
              {
                  targets.push(corresponding);
+diff --git a/os/StarryOS/kernel/src/pseudofs/mod.rs b/os/StarryOS/kernel/src/pseudofs/mod.rs
+index 7c4e4263..6cb8d0c2 100644
+--- a/os/StarryOS/kernel/src/pseudofs/mod.rs
++++ b/os/StarryOS/kernel/src/pseudofs/mod.rs
+@@ -1,6 +1,7 @@
+ //! Basic virtual filesystem support
+
+ pub(crate) mod cgroup;
++pub(crate) mod cgroup_v1;
+ pub mod debug;
+ pub mod dev;
+ mod device;
+diff --git a/os/StarryOS/kernel/src/pseudofs/proc.rs b/os/StarryOS/kernel/src/pseudofs/proc.rs
+index d64eae6c..c3d3f5a6 100644
+--- a/os/StarryOS/kernel/src/pseudofs/proc.rs
++++ b/os/StarryOS/kernel/src/pseudofs/proc.rs
+@@ -1863,7 +1863,8 @@ impl SimpleDirOps for ThreadDir {
+                 let reader_root = reader_cgroup_ns.lock().root();
+                 let target_membership = task.as_thread().proc_data.cgroup_node();
+                 let path = crate::cgroup::relative_path(&reader_root, &target_membership);
+-                Ok(format!("0::{path}\n"))
++                let legacy = super::cgroup_v1::membership_text(task.as_thread());
++                Ok(format!("{legacy}0::{path}\n"))
+             })
+             .into(),
+             "ns" => SimpleDir::new_maker(
+@@ -2131,7 +2132,20 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
+     root.add(
+         "filesystems",
+         SimpleFile::new_regular(fs.clone(), || {
+-            Ok("nodev\tsysfs\nnodev\tproc\nnodev\ttmpfs\nnodev\tdevtmpfs\n\text4\n")
++            Ok("nodev\tsysfs\nnodev\tproc\nnodev\ttmpfs\nnodev\tdevtmpfs\nnodev\tcgroup\nnodev\tcgroup2\n\text4\n")
++        }),
++    );
++    root.add(
++        "cgroups",
++        SimpleFile::new_regular(fs.clone(), || {
++            let root = crate::cgroup::root();
++            let mut table = String::from("#subsys_name\thierarchy\tnum_cgroups\tenabled\n");
++            for name in root.available_controllers() {
++                let (id, count) = super::cgroup_v1::controller_info(name)
++                    .unwrap_or((0, 1));
++                table.push_str(&format!("{name}\t{id}\t{count}\t1\n"));
++            }
++            Ok(table)
+         }),
+     );
+     root.add("stat", SimpleFile::new_regular(fs.clone(), render_stat));
+diff --git a/os/StarryOS/kernel/src/pseudofs/proc_mountinfo.rs b/os/StarryOS/kernel/src/pseudofs/proc_mountinfo.rs
+index 28b3eb1a..befe67a3 100644
+--- a/os/StarryOS/kernel/src/pseudofs/proc_mountinfo.rs
++++ b/os/StarryOS/kernel/src/pseudofs/proc_mountinfo.rs
+@@ -1,5 +1,4 @@
+ use alloc::{
+-    format,
+     string::{String, ToString},
+     vec::Vec,
+ };
+@@ -35,26 +34,22 @@ pub fn render_mountinfo(fs_context: &FsContext) -> String {
+         let dev = DeviceId(mp.device());
+
+         let options = render_options(mp.is_readonly(), mp.mount_flags());
+-        let super_options = render_options(mp.is_filesystem_readonly(), 0);
++        let mut super_options = render_options(mp.is_filesystem_readonly(), 0);
++        if fstype == "cgroup" {
++            super::cgroup_v1::append_options(&root_loc, &mut super_options);
++        }
+
+-        let optional_fields = if mp.is_shared() {
+-            let gid = mp.peer_group_id();
+-            if gid != 0 {
+-                Some(format!("shared:{gid}"))
+-            } else {
+-                None
+-            }
+-        } else if mp.is_slave() {
+-            mp.first_master_peer_group_id()
+-                .map(|gid| format!("master:{gid}"))
+-        } else if mp.is_unbindable() {
+-            Some("unbindable".into())
+-        } else {
+-            None
+-        };
+-        let optional_fields = optional_fields
+-            .as_deref()
+-            .map_or(String::new(), |fields| format!(" {fields}"));
++        let mut optional_fields = String::new();
++        let group = mp.peer_group_id();
++        if group != 0 {
++            let _ = write!(optional_fields, " shared:{group}");
++        }
++        if let Some(master) = mp.first_master_peer_group_id() {
++            let _ = write!(optional_fields, " master:{master}");
++        }
++        if mp.is_unbindable() {
++            optional_fields.push_str(" unbindable");
++        }
+
+         let _ = writeln!(
+             &mut buf,
+@@ -80,7 +75,10 @@ pub fn render_mounts(fs_context: &FsContext) -> String {
+
+         let fstype = root_loc.filesystem().name();
+         let source = mp.source();
+-        let options = render_options(root_loc.is_readonly(), mp.mount_flags());
++        let mut options = render_options(root_loc.is_readonly(), mp.mount_flags());
++        if fstype == "cgroup" {
++            super::cgroup_v1::append_options(&root_loc, &mut options);
++        }
+
+         let _ = writeln!(&mut buf, "{source} {mount_point} {fstype} {options} 0 0",);
+     }
+diff --git a/os/StarryOS/kernel/src/syscall/fs/mount.rs b/os/StarryOS/kernel/src/syscall/fs/mount.rs
+index 3c3b7498..a2e4f168 100644
+--- a/os/StarryOS/kernel/src/syscall/fs/mount.rs
++++ b/os/StarryOS/kernel/src/syscall/fs/mount.rs
+@@ -629,7 +629,13 @@ pub fn sys_mount(
+
+     let fs_context = ax_fs_ng::vfs::current_fs_context();
+     let mount_namespace = fs_context.lock().mount_namespace().clone();
+-    let propagation = flags & PROPAGATION_FLAGS;
++    // Like do_mount(), select bind/remount before interpreting any
++    // propagation bits supplied in the same mount(2) invocation.
++    let propagation = if flags & (MS_BIND | MS_REMOUNT) == 0 {
++        flags & PROPAGATION_FLAGS
++    } else {
++        0
++    };
+
+     if propagation.count_ones() > 1 {
+         return Err(StarryError::InvalidInput);
+@@ -759,6 +765,18 @@ pub fn sys_mount(
+             }
+             mp.set_mount_flags((flags & MOUNT_OPTION_FLAGS) as u32);
+         }
++        "cgroup" => {
++            let options = if data.is_null() {
++                String::new()
++            } else {
++                vm_load_string(current, data.cast())?
++            };
++            let target = fs_context.lock().resolve(target)?;
++            let fs = crate::pseudofs::cgroup_v1::mount(&options)?;
++            let mp = target.mount_with_source(&fs, mount_source(&source))?;
++            mp.set_readonly(flags & MS_RDONLY != 0);
++            mp.set_mount_flags((flags & MOUNT_OPTION_FLAGS) as u32);
++        }
+         "cgroup2" => {
+             let (cgroup_root, cgroup_root_pin) = {
+                 let task = current;
+diff --git a/os/StarryOS/kernel/src/syscall/task/clone.rs b/os/StarryOS/kernel/src/syscall/task/clone.rs
+index c69e21a8..40802076 100644
+--- a/os/StarryOS/kernel/src/syscall/task/clone.rs
++++ b/os/StarryOS/kernel/src/syscall/task/clone.rs
+@@ -351,6 +351,7 @@ impl CloneArgs {
+         } else {
+             ax_cgroup::CgroupChildKind::Process
+         };
++        let legacy_groups = curr_thread.legacy_groups.fork()?;
+         let mut cgroup_guard = match (child_kind, requested_cgroup) {
+             (ax_cgroup::CgroupChildKind::Process, Some(target)) => {
+                 crate::cgroup::begin_process_at(target, &identity)?
+@@ -498,7 +499,7 @@ impl CloneArgs {
+         }
+
+         let parent_cred = Some(curr_thread.cred());
+-        let thr = Thread::new(
++        let mut thr = Thread::new(
+             identity.clone(),
+             tid_lease,
+             new_proc_data.clone(),
+@@ -506,6 +507,7 @@ impl CloneArgs {
+             curr_thread.signal().blocked(),
+             scope,
+         )?;
++        thr.legacy_groups = legacy_groups;
+         thr.set_nice(child_nice);
+         if flags.contains(CloneFlags::CHILD_CLEARTID) {
+             thr.set_clear_child_tid(child_tid);
+diff --git a/os/StarryOS/kernel/src/task/thread.rs b/os/StarryOS/kernel/src/task/thread.rs
+index 2e12ae6b..209711ef 100644
+--- a/os/StarryOS/kernel/src/task/thread.rs
++++ b/os/StarryOS/kernel/src/task/thread.rs
+@@ -329,6 +329,7 @@ pub struct Thread {
+
+     /// The process data shared by all threads in the process.
+     pub proc_data: Arc<ProcessData>,
++    pub(crate) legacy_groups: crate::pseudofs::cgroup_v1::Memberships,
+
+     scope: ThreadScope,
+     accounting: ThreadAccounting,
+@@ -436,6 +437,7 @@ impl Thread {
+                 tid_lease: Some(tid_lease),
+             }),
+             proc_data,
++            legacy_groups: Default::default(),
+             scope: ThreadScope::new(scope),
+             accounting,
+             lifecycle: ThreadLifecycle::new()?,
+@@ -702,7 +704,13 @@ impl Thread {
+
+     /// Claims this thread's exit transaction exactly once.
+     pub fn begin_exit(&self) -> bool {
+-        self.signal().begin_exit()
++        if !self.signal().begin_exit() {
++            return false;
++        }
++        // Release pids charges before clear_child_tid wakes pthread_join
++        // and before publishing the exit to a waiting parent.
++        self.legacy_groups.clear();
++        true
+     }
+
+     /// Publishes completion of the thread exit transaction.
+diff --git a/os/StarryOS/kernel/src/pseudofs/cgroup_v1.rs b/os/StarryOS/kernel/src/pseudofs/cgroup_v1.rs
+new file mode 100644
+index 00000000..50cad73e
+--- /dev/null
++++ b/os/StarryOS/kernel/src/pseudofs/cgroup_v1.rs
+@@ -0,0 +1,826 @@
++//! Legacy cgroup hierarchies. Thread membership is independent of the
++//! unified hierarchy. Only the pids controller implements limits here.
++use alloc::{
++    collections::{BTreeMap, BTreeSet},
++    format,
++    string::{String, ToString},
++    sync::{Arc, Weak},
++    vec::Vec,
++};
++use core::{
++    any::Any,
++    fmt::Write,
++    sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
++    time::Duration,
++};
++
++use axfs_ng_vfs::{
++    DirEntry, DirEntrySink, DirNode, DirNodeOps, DirectoryCursor, FileNode, FileNodeOps,
++    Filesystem, FilesystemOps, Location, Metadata, MetadataUpdate, NodeFlags, NodeOps,
++    NodePermission, NodeType, Reference, RenameOptions, StatFs, VfsError, VfsResult, WeakDirEntry,
++    XattrOps, XattrSetMode,
++    path::{DOT, DOTDOT},
++};
++use axpoll::{IoEvents, Pollable};
++
++use crate::{
++    StarryError, StarryResult,
++    sync::RawSpinLock,
++    task::{self, PidView, Thread, TidNumber},
++};
++
++const CGROUP_SUPER_MAGIC: u32 = 0x27e0eb;
++static NEXT_ID: AtomicU64 = AtomicU64::new(1);
++// Keep the normal (v2-only) fork and exit paths free of v1 locks.
++static ACTIVE_HIERARCHIES: AtomicUsize = AtomicUsize::new(0);
++static HIERARCHIES: RawSpinLock<Vec<Weak<Hierarchy>>> = RawSpinLock::new(Vec::new());
++
++fn namespace() -> u64 {
++    thread_namespace(task::current_user_task().as_thread())
++}
++
++fn thread_namespace(thread: &Thread) -> u64 {
++    let ns = thread.proc_data.namespace_snapshot();
++    let id = ns.cgroup_ns.lock_irqsave().id();
++    id
++}
++
++struct Hierarchy {
++    id: u64,
++    ns: u64,
++    controllers: Vec<String>,
++    root: Arc<Group>,
++    groups: AtomicUsize,
++}
++
++impl Drop for Hierarchy {
++    fn drop(&mut self) {
++        ACTIVE_HIERARCHIES.fetch_sub(1, Ordering::Release);
++    }
++}
++
++fn hierarchies(ns: u64) -> Vec<Arc<Hierarchy>> {
++    HIERARCHIES
++        .lock_irqsave()
++        .iter()
++        .filter_map(Weak::upgrade)
++        .filter(|h| h.ns == ns)
++        .collect()
++}
++
++pub(crate) fn mount(options: &str) -> VfsResult<Filesystem> {
++    let mut controllers = Vec::new();
++    let mut named = false;
++    let mut none = false;
++    let mut xattr = false;
++    let mut all = false;
++    let available = crate::cgroup::root().available_controllers();
++    for option in options.split(',') {
++        match option {
++            "" => (),
++            "xattr" => xattr = true,
++            "none" => none = true,
++            "all" => all = true,
++            name if name.starts_with("name=") => {
++                let value = &name[5..];
++                if named
++                    || value.is_empty()
++                    || value.len() >= 64
++                    || !value
++                        .bytes()
++                        .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
++                {
++                    return Err(VfsError::InvalidInput);
++                }
++                named = true;
++                controllers.push(name.to_string());
++            }
++            name if available.contains(&name) => controllers.push(name.to_string()),
++            _ => return Err(VfsError::InvalidInput),
++        }
++    }
++    if (none && (!named || controllers.len() != 1 || all))
++        || (all && controllers.len() > named as usize)
++    {
++        return Err(VfsError::InvalidInput);
++    }
++    if all || controllers.is_empty() {
++        controllers.extend(available.iter().map(|s| s.to_string()));
++    }
++    controllers.sort();
++    controllers.dedup();
++    let ns = namespace();
++    let mut registry = HIERARCHIES.lock_irqsave();
++    registry.retain(|h| h.strong_count() != 0);
++    for h in registry
++        .iter()
++        .filter_map(Weak::upgrade)
++        .filter(|h| h.ns == ns)
++    {
++        if controllers == h.controllers {
++            return Ok(MountView::filesystem(h, xattr));
++        }
++        if controllers.iter().any(|c| h.controllers.contains(c)) {
++            return Err(VfsError::ResourceBusy);
++        }
++    }
++    let h = Arc::new(Hierarchy {
++        ns,
++        id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
++        controllers,
++        root: Group::root(),
++        groups: AtomicUsize::new(1),
++    });
++    ACTIVE_HIERARCHIES.fetch_add(1, Ordering::Release);
++    registry.push(Arc::downgrade(&h));
++    drop(registry);
++    Ok(MountView::filesystem(h, xattr))
++}
++
++pub(crate) fn controller_info(name: &str) -> Option<(u64, usize)> {
++    hierarchies(namespace())
++        .into_iter()
++        .find(|h| h.controllers.iter().any(|s| s == name))
++        .map(|h| (h.id, h.groups.load(Ordering::Relaxed)))
++}
++
++pub(crate) fn append_options(root: &Location, options: &mut String) {
++    if let Ok(node) = root.entry().downcast::<Entry>() {
++        for c in &node.fs.hierarchy.controllers {
++            options.push(',');
++            options.push_str(c);
++        }
++        if node.fs.xattr {
++            options.push_str(",xattr");
++        }
++    }
++}
++
++pub(crate) fn membership_text(thread: &Thread) -> String {
++    let mut text = String::new();
++    for fs in hierarchies(namespace()) {
++        let group = thread.legacy_groups.group(&fs);
++        let _ = writeln!(
++            text,
++            "{}:{}:{}",
++            fs.id,
++            fs.controllers.join(","),
++            group.path()
++        );
++    }
++    text
++}
++
++// A second mount of the same controller set sees the same groups and
++// charges. Its xattr option must not change access through the first mount.
++struct MountView {
++    hierarchy: Arc<Hierarchy>,
++    xattr: bool,
++    this: Weak<Self>,
++}
++
++impl MountView {
++    fn filesystem(hierarchy: Arc<Hierarchy>, xattr: bool) -> Filesystem {
++        Filesystem::new(Arc::new_cyclic(|this| Self {
++            hierarchy,
++            xattr,
++            this: this.clone(),
++        }))
++    }
++}
++
++impl FilesystemOps for MountView {
++    fn name(&self) -> &str {
++        "cgroup"
++    }
++    fn root_dir(&self) -> DirEntry {
++        Entry::directory(
++            self.this.upgrade().unwrap(),
++            self.hierarchy.root.clone(),
++            Reference::root(),
++        )
++    }
++    fn stat(&self) -> VfsResult<StatFs> {
++        Ok(super::dummy_stat_fs(CGROUP_SUPER_MAGIC))
++    }
++}
++
++struct Group {
++    name: RawSpinLock<String>,
++    parent: Option<Weak<Group>>,
++    children: RawSpinLock<BTreeMap<String, Arc<Group>>>,
++    online: AtomicBool,
++    count: AtomicUsize,
++    limit: AtomicUsize,
++    notify: AtomicBool,
++    clone_children: AtomicBool,
++    metadata: RawSpinLock<BTreeMap<&'static str, MetadataUpdate>>,
++    attrs: RawSpinLock<BTreeMap<(&'static str, Vec<u8>), Vec<u8>>>,
++    owner: (u32, u32),
++    mode: NodePermission,
++    ino: u64,
++}
++
++impl Group {
++    fn root() -> Arc<Self> {
++        Self::new(None, "", (0, 0), NodePermission::from_bits_truncate(0o755))
++    }
++
++    fn new(
++        parent: Option<&Arc<Self>>,
++        name: &str,
++        owner: (u32, u32),
++        mode: NodePermission,
++    ) -> Arc<Self> {
++        Arc::new(Self {
++            name: RawSpinLock::new(name.to_string()),
++            parent: parent.map(Arc::downgrade),
++            owner,
++            mode,
++            ino: NEXT_ID.fetch_add(1, Ordering::Relaxed) * 16,
++            online: AtomicBool::new(true),
++            limit: AtomicUsize::new(usize::MAX),
++            count: AtomicUsize::new(0),
++            notify: AtomicBool::new(parent.is_some_and(|p| p.notify.load(Ordering::Relaxed))),
++            clone_children: AtomicBool::new(
++                parent.is_some_and(|p| p.clone_children.load(Ordering::Relaxed)),
++            ),
++            children: RawSpinLock::new(BTreeMap::new()),
++            metadata: RawSpinLock::new(BTreeMap::new()),
++            attrs: RawSpinLock::new(BTreeMap::new()),
++        })
++    }
++
++    // v1 permits renaming a group within its parent. Resolve names at
++    // read time so a rename is visible to members of the whole subtree.
++    fn path(self: &Arc<Self>) -> String {
++        let mut names = Vec::new();
++        for node in self.lineage().take_while(|n| n.parent.is_some()) {
++            names.push(node.name.lock_irqsave().clone());
++        }
++        names.reverse();
++        format!("/{}", names.join("/"))
++    }
++
++    fn lineage(self: &Arc<Self>) -> impl Iterator<Item = Arc<Self>> {
++        core::iter::successors(Some(self.clone()), |g| g.parent.as_ref()?.upgrade())
++    }
++}
++
++// Non-root memberships hold the hierarchy alive. A failed clone drops all
++// provisional charges with the unpublished thread, including ancestor counts.
++struct Placement {
++    fs: Arc<Hierarchy>,
++    group: Arc<Group>,
++}
++impl Placement {
++    fn charge(fs: &Arc<Hierarchy>, group: &Arc<Group>, fork: bool) -> StarryResult<Self> {
++        for (level, g) in group.lineage().enumerate() {
++            if g.count
++                .fetch_update(Ordering::AcqRel, Ordering::Relaxed, |n| {
++                    (!fork || n < g.limit.load(Ordering::Acquire)).then_some(n + 1)
++                })
++                .is_err()
++            {
++                for prev in group.lineage().take(level) {
++                    prev.count.fetch_sub(1, Ordering::Release);
++                }
++                return Err(StarryError::WouldBlock);
++            }
++        }
++        Ok(Self {
++            fs: fs.clone(),
++            group: group.clone(),
++        })
++    }
++}
++impl Drop for Placement {
++    fn drop(&mut self) {
++        for g in self.group.lineage() {
++            g.count.fetch_sub(1, Ordering::Release);
++        }
++    }
++}
++
++pub(crate) struct Memberships(RawSpinLock<Vec<Placement>>);
++impl Default for Memberships {
++    fn default() -> Self {
++        Self(RawSpinLock::new(Vec::new()))
++    }
++}
++impl Memberships {
++    // Reserve before copying the address space or file table. Dropping
++    // this value unwinds earlier charges if another hierarchy rejects fork.
++    pub(crate) fn fork(&self) -> StarryResult<Self> {
++        let mut child = Self::default();
++        if ACTIVE_HIERARCHIES.load(Ordering::Acquire) != 0 {
++            for entry in self.0.lock_irqsave().iter() {
++                child
++                    .0
++                    .get_mut()
++                    .push(Placement::charge(&entry.fs, &entry.group, true)?);
++            }
++        }
++        Ok(child)
++    }
++    pub(crate) fn clear(&self) {
++        if ACTIVE_HIERARCHIES.load(Ordering::Acquire) == 0 {
++            return;
++        }
++        let old = core::mem::take(&mut *self.0.lock_irqsave());
++        drop(old);
++    }
++    fn group(&self, fs: &Arc<Hierarchy>) -> Arc<Group> {
++        self.0
++            .lock_irqsave()
++            .iter()
++            .find(|e| Arc::ptr_eq(&e.fs, fs))
++            .map_or_else(|| fs.root.clone(), |e| e.group.clone())
++    }
++}
++
++const FILES: [&str; 8] = [
++    "tasks",
++    "cgroup.procs",
++    "notify_on_release",
++    "cgroup.clone_children",
++    "release_agent",
++    "pids.current",
++    "pids.max",
++    "cgroup.sane_behavior",
++];
++struct Entry {
++    fs: Arc<MountView>,
++    group: Arc<Group>,
++    dir: Option<WeakDirEntry>,
++    file: &'static str,
++}
++impl Entry {
++    fn directory(fs: Arc<MountView>, group: Arc<Group>, reference: Reference) -> DirEntry {
++        DirEntry::new_dir(
++            |dir| {
++                DirNode::new(Arc::new(Self {
++                    fs,
++                    group,
++                    dir: Some(dir),
++                    file: "",
++                }))
++            },
++            reference,
++        )
++    }
++
++    fn files(&self) -> impl Iterator<Item = &'static str> + '_ {
++        FILES.into_iter().filter(|f| match *f {
++            "release_agent" | "cgroup.sane_behavior" => self.group.parent.is_none(),
++            "pids.current" | "pids.max" => {
++                self.group.parent.is_some()
++                    && self.fs.hierarchy.controllers.iter().any(|c| c == "pids")
++            }
++            _ => true,
++        })
++    }
++    fn me(&self) -> VfsResult<DirEntry> {
++        self.dir
++            .as_ref()
++            .and_then(WeakDirEntry::upgrade)
++            .ok_or(VfsError::NotFound)
++    }
++    fn ensure_online(&self) -> VfsResult<()> {
++        if self.group.online.load(Ordering::Acquire) {
++            Ok(())
++        } else {
++            Err(VfsError::NotFound)
++        }
++    }
++    fn members(&self) -> String {
++        let current = task::current_user_task();
++        let view = PidView::new(current.as_thread().active_pid_namespace());
++        let mut ids = BTreeSet::new();
++        for handle in task::tasks() {
++            let thread = handle.as_thread();
++            if thread.signal().is_exiting()
++                || thread_namespace(thread) != self.fs.hierarchy.ns
++                || !Arc::ptr_eq(&thread.legacy_groups.group(&self.fs.hierarchy), &self.group)
++            {
++                continue;
++            }
++            let id = if self.file == "tasks" {
++                thread.pid_identity()
++            } else {
++                thread.proc_data.identity()
++            };
++            if let Some(pid) = view.visible_number(&id) {
++                ids.insert(pid.get());
++            }
++        }
++        let mut text = String::new();
++        for pid in ids {
++            let _ = writeln!(text, "{pid}");
++        }
++        text
++    }
++
++    fn migrate(&self, pid: u32) -> StarryResult<()> {
++        let current = task::current_user_task();
++        if !current.as_thread().cred().has_cap_sys_admin() || namespace() != self.fs.hierarchy.ns {
++            return Err(StarryError::PermissionDenied);
++        }
++        let target = if pid == 0 {
++            current
++        } else {
++            task::get_user_task_by_number(TidNumber::try_from(pid)?)?
++        };
++        if thread_namespace(target.as_thread()) != self.fs.hierarchy.ns {
++            return Err(StarryError::PermissionDenied);
++        }
++        let targets = if self.file == "tasks" {
++            alloc::vec![target]
++        } else {
++            task::tasks()
++                .into_iter()
++                .filter(|t| Arc::ptr_eq(&t.as_thread().proc_data, &target.as_thread().proc_data))
++                .collect()
++        };
++        let _guard = self.group.children.lock_irqsave();
++        self.ensure_online()?;
++        for handle in targets {
++            let thread = handle.as_thread();
++            let mut entries = thread.legacy_groups.0.lock_irqsave();
++            if thread.signal().is_exiting() {
++                continue;
++            }
++            let idx = entries
++                .iter()
++                .position(|p| Arc::ptr_eq(&p.fs, &self.fs.hierarchy));
++            if self.group.parent.is_some() {
++                // Charge before releasing the previous placement. Ancestor
++                // limits must never see a transient vacancy during migration.
++                let new = Placement::charge(&self.fs.hierarchy, &self.group, false)?;
++                if let Some(idx) = idx {
++                    entries[idx] = new;
++                } else {
++                    entries.push(new);
++                }
++            } else if let Some(idx) = idx {
++                entries.swap_remove(idx);
++            }
++        }
++        Ok(())
++    }
++
++    fn content(&self) -> VfsResult<String> {
++        self.ensure_online()?;
++        let g = &self.group;
++        Ok(match self.file {
++            "tasks" | "cgroup.procs" => self.members(),
++            "notify_on_release" => format!("{}\n", g.notify.load(Ordering::Relaxed) as u8),
++            "cgroup.clone_children" => {
++                format!("{}\n", g.clone_children.load(Ordering::Relaxed) as u8)
++            }
++            "cgroup.sane_behavior" => "0\n".into(),
++            "release_agent" => "\n".into(),
++            "pids.current" => format!("{}\n", g.count.load(Ordering::Acquire)),
++            "pids.max" => match g.limit.load(Ordering::Acquire) {
++                usize::MAX => "max\n".into(),
++                n => format!("{n}\n"),
++            },
++            _ => return Err(VfsError::InvalidInput),
++        })
++    }
++}
++
++impl NodeOps for Entry {
++    fn inode(&self) -> u64 {
++        self.group.ino
++            + FILES
++                .iter()
++                .position(|n| *n == self.file)
++                .map_or(0, |n| n as u64 + 1)
++    }
++    fn metadata(&self) -> VfsResult<Metadata> {
++        let dir = self.dir.is_some();
++        let mode = match self.file {
++            "" => self.group.mode,
++            "release_agent" | "cgroup.sane_behavior" | "pids.current" => {
++                NodePermission::from_bits_truncate(0o444)
++            }
++            _ => NodePermission::from_bits_truncate(0o644),
++        };
++        let update = self
++            .group
++            .metadata
++            .lock_irqsave()
++            .get(self.file)
++            .cloned()
++            .unwrap_or_default();
++        let (uid, gid) = update.owner.unwrap_or(self.group.owner);
++        Ok(Metadata {
++            inode: self.inode(),
++            device: 0,
++            nlink: if dir { 2 } else { 1 },
++            mode: update.mode.unwrap_or(mode),
++            node_type: if dir {
++                NodeType::Directory
++            } else {
++                NodeType::RegularFile
++            },
++            uid,
++            gid,
++            size: 0,
++            blocks: 0,
++            block_size: 4096,
++            rdev: Default::default(),
++            ctime: Duration::ZERO,
++            atime: update.atime.unwrap_or_default(),
++            mtime: update.mtime.unwrap_or_default(),
++        })
++    }
++    fn update_metadata(&self, update: MetadataUpdate) -> VfsResult<()> {
++        if update.rdev.is_some() {
++            return Err(VfsError::OperationNotSupported);
++        }
++        let mut metadata = self.group.metadata.lock_irqsave();
++        let old = metadata.entry(self.file).or_default();
++        old.atime = update.atime.or(old.atime);
++        old.mtime = update.mtime.or(old.mtime);
++        old.owner = update.owner.or(old.owner);
++        old.mode = update.mode.or(old.mode);
++        Ok(())
++    }
++    fn filesystem(&self) -> &dyn FilesystemOps {
++        self.fs.as_ref()
++    }
++    fn sync(&self, _: bool) -> VfsResult<()> {
++        Ok(())
++    }
++    fn flags(&self) -> NodeFlags {
++        NodeFlags::NON_CACHEABLE
++    }
++    fn into_any(self: Arc<Self>) -> Arc<dyn Any + Send + Sync> {
++        self
++    }
++    fn xattr_ops(&self) -> Option<&dyn XattrOps> {
++        self.fs.xattr.then_some(self)
++    }
++}
++
++impl Entry {
++    fn key(&self, name: &[u8]) -> VfsResult<(&'static str, Vec<u8>)> {
++        self.ensure_online()?;
++        if !name.starts_with(b"trusted.") && !name.starts_with(b"security.") {
++            return Err(VfsError::OperationNotSupported);
++        }
++        Ok((self.file, name.to_vec()))
++    }
++}
++impl XattrOps for Entry {
++    fn get_xattr(&self, name: &[u8]) -> VfsResult<Vec<u8>> {
++        self.group
++            .attrs
++            .lock_irqsave()
++            .get(&self.key(name)?)
++            .cloned()
++            .ok_or(VfsError::DataMissing)
++    }
++    fn list_xattrs(&self) -> VfsResult<Vec<Vec<u8>>> {
++        self.ensure_online()?;
++        Ok(self
++            .group
++            .attrs
++            .lock_irqsave()
++            .keys()
++            .filter(|(file, _)| *file == self.file)
++            .map(|(_, key)| key.clone())
++            .collect())
++    }
++    fn set_xattr(&self, name: &[u8], value: &[u8], mode: XattrSetMode) -> VfsResult<()> {
++        let key = self.key(name)?;
++        let mut attrs = self.group.attrs.lock_irqsave();
++        let exists = attrs.contains_key(&key);
++        match mode {
++            XattrSetMode::Create if exists => return Err(VfsError::AlreadyExists),
++            XattrSetMode::Replace if !exists => return Err(VfsError::DataMissing),
++            _ => {}
++        }
++        attrs.insert(key, value.to_vec());
++        Ok(())
++    }
++    fn remove_xattr(&self, name: &[u8]) -> VfsResult<()> {
++        self.group
++            .attrs
++            .lock_irqsave()
++            .remove(&self.key(name)?)
++            .map(|_| ())
++            .ok_or(VfsError::DataMissing)
++    }
++}
++impl Pollable for Entry {
++    fn poll(&self) -> IoEvents {
++        IoEvents::IN | IoEvents::OUT
++    }
++    unsafe fn register_shared(&self, _: &mut dyn axpoll::SharedRegistrationSink, _: IoEvents) {}
++}
++impl FileNodeOps for Entry {
++    fn read_at(&self, buf: &mut [u8], offset: u64) -> VfsResult<usize> {
++        let text = self.content()?;
++        let bytes = text.as_bytes().get(offset as usize..).unwrap_or_default();
++        let len = buf.len().min(bytes.len());
++        buf[..len].copy_from_slice(&bytes[..len]);
++        Ok(len)
++    }
++    fn write_at(&self, buf: &[u8], _: u64) -> VfsResult<usize> {
++        self.ensure_online()?;
++        let data = core::str::from_utf8(buf)
++            .map_err(|_| VfsError::InvalidInput)?
++            .trim();
++        match self.file {
++            "tasks" | "cgroup.procs" => {
++                self.migrate(data.parse().map_err(|_| VfsError::InvalidInput)?)?
++            }
++            "notify_on_release" | "cgroup.clone_children" => {
++                let flag = if self.file == "notify_on_release" {
++                    &self.group.notify
++                } else {
++                    &self.group.clone_children
++                };
++                let value = match data {
++                    "1" => true,
++                    "0" => false,
++                    _ => return Err(VfsError::InvalidInput),
++                };
++                flag.store(value, Ordering::Release);
++            }
++            "pids.max" => {
++                let limit = if data == "max" {
++                    usize::MAX
++                } else {
++                    data.parse::<u32>().map_err(|_| VfsError::InvalidInput)? as usize
++                };
++                self.group.limit.store(limit, Ordering::Release);
++            }
++            _ => return Err(VfsError::PermissionDenied),
++        }
++        Ok(buf.len())
++    }
++    fn append(&self, buf: &[u8]) -> VfsResult<(usize, u64)> {
++        Ok((self.write_at(buf, 0)?, 0))
++    }
++    fn set_len(&self, len: u64) -> VfsResult<()> {
++        if len == 0 {
++            Ok(())
++        } else {
++            Err(VfsError::InvalidInput)
++        }
++    }
++}
++
++impl DirNodeOps for Entry {
++    fn lookup(&self, name: &str) -> VfsResult<DirEntry> {
++        self.ensure_online()?;
++        let reference = Reference::new(Some(self.me()?), name.to_string());
++        if let Some(file) = self.files().find(|f| *f == name) {
++            let node = Arc::new(Self {
++                fs: self.fs.clone(),
++                group: self.group.clone(),
++                dir: None,
++                file,
++            });
++            return Ok(DirEntry::new_file(
++                FileNode::new(node),
++                NodeType::RegularFile,
++                reference,
++            ));
++        }
++        let group = self
++            .group
++            .children
++            .lock_irqsave()
++            .get(name)
++            .cloned()
++            .ok_or(VfsError::NotFound)?;
++        Ok(Self::directory(self.fs.clone(), group, reference))
++    }
++    fn read_dir(&self, cursor: DirectoryCursor, sink: &mut dyn DirEntrySink) -> VfsResult<usize> {
++        let me = self.me()?;
++        let mut names: Vec<_> = [DOT, DOTDOT]
++            .into_iter()
++            .chain(self.files())
++            .map(str::to_string)
++            .collect();
++        names.extend(self.group.children.lock_irqsave().keys().cloned());
++        let mut count = 0;
++        for (i, name) in names.iter().enumerate().skip(cursor.offset() as usize) {
++            let entry = match name.as_str() {
++                DOT => me.clone(),
++                DOTDOT => me.parent().unwrap_or_else(|| me.clone()),
++                _ => match self.lookup(name) {
++                    Ok(entry) => entry,
++                    Err(VfsError::NotFound) => continue,
++                    Err(e) => return Err(e),
++                },
++            };
++            let meta = entry.metadata()?;
++            if !sink.accept(
++                name.as_bytes(),
++                meta.inode,
++                meta.node_type,
++                DirectoryCursor::new(i as u64 + 1),
++            ) {
++                break;
++            }
++            count += 1;
++        }
++        Ok(count)
++    }
++    fn is_cacheable(&self) -> bool {
++        false
++    }
++    fn has_children(&self) -> VfsResult<bool> {
++        Ok(!self.group.children.lock_irqsave().is_empty())
++    }
++    fn create(
++        &self,
++        name: &str,
++        ty: NodeType,
++        mode: NodePermission,
++        uid: u32,
++        gid: u32,
++    ) -> VfsResult<DirEntry> {
++        if ty != NodeType::Directory {
++            return Err(VfsError::OperationNotPermitted);
++        }
++        let mut children = self.group.children.lock_irqsave();
++        self.ensure_online()?;
++        if self.files().any(|f| f == name) || children.contains_key(name) {
++            return Err(VfsError::AlreadyExists);
++        }
++        let group = Group::new(Some(&self.group), name, (uid, gid), mode);
++        let reference = Reference::new(Some(self.me()?), name.to_string());
++        children.insert(name.to_string(), group.clone());
++        self.fs.hierarchy.groups.fetch_add(1, Ordering::Relaxed);
++        drop(children);
++        Ok(Self::directory(self.fs.clone(), group, reference))
++    }
++    fn unlink(&self, name: &str, dir: bool) -> VfsResult<()> {
++        if !dir || self.files().any(|f| f == name) {
++            return Err(VfsError::OperationNotPermitted);
++        }
++        let mut children = self.group.children.lock_irqsave();
++        let child = children.get(name).ok_or(VfsError::NotFound)?;
++        let nested = child.children.lock_irqsave_nested(1);
++        if !nested.is_empty() || child.count.load(Ordering::Acquire) != 0 {
++            return Err(VfsError::ResourceBusy);
++        }
++        child.online.store(false, Ordering::Release);
++        drop(nested);
++        let removed = children.remove(name);
++        self.fs.hierarchy.groups.fetch_sub(1, Ordering::Relaxed);
++        drop(children);
++        drop(removed);
++        Ok(())
++    }
++    fn create_symlink(
++        &self,
++        _: &str,
++        _: &str,
++        _: NodePermission,
++        _: u32,
++        _: u32,
++    ) -> VfsResult<DirEntry> {
++        Err(VfsError::OperationNotPermitted)
++    }
++    fn link(&self, _: &str, _: &DirEntry) -> VfsResult<DirEntry> {
++        Err(VfsError::OperationNotPermitted)
++    }
++    fn rename(
++        &self,
++        src: &str,
++        dst_dir: &DirNode,
++        dst: &str,
++        options: RenameOptions,
++    ) -> VfsResult<()> {
++        if options.exchange() || options.whiteout() {
++            return Err(VfsError::OperationNotSupported);
++        }
++        if !Arc::ptr_eq(&self.group, &dst_dir.downcast::<Self>()?.group)
++            || self.files().any(|f| f == src)
++        {
++            return Err(VfsError::OperationNotPermitted);
++        }
++        let mut children = self.group.children.lock_irqsave();
++        if !children.contains_key(src) {
++            return Err(VfsError::NotFound);
++        }
++        if src == dst && !options.no_replace() {
++            return Ok(());
++        }
++        if children.contains_key(dst) || self.files().any(|f| f == dst) {
++            return Err(VfsError::AlreadyExists);
++        }
++        let child = children.remove(src).ok_or(VfsError::NotFound)?;
++        *child.name.lock_irqsave() = dst.to_string();
++        children.insert(dst.to_string(), child);
++        Ok(())
++    }
++}
