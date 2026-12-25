@@ -74,20 +74,11 @@ impl AddrSpace {
                     ax_cpu::cache::flush_icache_all();
                 }
                 for leaf in &mut batch.leaves {
-                    self.pte_domain.with_locked_range(
-                        leaf.attempt.prepared().plan.range,
-                        || {
-                            let Some(deposit) = leaf.attempt.take_map_deposit() else {
-                                return Err(PagingError::NotMapped);
-                            };
-                            if let Err(failure) = self.pt.try_map_page_with(deposit) {
-                                let (error, deposit) = failure.into_parts();
-                                leaf.attempt.restore_map_deposit(deposit);
-                                return Err(error);
-                            }
-                            Ok(())
-                        },
-                    )?;
+                    self.pte_domain
+                        .with_locked_range(leaf.attempt.prepared().plan.range, || {
+                            self.pt
+                                .try_map_page_with_slot(&mut leaf.attempt.prepared_mut().map_deposit)
+                        })?;
                     applied += 1;
                     #[cfg(all(test, axtest))]
                     if failure == Some(TestFailure::AfterPte) {

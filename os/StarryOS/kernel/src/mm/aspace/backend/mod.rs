@@ -495,6 +495,7 @@ pub(super) enum FaultPteSnapshot {
 }
 
 impl FaultPteSnapshot {
+    #[cfg(test)]
     pub(super) fn capture(pt: &PageTable, va: VirtAddr) -> StarryResult<Self> {
         match pt.query(va) {
             Ok((paddr, flags, page_size)) => Ok(Self::Mapped {

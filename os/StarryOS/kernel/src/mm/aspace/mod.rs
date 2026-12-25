@@ -1,4 +1,5 @@
 use alloc::{
+    boxed::Box,
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
     vec::Vec,
@@ -14,8 +15,9 @@ use ax_mm::RootEntryShare;
 use ax_runtime::hal::{
     mem::phys_to_virt,
     paging::{
-        DeferredPageTableFrames, InstalledHugeSplit, MappingFlags, PageTable, PageTableEntry,
-        PageTableMapDeposit, PageTableMapPlan, PageTableMovePlan, PagingAllocator, PagingError,
+        DeferredPageTableFrames, FaultLeafProbe, InstalledHugeSplit, MappingFlags, PageTable,
+        PageTableEntry, PageTableMapDeposit, PageTableMapPlan, PageTableMovePlan, PagingAllocator,
+        PagingError,
     },
     trap::PageFaultFlags,
 };
@@ -616,7 +618,7 @@ struct PageFaultPlan {
 
 struct PageFaultMapPlans {
     preferred: PageTableMapPlan,
-    fallback: Option<PageTableMapPlan>,
+    fallback: Option<Box<PageTableMapPlan>>,
 }
 
 fn prepare_mapping_publication_mutation(
@@ -685,28 +687,16 @@ impl PageFaultApplyAttempt {
             .expect("page-fault apply attempt must retain its prepared token")
     }
 
+    fn prepared_mut(&mut self) -> &mut PreparedPageFault {
+        self.prepared
+            .as_mut()
+            .expect("page-fault apply attempt must retain its prepared token")
+    }
+
     fn take_prepared(&mut self) -> PreparedPageFault {
         self.prepared
             .take()
             .expect("page-fault apply attempt must consume its prepared token once")
-    }
-
-    fn take_map_deposit(&mut self) -> Option<PageTableMapDeposit> {
-        self.prepared.as_mut()?.map_deposit.take()
-    }
-
-    fn restore_map_deposit(&mut self, deposit: PageTableMapDeposit) {
-        if let Some(prepared) = self.prepared.as_mut()
-            && prepared.map_deposit.is_none()
-        {
-            prepared.map_deposit = Some(deposit);
-            return;
-        }
-        // This slot is reachable only if the internal prepared-token invariant
-        // was already violated. Retain the extra owner for lock-free release
-        // instead of dropping either page-table path here.
-        debug_assert!(self.orphaned_map_deposit.is_none());
-        self.orphaned_map_deposit = Some(deposit);
     }
 
     fn cancel(self) -> StarryResult {
@@ -1907,17 +1897,17 @@ impl AddrSpace {
 
     fn publish_mutation_classified(
         &mut self,
-        mutation: PreparedMutation,
+        mut mutation: PreparedMutation,
     ) -> Result<MutationPublication, CommitMutationError> {
         let mut next_resident = self.resident_pages;
         next_resident
             .checked_apply(mutation.receipt().resident_delta)
             .map_err(CommitMutationError::Unpublished)?;
-        match self.mutation_gate.commit(mutation) {
-            Ok(receipt) => {
+        match self.mutation_gate.commit_in_place(&mut mutation) {
+            Ok(new_epoch) => {
                 self.resident_pages = next_resident;
                 self.published_epoch.store(
-                    receipt.new_epoch.get(),
+                    new_epoch.get(),
                     core::sync::atomic::Ordering::Release,
                 );
                 self.resident_watermark
@@ -1937,6 +1927,58 @@ impl AddrSpace {
                 self.resident_watermark
                     .observe_resident_total(self.resident_pages.total());
                 Ok(MutationPublication::PendingTlb)
+            }
+            Err(error) => Err(CommitMutationError::Unpublished(
+                Self::map_unpublished_mutation_error(error),
+            )),
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn publish_single_fault_mutation(
+        &mut self,
+        base_epoch: VmEpoch,
+        range: TlbRange,
+        fresh_install: bool,
+        pte_delta: PteDelta,
+        mapping_delta: MappingDelta,
+        resident_delta: ResidentDelta,
+        local_flush: impl FnOnce(),
+    ) -> Result<(MutationPublication, bool), CommitMutationError> {
+        let mut next_resident = self.resident_pages;
+        next_resident
+            .checked_apply(resident_delta)
+            .map_err(CommitMutationError::Unpublished)?;
+        match self.mutation_gate.commit_single_fault(
+            self.id,
+            base_epoch,
+            range,
+            fresh_install,
+            &self.tlb_targets,
+            pte_delta,
+            mapping_delta,
+            resident_delta,
+            local_flush,
+        ) {
+            Ok((new_epoch, local_flushed)) => {
+                self.resident_pages = next_resident;
+                self.published_epoch.store(
+                    new_epoch.get(),
+                    core::sync::atomic::Ordering::Release,
+                );
+                self.resident_watermark
+                    .observe_resident_total(self.resident_pages.total());
+                Ok((MutationPublication::Complete, local_flushed))
+            }
+            Err(MutationError::TlbPending) => {
+                self.resident_pages = next_resident;
+                self.published_epoch.store(
+                    self.mutation_gate.current_epoch().get(),
+                    core::sync::atomic::Ordering::Release,
+                );
+                self.resident_watermark
+                    .observe_resident_total(self.resident_pages.total());
+                Ok((MutationPublication::PendingTlb, false))
             }
             Err(error) => Err(CommitMutationError::Unpublished(
                 Self::map_unpublished_mutation_error(error),
@@ -3343,13 +3385,24 @@ impl AddrSpace {
         operation: &MappingOperation,
         range: VirtAddrRange,
         materialization: &FaultMaterialization,
+        pte_already_verified: bool,
     ) -> StarryResult<PteOwnerPublication> {
-        self.publish_single_pte_owner(
-            operation,
-            range,
-            materialization.owner(),
-            materialization.satisfied_pages(),
-        )
+        let Some(owner) = materialization.owner() else {
+            return Ok(PteOwnerPublication {
+                satisfied_pages: materialization.satisfied_pages(),
+                ..PteOwnerPublication::default()
+            });
+        };
+        let publication =
+            self.prepare_slot_publication_inner(operation, range, owner, pte_already_verified)?;
+        let mapping_delta = publication.mapping_delta;
+        let resident_delta = publication.resident_delta;
+        self.apply_slot_publication(operation, publication)?;
+        Ok(PteOwnerPublication {
+            satisfied_pages: materialization.satisfied_pages(),
+            mapping_delta,
+            resident_delta,
+        })
     }
 
     fn publish_single_pte_owner(
@@ -3365,7 +3418,7 @@ impl AddrSpace {
                 ..PteOwnerPublication::default()
             });
         };
-        let publication = self.prepare_slot_publication(operation, range, owner)?;
+        let publication = self.prepare_slot_publication_inner(operation, range, owner, false)?;
         let mapping_delta = publication.mapping_delta;
         let resident_delta = publication.resident_delta;
         self.apply_slot_publication(operation, publication)?;
@@ -3376,11 +3429,23 @@ impl AddrSpace {
         })
     }
 
+    #[inline(always)]
     fn prepare_slot_publication(
         &mut self,
         operation: &MappingOperation,
         range: VirtAddrRange,
         owner: &PreparedPteOwner,
+    ) -> StarryResult<PreparedSlotPublication> {
+        self.prepare_slot_publication_inner(operation, range, owner, false)
+    }
+
+    #[inline(always)]
+    fn prepare_slot_publication_inner(
+        &mut self,
+        operation: &MappingOperation,
+        range: VirtAddrRange,
+        owner: &PreparedPteOwner,
+        pte_already_verified: bool,
     ) -> StarryResult<PreparedSlotPublication> {
         let va = owner.va;
         let paddr = owner.paddr;
@@ -3408,13 +3473,15 @@ impl AddrSpace {
         if leaf_start < frame_start || leaf_end > frame_end {
             return Err(StarryError::BadState);
         }
-        // Publication validates ownership even when PROT_NONE disables
-        // translation. This does not grant access to the mapped bytes.
-        match self.pt.query_occupied(va) {
-            Ok((pte, level))
-                if self.pt.mapping_size_for_level(level) == Some(page_size)
-                    && pte.paddr(level > 1) == paddr => {}
-            Ok(_) | Err(_) => return Err(StarryError::BadState),
+        if !pte_already_verified {
+            // Publication validates ownership even when PROT_NONE disables
+            // translation. This does not grant access to the mapped bytes.
+            match self.pt.query_occupied(va) {
+                Ok((pte, level))
+                    if self.pt.mapping_size_for_level(level) == Some(page_size)
+                        && pte.paddr(level > 1) == paddr => {}
+                Ok(_) | Err(_) => return Err(StarryError::BadState),
+            }
         }
         if !matches!(page.state(), PageState::Present | PageState::LazyFree) {
             return Err(StarryError::BadState);
@@ -3505,6 +3572,7 @@ impl AddrSpace {
         })
     }
 
+    #[inline(always)]
     fn apply_slot_publication(
         &mut self,
         operation: &MappingOperation,
@@ -7090,89 +7158,104 @@ impl AddrSpace {
             return Err(FaultResult::Unmapped);
         };
         // A huge zero-fill fault must never cover a nonresident swap entry.
-        let policy_range =
-            VirtAddrRange::from_start_size(vaddr.align_down(policy_size), policy_size);
-        let policy_size = if self
-            .swapped_pages
-            .range(policy_range.start..policy_range.end)
-            .next()
-            .is_some()
-        {
-            PAGE_SIZE_4K
+        let policy_size = if policy_size > PAGE_SIZE_4K && !self.swapped_pages.is_empty() {
+            let policy_range =
+                VirtAddrRange::from_start_size(vaddr.align_down(policy_size), policy_size);
+            if self
+                .swapped_pages
+                .range(policy_range.start..policy_range.end)
+                .next()
+                .is_some()
+            {
+                PAGE_SIZE_4K
+            } else {
+                policy_size
+            }
         } else {
             policy_size
         };
-        // Capture once at the base-page boundary. A present large leaf has
-        // to retain the PA at its own base, not the PA of the interior fault.
-        let preimage = match FaultPteSnapshot::capture(&self.pt, vaddr.align_down_4k()) {
-            Ok(snapshot) => snapshot,
-            Err(error) => {
-                warn!("could not capture page-fault PTE at {vaddr:?}: {error}");
-                return Err(FaultResult::Retry);
-            }
-        };
-        let page_size = match preimage {
-            FaultPteSnapshot::Mapped { page_size, .. } => page_size,
-            FaultPteSnapshot::NotMapped => {
-                match self.missing_fault_page_size(vaddr, vma.range, policy_size) {
-                    Ok(size) => size,
-                    Err(error) => {
-                        warn!("could not classify page-fault leaf for {vaddr:?}: {error}");
-                        return Err(FaultResult::Retry);
-                    }
-                }
-            }
-        };
-        let page_start = vaddr.align_down(page_size);
-        let preimage = if page_start != vaddr.align_down_4k()
-            && matches!(preimage, FaultPteSnapshot::Mapped { .. })
-        {
-            FaultPteSnapshot::capture(&self.pt, page_start).map_err(|_| FaultResult::Retry)?
-        } else {
-            preimage
-        };
-        let Some(range) = VirtAddrRange::try_from_start_size(page_start, page_size) else {
-            return Err(FaultResult::Unmapped);
-        };
+        let base_va = vaddr.align_down_4k();
         let fault_fallback = if vma.group.page_policy.permits_fault_fallback() {
             FaultFallback::BasePage
         } else {
             FaultFallback::Forbidden
         };
+        // Probe and plan the base leaf in one page-table walk. For a present
+        // large leaf this returns the leaf-base PA directly without a second walk.
+        let (preimage, page_size, page_start, map_plans) = match self.pt.plan_fault_leaf(base_va) {
+            Ok(FaultLeafProbe::Mapped {
+                paddr,
+                config,
+                page_size,
+            }) => (
+                FaultPteSnapshot::Mapped {
+                    paddr,
+                    flags: config,
+                    page_size,
+                },
+                page_size,
+                vaddr.align_down(page_size),
+                None,
+            ),
+            Ok(FaultLeafProbe::Vacant(base_plan)) => {
+                let page_size = if policy_size == PAGE_SIZE_4K {
+                    PAGE_SIZE_4K
+                } else {
+                    match self.missing_fault_page_size(vaddr, vma.range, policy_size) {
+                        Ok(size) => size,
+                        Err(error) => {
+                            warn!("could not classify page-fault leaf for {vaddr:?}: {error}");
+                            return Err(FaultResult::Retry);
+                        }
+                    }
+                };
+                let page_start = vaddr.align_down(page_size);
+                let map_plans = if page_size == PAGE_SIZE_4K {
+                    PageFaultMapPlans {
+                        preferred: base_plan,
+                        fallback: None,
+                    }
+                } else {
+                    let preferred = match self.pt.plan_map_page(page_start, page_size) {
+                        Ok(plan) => plan,
+                        Err(error) => {
+                            warn!("could not plan page-table path for {page_start:?}: {error}");
+                            return Err(FaultResult::Retry);
+                        }
+                    };
+                    let fallback = if fault_fallback == FaultFallback::BasePage {
+                        Some(Box::new(base_plan))
+                    } else {
+                        None
+                    };
+                    PageFaultMapPlans {
+                        preferred,
+                        fallback,
+                    }
+                };
+                (
+                    FaultPteSnapshot::NotMapped,
+                    page_size,
+                    page_start,
+                    Some(map_plans),
+                )
+            }
+            Err(error) => {
+                warn!("could not probe/plan page-fault PTE at {vaddr:?}: {error}");
+                return Err(FaultResult::Retry);
+            }
+        };
+        let Some(range) = VirtAddrRange::try_from_start_size(page_start, page_size) else {
+            return Err(FaultResult::Unmapped);
+        };
         let request = match PopulateRequest::fault(range, page_size, vaddr, fault_fallback) {
             Ok(request) => request,
             Err(_) => return Err(FaultResult::Unmapped),
         };
-        let map_plans = if preimage == FaultPteSnapshot::NotMapped {
-            let preferred = match self.pt.plan_map_page(page_start, page_size) {
-                Ok(plan) => plan,
-                Err(error) => {
-                    warn!("could not plan page-table path for {page_start:?}: {error}");
-                    return Err(FaultResult::Retry);
-                }
-            };
-            let fallback = if page_size > PAGE_SIZE_4K && fault_fallback == FaultFallback::BasePage
-            {
-                let fallback_start = vaddr.align_down_4k();
-                match self.pt.plan_map_page(fallback_start, PAGE_SIZE_4K) {
-                    Ok(plan) => Some(plan),
-                    Err(error) => {
-                        warn!(
-                            "could not plan fallback page-table path for {fallback_start:?}: \
-                             {error}"
-                        );
-                        return Err(FaultResult::Retry);
-                    }
-                }
-            } else {
-                None
-            };
-            Some(PageFaultMapPlans {
-                preferred,
-                fallback,
-            })
-        } else {
+        let swapped = if self.swapped_pages.is_empty() {
             None
+        } else {
+            self.swapped_pages.get(&page_start).cloned()
         };
         Ok(PageFaultPlan {
             base_epoch: self.vm_epoch(),
@@ -7185,7 +7268,7 @@ impl AddrSpace {
             request,
             preimage,
             map_plans,
-            swapped: self.swapped_pages.get(&page_start).cloned(),
+            swapped,
         })
     }
 
@@ -7309,10 +7392,10 @@ impl AddrSpace {
     }
 
     #[inline(always)]
-    fn prepare_fault_deposit(
-        mut plan: PageFaultPlan,
-        mut materialization: FaultMaterialization,
-    ) -> Result<PreparedPageFault, FaultResult> {
+    fn prepare_fault_deposit_in_place(
+        plan: &mut PageFaultPlan,
+        materialization: &mut FaultMaterialization,
+    ) -> Result<Option<PageTableMapDeposit>, FaultResult> {
         let installed_owner = materialization.owner().and_then(|owner| {
             (owner.transition == PteOwnerTransition::Installed).then_some((
                 owner.va,
@@ -7320,107 +7403,121 @@ impl AddrSpace {
                 owner.page_size,
             ))
         });
-        let map_deposit = if let Some((owner_va, owner_paddr, owner_page_size)) = installed_owner {
-            let Some(plans) = plan.map_plans.take() else {
-                Self::cancel_fault_materialization(&plan, materialization)?;
-                return Err(FaultResult::Retry);
-            };
-            let PageFaultMapPlans {
-                preferred,
-                mut fallback,
-            } = plans;
-            let preferred_selected =
-                preferred.vaddr() == owner_va && preferred.page_size() == owner_page_size;
-            let fallback_selected = fallback.as_ref().is_some_and(|fallback| {
-                fallback.vaddr() == owner_va && fallback.page_size() == owner_page_size
-            });
-            if !preferred_selected && !fallback_selected {
-                Self::cancel_fault_materialization(&plan, materialization)?;
-                return Err(FaultResult::Retry);
-            }
-            let Some(flags) = materialization.pte_flags() else {
-                Self::cancel_fault_materialization(&plan, materialization)?;
-                return Err(FaultResult::Retry);
-            };
+        let Some((owner_va, owner_paddr, owner_page_size)) = installed_owner else {
+            return Ok(None);
+        };
+        let Some(plans) = plan.map_plans.take() else {
+            let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+            Self::cancel_fault_materialization(plan, mat)?;
+            return Err(FaultResult::Retry);
+        };
+        let PageFaultMapPlans {
+            preferred,
+            mut fallback,
+        } = plans;
+        let preferred_selected =
+            preferred.vaddr() == owner_va && preferred.page_size() == owner_page_size;
+        let fallback_selected = fallback.as_ref().is_some_and(|fallback| {
+            fallback.vaddr() == owner_va && fallback.page_size() == owner_page_size
+        });
+        if !preferred_selected && !fallback_selected {
+            let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+            Self::cancel_fault_materialization(plan, mat)?;
+            return Err(FaultResult::Retry);
+        }
+        let Some(flags) = materialization.pte_flags() else {
+            let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+            Self::cancel_fault_materialization(plan, mat)?;
+            return Err(FaultResult::Retry);
+        };
 
-            if fallback_selected {
-                let Some(fallback_request) = plan.request.into_base_page_fallback() else {
-                    Self::cancel_fault_materialization(&plan, materialization)?;
-                    return Err(FaultResult::Retry);
-                };
-                plan.request = fallback_request;
-                plan.range = fallback_request.range();
-                let Some(fallback) = fallback.take() else {
-                    Self::cancel_fault_materialization(&plan, materialization)?;
-                    return Err(FaultResult::Retry);
-                };
-                match fallback.prepare(owner_paddr, flags) {
-                    Ok(deposit) => Some(deposit),
-                    Err(error) => {
-                        warn!(
-                            "could not prepare fallback page-table path for {owner_va:?}: {error}"
-                        );
-                        Self::cancel_fault_materialization(&plan, materialization)?;
-                        return Err(Self::classify_fault_error(false, error.into()));
-                    }
-                }
-            } else {
-                match preferred.prepare(owner_paddr, flags) {
-                    Ok(deposit) => Some(deposit),
-                    Err(PagingError::NoMemory) if fallback.is_some() => {
-                        // Releasing the huge PageObject first can make enough
-                        // memory available for the base page plus its deeper
-                        // table path. This matches Linux's preallocate, recheck,
-                        // and retry boundary without allocating under the PTL.
-                        Self::cancel_fault_materialization(&plan, materialization)?;
-                        let Some(fallback_request) = plan.request.into_base_page_fallback() else {
-                            return Err(FaultResult::Retry);
-                        };
-                        plan.request = fallback_request;
-                        plan.range = fallback_request.range();
-                        materialization =
-                            Self::prepare_fault_materialization(&plan, fallback_request)?;
-                        let Some(owner) = materialization.owner() else {
-                            Self::cancel_fault_materialization(&plan, materialization)?;
-                            return Err(FaultResult::Retry);
-                        };
-                        let Some(fallback) = fallback.take() else {
-                            Self::cancel_fault_materialization(&plan, materialization)?;
-                            return Err(FaultResult::Retry);
-                        };
-                        if owner.transition != PteOwnerTransition::Installed
-                            || owner.va != fallback.vaddr()
-                            || owner.page_size != fallback.page_size()
-                        {
-                            Self::cancel_fault_materialization(&plan, materialization)?;
-                            return Err(FaultResult::Retry);
-                        }
-                        let Some(flags) = materialization.pte_flags() else {
-                            Self::cancel_fault_materialization(&plan, materialization)?;
-                            return Err(FaultResult::Retry);
-                        };
-                        match fallback.prepare(owner.paddr, flags) {
-                            Ok(deposit) => Some(deposit),
-                            Err(error) => {
-                                warn!(
-                                    "could not prepare base-page table path for {:?}: {error}",
-                                    owner.va
-                                );
-                                Self::cancel_fault_materialization(&plan, materialization)?;
-                                return Err(Self::classify_fault_error(false, error.into()));
-                            }
-                        }
-                    }
-                    Err(error) => {
-                        warn!("could not prepare page-table path for {owner_va:?}: {error}");
-                        Self::cancel_fault_materialization(&plan, materialization)?;
-                        return Err(Self::classify_fault_error(false, error.into()));
-                    }
+        if fallback_selected {
+            let Some(fallback_request) = plan.request.into_base_page_fallback() else {
+                let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                Self::cancel_fault_materialization(plan, mat)?;
+                return Err(FaultResult::Retry);
+            };
+            plan.request = fallback_request;
+            plan.range = fallback_request.range();
+            let Some(fallback) = fallback.take() else {
+                let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                Self::cancel_fault_materialization(plan, mat)?;
+                return Err(FaultResult::Retry);
+            };
+            match fallback.prepare(owner_paddr, flags) {
+                Ok(deposit) => Ok(Some(deposit)),
+                Err(error) => {
+                    warn!("could not prepare fallback page-table path for {owner_va:?}: {error}");
+                    let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                    Self::cancel_fault_materialization(plan, mat)?;
+                    Err(Self::classify_fault_error(false, error.into()))
                 }
             }
         } else {
-            None
-        };
+            match preferred.prepare(owner_paddr, flags) {
+                Ok(deposit) => Ok(Some(deposit)),
+                Err(PagingError::NoMemory) if fallback.is_some() => {
+                    let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                    Self::cancel_fault_materialization(plan, mat)?;
+                    let Some(fallback_request) = plan.request.into_base_page_fallback() else {
+                        return Err(FaultResult::Retry);
+                    };
+                    plan.request = fallback_request;
+                    plan.range = fallback_request.range();
+                    *materialization = Self::prepare_fault_materialization(plan, fallback_request)?;
+                    let Some(owner) = materialization.owner() else {
+                        let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                        Self::cancel_fault_materialization(plan, mat)?;
+                        return Err(FaultResult::Retry);
+                    };
+                    let Some(fallback) = fallback.take() else {
+                        let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                        Self::cancel_fault_materialization(plan, mat)?;
+                        return Err(FaultResult::Retry);
+                    };
+                    if owner.transition != PteOwnerTransition::Installed
+                        || owner.va != fallback.vaddr()
+                        || owner.page_size != fallback.page_size()
+                    {
+                        let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                        Self::cancel_fault_materialization(plan, mat)?;
+                        return Err(FaultResult::Retry);
+                    }
+                    let Some(flags) = materialization.pte_flags() else {
+                        let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                        Self::cancel_fault_materialization(plan, mat)?;
+                        return Err(FaultResult::Retry);
+                    };
+                    match fallback.prepare(owner.paddr, flags) {
+                        Ok(deposit) => Ok(Some(deposit)),
+                        Err(error) => {
+                            warn!(
+                                "could not prepare base-page table path for {:?}: {error}",
+                                owner.va
+                            );
+                            let mat =
+                                core::mem::replace(materialization, FaultMaterialization::empty());
+                            Self::cancel_fault_materialization(plan, mat)?;
+                            Err(Self::classify_fault_error(false, error.into()))
+                        }
+                    }
+                }
+                Err(error) => {
+                    warn!("could not prepare page-table path for {owner_va:?}: {error}");
+                    let mat = core::mem::replace(materialization, FaultMaterialization::empty());
+                    Self::cancel_fault_materialization(plan, mat)?;
+                    Err(Self::classify_fault_error(false, error.into()))
+                }
+            }
+        }
+    }
+
+    #[inline(always)]
+    fn prepare_fault_deposit(
+        mut plan: PageFaultPlan,
+        mut materialization: FaultMaterialization,
+    ) -> Result<PreparedPageFault, FaultResult> {
+        let map_deposit = Self::prepare_fault_deposit_in_place(&mut plan, &mut materialization)?;
         Ok(PreparedPageFault {
             plan,
             materialization,
@@ -7512,9 +7609,10 @@ impl AddrSpace {
         // proved this one base page vacant. Verify reverse ownership as well
         // (including a preceding huge slot). No range walk or slot vectors
         // are needed for an empty leaf. Keep full rollback for COW and swap.
+        let base_epoch = self.vm_epoch();
         let mapping_preimage = if fault_preimage == FaultPteSnapshot::NotMapped
             && range.size() == PAGE_SIZE_4K
-            && !self.swapped_pages.contains_key(&range.start)
+            && (self.swapped_pages.is_empty() || !self.swapped_pages.contains_key(&range.start))
         {
             if self.mapping_slots_overlapping(range).next().is_some() {
                 return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
@@ -7534,11 +7632,7 @@ impl AddrSpace {
                 }
             }
         };
-        let replaces_owner = attempt
-            .prepared()
-            .materialization
-            .owner()
-            .is_some_and(|owner| owner.transition == PteOwnerTransition::Replaced);
+        let replaces_owner = owner_transition == PteOwnerTransition::Replaced;
         let retired_owners = if replaces_owner {
             match self.prepare_retired_mapping_owners(range) {
                 Ok(owners) => Some(owners),
@@ -7550,8 +7644,8 @@ impl AddrSpace {
         } else {
             None
         };
-        let lazy_free_page = access_flags
-            .contains(MappingFlags::WRITE)
+        let lazy_free_page = (access_flags.contains(MappingFlags::WRITE)
+            && fault_preimage != FaultPteSnapshot::NotMapped)
             .then(|| {
                 self.mapping_slots
                     .get(&MappingSlotKey {
@@ -7563,15 +7657,9 @@ impl AddrSpace {
             })
             .flatten();
         let fresh_install = matches!(fault_preimage, FaultPteSnapshot::NotMapped)
-            && attempt
-                .prepared()
-                .materialization
-                .owner()
-                .is_some_and(|owner| owner.transition == PteOwnerTransition::Installed);
-        let mut mutation = if fresh_install {
-            self.prepare_fresh_pte_mutation_range(range.start, range.size())
-        } else {
-            self.prepare_mutation_range(range.start, range.size())
+            && owner_transition == PteOwnerTransition::Installed;
+        let Some(tlb_range) = TlbRange::new(range.start, range.size()) else {
+            return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
         };
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = prepare_mutation_timer {
@@ -7581,30 +7669,33 @@ impl AddrSpace {
         // after a failed discard shootdown. Check before touching the PTE or
         // publishing its new owner; commit repeats the non-cancellable check.
         // The outer MM mutex excludes new publishers until this apply ends.
-        if let Some(request) = self.mutation_gate.pending_overlap_request(&mutation) {
+        if fresh_install
+            && let Some(request) = self
+                .mutation_gate
+                .pending_overlap_single_range(self.id, tlb_range)
+        {
             return PageFaultApplyOutcome::CancelPendingTlb {
                 request,
                 targets: self.tlb_targets(),
             };
         }
-        let Some(retire_epoch) = mutation.receipt().base_epoch.checked_next() else {
+        let Some(retire_epoch) = base_epoch.checked_next() else {
             return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
         };
 
-        let mut map_deposit = if owner_transition == PteOwnerTransition::Installed {
-            match attempt.take_map_deposit() {
-                Some(deposit) => Some(deposit),
-                None => return PageFaultApplyOutcome::Cancel(FaultResult::Retry),
-            }
-        } else {
-            None
-        };
+        if owner_transition == PteOwnerTransition::Installed
+            && attempt.prepared().map_deposit.is_none()
+        {
+            return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+        }
         let prepared = attempt.prepared();
-        let owner_page = &prepared
+        let owner_page = prepared
             .materialization
             .owner()
             .expect("prepared fault retains its provider until publication")
-            .page;
+            .page
+            .clone();
+        let entry_ref = prepared.plan.entry.clone();
         #[cfg(feature = "venuos-fault-metrics")]
         let observation = venuos_fault_metrics::Timer::start().and_then(|_| {
             if !fresh_install
@@ -7628,19 +7719,17 @@ impl AddrSpace {
             }
             venuos_fault_metrics::around::FaultAround::start(
                 self.id.get(),
-                prepared.plan.entry.operation().mapping_id().get(),
+                entry_ref.operation().mapping_id().get(),
                 owner_va.as_usize() as u64,
                 missing,
             )
         });
         #[cfg(feature = "venuos-fault-metrics")]
         let pte_timer = Timer::start();
-        let apply_result = prepared
-            .plan
-            .entry
+        let apply_result = entry_ref
             .operation()
             .with_current_page_backing(
-                owner_page,
+                &owner_page,
                 #[cfg(feature = "venuos-fault-metrics")]
                 observation,
                 || {
@@ -7648,36 +7737,28 @@ impl AddrSpace {
                         .then(|| self.pte_domain.lock_structure());
                     self.pte_domain.with_locked_range(range, || {
                         let pt = &mut self.pt;
-                        let preimage_matches = fault_preimage.matches(range.start, pt);
-                        let result = if !preimage_matches {
-                            Err(PagingError::stale_map_deposit(owner_va))
-                        } else {
-                            // Linux set_ptes synchronizes executable folios before making
-                            // the PTE visible, including read faults on executable VMAs.
-                            let owner =
-                                attempt.prepared().materialization.owner().expect(
-                                    "prepared fault retains its page until PTE publication",
+                        let result = match owner_transition {
+                            PteOwnerTransition::Installed => {
+                                // `try_map_page_with_slot` revalidates the entire
+                                // captured prefix and checks that the target leaf
+                                // is unused in one walk, avoiding a second query.
+                                owner_page.prepare_executable_mapping(
+                                    owner_paddr,
+                                    owner_page_size,
+                                    desired_flags,
                                 );
-                            owner.page.prepare_executable_mapping(
-                                owner_paddr,
-                                owner_page_size,
-                                desired_flags,
-                            );
-                            match owner_transition {
-                                PteOwnerTransition::Installed => {
-                                    let deposit = map_deposit
-                                        .take()
-                                        .expect("fresh page fault must retain its map deposit");
-                                    match pt.try_map_page_with(deposit) {
-                                        Ok(()) => Ok(owner_page_size),
-                                        Err(failure) => {
-                                            let (error, deposit) = failure.into_parts();
-                                            map_deposit = Some(deposit);
-                                            Err(error)
-                                        }
-                                    }
-                                }
-                                PteOwnerTransition::Replaced | PteOwnerTransition::Updated => {
+                                pt.try_map_page_with_slot(&mut attempt.prepared_mut().map_deposit)
+                                    .map(|()| owner_page_size)
+                            }
+                            PteOwnerTransition::Replaced | PteOwnerTransition::Updated => {
+                                if !fault_preimage.matches(range.start, pt) {
+                                    Err(PagingError::stale_map_deposit(owner_va))
+                                } else {
+                                    owner_page.prepare_executable_mapping(
+                                        owner_paddr,
+                                        owner_page_size,
+                                        desired_flags,
+                                    );
                                     pt.remap_page(owner_va, owner_paddr, desired_flags)
                                 }
                             }
@@ -7695,9 +7776,6 @@ impl AddrSpace {
         if let Some(timer) = pte_timer {
             timer.finish(Stage::FaultApplyPte, self.id.get());
         }
-        if let Some(deposit) = map_deposit.take() {
-            attempt.restore_map_deposit(deposit);
-        }
         if let Err(error) = apply_result {
             warn!("could not apply prepared page fault for {vaddr:?}: {error}");
             if fault_preimage.matches(range.start, &self.pt) {
@@ -7714,16 +7792,17 @@ impl AddrSpace {
             return PageFaultApplyOutcome::NeedsRepair(FaultResult::Retry);
         }
 
-        mutation.set_pte_delta(PteDelta {
+        let pte_delta = PteDelta {
             mapped: u32::try_from(pages).unwrap_or(u32::MAX),
             ..PteDelta::default()
-        });
+        };
         #[cfg(feature = "venuos-fault-metrics")]
         let owner_publish_timer = Timer::start();
         let publication = match self.publish_prepared_fault_owner(
-            attempt.prepared().plan.entry.operation(),
+            entry_ref.operation(),
             range,
             &attempt.prepared().materialization,
+            true,
         ) {
             Ok(publication) => publication,
             Err(error) => {
@@ -7743,14 +7822,9 @@ impl AddrSpace {
             timer.finish(Stage::FaultApplyOwnerPublish, self.id.get());
         }
         let was_swapped = attempt.prepared().plan.swapped.is_some();
-        let PreparedPageFault {
-            plan: _,
-            materialization: _,
-            map_deposit,
-        } = attempt.take_prepared();
-        debug_assert!(map_deposit.is_none());
-        mutation.set_mapping_delta(publication.mapping_delta);
-        mutation.set_resident_delta(publication.resident_delta);
+        debug_assert!(attempt.prepared().map_deposit.is_none());
+        // Clear the prepared token in place rather than moving 408 bytes out.
+        attempt.prepared = None;
         if let Some(page) = &lazy_free_page
             && !page.clear_lazy_free()
         {
@@ -7767,15 +7841,31 @@ impl AddrSpace {
         }
         #[cfg(feature = "venuos-fault-metrics")]
         let commit_timer = Timer::start();
-        let outcome = match self.publish_mutation_classified(mutation) {
-            Ok(MutationPublication::Complete) => {
+        let outcome = match self.publish_single_fault_mutation(
+            base_epoch,
+            tlb_range,
+            fresh_install,
+            pte_delta,
+            publication.mapping_delta,
+            publication.resident_delta,
+            || {
+                if owner_page_size == PAGE_SIZE_4K {
+                    ax_cpu::mmu::flush_tlb(Some(owner_va));
+                } else {
+                    ax_cpu::mmu::flush_tlb_range(owner_va, owner_page_size);
+                }
+            },
+        ) {
+            Ok((MutationPublication::Complete, _local_flushed)) => {
                 if was_swapped {
                     self.finish_swap_in(owner_va);
                 }
-                self.release_retired_mapping_owners(retire_epoch);
+                if replaces_owner {
+                    self.release_retired_mapping_owners(retire_epoch);
+                }
                 PageFaultApplyOutcome::Complete(FaultResult::Handled)
             }
-            Ok(MutationPublication::PendingTlb) => {
+            Ok((MutationPublication::PendingTlb, _)) => {
                 if was_swapped {
                     self.finish_swap_in(owner_va);
                 }
@@ -7797,7 +7887,9 @@ impl AddrSpace {
                 {
                     self.mutation_gate.mark_needs_repair();
                 } else {
-                    self.release_retired_mapping_owners(retire_epoch);
+                    if replaces_owner {
+                        self.release_retired_mapping_owners(retire_epoch);
+                    }
                     if let Some(page) = &lazy_free_page
                         && !page.mark_lazy_free()
                     {

@@ -85,11 +85,11 @@ impl AddrSpace {
         (wanted & !(1 << slot) != 0).then_some((slot, wanted))
     }
 
-    fn prepare_around_fault(
-        plan: PageFaultPlan,
+    fn prepare_around_materialization(
+        plan: &PageFaultPlan,
         window: (u8, u64),
         neighbours: &mut ax_fs_ng::file::CachedReadNeighbours,
-    ) -> Result<PreparedPageFault, FaultResult> {
+    ) -> Result<crate::mm::aspace::backend::FaultMaterialization, FaultResult> {
         let (materialization, pins) = plan
             .entry
             .operation()
@@ -103,11 +103,27 @@ impl AddrSpace {
             )
             .map_err(|error| Self::classify_fault_error(true, error))?;
         *neighbours = pins;
-        Self::prepare_fault_deposit(plan, materialization)
+        Ok(materialization)
     }
 }
 
 impl MmPin {
+    #[cfg(not(feature = "venuos-fault-around-batch"))]
+    fn prepare_pinned_materialization(
+        &self,
+        plan: &PageFaultPlan,
+        pin: CachedPagePin,
+    ) -> Result<crate::mm::aspace::backend::FaultMaterialization, FaultResult> {
+        if plan.space_id != self.id() {
+            return Err(FaultResult::Retry);
+        }
+        plan.entry
+            .operation()
+            .prepare_fault_cached_pin(self, plan.request, plan.vma_flags, pin)
+            .map_err(|error| AddrSpace::classify_fault_error(true, error))
+    }
+
+    #[cfg(feature = "venuos-fault-around-batch")]
     fn prepare_pinned_fault(
         &self,
         plan: PageFaultPlan,
@@ -130,13 +146,13 @@ impl MmPin {
         window: Option<(u8, u64)>,
     ) -> FaultResult {
         let Some(window) = window else {
-            return self.resolve_page_fault_plan_with(plan, vaddr, AddrSpace::prepare_page_fault);
+            return self.resolve_page_fault_plan(plan, vaddr);
         };
         let mapping = plan.entry.operation().mapping_id();
         let origin = plan.range.start;
         let mut neighbours = alloc::vec::Vec::new();
         let result = self.resolve_page_fault_plan_with(plan, vaddr, |plan| {
-            AddrSpace::prepare_around_fault(plan, window, &mut neighbours)
+            AddrSpace::prepare_around_materialization(plan, window, &mut neighbours)
         });
         if !matches!(result, FaultResult::Handled) {
             return result;
@@ -176,7 +192,7 @@ impl MmPin {
                 continue;
             }
             let _ = self.resolve_page_fault_plan_with(plan, address, |plan| {
-                self.prepare_pinned_fault(plan, pin)
+                self.prepare_pinned_materialization(plan, pin)
             });
         }
         result

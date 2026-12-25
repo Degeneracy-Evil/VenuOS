@@ -29,6 +29,6 @@ impl ZeroPage {
     pub(super) fn object() -> StarryResult<Arc<PageObject>> {
         let lease = FrameLease::borrowed(Self::address(), PAGE_SIZE_4K, None)
             .ok_or(StarryError::BadState)?;
-        Ok(PageObject::new_present(PageId::allocate(), lease))
+        Ok(PageObject::new_present_untracked(PageId::allocate(), lease))
     }
 }

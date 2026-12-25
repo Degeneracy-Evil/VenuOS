@@ -1,5 +1,7 @@
 //! Page table manipulation.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
+
 use ax_alloc::{UsageKind, global_allocator};
 #[doc(no_inline)]
 pub use ax_cpu::paging::MappingFlags;
@@ -85,6 +87,37 @@ impl TableMeta for ArchPagingMeta {
     }
 }
 
+/// Cached linear RAM direct-map offset (`vaddr - paddr`) for page-table frames.
+/// `0` means uninitialized, `usize::MAX` means disabled (fallback to platform
+/// `phys_to_virt`), and any other value is the verified constant linear offset.
+/// Because the offset is a single self-contained word with no dependent memory,
+/// `Ordering::Relaxed` avoids emitting acquire fences on every page-table level.
+const PT_DIRECT_DISABLED: usize = usize::MAX;
+static PT_DIRECT_OFFSET: AtomicUsize = AtomicUsize::new(0);
+
+#[inline]
+fn observe_pt_direct_offset(vaddr: usize, paddr: PhysAddr) {
+    let current = PT_DIRECT_OFFSET.load(Ordering::Relaxed);
+    if current == PT_DIRECT_DISABLED {
+        return;
+    }
+    let delta = vaddr.wrapping_sub(paddr.as_usize());
+    if current == 0 {
+        if delta != 0 && delta != PT_DIRECT_DISABLED && phys_to_virt(paddr).as_usize() == vaddr {
+            let _ = PT_DIRECT_OFFSET.compare_exchange(
+                0,
+                delta,
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            );
+        } else {
+            PT_DIRECT_OFFSET.store(PT_DIRECT_DISABLED, Ordering::Relaxed);
+        }
+    } else if current != delta {
+        PT_DIRECT_OFFSET.store(PT_DIRECT_DISABLED, Ordering::Relaxed);
+    }
+}
+
 /// Page-table frame allocator backed by the global kernel allocator.
 #[derive(Clone, Copy)]
 pub struct PagingAllocator;
@@ -97,7 +130,11 @@ impl FrameAllocator for PagingAllocator {
     fn alloc_frames(&self, num: usize, align: usize) -> Option<PhysAddr> {
         global_allocator()
             .alloc_pages(num, align, UsageKind::PageTable)
-            .map(|vaddr| virt_to_phys(vaddr.into()))
+            .map(|vaddr| {
+                let paddr = virt_to_phys(vaddr.into());
+                observe_pt_direct_offset(vaddr, paddr);
+                paddr
+            })
             .ok()
     }
 
@@ -106,14 +143,22 @@ impl FrameAllocator for PagingAllocator {
     }
 
     fn dealloc_frames(&self, paddr: PhysAddr, num: usize, _frame_size: usize) {
-        global_allocator().dealloc_pages(phys_to_virt(paddr).as_usize(), num, UsageKind::PageTable);
+        global_allocator().dealloc_pages(self.phys_to_virt(paddr) as usize, num, UsageKind::PageTable);
     }
 
-    #[inline]
+    #[inline(always)]
     fn phys_to_virt(&self, paddr: PhysAddr) -> *mut u8 {
-        phys_to_virt(paddr).as_mut_ptr()
+        let offset = PT_DIRECT_OFFSET.load(Ordering::Relaxed);
+        if offset != 0 && offset != PT_DIRECT_DISABLED {
+            paddr.as_usize().wrapping_add(offset) as *mut u8
+        } else {
+            phys_to_virt(paddr).as_mut_ptr()
+        }
     }
 }
+
+/// Single-walk fault probe result for the architecture-specific page table.
+pub type FaultLeafProbe = page_table_generic::FaultLeafProbe<ArchPagingMeta, PagingAllocator>;
 
 /// The architecture-specific page table.
 pub type PageTable = page_table_generic::PageTable<ArchPagingMeta, PagingAllocator>;

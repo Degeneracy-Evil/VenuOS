@@ -150,6 +150,20 @@ pub struct PageTableMapPlan<T: TableMeta, A: FrameAllocator> {
     _marker: PhantomData<T>,
 }
 
+/// Result of a single-walk fault probe at a base-page-aligned address.
+pub enum FaultLeafProbe<T: TableMeta, A: FrameAllocator> {
+    /// An existing hardware-present leaf covers the address. `paddr` is the
+    /// physical base address of the leaf (not offset into a huge page).
+    Mapped {
+        paddr: PhysAddr,
+        config: PteConfigOf<T>,
+        page_size: usize,
+    },
+    /// The base leaf (or an ancestor entry) is currently unused, and this plan
+    /// captures the exact attach point for a base-page mapping.
+    Vacant(PageTableMapPlan<T, A>),
+}
+
 /// Move-only ownership of a detached page-table suffix for one exact leaf.
 ///
 /// Dropping an unconsumed deposit releases only unpublished table frames.  A
@@ -1421,6 +1435,106 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
             parent = Frame::from_paddr(entry.paddr(true), self.root.allocator.clone());
             level -= 1;
         }
+    }
+
+    /// Probes a base-page-aligned faulting address in one page-table walk,
+    /// returning either the present leaf mapping (with leaf-base `paddr`) or a
+    /// base-page [`PageTableMapPlan`] when the path is vacant.
+    pub fn plan_fault_leaf(&self, vaddr: VirtAddr) -> PagingResult<FaultLeafProbe<T, A>> {
+        let base_size = T::PAGE_SIZE;
+        if !vaddr.as_usize().is_multiple_of(base_size) {
+            return Err(PagingError::alignment_error(
+                "Virtual address not aligned to base page size",
+            ));
+        }
+        self.validate_address_width(vaddr, base_size, "plan_fault_leaf")?;
+
+        let mut parent = self.root.clone();
+        let mut level = Frame::<T, A>::PT_LEVEL;
+        loop {
+            let index = Frame::<T, A>::virt_to_index(vaddr, level);
+            let entry = parent.as_slice()[index];
+            if entry.unused() {
+                return Ok(FaultLeafProbe::Vacant(PageTableMapPlan {
+                    root_paddr: self.root_paddr(),
+                    parent_paddr: parent.paddr,
+                    vaddr,
+                    page_size: base_size,
+                    attach_level: level,
+                    target_level: 1,
+                    allocator: self.root.allocator.clone(),
+                    _marker: PhantomData,
+                }));
+            }
+            let is_huge = level > 1 && entry.huge(true);
+            if level == 1 || is_huge {
+                if entry.present() {
+                    return Ok(FaultLeafProbe::Mapped {
+                        paddr: entry.paddr(is_huge),
+                        config: entry.config(is_huge),
+                        page_size: Frame::<T, A>::level_size(level),
+                    });
+                }
+                return Err(PagingError::mapping_conflict(vaddr, entry.paddr(is_huge)));
+            }
+            if !entry.present() {
+                return Err(PagingError::hierarchy_error(
+                    "Non-present intermediate entry is not a leaf",
+                ));
+            }
+            parent = Frame::from_paddr(entry.paddr(true), self.root.allocator.clone());
+            level -= 1;
+        }
+    }
+
+    /// Installs one fully prepared leaf from an `Option` slot in place without
+    /// moving the deposit by value across the call boundary.
+    ///
+    /// On failure the deposit remains untouched in `slot` so the caller can
+    /// release it outside the page-table lock. On success `slot` is cleared
+    /// after disarming any attached table suffix.
+    pub fn try_map_page_with_slot(
+        &mut self,
+        slot: &mut Option<PageTableMapDeposit<T, A>>,
+    ) -> PagingResult<()> {
+        let Some(deposit) = slot.as_mut() else {
+            return Err(PagingError::NotMapped);
+        };
+        if self.root_paddr() != deposit.plan.root_paddr {
+            return Err(PagingError::stale_map_deposit(deposit.plan.vaddr));
+        }
+
+        let mut parent = self.root.clone();
+        let mut level = Frame::<T, A>::PT_LEVEL;
+        while level > deposit.plan.attach_level {
+            let index = Frame::<T, A>::virt_to_index(deposit.plan.vaddr, level);
+            let entry = parent.as_slice()[index];
+            if entry.unused() || entry.huge(true) || !entry.present() {
+                return Err(PagingError::stale_map_deposit(deposit.plan.vaddr));
+            }
+            parent = Frame::from_paddr(entry.paddr(true), self.root.allocator.clone());
+            level -= 1;
+        }
+        if parent.paddr != deposit.plan.parent_paddr {
+            return Err(PagingError::stale_map_deposit(deposit.plan.vaddr));
+        }
+        let index = Frame::<T, A>::virt_to_index(deposit.plan.vaddr, level);
+        if !parent.as_slice()[index].unused() {
+            return Err(PagingError::stale_map_deposit(deposit.plan.vaddr));
+        }
+
+        if let Some(path) = deposit.path.as_mut() {
+            let path_root = path.root();
+            fence(Ordering::Release);
+            parent.as_slice_mut()[index] = T::P::new_table(path_root.paddr);
+            path.disarm();
+        } else {
+            debug_assert_eq!(deposit.plan.attach_level, deposit.plan.target_level);
+            parent.as_slice_mut()[index] =
+                T::P::new_page(deposit.paddr, deposit.config, deposit.plan.target_level > 1);
+        }
+        *slot = None;
+        Ok(())
     }
 
     /// Installs one fully prepared leaf without allocating or releasing memory.

@@ -377,6 +377,11 @@ enum MutationPrecondition {
 pub struct MutationGate {
     epoch: AtomicU64,
     health: core::sync::atomic::AtomicU8,
+    /// Lock-free count of entries in `pending`. Checked before taking
+    /// `pending.lock_irqsave()` on the fresh-mapping fast path; updated while
+    /// holding `pending` so a zero load under `commit_lock` proves no pending
+    /// shootdown exists.
+    pending_len: AtomicUsize,
     #[cfg(test)]
     fail_next_commit_before_publish: core::sync::atomic::AtomicBool,
     #[cfg(test)]
@@ -403,6 +408,7 @@ impl MutationGate {
         Self {
             epoch: AtomicU64::new(0),
             health: core::sync::atomic::AtomicU8::new(0),
+            pending_len: AtomicUsize::new(0),
             #[cfg(test)]
             fail_next_commit_before_publish: core::sync::atomic::AtomicBool::new(false),
             #[cfg(test)]
@@ -482,7 +488,9 @@ impl MutationGate {
         &self,
         mutation: &PreparedMutation,
     ) -> Option<TlbRequest> {
-        if mutation.precondition != MutationPrecondition::NoPendingTlbOverlap {
+        if mutation.precondition != MutationPrecondition::NoPendingTlbOverlap
+            || self.pending_len.load(Ordering::Acquire) == 0
+        {
             return None;
         }
         self.pending
@@ -492,6 +500,28 @@ impl MutationGate {
                 pending
                     .tlb_obligation
                     .overlaps(&mutation.receipt.tlb_obligation)
+            })
+            .map(|pending| pending.tlb_obligation.clone())
+    }
+
+    /// Checks whether any pending shootdown overlaps a single range without
+    /// constructing a full `PreparedMutation` or `TlbRequest`.
+    #[inline]
+    pub(super) fn pending_overlap_single_range(
+        &self,
+        space_id: AddressSpaceId,
+        range: TlbRange,
+    ) -> Option<TlbRequest> {
+        if self.pending_len.load(Ordering::Acquire) == 0 {
+            return None;
+        }
+        self.pending
+            .lock_irqsave()
+            .iter()
+            .find(|pending| {
+                let req = &pending.tlb_obligation;
+                req.space_id == space_id
+                    && (req.ranges.is_empty() || req.ranges.iter().any(|r| r.overlaps(range)))
             })
             .map(|pending| pending.tlb_obligation.clone())
     }
@@ -517,6 +547,16 @@ impl MutationGate {
     /// mappings.  `AddrSpace` uses a zero-target request for its current local
     /// page-table path and therefore takes this fast path synchronously.
     pub fn commit(&self, mut mutation: PreparedMutation) -> Result<MutationReceipt, MutationError> {
+        let _epoch = self.commit_in_place(&mut mutation)?;
+        Ok(mutation.receipt)
+    }
+
+    /// In-place commit that avoids moving the 312-byte `MutationReceipt`
+    /// through intermediate typestate wrappers on every publication.
+    pub(super) fn commit_in_place(
+        &self,
+        mutation: &mut PreparedMutation,
+    ) -> Result<VmEpoch, MutationError> {
         #[cfg(test)]
         if self
             .fail_next_commit_before_publish
@@ -549,11 +589,7 @@ impl MutationGate {
             }
             drop(guard);
         };
-        let pending_overlap = self.pending_overlap_request(&mutation).is_some();
-        if pending_overlap {
-            // Drop the IRQ-saving publication gate before dropping the
-            // prepared transaction. The latter may gain owned resources in
-            // future prepare phases and must never destroy them under a gate.
+        if self.pending_overlap_request(mutation).is_some() {
             drop(_commit_guard);
             return Err(MutationError::PendingTlbOverlap);
         }
@@ -561,11 +597,13 @@ impl MutationGate {
         let new_epoch = base_epoch
             .checked_next()
             .ok_or(MutationError::EpochExhausted)?;
-        // Epoch exhaustion must be discovered while the receipt is still in
-        // Prepared.  Once `apply` has consumed it, returning a normal error
-        // would falsely claim that an Applied transaction was aborted even
-        // though no inverse/preimage was available here.
-        let applied = mutation.apply(base_epoch)?;
+        if mutation.receipt.state != MutationState::Prepared {
+            return Err(MutationError::WrongState);
+        }
+        if base_epoch != mutation.receipt.base_epoch {
+            mutation.receipt.state = MutationState::Aborted;
+            return Err(MutationError::EpochConflict);
+        }
         if self
             .epoch
             .compare_exchange(
@@ -576,22 +614,183 @@ impl MutationGate {
             )
             .is_err()
         {
-            let _ = applied.abort();
+            mutation.receipt.state = MutationState::Aborted;
             return Err(MutationError::EpochConflict);
         }
-        let pending = applied.publish(new_epoch);
-        if pending.receipt().tlb_obligation.is_complete() {
-            let published = pending.finish()?;
-            let receipt = published.retire();
+        mutation.receipt.new_epoch = new_epoch;
+        mutation.receipt.tlb_obligation.epoch = new_epoch;
+        if mutation.receipt.tlb_obligation.is_complete() {
+            mutation.receipt.state = MutationState::Retired;
             #[cfg(test)]
             {
-                *self.last_retired_receipt.lock_irqsave() = Some(receipt.clone());
+                let _ = mutation.receipt.events.push(PublishEvent::MappingPublished {
+                    space_id: mutation.receipt.tlb_obligation.space_id,
+                    epoch: new_epoch,
+                });
+                let _ = mutation.receipt.events.push(PublishEvent::MappingRetired {
+                    space_id: mutation.receipt.tlb_obligation.space_id,
+                    epoch: new_epoch,
+                });
+                *self.last_retired_receipt.lock_irqsave() = Some(mutation.receipt.clone());
             }
-            return Ok(receipt);
+            return Ok(new_epoch);
         }
 
-        self.pending.lock_irqsave().push(pending.into_receipt());
+        let space_id = mutation.receipt.tlb_obligation.space_id;
+        mutation.receipt.state = MutationState::PublishedPendingTlb;
+        let _ = mutation.receipt.events.push(PublishEvent::MappingPublished {
+            space_id,
+            epoch: new_epoch,
+        });
+        let receipt = core::mem::replace(
+            &mut mutation.receipt,
+            MutationReceipt {
+                base_epoch,
+                new_epoch,
+                vma_delta: VmaDelta::default(),
+                pte_delta: PteDelta::default(),
+                mapping_delta: MappingDelta::default(),
+                resident_delta: ResidentDelta::default(),
+                tlb_obligation: TlbRequest::new(space_id, new_epoch, 0),
+                events: InlineVec::new(),
+                state: MutationState::PublishedPendingTlb,
+            },
+        );
+        let mut pending = self.pending.lock_irqsave();
+        pending.push(receipt);
+        self.pending_len.store(pending.len(), Ordering::Release);
         Err(MutationError::TlbPending)
+    }
+
+    /// Lightweight single-page fault commit that avoids constructing a 328-byte
+    /// `PreparedMutation` on the common fresh-mapping or local-only-TLB paths.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn commit_single_fault(
+        &self,
+        space_id: AddressSpaceId,
+        expected_base_epoch: VmEpoch,
+        range: TlbRange,
+        fresh_install: bool,
+        active_targets: &Arc<AtomicUsize>,
+        pte_delta: PteDelta,
+        mapping_delta: MappingDelta,
+        resident_delta: ResidentDelta,
+        local_flush: impl FnOnce(),
+    ) -> Result<(VmEpoch, bool), MutationError> {
+        #[cfg(test)]
+        if self
+            .fail_next_commit_before_publish
+            .swap(false, Ordering::AcqRel)
+        {
+            return Err(MutationError::ResourceExhausted);
+        }
+        if self.needs_repair() {
+            return Err(MutationError::NeedsRepair);
+        }
+
+        let _commit_guard = self.commit_lock.lock_irqsave();
+        if fresh_install && self.pending_overlap_single_range(space_id, range).is_some() {
+            drop(_commit_guard);
+            return Err(MutationError::PendingTlbOverlap);
+        }
+
+        let (targets, local_flushed) = if fresh_install {
+            (0usize, false)
+        } else {
+            let live = active_targets.load(Ordering::Acquire);
+            if live == 0 {
+                (0usize, false)
+            } else {
+                #[cfg(target_os = "none")]
+                let local_only_bit = {
+                    let cpu = if ax_runtime::hal::cpu_num() <= 1 {
+                        0
+                    } else {
+                        ax_runtime::hal::percpu::this_cpu_id()
+                    };
+                    if cpu < usize::BITS as usize {
+                        1usize << cpu
+                    } else {
+                        0
+                    }
+                };
+                #[cfg(not(target_os = "none"))]
+                let local_only_bit = 0usize;
+
+                if local_only_bit != 0 && live == local_only_bit {
+                    // Preemption and IRQs are disabled by `commit_lock`, so
+                    // this CPU cannot migrate and `live == local_only_bit`
+                    // proves no remote CPU currently holds this root.
+                    #[cfg(target_arch = "aarch64")]
+                    ax_cpu::barrier::synchronize_page_table_writes();
+                    #[cfg(not(target_arch = "aarch64"))]
+                    core::sync::atomic::fence(Ordering::SeqCst);
+                    local_flush();
+                    (live, true)
+                } else {
+                    drop(_commit_guard);
+                    let mut mutation = self.begin_with_active_targets(space_id, active_targets.clone());
+                    mutation.receipt.base_epoch = expected_base_epoch;
+                    mutation.add_tlb_range(range);
+                    mutation.set_pte_delta(pte_delta);
+                    mutation.set_mapping_delta(mapping_delta);
+                    mutation.set_resident_delta(resident_delta);
+                    return self.commit_in_place(&mut mutation).map(|ep| (ep, false));
+                }
+            }
+        };
+
+        let base_epoch = self.current_epoch();
+        let new_epoch = base_epoch
+            .checked_next()
+            .ok_or(MutationError::EpochExhausted)?;
+        if base_epoch != expected_base_epoch {
+            return Err(MutationError::EpochConflict);
+        }
+        if self
+            .epoch
+            .compare_exchange(
+                base_epoch.get(),
+                new_epoch.get(),
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            )
+            .is_err()
+        {
+            return Err(MutationError::EpochConflict);
+        }
+
+        #[cfg(test)]
+        {
+            let mut tlb_obligation = TlbRequest::new(space_id, new_epoch, targets);
+            tlb_obligation.add_range(range);
+            if local_flushed {
+                tlb_obligation.acknowledged = targets;
+            }
+            let mut events = InlineVec::new();
+            let _ = events.push(PublishEvent::MappingPublished {
+                space_id,
+                epoch: new_epoch,
+            });
+            let _ = events.push(PublishEvent::MappingRetired {
+                space_id,
+                epoch: new_epoch,
+            });
+            let receipt = MutationReceipt {
+                base_epoch,
+                new_epoch,
+                vma_delta: VmaDelta::default(),
+                pte_delta,
+                mapping_delta,
+                resident_delta,
+                tlb_obligation,
+                events,
+                state: MutationState::Retired,
+            };
+            *self.last_retired_receipt.lock_irqsave() = Some(receipt);
+        }
+        let _ = (targets, pte_delta, mapping_delta, resident_delta);
+        Ok((new_epoch, local_flushed))
     }
 
     /// Number of receipts waiting for remote TLB acknowledgement.
@@ -650,6 +849,7 @@ impl MutationGate {
             return Ok(None);
         }
         let mut receipt = pending.swap_remove(index);
+        self.pending_len.store(pending.len(), Ordering::Release);
         receipt.state = MutationState::Retired;
         receipt
             .events
@@ -858,6 +1058,7 @@ impl PublishedPendingTlb {
         })
     }
 
+    #[cfg(test)]
     pub(crate) fn into_receipt(self) -> MutationReceipt {
         self.receipt
     }

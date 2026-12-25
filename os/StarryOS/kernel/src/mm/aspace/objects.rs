@@ -265,9 +265,66 @@ pub struct RmapSet {
 
 #[derive(Debug, Default)]
 struct RmapEntries {
-    keys: Vec<MappingSlotKey>,
+    /// Inline storage for the common single-mapping case (avoids heap
+    /// allocation on every private anonymous page).
+    inline: Option<MappingSlotKey>,
+    /// Sorted overflow keys for shared pages; invariant: `inline.is_none()`
+    /// implies `extra.is_empty()`.
+    extra: Vec<MappingSlotKey>,
     /// Capacity owned by prepared transactions, not yet installed mappings.
     reserved: usize,
+}
+
+impl RmapEntries {
+    #[inline]
+    fn len(&self) -> usize {
+        usize::from(self.inline.is_some()) + self.extra.len()
+    }
+
+    #[inline]
+    fn capacity(&self) -> usize {
+        1 + self.extra.capacity()
+    }
+
+    #[inline]
+    fn is_empty(&self) -> bool {
+        self.inline.is_none()
+    }
+
+    #[inline]
+    fn contains(&self, key: &MappingSlotKey) -> bool {
+        if self.inline.as_ref() == Some(key) {
+            return true;
+        }
+        !self.extra.is_empty() && self.extra.binary_search(key).is_ok()
+    }
+
+    #[inline]
+    fn insert_checked(&mut self, key: MappingSlotKey) {
+        if self.inline.is_none() {
+            debug_assert!(self.extra.is_empty());
+            self.inline = Some(key);
+        } else {
+            let pos = self
+                .extra
+                .binary_search(&key)
+                .expect_err("duplicate rmap key after validation");
+            self.extra.insert(pos, key);
+        }
+    }
+
+    #[inline]
+    fn remove_existing(&mut self, key: &MappingSlotKey) -> bool {
+        if self.inline.as_ref() == Some(key) {
+            self.inline = self.extra.pop();
+            return true;
+        }
+        if let Ok(pos) = self.extra.binary_search(key) {
+            self.extra.remove(pos);
+            return true;
+        }
+        false
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -319,20 +376,24 @@ impl RmapSet {
                 .checked_add(additional)
                 .ok_or(MappingGraphError::ResourceExhausted)?;
             let required = entries
-                .keys
                 .len()
                 .checked_add(reserved)
                 .ok_or(MappingGraphError::ResourceExhausted)?;
-            if entries.keys.capacity() < required {
-                if replacement.capacity() < required {
+            if entries.capacity() < required {
+                let needed_extra = required - 1;
+                if replacement.capacity() < needed_extra {
+                    let target = needed_extra
+                        .max(entries.extra.capacity().saturating_mul(2))
+                        .max(4);
                     drop(entries);
                     replacement
-                        .try_reserve_exact(required)
+                        .try_reserve_exact(target.saturating_sub(replacement.len()))
                         .map_err(|_| MappingGraphError::ResourceExhausted)?;
                     continue;
                 }
-                replacement.extend_from_slice(&entries.keys);
-                core::mem::swap(&mut entries.keys, &mut replacement);
+                replacement.clear();
+                replacement.extend_from_slice(&entries.extra);
+                core::mem::swap(&mut entries.extra, &mut replacement);
             }
             entries.reserved = reserved;
             return Ok(MappingGraphReservation {
@@ -340,6 +401,35 @@ impl RmapSet {
                 additional,
                 displaced: replacement,
             });
+        }
+    }
+
+    /// Fast path for inserting a single slot when inline or already-reserved
+    /// spare capacity suffices, avoiding lock-external reservation churn.
+    fn try_insert_without_alloc(&self, key: MappingSlotKey) -> Result<bool, MappingGraphError> {
+        let mut entries = self.entries.lock_irqsave();
+        if entries.contains(&key) {
+            return Err(MappingGraphError::DuplicateNewSlot);
+        }
+        let required = entries
+            .len()
+            .checked_add(entries.reserved)
+            .and_then(|n| n.checked_add(1))
+            .ok_or(MappingGraphError::ResourceExhausted)?;
+        if entries.capacity() < required {
+            return Ok(false);
+        }
+        entries.insert_checked(key);
+        Ok(true)
+    }
+
+    /// Removes a single existing slot without allocating or freeing storage.
+    fn remove_single(&self, key: &MappingSlotKey) -> Result<(), MappingGraphError> {
+        let mut entries = self.entries.lock_irqsave();
+        if entries.remove_existing(key) {
+            Ok(())
+        } else {
+            Err(MappingGraphError::MissingOldSlot)
         }
     }
 
@@ -359,24 +449,23 @@ impl RmapSet {
         }
         let mut entries = self.entries.lock_irqsave();
         for (index, key) in old.iter().enumerate() {
-            if old[..index].contains(key) || !entries.keys.contains(key) {
+            if old[..index].contains(key) || !entries.contains(key) {
                 return Err(MappingGraphError::MissingOldSlot);
             }
         }
         for (index, key) in new.iter().enumerate() {
-            if new[..index].contains(key) || (entries.keys.contains(key) && !old.contains(key)) {
+            if new[..index].contains(key) || (entries.contains(key) && !old.contains(key)) {
                 return Err(MappingGraphError::DuplicateNewSlot);
             }
         }
         for key in old {
-            let index = entries
-                .keys
-                .iter()
-                .position(|entry| entry == key)
-                .ok_or(MappingGraphError::MissingOldSlot)?;
-            entries.keys.swap_remove(index);
+            if !entries.remove_existing(key) {
+                return Err(MappingGraphError::MissingOldSlot);
+            }
         }
-        entries.keys.extend_from_slice(new);
+        for &key in new {
+            entries.insert_checked(key);
+        }
         entries.reserved -= reservation.additional;
         reservation.additional = 0;
         Ok(())
@@ -385,19 +474,22 @@ impl RmapSet {
     pub fn try_snapshot(&self) -> Result<Vec<MappingSlotKey>, MappingGraphError> {
         let mut snapshot = Vec::new();
         loop {
-            let required = self.entries.lock_irqsave().keys.len();
+            let required = self.entries.lock_irqsave().len();
             if snapshot.capacity() < required {
                 snapshot
                     .try_reserve_exact(required.saturating_sub(snapshot.len()))
                     .map_err(|_| MappingGraphError::ResourceExhausted)?;
             }
             let entries = self.entries.lock_irqsave();
-            if entries.keys.len() > snapshot.capacity() {
+            if entries.len() > snapshot.capacity() {
                 drop(entries);
                 continue;
             }
             snapshot.clear();
-            snapshot.extend_from_slice(&entries.keys);
+            if let Some(first) = entries.inline {
+                snapshot.push(first);
+            }
+            snapshot.extend_from_slice(&entries.extra);
             return Ok(snapshot);
         }
     }
@@ -410,12 +502,13 @@ impl RmapSet {
 
     fn all_mappings_belong_to(&self, mm_id: AddressSpaceId, expected: u32) -> bool {
         let entries = self.entries.lock_irqsave();
-        usize::try_from(expected).is_ok_and(|expected| entries.keys.len() == expected)
-            && entries.keys.iter().all(|entry| entry.space_id == mm_id)
+        usize::try_from(expected).is_ok_and(|expected| entries.len() == expected)
+            && entries.inline.iter().all(|entry| entry.space_id == mm_id)
+            && entries.extra.iter().all(|entry| entry.space_id == mm_id)
     }
 
     pub fn is_empty(&self) -> bool {
-        self.entries.lock_irqsave().keys.is_empty()
+        self.entries.lock_irqsave().is_empty()
     }
 }
 
@@ -437,6 +530,10 @@ pub struct PageObject {
     /// reverse mapping has completed.  An evicting page cannot resume its
     /// cache eviction while this flag is false.
     eviction_tlb_ready: AtomicBool,
+    /// Set for immutable shared backing (e.g. the global zero page) that is
+    /// never evicted, written back, or promoted to exclusive writable reuse.
+    /// Avoids O(N) rmap tracking across thousands of read-only zero PTEs.
+    untracked_rmap: bool,
     /// Serializes the page-state check with mapping-ref and rmap publication.
     /// This is the Rust ownership boundary corresponding to Linux's page/rmap
     /// locking layer; it is deliberately independent from VMA publication and
@@ -455,6 +552,15 @@ impl PageObject {
         frame: FrameLease,
         resident_kind: Option<RssKind>,
     ) -> Arc<Self> {
+        Self::new_inner(id, frame, resident_kind, false)
+    }
+
+    fn new_inner(
+        id: PageId,
+        frame: FrameLease,
+        resident_kind: Option<RssKind>,
+        untracked_rmap: bool,
+    ) -> Arc<Self> {
         Arc::new(Self {
             id,
             frame,
@@ -463,6 +569,7 @@ impl PageObject {
             mapping_refs: core::sync::atomic::AtomicU32::new(0),
             writeback_generation: core::sync::atomic::AtomicU64::new(0),
             eviction_tlb_ready: AtomicBool::new(false),
+            untracked_rmap,
             mapping_graph: RawSpinLock::new(()),
             rmap: RmapSet::default(),
         })
@@ -470,6 +577,14 @@ impl PageObject {
 
     pub fn new_present(id: PageId, frame: FrameLease) -> Arc<Self> {
         Self::new_present_with_resident_kind(id, frame, None)
+    }
+
+    /// Creates a present PageObject for immutable, non-evictable shared memory
+    /// such as the global zero page, skipping per-PTE rmap list maintenance.
+    pub(super) fn new_present_untracked(id: PageId, frame: FrameLease) -> Arc<Self> {
+        let page = Self::new_inner(id, frame, None, true);
+        let _ = page.transition(PageState::Reserved, PageState::Present);
+        page
     }
 
     pub fn new_present_with_resident_kind(
@@ -566,6 +681,9 @@ impl PageObject {
     /// belongs to this MM; fork introduces another MM identity and therefore
     /// forces a base-page COW copy.
     pub(crate) fn exclusively_mapped_by(&self, mm_id: AddressSpaceId) -> bool {
+        if self.untracked_rmap {
+            return false;
+        }
         let _graph = self.mapping_graph.lock_irqsave();
         if !matches!(self.state(), PageState::Present | PageState::LazyFree) {
             return false;
@@ -575,6 +693,34 @@ impl PageObject {
     }
 
     fn publish_slot_graph(&self, key: MappingSlotKey) -> bool {
+        if self.untracked_rmap {
+            return self
+                .mapping_refs
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+                    current.checked_add(1)
+                })
+                .is_ok();
+        }
+        // Fast path: inline slot or pre-existing spare capacity needs no
+        // lock-external reservation and only one rmap lock acquisition.
+        {
+            let _graph = self.mapping_graph.lock_irqsave();
+            if !matches!(self.state(), PageState::Present | PageState::LazyFree) {
+                return false;
+            }
+            let current = self.mapping_refs.load(Ordering::Acquire);
+            let Some(next) = current.checked_add(1) else {
+                return false;
+            };
+            match self.rmap.try_insert_without_alloc(key) {
+                Ok(true) => {
+                    self.mapping_refs.store(next, Ordering::Release);
+                    return true;
+                }
+                Ok(false) => {}
+                Err(_) => return false,
+            }
+        }
         let Ok(mut reservation) = self.rmap.prepare_replace(1) else {
             return false;
         };
@@ -607,27 +753,27 @@ impl PageObject {
     }
 
     fn detach_slot_graph(&self, key: MappingSlotKey) -> bool {
-        let Ok(mut reservation) = self.rmap.prepare_replace(0) else {
-            return false;
-        };
+        if self.untracked_rmap {
+            return self
+                .mapping_refs
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+                    current.checked_sub(1)
+                })
+                .is_ok();
+        }
         let (detached, became_exclusive) = {
             let _graph = self.mapping_graph.lock_irqsave();
             let current = self.mapping_refs.load(Ordering::Acquire);
             let Some(next) = current.checked_sub(1) else {
                 return false;
             };
-            if self
-                .rmap
-                .replace_reserved(&[key], &[], &mut reservation)
-                .is_err()
-            {
+            if self.rmap.remove_single(&key).is_err() {
                 (false, false)
             } else {
                 self.mapping_refs.store(next, Ordering::Release);
                 (true, current > 1 && next == 1)
             }
         };
-        drop(reservation);
         if became_exclusive && self.state() == PageState::LazyFree {
             // A fork-shared lazy-free page was ineligible during the original
             // MADV_FREE pass. Its last foreign mapping disappearing is a new
@@ -643,6 +789,13 @@ impl PageObject {
         old: &[MappingSlotKey],
         new: &[MappingSlotKey],
     ) -> Result<MappingGraphReservation<'_>, MappingGraphError> {
+        if self.untracked_rmap {
+            return Ok(MappingGraphReservation {
+                owner: &self.rmap,
+                additional: 0,
+                displaced: Vec::new(),
+            });
+        }
         self.rmap
             .prepare_replace(new.len().saturating_sub(old.len()))
     }
@@ -653,6 +806,26 @@ impl PageObject {
         new: &[MappingSlotKey],
         reservation: &mut MappingGraphReservation<'_>,
     ) -> Result<(), MappingGraphError> {
+        if self.untracked_rmap {
+            if new.len() >= old.len() {
+                let additional = u32::try_from(new.len() - old.len())
+                    .map_err(|_| MappingGraphError::RefOverflow)?;
+                self.mapping_refs
+                    .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+                        current.checked_add(additional)
+                    })
+                    .map_err(|_| MappingGraphError::RefOverflow)?;
+            } else {
+                let removed = u32::try_from(old.len() - new.len())
+                    .map_err(|_| MappingGraphError::RefUnderflow)?;
+                self.mapping_refs
+                    .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+                        current.checked_sub(removed)
+                    })
+                    .map_err(|_| MappingGraphError::RefUnderflow)?;
+            }
+            return Ok(());
+        }
         let became_exclusive = {
             let _graph = self.mapping_graph.lock_irqsave();
             if !matches!(self.state(), PageState::Present | PageState::LazyFree) {
@@ -736,6 +909,9 @@ impl PageObject {
     /// in `Evicting`, so a failed caller cannot accidentally make a page
     /// reclaimable while a stale PTE still exists.
     pub(crate) fn eviction_lease(self: &Arc<Self>) -> Result<EvictionLease, EvictionError> {
+        if self.untracked_rmap {
+            return Err(EvictionError::NotPresent);
+        }
         let _graph = self.mapping_graph.lock_irqsave();
         if !self.transition(PageState::Present, PageState::Evicting) {
             return Err(EvictionError::NotPresent);
@@ -771,6 +947,9 @@ impl PageObject {
     /// new mapping slot cannot be published and eviction cannot retire the
     /// frame; the caller must protect every rmap entry before completing it.
     pub(crate) fn writeback_lease(self: &Arc<Self>) -> Result<WritebackLease, WritebackError> {
+        if self.untracked_rmap {
+            return Err(WritebackError::Busy);
+        }
         let _graph = self.mapping_graph.lock_irqsave();
         if !self.transition(PageState::Present, PageState::Writeback) {
             return Err(WritebackError::Busy);
