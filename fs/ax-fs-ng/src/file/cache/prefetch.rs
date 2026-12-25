@@ -123,6 +123,37 @@ pub(crate) fn start_background_readahead(runtime: &'static dyn BlockRuntimeOps) 
 }
 
 impl CachedFile {
+    /// Updates readahead sequential state and optionally schedules background
+    /// prefetch under a single `readahead` lock acquisition on a cache hit.
+    pub(super) fn plan_and_prefetch_after_hit(&self, start: u64, end: u64, number: u32) {
+        let can_prefetch = !self.in_memory && !crate::file::page::cache_accounted();
+        let runtime = if can_prefetch {
+            runtime_ops().ok().filter(|rt| rt.can_block())
+        } else {
+            None
+        };
+        let pages = if runtime.is_some() {
+            self.shared.len().div_ceil(super::PAGE_SIZE as u64)
+        } else {
+            0
+        };
+        let attempt = {
+            let mut state = self.readahead.lock();
+            let _ = state.plan(start, end);
+            runtime.and_then(|_| state.take_prefetch(number, pages))
+        };
+        if let (Some(runtime), Some(attempt)) = (runtime, attempt) {
+            let job = PrefetchJob {
+                file: self.clone(),
+                attempt,
+            };
+            #[cfg(not(test))]
+            PREFETCH.request(job, runtime);
+            #[cfg(test)]
+            tests::enqueue(job);
+        }
+    }
+
     pub(super) fn prefetch_after_read(&self, number: u32) {
         if self.in_memory || crate::file::page::cache_accounted() {
             return;

@@ -999,15 +999,6 @@ impl MmPin {
         self.0.id
     }
 
-    /// Reuses this MM identity while retaining ordinary rmap pin admission.
-    #[cfg(feature = "venuos-fault-around")]
-    pub(super) fn repin_for_rmap(&self) -> Result<Self, RmapMmLookupError> {
-        // This pin keeps the registered MM alive, but retirement may already
-        // have started. Re-enter the lifecycle gate instead of cloning the
-        // pin or treating an old successful lookup as new admission.
-        MmInner::try_pin(&self.0).map_err(|_| RmapMmLookupError::Busy)
-    }
-
     /// Returns the lifecycle state of the pinned process address space.
     ///
     /// LinuxKPI's current-mm adapter uses this to stop user copies as soon as
@@ -1111,9 +1102,10 @@ impl MmPin {
         result
     }
 
+    #[inline(always)]
     fn resolve_page_fault_plan(&self, plan: PageFaultPlan, vaddr: VirtAddr) -> FaultResult {
         self.resolve_page_fault_plan_with(plan, vaddr, |plan| {
-            AddrSpace::prepare_fault_materialization(plan, plan.request)
+            AddrSpace::prepare_fault_materialization(plan, Some(self), plan.request)
         })
     }
 
@@ -1236,7 +1228,7 @@ impl MmPin {
                 // and make every subsequent refault hit the same blocker.
                 if attempt.cancel().is_ok() && flush(&request, &targets).is_ok() {
                     let aspace = self.0.aspace.lock();
-                    let _ = aspace.acknowledge_tlb_requests(core::slice::from_ref(&request));
+                    let _ = aspace.acknowledge_tlb_requests(core::slice::from_ref(&*request));
                 }
                 FaultResult::Retry
             }
@@ -1246,7 +1238,7 @@ impl MmPin {
                 } else {
                     let aspace = self.0.aspace.lock();
                     if aspace
-                        .acknowledge_tlb_requests(core::slice::from_ref(&request))
+                        .acknowledge_tlb_requests(core::slice::from_ref(&*request))
                         .is_ok()
                     {
                         FaultResult::Handled

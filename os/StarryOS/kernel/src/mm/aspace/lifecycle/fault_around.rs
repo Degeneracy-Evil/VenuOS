@@ -87,6 +87,7 @@ impl AddrSpace {
 
     fn prepare_around_materialization(
         plan: &PageFaultPlan,
+        mm: &MmPin,
         window: (u8, u64),
         neighbours: &mut ax_fs_ng::file::CachedReadNeighbours,
     ) -> Result<crate::mm::aspace::backend::FaultMaterialization, FaultResult> {
@@ -95,10 +96,12 @@ impl AddrSpace {
             .operation()
             .prepare_fault_read_window(
                 plan.space_id,
+                Some(mm),
                 plan.request,
                 plan.vma_flags,
                 plan.access_flags,
                 plan.preimage,
+                plan.mapped_page.as_ref(),
                 window,
             )
             .map_err(|error| Self::classify_fault_error(true, error))?;
@@ -139,6 +142,7 @@ impl MmPin {
             .map_err(|error| AddrSpace::classify_fault_error(true, error))?;
         AddrSpace::prepare_fault_deposit(plan, materialization)
     }
+    #[inline(always)]
     pub(super) fn resolve_page_fault_around(
         &self,
         plan: PageFaultPlan,
@@ -152,7 +156,7 @@ impl MmPin {
         let origin = plan.range.start;
         let mut neighbours = alloc::vec::Vec::new();
         let result = self.resolve_page_fault_plan_with(plan, vaddr, |plan| {
-            AddrSpace::prepare_around_materialization(plan, window, &mut neighbours)
+            AddrSpace::prepare_around_materialization(plan, self, window, &mut neighbours)
         });
         if !matches!(result, FaultResult::Handled) {
             return result;

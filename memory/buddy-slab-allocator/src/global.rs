@@ -5,7 +5,7 @@
 use core::alloc::{GlobalAlloc, Layout};
 use core::{
     ptr::{self, NonNull},
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
 };
 
 use ax_sync::{RawSpinLock, RawSpinLockUnpinnedGuard};
@@ -34,6 +34,7 @@ pub fn __reset_global_allocator_singleton_for_tests() {
 pub struct GlobalAllocator<const PAGE_SIZE: usize = 0x1000> {
     buddy: RawSpinLock<BuddyAllocator<PAGE_SIZE>>,
     initialized: AtomicBool,
+    cached_available_bytes: AtomicUsize,
 }
 
 // SAFETY: All mutable state is behind RawSpinLock or AtomicBool.
@@ -46,7 +47,18 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
         Self {
             buddy: RawSpinLock::new(BuddyAllocator::new()),
             initialized: AtomicBool::new(false),
+            cached_available_bytes: AtomicUsize::new(0),
         }
+    }
+
+    #[inline]
+    fn sync_available_bytes(&self, buddy: &BuddyAllocator<PAGE_SIZE>) {
+        self.cached_available_bytes.store(
+            buddy
+                .managed_bytes()
+                .saturating_sub(buddy.allocated_bytes()),
+            Ordering::Release,
+        );
     }
 }
 
@@ -114,6 +126,7 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
                 GLOBAL_ALLOCATOR_LIVE.store(false, Ordering::Release);
                 return Err(err);
             }
+            self.sync_available_bytes(&buddy);
             drop(buddy);
 
             self.initialized.store(true, Ordering::Release);
@@ -198,7 +211,8 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
         // SAFETY: the caller provides a disjoint, lifetime-stable writable
         // region, and the computed metadata and heap spans are contained in it.
         unsafe {
-            self.buddy().add_region_raw(SectionInitSpec {
+            let mut buddy = self.buddy();
+            buddy.add_region_raw(SectionInitSpec {
                 region_start,
                 region_size,
                 section_ptr: layout.section_start as *mut BuddySection,
@@ -209,6 +223,7 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
                 heap_start: layout.managed_heap_start,
                 heap_size: layout.managed_heap_size,
             })?;
+            self.sync_available_bytes(&buddy);
         }
         Ok(layout.managed_heap_size)
     }
@@ -237,27 +252,33 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
         self.buddy().allocated_bytes()
     }
 
-    /// Available backend bytes, observed under one buddy metadata lock.
+    /// Available backend bytes, read lock-free from the buddy-maintained cache.
+    #[inline]
     pub fn available_bytes(&self) -> usize {
-        let buddy = self.buddy();
-        buddy
-            .managed_bytes()
-            .saturating_sub(buddy.allocated_bytes())
+        self.cached_available_bytes.load(Ordering::Relaxed)
     }
 
     /// Allocate contiguous pages. Returns the virtual start address.
     pub fn alloc_pages(&self, count: usize, align: usize) -> AllocResult<usize> {
-        self.buddy().alloc_pages(count, align)
+        let mut buddy = self.buddy();
+        let addr = buddy.alloc_pages(count, align)?;
+        self.sync_available_bytes(&buddy);
+        Ok(addr)
     }
 
     /// Free pages previously obtained via [`alloc_pages`](Self::alloc_pages).
     pub fn dealloc_pages(&self, addr: usize, count: usize) {
-        self.buddy().dealloc_pages(addr, count);
+        let mut buddy = self.buddy();
+        buddy.dealloc_pages(addr, count);
+        self.sync_available_bytes(&buddy);
     }
 
     /// Allocate pages with physical address below 4 GiB.
     pub fn alloc_pages_lowmem(&self, count: usize, align: usize) -> AllocResult<usize> {
-        self.buddy().alloc_pages_lowmem(count, align)
+        let mut buddy = self.buddy();
+        let addr = buddy.alloc_pages_lowmem(count, align)?;
+        self.sync_available_bytes(&buddy);
+        Ok(addr)
     }
 
     /// Allocate memory for `layout`. Returns a pointer on success.
@@ -299,10 +320,15 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
             SlabAllocResult::Allocated(ptr) => Ok(ptr),
             SlabAllocResult::NeedsSlab { size_class, pages } => {
                 let bytes = pages * PAGE_SIZE;
-                let addr = self.buddy().alloc_pages(pages, bytes)?;
-                unsafe {
-                    self.buddy().set_page_flags(addr, PageFlags::Slab)?;
-                }
+                let addr = {
+                    let mut buddy = self.buddy();
+                    let addr = buddy.alloc_pages(pages, bytes)?;
+                    unsafe {
+                        buddy.set_page_flags(addr, PageFlags::Slab)?;
+                    }
+                    self.sync_available_bytes(&buddy);
+                    addr
+                };
                 pool.add_slab(size_class, addr, bytes);
                 match pool.alloc(layout)? {
                     SlabAllocResult::Allocated(ptr) => Ok(ptr),
@@ -325,7 +351,9 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
                 crate::SlabPoolDeallocResult::Done => {}
                 crate::SlabPoolDeallocResult::RemoteQueued => {}
                 crate::SlabPoolDeallocResult::FreeSlab { base, pages } => {
-                    self.buddy().dealloc_pages(base, pages);
+                    let mut buddy = self.buddy();
+                    buddy.dealloc_pages(base, pages);
+                    self.sync_available_bytes(&buddy);
                 }
             }
         }
@@ -334,13 +362,13 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
     fn large_alloc(&self, layout: Layout) -> AllocResult<NonNull<u8>> {
         let pages = align_up(layout.size(), PAGE_SIZE) / PAGE_SIZE;
         let align = layout.align().max(PAGE_SIZE);
-        let addr = self.buddy().alloc_pages(pages, align)?;
+        let addr = self.alloc_pages(pages, align)?;
         Ok(unsafe { NonNull::new_unchecked(addr as *mut u8) })
     }
 
     unsafe fn large_dealloc(&self, ptr: NonNull<u8>, layout: Layout) {
         let pages = align_up(layout.size(), PAGE_SIZE) / PAGE_SIZE;
-        self.buddy().dealloc_pages(ptr.as_ptr() as usize, pages);
+        self.dealloc_pages(ptr.as_ptr() as usize, pages);
     }
 }
 

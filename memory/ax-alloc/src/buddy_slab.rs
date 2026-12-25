@@ -297,8 +297,8 @@ impl GlobalAllocator {
     }
 
     /// Returns the number of available bytes in the allocator backend.
+    #[inline]
     pub fn available_bytes(&self) -> usize {
-        let _context = PreemptIrqSaveGuard::new();
         self.inner.available_bytes()
     }
 

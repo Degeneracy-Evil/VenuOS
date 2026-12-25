@@ -42,7 +42,7 @@ impl CachedFile {
         let start = u64::from(number) * PAGE_SIZE as u64;
         let end = start + PAGE_SIZE as u64;
         let file = self.inner.entry().as_file()?;
-        let window = self.readahead.lock().plan(start, end).window_pages;
+        let mut planned_window = None;
         loop {
             let pin = {
                 let cache = self.shared.page_cache.read();
@@ -83,10 +83,17 @@ impl CachedFile {
                 }
             };
             if let Some(pin) = pin {
-                // Page bookkeeping and the cache lock must finish before speculative I/O.
-                self.prefetch_after_read(number);
+                // On a cache hit, update sequential tracking and check
+                // background prefetch under one readahead lock instead of two.
+                if planned_window.is_none() {
+                    self.plan_and_prefetch_after_hit(start, end, number);
+                } else {
+                    self.prefetch_after_read(number);
+                }
                 return Ok((Some(pin), neighbours));
             }
+            let window = *planned_window
+                .get_or_insert_with(|| self.readahead.lock().plan(start, end).window_pages);
             self.populate_page_window(file, number, window)?;
         }
     }

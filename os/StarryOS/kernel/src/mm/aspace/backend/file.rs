@@ -364,7 +364,7 @@ impl FilePageDomain {
         pages.reserve_publication(file_epoch, page_number, pin)
     }
 
-    fn resolve_page(
+    pub(super) fn resolve_page(
         &self,
         file_epoch: u64,
         page_number: u32,

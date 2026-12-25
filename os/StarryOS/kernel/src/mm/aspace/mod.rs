@@ -613,6 +613,9 @@ struct PageFaultPlan {
     request: PopulateRequest,
     preimage: FaultPteSnapshot,
     map_plans: Option<PageFaultMapPlans>,
+    /// Existing resident page captured during `plan_page_fault` when
+    /// `preimage` is `Mapped`, avoiding secondary index lookups on COW faults.
+    mapped_page: Option<Arc<PageObject>>,
     swapped: Option<Arc<swap::SwapPage>>,
 }
 
@@ -730,11 +733,11 @@ enum PageFaultApplyOutcome {
     /// No PTE or owner was published. Cancel the prepared candidate before
     /// servicing this older obligation, then plan the fault again.
     CancelPendingTlb {
-        request: TlbRequest,
+        request: Box<TlbRequest>,
         targets: Arc<AtomicUsize>,
     },
     PendingTlb {
-        request: TlbRequest,
+        request: Box<TlbRequest>,
         targets: Arc<AtomicUsize>,
     },
 }
@@ -798,6 +801,10 @@ pub struct AddrSpace {
     /// backends still perform the hardware write, then this index publishes
     /// the corresponding `MappingSlot`/rmap record in the same mutation path.
     mapping_slots: BTreeMap<MappingSlotKey, Arc<MappingSlot>>,
+    /// Sticky flag indicating whether any `page_order > PageOrder::BASE` slot
+    /// has been installed since the last clear. When `false`, base-page range
+    /// checks need not scan the BTree predecessor for an overlapping huge slot.
+    has_huge_mapping_slots: bool,
     swapped_pages: BTreeMap<VirtAddr, Arc<swap::SwapPage>>,
     swap_scan_cursor: Option<MappingSlotKey>,
     #[cfg(all(test, axtest))]
@@ -1185,11 +1192,12 @@ impl AddrSpace {
             space_id: self.id,
             va: range.end,
         };
-        let predecessor = self
-            .mapping_slots
-            .range(..start)
-            .next_back()
-            .filter(move |(key, slot)| key.space_id == self.id && slot.overlaps(range));
+        let predecessor = self.has_huge_mapping_slots.then(|| {
+            self.mapping_slots
+                .range(..start)
+                .next_back()
+                .filter(move |(key, slot)| key.space_id == self.id && slot.overlaps(range))
+        }).flatten();
         let inside = self
             .mapping_slots
             .range(start..end)
@@ -1866,6 +1874,7 @@ impl AddrSpace {
             tlb_quarantine: TlbQuarantine::default(),
             tlb_targets: Arc::new(AtomicUsize::new(0)),
             mapping_slots: BTreeMap::new(),
+            has_huge_mapping_slots: false,
             swapped_pages: BTreeMap::new(),
             swap_scan_cursor: None,
             #[cfg(all(test, axtest))]
@@ -3386,6 +3395,7 @@ impl AddrSpace {
         range: VirtAddrRange,
         materialization: &FaultMaterialization,
         pte_already_verified: bool,
+        slot_verified_vacant: bool,
     ) -> StarryResult<PteOwnerPublication> {
         let Some(owner) = materialization.owner() else {
             return Ok(PteOwnerPublication {
@@ -3393,11 +3403,16 @@ impl AddrSpace {
                 ..PteOwnerPublication::default()
             });
         };
-        let publication =
-            self.prepare_slot_publication_inner(operation, range, owner, pte_already_verified)?;
+        let publication = self.prepare_slot_publication_inner(
+            operation,
+            range,
+            owner,
+            pte_already_verified,
+            slot_verified_vacant,
+        )?;
         let mapping_delta = publication.mapping_delta;
         let resident_delta = publication.resident_delta;
-        self.apply_slot_publication(operation, publication)?;
+        self.apply_slot_publication_inner(operation, publication, slot_verified_vacant)?;
         Ok(PteOwnerPublication {
             satisfied_pages: materialization.satisfied_pages(),
             mapping_delta,
@@ -3418,7 +3433,8 @@ impl AddrSpace {
                 ..PteOwnerPublication::default()
             });
         };
-        let publication = self.prepare_slot_publication_inner(operation, range, owner, false)?;
+        let publication =
+            self.prepare_slot_publication_inner(operation, range, owner, false, false)?;
         let mapping_delta = publication.mapping_delta;
         let resident_delta = publication.resident_delta;
         self.apply_slot_publication(operation, publication)?;
@@ -3436,7 +3452,7 @@ impl AddrSpace {
         range: VirtAddrRange,
         owner: &PreparedPteOwner,
     ) -> StarryResult<PreparedSlotPublication> {
-        self.prepare_slot_publication_inner(operation, range, owner, false)
+        self.prepare_slot_publication_inner(operation, range, owner, false, false)
     }
 
     #[inline(always)]
@@ -3446,6 +3462,7 @@ impl AddrSpace {
         range: VirtAddrRange,
         owner: &PreparedPteOwner,
         pte_already_verified: bool,
+        slot_verified_vacant: bool,
     ) -> StarryResult<PreparedSlotPublication> {
         let va = owner.va;
         let paddr = owner.paddr;
@@ -3491,7 +3508,11 @@ impl AddrSpace {
             space_id: self.id,
             va,
         };
-        let previous = self.mapping_slots.get(&key).cloned();
+        let previous = if slot_verified_vacant {
+            None
+        } else {
+            self.mapping_slots.get(&key).cloned()
+        };
         let order = page_size
             .trailing_zeros()
             .checked_sub(PAGE_SIZE_4K.trailing_zeros())
@@ -3578,6 +3599,16 @@ impl AddrSpace {
         operation: &MappingOperation,
         publication: PreparedSlotPublication,
     ) -> StarryResult {
+        self.apply_slot_publication_inner(operation, publication, false)
+    }
+
+    #[inline(always)]
+    fn apply_slot_publication_inner(
+        &mut self,
+        operation: &MappingOperation,
+        publication: PreparedSlotPublication,
+        slot_verified_vacant: bool,
+    ) -> StarryResult {
         let PreparedSlotPublication {
             key,
             previous,
@@ -3611,7 +3642,7 @@ impl AddrSpace {
                 self.mapping_slots.insert(key, current);
                 return Err(StarryError::BadState);
             }
-        } else if self.mapping_slots.contains_key(&key) {
+        } else if !slot_verified_vacant && self.mapping_slots.contains_key(&key) {
             return Err(StarryError::BadState);
         }
 
@@ -3635,6 +3666,9 @@ impl AddrSpace {
                 return Err(StarryError::BadState);
             }
             return Err(error);
+        }
+        if replacement.page_order > PageOrder::BASE {
+            self.has_huge_mapping_slots = true;
         }
         if self.mapping_slots.insert(key, replacement).is_some() {
             self.mutation_gate.mark_needs_repair();
@@ -6885,6 +6919,7 @@ impl AddrSpace {
             }
         }
         let slots = core::mem::take(&mut self.mapping_slots);
+        self.has_huge_mapping_slots = false;
         for slot in slots.into_values() {
             // SAFETY: the retired root has no hardware users, or this loader
             // image was never installed; the check above excludes pending
@@ -7252,6 +7287,16 @@ impl AddrSpace {
             Ok(request) => request,
             Err(_) => return Err(FaultResult::Unmapped),
         };
+        let mapped_page = if matches!(preimage, FaultPteSnapshot::Mapped { .. }) {
+            self.mapping_slots
+                .get(&MappingSlotKey {
+                    space_id: self.id,
+                    va: page_start,
+                })
+                .map(|slot| slot.page.clone())
+        } else {
+            None
+        };
         let swapped = if self.swapped_pages.is_empty() {
             None
         } else {
@@ -7268,6 +7313,7 @@ impl AddrSpace {
             request,
             preimage,
             map_plans,
+            mapped_page,
             swapped,
         })
     }
@@ -7302,6 +7348,7 @@ impl AddrSpace {
 
     fn prepare_fault_materialization(
         plan: &PageFaultPlan,
+        mm: Option<&MmPin>,
         request: PopulateRequest,
     ) -> Result<FaultMaterialization, FaultResult> {
         if let Some(page) = &plan.swapped {
@@ -7313,10 +7360,12 @@ impl AddrSpace {
         }
         match plan.entry.operation().prepare_fault(
             plan.space_id,
+            mm,
             request,
             plan.vma_flags,
             plan.access_flags,
             plan.preimage,
+            plan.mapped_page.as_ref(),
         ) {
             Ok(materialization) => Ok(materialization),
             Err(error) => {
@@ -7376,7 +7425,7 @@ impl AddrSpace {
         let prof_key = plan.space_id.get();
         #[cfg(feature = "venuos-fault-metrics")]
         let materialization_timer = Timer::start();
-        let materialization = Self::prepare_fault_materialization(&plan, plan.request)?;
+        let materialization = Self::prepare_fault_materialization(&plan, None, plan.request)?;
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = materialization_timer {
             timer.finish(Stage::FaultPrepareMaterialization, prof_key);
@@ -7464,7 +7513,8 @@ impl AddrSpace {
                     };
                     plan.request = fallback_request;
                     plan.range = fallback_request.range();
-                    *materialization = Self::prepare_fault_materialization(plan, fallback_request)?;
+                    *materialization =
+                        Self::prepare_fault_materialization(plan, None, fallback_request)?;
                     let Some(owner) = materialization.owner() else {
                         let mat = core::mem::replace(materialization, FaultMaterialization::empty());
                         Self::cancel_fault_materialization(plan, mat)?;
@@ -7610,12 +7660,23 @@ impl AddrSpace {
         // (including a preceding huge slot). No range walk or slot vectors
         // are needed for an empty leaf. Keep full rollback for COW and swap.
         let base_epoch = self.vm_epoch();
+        let mut slot_verified_vacant = false;
         let mapping_preimage = if fault_preimage == FaultPteSnapshot::NotMapped
             && range.size() == PAGE_SIZE_4K
             && (self.swapped_pages.is_empty() || !self.swapped_pages.contains_key(&range.start))
         {
-            if self.mapping_slots_overlapping(range).next().is_some() {
+            if !self.has_huge_mapping_slots {
+                if self.mapping_slots.contains_key(&MappingSlotKey {
+                    space_id: self.id,
+                    va: range.start,
+                }) {
+                    return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+                }
+                slot_verified_vacant = true;
+            } else if self.mapping_slots_overlapping(range).next().is_some() {
                 return PageFaultApplyOutcome::Cancel(FaultResult::Retry);
+            } else {
+                slot_verified_vacant = true;
             }
             MappingPreimage {
                 vma_root: self.vma_root.clone(),
@@ -7675,7 +7736,7 @@ impl AddrSpace {
                 .pending_overlap_single_range(self.id, tlb_range)
         {
             return PageFaultApplyOutcome::CancelPendingTlb {
-                request,
+                request: Box::new(request),
                 targets: self.tlb_targets(),
             };
         }
@@ -7803,6 +7864,7 @@ impl AddrSpace {
             range,
             &attempt.prepared().materialization,
             true,
+            slot_verified_vacant && owner_va == range.start && owner_page_size == PAGE_SIZE_4K,
         ) {
             Ok(publication) => publication,
             Err(error) => {
@@ -7875,7 +7937,7 @@ impl AddrSpace {
                     return PageFaultApplyOutcome::Complete(FaultResult::Retry);
                 };
                 PageFaultApplyOutcome::PendingTlb {
-                    request,
+                    request: Box::new(request),
                     targets: self.tlb_targets(),
                 }
             }
@@ -7906,7 +7968,7 @@ impl AddrSpace {
                     return PageFaultApplyOutcome::Complete(FaultResult::Retry);
                 };
                 PageFaultApplyOutcome::PendingTlb {
-                    request,
+                    request: Box::new(request),
                     targets: self.tlb_targets(),
                 }
             }
@@ -7950,16 +8012,16 @@ impl AddrSpace {
             }
             PageFaultApplyOutcome::CancelPendingTlb { request, targets } => {
                 if attempt.cancel().is_ok()
-                    && Self::flush_tlb_requests(core::slice::from_ref(&request), &targets).is_ok()
+                    && Self::flush_tlb_requests(core::slice::from_ref(&*request), &targets).is_ok()
                 {
-                    let _ = self.acknowledge_tlb_requests(core::slice::from_ref(&request));
+                    let _ = self.acknowledge_tlb_requests(core::slice::from_ref(&*request));
                 }
                 FaultResult::Retry
             }
             PageFaultApplyOutcome::PendingTlb { request, targets } => {
-                if Self::flush_tlb_requests(core::slice::from_ref(&request), &targets).is_ok()
+                if Self::flush_tlb_requests(core::slice::from_ref(&*request), &targets).is_ok()
                     && self
-                        .acknowledge_tlb_requests(core::slice::from_ref(&request))
+                        .acknowledge_tlb_requests(core::slice::from_ref(&*request))
                         .is_ok()
                 {
                     FaultResult::Handled

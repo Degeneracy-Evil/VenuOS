@@ -60,11 +60,18 @@ pub trait BlockRuntimeOps: Send + Sync {
     ) -> BlockResult<Box<dyn BlockThread>>;
 }
 
+#[cfg(not(any(test, feature = "host-test")))]
+use ax_lazyinit::OnceLock;
+
 static RUNTIME_OPS: RawSpinRwLock<Option<&'static dyn BlockRuntimeOps>> = RawSpinRwLock::new(None);
+#[cfg(not(any(test, feature = "host-test")))]
+static RUNTIME_OPS_FAST: OnceLock<&'static dyn BlockRuntimeOps> = OnceLock::new();
 static RUNTIME_READY: AtomicBool = AtomicBool::new(false);
 
 /// Installs the runtime task capability implementation.
 pub fn set_runtime_ops(ops: &'static dyn BlockRuntimeOps) {
+    #[cfg(not(any(test, feature = "host-test")))]
+    let _ = RUNTIME_OPS_FAST.call_once(|| ops);
     *RUNTIME_OPS.write() = Some(ops);
     RUNTIME_READY.store(true, Ordering::Release);
 }
@@ -74,7 +81,12 @@ pub fn set_runtime_ops(ops: &'static dyn BlockRuntimeOps) {
 /// # Errors
 ///
 /// Returns [`BlockError::RuntimeUnavailable`] before `axruntime` installs the adapter.
+#[inline]
 pub fn runtime_ops() -> BlockResult<&'static dyn BlockRuntimeOps> {
+    #[cfg(not(any(test, feature = "host-test")))]
+    if let Some(&ops) = RUNTIME_OPS_FAST.get() {
+        return Ok(ops);
+    }
     RUNTIME_OPS
         .read()
         .as_ref()

@@ -1227,33 +1227,64 @@ impl MappingOperation {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn prepare_fault(
         &self,
         space_id: AddressSpaceId,
+        mm: Option<&super::MmPin>,
         request: PopulateRequest,
         flags: MappingFlags,
         access_flags: MappingFlags,
         preimage: FaultPteSnapshot,
+        existing_page: Option<&Arc<super::objects::PageObject>>,
     ) -> StarryResult<FaultMaterialization> {
-        MappingExecution::prepare_fault(self, space_id, request, flags, access_flags, preimage)
+        match &self.kind {
+            MappingOperationKind::Cow(cow) => cow.prepare_fault_with_mm(
+                space_id,
+                mm,
+                request,
+                flags,
+                access_flags,
+                preimage,
+                existing_page,
+            ),
+            _ => MappingExecution::prepare_fault(
+                self,
+                space_id,
+                request,
+                flags,
+                access_flags,
+                preimage,
+            ),
+        }
     }
 
     #[cfg(feature = "venuos-fault-around")]
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn prepare_fault_read_window(
         &self,
         space_id: AddressSpaceId,
+        mm: Option<&super::MmPin>,
         request: PopulateRequest,
         flags: MappingFlags,
         access: MappingFlags,
         preimage: FaultPteSnapshot,
+        existing_page: Option<&Arc<super::objects::PageObject>>,
         window: (u8, u64),
     ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
         match &self.kind {
-            MappingOperationKind::Cow(cow) => {
-                cow.prepare_fault_read_window(space_id, request, flags, access, preimage, window)
-            }
+            MappingOperationKind::Cow(cow) => cow.prepare_fault_read_window(
+                space_id,
+                mm,
+                request,
+                flags,
+                access,
+                preimage,
+                existing_page,
+                window,
+            ),
             _ => self
-                .prepare_fault(space_id, request, flags, access, preimage)
+                .prepare_fault(space_id, mm, request, flags, access, preimage, existing_page)
                 .map(|materialization| (materialization, Vec::new())),
         }
     }

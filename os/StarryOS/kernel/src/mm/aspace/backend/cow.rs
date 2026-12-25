@@ -243,17 +243,19 @@ impl CowBackend {
     fn prepare_read_cache_page(
         &self,
         space_id: AddressSpaceId,
+        mm: Option<&super::super::MmPin>,
         vaddr: VirtAddr,
         leaf_size: usize,
         access: MappingFlags,
     ) -> StarryResult<Option<Arc<PageObject>>> {
-        self.prepare_read_cache_page_window(space_id, vaddr, leaf_size, access, None)
+        self.prepare_read_cache_page_window(space_id, mm, vaddr, leaf_size, access, None)
             .map(|(page, _)| page)
     }
 
     fn prepare_read_cache_page_window(
         &self,
         space_id: AddressSpaceId,
+        mm: Option<&super::super::MmPin>,
         vaddr: VirtAddr,
         leaf_size: usize,
         access: MappingFlags,
@@ -280,10 +282,17 @@ impl CowBackend {
         if !offset.is_multiple_of(PAGE_SIZE_4K as u64) || end.is_some_and(|end| limit > end) {
             return Ok((None, Vec::new()));
         }
-        let _mm_pin = match pin_mm_for_rmap(space_id) {
-            Ok(pin) => pin,
-            Err(RmapMmLookupError::Gone) => return Ok((None, Vec::new())),
-            Err(RmapMmLookupError::Busy) => return Err(StarryError::ResourceBusy),
+        let _mm_pin = if let Some(mm) = mm {
+            if mm.id() != space_id || mm.state() != super::super::MmState::Live {
+                return Err(StarryError::ResourceBusy);
+            }
+            None
+        } else {
+            match pin_mm_for_rmap(space_id) {
+                Ok(pin) => Some(pin),
+                Err(RmapMmLookupError::Gone) => return Ok((None, Vec::new())),
+                Err(RmapMmLookupError::Busy) => return Err(StarryError::ResourceBusy),
+            }
         };
         let number =
             u32::try_from(offset / PAGE_SIZE_4K as u64).map_err(|_| StarryError::InvalidInput)?;
@@ -305,10 +314,6 @@ impl CowBackend {
             return Ok((None, Vec::new()));
         };
         let page = domain.reserve_page(epoch, number, pin)?;
-        if let Err(error) = self.ensure_weak_page_identity(&page) {
-            domain.cancel_page_publication(number, &page)?;
-            return Err(error);
-        }
         Ok((Some(page), neighbours))
     }
 
@@ -316,15 +321,18 @@ impl CowBackend {
     pub(super) fn prepare_fault_read_window(
         &self,
         space_id: AddressSpaceId,
+        mm: Option<&super::super::MmPin>,
         request: PopulateRequest,
         flags: MappingFlags,
         access: MappingFlags,
         preimage: FaultPteSnapshot,
+        existing_page: Option<&Arc<PageObject>>,
         window: (u8, u64),
     ) -> StarryResult<(FaultMaterialization, ax_fs_ng::file::CachedReadNeighbours)> {
         if preimage == FaultPteSnapshot::NotMapped {
             let (page, neighbours) = self.prepare_read_cache_page_window(
                 space_id,
+                mm,
                 request.range().start,
                 request.preferred_leaf_size(),
                 access,
@@ -346,7 +354,7 @@ impl CowBackend {
                 ));
             }
         }
-        self.prepare_fault(space_id, request, flags, access, preimage)
+        self.prepare_fault_with_mm(space_id, mm, request, flags, access, preimage, existing_page)
             .map(|materialization| (materialization, Vec::new()))
     }
 
@@ -384,14 +392,12 @@ impl CowBackend {
         {
             return Err(StarryError::ResourceBusy);
         }
-        let _mm_pin = mm.repin_for_rmap().map_err(|_| StarryError::ResourceBusy)?;
+        if mm.state() != super::super::MmState::Live {
+            return Err(StarryError::ResourceBusy);
+        }
         let domain = self.cache_domain.get().ok_or(StarryError::ResourceBusy)?;
         let number = pin.page_number();
         let page = domain.reserve_page(cache.mapping_epoch(), number, pin)?;
-        if let Err(error) = self.ensure_weak_page_identity(&page) {
-            domain.cancel_page_publication(number, &page)?;
-            return Err(error);
-        }
         let pte_flags = self.pte_flags_for_fault_in(flags, MappingFlags::READ, &page);
         let owner = PreparedPteOwner::installed(
             address,
@@ -402,6 +408,106 @@ impl CowBackend {
             ProviderPublication::Pending,
         );
         Ok(FaultMaterialization::with_owner(1, owner, pte_flags))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn prepare_fault_with_mm(
+        &self,
+        space_id: AddressSpaceId,
+        mm: Option<&super::super::MmPin>,
+        request: PopulateRequest,
+        flags: MappingFlags,
+        access_flags: MappingFlags,
+        preimage: FaultPteSnapshot,
+        existing_page: Option<&Arc<PageObject>>,
+    ) -> StarryResult<FaultMaterialization> {
+        let range = request.range();
+        let preferred_leaf_size = request.preferred_leaf_size();
+        let transparent_huge_fault = self.file.is_none()
+            && self.page_size == PAGE_SIZE_4K
+            && preferred_leaf_size == PAGE_SIZE_2M
+            && request.fault_address().is_some()
+            && request.fallback() == FaultFallback::BasePage
+            && range.size() == PAGE_SIZE_2M
+            && range.start.is_aligned(PAGE_SIZE_2M);
+        let split_base_fault = self.page_size > PAGE_SIZE_4K
+            && preferred_leaf_size == PAGE_SIZE_4K
+            && range.size() == PAGE_SIZE_4K;
+        if preferred_leaf_size != self.page_size && !transparent_huge_fault && !split_base_fault {
+            return Err(StarryError::OperationNotSupported);
+        }
+
+        match preimage {
+            FaultPteSnapshot::Mapped {
+                paddr,
+                flags: page_flags,
+                page_size,
+            } => {
+                if page_size != preferred_leaf_size {
+                    return Err(StarryError::BadState);
+                }
+                if access_flags.contains(MappingFlags::WRITE)
+                    && !page_flags.contains(MappingFlags::WRITE)
+                {
+                    let owner = self.prepare_cow_fault(
+                        space_id,
+                        range.start,
+                        paddr,
+                        page_size,
+                        flags,
+                        existing_page,
+                    )?;
+                    Ok(FaultMaterialization::with_owner(1, owner, flags))
+                } else {
+                    Ok(FaultMaterialization::satisfied(usize::from(
+                        page_flags.contains(access_flags),
+                    )))
+                }
+            }
+            FaultPteSnapshot::NotMapped => {
+                let (installed_addr, installed_size, page) = if transparent_huge_fault {
+                    let fault_address = request.fault_address().ok_or(StarryError::BadState)?;
+                    allocate_transparent_fault_with(
+                        range.start,
+                        fault_address,
+                        preferred_leaf_size,
+                        |allocation_address, allocation_size| {
+                            self.prepare_new_at_sized(
+                                allocation_address,
+                                allocation_size,
+                                access_flags,
+                            )
+                        },
+                    )?
+                } else {
+                    let page = match self.prepare_read_cache_page(
+                        space_id,
+                        mm,
+                        range.start,
+                        preferred_leaf_size,
+                        access_flags,
+                    )? {
+                        Some(page) => page,
+                        None => self.prepare_new_at_sized(
+                            range.start,
+                            preferred_leaf_size,
+                            access_flags,
+                        )?,
+                    };
+                    (range.start, preferred_leaf_size, page)
+                };
+                let pte_flags = self.pte_flags_for_fault_in(flags, access_flags, &page);
+                let owner = PreparedPteOwner::installed(
+                    installed_addr,
+                    page.frame().paddr(),
+                    installed_size,
+                    page.clone(),
+                    page.resident_kind(),
+                    ProviderPublication::Pending,
+                );
+                Ok(FaultMaterialization::with_owner(1, owner, pte_flags))
+            }
+        }
     }
 
     pub(super) fn with_current_page_backing<T, E>(
@@ -475,6 +581,29 @@ impl CowBackend {
         self.pages.lock_irqsave().get(paddr)
     }
 
+    fn resolve_cached_file_page(&self, vaddr: VirtAddr, paddr: PhysAddr) -> Option<Arc<PageObject>> {
+        let domain = self.cache_domain.get()?;
+        let Some((FileBackend::Cached(cache), base, start, end)) = &self.file else {
+            return None;
+        };
+        let relative = vaddr.as_usize().checked_sub(base.as_usize())?;
+        let offset = start.checked_add(relative as u64)?;
+        let limit = offset.checked_add(PAGE_SIZE_4K as u64)?;
+        if !offset.is_multiple_of(PAGE_SIZE_4K as u64) || end.is_some_and(|end| limit > end) {
+            return None;
+        }
+        let number = u32::try_from(offset / PAGE_SIZE_4K as u64).ok()?;
+        domain
+            .resolve_page(cache.mapping_epoch(), number, paddr)
+            .ok()
+            .flatten()
+    }
+
+    fn resolve_page_for_vaddr(&self, vaddr: VirtAddr, paddr: PhysAddr) -> Option<Arc<PageObject>> {
+        self.page_object_for_frame(paddr)
+            .or_else(|| self.resolve_cached_file_page(vaddr, paddr))
+    }
+
     pub(crate) fn publish_page_object(&self, page: &Arc<PageObject>) -> StarryResult {
         if ZeroPage::owns(page) {
             return Ok(());
@@ -504,7 +633,7 @@ impl CowBackend {
         }
         if let Some(source) = page.frame().provider::<CachedFilePage>() {
             let domain = self.cache_domain.get().ok_or(StarryError::BadState)?;
-            domain.ensure_page_identity(self.cache_epoch()?, source.page_number, page)?;
+            return domain.ensure_page_identity(self.cache_epoch()?, source.page_number, page);
         }
         self.ensure_weak_page_identity(page)
     }
@@ -987,8 +1116,13 @@ impl CowBackend {
                 .try_reserve(run.len())
                 .map_err(|_| StarryError::NoMemory)?;
             for &addr in run {
-                let prepared =
-                    self.prepare_read_cache_page(space_id, addr, self.page_size, access_flags);
+                let prepared = self.prepare_read_cache_page(
+                    space_id,
+                    None,
+                    addr,
+                    self.page_size,
+                    access_flags,
+                );
                 let page = match prepared {
                     Ok(Some(page)) => {
                         let pte_flags = self.pte_flags_for_fault_in(flags, access_flags, &page);
@@ -1197,7 +1331,7 @@ impl CowBackend {
         vma_flags: MappingFlags,
         pt: &mut PageTable,
     ) -> StarryResult<PreparedPteOwner> {
-        let owner = self.prepare_cow_fault(space_id, vaddr, paddr, leaf_size, vma_flags)?;
+        let owner = self.prepare_cow_fault(space_id, vaddr, paddr, leaf_size, vma_flags, None)?;
         owner
             .page
             .prepare_executable_mapping(owner.paddr, leaf_size, vma_flags);
@@ -1230,10 +1364,14 @@ impl CowBackend {
         paddr: PhysAddr,
         leaf_size: usize,
         vma_flags: MappingFlags,
+        existing_page: Option<&Arc<PageObject>>,
     ) -> StarryResult<PreparedPteOwner> {
-        let page = self
-            .page_object_for_frame(paddr)
-            .ok_or(StarryError::BadAddress)?;
+        let page = match existing_page {
+            Some(page) if page.frame().paddr() == paddr => page.clone(),
+            _ => self
+                .resolve_page_for_vaddr(vaddr, paddr)
+                .ok_or(StarryError::BadAddress)?,
+        };
         if page.mapping_refs() == 0 {
             return Err(StarryError::BadState);
         }
@@ -1327,7 +1465,7 @@ impl CowBackend {
         let rollback_owner = if context.backend_owners_deferred() {
             None
         } else {
-            self.page_object_for_frame(expected_frame)
+            self.resolve_page_for_vaddr(addr, expected_frame)
                 .filter(|page| page.mapping_refs() == 0)
                 .map(|page| self.rollback_owner(page))
         };
@@ -1605,86 +1743,7 @@ impl MappingExecution for CowBackend {
         access_flags: MappingFlags,
         preimage: FaultPteSnapshot,
     ) -> StarryResult<FaultMaterialization> {
-        let range = request.range();
-        let preferred_leaf_size = request.preferred_leaf_size();
-        let transparent_huge_fault = self.file.is_none()
-            && self.page_size == PAGE_SIZE_4K
-            && preferred_leaf_size == PAGE_SIZE_2M
-            && request.fault_address().is_some()
-            && request.fallback() == FaultFallback::BasePage
-            && range.size() == PAGE_SIZE_2M
-            && range.start.is_aligned(PAGE_SIZE_2M);
-        let split_base_fault = self.page_size > PAGE_SIZE_4K
-            && preferred_leaf_size == PAGE_SIZE_4K
-            && range.size() == PAGE_SIZE_4K;
-        if preferred_leaf_size != self.page_size && !transparent_huge_fault && !split_base_fault {
-            return Err(StarryError::OperationNotSupported);
-        }
-
-        match preimage {
-            FaultPteSnapshot::Mapped {
-                paddr,
-                flags: page_flags,
-                page_size,
-            } => {
-                if page_size != preferred_leaf_size {
-                    return Err(StarryError::BadState);
-                }
-                if access_flags.contains(MappingFlags::WRITE)
-                    && !page_flags.contains(MappingFlags::WRITE)
-                {
-                    let owner =
-                        self.prepare_cow_fault(space_id, range.start, paddr, page_size, flags)?;
-                    Ok(FaultMaterialization::with_owner(1, owner, flags))
-                } else {
-                    Ok(FaultMaterialization::satisfied(usize::from(
-                        page_flags.contains(access_flags),
-                    )))
-                }
-            }
-            FaultPteSnapshot::NotMapped => {
-                let (installed_addr, installed_size, page) = if transparent_huge_fault {
-                    let fault_address = request.fault_address().ok_or(StarryError::BadState)?;
-                    allocate_transparent_fault_with(
-                        range.start,
-                        fault_address,
-                        preferred_leaf_size,
-                        |allocation_address, allocation_size| {
-                            self.prepare_new_at_sized(
-                                allocation_address,
-                                allocation_size,
-                                access_flags,
-                            )
-                        },
-                    )?
-                } else {
-                    let page = match self.prepare_read_cache_page(
-                        space_id,
-                        range.start,
-                        preferred_leaf_size,
-                        access_flags,
-                    )? {
-                        Some(page) => page,
-                        None => self.prepare_new_at_sized(
-                            range.start,
-                            preferred_leaf_size,
-                            access_flags,
-                        )?,
-                    };
-                    (range.start, preferred_leaf_size, page)
-                };
-                let pte_flags = self.pte_flags_for_fault_in(flags, access_flags, &page);
-                let owner = PreparedPteOwner::installed(
-                    installed_addr,
-                    page.frame().paddr(),
-                    installed_size,
-                    page.clone(),
-                    page.resident_kind(),
-                    ProviderPublication::Pending,
-                );
-                Ok(FaultMaterialization::with_owner(1, owner, pte_flags))
-            }
-        }
+        self.prepare_fault_with_mm(space_id, None, request, flags, access_flags, preimage, None)
     }
 
     fn populate(
@@ -1858,7 +1917,7 @@ impl MappingExecution for CowBackend {
             // PROT_NONE disables translation while retaining the physical
             // owner. Fork must preserve that owner and its inaccessible PTE.
             let page = self
-                .page_object_for_frame(paddr)
+                .resolve_page_for_vaddr(vaddr, paddr)
                 .ok_or(StarryError::BadState)?;
             if page.mapping_refs() == 0 {
                 return Err(StarryError::BadState);
@@ -4073,14 +4132,14 @@ mod tests {
             parent.lock().protect(start, size, flags).unwrap();
         }
         let cancelled = backend
-            .prepare_read_cache_page(space_id, start, PAGE_SIZE_4K, MappingFlags::READ)
+            .prepare_read_cache_page(space_id, None, start, PAGE_SIZE_4K, MappingFlags::READ)
             .unwrap()
             .unwrap();
         backend.cancel_page_publication(&cancelled).unwrap();
         // A canceled fault still owns its prepared page until cleanup returns.
         // A racing retry must reuse that exact cache-backed identity.
         let retry = backend
-            .prepare_read_cache_page(space_id, start, PAGE_SIZE_4K, MappingFlags::READ)
+            .prepare_read_cache_page(space_id, None, start, PAGE_SIZE_4K, MappingFlags::READ)
             .unwrap()
             .unwrap();
         assert!(Arc::ptr_eq(&cancelled, &retry));
