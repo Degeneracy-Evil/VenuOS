@@ -11,7 +11,7 @@ use core::{
 use ax_sync::{RawSpinLock, RawSpinLockUnpinnedGuard};
 
 use crate::{
-    align_up,
+    SlabPoolDeallocResult, align_up,
     buddy::{BuddyAllocator, BuddySection, ManagedSection, PageFlags, SectionInitSpec},
     error::{AllocError, AllocResult},
     interface,
@@ -283,14 +283,51 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
 
     /// Allocate memory for `layout`. Returns a pointer on success.
     pub fn alloc(&self, layout: Layout) -> AllocResult<NonNull<u8>> {
+        // SAFETY: this is the platform's installed slab pool.
+        unsafe {
+            self.alloc_with_slab(layout, |refill| {
+                let pool = interface::slab_pool();
+                if let Some((class, base, bytes)) = refill {
+                    pool.add_slab(class, base, bytes);
+                }
+                pool.alloc(layout)
+            })
+        }
+    }
+
+    /// Allocate with a caller-locked slab, including a possible refill.
+    ///
+    /// # Safety
+    /// The callback must use this allocator's slab pool for `layout`, adopt
+    /// any supplied refill exactly once and return only valid slab objects.
+    #[inline]
+    pub unsafe fn alloc_with_slab(
+        &self,
+        layout: Layout,
+        mut alloc: impl FnMut(Option<(SizeClass, usize, usize)>) -> AllocResult<SlabAllocResult>,
+    ) -> AllocResult<NonNull<u8>> {
         if !self.initialized.load(Ordering::Acquire) {
             return Err(AllocError::NotInitialized);
         }
-
-        if self.is_slab_eligible(&layout) {
-            self.slab_alloc(layout)
-        } else {
-            self.large_alloc(layout)
+        if !self.is_slab_eligible(&layout) {
+            return self.large_alloc(layout);
+        }
+        match alloc(None)? {
+            SlabAllocResult::Allocated(ptr) => Ok(ptr),
+            SlabAllocResult::NeedsSlab { size_class, pages } => {
+                let bytes = pages * PAGE_SIZE;
+                let addr = {
+                    let mut buddy = self.buddy();
+                    let addr = buddy.alloc_pages(pages, bytes)?;
+                    unsafe { buddy.set_page_flags(addr, PageFlags::Slab)? };
+                    self.sync_available_bytes(&buddy);
+                    addr
+                };
+                match alloc(Some((size_class, addr, bytes)))? {
+                    SlabAllocResult::Allocated(ptr) => Ok(ptr),
+                    SlabAllocResult::NeedsSlab { .. } => Err(AllocError::NoMemory),
+                }
+            }
         }
     }
 
@@ -300,63 +337,45 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
     /// `ptr` must have been returned by a prior `alloc` with the same `layout`.
     pub unsafe fn dealloc(&self, ptr: NonNull<u8>, layout: Layout) {
         unsafe {
-            if self.is_slab_eligible(&layout) {
-                self.slab_dealloc(ptr, layout);
-            } else {
-                self.large_dealloc(ptr, layout);
-            }
+            self.dealloc_with_slab(ptr, layout, |owner| {
+                interface::slab_pool().dealloc(ptr, layout, owner)
+            });
+        }
+    }
+
+    /// Deallocate with a caller-locked slab pool.
+    ///
+    /// # Safety
+    /// The pointer and layout must match a live allocation. The callback
+    /// must release that object on its owner or remote queue and may only
+    /// return a slab to the buddy when the entire slab is free.
+    #[inline]
+    pub unsafe fn dealloc_with_slab(
+        &self,
+        ptr: NonNull<u8>,
+        layout: Layout,
+        dealloc: impl FnOnce(usize) -> SlabPoolDeallocResult,
+    ) {
+        if !self.is_slab_eligible(&layout) {
+            unsafe { self.large_dealloc(ptr, layout) };
+            return;
+        }
+        let sc = SizeClass::from_layout(layout).expect("layout exceeds slab");
+        let slab_bytes = sc.slab_pages(PAGE_SIZE) * PAGE_SIZE;
+        let base =
+            SlabPageHeader::base_from_obj_addr::<PAGE_SIZE>(ptr.as_ptr() as usize, slab_bytes);
+        let hdr = unsafe { &*(base as *const SlabPageHeader) };
+        debug_assert_eq!(hdr.magic, SLAB_MAGIC);
+        if let SlabPoolDeallocResult::FreeSlab { base, pages } = dealloc(hdr.owner_cpu as usize) {
+            let mut buddy = self.buddy();
+            buddy.dealloc_pages(base, pages);
+            self.sync_available_bytes(&buddy);
         }
     }
 
     #[inline]
     fn is_slab_eligible(&self, layout: &Layout) -> bool {
         layout.size() <= SLAB_MAX_SIZE && layout.align() <= SLAB_MAX_SIZE
-    }
-
-    fn slab_alloc(&self, layout: Layout) -> AllocResult<NonNull<u8>> {
-        let pool = interface::slab_pool();
-
-        match pool.alloc(layout)? {
-            SlabAllocResult::Allocated(ptr) => Ok(ptr),
-            SlabAllocResult::NeedsSlab { size_class, pages } => {
-                let bytes = pages * PAGE_SIZE;
-                let addr = {
-                    let mut buddy = self.buddy();
-                    let addr = buddy.alloc_pages(pages, bytes)?;
-                    unsafe {
-                        buddy.set_page_flags(addr, PageFlags::Slab)?;
-                    }
-                    self.sync_available_bytes(&buddy);
-                    addr
-                };
-                pool.add_slab(size_class, addr, bytes);
-                match pool.alloc(layout)? {
-                    SlabAllocResult::Allocated(ptr) => Ok(ptr),
-                    SlabAllocResult::NeedsSlab { .. } => Err(AllocError::NoMemory),
-                }
-            }
-        }
-    }
-
-    unsafe fn slab_dealloc(&self, ptr: NonNull<u8>, layout: Layout) {
-        unsafe {
-            let sc = SizeClass::from_layout(layout).expect("layout exceeds slab");
-            let slab_bytes = sc.slab_pages(PAGE_SIZE) * PAGE_SIZE;
-            let base =
-                SlabPageHeader::base_from_obj_addr::<PAGE_SIZE>(ptr.as_ptr() as usize, slab_bytes);
-            let hdr = &*(base as *const SlabPageHeader);
-            debug_assert_eq!(hdr.magic, SLAB_MAGIC);
-
-            match interface::slab_pool().dealloc(ptr, layout, hdr.owner_cpu as usize) {
-                crate::SlabPoolDeallocResult::Done => {}
-                crate::SlabPoolDeallocResult::RemoteQueued => {}
-                crate::SlabPoolDeallocResult::FreeSlab { base, pages } => {
-                    let mut buddy = self.buddy();
-                    buddy.dealloc_pages(base, pages);
-                    self.sync_available_bytes(&buddy);
-                }
-            }
-        }
     }
 
     fn large_alloc(&self, layout: Layout) -> AllocResult<NonNull<u8>> {

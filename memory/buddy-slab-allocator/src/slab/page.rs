@@ -206,7 +206,7 @@ impl SlabPageHeader {
     ///
     /// # Safety
     /// Same as [`Self::remote_free_object`].
-    pub(crate) unsafe fn queue_remote_free(
+    pub unsafe fn queue_remote_free(
         ptr: NonNull<u8>,
         owner_cpu: u16,
         page_size: usize,

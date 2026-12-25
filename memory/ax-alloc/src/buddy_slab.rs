@@ -2,18 +2,22 @@
 
 use core::{
     alloc::{GlobalAlloc, Layout},
+    cell::UnsafeCell,
     ptr::NonNull,
     slice,
     sync::atomic::{AtomicUsize, Ordering},
 };
 
-use ax_sync::{PreemptIrqSaveGuard, RawSpinLock};
+use ax_sync::PreemptIrqSaveGuard;
 use buddy_slab_allocator::{
     GlobalAllocator as InnerAllocator, RemoteFreeHint, SizeClass, SlabAllocResult, SlabAllocator,
-    SlabDeallocResult, SlabPoolTrait, SlabTrait, interface::BuddySlabIf,
+    SlabDeallocResult, SlabPoolDeallocResult, SlabPoolTrait, SlabTrait, interface::BuddySlabIf,
 };
 
 use super::{AllocResult, AllocatorOps, UsageKind, Usages};
+
+#[cfg(all(test, not(target_os = "none")))]
+mod tests;
 
 /// The global allocator instance for buddy-slab mode.
 #[cfg_attr(
@@ -34,17 +38,36 @@ static SLAB_POOL: SlabPool = SlabPool;
 
 struct PercpuSlab<const PAGE_SIZE: usize = 0x1000> {
     cpu_id: Option<u16>,
-    // SlabTrait is safe and shared. A caller can reach owner_slab() without
-    // going through GlobalAllocator, so heap_gate alone cannot protect this.
-    inner: RawSpinLock<SlabAllocator<PAGE_SIZE>>,
+    inner: UnsafeCell<SlabAllocator<PAGE_SIZE>>,
     remote_hint: RemoteFreeHint,
+}
+
+// SAFETY: every shared access to inner requires an exclusive borrow of
+// the sole heap guard. CPU bring-up instead has exclusive slab ownership.
+unsafe impl<const PAGE_SIZE: usize> Sync for PercpuSlab<PAGE_SIZE> {}
+
+mod heap {
+    use ax_sync::{RawSpinLock, RawSpinLockIrqSaveGuard};
+
+    // All allocator instances and the public SlabTrait hooks share one pool.
+    static GATE: RawSpinLock<()> = RawSpinLock::new(());
+
+    pub(super) struct Guard {
+        _lock: RawSpinLockIrqSaveGuard<'static, ()>,
+    }
+
+    pub(super) fn lock() -> Guard {
+        Guard {
+            _lock: GATE.lock_irqsave(),
+        }
+    }
 }
 
 impl<const PAGE_SIZE: usize> PercpuSlab<PAGE_SIZE> {
     const fn new_uninit() -> Self {
         Self {
             cpu_id: None,
-            inner: RawSpinLock::new(SlabAllocator::new()),
+            inner: UnsafeCell::new(SlabAllocator::new()),
             remote_hint: RemoteFreeHint::new(),
         }
     }
@@ -58,6 +81,26 @@ impl<const PAGE_SIZE: usize> PercpuSlab<PAGE_SIZE> {
         self.cpu_id = Some(cpu_id);
         *self.inner.get_mut() = SlabAllocator::new();
         self.remote_hint.clear();
+    }
+
+    fn locked<'a>(&'a self, _guard: &'a mut heap::Guard) -> &'a mut SlabAllocator<PAGE_SIZE> {
+        // SAFETY: heap::lock is the only constructor. Borrowing the non-Send
+        // guard mutably rules out a second borrow, even on this CPU.
+        unsafe { &mut *self.inner.get() }
+    }
+
+    fn queue_remote(&self, _guard: &mut heap::Guard, ptr: NonNull<u8>) {
+        // SAFETY: the object is returned to its owning slab. Keep the gate
+        // until publication, accounting and the remote hint are all visible.
+        if let Some(class) = unsafe {
+            buddy_slab_allocator::slab::SlabPageHeader::queue_remote_free(
+                ptr,
+                self.cpu_id_checked(),
+                PAGE_SIZE,
+            )
+        } {
+            self.remote_hint.mark(class);
+        }
     }
 
     fn cpu_id_checked(&self) -> u16 {
@@ -76,19 +119,21 @@ impl<const PAGE_SIZE: usize> SlabTrait for PercpuSlab<PAGE_SIZE> {
     }
 
     fn alloc(&self, layout: Layout) -> buddy_slab_allocator::AllocResult<SlabAllocResult> {
-        self.inner
-            .lock_irqsave()
+        self.locked(&mut heap::lock())
             .alloc_hinted(layout, Some(&self.remote_hint))
     }
 
     fn add_slab(&self, size_class: SizeClass, base: usize, bytes: usize) {
-        self.inner
-            .lock_irqsave()
+        self.locked(&mut heap::lock())
             .add_slab(size_class, base, bytes, self.cpu_id_checked());
     }
 
     fn dealloc_local(&self, ptr: NonNull<u8>, layout: Layout) -> SlabDeallocResult {
-        self.inner.lock_irqsave().dealloc(ptr, layout)
+        self.locked(&mut heap::lock()).dealloc(ptr, layout)
+    }
+
+    fn dealloc_remote(&self, ptr: NonNull<u8>) {
+        self.queue_remote(&mut heap::lock(), ptr);
     }
 
     fn remote_free_hint(&self) -> Option<&RemoteFreeHint> {
@@ -96,11 +141,10 @@ impl<const PAGE_SIZE: usize> SlabTrait for PercpuSlab<PAGE_SIZE> {
     }
 }
 
-fn current_percpu_slab() -> NonNull<PercpuSlab<PAGE_SIZE>> {
-    // SAFETY: the heap gate disables local IRQs/preemption before
-    // upstream buddy-slab-allocator calls this hook. CPU areas live until
-    // shutdown and PercpuSlab serializes all later interior mutation.
-    unsafe { ax_percpu::with_cpu_pin(|pin| PERCPU_SLAB.current_ptr(pin)) }
+fn current_percpu_slab(_guard: &heap::Guard) -> &'static PercpuSlab<PAGE_SIZE> {
+    // SAFETY: the guard pins the CPU throughout the callback. CPU areas
+    // live until shutdown and every mutation independently requires the gate.
+    unsafe { ax_percpu::with_cpu_pin(|pin| PERCPU_SLAB.current_ptr(pin).as_ref()) }
         .expect("allocator access requires an installed CPU area")
 }
 
@@ -116,9 +160,7 @@ struct SlabPool;
 
 impl SlabPoolTrait for SlabPool {
     fn current_slab(&self) -> &dyn SlabTrait {
-        // SAFETY: CPU areas outlive the global pool, and the allocator's outer
-        // heap gate pins the current CPU while the returned trait borrow is used.
-        unsafe { current_percpu_slab().as_ref() }
+        current_percpu_slab(&heap::lock())
     }
 
     fn owner_slab(&self, cpu_idx: usize) -> &dyn SlabTrait {
@@ -181,9 +223,6 @@ impl AtomicUsages {
 
 /// The global allocator used by ArceOS when `buddy-slab` is enabled.
 pub struct GlobalAllocator {
-    // Byte operations retain their common gate: remote slab publication must
-    // finish before an owner drains and returns the slab to the buddy.
-    heap_gate: RawSpinLock<()>,
     inner: InnerAllocator<PAGE_SIZE>,
     usages: AtomicUsages,
 }
@@ -198,7 +237,6 @@ impl GlobalAllocator {
     /// Creates an empty [`GlobalAllocator`].
     pub const fn new() -> Self {
         Self {
-            heap_gate: RawSpinLock::new(()),
             inner: InnerAllocator::<PAGE_SIZE>::new(),
             usages: AtomicUsages::new(),
         }
@@ -216,7 +254,7 @@ impl GlobalAllocator {
             start_vaddr, size
         );
         let region = unsafe { slice::from_raw_parts_mut(start_vaddr as *mut u8, size) };
-        let _heap = self.heap_gate.lock_irqsave();
+        let _heap = heap::lock();
         unsafe { self.inner.init(region) }.map_err(Into::into)
     }
 
@@ -227,7 +265,7 @@ impl GlobalAllocator {
             start_vaddr, size
         );
         let region = unsafe { slice::from_raw_parts_mut(start_vaddr as *mut u8, size) };
-        let _heap = self.heap_gate.lock_irqsave();
+        let _heap = heap::lock();
         unsafe { self.inner.add_region(region) }.map_err(Into::into)
     }
 
@@ -241,7 +279,7 @@ impl GlobalAllocator {
     pub unsafe fn add_compact_memory(&self, start_vaddr: usize, size: usize) -> AllocResult<usize> {
         // SAFETY: the caller owns this entire mapped region for the allocator lifetime.
         let region = unsafe { slice::from_raw_parts_mut(start_vaddr as *mut u8, size) };
-        let _heap = self.heap_gate.lock_irqsave();
+        let _heap = heap::lock();
         // SAFETY: the region is disjoint from all existing allocator regions.
         unsafe { self.inner.add_compact_region(region) }.map_err(Into::into)
     }
@@ -250,8 +288,20 @@ impl GlobalAllocator {
     /// allocated region.
     pub fn alloc(&self, layout: Layout) -> AllocResult<NonNull<u8>> {
         crate::retry_after_registered_reclaim(crate::layout_reclaim_pages(layout), || {
-            let _heap = self.heap_gate.lock_irqsave();
-            let ptr = self.inner.alloc(layout).map_err(crate::AllocError::from)?;
+            let mut heap = heap::lock();
+            // SAFETY: the gate pins this CPU across both refill and allocation.
+            // The callback installs each supplied slab on that same CPU.
+            let ptr = unsafe {
+                self.inner.alloc_with_slab(layout, |refill| {
+                    let slab = current_percpu_slab(&heap);
+                    let inner = slab.locked(&mut heap);
+                    if let Some((class, base, bytes)) = refill {
+                        inner.add_slab(class, base, bytes, slab.cpu_id_checked());
+                    }
+                    inner.alloc_hinted(layout, Some(&slab.remote_hint))
+                })
+            }
+            .map_err(crate::AllocError::from)?;
             self.usages.alloc(UsageKind::RustHeap, layout.size());
             Ok(ptr)
         })
@@ -259,8 +309,26 @@ impl GlobalAllocator {
 
     /// Gives back the allocated region to the byte allocator.
     pub fn dealloc(&self, pos: NonNull<u8>, layout: Layout) {
-        let _heap = self.heap_gate.lock_irqsave();
-        unsafe { self.inner.dealloc(pos, layout) };
+        let mut heap = heap::lock();
+        // SAFETY: the allocator owns this object. Keep remote publication
+        // and any owner-side return to the buddy under the same gate.
+        unsafe {
+            self.inner.dealloc_with_slab(pos, layout, |owner| {
+                let slab = current_percpu_slab(&heap);
+                if owner != slab.cpu_id() {
+                    remote_percpu_slab(owner)
+                        .as_ref()
+                        .queue_remote(&mut heap, pos);
+                    return SlabPoolDeallocResult::RemoteQueued;
+                }
+                match slab.locked(&mut heap).dealloc(pos, layout) {
+                    SlabDeallocResult::Done => SlabPoolDeallocResult::Done,
+                    SlabDeallocResult::FreeSlab { base, pages } => {
+                        SlabPoolDeallocResult::FreeSlab { base, pages }
+                    }
+                }
+            });
+        }
         self.usages.dealloc(UsageKind::RustHeap, layout.size());
     }
 
