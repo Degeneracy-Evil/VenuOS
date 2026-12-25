@@ -1,11 +1,11 @@
 diff --git a/os/StarryOS/kernel/src/entry.rs b/os/StarryOS/kernel/src/entry.rs
-index 5484806a..86b27a2b 100644
+index 5484806..f9c03f5 100644
 --- a/os/StarryOS/kernel/src/entry.rs
 +++ b/os/StarryOS/kernel/src/entry.rs
-@@ -25,6 +25,303 @@ pub fn init(args: &[String], envs: &[String]) {
+@@ -25,6 +25,365 @@ pub fn init(args: &[String], envs: &[String]) {
      init_candidates(&[args[0].clone()], &args[1..], envs);
  }
- 
+
 +// One streaming reader per LTP group. Keep the original case boundaries,
 +// result summaries and diagnostics. Helpers invoked without arguments can
 +// print megabytes of identical errors or ever-growing paths in a few seconds.
@@ -69,6 +69,19 @@ index 5484806a..86b27a2b 100644
 +        }
 +    }
 +    let busybox = busybox?;
++    // /tmp is a fresh tmpfs here. Keep the shell implementation available
++    // for scripts, standalone workers, and builds without the helper.
++    let runner = include_bytes!(concat!(env!("OUT_DIR"), "/ltp-runner"));
++    let install = if !runner.is_empty()
++        && current_fs_context()
++            .lock()
++            .write("/tmp/ltp-runner", runner)
++            .is_ok()
++    {
++        "/bin/busybox chmod 755 /tmp/ltp-runner"
++    } else {
++        ""
++    };
 +    // The competition rootfs only contains `/glibc` and `/musl`; each holds a
 +    // libc's loader and libraries.  Point `/lib`, `/lib64`, `/usr/lib`, and
 +    // `/usr/lib64` at the active libc's `lib` directory and export
@@ -89,11 +102,11 @@ index 5484806a..86b27a2b 100644
 +    // emulated RISC-V.  LTP contains thousands of cases, some of which wait on
 +    // a console password prompt, so each case gets its own timeout and the
 +    // whole group is bounded.  Each case also runs in its own session through
-+    // a small wrapper shell: some LTP helper programs are invoked by the
++    // a supervisor or a small wrapper shell: some LTP helper programs are invoked by the
 +    // image's flat `testcases/bin` loop with missing arguments and call
 +    // `kill(0, SIGUSR1)` during cleanup, which would otherwise kill the test
-+    // runner shell and skip the remaining cases.  The wrapper shell (not the
-+    // test itself) is the session leader, so tests that call `setsid()` or
++    // runner shell and skip the remaining cases. The supervisor leads the
++    // session so tests that call `setsid()` or
 +    // `setpgid()` themselves still behave normally.  A case that is killed by
 +    // signal or leaves a mount under `/tmp` gets its session processes killed,
 +    // its loop devices detached, its tmpfs mounts unmounted, and its temporary
@@ -109,6 +122,7 @@ index 5484806a..86b27a2b 100644
 +{busybox} cp {busybox} /bin/busybox
 +{busybox} chmod 755 /bin/busybox
 +/bin/busybox --install -s /bin
++{install}
 +/bin/busybox mkdir -p /usr/bin /etc
 +# Minimal locked accounts for images without a local user database.
 +if [ ! -e /etc/passwd ] && [ ! -L /etc/passwd ]; then
@@ -148,6 +162,7 @@ index 5484806a..86b27a2b 100644
 +LTP_GC_EOF
 +{busybox} cat > /tmp/ltp_cleanup.sh <<'LTP_CLEANUP_EOF'
 +#!/bin/sh
++exec </dev/null >/dev/null 2>&1
 +sid=$1
 +# Read each stat independently. A disappearing process must not abort
 +# the whole scan. The last ") " terminates comm, which may contain spaces.
@@ -157,13 +172,30 @@ index 5484806a..86b27a2b 100644
 +  set -- ${{stat##*) }}
 +  [ "$1" != Z ] && [ "$4" = "$sid" ]
 +}}
++# The shell reads one byte per syscall, and procfs regenerates stat
++# on every read. Use buffered getline to prefilter the session. Open
++# each path explicitly so an exiting task cannot abort the whole scan.
++session_candidates() {{
++  /bin/busybox awk -v sid="$sid" 'BEGIN {{
++    for (i = 1; i < ARGC; i++) {{
++      path = ARGV[i]
++      if ((getline line < path) > 0) {{
++        sub(/^.*\) /, "", line)
++        split(line, fields, " ")
++        if (fields[1] != "Z" && fields[4] == sid) print path
++      }}
++      close(path)
++    }}
++    exit
++  }}' /proc/[0-9]*/stat || printf '%s\n' /proc/[0-9]*/stat
++}}
 +i=0
 +while [ "$i" -lt 5 ]; do
 +  found=0
-+  for f in /proc/[0-9]*/stat; do
++  for f in $(session_candidates); do
 +    pid=${{f#/proc/}}
 +    pid=${{pid%/stat}}
-+    [ "$pid" != "$sid" ] && in_session "$f" || continue
++    [ "$pid" != "$sid" ] || continue
 +    # Recheck membership immediately before signalling a possibly reused PID.
 +    in_session "$f" && kill -9 "$pid" && found=1
 +  done
@@ -172,7 +204,7 @@ index 5484806a..86b27a2b 100644
 +  /bin/busybox sleep 0.02
 +done
 +/bin/busybox sh /tmp/ltp_gc.sh
-+exit 0
++exit "${{2:-0}}"
 +LTP_CLEANUP_EOF
 +{busybox} cat > /tmp/ltp_case.sh <<'LTP_CASE_EOF'
 +#!/bin/sh
@@ -205,7 +237,18 @@ index 5484806a..86b27a2b 100644
 +            exit 1
 +          fi ;;
 +      esac ;;
-+    ltp/testcases/bin/cgroup_fj_proc|ltp/testcases/bin/cgroup_regression_fork_processes)
++    ltp/testcases/bin/fs_racer_file_list.sh|ltp/testcases/bin/fs_racer_dir_test.sh|ltp/testcases/bin/cpuhotplug_do_disk_write_loop)
++      # These infinite workers otherwise enumerate / or write in the
++      # suite directory when the controller has supplied no workspace.
++      stop=TERM
++      set -- "$PWD/$1"
++      work=/tmp/LTP_worker.$$
++      /bin/busybox mkdir "$work" && cd "$work" && /bin/busybox mkdir race || exit 1
++      export TMP="$work"
++      case "$1" in
++        */fs_racer_file_list.sh) set -- "$1" "$work/race" ;;
++      esac ;;
++    ltp/testcases/bin/cgroup_fj_proc|ltp/testcases/bin/cgroup_regression_fork_processes|ltp/testcases/bin/fork_exec_loop|ltp/testcases/bin/cpuhotplug_do_spin_loop)
 +      stop=TERM ;;
 +  esac
 +fi
@@ -265,10 +308,29 @@ index 5484806a..86b27a2b 100644
 +        # Keep the original exit code and case name. The last write of a
 +        # command need not end in LF. Avoid forking basename at either
 +        # boundary, especially after the case has finished near timeout.
++        $bb cat > /tmp/ltp_$libc.sh <<'LTP_START_EOF'
++export LTP_COLORIZE_OUTPUT=n
++run_ltp_case() {{
++  case "$1" in
++    */cgroup_regression_[356]_[12].sh|*/cgroup_fj_proc|*/cgroup_regression_fork_processes|*/fork_exec_loop|*/cpuhotplug_do_disk_write_loop|*/cpuhotplug_do_spin_loop|*/fs_racer_file_list.sh|*/fs_racer_dir_test.sh) ;;
++    *.sh)
++      if [ -x /tmp/ltp-runner ] && [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1" && [ "$interp" = '#!/bin/sh' ]; then
++        /tmp/ltp-runner /bin/busybox ash "$@" </dev/null
++        return $?
++      fi ;;
++    *)
++      if [ -x /tmp/ltp-runner ]; then
++        /tmp/ltp-runner "$@" </dev/null
++        return $?
++      fi ;;
++  esac
++  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$@" </dev/null
++}}
++LTP_START_EOF
 +        $bb sed -e 's|$(basename "$file")|${{file##*/}}|g' \
 +          -e '/^ *echo "FAIL LTP CASE /i\  echo' \
-+          -e 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$file" </dev/null|' \
-+          "$dir/$script" > /tmp/ltp_$libc.sh
++          -e 's|^ *"\$file"|  run_ltp_case "$file"|' \
++          "$dir/$script" >> /tmp/ltp_$libc.sh
 +        # Send the group status through the pipe. An orphaned helper may
 +        # retain the write end after timeout, so do not wait for EOF.
 +        (
@@ -306,9 +368,9 @@ index 5484806a..86b27a2b 100644
  /// Starts an init candidate on the root already selected during boot.
  pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) {
      // Install task-context diagnostics and contention backoff before userspace.
-@@ -54,27 +351,46 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String])
+@@ -54,27 +413,46 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String])
      ax_alloc::register_page_reclaim_fn(ax_fs_ng::vfs::page_cache_reclaim);
- 
+
      let mut selected = None;
 -    for candidate in paths {
 -        let Ok(loc) = current_fs_context().lock().resolve(candidate) else {
@@ -365,10 +427,21 @@ index 5484806a..86b27a2b 100644
      }
      let (loc, image_builder, loaded_image, args) =
 diff --git a/os/StarryOS/kernel/src/syscall/fs/lock.rs b/os/StarryOS/kernel/src/syscall/fs/lock.rs
-index a1fd7185..19c19dcb 100644
+index a1fd718..c730ce5 100644
 --- a/os/StarryOS/kernel/src/syscall/fs/lock.rs
 +++ b/os/StarryOS/kernel/src/syscall/fs/lock.rs
-@@ -535,12 +535,11 @@ fn current_process_pid_snapshot(current: &crate::task::UserTaskRef) -> PidSnapsh
+@@ -436,10 +436,6 @@ struct FlockEntry {
+     addr: OfdAddr,
+     weak: Weak<dyn FileLike>,
+     kind: LockKind,
+-    /// pid that created this entry. Used to detect and prune stale
+-    /// same-pid entries whose OFD is dead (weak.strong_count() <= 1)
+-    /// but a residual fd-table reference masks the release.
+-    owner: PidIdentityId,
+ }
+
+ /// flock(2) entries: at most one entry per (inode, OFD).
+@@ -535,12 +531,11 @@ fn current_process_pid_snapshot(current: &crate::task::UserTaskRef) -> PidSnapsh
      current.as_thread().proc_data.identity().snapshot()
  }
 
@@ -386,7 +459,7 @@ index a1fd7185..19c19dcb 100644
  }
 
  /// Resolve `flock64.l_start` relative to `l_whence`, matching Linux
-@@ -931,7 +930,7 @@ pub fn fcntl_setlk(
+@@ -931,7 +926,7 @@ pub fn fcntl_setlk(
      if ofd && fl.l_pid != 0 {
          return Err(StarryError::InvalidInput);
      }
@@ -395,7 +468,7 @@ index a1fd7185..19c19dcb 100644
      let abs_start = resolve_l_start(&file, fl.l_whence, fl.l_start)?;
      let (start, end) = flock_range(abs_start, fl.l_len)?;
 
-@@ -950,6 +949,7 @@ pub fn fcntl_setlk(
+@@ -950,6 +945,7 @@ pub fn fcntl_setlk(
          return Err(StarryError::BadFileDescriptor);
      }
 
@@ -403,7 +476,7 @@ index a1fd7185..19c19dcb 100644
      loop {
          let owner = make_owner(current, ofd, &file);
          match try_setlk_once(key, owner, start, end, kind) {
-@@ -1039,9 +1039,10 @@ pub fn fcntl_getlk(
+@@ -1039,9 +1035,10 @@ pub fn fcntl_getlk(
          F_WRLCK => LockKind::Write,
          _ => return Err(StarryError::InvalidInput),
      };
@@ -415,7 +488,118 @@ index a1fd7185..19c19dcb 100644
 
      let requester = if ofd {
          FOwner::Ofd {
-@@ -1426,7 +1427,8 @@ pub fn flock_op(
+@@ -1257,13 +1254,9 @@ enum FlockAttempt {
+ /// conversion drops the caller's prior entry before checking peers, which
+ /// on its own may unblock a peer parked waiting for that entry to go away.
+ ///
+-/// Before checking conflicts, stale entries owned by the current pid whose
+-/// OFD is dead (weak.strong_count() <= 1) are pruned.  This matches Linux
+-/// `fs/locks.c` `locks_flock_remove_dead()` — the entry cannot be considered
+-/// held if the only remaining `Arc` reference to the file is the one backing
+-/// the `Weak` inside the entry itself.
++/// Locks follow the open file description across dup and fork. The
++/// acquiring process may exit while a different process still owns a copy.
+ fn try_flock_once(
+-    current: &crate::task::UserTaskRef,
+     key: InodeKey,
+     addr: OfdAddr,
+     file: &Arc<dyn FileLike>,
+@@ -1284,14 +1277,6 @@ fn try_flock_once(
+     let before = entries.len();
+     entries.retain(|e| e.weak.strong_count() != 0);
+
+-    // Prune stale same-pid entries whose OFD is dead.  A dead OFD
+-    // (weak.strong_count() <= 1) means no live fd references the file;
+-    // the only Arc is the one backing the Weak inside this FlockEntry.
+-    // Cross-pid entries are NOT pruned — only the owning pid can declare
+-    // its own entry stale, to avoid a racy process freeing another
+-    // process's still-valid lock.
+-    let owner = current_process_identity_id(current);
+-    entries.retain(|entry| !(entry.owner == owner && entry.weak.strong_count() < 1));
+     let outcome = match kind {
+         None => {
+             // LOCK_UN: drop any entry held by this OFD.
+@@ -1313,7 +1298,6 @@ fn try_flock_once(
+                     addr,
+                     weak: Arc::downgrade(file),
+                     kind: want,
+-                    owner: current_process_identity_id(current),
+                 });
+                 FlockAttempt::Done
+             }
+@@ -1330,16 +1314,6 @@ fn try_flock_once(
+     (outcome, mutated)
+ }
+
+-/// Release the flock(2) entry held by `file` on `key`. Called from the
+-/// close/fd-release path when the last file descriptor referring to this
+-/// open file description is dropping its reference — at that point the OFD
+-/// is gone, so any flock it held must be released and waiters woken.
+-/// POSIX fcntl locks are handled by [`release_inode_posix_locks`] (pid-scoped,
+-/// not OFD-scoped).
+-pub fn release_flock_lock(key: InodeKey, file: &Arc<dyn FileLike>) {
+-    release_flock_after_last_descriptor(key, file, || true);
+-}
+-
+ /// Checks the last descriptor only when this inode has an existing lock state.
+ /// The predicate runs without the index or entries lock; the pin retains the
+ /// same indexed state throughout that check and the subsequent removal.
+@@ -1353,6 +1327,12 @@ pub(crate) fn release_flock_after_last_descriptor(
+         let Some(state) = existing_flock_state(key) else {
+             return;
+         };
++        // Idle states can remain indexed. Do not enumerate task fd tables
++        // unless this description actually owns a lock. In particular,
++        // release the entries guard before acquiring any fd table lock.
++        if !state.read().iter().any(|entry| entry.addr == addr) {
++            return;
++        }
+         if !last_descriptor() {
+             return;
+         }
+@@ -1372,41 +1352,6 @@ pub(crate) fn release_flock_after_last_descriptor(
+     }
+ }
+
+-/// Release every `flock(2)` entry owned by `pid`. Called from the
+-/// process-exit hook, analogous to [`release_pid_locks`] for POSIX locks.
+-/// A process that exits without explicit `LOCK_UN` must not leave its flock
+-/// entries pinned in [`FLOCK_LOCKS`], because those entries would block
+-/// future lock attempts by other processes (or by the same pid reused).
+-pub fn release_pid_flock_locks(owner: PidIdentityId) {
+-    let mut affected: Vec<InodeKey> = Vec::new();
+-    {
+-        let states: Vec<_> = {
+-            let index = FLOCK_LOCKS.read();
+-            index
+-                .states
+-                .keys()
+-                .filter_map(|key| index.pin(*key, &FLOCK_LOCKS).map(|pin| (*key, pin)))
+-                .collect()
+-        };
+-        for (inode, state) in states {
+-            let mut entries = state.write();
+-            let before = entries.len();
+-            entries.retain(|entry| entry.owner != owner);
+-            if entries.len() != before {
+-                affected.push(inode);
+-            }
+-            let empty = entries.is_empty();
+-            drop(entries);
+-            if empty {
+-                reap_flock_state(inode, &state);
+-            }
+-        }
+-    }
+-    for key in affected {
+-        wake_flock_waiters(key);
+-    }
+-}
+-
+ /// Implementation of `sys_flock`. Supports `LOCK_SH`, `LOCK_EX`, `LOCK_UN`,
+ /// optionally OR'd with `LOCK_NB`. Without `LOCK_NB`, the caller is parked
+ /// on the per-inode flock wait queue until the conflict clears or a signal
+@@ -1426,11 +1371,12 @@ pub fn flock_op(
          _ => return Err(StarryError::InvalidInput),
      };
 
@@ -425,6 +609,11 @@ index a1fd7185..19c19dcb 100644
      let addr = ofd_addr(&file);
 
      loop {
+-        let (outcome, mutated) = try_flock_once(current, key, addr, &file, kind);
++        let (outcome, mutated) = try_flock_once(key, addr, &file, kind);
+         if mutated {
+             wake_flock_waiters(key);
+         }
 diff --git a/platforms/someboot/src/arch/loongarch64/entry.rs b/platforms/someboot/src/arch/loongarch64/entry.rs
 index c7a1a71f..4d0be126 100644
 --- a/platforms/someboot/src/arch/loongarch64/entry.rs
@@ -1508,10 +1697,31 @@ index 7c4e4263..6cb8d0c2 100644
  pub mod dev;
  mod device;
 diff --git a/os/StarryOS/kernel/src/pseudofs/proc.rs b/os/StarryOS/kernel/src/pseudofs/proc.rs
-index d64eae6c..c3d3f5a6 100644
+index d64eae6..f2322c5 100644
 --- a/os/StarryOS/kernel/src/pseudofs/proc.rs
 +++ b/os/StarryOS/kernel/src/pseudofs/proc.rs
-@@ -1863,7 +1863,8 @@ impl SimpleDirOps for ThreadDir {
+@@ -1371,18 +1371,8 @@ fn render_thread_stat(
+ ) -> VfsResult<Vec<u8>> {
+     let task = require_proc_task(task)?;
+     let mut stat = TaskStat::from_thread(&task)?;
+-    let aspace = proc_data.pin_aspace().map_err(VfsError::from)?;
+-    let mm = aspace.lock();
+-    let mem = ProcessMemStats::collect(&mm).map_err(VfsError::from)?;
+-    stat.vsize = mem.vsize_bytes();
+-    stat.rss = mem.rss_pages();
+-    stat.start_code = mem.start_code;
+-    stat.end_code = mem.end_code;
+-    stat.start_stack = mem.start_stack;
+-    let (start_data, end_data) = mm.executable_data_bounds();
+-    stat.start_data = start_data as u64;
+-    stat.end_data = end_data as u64;
+-    stat.start_brk = mm.heap_start() as u64;
++    // from_thread already took a coherent memory snapshot. Only translate
++    // the PID fields into this procfs mount's namespace here.
+     let thread = task.as_thread();
+     stat.pid = view
+         .visible_number(&thread.pid_identity())
+@@ -1863,7 +1853,8 @@ impl SimpleDirOps for ThreadDir {
                  let reader_root = reader_cgroup_ns.lock().root();
                  let target_membership = task.as_thread().proc_data.cgroup_node();
                  let path = crate::cgroup::relative_path(&reader_root, &target_membership);
@@ -1521,7 +1731,7 @@ index d64eae6c..c3d3f5a6 100644
              })
              .into(),
              "ns" => SimpleDir::new_maker(
-@@ -2131,7 +2132,20 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
+@@ -2131,7 +2122,20 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
      root.add(
          "filesystems",
          SimpleFile::new_regular(fs.clone(), || {
@@ -1645,6 +1855,107 @@ index 3c3b7498..a2e4f168 100644
          "cgroup2" => {
              let (cgroup_root, cgroup_root_pin) = {
                  let task = current;
+diff --git a/os/StarryOS/kernel/src/syscall/task/wait.rs b/os/StarryOS/kernel/src/syscall/task/wait.rs
+index 8ca90d3..b623547 100644
+--- a/os/StarryOS/kernel/src/syscall/task/wait.rs
++++ b/os/StarryOS/kernel/src/syscall/task/wait.rs
+@@ -404,21 +404,47 @@ pub fn sys_waitpid(
+         ),
+     };
+
++    let filter = WaitChildFilter::from_waitpid_options(&options);
+     let candidate_scan = WaitCandidateScan::new(|| {
+         waitable_processes(
+             proc,
+             &target,
+             proc.identity().id(),
+             thr.tid_number(),
+-            WaitChildFilter::from_waitpid_options(&options),
++            filter,
+         )
+     });
+-    if candidate_scan.collect().is_empty() {
+-        return Err(crate::StarryError::from(crate::Errno::ECHILD));
+-    }
+-
+     let proc_data = curr.as_thread().proc_data.clone();
++    let consume = |child: &Arc<Process>, child_exit_code: i32| -> StarryResult<Option<isize>> {
++        // Copy status before claiming the unique reap transition. A failed
++        // user write leaves the zombie available for a later retry.
++        if let Some(exit_code) = exit_code.nullable() {
++            exit_code.vm_write(current, child_exit_code)?;
++        }
++        let reported_pid = visible_process(child);
++        if let Some(cpu_time) = reap_process(child) {
++            proc_data.add_child_cpu_time(cpu_time.user(), cpu_time.system());
++            return Ok(Some(reported_pid as _));
++        }
++        Ok(None)
++    };
+     let check_children = || {
++        // An untraced wait for any child can take any eligible zombie.
++        // Draining a burst of exits otherwise snapshots and filters the
++        // entire child set for every single reap. Drop the relation lock
++        // before inspecting PID state, copying to userspace or retiring.
++        if matches!(target, WaitTarget::Any) && !proc.identity().may_have_ptrace_tracees() {
++            let candidate = proc.children.lock().last_child();
++            if let Some(child) = candidate
++                && let Some(code) = zombie_exit_code(&child)
++                && filter.matches_process(&child, thr.tid_number())
++                && let Some(pid) = consume(&child, code)?
++            {
++                return Ok(Some(pid));
++            }
++            // A live, filtered or concurrently reaped child tells us
++            // nothing about its siblings. Rebuild the full set below.
++        }
+         // Linux rescans the authoritative child and ptrace relationships after
+         // every wake; another thread can publish an eligible child while this
+         // waiter is blocked.
+@@ -438,15 +464,8 @@ pub fn sys_waitpid(
+             .iter()
+             .find_map(|child| zombie_exit_code(child).map(|exit_code| (child, exit_code)))
+         {
+-            // Copy status before claiming the unique reap transition. A failed
+-            // user write leaves the zombie available for a later retry.
+-            if let Some(exit_code) = exit_code.nullable() {
+-                exit_code.vm_write(current, child_exit_code)?;
+-            }
+-            let reported_pid = visible_process(child);
+-            if let Some(cpu_time) = reap_process(child) {
+-                proc_data.add_child_cpu_time(cpu_time.user(), cpu_time.system());
+-                return Ok(Some(reported_pid as _));
++            if let Some(pid) = consume(child, child_exit_code)? {
++                return Ok(Some(pid));
+             }
+         }
+
+diff --git a/os/StarryOS/kernel/src/task/process/relations.rs b/os/StarryOS/kernel/src/task/process/relations.rs
+index ec608ee..0f4f59d 100644
+--- a/os/StarryOS/kernel/src/task/process/relations.rs
++++ b/os/StarryOS/kernel/src/task/process/relations.rs
+@@ -72,6 +72,12 @@ impl ChildRelations {
+         self.entries.contains(pid)
+     }
+
++    /// Pin one candidate without allocating a snapshot. Taking the tail
++    /// also avoids shifting the remaining relations when it is reaped.
++    pub(crate) fn last_child(&self) -> Option<Arc<Process>> {
++        self.entries.values().next_back().cloned()
++    }
++
+     fn contains_process(&self, pid: Pid, process: &Arc<Process>) -> bool {
+         self.entries
+             .get(pid)
+@@ -672,7 +678,7 @@ impl<V> RelationMap<V> {
+         self.entries.iter().map(|(pid, _)| *pid)
+     }
+
+-    fn values(&self) -> impl Iterator<Item = &V> {
++    fn values(&self) -> impl DoubleEndedIterator<Item = &V> {
+         self.entries.iter().map(|(_, value)| value)
+     }
+
 diff --git a/os/StarryOS/kernel/src/syscall/task/clone.rs b/os/StarryOS/kernel/src/syscall/task/clone.rs
 index c69e21a8..40802076 100644
 --- a/os/StarryOS/kernel/src/syscall/task/clone.rs
@@ -2541,3 +2852,1096 @@ index 00000000..50cad73e
 +        Ok(())
 +    }
 +}
+diff --git a/components/ax-task/src/thread/handle/wake_batch.rs b/components/ax-task/src/thread/handle/wake_batch.rs
+index e850dea..a4daa87 100644
+--- a/components/ax-task/src/thread/handle/wake_batch.rs
++++ b/components/ax-task/src/thread/handle/wake_batch.rs
+@@ -88,12 +88,21 @@ impl ThreadWakeBatch {
+     /// Wakes all selected threads in FIFO order.
+     pub fn wake_all(mut self) -> usize {
+         let count = self.len;
+-        while let Some(wake) = self.pop() {
+-            // Pair node release with a full barrier before scheduler wakeup,
+-            // as wake_up_q relies on wake_up_process to do in Linux. A racing
+-            // coalesced insertion must not lose its preceding domain state.
+-            fence(Ordering::SeqCst);
+-            let _result = wake.wake();
++        // A reschedule on every activation can strand the waker behind
++        // the threads it has just made runnable. Give each chunk a chance
++        // to reach the runqueue first, then honour pending preemption. No
++        // domain lock is held, interrupts stay enabled and a large broadcast
++        // cannot defer preemption for an unbounded number of activations.
++        const CHUNK: usize = 32;
++        while !self.is_empty() {
++            let _guard = (self.len > 1).then(crate::sync::PreemptGuard::new);
++            for _ in 0..self.len.min(CHUNK) {
++                let wake = self.pop().expect("wake count matches linked handles");
++                // Pair node release with a full barrier before scheduler
++                // wakeup, including coalesced insertions on remote CPUs.
++                fence(Ordering::SeqCst);
++                let _result = wake.wake();
++            }
+         }
+         count
+     }
+diff --git a/components/ax-task/src/time/queue/heap.rs b/components/ax-task/src/time/queue/heap.rs
+index dd267cf..2da7b30 100644
+--- a/components/ax-task/src/time/queue/heap.rs
++++ b/components/ax-task/src/time/queue/heap.rs
+@@ -75,6 +75,10 @@ impl TimerEntry {
+ #[derive(Debug)]
+ pub(super) struct TimerHeap {
+     entries: Vec<TimerEntry>,
++    // Negative lookup filter for rearm checks. Entries change position on
++    // every sift, but their bucket occupancy changes only on insert/remove.
++    // Collisions always fall back to the full generation-aware comparison.
++    node_counts: Vec<usize>,
+     capacity: usize,
+ }
+
+@@ -82,6 +86,7 @@ impl TimerHeap {
+     pub(super) fn new(capacity: usize) -> Self {
+         Self {
+             entries: Vec::with_capacity(capacity),
++            node_counts: alloc::vec![0; capacity.min(2048).next_power_of_two()],
+             capacity,
+         }
+     }
+@@ -98,10 +103,14 @@ impl TimerHeap {
+         self.entries.len() == self.capacity
+     }
+
++    fn bucket(&self, node: TaskDeadlineNodeId) -> usize {
++        node.as_u64() as usize & (self.node_counts.len() - 1)
++    }
++
+     pub(super) fn contains_node(&self, node: TaskDeadlineNodeId) -> bool {
+-        self.entries
+-            .iter()
+-            .any(|entry| entry.token().node() == node)
++        !self.entries.is_empty()
++            && self.node_counts[self.bucket(node)] != 0
++            && self.entries.iter().any(|entry| entry.token().node() == node)
+     }
+
+     pub(super) fn peek(&self) -> Option<&TimerEntry> {
+@@ -113,18 +122,15 @@ impl TimerHeap {
+             !self.is_full(),
+             "fixed task deadline heap capacity invariant violated"
+         );
++        let bucket = self.bucket(entry.token().node());
++        self.node_counts[bucket] += 1;
+         self.entries.push(entry);
+         self.sift_up(self.entries.len() - 1);
+     }
+
+     pub(super) fn pop_min(&mut self) -> Option<TimerEntry> {
+-        let last = self.entries.pop()?;
+-        if self.entries.is_empty() {
+-            return Some(last);
+-        }
+-        let minimum = core::mem::replace(&mut self.entries[0], last);
+-        self.sift_down(0);
+-        Some(minimum)
++        self.entries.first()?;
++        Some(self.remove_at(0))
+     }
+
+     pub(super) fn remove(
+@@ -136,18 +142,7 @@ impl TimerHeap {
+         let index = self.entries.iter().position(|entry| {
+             entry.thread() == thread && entry.token() == token && entry.kind() == kind
+         })?;
+-        let removed = self.entries.swap_remove(index);
+-        if index < self.entries.len() {
+-            if index > 0 {
+-                let parent = (index - 1) / 2;
+-                if self.entries[index].precedes(&self.entries[parent]) {
+-                    self.sift_up(index);
+-                    return Some(removed);
+-                }
+-            }
+-            self.sift_down(index);
+-        }
+-        Some(removed)
++        Some(self.remove_at(index))
+     }
+
+     pub(super) fn remove_node(&mut self, node: TaskDeadlineNodeId) -> Option<TimerEntry> {
+@@ -155,18 +150,21 @@ impl TimerHeap {
+             .entries
+             .iter()
+             .position(|entry| entry.token().node() == node)?;
++        Some(self.remove_at(index))
++    }
++
++    fn remove_at(&mut self, index: usize) -> TimerEntry {
+         let removed = self.entries.swap_remove(index);
++        let bucket = self.bucket(removed.token().node());
++        self.node_counts[bucket] -= 1;
+         if index < self.entries.len() {
+-            if index > 0 {
+-                let parent = (index - 1) / 2;
+-                if self.entries[index].precedes(&self.entries[parent]) {
+-                    self.sift_up(index);
+-                    return Some(removed);
+-                }
++            if index > 0 && self.entries[index].precedes(&self.entries[(index - 1) / 2]) {
++                self.sift_up(index);
++            } else {
++                self.sift_down(index);
+             }
+-            self.sift_down(index);
+         }
+-        Some(removed)
++        removed
+     }
+
+     fn sift_up(&mut self, mut index: usize) {
+diff --git a/components/ax-task/src/time/queue/tests.rs b/components/ax-task/src/time/queue/tests.rs
+index 45d85e3..03102d3 100644
+--- a/components/ax-task/src/time/queue/tests.rs
++++ b/components/ax-task/src/time/queue/tests.rs
+@@ -311,3 +311,34 @@ const fn park(generation: u64) -> TaskDeadlineKind {
+ const fn thread(slot: u32) -> crate::thread::ThreadId {
+     crate::thread::ThreadId::from_parts(slot, 1)
+ }
++
++#[test]
++fn colliding_timer_nodes_survive_cancel_rearm_and_expiry() {
++    // Force two live nodes into one bucket without depending on the order
++    // of global identity allocation in concurrent tests.
++    let mut timers = TaskDeadlineQueue::new(2);
++    let (a, b, c) = (timer(1), timer(2), timer(3));
++    let even_a = a.identity().unwrap().as_u64() % 2 == 0;
++    let even_b = b.identity().unwrap().as_u64() % 2 == 0;
++    let (first, second) = if even_a == even_b {
++        (a, b)
++    } else if (c.identity().unwrap().as_u64() % 2 == 0) == even_a {
++        (a, c)
++    } else {
++        (b, c)
++    };
++    let r1 = timers.arm(&first, deadline(5), park(1)).unwrap();
++    let r2 = timers.arm(&second, deadline(10), park(2)).unwrap();
++    let txn = timers.begin_cancel(&r1).unwrap();
++    txn.rollback(&mut timers);
++    assert!(timers.cancel(&r1));
++    let r3 = timers.arm(&second, deadline(20), park(3)).unwrap();
++    assert!(!timers.cancel(&r2));
++    assert_eq!(timers.next_deadline(), Some(deadline(20)));
++    let mut expired = [ExpiredTaskDeadline::EMPTY; 2];
++    let result = timers.expire(TaskDeadlineExpireRequest::new(now(30), 2), &mut expired);
++    assert_eq!(result.expired(), 1);
++    assert!(!timers.cancel(&r3));
++    assert!(timers.next_deadline().is_none());
++    assert!(timers.heaps.iter().all(|heap| heap.is_empty()));
++}
+diff --git a/fs/ax-block/src/block/cache/address_space.rs b/fs/ax-block/src/block/cache/address_space.rs
+index e672243..980af1f 100644
+--- a/fs/ax-block/src/block/cache/address_space.rs
++++ b/fs/ax-block/src/block/cache/address_space.rs
+@@ -123,13 +123,12 @@ impl BlockAddressSpace {
+
+     #[cfg(test)]
+     pub(crate) fn has_dirty(&self) -> bool {
+-        self.frames()
+-            .expect("test cache index snapshot")
+-            .into_iter()
+-            .any(|frame| {
+-                self.pin(frame)
+-                    .is_some_and(|pin| pin.entry.data.lock().has_dirty_slots())
+-            })
++        // Verify slot state independently of the writeback filter.
++        let frames: Vec<_> = self.folios.lock().frames().collect();
++        frames.into_iter().any(|frame| {
++            self.pin(frame)
++                .is_some_and(|pin| pin.entry.data.lock().has_dirty_slots())
++        })
+     }
+
+     pub(crate) fn read_buffered<T: BlockDevice>(
+@@ -178,6 +177,7 @@ impl BlockAddressSpace {
+         let count = usize::try_from(count).map_err(|_| BlockError::InvalidRequest)?;
+         folio.copy_into_slots(slot, count, src)?;
+         folio.mark_slots_dirty(slot, count);
++        pin.entry.mark_dirty();
+         Ok(())
+     }
+
+@@ -191,14 +191,10 @@ impl BlockAddressSpace {
+             Some((first, count)) => Some(self.frame_bounds(first, count)?),
+             None => None,
+         };
+-        let frames = self.frames()?;
++        let frames = self.dirty_frames(bounds)?;
+         let mut index = 0;
+         while index < frames.len() {
+             let frame = frames[index];
+-            if bounds.is_some_and(|(first, last)| frame < first || frame > last) {
+-                index += 1;
+-                continue;
+-            }
+             let written = self.writeback_full_run(
+                 dev,
+                 &frames[index..],
+@@ -226,7 +222,7 @@ impl BlockAddressSpace {
+         last: u64,
+     ) -> BlockResult<usize> {
+         let max_frames = WRITEBACK_BATCH_BYTES / self.geometry.folio_size();
+-        if max_frames < 2 {
++        if max_frames < 2 || frames.len() < 2 || frames[0].checked_add(1) != Some(frames[1]) {
+             return Ok(0);
+         }
+         let mut pins = Vec::new();
+@@ -279,10 +275,9 @@ impl BlockAddressSpace {
+         // permits outlive `bytes`, including this error path.
+         dev.write_block(self.geometry.frame_base_block(frames[0]), &bytes)?;
+         for (pin, generation) in pins.iter().zip(generations) {
+-            pin.entry
+-                .data
+-                .lock()
+-                .finish_writeback_generation(generation, 0, self.geometry.slots());
++            let mut folio = pin.entry.data.lock();
++            folio.finish_writeback_generation(generation, 0, self.geometry.slots());
++            pin.entry.refresh_dirty(&folio);
+         }
+         Ok(pins.len())
+     }
+@@ -366,14 +361,26 @@ impl BlockAddressSpace {
+         Ok((self.geometry.frame_of(first), self.geometry.frame_of(last)))
+     }
+
+-    fn frames(&self) -> BlockResult<Vec<u64>> {
+-        let folios = self.folios.lock();
++    // Snapshot candidates without pinning clean folios or promoting them
++    // in the LRU. Never take an I/O or data lock under the index lock.
++    fn dirty_frames(&self, bounds: Option<(u64, u64)>) -> BlockResult<Vec<u64>> {
+         let mut frames = Vec::new();
+-        frames
+-            .try_reserve_exact(folios.len())
+-            .map_err(|_| BlockError::NoMemory)?;
+-        frames.extend(folios.frames());
+-        drop(folios);
++        {
++            let folios = self.folios.lock();
++            for (frame, entry) in folios.iter() {
++                if bounds.is_some_and(|(first, last)| frame < first || frame > last)
++                    || !entry.may_need_writeback()
++                {
++                    continue;
++                }
++                if frames.is_empty() {
++                    frames
++                        .try_reserve_exact(folios.len())
++                        .map_err(|_| BlockError::NoMemory)?;
++                }
++                frames.push(frame);
++            }
++        }
+         frames.sort_unstable();
+         Ok(frames)
+     }
+@@ -474,6 +481,7 @@ impl BlockAddressSpace {
+         let _io = entry.io.lock();
+         let mut folio = entry.data.lock();
+         if !folio.has_dirty_slots() {
++            entry.refresh_dirty(&folio);
+             return Ok(());
+         }
+         let base = self.geometry.frame_base_block(frame);
+@@ -482,7 +490,10 @@ impl BlockAddressSpace {
+             drop(folio);
+             while let Some((slot, count)) = snapshot.dirty_runs().next() {
+                 dev.write_block(base + slot as u64, snapshot.slot_bytes_mut(slot, count))?;
+-                entry.data.lock().finish_writeback(&snapshot, slot, count);
++                let mut current = entry.data.lock();
++                current.finish_writeback(&snapshot, slot, count);
++                entry.refresh_dirty(&current);
++                drop(current);
+                 snapshot.clear_dirty_slots(slot, count);
+             }
+             drop(snapshot);
+@@ -494,6 +505,7 @@ impl BlockAddressSpace {
+                 dev.write_block(base + slot as u64, folio.slot_bytes_mut(slot, count))?;
+                 folio.clear_dirty_slots(slot, count);
+             }
++            entry.refresh_dirty(&folio);
+         }
+         Ok(())
+     }
+diff --git a/fs/ax-block/src/block/cache/folio_cache.rs b/fs/ax-block/src/block/cache/folio_cache.rs
+index 20d6610..f10329b 100644
+--- a/fs/ax-block/src/block/cache/folio_cache.rs
++++ b/fs/ax-block/src/block/cache/folio_cache.rs
+@@ -165,6 +165,12 @@ impl<T> FolioCache<T> {
+         self.least_recent
+     }
+
++    pub(super) fn iter(&self) -> impl Iterator<Item = (u64, &T)> + '_ {
++        self.entries
++            .iter()
++            .map(|(&frame, entry)| (frame, &entry.folio))
++    }
++
+     pub(super) fn frames(&self) -> impl Iterator<Item = u64> + '_ {
+         self.entries.keys().copied()
+     }
+diff --git a/fs/ax-block/src/block/cache/folio_state.rs b/fs/ax-block/src/block/cache/folio_state.rs
+index a6406e4..ab57043 100644
+--- a/fs/ax-block/src/block/cache/folio_state.rs
++++ b/fs/ax-block/src/block/cache/folio_state.rs
+@@ -1,7 +1,7 @@
+ //! Folio ownership and a frame budget shared by resident and in-flight data.
+
+ use alloc::sync::Arc;
+-use core::sync::atomic::{AtomicUsize, Ordering};
++use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+ use super::folio::CacheFolio;
+ use crate::os::{sync::Mutex, waiters::TaskWaiters};
+@@ -55,6 +55,9 @@ pub(super) struct FolioEntry {
+     // held while waiting for these locks or issuing device I/O.
+     pub(super) io: Mutex<()>,
+     pub(super) data: Mutex<CacheFolio>,
++    // Only a filter for writeback scans. Publish changes while holding
++    // data. The slot bits and generation remain authoritative for I/O.
++    dirty: AtomicBool,
+     _permit: FramePermit,
+ }
+
+@@ -62,10 +65,25 @@ impl FolioEntry {
+     pub(super) fn new(data: CacheFolio, permit: FramePermit) -> Self {
+         Self {
+             io: Mutex::new(()),
++            dirty: AtomicBool::new(data.has_dirty_slots()),
+             data: Mutex::new(data),
+             _permit: permit,
+         }
+     }
++
++    pub(super) fn may_need_writeback(&self) -> bool {
++        self.dirty.load(Ordering::Acquire)
++    }
++
++    pub(super) fn mark_dirty(&self) {
++        self.dirty.store(true, Ordering::Release);
++    }
++
++    /// Called under the data lock after completing a writeback. Concurrent
++    /// writes during device I/O must remain visible to the next flush.
++    pub(super) fn refresh_dirty(&self, data: &CacheFolio) {
++        self.dirty.store(data.has_dirty_slots(), Ordering::Release);
++    }
+ }
+
+ pub(super) struct FolioPin<'a> {
+diff --git a/fs/ax-block/src/block/cache/tests.rs b/fs/ax-block/src/block/cache/tests.rs
+index d9a90a1..d6f129a 100644
+--- a/fs/ax-block/src/block/cache/tests.rs
++++ b/fs/ax-block/src/block/cache/tests.rs
+@@ -65,6 +65,7 @@ struct RecordingState {
+ #[derive(Clone)]
+ struct RecordingDevice {
+     state: Arc<Mutex<RecordingState>>,
++    redirty_on_write: Option<Arc<BlockAddressSpace>>,
+     block_size: usize,
+ }
+
+@@ -151,6 +152,7 @@ impl RecordingDevice {
+         (
+             Self {
+                 state: state.clone(),
++                redirty_on_write: None,
+                 block_size,
+             },
+             state,
+@@ -195,6 +197,10 @@ impl BlockDevice for RecordingDevice {
+     }
+
+     fn write_block(&mut self, block_id: u64, buf: &[u8]) -> BlockResult<()> {
++        // Inject a buffered write after the snapshot and before completion.
++        if let Some(tree) = self.redirty_on_write.take() {
++            tree.write_buffered(self, block_id, 1, &[0xB2; 512])?;
++        }
+         let mut state = self.state.lock().unwrap();
+         if state.fail_writes {
+             return Err(BlockError::Io);
+@@ -1017,6 +1023,32 @@ fn folio_allocation_failure_returns_no_memory_without_io() {
+     assert_eq!(io_calls.load(Ordering::Acquire), 0);
+ }
+
++#[test]
++fn redirty_during_single_and_merged_writeback_is_visible_to_next_flush() {
++    for merged in [false, true] {
++        let (mut dev, state) = RecordingDevice::new(64, 512);
++        let tree = Arc::new(BlockAddressSpace::with_capacity(
++            FolioGeometry::new(512).unwrap(),
++            8,
++        ));
++        if merged {
++            for first in [0, 8] {
++                tree.write_buffered(&mut dev, first, 8, &[0xA1; 4096])
++                    .unwrap();
++            }
++        } else {
++            tree.write_buffered(&mut dev, 0, 1, &[0xA1; 512]).unwrap();
++        }
++        dev.redirty_on_write = Some(tree.clone());
++        tree.writeback_dirty(&mut dev, None).unwrap();
++        assert_eq!(state.lock().unwrap().storage[0], 0xA1);
++        assert!(tree.has_dirty());
++        tree.writeback_dirty(&mut dev, None).unwrap();
++        assert_eq!(&state.lock().unwrap().storage[..512], &[0xB2; 512]);
++        assert!(!tree.has_dirty());
++    }
++}
++
+ #[test]
+ fn failed_writeback_retains_dirty_data_for_retry() {
+     let _registry_test = REGISTRY_TEST.lock().unwrap();
+diff --git a/memory/page-table-generic/src/frame.rs b/memory/page-table-generic/src/frame.rs
+index a98a7d0..c70b6e4 100644
+--- a/memory/page-table-generic/src/frame.rs
++++ b/memory/page-table-generic/src/frame.rs
+@@ -525,27 +525,17 @@ where
+         if level == 1 {
+             return;
+         }
+-        for i in (0..self.len()).rev() {
+-            let entry_info = {
+-                let entries = self.as_slice();
+-                if i < entries.len() {
+-                    let entry = entries[i];
+-                    (
+-                        entry.present(),
+-                        entry.huge(level > 1),
+-                        entry.paddr(level > 1),
+-                    )
+-                } else {
+-                    (false, false, crate::PhysAddr::from_usize(0))
+-                }
+-            };
+-            let (is_valid, is_huge, paddr) = entry_info;
+-            if !is_valid || is_huge {
++        // A quiescent directory is exclusively owned. Translate its frame
++        // once and only decode the address of actual child tables. Preserve
++        // reverse, child-first retirement and the release callback order.
++        let allocator = self.allocator.clone();
++        for entry in self.as_slice_mut().iter_mut().rev() {
++            if entry.unused() || !entry.present() || entry.huge(true) {
+                 continue;
+             }
+-            let mut child_frame = Frame::<T, A>::from_paddr(paddr, self.allocator.clone());
+-            child_frame.detach_recursive(level - 1, release);
+-            self.as_slice_mut()[i].clear();
++            let mut child = Frame::<T, A>::from_paddr(entry.paddr(true), allocator.clone());
++            child.detach_recursive(level - 1, release);
++            entry.clear();
+         }
+     }
+
+diff --git a/os/StarryOS/kernel/Cargo.toml b/os/StarryOS/kernel/Cargo.toml
+index 6518af2..f4336f1 100644
+--- a/os/StarryOS/kernel/Cargo.toml
++++ b/os/StarryOS/kernel/Cargo.toml
+@@ -37,6 +37,7 @@ venuos-fault-around-64 = ["venuos-fault-around-wide"]
+ venuos-thp-always = []
+ venuos-thp-aligned = ["venuos-thp-always"]
+ venuos-thp-aligned-tail = ["venuos-thp-aligned"]
++# Compatibility flag. Close now always checks for a matching flock first.
+ venuos-close-flock-scan = []
+ venuos-mprotect-unchanged = []
+ venuos-mprotect-exclusive = []
+diff --git a/os/StarryOS/kernel/build.rs b/os/StarryOS/kernel/build.rs
+index e9ae5cf..e159946 100644
+--- a/os/StarryOS/kernel/build.rs
++++ b/os/StarryOS/kernel/build.rs
+@@ -24,6 +24,15 @@ fn main() {
+     }
+
+     let out_dir = std::env::var("OUT_DIR").unwrap();
++    // Other builds keep the original BusyBox-only image.
++    println!("cargo:rerun-if-env-changed=VENUOS_LTP_RUNNER");
++    let runner = std::path::Path::new(&out_dir).join("ltp-runner");
++    if let Some(path) = std::env::var_os("VENUOS_LTP_RUNNER") {
++        println!("cargo:rerun-if-changed={}", path.to_string_lossy());
++        std::fs::copy(path, runner).expect("failed to embed the guest LTP supervisor");
++    } else {
++        std::fs::write(runner, []).unwrap();
++    }
+     let arch =
+         std::env::var("CARGO_CFG_TARGET_ARCH").expect("CARGO_CFG_TARGET_ARCH must be set by Cargo");
+     std::fs::write(
+diff --git a/os/StarryOS/kernel/src/file/mod.rs b/os/StarryOS/kernel/src/file/mod.rs
+index 98b7b9e..9ccae01 100644
+--- a/os/StarryOS/kernel/src/file/mod.rs
++++ b/os/StarryOS/kernel/src/file/mod.rs
+@@ -961,8 +961,12 @@ fn notify_close_write(fd: &FileDescriptor) {
+ /// pre-drop wake would leave the waiter to re-check, see the OFD's
+ /// `Weak` still alive, and sleep forever.
+ pub fn release_locks_on_close(fd: FileDescriptor) {
+-    let key = fd.inner.inode_key();
+     let owner = current_user_task().as_thread().proc_data.identity().id();
++    flush_descriptor(fd, owner);
++}
++
++fn flush_descriptor(fd: FileDescriptor, owner: PidIdentityId) {
++    let key = fd.inner.inode_key();
+     // Linux `filp_flush` runs `f_op->flush` on every fd-closing path (explicit
+     // close, close_range, dup2/dup3 replacement, exec CLOEXEC, process exit),
+     // all of which funnel through here. This is where an mq descriptor drops a
+@@ -971,13 +975,9 @@ pub fn release_locks_on_close(fd: FileDescriptor) {
+     notify_close_write(&fd);
+     if let Some(k) = key {
+         crate::syscall::release_inode_posix_locks(owner, k);
+-        if cfg!(feature = "venuos-close-flock-scan") {
+-            crate::syscall::release_flock_after_last_descriptor(k, &fd.inner, || {
+-                !fd_tables_contain_file(&fd.inner)
+-            });
+-        } else if !fd_tables_contain_file(&fd.inner) {
+-            crate::syscall::release_flock_lock(k, &fd.inner);
+-        }
++        crate::syscall::release_flock_after_last_descriptor(k, &fd.inner, || {
++            Arc::strong_count(&fd.inner) == 1 || !fd_tables_contain_file(&fd.inner)
++        });
+     }
+     drop(fd);
+     if let Some(k) = key {
+@@ -1011,18 +1011,37 @@ pub fn close_all_fds() {
+         return;
+     }
+
+-    let ids: alloc::vec::Vec<usize> = table.ids().collect();
+-    let mut removed = alloc::vec::Vec::with_capacity(ids.len());
+-    for id in ids {
+-        match table.remove(id) {
+-            Some(fd) => removed.push(fd),
+-            None => warn!("close_all_fds: fd {id} disappeared during close sweep"),
+-        }
++    // Most exiting children have just stdio and a couple of pipes. Keep
++    // the snapshot inline and invalidate the lookup cache only once. The
++    // last sharer cannot have another thread installing descriptors here.
++    const INLINE: usize = 8;
++    let mut local = [const { (0, None) }; INLINE];
++    let mut overflow = alloc::vec::Vec::new();
++    let removed = if table.count() <= INLINE {
++        &mut local[..table.count()]
++    } else {
++        overflow.resize_with(table.count(), || (0, None));
++        &mut overflow[..]
++    };
++    // Reservations are private to a pending syscall and are not open files.
++    let mut count = 0;
++    for id in table.ids() {
++        removed[count].0 = id;
++        count += 1;
++    }
++    let removed = &mut removed[..count];
++    for (id, slot) in removed.iter_mut() {
++        *slot = table.entries.remove(*id).and_then(FileSlot::into_descriptor);
++    }
++    if count != 0 {
++        table.changed();
+     }
+     drop(table);
+
+-    for fd in removed {
+-        release_locks_on_close(fd);
++    let owner = current_user_task().as_thread().proc_data.identity().id();
++    for (_, slot) in removed {
++        let fd = slot.take().expect("installed file under exclusive lock");
++        flush_descriptor(fd, owner);
+     }
+ }
+
+diff --git a/os/StarryOS/kernel/src/mm/access.rs b/os/StarryOS/kernel/src/mm/access.rs
+index c6a7265..c112e90 100644
+--- a/os/StarryOS/kernel/src/mm/access.rs
++++ b/os/StarryOS/kernel/src/mm/access.rs
+@@ -172,12 +172,20 @@ impl UserAccess<Faultable> {
+         }
+
+         let span = self.range.page_span().ok_or(VmError::AccessDenied)?;
+-        if !aspace_pin.lock().can_access_range(
+-            self.range.start,
+-            self.range.len(),
+-            self.intent.mapping_flags(),
+-        ) {
+-            return Err(VmError::AccessDenied);
++        {
++            let mm = aspace_pin.lock();
++            let flags = self.intent.mapping_flags() | MappingFlags::USER;
++            if !mm.can_access_range(self.range.start, self.range.len(), flags) {
++                return Err(VmError::AccessDenied);
++            }
++            // RV and LA have no hardware user translation probe. Check
++            // resident leaves before dropping the VMA guard. Read-only COW
++            // and dirty-tracked mappings still fault on a write.
++            if span.pages <= USER_ACCESS_PROBE_MAX_PAGES
++                && mm.user_buffer_ready(self.range.start, self.range.len(), flags)
++            {
++                return Ok(());
++            }
+         }
+         let access = PageFaultFlags::USER
+             | match self.intent {
+diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
+index fec0130..d7a8e0e 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/backend/cow.rs
+@@ -225,6 +225,15 @@ impl Clone for CowBackend {
+ }
+
+ impl CowBackend {
++    pub(super) fn accounting_info(&self) -> StarryResult<(Option<&str>, bool)> {
++        let name = if self.file.is_some() {
++            None
++        } else {
++            Some(self.name.as_deref().ok_or(StarryError::InvalidInput)?)
++        };
++        Ok((name, self.shared))
++    }
++
+     pub(super) fn is_base_anonymous_named(&self, name: &str) -> bool {
+         self.file.is_none()
+             && !self.shared
+diff --git a/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs b/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs
+index 96fd263..7393366 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/backend/mod.rs
+@@ -1465,6 +1465,17 @@ impl MappingOperation {
+         MappingExecution::vma_descriptor(self, area_start)
+     }
+
++    /// Anonymous label (None for files) and sharing mode. Accounting needs
++    /// neither the file's current pathname nor an inode metadata query.
++    pub(super) fn accounting_info(&self) -> StarryResult<(Option<&str>, bool)> {
++        match &self.kind {
++            MappingOperationKind::Cow(b) => b.accounting_info(),
++            MappingOperationKind::Linear(b) => Ok((Some(""), b.is_shared())),
++            MappingOperationKind::Shared(_) => Ok((Some(""), true)),
++            MappingOperationKind::File(b) => Ok((None, b.is_shared_file_map())),
++        }
++    }
++
+     /// Returns the file information if this is a file-backed mapping, or `None` otherwise.
+     ///
+     /// The returned tuple contains the file name, offset, inode and whether the mapping is shared.
+diff --git a/os/StarryOS/kernel/src/mm/aspace/mod.rs b/os/StarryOS/kernel/src/mm/aspace/mod.rs
+index 0d260f7..2f2cfe3 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/mod.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/mod.rs
+@@ -2662,6 +2662,19 @@ impl AddrSpace {
+         Ok(self.vma_root.lookup_range(range))
+     }
+
++    /// Visit borrowed mapping metadata while the caller holds the MM guard.
++    /// Keep full path/inode inspection on the maps and smaps paths only.
++    pub(super) fn visit_vma_accounting(
++        &self,
++        mut visit: impl FnMut(&VmaSnapshot, Option<&str>, bool),
++    ) -> StarryResult<()> {
++        for entry in self.vma_root.iter_entries() {
++            let (anon_name, shared) = entry.operation().accounting_info()?;
++            visit(entry.snapshot(), anon_name, shared);
++        }
++        Ok(())
++    }
++
+     pub(crate) fn vma_inspection_records(&self) -> StarryResult<Vec<VmaInspectionRecord>> {
+         let mut records = Vec::new();
+         records
+@@ -4514,6 +4527,21 @@ impl AddrSpace {
+         Ok(populated)
+     }
+
++    /// Only a hint for a faultable copy after checking VMA permissions under
++    /// this same guard. A stale translation or a pending repair must go
++    /// through the regular fault path, even when the new PTE is writable.
++    pub(super) fn user_buffer_ready(
++        &self,
++        start: VirtAddr,
++        len: usize,
++        access: MappingFlags,
++    ) -> bool {
++        !self.mutation_gate.needs_repair()
++            && self.pending_tlb_obligations() == 0
++            && VirtAddrRange::try_from_start_size(start, len)
++                .is_some_and(|r| self.materialized_range_satisfies_access(r, access))
++    }
++
+     /// Returns whether every materialized leaf in `range` already permits the
+     /// requested user access.
+     ///
+diff --git a/os/StarryOS/kernel/src/mm/aspace/vma.rs b/os/StarryOS/kernel/src/mm/aspace/vma.rs
+index e06b4d7..ef5ee3f 100644
+--- a/os/StarryOS/kernel/src/mm/aspace/vma.rs
++++ b/os/StarryOS/kernel/src/mm/aspace/vma.rs
+@@ -388,6 +388,7 @@ pub type Vma = VmaSnapshot;
+ #[derive(Debug, Clone)]
+ pub(crate) struct VmaInspectionRecord {
+     pub range: VirtAddrRange,
++    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+     pub rights: MappingRights,
+     pub reported_rights: MappingRights,
+     pub file: MappingFileInfo,
+@@ -407,6 +408,7 @@ impl VmaInspectionRecord {
+         self.range.size()
+     }
+
++    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+     pub fn flags(&self) -> MappingRights {
+         self.rights
+     }
+@@ -715,6 +717,7 @@ impl VmaEntry {
+     pub(super) fn inspection_record(&self) -> StarryResult<VmaInspectionRecord> {
+         Ok(VmaInspectionRecord {
+             range: self.range(),
++            #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+             rights: self.rights(),
+             reported_rights: self.reported_rights(),
+             file: self.operation.file_info()?,
+diff --git a/os/StarryOS/kernel/src/mm/io.rs b/os/StarryOS/kernel/src/mm/io.rs
+index f2995c8..4cf2daf 100644
+--- a/os/StarryOS/kernel/src/mm/io.rs
++++ b/os/StarryOS/kernel/src/mm/io.rs
+@@ -2,10 +2,11 @@ use alloc::vec::Vec;
+ use core::mem::{self, MaybeUninit};
+
+ use ax_io::{IoError, IoResult, prelude::*};
++use ax_memory_addr::PAGE_SIZE_4K;
+ use bytemuck::{AnyBitPattern, NoUninit};
+ use starry_vm::VmError;
+
+-use super::{VmPtr, vm_read_slice, vm_write_slice};
++use super::{vm_read_slice, vm_write_slice};
+ use crate::{StarryError, StarryResult, task::UserTaskRef};
+
+ #[repr(C)]
+@@ -41,18 +42,30 @@ impl<'task> IoVectorBuf<'task> {
+         owned_iovs
+             .try_reserve_exact(iovcnt)
+             .map_err(|_| StarryError::NoMemory)?;
++        // Import through the next page boundary. Validate each group
++        // before touching another page so an invalid length still wins
++        // over a fault in later descriptors. An unaligned descriptor
++        // straddling the boundary must be read on its own.
+         let mut len = 0usize;
+-        for i in 0..iovcnt {
+-            let iov = iovs.wrapping_add(i).vm_read(task)?;
+-            if iov.iov_len < 0 {
+-                return Err(StarryError::InvalidInput);
++        while owned_iovs.len() < iovcnt {
++            let first = owned_iovs.len();
++            let base = iovs.wrapping_add(first);
++            let bytes = PAGE_SIZE_4K - (base.addr() & (PAGE_SIZE_4K - 1));
++            let count = (bytes / size_of::<IoVec>()).max(1).min(iovcnt - first);
++            vm_read_slice(task, base, &mut owned_iovs.spare_capacity_mut()[..count])?;
++            // SAFETY: the whole prefix was copied successfully into reserved
++            // storage. IoVec accepts every bit pattern, including unaligned
++            // user pointers. None of the pointers are dereferenced here.
++            unsafe { owned_iovs.set_len(first + count) };
++            for iov in &owned_iovs[first..] {
++                if iov.iov_len < 0 {
++                    return Err(StarryError::InvalidInput);
++                }
++                len = len
++                    .checked_add(iov.iov_len as usize)
++                    .filter(|len| *len <= isize::MAX as usize)
++                    .ok_or(StarryError::InvalidInput)?;
+             }
+-            let iov_len = iov.iov_len as usize;
+-            len = len
+-                .checked_add(iov_len)
+-                .filter(|len| *len <= isize::MAX as usize)
+-                .ok_or(StarryError::InvalidInput)?;
+-            owned_iovs.push(iov);
+         }
+         validate_len(len)?;
+         let aspace_pin = task.as_thread().proc_data.pin_aspace()?;
+@@ -66,6 +79,22 @@ impl<'task> IoVectorBuf<'task> {
+                 )?;
+             }
+         }
++        // Adjacent segments of the same page share access permissions.
++        // Never join across a page boundary, a hole, or an overlap: later
++        // segments may fault independently or alias the destination.
++        owned_iovs.retain(|iov| iov.iov_len != 0);
++        owned_iovs.dedup_by(|next, prev| {
++            let start = prev.iov_base.addr();
++            let size = prev.iov_len as usize + next.iov_len as usize;
++            if start + prev.iov_len as usize == next.iov_base.addr()
++                && size <= PAGE_SIZE_4K - (start & (PAGE_SIZE_4K - 1))
++            {
++                prev.iov_len = size as isize;
++                true
++            } else {
++                false
++            }
++        });
+         Ok(Self {
+             task,
+             iovs: owned_iovs,
+diff --git a/os/StarryOS/kernel/src/mm/stats.rs b/os/StarryOS/kernel/src/mm/stats.rs
+index 6795fe1..5b632ce 100644
+--- a/os/StarryOS/kernel/src/mm/stats.rs
++++ b/os/StarryOS/kernel/src/mm/stats.rs
+@@ -93,7 +93,7 @@ fn classify_vma(path: &str, flags: MappingFlags, start: VirtAddr, stack_top: usi
+ fn accumulate_vma(
+     stats: &mut ProcessMemStats,
+     pages: u64,
+-    path: &str,
++    anon_name: Option<&str>,
+     flags: MappingFlags,
+     range: VirtAddrRange,
+     shared: bool,
+@@ -106,12 +106,13 @@ fn accumulate_vma(
+         stats.shared_vss_pages += pages;
+     }
+
++    let path = anon_name.unwrap_or_default();
+     let class = classify_vma(path, flags, start, stack_top);
+     match class {
+         VmaClass::Stack => stats.stack_pages += pages,
+         VmaClass::Text => {
+             stats.text_pages += pages;
+-            if !path.is_empty() && !is_named_anon(path) {
++            if anon_name.is_none() || (!path.is_empty() && !is_named_anon(path)) {
+                 stats.exe_pages += pages;
+             }
+             let start = start.as_usize() as u64;
+@@ -137,27 +138,25 @@ impl ProcessMemStats {
+     ///
+     /// Current VSS / VMA breakdown comes from a VMA walk; VmPeak from
+     /// [`AddrSpace::vm_stat`]; resident RSS from the published MappingSlot set.
+-    /// Metadata and allocation errors are returned without fabricating an empty VMA set.
++    /// The walk borrows mapping labels and never performs filesystem I/O.
+     pub fn collect(aspace: &AddrSpace) -> crate::StarryResult<Self> {
+         let mut stats = Self::default();
+         let stack_top = aspace.stack_top().as_usize();
+-        for area in aspace.vma_inspection_records()? {
+-            let pages = (area.size() / PAGE_SIZE_4K) as u64;
+-            let flags = area.flags();
+-            let file_info = area.file_info();
++        aspace.visit_vma_accounting(|area, anon_name, shared| {
++            let pages = (area.range.size() / PAGE_SIZE_4K) as u64;
+             accumulate_vma(
+                 &mut stats,
+                 pages,
+-                &file_info.path,
+-                flags,
+-                VirtAddrRange::new(area.start(), area.end()),
+-                file_info.shared,
++                anon_name,
++                area.rights,
++                area.range,
++                shared,
+                 stack_top,
+             );
+-            if area.is_locked() {
++            if area.lock_mode.is_locked() {
+                 stats.locked_pages = stats.locked_pages.saturating_add(pages);
+             }
+-        }
++        })?;
+         let resident = aspace.resident_page_counts();
+         stats.rss_anon_pages = resident.anon;
+         stats.rss_file_pages = resident.file;
+@@ -255,7 +254,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
+         accumulate_vma(
+             &mut stats,
+             2,
+-            "/bin/app",
++            None,
+             MappingFlags::READ | MappingFlags::EXECUTE,
+             VirtAddrRange::new(VirtAddr::from(0x4000), VirtAddr::from(0x6000)),
+             true,
+@@ -265,7 +264,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
+         accumulate_vma(
+             &mut stats,
+             1,
+-            "/lib/libc.so",
++            None,
+             MappingFlags::READ | MappingFlags::EXECUTE,
+             VirtAddrRange::new(VirtAddr::from(0x1000), VirtAddr::from(0x2000)),
+             false,
+@@ -285,7 +284,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
+         accumulate_vma(
+             &mut stats,
+             1,
+-            "",
++            Some(""),
+             MappingFlags::READ | MappingFlags::EXECUTE,
+             VirtAddrRange::new(VirtAddr::from(0x1000), VirtAddr::from(0x2000)),
+             false,
+@@ -300,7 +299,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
+         accumulate_vma(
+             &mut stats,
+             4,
+-            "",
++            Some(""),
+             MappingFlags::READ | MappingFlags::WRITE,
+             VirtAddrRange::new(
+                 VirtAddr::from(stack_start + PAGE_SIZE_4K),
+@@ -375,7 +374,7 @@ mod tests {
+         accumulate_vma(
+             &mut stats,
+             4,
+-            STACK_VMA_NAME,
++            Some(STACK_VMA_NAME),
+             MappingFlags::READ | MappingFlags::WRITE,
+             VirtAddrRange::new(
+                 VirtAddr::from(crate::config::USER_STACK_TOP_MAX - crate::config::USER_STACK_SIZE),
+@@ -387,7 +386,7 @@ mod tests {
+         accumulate_vma(
+             &mut stats,
+             2,
+-            "/bin/app",
++            None,
+             MappingFlags::READ | MappingFlags::EXECUTE,
+             VirtAddrRange::new(VirtAddr::from(0x1000), VirtAddr::from(0x3000)),
+             false,
+@@ -396,7 +395,7 @@ mod tests {
+         accumulate_vma(
+             &mut stats,
+             3,
+-            HEAP_VMA_NAME,
++            Some(HEAP_VMA_NAME),
+             MappingFlags::READ | MappingFlags::WRITE,
+             VirtAddrRange::new(
+                 VirtAddr::from(crate::config::USER_HEAP_BASE),
+diff --git a/os/StarryOS/kernel/src/syscall/fs/mod.rs b/os/StarryOS/kernel/src/syscall/fs/mod.rs
+index 7343dd9..147ef11 100644
+--- a/os/StarryOS/kernel/src/syscall/fs/mod.rs
++++ b/os/StarryOS/kernel/src/syscall/fs/mod.rs
+@@ -43,10 +43,7 @@ pub use self::{
+     inotify::*,
+     io::*,
+     io_uring::*,
+-    lock::{
+-        release_flock_lock, release_inode_posix_locks, release_pid_flock_locks, release_pid_locks,
+-        wake_flock_waiters, wake_lock_waiters,
+-    },
++    lock::{release_inode_posix_locks, release_pid_locks, wake_flock_waiters, wake_lock_waiters},
+     memfd::*,
+     mount::*,
+     pidfd::*,
+diff --git a/os/StarryOS/kernel/src/task/ops.rs b/os/StarryOS/kernel/src/task/ops.rs
+index 28f5d40..264af6f 100644
+--- a/os/StarryOS/kernel/src/task/ops.rs
++++ b/os/StarryOS/kernel/src/task/ops.rs
+@@ -564,6 +564,8 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
+     // A thread may own a private fd table after unshare(CLONE_FILES) or
+     // close_range(CLOSE_RANGE_UNSHARE). Release it when that thread exits;
+     // shared tables remain alive until their final sharer exits.
++    // Release flock at last close, even if the process that acquired it
++    // exited earlier and another process inherited the open description.
+     crate::file::close_all_fds();
+
+     // Linux exit_fs() precedes zombie publication. A retained runtime task
+@@ -642,7 +644,6 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
+         // record in FCNTL_LOCKS and block all later acquirers.
+         let process_identity_id = process.identity().id();
+         crate::syscall::release_pid_locks(process_identity_id);
+-        crate::syscall::release_pid_flock_locks(process_identity_id);
+
+         // PID namespace init owns the only namespace-shutdown transaction.
+         // Global init's last-thread exit was rejected above. Close child publication before SIGKILL is
+diff --git a/os/StarryOS/kernel/src/task/stat.rs b/os/StarryOS/kernel/src/task/stat.rs
+index 4b7676c..770bd24 100644
+--- a/os/StarryOS/kernel/src/task/stat.rs
++++ b/os/StarryOS/kernel/src/task/stat.rs
+@@ -77,7 +77,10 @@ impl TaskStat {
+
+         let pid = proc.pid();
+         let comm = task.name();
+-        let comm = comm[..comm.len().min(16)].to_owned();
++        let mut end = comm.len().min(16);
++        while !comm.is_char_boundary(end) {
++            end -= 1;
++        }
+         let state = match task.state() {
+             ThreadState::Running | ThreadState::Waking => 'R',
+             ThreadState::Parking | ThreadState::Blocked => 'S',
+@@ -103,7 +106,7 @@ impl TaskStat {
+
+         Ok(Self {
+             pid: pid.get(),
+-            comm: comm.to_owned(),
++            comm: comm[..end].to_owned(),
+             state,
+             ppid,
+             pgrp: pgrp.get(),
+diff --git a/os/arceos/modules/axruntime/src/thread/resources.rs b/os/arceos/modules/axruntime/src/thread/resources.rs
+index 41a7914..7508410 100644
+--- a/os/arceos/modules/axruntime/src/thread/resources.rs
++++ b/os/arceos/modules/axruntime/src/thread/resources.rs
+@@ -45,9 +45,9 @@ pub(super) struct VirtualStackLayout {
+ }
+
+ #[cfg(all(feature = "paging", feature = "smp"))]
+-const CACHED_VIRTUAL_STACK_COUNT: usize = crate::CPU_CAPACITY * 2;
++const CACHED_VIRTUAL_STACK_COUNT: usize = crate::CPU_CAPACITY * 2 + 2;
+ #[cfg(all(feature = "paging", not(feature = "smp")))]
+-const CACHED_VIRTUAL_STACK_COUNT: usize = 2;
++const CACHED_VIRTUAL_STACK_COUNT: usize = 4;
+
+ #[cfg(feature = "paging")]
+ static CACHED_VIRTUAL_STACKS: [AtomicPtr<RuntimeStack>; CACHED_VIRTUAL_STACK_COUNT] =
+@@ -55,9 +55,12 @@ static CACHED_VIRTUAL_STACKS: [AtomicPtr<RuntimeStack>; CACHED_VIRTUAL_STACK_COU
+
+ #[cfg(feature = "paging")]
+ fn cached_virtual_stack_limit() -> usize {
++    // Short process trees return several stacks together even on one
++    // CPU. Keep two extra slots per machine, still drained under pressure.
+     ax_hal::cpu_num()
+         .max(1)
+         .saturating_mul(2)
++        .saturating_add(2)
+         .min(CACHED_VIRTUAL_STACK_COUNT)
+ }
+
+@@ -133,7 +136,7 @@ fn take_cached_virtual_stack(layout: VirtualStackLayout) -> Option<Box<RuntimeSt
+         // SAFETY: the scheduler finished executing on this stack before it
+         // entered the cache. Its live allocation covers the entire usable
+         // range, which is cleared before another context receives the handle.
+-        unsafe { ptr::write_bytes(usable_start as *mut u8, 0, cached_layout.usable_size) };
++        unsafe { clear_cached_stack(usable_start as *mut u8, cached_layout.usable_size) };
+         if let Some(eviction) = eviction {
+             release_runtime_stack(*eviction);
+         }
+@@ -145,6 +148,33 @@ fn take_cached_virtual_stack(layout: VirtualStackLayout) -> Option<Box<RuntimeSt
+     None
+ }
+
++/// # Safety
++/// The caller exclusively owns a writable page-aligned stack of `len` bytes.
++#[cfg(feature = "paging")]
++unsafe fn clear_cached_stack(base: *mut u8, len: usize) {
++    // Keep full scrubbing on reuse. The two scalar targets have no
++    // guaranteed vector or cache-block zero extension. Emit a bounded
++    // straight-line run of stores instead of a generic alignment/tail loop.
++    #[cfg(any(target_arch = "riscv64", target_arch = "loongarch64"))]
++    if len.is_multiple_of(512) {
++        let mut offset = 0;
++        while offset < len {
++            // SAFETY: each block covers exactly 512 bytes within the usable
++            // stack. Volatile stores keep the scrub from folding into memset.
++            unsafe {
++                let words = base.add(offset).cast::<u64>();
++                for i in 0..64 {
++                    words.add(i).write_volatile(0);
++                }
++            }
++            offset += 512;
++        }
++        return;
++    }
++    // SAFETY: the caller guarantees writability for the full usable stack.
++    unsafe { ptr::write_bytes(base, 0, len) };
++}
++
+ #[cfg(kernel_tls)]
+ struct RuntimeTls {
+     area: ax_hal::tls::TlsArea,

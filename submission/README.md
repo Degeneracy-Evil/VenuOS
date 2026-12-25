@@ -18,9 +18,12 @@
   根目录 `kernel-rv` 和 `kernel-la`，随后用 `submission/patch-elf.py` 修正
   QEMU 直接启动所需的物理加载地址与入口。不再经过 `cargo xtask`（旧 Cargo 不支持
   `-Z json-target-spec`，且可避免编译 xtask/axbuild/ostool 的大量 2026 依赖）。
-  同时导出 `CARGO_PROFILE_RELEASE_LTO=false`、
-  `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`、`CARGO_PROFILE_RELEASE_DEBUG=0`，
-  控制峰值内存与链接耗时。
+  默认使用 `CARGO_PROFILE_RELEASE_LTO=fat`、
+  `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1`、`CARGO_PROFILE_RELEASE_DEBUG=0`。
+  从较早的 main 同步时，按内核清单是否提供 Minshall 特性选择网络开关。
+- `submission/ltp-runner/` 由同一 Rust 工具链和目标描述构建，仅依赖 core。
+  Makefile 用 `VENUOS_LTP_RUNNER` 向内核构建脚本传递客体 ELF 的位置。独立构建
+  内核时如未提供此变量，仍能用原来的 BusyBox 包装脚本启动。
 - `submission/cargo-config.toml`：提交构建专用 Cargo 配置（可见副本，评测 clone
   过滤隐藏目录后由 `Makefile` 复制到 `.cargo/config.toml`）。包含
   `incompatible-rust-versions = "fallback"` 以及两个目标的 release rustflags：
@@ -29,11 +32,10 @@
   `-Zcrate-attr=feature(atomic_try_update)`。
 - `submission/old_toolchain.patch`：相对主分支源码的旧工具链兼容补丁，由
   `sync_submission.py` 在同步后应用。
-- `submission/branch.patch`：当前覆盖内核 `entry.rs`、`syscall/fs/lock.rs`、
-  挂载与 cgroup v1 相关的 7 个内核文件、3 个 VFS 文件和 5 个 `platforms/someboot` 文件。同步时
-  在 `old_toolchain.patch` 之后应用。PCI、根文件系统挂载和 virtio-blk flush 的
-  通用修复已经 upstream 到 `main`，不再需要从本补丁重放。修改这些文件后必须更新
-  本补丁，具体做法见 [MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)。
+- `submission/branch.patch` 在 `old_toolchain.patch` 之后应用，包含运行器、
+  挂载和 cgroup v1、文件锁、进程统计、调度、I/O 与部分内存管理优化以及
+  QEMU 直启兼容。icount 分支独有的内存管理实现与 main 有差异，重放范围和
+  限制见 [MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)。
 - `submission/Cargo.lock`：与当前提交树兼容的锁定文件（`printf-compat 0.2.1`、
   `lwprintf-rs 0.3.2`、本地 patch 的 `kbpf-basic` 等）；同步时直接复制为根
   `Cargo.lock`，不再使用主分支的新版本锁文件。
@@ -102,12 +104,18 @@
   设置 `LTPROOT`，同时修正镜像中 `basic/run-all.sh` 缺少执行位的问题。测试覆盖
   镜像中全部 12 个测试组（含 `unixbench` 和 `LTP`）。普通测试组超时 600s、
   lmbench 1800s、unixbench 900s；
-  LTP 每个用例 8s 后先发 SIGTERM、12s 后 SIGKILL，由独立 session 中的包装
-  shell 启动（镜像会把 `testcases/bin` 下的辅助程序也直接执行，部分辅助程序
-  缺少参数时会用 `kill(0, ...)` 误杀测试 runner 的进程组；包装 shell 让用例本身
-  不是 session leader，仍可正常调用 `setsid`/`setpgid`），整组 1200s。
-  镜像平铺、无参数启动的 6 个 cgroup 回归辅助脚本额外在 1 秒后接收 USR1，
-  两个常驻辅助程序接收 TERM。包装脚本保留实际退出码，父测试自行启动的工作进程
+  LTP 整组 1200s。单例由单独 session 中的监督进程启动，8s 后向用例发送
+  SIGTERM、12s 后发送 SIGKILL。用例保留调用 setsid 和 setpgid 的能力。
+  原生监督进程使用单调时钟和 pidfd 等待，取不到 pidfd 时轮询 wait4，按
+  wait 状态返回退出码。无解释器声明的可执行文本在 ENOEXEC 时交给 /bin/sh。
+  监督进程用 PR_SET_CHILD_SUBREAPER 接管孤儿。正常退出后最多等 100ms
+  收齐子进程输出，且不超过原 TERM 时点。异常清理后再限时回收僵尸进程。
+  普通 /bin/sh 脚本继续用 BusyBox ash。辅助脚本和缺少监督程序时走 shell 路径。
+  仅在平铺、无参数启动时，6 个 cgroup 回归辅助脚本在 1 秒后接收 USR1，
+  两个 cgroup 常驻程序、`fork_exec_loop`、`cpuhotplug_do_disk_write_loop`、
+  `cpuhotplug_do_spin_loop`、`fs_racer_dir_test.sh` 和 `fs_racer_file_list.sh`
+  在 1 秒后接收 TERM。后两者使用独立工作目录，避免递归遍历根目录。
+  包装脚本保留实际退出码，父测试自行启动的工作进程
   仍由父测试控制。清理时核对 session 并限次复查残留进程，从子挂载开始卸载
   `/tmp` 下的测试挂载，再释放 loop 设备，确认临时目录下没有挂载后才递归删除。
   组超时后额外等待 20s 让孤儿清理完成，避免 1G 内存下 LTP 用例泄漏

@@ -51,7 +51,7 @@ upstream 到 `main`，或者把它加入 `submission/branch.patch`；否则下�
   复制为 `kernel-rv`/`kernel-la`，再由 `submission/patch-elf.py` 修正加载地址。
   它不再经过 `cargo xtask`，避免 xtask 的 2026 依赖和 `-Z json-target-spec`
   等旧工具链不支持的特性。
-- 为控制内存和链接时间，release LTO 关闭、codegen-units 设为 16、关闭调试信息。
+- 提交构建默认启用 fat LTO、codegen-units 设为 1、关闭调试信息。
   根 `Cargo.toml` 的 members 由脚本重写，`rust-toolchain.toml` 固定为镜像预装的
   `nightly-2025-05-20`，并只请求 `rust-src` 组件。
 
@@ -111,8 +111,11 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 - 设置 LTP 的 `PATH` 和 `LTPROOT`，修正测试脚本缺少执行位的问题；
 - 普通测试组 600s、lmbench 1800s、unixbench 900s；
 - LTP 每用例 8s 发 SIGTERM、12s 发 SIGKILL，用例在独立 session 中运行，避免
-  辅助程序的 `kill(0, ...)` 误杀测试 runner。平铺、无参数启动的 cgroup 常驻
-  辅助程序在 1 秒后接收 USR1 或 TERM，保留实际返回值，父测试内部计时保持原样。
+  辅助程序的 `kill(0, ...)` 误杀测试 runner。Makefile 编译并嵌入
+  `submission/ltp-runner`，保留 BusyBox 回退。监督进程接管孤儿，在原 TERM
+  时点前留至多 100ms 收尾，清理后回收僵尸。平铺、无参数启动的 cgroup、
+  CPU 热插拔、文件系统和 fork 常驻辅助程序在 1 秒后接收 USR1 或 TERM。
+  具体名单见 README，保留实际返回值，父测试内部计时保持原样。
   清理时按 session 限次复查子进程，逆序卸载 `/tmp` 挂载，再释放 loop 设备并
   检查临时目录是否仍有挂载，避免穿过挂载点递归删除。超时后补发组结束标记。
 - 每套 libc 的 LTP 分组上限为 1200 秒。每组使用一个 awk 进程精简输出。保留
@@ -133,31 +136,21 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 
 ## 3. branch.patch 覆盖的文件
 
-在 PCI、根挂载和 virtio-blk flush 修复 upstream 到 `main` 之后，当前
-`branch.patch` 涉及以下 17 个文件，其中 cgroup_v1.rs 为新增文件。
+以 `61cd04f0` 为上游基线，在旧工具链补丁之后重放。当前补丁含 41 个文件，
+涵盖比赛运行器、锁、共享挂载、cgroup v1、proc、短用户缓冲区检查、页表退役、
+栈复用、wait4、唤醒、定时器、向量 I/O、块缓存和 someboot。用以下命令查看精确清单。
 
-```text
-os/StarryOS/kernel/src/entry.rs
-os/StarryOS/kernel/src/syscall/fs/lock.rs
-platforms/someboot/src/arch/loongarch64/entry.rs
-platforms/someboot/src/arch/loongarch64/mod.rs
-platforms/someboot/src/efi_stub/loongarch64/mod.rs
-platforms/someboot/src/efi_stub/mod.rs
-platforms/someboot/src/fdt/mod.rs
-fs/axfs-ng-vfs/src/mount/mod.rs
-fs/axfs-ng-vfs/src/mount/propagation.rs
-fs/axfs-ng-vfs/src/mount/unmount.rs
-os/StarryOS/kernel/src/pseudofs/cgroup_v1.rs
-os/StarryOS/kernel/src/pseudofs/mod.rs
-os/StarryOS/kernel/src/pseudofs/proc.rs
-os/StarryOS/kernel/src/pseudofs/proc_mountinfo.rs
-os/StarryOS/kernel/src/syscall/fs/mount.rs
-os/StarryOS/kernel/src/syscall/task/clone.rs
-os/StarryOS/kernel/src/task/thread.rs
+```sh
+git apply --stat submission/branch.patch
 ```
 
-比赛测试运行器和 QEMU 直启兼容只依赖这份补丁；如果以后新增比赛专属的上游源码
-改动，按第 5 节重新生成并更新这里的文件列表。
+**同步范围。** `submission-icount` 含有旧 main 缺少的内存管理基础改动。
+本轮涉及的 fork 父页保护记录、子页表回滚、批量读缺页、反向映射队列和内核
+memcpy 依赖这些基础代码，保存在 icount 提交历史中。旧 main 的 loop 设备
+解绑和缓存接口也不同，延迟解绑时的缓存回收改动仅在 icount 上生效。
+直接从旧 main 重建快照会
+失去这些优化及其他 icount 专属改动。请先在临时副本核对差异，并在更新上游
+时移植对应提交。当前送测应直接使用已验证的 icount 工作树。
 
 ## 4. 从 main 更新到 submission 的流程
 
@@ -236,54 +229,31 @@ git commit -m "docs(submission): record evaluation result"
 
 ## 5. 重新生成 branch.patch
 
-如果在 `submission` 上改了 `main` 的普通源码并希望保留，先提交这些改动，再按下面
-步骤生成 `branch.patch`。思路是：在临时 worktree 中构造“最新 main + 旧工具链
-补丁”的基线。挂载与 cgroup 相关的上游文件只重放补丁中的改动。两分支的
-proc、clone 和 v2 控制器接口有差异。当前补丁按 main 的可用控制器生成表格，
-main 暂无 v2 的 controller_count，未挂载 v1 时按根组计数。若修改这些上游文件，
-请在下面 git apply 之后、生成差异之前补上增量并核对依赖。
+先在独立工作树应用旧工具链补丁，将结果作为索引基线。再重放现有分支补丁，
+以保留已有的跨版本适配。若有新增变更，在临时工作树移植对应增量，核对依赖后
+生成补丁。不要整文件覆盖 main 的 proc、clone、内存管理或控制器代码。
+例如旧 main 没有 v2 的 controller_count，需要按可用控制器生成表格。
 
 ```sh
 repo=$(git rev-parse --show-toplevel)
 tmp=$(mktemp -d)
 git worktree add --detach "$tmp" main
-
 (
+    set -e
     cd "$tmp"
     git apply --whitespace=nowarn "$repo/submission/old_toolchain.patch"
     git add -A
-    git -c user.name=submission-sync -c user.email=sync@localhost \
-        commit -qm 'temporary sync base'
-
-    paths=(
-        os/StarryOS/kernel/src/entry.rs
-        os/StarryOS/kernel/src/syscall/fs/lock.rs
-        platforms/someboot/src/arch/loongarch64/entry.rs
-        platforms/someboot/src/arch/loongarch64/mod.rs
-        platforms/someboot/src/efi_stub/loongarch64/mod.rs
-        platforms/someboot/src/efi_stub/mod.rs
-        platforms/someboot/src/fdt/mod.rs
-    )
-    for p in "${paths[@]}"; do
-        mkdir -p "$(dirname "$p")"
-        git -C "$repo" show "HEAD:$p" > "$p"
-    done
-    k=os/StarryOS/kernel/src
-    git apply --include='fs/axfs-ng-vfs/src/mount/*' --include="$k/pseudofs/*" \
-        --include="$k/syscall/fs/mount.rs" --include="$k/syscall/task/clone.rs" \
-        --include="$k/task/thread.rs" "$repo/submission/branch.patch" || exit 1
-    git -C "$repo" show "HEAD:$k/pseudofs/cgroup_v1.rs" > "$k/pseudofs/cgroup_v1.rs"
-    git add -N "$k/pseudofs/cgroup_v1.rs"
-    git diff --binary > "$repo/submission/branch.patch"
+    git apply --whitespace=nowarn "$repo/submission/branch.patch"
+    # 在此移植新增改动，并为新增源码执行 git add -N
+    git add -N os/StarryOS/kernel/src/pseudofs/cgroup_v1.rs
+    git diff --binary > "$tmp.patch"
+    git apply --reverse --check "$tmp.patch"
 )
-
-git worktree remove --force "$tmp"
 ```
 
-生成后检查 `git diff -- submission/branch.patch`，然后在干净的工作树上重新运行
-同步脚本验证补丁可应用。若第 4.1 节的同步因 `main` 更新而冲突，也可以先在临时
-worktree 中应用旧补丁后用 `git apply --3way branch.patch` 手工解决，再把解决后的
-文件写回对应路径，按上面的方法重新生成补丁。
+检查临时补丁与仓库补丁的差异。在独立副本替换 `submission/branch.patch` 并
+运行同步脚本，确认两个目标都能完成 `make all`，再将审核后的补丁带回分支。
+未保存的移植工作应先保留再移除临时工作树。
 
 ## 6. 维护清单
 
