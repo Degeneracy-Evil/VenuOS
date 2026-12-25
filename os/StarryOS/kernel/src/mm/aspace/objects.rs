@@ -1,6 +1,6 @@
 //! Typed page ownership and reverse-mapping records.
 
-use alloc::{boxed::Box, sync::Arc, vec::Vec};
+use alloc::{boxed::Box, collections::VecDeque, sync::Arc, vec::Vec};
 use core::{
     any::Any,
     fmt,
@@ -270,7 +270,10 @@ struct RmapEntries {
     inline: Option<MappingSlotKey>,
     /// Sorted overflow keys for shared pages; invariant: `inline.is_none()`
     /// implies `extra.is_empty()`.
-    extra: Vec<MappingSlotKey>,
+    /// Fork commonly adds keys in ascending order and exits remove them
+    /// near the front. Move the shorter side instead of shifting all the
+    /// remaining sharers under the IRQ-saving lock.
+    extra: VecDeque<MappingSlotKey>,
     /// Capacity owned by prepared transactions, not yet installed mappings.
     reserved: usize,
 }
@@ -304,6 +307,8 @@ impl RmapEntries {
         if self.inline.is_none() {
             debug_assert!(self.extra.is_empty());
             self.inline = Some(key);
+        } else if self.extra.back().is_none_or(|tail| *tail < key) {
+            self.extra.push_back(key);
         } else {
             let pos = self
                 .extra
@@ -316,7 +321,11 @@ impl RmapEntries {
     #[inline]
     fn remove_existing(&mut self, key: &MappingSlotKey) -> bool {
         if self.inline.as_ref() == Some(key) {
-            self.inline = self.extra.pop();
+            self.inline = self.extra.pop_back();
+            return true;
+        }
+        if self.extra.front() == Some(key) {
+            self.extra.pop_front();
             return true;
         }
         if let Ok(pos) = self.extra.binary_search(key) {
@@ -342,7 +351,7 @@ pub struct MappingSlotKey {
 pub(crate) struct MappingGraphReservation<'a> {
     owner: &'a RmapSet,
     additional: usize,
-    displaced: Vec<MappingSlotKey>,
+    displaced: VecDeque<MappingSlotKey>,
 }
 
 impl Drop for MappingGraphReservation<'_> {
@@ -368,7 +377,7 @@ impl RmapSet {
         &self,
         additional: usize,
     ) -> Result<MappingGraphReservation<'_>, MappingGraphError> {
-        let mut replacement = Vec::new();
+        let mut replacement = VecDeque::new();
         loop {
             let mut entries = self.entries.lock_irqsave();
             let reserved = entries
@@ -392,7 +401,7 @@ impl RmapSet {
                     continue;
                 }
                 replacement.clear();
-                replacement.extend_from_slice(&entries.extra);
+                replacement.extend(entries.extra.iter().copied());
                 core::mem::swap(&mut entries.extra, &mut replacement);
             }
             entries.reserved = reserved;
@@ -489,7 +498,9 @@ impl RmapSet {
             if let Some(first) = entries.inline {
                 snapshot.push(first);
             }
-            snapshot.extend_from_slice(&entries.extra);
+            let (left, right) = entries.extra.as_slices();
+            snapshot.extend_from_slice(left);
+            snapshot.extend_from_slice(right);
             return Ok(snapshot);
         }
     }
@@ -793,7 +804,7 @@ impl PageObject {
             return Ok(MappingGraphReservation {
                 owner: &self.rmap,
                 additional: 0,
-                displaced: Vec::new(),
+                displaced: VecDeque::new(),
             });
         }
         self.rmap
@@ -1462,6 +1473,40 @@ mod tests {
     fn record_release(_paddr: PhysAddr, bytes: usize) {
         assert_eq!(bytes, PAGE_SIZE_4K * 4);
         RELEASES.fetch_add(1, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn wrapped_rmap_stays_sorted_across_replacement_and_inline_promotion() {
+        let set = RmapSet::default();
+        let space_id = AddressSpaceId::allocate();
+        let key = |page: usize| MappingSlotKey {
+            space_id,
+            va: VirtAddr::from_usize(page * PAGE_SIZE_4K),
+        };
+        let insert = |key| {
+            if !set.try_insert_without_alloc(key).unwrap() {
+                let mut reservation = set.prepare_replace(1).unwrap();
+                set.replace_reserved(&[], &[key], &mut reservation).unwrap();
+            }
+        };
+        for i in 1..=9 {
+            insert(key(i));
+        }
+        for i in 2..=6 {
+            set.remove_single(&key(i)).unwrap();
+        }
+        for i in 10..=14 {
+            insert(key(i));
+        }
+        let expected = [1, 7, 8, 9, 10, 11, 12, 13, 14].map(key);
+        assert_eq!(set.snapshot(), expected);
+        // Force a larger backing store while both slices are populated.
+        drop(set.prepare_replace(32).unwrap());
+        assert_eq!(set.snapshot(), expected);
+        set.remove_single(&key(1)).unwrap();
+        insert(key(6));
+        set.remove_single(&key(10)).unwrap();
+        assert_eq!(set.snapshot(), [14, 6, 7, 8, 9, 11, 12, 13].map(key));
     }
 
     #[test]
