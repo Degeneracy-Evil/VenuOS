@@ -3,8 +3,8 @@ SHELL := /bin/sh
 .NOTPARALLEL:
 .PHONY: all kernel-rv kernel-la clean
 
-export CARGO_PROFILE_RELEASE_LTO ?= false
-export CARGO_PROFILE_RELEASE_CODEGEN_UNITS ?= 16
+export CARGO_PROFILE_RELEASE_LTO ?= fat
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS ?= 1
 export CARGO_PROFILE_RELEASE_DEBUG ?= 0
 
 RV_TARGET := riscv64gc-unknown-none-elf
