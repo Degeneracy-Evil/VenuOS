@@ -525,27 +525,17 @@ where
         if level == 1 {
             return;
         }
-        for i in (0..self.len()).rev() {
-            let entry_info = {
-                let entries = self.as_slice();
-                if i < entries.len() {
-                    let entry = entries[i];
-                    (
-                        entry.present(),
-                        entry.huge(level > 1),
-                        entry.paddr(level > 1),
-                    )
-                } else {
-                    (false, false, crate::PhysAddr::from_usize(0))
-                }
-            };
-            let (is_valid, is_huge, paddr) = entry_info;
-            if !is_valid || is_huge {
+        // A quiescent directory is exclusively owned. Translate its frame
+        // once and only decode the address of actual child tables. Preserve
+        // reverse, child-first retirement and the release callback order.
+        let allocator = self.allocator.clone();
+        for entry in self.as_slice_mut().iter_mut().rev() {
+            if entry.unused() || !entry.present() || entry.huge(true) {
                 continue;
             }
-            let mut child_frame = Frame::<T, A>::from_paddr(paddr, self.allocator.clone());
-            child_frame.detach_recursive(level - 1, release);
-            self.as_slice_mut()[i].clear();
+            let mut child = Frame::<T, A>::from_paddr(entry.paddr(true), allocator.clone());
+            child.detach_recursive(level - 1, release);
+            entry.clear();
         }
     }
 

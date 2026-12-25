@@ -52,6 +52,11 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
             }
             copied = prefix + run::<usize>(dst.add(prefix), src.add(prefix), len - prefix);
         }
+        // Nested records frequently differ by a 32-bit tag or padding.
+        // A whole byte loop is expensive on strict-alignment targets.
+        if len - copied >= 4 && (dst.addr() | src.addr() | copied) & 3 == 0 {
+            copied += run::<u32>(dst.add(copied), src.add(copied), len - copied);
+        }
         if copied < len {
             run::<u8>(dst.add(copied), src.add(copied), len - copied);
         }

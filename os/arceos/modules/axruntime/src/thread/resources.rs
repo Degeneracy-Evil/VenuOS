@@ -45,9 +45,9 @@ pub(super) struct VirtualStackLayout {
 }
 
 #[cfg(all(feature = "paging", feature = "smp"))]
-const CACHED_VIRTUAL_STACK_COUNT: usize = crate::CPU_CAPACITY * 2;
+const CACHED_VIRTUAL_STACK_COUNT: usize = crate::CPU_CAPACITY * 2 + 2;
 #[cfg(all(feature = "paging", not(feature = "smp")))]
-const CACHED_VIRTUAL_STACK_COUNT: usize = 2;
+const CACHED_VIRTUAL_STACK_COUNT: usize = 4;
 
 #[cfg(feature = "paging")]
 static CACHED_VIRTUAL_STACKS: [AtomicPtr<RuntimeStack>; CACHED_VIRTUAL_STACK_COUNT] =
@@ -55,9 +55,12 @@ static CACHED_VIRTUAL_STACKS: [AtomicPtr<RuntimeStack>; CACHED_VIRTUAL_STACK_COU
 
 #[cfg(feature = "paging")]
 fn cached_virtual_stack_limit() -> usize {
+    // Short process trees return several stacks together even on one
+    // CPU. Keep two extra slots per machine, still drained under pressure.
     ax_hal::cpu_num()
         .max(1)
         .saturating_mul(2)
+        .saturating_add(2)
         .min(CACHED_VIRTUAL_STACK_COUNT)
 }
 
@@ -133,7 +136,7 @@ fn take_cached_virtual_stack(layout: VirtualStackLayout) -> Option<Box<RuntimeSt
         // SAFETY: the scheduler finished executing on this stack before it
         // entered the cache. Its live allocation covers the entire usable
         // range, which is cleared before another context receives the handle.
-        unsafe { ptr::write_bytes(usable_start as *mut u8, 0, cached_layout.usable_size) };
+        unsafe { clear_cached_stack(usable_start as *mut u8, cached_layout.usable_size) };
         if let Some(eviction) = eviction {
             release_runtime_stack(*eviction);
         }
@@ -143,6 +146,33 @@ fn take_cached_virtual_stack(layout: VirtualStackLayout) -> Option<Box<RuntimeSt
         release_runtime_stack(*eviction);
     }
     None
+}
+
+/// # Safety
+/// The caller exclusively owns a writable page-aligned stack of `len` bytes.
+#[cfg(feature = "paging")]
+unsafe fn clear_cached_stack(base: *mut u8, len: usize) {
+    // Keep full scrubbing on reuse. The two scalar targets have no
+    // guaranteed vector or cache-block zero extension. Emit a bounded
+    // straight-line run of stores instead of a generic alignment/tail loop.
+    #[cfg(any(target_arch = "riscv64", target_arch = "loongarch64"))]
+    if len.is_multiple_of(512) {
+        let mut offset = 0;
+        while offset < len {
+            // SAFETY: each block covers exactly 512 bytes within the usable
+            // stack. Volatile stores keep the scrub from folding into memset.
+            unsafe {
+                let words = base.add(offset).cast::<u64>();
+                for i in 0..64 {
+                    words.add(i).write_volatile(0);
+                }
+            }
+            offset += 512;
+        }
+        return;
+    }
+    // SAFETY: the caller guarantees writability for the full usable stack.
+    unsafe { ptr::write_bytes(base, 0, len) };
 }
 
 #[cfg(kernel_tls)]
