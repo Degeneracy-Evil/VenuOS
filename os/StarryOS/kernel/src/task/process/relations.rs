@@ -76,6 +76,12 @@ impl ChildRelations {
         self.entries.get(pid).cloned()
     }
 
+    /// Pin one candidate without allocating a snapshot. Taking the tail
+    /// also avoids shifting the remaining relations when it is reaped.
+    pub(crate) fn last_child(&self) -> Option<Arc<Process>> {
+        self.entries.values().next_back().cloned()
+    }
+
     fn contains_process(&self, pid: Pid, process: &Arc<Process>) -> bool {
         self.entries
             .get(pid)
@@ -676,7 +682,7 @@ impl<V> RelationMap<V> {
         self.entries.iter().map(|(pid, _)| *pid)
     }
 
-    fn values(&self) -> impl Iterator<Item = &V> {
+    fn values(&self) -> impl DoubleEndedIterator<Item = &V> {
         self.entries.iter().map(|(_, value)| value)
     }
 

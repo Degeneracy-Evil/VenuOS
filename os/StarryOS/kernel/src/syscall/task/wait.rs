@@ -430,18 +430,49 @@ pub fn sys_wait4(
         ),
     };
 
+    let filter = WaitChildFilter::from_waitpid_options(&options);
     let candidate_scan = WaitCandidateScan::new(|| {
         waitable_processes(
             proc,
             &target,
             proc.identity().id(),
             thr.tid_number(),
-            WaitChildFilter::from_waitpid_options(&options),
+            filter,
         )
     });
 
     let proc_data = curr.as_thread().proc_data.clone();
+    let consume = |child: &Arc<Process>, child_exit_code: i32| -> StarryResult<Option<isize>> {
+        // Copy status before claiming the unique reap transition. A failed
+        // user write leaves the zombie available for a later retry.
+        if let Some(exit_code) = exit_code.nullable() {
+            exit_code.vm_write(current, child_exit_code)?;
+        }
+        let reported_pid = visible_process(child);
+        if let Some(usage) = reap_process(child) {
+            proc_data.add_child_usage(usage);
+            write_wait_rusage(current, rusage, usage)?;
+            return Ok(Some(reported_pid as _));
+        }
+        Ok(None)
+    };
     let check_children = || {
+        // An untraced wait for any child can take any eligible zombie.
+        // Draining a burst of exits otherwise snapshots and filters the
+        // entire child set for every single reap. Drop the relation lock
+        // before inspecting PID state, copying to userspace or retiring.
+        if matches!(target, WaitTarget::Any) && !proc.identity().may_have_ptrace_tracees() {
+            let candidate = proc.children.lock().last_child();
+            if let Some(child) = candidate
+                && let Some(code) = zombie_exit_code(&child)
+                && filter.matches_process(&child, thr.tid_number())
+                && let Some(pid) = consume(&child, code)?
+            {
+                return Ok(Some(pid));
+            }
+            // A live, filtered or concurrently reaped child tells us
+            // nothing about its siblings. Rebuild the full set below.
+        }
         // Linux rescans the authoritative child and ptrace relationships after
         // every wake; another thread can publish an eligible child while this
         // waiter is blocked.
@@ -463,16 +494,8 @@ pub fn sys_wait4(
             .iter()
             .find_map(|child| zombie_exit_code(child).map(|exit_code| (child, exit_code)))
         {
-            // Copy status before claiming the unique reap transition. A failed
-            // user write leaves the zombie available for a later retry.
-            if let Some(exit_code) = exit_code.nullable() {
-                exit_code.vm_write(current, child_exit_code)?;
-            }
-            let reported_pid = visible_process(child);
-            if let Some(usage) = reap_process(child) {
-                proc_data.add_child_usage(usage);
-                write_wait_rusage(current, rusage, usage)?;
-                return Ok(Some(reported_pid as _));
+            if let Some(pid) = consume(child, child_exit_code)? {
+                return Ok(Some(pid));
             }
         }
 
