@@ -24,6 +24,15 @@ fn main() {
     }
 
     let out_dir = std::env::var("OUT_DIR").unwrap();
+    // Other builds keep the original BusyBox-only image.
+    println!("cargo:rerun-if-env-changed=VENUOS_LTP_RUNNER");
+    let runner = std::path::Path::new(&out_dir).join("ltp-runner");
+    if let Some(path) = std::env::var_os("VENUOS_LTP_RUNNER") {
+        println!("cargo:rerun-if-changed={}", path.to_string_lossy());
+        std::fs::copy(path, runner).expect("failed to embed the guest LTP supervisor");
+    } else {
+        std::fs::write(runner, []).unwrap();
+    }
     let arch =
         std::env::var("CARGO_CFG_TARGET_ARCH").expect("CARGO_CFG_TARGET_ARCH must be set by Cargo");
     std::fs::write(

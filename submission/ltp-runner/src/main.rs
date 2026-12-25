@@ -1,0 +1,321 @@
+//! Guest-side supervisor for ordinary executables in the competition image.
+//! Uses only the Linux syscall ABI shared by riscv64 and loongarch64.
+#![no_std]
+#![no_main]
+
+use core::{arch::global_asm, ffi::CStr, mem::MaybeUninit, ptr};
+
+#[cfg(target_arch = "riscv64")]
+global_asm!(
+    ".global _start",
+    "_start: mv a0, sp",
+    "tail start",
+    ".global syscall5",
+    "syscall5: mv a7, a5",
+    "ecall",
+    "ret",
+);
+#[cfg(target_arch = "loongarch64")]
+global_asm!(
+    ".global _start",
+    "_start: move $a0, $sp",
+    "b start",
+    ".global syscall5",
+    "syscall5: move $a7, $a5",
+    "syscall 0",
+    "jr $ra",
+);
+
+unsafe extern "C" {
+    fn syscall5(a: usize, b: usize, c: usize, d: usize, e: usize, nr: usize) -> isize;
+}
+
+const EINTR: isize = -4;
+const SIGCHLD: usize = 17;
+const SIGTERM: usize = 15;
+const SIGKILL: usize = 9;
+const WNOHANG: usize = 1;
+const SECOND: i64 = 1_000_000_000;
+type Args = *const *const u8;
+
+fn exit(status: usize) -> ! {
+    // SAFETY: exit_group takes just a status, and cannot return.
+    unsafe { syscall5(status, 0, 0, 0, 0, 94) };
+    loop {
+        core::hint::spin_loop()
+    }
+}
+
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo) -> ! {
+    exit(125)
+}
+
+fn close(fd: isize) {
+    // SAFETY: only descriptors opened by the supervisor are passed here.
+    unsafe { syscall5(fd as usize, 0, 0, 0, 0, 57) };
+}
+
+fn now() -> i64 {
+    let mut ts = [0i64; 2];
+    // SAFETY: clock_gettime(CLOCK_MONOTONIC) fills a native timespec.
+    if unsafe { syscall5(1, ts.as_mut_ptr() as usize, 0, 0, 0, 113) } != 0 {
+        return i64::MAX;
+    }
+    ts[0] * SECOND + ts[1]
+}
+
+fn fork() -> isize {
+    // SAFETY: clone(SIGCHLD, NULL, ...) duplicates the entire address space,
+    // including the stack, without sharing memory or the descriptor table.
+    unsafe { syscall5(SIGCHLD, 0, 0, 0, 0, 220) }
+}
+
+fn wait(pid: usize, flags: usize) -> Option<usize> {
+    let mut status = 0i32;
+    loop {
+        // SAFETY: positive child PID, writable wait status, no rusage.
+        match unsafe { syscall5(pid, &mut status as *mut _ as usize, flags, 0, 0, 260) } {
+            EINTR => continue,
+            0 => return None,
+            n if n < 0 => return Some(125),
+            _ => {
+                let sig = status as usize & 127;
+                return Some(if sig == 0 {
+                    (status as usize >> 8) & 255
+                } else {
+                    128 + sig
+                });
+            }
+        }
+    }
+}
+
+fn wait_until(pid: usize, fd: isize, deadline: i64) -> Option<usize> {
+    #[repr(C)]
+    struct PollFd {
+        fd: i32,
+        events: i16,
+        revents: i16,
+    }
+    let mut poll = PollFd {
+        fd: fd as i32,
+        events: 1,
+        revents: 0,
+    };
+    let mut use_fd = fd >= 0;
+    loop {
+        if let Some(status) = wait(pid, WNOHANG) {
+            return Some(status);
+        }
+        let left = deadline - now();
+        if left <= 0 {
+            return None;
+        }
+        if use_fd {
+            let ts = [left / SECOND, left % SECOND];
+            // SAFETY: ppoll receives one live pollfd and a relative timeout.
+            let n = unsafe {
+                syscall5(
+                    &mut poll as *mut _ as usize,
+                    1,
+                    ts.as_ptr() as usize,
+                    0,
+                    0,
+                    73,
+                )
+            };
+            if n < 0 && n != EINTR || poll.revents & 0x20 != 0 {
+                use_fd = false;
+            }
+        } else {
+            // Descriptor pressure must not disable the deadlines.
+            let ts = [0, left.min(20_000_000)];
+            // SAFETY: nanosleep borrows the timespec only during the call.
+            unsafe { syscall5(ts.as_ptr() as usize, 0, 0, 0, 0, 101) };
+        }
+    }
+}
+
+fn supervise(pid: usize) -> (usize, bool) {
+    let start = now();
+    // SAFETY: pidfd_open on our unreaped child, with no flags.
+    let fd = unsafe { syscall5(pid, 0, 0, 0, 0, 434) };
+    let mut expired = false;
+    let mut status = None;
+    for (seconds, sig) in [(8, SIGTERM), (12, SIGKILL)] {
+        status = wait_until(pid, fd, start.saturating_add(seconds * SECOND));
+        if status.is_some() {
+            break;
+        }
+        expired = true;
+        // SAFETY: wait_until has not reaped this PID, so it cannot be reused.
+        unsafe { syscall5(pid, sig, 0, 0, 0, 129) };
+    }
+    if fd >= 0 {
+        close(fd);
+    }
+    (status.or_else(|| wait(pid, 0)).unwrap_or(125), expired)
+}
+
+fn has_tmp_mount() -> bool {
+    // SAFETY: openat(AT_FDCWD, path, O_RDONLY).
+    let fd = unsafe {
+        syscall5(
+            -100isize as usize,
+            c"/proc/mounts".as_ptr() as usize,
+            0,
+            0,
+            0,
+            56,
+        )
+    };
+    if fd < 0 {
+        return true;
+    }
+    let mut buf = [MaybeUninit::<u8>::uninit(); 4096];
+    let mut matched = 0;
+    let found = 'read: loop {
+        // SAFETY: read writes at most buf.len() bytes into this local buffer.
+        let n = unsafe { syscall5(fd as usize, buf.as_mut_ptr() as usize, buf.len(), 0, 0, 63) };
+        if n == EINTR {
+            continue;
+        }
+        if n <= 0 {
+            break n < 0;
+        }
+        // SAFETY: exactly this prefix was initialized by read.
+        let bytes = unsafe { core::slice::from_raw_parts(buf.as_ptr().cast::<u8>(), n as usize) };
+        for &byte in bytes {
+            if byte == b"/tmp/"[matched] {
+                matched += 1;
+                if matched == 5 {
+                    break 'read true;
+                }
+            } else {
+                matched = usize::from(byte == b'/');
+            }
+        }
+    };
+    close(fd);
+    found
+}
+
+fn decimal(digits: &mut [u8; 21], mut n: usize) -> *const u8 {
+    let mut pos = digits.len() - 1;
+    loop {
+        pos -= 1;
+        digits[pos] = b'0' + (n % 10) as u8;
+        n /= 10;
+        if n == 0 {
+            return digits[pos..].as_ptr();
+        }
+    }
+}
+
+fn cleanup(sid: usize, env: Args, status: usize) {
+    let mut digits = [0u8; 21];
+    let mut code = [0u8; 21];
+    let bb = c"/bin/busybox";
+    let args = [
+        bb.as_ptr().cast(),
+        c"sh".as_ptr().cast(),
+        c"/tmp/ltp_cleanup.sh".as_ptr().cast(),
+        decimal(&mut digits, sid),
+        decimal(&mut code, status),
+        ptr::null(),
+    ];
+    let child = fork();
+    if child > 0 {
+        wait(child as usize, 0);
+        return;
+    }
+    // On fork failure (e.g. pids exhaustion), replace the supervisor.
+    // Cleanup excludes the session leader and returns the original status.
+    // SAFETY: the command and its arguments are live C strings.
+    unsafe {
+        if child == 0 {
+            syscall5(0, 0, 0, 0, 0, 157);
+        }
+        syscall5(
+            bb.as_ptr() as usize,
+            args.as_ptr() as usize,
+            env as usize,
+            0,
+            0,
+            221,
+        );
+    }
+    exit(status)
+}
+
+// A group-directed signal from a case must not terminate its watchdog.
+// The case inherits exactly the original signal mask on exec.
+fn block_group_signals() -> u64 {
+    let mut old = 0u64;
+    let mut mask = 0u64;
+    for signal in [1, 2, 3, 10, 12, 13, 14, SIGTERM] {
+        mask |= 1 << (signal - 1);
+    }
+    // SAFETY: rt_sigprocmask(SIG_BLOCK, ...) takes two native sigsets.
+    if unsafe {
+        syscall5(
+            0,
+            &mask as *const _ as usize,
+            &mut old as *mut _ as usize,
+            8,
+            0,
+            135,
+        )
+    } != 0
+    {
+        exit(125)
+    }
+    old
+}
+
+// SAFETY: _start passes the Linux ELF initial stack before using any frame.
+#[unsafe(no_mangle)]
+unsafe extern "C" fn start(sp: *const usize) -> ! {
+    // SAFETY: argc, argv, NULL and envp follow the native process entry ABI.
+    let argc = unsafe { *sp };
+    if argc < 2 {
+        exit(125)
+    }
+    let argv = unsafe { sp.add(2).cast::<*const u8>() };
+    let env = unsafe { sp.add(argc + 2).cast::<*const u8>() };
+    let program = unsafe { CStr::from_ptr((*argv).cast()) };
+    // SAFETY: setsid has no arguments. The supervisor, not the case, leads.
+    let sid = unsafe { syscall5(0, 0, 0, 0, 0, 157) };
+    if sid < 0 {
+        exit(125)
+    }
+    let mask = block_group_signals();
+    let pid = fork();
+    if pid == 0 {
+        // SAFETY: SIG_SETMASK restores the eight-byte mask saved above.
+        if unsafe { syscall5(2, &mask as *const _ as usize, 0, 8, 0, 135) } != 0 {
+            exit(125)
+        }
+        // SAFETY: forward the original executable path, argv and envp.
+        let err = unsafe {
+            syscall5(
+                program.as_ptr() as usize,
+                argv as usize,
+                env as usize,
+                0,
+                0,
+                221,
+            )
+        };
+        exit(if err == -2 { 127 } else { 126 });
+    }
+    if pid < 0 {
+        exit(125)
+    }
+    let (rc, expired) = supervise(pid as usize);
+    if expired || rc >= 128 || has_tmp_mount() {
+        cleanup(sid as usize, env, rc);
+    }
+    exit(rc)
+}

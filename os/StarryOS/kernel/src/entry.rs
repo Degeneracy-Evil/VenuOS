@@ -89,6 +89,19 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
         }
     }
     let busybox = busybox?;
+    // /tmp is a fresh tmpfs here. Keep the shell implementation available
+    // for scripts, standalone workers, and builds without the helper.
+    let runner = include_bytes!(concat!(env!("OUT_DIR"), "/ltp-runner"));
+    let install = if !runner.is_empty()
+        && current_fs_context()
+            .lock()
+            .write("/tmp/ltp-runner", runner)
+            .is_ok()
+    {
+        "/bin/busybox chmod 755 /tmp/ltp-runner"
+    } else {
+        ""
+    };
     // The competition rootfs only contains `/glibc` and `/musl`; each holds a
     // libc's loader and libraries.  Point `/lib`, `/lib64`, `/usr/lib`, and
     // `/usr/lib64` at the active libc's `lib` directory and export
@@ -109,11 +122,11 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
     // emulated RISC-V.  LTP contains thousands of cases, some of which wait on
     // a console password prompt, so each case gets its own timeout and the
     // whole group is bounded.  Each case also runs in its own session through
-    // a small wrapper shell: some LTP helper programs are invoked by the
+    // a supervisor or a small wrapper shell: some LTP helper programs are invoked by the
     // image's flat `testcases/bin` loop with missing arguments and call
     // `kill(0, SIGUSR1)` during cleanup, which would otherwise kill the test
-    // runner shell and skip the remaining cases.  The wrapper shell (not the
-    // test itself) is the session leader, so tests that call `setsid()` or
+    // runner shell and skip the remaining cases. The supervisor leads the
+    // session so tests that call `setsid()` or
     // `setpgid()` themselves still behave normally.  A case that is killed by
     // signal or leaves a mount under `/tmp` gets its session processes killed,
     // its loop devices detached, its tmpfs mounts unmounted, and its temporary
@@ -129,6 +142,7 @@ fn competition_test_runner() -> Option<(String, alloc::vec::Vec<String>)> {
 {busybox} cp {busybox} /bin/busybox
 {busybox} chmod 755 /bin/busybox
 /bin/busybox --install -s /bin
+{install}
 /bin/busybox mkdir -p /usr/bin /etc
 # Minimal locked accounts for images without a local user database.
 if [ ! -e /etc/passwd ] && [ ! -L /etc/passwd ]; then
@@ -168,6 +182,7 @@ exit 0
 LTP_GC_EOF
 {busybox} cat > /tmp/ltp_cleanup.sh <<'LTP_CLEANUP_EOF'
 #!/bin/sh
+exec </dev/null >/dev/null 2>&1
 sid=$1
 # Read each stat independently. A disappearing process must not abort
 # the whole scan. The last ") " terminates comm, which may contain spaces.
@@ -192,7 +207,7 @@ while [ "$i" -lt 5 ]; do
   /bin/busybox sleep 0.02
 done
 /bin/busybox sh /tmp/ltp_gc.sh
-exit 0
+exit "${{2:-0}}"
 LTP_CLEANUP_EOF
 {busybox} cat > /tmp/ltp_case.sh <<'LTP_CASE_EOF'
 #!/bin/sh
@@ -225,7 +240,18 @@ if [ "$#" = 1 ]; then
             exit 1
           fi ;;
       esac ;;
-    ltp/testcases/bin/cgroup_fj_proc|ltp/testcases/bin/cgroup_regression_fork_processes)
+    ltp/testcases/bin/fs_racer_file_list.sh|ltp/testcases/bin/fs_racer_dir_test.sh|ltp/testcases/bin/cpuhotplug_do_disk_write_loop)
+      # These infinite workers otherwise enumerate / or write in the
+      # suite directory when the controller has supplied no workspace.
+      stop=TERM
+      set -- "$PWD/$1"
+      work=/tmp/LTP_worker.$$
+      /bin/busybox mkdir "$work" && cd "$work" && /bin/busybox mkdir race || exit 1
+      export TMP="$work"
+      case "$1" in
+        */fs_racer_file_list.sh) set -- "$1" "$work/race" ;;
+      esac ;;
+    ltp/testcases/bin/cgroup_fj_proc|ltp/testcases/bin/cgroup_regression_fork_processes|ltp/testcases/bin/fork_exec_loop|ltp/testcases/bin/cpuhotplug_do_spin_loop)
       stop=TERM ;;
   esac
 fi
@@ -285,10 +311,29 @@ for script in basic_testcode.sh busybox_testcode.sh lua_testcode.sh libcbench_te
         # Keep the original exit code and case name. The last write of a
         # command need not end in LF. Avoid forking basename at either
         # boundary, especially after the case has finished near timeout.
+        $bb cat > /tmp/ltp_$libc.sh <<'LTP_START_EOF'
+export LTP_COLORIZE_OUTPUT=n
+run_ltp_case() {{
+  case "$1" in
+    */cgroup_regression_[356]_[12].sh|*/cgroup_fj_proc|*/cgroup_regression_fork_processes|*/fork_exec_loop|*/cpuhotplug_do_disk_write_loop|*/cpuhotplug_do_spin_loop|*/fs_racer_file_list.sh|*/fs_racer_dir_test.sh) ;;
+    *.sh)
+      if [ -x /tmp/ltp-runner ] && [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1" && [ "$interp" = '#!/bin/sh' ]; then
+        /tmp/ltp-runner /bin/busybox ash "$@" </dev/null
+        return $?
+      fi ;;
+    *)
+      if [ -x /tmp/ltp-runner ]; then
+        /tmp/ltp-runner "$@" </dev/null
+        return $?
+      fi ;;
+  esac
+  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$@" </dev/null
+}}
+LTP_START_EOF
         $bb sed -e 's|$(basename "$file")|${{file##*/}}|g' \
           -e '/^ *echo "FAIL LTP CASE /i\  echo' \
-          -e 's|^ *"\$file"|  /bin/busybox setsid /bin/busybox sh /tmp/ltp_case.sh "$file" </dev/null|' \
-          "$dir/$script" > /tmp/ltp_$libc.sh
+          -e 's|^ *"\$file"|  run_ltp_case "$file"|' \
+          "$dir/$script" >> /tmp/ltp_$libc.sh
         # Send the group status through the pipe. An orphaned helper may
         # retain the write end after timeout, so do not wait for EOF.
         (
