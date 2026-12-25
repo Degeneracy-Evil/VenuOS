@@ -370,7 +370,19 @@ impl_task_runtime! {
             }
             #[cfg(not(any(test, feature = "host-test")))]
             {
-                ax_hal::irq::in_irq_context()
+                let was_enabled = ax_cpu::interrupt::irqs_enabled();
+                if was_enabled {
+                    ax_cpu::interrupt::disable_irqs();
+                }
+                // SAFETY: local IRQs are disabled across this single pinned
+                // per-CPU read, avoiding the cross-crate ContextOps FFI bridge.
+                let active =
+                    unsafe { cpu_local::with_cpu_pin(ax_hal::irq::in_irq_context_pinned) }
+                        .expect("the current CPU-local area must remain bound");
+                if was_enabled {
+                    ax_cpu::interrupt::enable_irqs();
+                }
+                active
             }
         }
 

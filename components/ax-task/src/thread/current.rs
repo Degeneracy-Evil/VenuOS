@@ -123,7 +123,14 @@ pub(crate) fn validate_rt_lock_context() -> Result<(), TaskError> {
 }
 
 pub(crate) fn validate_sleeping_lock_context() -> Result<(), TaskError> {
-    if crate::runtime::task_runtime::in_hard_irq() || current_thread_core_arc()?.holds_rt_lock() {
+    if crate::runtime::task_runtime::in_hard_irq() {
+        return Err(TaskError::UnsafeContext);
+    }
+    let publication = current_thread_publication()?;
+    // SAFETY: the runtime publication belongs to the executing task context
+    // and its owner-side Arc outlives this synchronous check.
+    let holds_rt = unsafe { publication.with_scheduler_core(|core| core.holds_rt_lock()) }?;
+    if holds_rt {
         return Err(TaskError::UnsafeContext);
     }
     Ok(())

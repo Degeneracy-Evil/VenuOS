@@ -468,6 +468,38 @@ impl CurrentThreadPublication {
         }
         Ok(core)
     }
+
+    /// Borrows the executing thread's `ThreadCore` synchronously without
+    /// cloning or dropping an `Arc`.
+    ///
+    /// # Safety
+    ///
+    /// Same contract as [`Self::acquire_scheduler_core`]: the scheduler
+    /// retains the executing thread's owner-side `Arc` across preemption and
+    /// migration until this synchronous call returns.
+    #[inline]
+    pub(crate) unsafe fn with_scheduler_core<R>(
+        self,
+        f: impl FnOnce(&crate::thread::ThreadCore) -> R,
+    ) -> Result<R, crate::thread::TaskError> {
+        if !self.identity.is_bound() {
+            return Err(crate::thread::TaskError::NoRunnableThread);
+        }
+        if self.owner.is_none() {
+            return Err(crate::thread::TaskError::InvalidRuntimeHandle);
+        }
+        let core_ptr =
+            core::ptr::with_exposed_provenance::<crate::thread::ThreadCore>(self.owner.into_raw());
+        // SAFETY: the current-task publication contract proves that an owner-
+        // side strong reference remains live for the duration of this call.
+        let core = unsafe { &*core_ptr };
+        let expected =
+            crate::thread::ThreadId::from_parts(self.identity.slot, self.identity.generation);
+        if core.id() != expected {
+            return Err(crate::thread::TaskError::InvalidRuntimeHandle);
+        }
+        Ok(f(core))
+    }
 }
 
 impl ThreadIdentityV1 {

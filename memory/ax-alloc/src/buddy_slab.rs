@@ -2,8 +2,10 @@
 
 use core::{
     alloc::{GlobalAlloc, Layout},
+    cell::UnsafeCell,
     ptr::NonNull,
     slice,
+    sync::atomic::{AtomicUsize, Ordering},
 };
 
 use ax_sync::{PreemptIrqSaveGuard, RawSpinLock};
@@ -33,15 +35,21 @@ static SLAB_POOL: SlabPool = SlabPool;
 
 struct PercpuSlab<const PAGE_SIZE: usize = 0x1000> {
     cpu_id: Option<u16>,
-    inner: RawSpinLock<SlabAllocator<PAGE_SIZE>>,
+    /// Protected by `GlobalAllocator::heap_gate`, which disables preemption and
+    /// local IRQs and serializes all byte-allocator slab operations across CPUs.
+    inner: UnsafeCell<SlabAllocator<PAGE_SIZE>>,
     remote_hint: RemoteFreeHint,
 }
+
+// SAFETY: Every access to `inner` after per-CPU bring-up runs while
+// `GLOBAL_ALLOCATOR.heap_gate` is held with IRQs and preemption disabled.
+unsafe impl<const PAGE_SIZE: usize> Sync for PercpuSlab<PAGE_SIZE> {}
 
 impl<const PAGE_SIZE: usize> PercpuSlab<PAGE_SIZE> {
     const fn new_uninit() -> Self {
         Self {
             cpu_id: None,
-            inner: RawSpinLock::new(SlabAllocator::new()),
+            inner: UnsafeCell::new(SlabAllocator::new()),
             remote_hint: RemoteFreeHint::new(),
         }
     }
@@ -73,19 +81,19 @@ impl<const PAGE_SIZE: usize> SlabTrait for PercpuSlab<PAGE_SIZE> {
     }
 
     fn alloc(&self, layout: Layout) -> buddy_slab_allocator::AllocResult<SlabAllocResult> {
-        self.inner
-            .lock_irqsave()
-            .alloc_hinted(layout, Some(&self.remote_hint))
+        // SAFETY: `GlobalAllocator::alloc` holds `heap_gate.lock_irqsave()`,
+        // excluding concurrent CPUs and local IRQ re-entry.
+        unsafe { &mut *self.inner.get() }.alloc_hinted(layout, Some(&self.remote_hint))
     }
 
     fn add_slab(&self, size_class: SizeClass, base: usize, bytes: usize) {
-        self.inner
-            .lock_irqsave()
-            .add_slab(size_class, base, bytes, self.cpu_id_checked());
+        // SAFETY: `GlobalAllocator::alloc` holds `heap_gate.lock_irqsave()`.
+        unsafe { &mut *self.inner.get() }.add_slab(size_class, base, bytes, self.cpu_id_checked());
     }
 
     fn dealloc_local(&self, ptr: NonNull<u8>, layout: Layout) -> SlabDeallocResult {
-        self.inner.lock_irqsave().dealloc(ptr, layout)
+        // SAFETY: `GlobalAllocator::dealloc` holds `heap_gate.lock_irqsave()`.
+        unsafe { &mut *self.inner.get() }.dealloc(ptr, layout)
     }
 
     fn remote_free_hint(&self) -> Option<&RemoteFreeHint> {
@@ -120,7 +128,7 @@ impl SlabPoolTrait for SlabPool {
 
     fn owner_slab(&self, cpu_idx: usize) -> &dyn SlabTrait {
         // SAFETY: the selected area is permanent and PercpuSlab serializes all
-        // local and remote interior mutation through its IRQ-safe lock.
+        // local and remote interior mutation through `GlobalAllocator::heap_gate`.
         unsafe { remote_percpu_slab(cpu_idx).as_ref() }
     }
 }
@@ -138,13 +146,51 @@ impl BuddySlabIf for BuddySlabIfImpl {
     }
 }
 
+/// Lock-free atomic usage counters replacing a global spinlock on every
+/// `alloc`, `dealloc`, `alloc_pages`, and `dealloc_pages` call.
+const _: () = assert!(<UsageKind as strum::VariantArray>::VARIANTS.len() == 7);
+
+struct AtomicUsages([AtomicUsize; 7]);
+
+impl AtomicUsages {
+    const fn new() -> Self {
+        Self([
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+            AtomicUsize::new(0),
+        ])
+    }
+
+    #[inline(always)]
+    fn alloc(&self, kind: UsageKind, size: usize) {
+        self.0[kind as usize].fetch_add(size, Ordering::Relaxed);
+    }
+
+    #[inline(always)]
+    fn dealloc(&self, kind: UsageKind, size: usize) {
+        self.0[kind as usize].fetch_sub(size, Ordering::Relaxed);
+    }
+
+    fn snapshot(&self) -> Usages {
+        let mut out = Usages::new();
+        for (dst, src) in out.0.iter_mut().zip(self.0.iter()) {
+            *dst = src.load(Ordering::Relaxed);
+        }
+        out
+    }
+}
+
 /// The global allocator used by ArceOS when `buddy-slab` is enabled.
 pub struct GlobalAllocator {
     // Byte operations retain their common gate: remote slab publication must
     // finish before an owner drains and returns the slab to the buddy.
     heap_gate: RawSpinLock<()>,
     inner: InnerAllocator<PAGE_SIZE>,
-    usages: RawSpinLock<Usages>,
+    usages: AtomicUsages,
 }
 
 impl Default for GlobalAllocator {
@@ -159,7 +205,7 @@ impl GlobalAllocator {
         Self {
             heap_gate: RawSpinLock::new(()),
             inner: InnerAllocator::<PAGE_SIZE>::new(),
-            usages: RawSpinLock::new(Usages::new()),
+            usages: AtomicUsages::new(),
         }
     }
 
@@ -211,10 +257,7 @@ impl GlobalAllocator {
         crate::retry_after_registered_reclaim(crate::layout_reclaim_pages(layout), || {
             let _heap = self.heap_gate.lock_irqsave();
             let ptr = self.inner.alloc(layout).map_err(crate::AllocError::from)?;
-            // SAFETY: the live heap guard disables preemption and local IRQs,
-            // excluding same-CPU re-entry until this raw usage guard drops.
-            // The usage lock still serializes accounting with every CPU.
-            unsafe { self.usages.lock_raw() }.alloc(UsageKind::RustHeap, layout.size());
+            self.usages.alloc(UsageKind::RustHeap, layout.size());
             Ok(ptr)
         })
     }
@@ -223,9 +266,7 @@ impl GlobalAllocator {
     pub fn dealloc(&self, pos: NonNull<u8>, layout: Layout) {
         let _heap = self.heap_gate.lock_irqsave();
         unsafe { self.inner.dealloc(pos, layout) };
-        // SAFETY: the lexical heap guard retains IRQ/preemption exclusion
-        // through this accounting update; all readers/writers use this lock.
-        unsafe { self.usages.lock_raw() }.dealloc(UsageKind::RustHeap, layout.size());
+        self.usages.dealloc(UsageKind::RustHeap, layout.size());
     }
 
     /// Allocates contiguous pages.
@@ -243,9 +284,7 @@ impl GlobalAllocator {
                 .inner
                 .alloc_pages(num_pages, alignment)
                 .map_err(crate::AllocError::from)?;
-            // SAFETY: the live context guard excludes migration and local
-            // IRQ re-entry; the backend has released its buddy lock already.
-            unsafe { self.usages.lock_raw() }.alloc(kind, num_pages * PAGE_SIZE);
+            self.usages.alloc(kind, num_pages * PAGE_SIZE);
             Ok(addr)
         })
     }
@@ -263,9 +302,7 @@ impl GlobalAllocator {
                 .inner
                 .alloc_pages_lowmem(num_pages, alignment)
                 .map_err(crate::AllocError::from)?;
-            // SAFETY: this context guard remains live through the raw usage
-            // lock; no backend lock or external callback is held here.
-            unsafe { self.usages.lock_raw() }.alloc(kind, num_pages * PAGE_SIZE);
+            self.usages.alloc(kind, num_pages * PAGE_SIZE);
             Ok(addr)
         })
     }
@@ -285,9 +322,7 @@ impl GlobalAllocator {
     pub fn dealloc_pages(&self, pos: usize, num_pages: usize, kind: UsageKind) {
         let _context = PreemptIrqSaveGuard::new();
         self.inner.dealloc_pages(pos, num_pages);
-        // SAFETY: local IRQ/preemption exclusion outlives this raw usage
-        // guard, and the backend has released its buddy lock before return.
-        unsafe { self.usages.lock_raw() }.dealloc(kind, num_pages * PAGE_SIZE);
+        self.usages.dealloc(kind, num_pages * PAGE_SIZE);
     }
 
     /// Returns the number of allocated bytes in the allocator backend.
@@ -314,7 +349,7 @@ impl GlobalAllocator {
 
     /// Returns the usage statistics of the allocator.
     pub fn usages(&self) -> Usages {
-        *self.usages.lock_irqsave()
+        self.usages.snapshot()
     }
 }
 
