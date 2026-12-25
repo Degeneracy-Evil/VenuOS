@@ -31,6 +31,7 @@ unsafe extern "C" {
 }
 
 const EINTR: isize = -4;
+const ENOEXEC: isize = -8;
 const SIGCHLD: usize = 17;
 const SIGTERM: usize = 15;
 const SIGKILL: usize = 9;
@@ -308,6 +309,20 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
                 221,
             )
         };
+        // Like execvp, retry executable text without a shebang in /bin/sh.
+        // The failed exec left argc, argv and envp on our private stack.
+        if err == ENOEXEC {
+            let sh = c"/bin/sh";
+            // SAFETY: argv[-1] is the writable argv[0] of the supervisor.
+            // Replacing just that slot prepends "sh" to the original command
+            // while retaining every argument and the terminating NULL.
+            unsafe {
+                let args = argv.sub(1).cast_mut();
+                args.write(sh.as_ptr().cast());
+                syscall5(sh.as_ptr() as usize, args as usize, env as usize, 0, 0, 221);
+            }
+            exit(127);
+        }
         exit(if err == -2 { 127 } else { 126 });
     }
     if pid < 0 {
