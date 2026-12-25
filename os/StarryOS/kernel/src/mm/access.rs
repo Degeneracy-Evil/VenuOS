@@ -172,12 +172,20 @@ impl UserAccess<Faultable> {
         }
 
         let span = self.range.page_span().ok_or(VmError::AccessDenied)?;
-        if !aspace_pin.lock().can_access_range(
-            self.range.start,
-            self.range.len(),
-            self.intent.mapping_flags(),
-        ) {
-            return Err(VmError::AccessDenied);
+        {
+            let mm = aspace_pin.lock();
+            let flags = self.intent.mapping_flags() | MappingFlags::USER;
+            if !mm.can_access_range(self.range.start, self.range.len(), flags) {
+                return Err(VmError::AccessDenied);
+            }
+            // RV and LA have no hardware user translation probe. Check
+            // resident leaves before dropping the VMA guard. Read-only COW
+            // and dirty-tracked mappings still fault on a write.
+            if span.pages <= USER_ACCESS_PROBE_MAX_PAGES
+                && mm.user_buffer_ready(self.range.start, self.range.len(), flags)
+            {
+                return Ok(());
+            }
         }
         let access = PageFaultFlags::USER
             | match self.intent {

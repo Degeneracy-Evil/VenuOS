@@ -4880,6 +4880,21 @@ impl AddrSpace {
         Ok(populated)
     }
 
+    /// Only a hint for a faultable copy after checking VMA permissions under
+    /// this same guard. A stale translation or a pending repair must go
+    /// through the regular fault path, even when the new PTE is writable.
+    pub(super) fn user_buffer_ready(
+        &self,
+        start: VirtAddr,
+        len: usize,
+        access: MappingFlags,
+    ) -> bool {
+        !self.mutation_gate.needs_repair()
+            && self.pending_tlb_obligations() == 0
+            && VirtAddrRange::try_from_start_size(start, len)
+                .is_some_and(|r| self.materialized_range_satisfies_access(r, access))
+    }
+
     /// Returns whether every materialized leaf in `range` already permits the
     /// requested user access.
     ///
