@@ -105,9 +105,12 @@
   LTP 每个用例 8s 后先发 SIGTERM、12s 后 SIGKILL，由独立 session 中的包装
   shell 启动（镜像会把 `testcases/bin` 下的辅助程序也直接执行，部分辅助程序
   缺少参数时会用 `kill(0, ...)` 误杀测试 runner 的进程组；包装 shell 让用例本身
-  不是 session leader，仍可正常调用 `setsid`/`setpgid`），整组 1200s；超时用例
-  会杀掉该 session 的残留进程、卸载 `/tmp` 下的测试挂载、清理临时目录并 detach
-  loop 设备，组超时后额外等待 20s 让孤儿清理完成，避免 1G 内存下 LTP 用例泄漏
+  不是 session leader，仍可正常调用 `setsid`/`setpgid`），整组 1200s。
+  镜像平铺、无参数启动的 6 个 cgroup 回归辅助脚本额外在 1 秒后接收 USR1，
+  两个常驻辅助程序接收 TERM。包装脚本保留实际退出码，父测试自行启动的工作进程
+  仍由父测试控制。清理时核对 session 并限次复查残留进程，从子挂载开始卸载
+  `/tmp` 下的测试挂载，再释放 loop 设备，确认临时目录下没有挂载后才递归删除。
+  组超时后额外等待 20s 让孤儿清理完成，避免 1G 内存下 LTP 用例泄漏
   tmpfs/进程导致内核分配失败 panic；超时后仍补发对应 `END` 标记，最后执行
   `poweroff -f`。这样可避免 RISC-V 上 lmbench 被 300s 截断，也可跳过会等待
   `/dev/ttyS0` 密码输入的 LTP 用例。

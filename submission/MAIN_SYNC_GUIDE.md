@@ -111,8 +111,10 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 - 设置 LTP 的 `PATH` 和 `LTPROOT`，修正测试脚本缺少执行位的问题；
 - 普通测试组 600s、lmbench 1800s、unixbench 900s；
 - LTP 每用例 8s 发 SIGTERM、12s 发 SIGKILL，用例在独立 session 中运行，避免
-  辅助程序的 `kill(0, ...)` 误杀测试 runner；超时后清理子进程、`/tmp` 挂载、
-  临时目录和 loop 设备，并补发测试结束标记，防止 1G 内存下泄漏导致 OOM；
+  辅助程序的 `kill(0, ...)` 误杀测试 runner。平铺、无参数启动的 cgroup 常驻
+  辅助程序在 1 秒后接收 USR1 或 TERM，保留实际返回值，父测试内部计时保持原样。
+  清理时按 session 限次复查子进程，逆序卸载 `/tmp` 挂载，再释放 loop 设备并
+  检查临时目录是否仍有挂载，避免穿过挂载点递归删除。超时后补发组结束标记。
 - 每套 libc 的 LTP 分组上限为 1200 秒。每组使用一个 awk 进程精简输出。保留
   RUN、FAIL、Summary 及失败诊断，管道传回原组状态。同步时一并保留文件锁的
   参数校验顺序，避免标准输出接入管道后错误地返回 EBADF。

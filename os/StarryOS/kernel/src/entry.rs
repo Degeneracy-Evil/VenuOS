@@ -146,32 +146,51 @@ echo 'exec /bin/busybox sh "$@"' >> /bin/bash
 /bin/busybox chmod 755 /bin/bash
 {busybox} cat > /tmp/ltp_gc.sh <<'LTP_GC_EOF'
 #!/bin/sh
+# /proc/mounts is a parent-first walk. Detach leaves before their
+# parents, including repeated paths for mounts stacked at the same root.
+i=0
+while [ "$i" -lt 2 ]; do
+  /bin/busybox awk '$2 ~ /^\/tmp\// {{mp[++n]=$2}} END {{while (n) print mp[n--]}}' /proc/mounts > /tmp/ltp_gc_mounts.$$
+  [ -s /tmp/ltp_gc_mounts.$$ ] || break
+  while IFS= read -r mp; do
+    /bin/busybox umount "$mp" 2>/dev/null
+  done < /tmp/ltp_gc_mounts.$$
+  i=$((i + 1))
+done
+/bin/busybox rm -f /tmp/ltp_gc_mounts.$$
 for d in /dev/loop[0-9]*; do
   if [ -b "$d" ]; then /bin/busybox losetup -d "$d" 2>/dev/null; fi
 done
-i=0
-while [ "$i" -lt 2 ]; do
-  /bin/busybox awk '$2 ~ /^\/tmp\// {{print $2}}' /proc/mounts 2>/dev/null > /tmp/ltp_gc_mounts.$$
-  while read -r mp; do
-    [ -n "$mp" ] && /bin/busybox umount "$mp" 2>/dev/null
-  done < /tmp/ltp_gc_mounts.$$
-  /bin/busybox rm -f /tmp/ltp_gc_mounts.$$
-  i=$((i + 1))
-done
-/bin/busybox rm -rf /tmp/LTP_* 2>/dev/null
+# Do not recursively delete through a still-mounted bind or loop image.
+/bin/busybox grep -q ' /tmp/LTP_' /proc/mounts
+if [ "$?" = 1 ]; then /bin/busybox rm -rf /tmp/LTP_* 2>/dev/null; fi
 exit 0
 LTP_GC_EOF
 {busybox} cat > /tmp/ltp_cleanup.sh <<'LTP_CLEANUP_EOF'
 #!/bin/sh
 sid=$1
-/bin/busybox awk -v sid="$sid" '{{sub(/^.*\) /,""); if ($4 == sid) {{ split(FILENAME,a,"/"); if (a[3] != sid) print a[3] }}}}' /proc/[0-9]*/stat 2>/dev/null > /tmp/ltp_kill.$sid
-while read -r pid; do
-  [ -n "$pid" ] || continue
-  s=$(/bin/busybox awk '{{sub(/^.*\) /,""); print $4; exit}}' /proc/$pid/stat 2>/dev/null)
-  [ "$s" = "$sid" ] && /bin/busybox kill -9 "$pid" 2>/dev/null
-done < /tmp/ltp_kill.$sid
-/bin/busybox rm -f /tmp/ltp_kill.$sid
-/bin/busybox sleep 1
+# Read each stat independently. A disappearing process must not abort
+# the whole scan. The last ") " terminates comm, which may contain spaces.
+in_session() {{
+  IFS= read -r stat < "$1" || return 1
+  case "$stat" in *") "*) ;; *) return 1 ;; esac
+  set -- ${{stat##*) }}
+  [ "$1" != Z ] && [ "$4" = "$sid" ]
+}}
+i=0
+while [ "$i" -lt 5 ]; do
+  found=0
+  for f in /proc/[0-9]*/stat; do
+    pid=${{f#/proc/}}
+    pid=${{pid%/stat}}
+    [ "$pid" != "$sid" ] && in_session "$f" || continue
+    # Recheck membership immediately before signalling a possibly reused PID.
+    in_session "$f" && kill -9 "$pid" && found=1
+  done
+  [ "$found" = 1 ] || break
+  i=$((i + 1))
+  /bin/busybox sleep 0.02
+done
 /bin/busybox sh /tmp/ltp_gc.sh
 exit 0
 LTP_CLEANUP_EOF
@@ -180,18 +199,54 @@ LTP_CLEANUP_EOF
 # The image may default to hush, which loses eval-created local
 # variables in the LTP shell timer. Use the image's ash for sh scripts.
 export LTP_COLORIZE_OUTPUT=n
+# The flat image loop also starts workers normally supervised by another
+# script. Supply their missing stop signal only for direct, no-argument
+# launches. The parent tests run their own workers and timers unchanged.
+work=
+worker=
+stop=
+if [ "$#" = 1 ]; then
+  case "$1" in
+    ltp/testcases/bin/cgroup_regression_[356]_[12].sh)
+      stop=USR1
+      set -- "$PWD/$1"
+      work=/tmp/LTP_worker.$$
+      /bin/busybox mkdir "$work" && cd "$work" && /bin/busybox mkdir cgroup || exit 1
+      case "$1" in
+        */cgroup_regression_3_1.sh)
+          # This worker would otherwise loop over /0. Give it an isolated
+          # child of the real cgroup hierarchy, as its controller does.
+          if /bin/busybox mount -t cgroup2 none cgroup && /bin/busybox mkdir "cgroup/worker.$$"; then
+            worker="$work/cgroup/worker.$$"
+            set -- "$1" "$worker"
+          else
+            cd /
+            /bin/busybox sh /tmp/ltp_gc.sh
+            exit 1
+          fi ;;
+      esac ;;
+    ltp/testcases/bin/cgroup_fj_proc|ltp/testcases/bin/cgroup_regression_fork_processes)
+      stop=TERM ;;
+  esac
+fi
 case "$1" in
   *.sh)
     if [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1" && [ "$interp" = '#!/bin/sh' ]; then
       set -- /bin/busybox ash "$@"
     fi ;;
 esac
+if [ -n "$stop" ]; then
+  set -- /bin/busybox timeout -s "$stop" 1 "$@"
+fi
 /bin/busybox timeout -s TERM 8 /bin/busybox timeout -s KILL 12 "$@" </dev/null
 rc=$?
-need=0
-if [ "$rc" -ge 128 ]; then need=1; fi
-if /bin/busybox grep -q '/tmp/' /proc/mounts 2>/dev/null; then need=1; fi
-if [ "$need" -eq 1 ]; then
+if [ -n "$work" ]; then
+  cd /
+  if [ -n "$worker" ]; then
+    /bin/busybox rmdir "$worker/0" "$worker" 2>/dev/null
+  fi
+fi
+if [ -n "$stop" ] || [ "$rc" -ge 128 ] || /bin/busybox grep -q '/tmp/' /proc/mounts 2>/dev/null; then
   /bin/busybox setsid /bin/busybox sh /tmp/ltp_cleanup.sh "$$" </dev/null >/dev/null 2>&1
 fi
 exit "$rc"
