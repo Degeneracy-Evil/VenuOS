@@ -602,3 +602,676 @@ index ea207247..e012e6e8 100644
  pub fn fdt_addr_phys() -> Option<usize> {
      let fdt_addr = unsafe { FDT_ADDR };
      if fdt_addr == 0 {
+diff --git a/fs/axfs-ng-vfs/src/mount/mod.rs b/fs/axfs-ng-vfs/src/mount/mod.rs
+index efb67c7a..68843a31 100644
+--- a/fs/axfs-ng-vfs/src/mount/mod.rs
++++ b/fs/axfs-ng-vfs/src/mount/mod.rs
+@@ -290,6 +290,9 @@ pub struct Mountpoint {
+     /// Unique mount identifier (Linux `mnt_id`), assigned from `MOUNT_ID_COUNTER`.
+     /// Distinct from `device` which is the filesystem's device number.
+     mount_id: u64,
++    /// Identifies one mount event and its copies if it encountered an
++    /// occupied receiver. Zero means ordinary path correspondence suffices.
++    propagation_event: AtomicU64,
+     /// Peer group ID for shared mounts (Linux `mnt_group_id`). 0 = not shared.
+     /// Assigned when `set_shared()` is first called; shared among all mounts in
+     /// the same peer group.
+@@ -365,6 +368,7 @@ impl Mountpoint {
+             device,
+             source,
+             mount_id: MOUNT_ID_COUNTER.fetch_add(1, Ordering::Relaxed),
++            propagation_event: AtomicU64::new(0),
+             peer_group_id: AtomicU64::new(0),
+             readonly: AtomicBool::new(false),
+             filesystem_state,
+@@ -433,9 +437,28 @@ impl Mountpoint {
+     }
+
+     fn bind(source: &Location, location_in_parent: Location, recursive: bool) -> Arc<Self> {
++        Self::clone_subtree(source, Some(location_in_parent), recursive)
++    }
++
++    /// Clone the selected directory and optional submounts without publishing
++    /// them into the source namespace. The returned root has no parent.
++    pub fn detached_bind(source: &Location, recursive: bool) -> VfsResult<Arc<Self>> {
++        let _topology = MOUNT_TOPOLOGY_MUTATION.lock();
++        if source.mountpoint().is_unbindable() {
++            return Err(VfsError::InvalidInput);
++        }
++        source.check_is_dir()?;
++        Ok(Self::clone_subtree(source, None, recursive))
++    }
++
++    fn clone_subtree(
++        source: &Location,
++        location_in_parent: Option<Location>,
++        recursive: bool,
++    ) -> Arc<Self> {
+         let result = Self::new_with_root_and_source(
+             source.entry.clone(),
+-            Some(location_in_parent),
++            location_in_parent,
+             source.mountpoint.device(),
+             source.mountpoint.source.clone(),
+             source.mountpoint.filesystem_state.clone(),
+@@ -470,6 +493,10 @@ impl Mountpoint {
+         result
+             .mount_flags
+             .store(source.mount_flags(), Ordering::Release);
++        result.propagation_event.store(
++            source.propagation_event.load(Ordering::Relaxed),
++            Ordering::Relaxed,
++        );
+         result
+             .peer_group_id
+             .store(source.peer_group_id(), Ordering::Release);
+@@ -833,15 +860,14 @@ impl Mountpoint {
+             current = location.parent();
+         }
+
++        let destinations = Self::propagation_destinations(new_location)?;
+         *self.location.lock() = Some(new_location.clone());
+         new_location
+             .mountpoint
+             .children
+             .lock()
+             .insert(new_location.entry.key(), self.clone());
+-        if new_location.mountpoint.is_shared() {
+-            Self::propagate_new_child(new_location.mountpoint(), new_location, self)?;
+-        }
++        Self::propagate_new_child(destinations, self);
+         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
+         Ok(())
+     }
+@@ -1286,8 +1312,8 @@ impl Location {
+         // the global guard.
+         let result = Mountpoint::new_with_device_source(fs, Some(self.clone()), device, source);
+         let _topology = MOUNT_TOPOLOGY_MUTATION.lock();
+-        let should_propagate = self.mountpoint.is_shared();
+         self.check_is_dir()?;
++        let destinations = Mountpoint::propagation_destinations(self)?;
+         {
+             let mut children = self.mountpoint.children.lock();
+             if children.contains_key(&self.entry.key()) {
+@@ -1295,9 +1321,7 @@ impl Location {
+             }
+             children.insert(self.entry.key(), result.clone());
+         }
+-        if should_propagate {
+-            Mountpoint::propagate_new_child(self.mountpoint(), self, &result)?;
+-        }
++        Mountpoint::propagate_new_child(destinations, &result);
+         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
+         Ok(result)
+     }
+@@ -1319,6 +1343,7 @@ impl Location {
+         {
+             return Err(VfsError::ResourceBusy);
+         }
++        let destinations = Mountpoint::propagation_destinations(self)?;
+         let result = Mountpoint::bind(source, self.clone(), recursive);
+         if source.mountpoint().is_shared() {
+             result.join_shared_group_locked(source.mountpoint());
+@@ -1339,6 +1364,7 @@ impl Location {
+             .children
+             .lock()
+             .insert(self.entry.key(), result.clone());
++        Mountpoint::propagate_new_child(destinations, &result);
+         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
+         Ok(result)
+     }
+@@ -2566,6 +2592,200 @@ mod tests {
+         assert!(child_master.slaves.lock().is_empty());
+     }
+
++    #[test]
++    fn bind_onto_shared_peer_only_reaches_preexisting_mounts() {
++        let fs = mock_filesystem();
++        let source = Mountpoint::new_root(&fs);
++        let target = Mountpoint::new_root(&fs);
++        source.set_shared();
++        target.join_shared_group(&source);
++        let bound = target
++            .root_location()
++            .bind_mount(&source.root_location(), false)
++            .unwrap();
++        let replica = source.effective_mountpoint();
++        assert!(!Arc::ptr_eq(&replica, &source));
++        assert!(Arc::ptr_eq(&target.effective_mountpoint(), &bound));
++        assert!(replica.children().is_empty());
++        assert!(bound.children().is_empty());
++        assert_eq!(replica.peer_group_id(), source.peer_group_id());
++        assert_eq!(bound.peer_group_id(), source.peer_group_id());
++        bound.detach().unwrap();
++        assert!(source.children().is_empty());
++        assert!(target.children().is_empty());
++    }
++
++    #[test]
++    fn first_child_of_shared_parent_propagates_to_future_peers() {
++        let fs = mock_filesystem();
++        let parent = Mountpoint::new_root(&fs);
++        parent.set_shared();
++        let source = Mountpoint::new_root(&fs);
++        let child = parent
++            .root_location()
++            .bind_mount(&source.root_location(), false)
++            .unwrap();
++        assert!(child.is_shared());
++        assert_ne!(child.peer_group_id(), parent.peer_group_id());
++        assert!(!source.is_shared());
++
++        let cloned = parent.clone_tree();
++        let peer = cloned.effective_mountpoint();
++        assert_eq!(peer.peer_group_id(), child.peer_group_id());
++        let nested = peer.root_location().mount(&fs).unwrap();
++        assert_eq!(
++            child.effective_mountpoint().peer_group_id(),
++            nested.peer_group_id()
++        );
++        nested.root_location().unmount().unwrap();
++        assert!(child.children().is_empty());
++        child.root_location().unmount().unwrap();
++        assert!(cloned.children().is_empty());
++    }
++
++    #[test]
++    fn recursive_bind_into_shared_child_lifts_cover_only_on_receiver() {
++        let fs = mock_filesystem();
++        let parent = Mountpoint::new_root(&fs);
++        let entry = make_child_dir_entry(Some(parent.root.clone()), "child");
++        let slot = Location::new(parent.clone(), entry);
++        let child = slot.bind_mount(&slot, false).unwrap();
++        parent.set_shared();
++        child.set_shared();
++        let cover = child
++            .root_location()
++            .bind_mount(&parent.root_location(), true)
++            .unwrap();
++        let replica = cover.children().pop().unwrap();
++        assert_eq!(child.root_location().unmount(), Err(VfsError::ResourceBusy));
++        let plan = replica.plan_unmount(UnmountKind::Normal).unwrap();
++        let lease = child.acquire_use().unwrap();
++        assert_eq!(
++            replica.root_location().commit_unmount(plan),
++            Err(VfsError::ResourceBusy)
++        );
++        assert!(Arc::ptr_eq(&child.effective_mountpoint(), &cover));
++        assert!(replica.location().is_some());
++        drop(lease);
++
++        let lease = cover.acquire_use().unwrap();
++        replica.root_location().unmount().unwrap();
++        assert!(child.location().is_none());
++        assert!(child.children().is_empty());
++        assert!(cover.children().is_empty());
++        assert!(cover.location().unwrap().ptr_eq(&slot));
++        assert!(Arc::ptr_eq(&parent.children()[0], &cover));
++        drop(lease);
++        cover.root_location().unmount().unwrap();
++        assert!(parent.children().is_empty());
++    }
++
++    #[test]
++    fn recursive_bind_with_another_branch_keeps_its_backing_layer() {
++        let fs = mock_filesystem();
++        let parent = Mountpoint::new_root(&fs);
++        let left = make_child_dir_entry(Some(parent.root.clone()), "left");
++        let right = make_child_dir_entry(Some(parent.root.clone()), "right");
++        let branch = Location::new(parent.clone(), left).mount(&fs).unwrap();
++        let backing = Location::new(parent.clone(), right).mount(&fs).unwrap();
++        parent.set_shared();
++        backing.set_shared();
++        let cover = backing
++            .root_location()
++            .bind_mount(&parent.root_location(), true)
++            .unwrap();
++        let copy = cover
++            .children()
++            .into_iter()
++            .find(|mp| mp.is_shared())
++            .unwrap();
++        copy.root_location().unmount().unwrap();
++        assert!(Arc::ptr_eq(&backing.effective_mountpoint(), &cover));
++        assert!(backing.location().is_some());
++        assert_eq!(cover.root_location().unmount(), Err(VfsError::ResourceBusy));
++        branch.root_location().unmount().unwrap();
++        cover.root_location().unmount().unwrap();
++        backing.root_location().unmount().unwrap();
++        assert!(parent.children().is_empty());
++    }
++
++    #[test]
++    fn self_bind_below_shared_root_does_not_propagate_into_itself() {
++        let parent = Mountpoint::new_root(&mock_filesystem());
++        parent.set_shared();
++        let entry = make_child_dir_entry(Some(parent.root.clone()), "child");
++        let location = Location::new(parent.clone(), entry);
++        let bound = location.bind_mount(&location, false).unwrap();
++        assert!(bound.children().is_empty());
++        assert_eq!(parent.children().len(), 1);
++        bound.detach().unwrap();
++    }
++
++    #[test]
++    fn shared_subdirectory_only_receives_events_inside_its_bind_root() {
++        let parent = Mountpoint::new_root(&mock_filesystem());
++        parent.set_shared();
++        let dir = make_child_dir_entry(Some(parent.root.clone()), "dir");
++        let slot = Location::new(parent.clone(), dir.clone());
++        let sub = slot.bind_mount(&slot, false).unwrap();
++        sub.set_shared_recursive();
++        assert!(
++            parent
++                .propagation_targets()
++                .iter()
++                .any(|peer| Arc::ptr_eq(peer, &sub))
++        );
++
++        let sibling = make_child_dir_entry(Some(parent.root.clone()), "sibling");
++        let outside = Location::new(parent.clone(), sibling)
++            .mount(&mock_filesystem())
++            .unwrap();
++        assert!(sub.children().is_empty());
++        outside.root_location().unmount().unwrap();
++
++        let cover = sub.root_location().mount(&mock_filesystem()).unwrap();
++        cover.root_location().unmount().unwrap();
++        assert!(sub.location().unwrap().ptr_eq(&slot));
++        sub.root_location().unmount().unwrap();
++    }
++
++    #[test]
++    fn failed_receiver_lookup_does_not_publish_a_partial_mount() {
++        let parent = Mountpoint::new_root(&mock_filesystem());
++        let peer = Mountpoint::new_root(&mock_filesystem());
++        parent.set_shared();
++        peer.join_shared_group(&parent);
++        let entry = make_child_dir_entry(Some(parent.root.clone()), "missing-on-peer");
++        let target = Location::new(parent.clone(), entry);
++        let source = Mountpoint::new_root(&mock_filesystem());
++        assert!(matches!(
++            target.bind_mount(&source.root_location(), false),
++            Err(VfsError::NotFound)
++        ));
++        assert!(parent.children().is_empty());
++        assert!(peer.children().is_empty());
++        let detached = Mountpoint::detached_bind(&source.root_location(), false).unwrap();
++        assert_eq!(detached.attach_detached(&target), Err(VfsError::NotFound));
++        assert!(detached.location().is_none());
++        assert!(parent.children().is_empty());
++        assert!(peer.children().is_empty());
++    }
++
++    #[test]
++    fn propagation_preserves_an_existing_overmount_on_a_peer() {
++        let parent = Mountpoint::new_root(&mock_filesystem());
++        let peer = Mountpoint::new_root(&mock_filesystem());
++        let existing = peer.root_location().mount(&mock_filesystem()).unwrap();
++        parent.set_shared();
++        peer.join_shared_group(&parent);
++        let child = parent.root_location().mount(&mock_filesystem()).unwrap();
++        assert!(Arc::ptr_eq(&existing, &peer.effective_mountpoint()));
++        assert!(Arc::ptr_eq(&child, &parent.effective_mountpoint()));
++        child.root_location().unmount().unwrap();
++        assert!(Arc::ptr_eq(&existing, &peer.effective_mountpoint()));
++        existing.root_location().unmount().unwrap();
++    }
++
+     #[test]
+     fn propagated_child_has_destination_specific_mount_identity() {
+         let fs = mock_filesystem();
+@@ -2585,8 +2805,8 @@ mod tests {
+             .lock()
+             .insert(source_location.entry.key(), child.clone());
+
+-        Mountpoint::propagate_new_child(&source_parent, &source_location, &child)
+-            .expect("propagation succeeds");
++        let destinations = Mountpoint::propagation_destinations(&source_location).unwrap();
++        Mountpoint::propagate_new_child(destinations, &child);
+
+         let peer_child = peer_parent
+             .children
+@@ -2628,8 +2848,8 @@ mod tests {
+             .lock()
+             .insert(source_location.entry.key(), child.clone());
+
+-        Mountpoint::propagate_new_child(&source_parent, &source_location, &child)
+-            .expect("propagation succeeds");
++        let destinations = Mountpoint::propagation_destinations(&source_location).unwrap();
++        Mountpoint::propagate_new_child(destinations, &child);
+
+         let middle_child = middle_parent
+             .children
+diff --git a/fs/axfs-ng-vfs/src/mount/propagation.rs b/fs/axfs-ng-vfs/src/mount/propagation.rs
+index 2a6572e1..dbb35b1c 100644
+--- a/fs/axfs-ng-vfs/src/mount/propagation.rs
++++ b/fs/axfs-ng-vfs/src/mount/propagation.rs
+@@ -1,8 +1,14 @@
+ use hashbrown::HashSet;
+-use log::warn;
+
+ use super::*;
+
++#[derive(Default)]
++pub(super) struct PropagationDestinations {
++    shared: bool,
++    occupied: bool,
++    locations: Vec<Location>,
++}
++
+ impl Mountpoint {
+     fn relative_path_from_mount_root(location: &Location) -> VfsResult<Vec<String>> {
+         let mut components = Vec::new();
+@@ -15,10 +21,25 @@ impl Mountpoint {
+         Ok(components)
+     }
+
++    fn has_different_bind_root(&self, other: &Self) -> bool {
++        Arc::ptr_eq(&self.filesystem_state, &other.filesystem_state)
++            && !self.root.ptr_eq(&other.root)
++            && self.root.key() != other.root.key()
++    }
++
+     pub(super) fn corresponding_child(
+         parent: &Arc<Self>,
+         source_location: &Location,
+     ) -> VfsResult<Option<Arc<Self>>> {
++        if parent.has_different_bind_root(source_location.mountpoint()) {
++            // A bind of a subdirectory can be a peer of its own parent.
++            // Match the backing dentry, never the same name below another root.
++            return Ok(parent
++                .children
++                .lock()
++                .get(&source_location.entry.key())
++                .cloned());
++        }
+         let source_path = Self::relative_path_from_mount_root(source_location)?;
+         for child in parent.children() {
+             let Some(location) = child.location() else {
+@@ -209,6 +230,8 @@ impl Mountpoint {
+     fn set_propagation_locked(self: &Arc<Self>, propagation: PropagationType) {
+         match propagation {
+             PropagationType::Private => self.set_private_locked(),
++            // Reapplying MS_SHARED must preserve existing peers and slaves.
++            PropagationType::Shared if self.is_shared() => {}
+             PropagationType::Shared => self.set_shared_locked(),
+             PropagationType::Slave => self.set_slave_locked(),
+             PropagationType::Unbindable => self.set_unbindable_locked(),
+@@ -289,80 +312,96 @@ impl Mountpoint {
+         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
+     }
+
+-    fn attach_child(parent: &Arc<Self>, location: Location, child: &Arc<Self>) -> VfsResult<()> {
+-        location.check_is_dir()?;
+-        parent
+-            .children
+-            .lock()
+-            .insert(location.entry.key(), child.clone());
+-        Ok(())
+-    }
+-
+-    pub(super) fn propagate_new_child(
+-        source_parent: &Arc<Self>,
+-        source_location: &Location,
+-        child: &Arc<Self>,
+-    ) -> VfsResult<()> {
+-        let path_components = Self::relative_path_from_mount_root(source_location)?;
+-
+-        // Walk the entire downstream propagation graph so the child reaches
+-        // slaves-of-peers and slaves-of-slaves too. Linux requires transitive
+-        // forwarding along slave chains (A shared -> B slave -> C slave must
+-        // deliver to C). Shared peer groups are cliques, so a `mount_id`-keyed
+-        // visited set is mandatory to stop peers from echoing the event back.
+-        let mut visited: HashSet<u64> = HashSet::new();
+-        visited.insert(source_parent.mount_id());
+-        let mut frontier: Vec<Arc<Self>> = source_parent.propagation_targets();
+-
+-        while let Some(target_parent) = frontier.pop() {
+-            if !visited.insert(target_parent.mount_id()) {
+-                continue;
+-            }
++    /// Snapshot receivers under MOUNT_TOPOLOGY_MUTATION, before cloning or
++    /// publishing the new mount. A bind can join the receiving peer group.
++    /// Walking the live graph while propagating would then also visit every
++    /// newly created replica, each of which has a fresh mount ID.
++    pub(super) fn propagation_destinations(
++        source: &Location,
++    ) -> VfsResult<PropagationDestinations> {
++        let parent = source.mountpoint();
++        let mut destinations = PropagationDestinations {
++            shared: parent.is_shared(),
++            ..Default::default()
++        };
++        if !destinations.shared || !source.entry.is_dir() {
++            return Ok(destinations);
++        }
+
+-            for receiver in target_parent.propagation_targets() {
+-                frontier.push(receiver);
++        let mut visited = HashSet::new();
++        visited.insert(parent.mount_id());
++        let mut frontier = vec![parent.clone()];
++        let path = Self::relative_path_from_mount_root(source)?;
++        while let Some(sender) = frontier.pop() {
++            for receiver in sender.propagation_targets() {
++                if !visited.insert(receiver.mount_id()) {
++                    continue;
++                }
++                // Traverse slaves of peers and downstream slave chains even
++                // when this particular receiver already has a covering mount.
++                frontier.push(receiver.clone());
++                let location = if receiver.has_different_bind_root(parent) {
++                    if !receiver.root.is_ancestor_of(&source.entry)? {
++                        continue;
++                    }
++                    Location::new(receiver.clone(), source.entry.clone())
++                } else {
++                    let mut location = receiver.root_location();
++                    for component in &path {
++                        location = location.lookup_no_follow(component)?;
++                    }
++                    location
++                };
++                // Never replace an existing child or store a location owned
++                // by another mount in this receiver's children map.
++                if !Arc::ptr_eq(location.mountpoint(), &receiver) || location.is_mountpoint() {
++                    destinations.occupied = true;
++                    continue;
++                }
++                location.check_is_dir()?;
++                destinations.locations.push(location);
+             }
++        }
++        Ok(destinations)
++    }
+
+-            let mut location = target_parent.root_location();
+-            for component in &path_components {
+-                location = location.lookup_no_follow(component)?;
+-            }
+-            let inserted_key = location.entry.key();
++    /// All fallible path lookups precede publication of the original child.
++    pub(super) fn propagate_new_child(destinations: PropagationDestinations, child: &Arc<Self>) {
++        // A new private mount under a shared parent needs its own peer
++        // group even before the first bind or namespace clone creates a peer.
++        if destinations.shared
++            && (child.propagation() == PropagationType::Private
++                || (!child.is_shared() && !destinations.locations.is_empty()))
++        {
++            child.set_shared_locked();
++        }
++        // Never unmount a pre-existing layer skipped by this event. Keep
++        // the identity through namespace copies and recursive binds, even
++        // if a later MS_PRIVATE breaks the shared peer relationships.
++        child.propagation_event.store(
++            if destinations.occupied {
++                child.mount_id()
++            } else {
++                0
++            },
++            Ordering::Relaxed,
++        );
++        for location in destinations.locations {
++            let parent = location.mountpoint();
+             let propagated = Self::clone_shallow(child, Some(location.clone()));
+-            if target_parent.is_slave() {
+-                if !child.is_shared() {
+-                    child.set_shared_locked();
+-                }
+-                propagated.join_shared_group_locked(child);
+-                propagated.leave_propagation_relations_locked();
++            if parent.is_slave() {
+                 *propagated.propagation.lock() = PropagationType::Slave;
+                 propagated.peer_group_id.store(0, Ordering::Release);
+                 Self::attach_master_locked(&propagated, child);
+             } else {
+-                if !child.is_shared() {
+-                    child.set_shared_locked();
+-                }
+                 propagated.join_shared_group_locked(child);
+             }
+-            Self::attach_child(&target_parent, location, &propagated)?;
+-            let mut resolved = target_parent.root_location();
+-            for component in &path_components {
+-                resolved = resolved.lookup_no_follow(component)?;
+-            }
+-            if !Arc::ptr_eq(resolved.mountpoint(), &propagated) {
+-                warn!(
+-                    "mount propagation mismatch path={:?} inserted_key={:?} resolved_key={:?} \
+-                     resolved_is_root={} resolved_mp_device={} replicated_device={}",
+-                    path_components,
+-                    inserted_key,
+-                    resolved.entry.key(),
+-                    resolved.is_root_of_mount(),
+-                    resolved.mountpoint().device(),
+-                    child.device(),
+-                );
+-            }
++            let previous = parent
++                .children
++                .lock()
++                .insert(location.entry.key(), propagated);
++            debug_assert!(previous.is_none());
+         }
+-        Ok(())
+     }
+
+     pub(super) fn propagation_targets(self: &Arc<Self>) -> Vec<Arc<Self>> {
+diff --git a/fs/axfs-ng-vfs/src/mount/unmount.rs b/fs/axfs-ng-vfs/src/mount/unmount.rs
+index 6fed7bf5..0c4b3ec5 100644
+--- a/fs/axfs-ng-vfs/src/mount/unmount.rs
++++ b/fs/axfs-ng-vfs/src/mount/unmount.rs
+@@ -28,6 +28,9 @@ impl From<UnmountCommitError> for VfsError {
+ struct UnmountTarget {
+     mountpoint: Arc<Mountpoint>,
+     location: Location,
++    // A propagated unmount can remove a layer from below an overmount.
++    // The covering tree survives at the old attachment point.
++    cover: Option<Arc<Mountpoint>>,
+ }
+
+ #[derive(Debug)]
+@@ -48,6 +51,21 @@ impl UnmountPlan {
+             .any(|target| !target.mountpoint.children.lock().is_empty())
+     }
+
++    fn has_blocking_children(&self) -> bool {
++        self.targets.iter().any(|target| {
++            let children = target.mountpoint.children.lock();
++            match &target.cover {
++                None => !children.is_empty(),
++                Some(cover) => {
++                    children.len() != 1
++                        || !children
++                            .get(&target.mountpoint.root.key())
++                            .is_some_and(|current| Arc::ptr_eq(current, cover))
++                }
++            }
++        })
++    }
++
+     fn has_active_uses(&self) -> bool {
+         self.targets()
+             .any(|mount| mount.active_uses.lock().users != 0)
+@@ -86,7 +104,9 @@ impl UnmountPlan {
+                 return Err(UnmountCommitError::TopologyChanged);
+             }
+         }
+-        if self.kind == UnmountKind::Normal && (self.has_children() || self.has_active_uses()) {
++        if self.kind == UnmountKind::Normal
++            && (self.has_blocking_children() || self.has_active_uses())
++        {
+             return Err(UnmountCommitError::ResourceBusy);
+         }
+         Ok(())
+@@ -104,8 +124,16 @@ impl UnmountPlan {
+
+     fn detach_targets_locked(&self) -> Result<Vec<Arc<dyn Any + Send + Sync>>, UnmountCommitError> {
+         for target in &self.targets {
+-            Mountpoint::detach_from_parent_locked(&target.mountpoint)
+-                .map_err(|_| UnmountCommitError::TopologyChanged)?;
++            if let Some(cover) = &target.cover {
++                let mount = &target.mountpoint;
++                let mut siblings = target.location.mountpoint.children.lock();
++                mount.children.lock().remove(&mount.root.key());
++                *cover.location.lock() = mount.location.lock().take();
++                siblings.insert(target.location.entry.key(), cover.clone());
++            } else {
++                Mountpoint::detach_from_parent_locked(&target.mountpoint)
++                    .map_err(|_| UnmountCommitError::TopologyChanged)?;
++            }
+             if self.kind == UnmountKind::Normal {
+                 target.mountpoint.active_uses.lock().normally_unmounted = true;
+             }
+@@ -187,9 +215,32 @@ impl Mountpoint {
+         let mut targets = Vec::with_capacity(mounts.len());
+         for mountpoint in mounts {
+             let location = mountpoint.location().ok_or(VfsError::InvalidInput)?;
++            // Only receivers can be covered. Never lift an ordinary
++            // submount or a layer which is itself in this transaction.
++            let cover = if kind == UnmountKind::Normal && !Arc::ptr_eq(&mountpoint, self) {
++                mountpoint
++                    .children
++                    .lock()
++                    .get(&mountpoint.root.key())
++                    .cloned()
++                    .filter(|child| !visited.contains(&child.mount_id()))
++            } else {
++                None
++            };
++            // When a recursive bind covers its own peer, keep the backing
++            // layer while other branches still depend on this cover.
++            if cover.as_ref().is_some_and(|c| {
++                self.location()
++                    .is_some_and(|loc| Arc::ptr_eq(c, loc.mountpoint()))
++                    && c.children.lock().len() > 1
++                    && mountpoint.children.lock().len() == 1
++            }) {
++                continue;
++            }
+             targets.push(UnmountTarget {
+                 mountpoint,
+                 location,
++                cover,
+             });
+         }
+         let plan = UnmountPlan {
+@@ -197,7 +248,7 @@ impl Mountpoint {
+             topology_version: MOUNT_TOPOLOGY_VERSION.load(Ordering::Acquire),
+             targets,
+         };
+-        if kind == UnmountKind::Normal && (plan.has_children() || plan.has_active_uses()) {
++        if kind == UnmountKind::Normal && (plan.has_blocking_children() || plan.has_active_uses()) {
+             return Err(VfsError::ResourceBusy);
+         }
+         Ok(plan)
+@@ -222,6 +273,8 @@ impl Mountpoint {
+         );
+         for parent in receiving_parents {
+             if let Some(corresponding) = Self::corresponding_child(&parent, &location)?
++                && corresponding.propagation_event.load(Ordering::Relaxed)
++                    == mountpoint.propagation_event.load(Ordering::Relaxed)
+                 && visited.insert(corresponding.mount_id())
+             {
+                 targets.push(corresponding);

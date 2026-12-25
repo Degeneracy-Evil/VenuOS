@@ -29,8 +29,8 @@
   `-Zcrate-attr=feature(atomic_try_update)`。
 - `submission/old_toolchain.patch`：相对主分支源码的旧工具链兼容补丁，由
   `sync_submission.py` 在同步后应用。
-- `submission/branch.patch`：QEMU 直启和比赛测试运行器补丁，当前覆盖内核
-  `entry.rs`、`syscall/fs/lock.rs` 及 5 个 `platforms/someboot` 文件；同步时
+- `submission/branch.patch`：当前覆盖内核 `entry.rs`、`syscall/fs/lock.rs`、
+  共享挂载传播及卸载相关的 3 个 VFS 文件和 5 个 `platforms/someboot` 文件。同步时
   在 `old_toolchain.patch` 之后应用。PCI、根文件系统挂载和 virtio-blk flush 的
   通用修复已经 upstream 到 `main`，不再需要从本补丁重放。修改这些文件后必须更新
   本补丁，具体做法见 [MAIN_SYNC_GUIDE.md](MAIN_SYNC_GUIDE.md)。
