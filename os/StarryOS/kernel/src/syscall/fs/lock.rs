@@ -436,10 +436,6 @@ struct FlockEntry {
     addr: OfdAddr,
     weak: Weak<dyn FileLike>,
     kind: LockKind,
-    /// pid that created this entry. Used to detect and prune stale
-    /// same-pid entries whose OFD is dead (weak.strong_count() <= 1)
-    /// but a residual fd-table reference masks the release.
-    owner: PidIdentityId,
 }
 
 /// flock(2) entries: at most one entry per (inode, OFD).
@@ -1261,13 +1257,9 @@ enum FlockAttempt {
 /// conversion drops the caller's prior entry before checking peers, which
 /// on its own may unblock a peer parked waiting for that entry to go away.
 ///
-/// Before checking conflicts, stale entries owned by the current pid whose
-/// OFD is dead (weak.strong_count() <= 1) are pruned.  This matches Linux
-/// `fs/locks.c` `locks_flock_remove_dead()` — the entry cannot be considered
-/// held if the only remaining `Arc` reference to the file is the one backing
-/// the `Weak` inside the entry itself.
+/// Locks follow the open file description across dup and fork. The
+/// acquiring process may exit while a different process still owns a copy.
 fn try_flock_once(
-    current: &crate::task::UserTaskRef,
     key: InodeKey,
     addr: OfdAddr,
     file: &Arc<dyn FileLike>,
@@ -1288,14 +1280,6 @@ fn try_flock_once(
     let before = entries.len();
     entries.retain(|e| e.weak.strong_count() != 0);
 
-    // Prune stale same-pid entries whose OFD is dead.  A dead OFD
-    // (weak.strong_count() <= 1) means no live fd references the file;
-    // the only Arc is the one backing the Weak inside this FlockEntry.
-    // Cross-pid entries are NOT pruned — only the owning pid can declare
-    // its own entry stale, to avoid a racy process freeing another
-    // process's still-valid lock.
-    let owner = current_process_identity_id(current);
-    entries.retain(|entry| !(entry.owner == owner && entry.weak.strong_count() < 1));
     let outcome = match kind {
         None => {
             // LOCK_UN: drop any entry held by this OFD.
@@ -1317,7 +1301,6 @@ fn try_flock_once(
                     addr,
                     weak: Arc::downgrade(file),
                     kind: want,
-                    owner: current_process_identity_id(current),
                 });
                 FlockAttempt::Done
             }
@@ -1334,16 +1317,6 @@ fn try_flock_once(
     (outcome, mutated)
 }
 
-/// Release the flock(2) entry held by `file` on `key`. Called from the
-/// close/fd-release path when the last file descriptor referring to this
-/// open file description is dropping its reference — at that point the OFD
-/// is gone, so any flock it held must be released and waiters woken.
-/// POSIX fcntl locks are handled by [`release_inode_posix_locks`] (pid-scoped,
-/// not OFD-scoped).
-pub fn release_flock_lock(key: InodeKey, file: &Arc<dyn FileLike>) {
-    release_flock_after_last_descriptor(key, file, || true);
-}
-
 /// Checks the last descriptor only when this inode has an existing lock state.
 /// The predicate runs without the index or entries lock; the pin retains the
 /// same indexed state throughout that check and the subsequent removal.
@@ -1357,6 +1330,12 @@ pub(crate) fn release_flock_after_last_descriptor(
         let Some(state) = existing_flock_state(key) else {
             return;
         };
+        // Idle states can remain indexed. Do not enumerate task fd tables
+        // unless this description actually owns a lock. In particular,
+        // release the entries guard before acquiring any fd table lock.
+        if !state.read().iter().any(|entry| entry.addr == addr) {
+            return;
+        }
         if !last_descriptor() {
             return;
         }
@@ -1372,41 +1351,6 @@ pub(crate) fn release_flock_after_last_descriptor(
         changed
     };
     if mutated {
-        wake_flock_waiters(key);
-    }
-}
-
-/// Release every `flock(2)` entry owned by `pid`. Called from the
-/// process-exit hook, analogous to [`release_pid_locks`] for POSIX locks.
-/// A process that exits without explicit `LOCK_UN` must not leave its flock
-/// entries pinned in [`FLOCK_LOCKS`], because those entries would block
-/// future lock attempts by other processes (or by the same pid reused).
-pub fn release_pid_flock_locks(owner: PidIdentityId) {
-    let mut affected: Vec<InodeKey> = Vec::new();
-    {
-        let states: Vec<_> = {
-            let index = FLOCK_LOCKS.read();
-            index
-                .states
-                .keys()
-                .filter_map(|key| index.pin(*key, &FLOCK_LOCKS).map(|pin| (*key, pin)))
-                .collect()
-        };
-        for (inode, state) in states {
-            let mut entries = state.write();
-            let before = entries.len();
-            entries.retain(|entry| entry.owner != owner);
-            if entries.len() != before {
-                affected.push(inode);
-            }
-            let empty = entries.is_empty();
-            drop(entries);
-            if empty {
-                reap_flock_state(inode, &state);
-            }
-        }
-    }
-    for key in affected {
         wake_flock_waiters(key);
     }
 }
@@ -1435,7 +1379,7 @@ pub fn flock_op(
     let addr = ofd_addr(&file);
 
     loop {
-        let (outcome, mutated) = try_flock_once(current, key, addr, &file, kind);
+        let (outcome, mutated) = try_flock_once(key, addr, &file, kind);
         if mutated {
             wake_flock_waiters(key);
         }

@@ -964,8 +964,12 @@ fn fd_tables_contain_file(file: &Arc<dyn FileLike>) -> bool {
 /// pre-drop wake would leave the waiter to re-check, see the OFD's
 /// `Weak` still alive, and sleep forever.
 pub fn release_locks_on_close(fd: FileDescriptor) {
-    let key = fd.inner.inode_key();
     let owner = current_user_task().as_thread().proc_data.identity().id();
+    flush_descriptor(fd, owner);
+}
+
+fn flush_descriptor(fd: FileDescriptor, owner: PidIdentityId) {
+    let key = fd.inner.inode_key();
     // Linux `filp_flush` runs `f_op->flush` on every fd-closing path (explicit
     // close, close_range, dup2/dup3 replacement, exec CLOEXEC, process exit),
     // all of which funnel through here. This is where an mq descriptor drops a
@@ -973,13 +977,9 @@ pub fn release_locks_on_close(fd: FileDescriptor) {
     fd.inner.on_close(owner);
     if let Some(k) = key {
         crate::syscall::release_inode_posix_locks(owner, k);
-        if cfg!(feature = "venuos-close-flock-scan") {
-            crate::syscall::release_flock_after_last_descriptor(k, &fd.inner, || {
-                !fd_tables_contain_file(&fd.inner)
-            });
-        } else if !fd_tables_contain_file(&fd.inner) {
-            crate::syscall::release_flock_lock(k, &fd.inner);
-        }
+        crate::syscall::release_flock_after_last_descriptor(k, &fd.inner, || {
+            Arc::strong_count(&fd.inner) == 1 || !fd_tables_contain_file(&fd.inner)
+        });
     }
     drop(fd);
     if let Some(k) = key {
@@ -1013,18 +1013,37 @@ pub fn close_all_fds() {
         return;
     }
 
-    let ids: alloc::vec::Vec<usize> = table.ids().collect();
-    let mut removed = alloc::vec::Vec::with_capacity(ids.len());
-    for id in ids {
-        match table.remove(id) {
-            Some(fd) => removed.push(fd),
-            None => warn!("close_all_fds: fd {id} disappeared during close sweep"),
-        }
+    // Most exiting children have just stdio and a couple of pipes. Keep
+    // the snapshot inline and invalidate the lookup cache only once. The
+    // last sharer cannot have another thread installing descriptors here.
+    const INLINE: usize = 8;
+    let mut local = [const { (0, None) }; INLINE];
+    let mut overflow = alloc::vec::Vec::new();
+    let removed = if table.count() <= INLINE {
+        &mut local[..table.count()]
+    } else {
+        overflow.resize_with(table.count(), || (0, None));
+        &mut overflow[..]
+    };
+    // Reservations are private to a pending syscall and are not open files.
+    let mut count = 0;
+    for id in table.ids() {
+        removed[count].0 = id;
+        count += 1;
+    }
+    let removed = &mut removed[..count];
+    for (id, slot) in removed.iter_mut() {
+        *slot = table.entries.remove(*id).and_then(FileSlot::into_descriptor);
+    }
+    if count != 0 {
+        table.changed();
     }
     drop(table);
 
-    for fd in removed {
-        release_locks_on_close(fd);
+    let owner = current_user_task().as_thread().proc_data.identity().id();
+    for (_, slot) in removed {
+        let fd = slot.take().expect("installed file under exclusive lock");
+        flush_descriptor(fd, owner);
     }
 }
 

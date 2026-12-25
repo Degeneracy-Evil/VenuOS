@@ -595,6 +595,8 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
     // A thread may own a private fd table after unshare(CLONE_FILES) or
     // close_range(CLOSE_RANGE_UNSHARE). Release it when that thread exits;
     // shared tables remain alive until their final sharer exits.
+    // Release flock at last close, even if the process that acquired it
+    // exited earlier and another process inherited the open description.
     crate::file::close_all_fds();
 
     // Linux exit_fs() precedes zombie publication. A retained runtime task
@@ -673,7 +675,6 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
         // record in FCNTL_LOCKS and block all later acquirers.
         let process_identity_id = process.identity().id();
         crate::syscall::release_pid_locks(process_identity_id);
-        crate::syscall::release_pid_flock_locks(process_identity_id);
 
         // PID namespace init owns the only namespace-shutdown transaction.
         // Global init's last-thread exit was rejected above. Close child publication before SIGKILL is
