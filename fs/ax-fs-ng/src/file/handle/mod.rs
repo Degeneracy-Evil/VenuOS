@@ -222,8 +222,7 @@ impl File {
         Ok(count)
     }
 
-    /// Reads data from the current position, advancing the cursor.
-    pub fn read(&self, dst: impl Write + IoBufMut) -> ax_io::Result<usize> {
+    fn note_read(&self) {
         let loc = self.inner.location();
         if !self.no_atime && !loc.is_readonly() && loc.mountpoint().mount_flags() & 0x400 == 0 {
             // Explicit strictatime and nodiratime mounts need the new time
@@ -237,6 +236,24 @@ impl File {
                 self.access_flags.fetch_or(1, Ordering::AcqRel);
             }
         }
+    }
+
+    /// Serialize a positioned read followed by a nonblocking transfer. Only
+    /// advance by bytes accepted by the destination. The callback must not
+    /// re-enter the file cursor. Streams have no cursor and return None.
+    pub fn transfer_from_position<E>(
+        &self,
+        transfer: impl FnOnce(u64) -> Result<usize, E>,
+    ) -> Option<Result<usize, E>> {
+        let cursor = self.position.as_ref()?;
+        self.note_read();
+        let mut pos = cursor.lock();
+        Some(transfer(*pos).inspect(|n| *pos += *n as u64))
+    }
+
+    /// Reads data from the current position, advancing the cursor.
+    pub fn read(&self, dst: impl Write + IoBufMut) -> ax_io::Result<usize> {
+        self.note_read();
         if let Some(pos) = self.position.as_ref() {
             let mut pos = pos.lock();
             self.read_at(dst, *pos)

@@ -913,6 +913,7 @@ enum SendFile {
     Direct(Arc<dyn FileLike>),
     /// `*mut u64` is the user offset pointer; the `u64` is the kernel file position (not written
     /// back to userspace until a corresponding destination write succeeds).
+    /// A null input pointer means the caller owns the locked file cursor.
     Offset(Arc<File>, *mut u64, u64),
     /// Memfd output with an explicit offset. Routed through
     /// `Memfd::write_at` so `F_SEAL_WRITE` / `F_SEAL_GROW` are enforced
@@ -1037,7 +1038,9 @@ fn do_send(
         // must not skip unread source data).
         if let SendFile::Offset(_, user, pos) = &mut src {
             *pos += bytes_written as u64;
-            user.vm_write(current, *pos)?;
+            if !user.is_null() {
+                user.vm_write(current, *pos)?;
+            }
         }
         total_written += bytes_written;
         remaining -= bytes_written;
@@ -1070,6 +1073,29 @@ pub fn sys_sendfile(
     input.inner().access(FileFlags::READ)?;
     if (out_file.open_flags() & O_APPEND) != 0 {
         return Err(StarryError::InvalidInput);
+    }
+
+    // Reading through Direct consumes the input before a full socket can
+    // return EAGAIN. Keep the shared cursor unchanged on a rejected send
+    // and advance it only by the returned count on a short transfer.
+    if offset.is_null()
+        && out_file.is::<crate::file::Socket>()
+        && out_file.nonblocking()
+        && let Some(result) = input.inner().transfer_from_position(|pos| {
+            do_send(
+                current,
+                SendFile::Offset(input.clone(), offset, pos),
+                SendFile::Direct(out_file.clone()),
+                len,
+                false,
+            )
+        })
+    {
+        let written = result?;
+        if written != 0 {
+            dnotify::child(input.inner().location(), dnotify::ACCESS);
+        }
+        return Ok(written as isize);
     }
 
     let src: SendFile = if !offset.is_null() {
