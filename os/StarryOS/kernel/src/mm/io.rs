@@ -2,10 +2,11 @@ use alloc::vec::Vec;
 use core::mem::{self, MaybeUninit};
 
 use ax_io::{IoError, IoResult, prelude::*};
+use ax_memory_addr::PAGE_SIZE_4K;
 use bytemuck::{AnyBitPattern, NoUninit};
 use starry_vm::VmError;
 
-use super::{VmPtr, vm_read_slice, vm_write_slice};
+use super::{vm_read_slice, vm_write_slice};
 use crate::{StarryError, StarryResult, task::UserTaskRef};
 
 #[repr(C)]
@@ -41,18 +42,30 @@ impl<'task> IoVectorBuf<'task> {
         owned_iovs
             .try_reserve_exact(iovcnt)
             .map_err(|_| StarryError::NoMemory)?;
+        // Import through the next page boundary. Validate each group
+        // before touching another page so an invalid length still wins
+        // over a fault in later descriptors. An unaligned descriptor
+        // straddling the boundary must be read on its own.
         let mut len = 0usize;
-        for i in 0..iovcnt {
-            let iov = iovs.wrapping_add(i).vm_read(task)?;
-            if iov.iov_len < 0 {
-                return Err(StarryError::InvalidInput);
+        while owned_iovs.len() < iovcnt {
+            let first = owned_iovs.len();
+            let base = iovs.wrapping_add(first);
+            let bytes = PAGE_SIZE_4K - (base.addr() & (PAGE_SIZE_4K - 1));
+            let count = (bytes / size_of::<IoVec>()).max(1).min(iovcnt - first);
+            vm_read_slice(task, base, &mut owned_iovs.spare_capacity_mut()[..count])?;
+            // SAFETY: the whole prefix was copied successfully into reserved
+            // storage. IoVec accepts every bit pattern, including unaligned
+            // user pointers. None of the pointers are dereferenced here.
+            unsafe { owned_iovs.set_len(first + count) };
+            for iov in &owned_iovs[first..] {
+                if iov.iov_len < 0 {
+                    return Err(StarryError::InvalidInput);
+                }
+                len = len
+                    .checked_add(iov.iov_len as usize)
+                    .filter(|len| *len <= isize::MAX as usize)
+                    .ok_or(StarryError::InvalidInput)?;
             }
-            let iov_len = iov.iov_len as usize;
-            len = len
-                .checked_add(iov_len)
-                .filter(|len| *len <= isize::MAX as usize)
-                .ok_or(StarryError::InvalidInput)?;
-            owned_iovs.push(iov);
         }
         validate_len(len)?;
         let aspace_pin = task.as_thread().proc_data.pin_aspace()?;
@@ -66,6 +79,22 @@ impl<'task> IoVectorBuf<'task> {
                 )?;
             }
         }
+        // Adjacent segments of the same page share access permissions.
+        // Never join across a page boundary, a hole, or an overlap: later
+        // segments may fault independently or alias the destination.
+        owned_iovs.retain(|iov| iov.iov_len != 0);
+        owned_iovs.dedup_by(|next, prev| {
+            let start = prev.iov_base.addr();
+            let size = prev.iov_len as usize + next.iov_len as usize;
+            if start + prev.iov_len as usize == next.iov_base.addr()
+                && size <= PAGE_SIZE_4K - (start & (PAGE_SIZE_4K - 1))
+            {
+                prev.iov_len = size as isize;
+                true
+            } else {
+                false
+            }
+        });
         Ok(Self {
             task,
             iovs: owned_iovs,
