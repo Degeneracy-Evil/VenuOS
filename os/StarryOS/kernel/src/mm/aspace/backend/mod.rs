@@ -1496,6 +1496,17 @@ impl MappingOperation {
         MappingExecution::vma_descriptor(self, area_start)
     }
 
+    /// Anonymous label (None for files) and sharing mode. Accounting needs
+    /// neither the file's current pathname nor an inode metadata query.
+    pub(super) fn accounting_info(&self) -> StarryResult<(Option<&str>, bool)> {
+        match &self.kind {
+            MappingOperationKind::Cow(b) => b.accounting_info(),
+            MappingOperationKind::Linear(b) => Ok((Some(""), b.is_shared())),
+            MappingOperationKind::Shared(_) => Ok((Some(""), true)),
+            MappingOperationKind::File(b) => Ok((None, b.is_shared_file_map())),
+        }
+    }
+
     /// Returns the file information if this is a file-backed mapping, or `None` otherwise.
     ///
     /// The returned tuple contains the file name, offset, inode and whether the mapping is shared.

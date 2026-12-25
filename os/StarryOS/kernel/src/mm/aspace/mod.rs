@@ -2871,6 +2871,19 @@ impl AddrSpace {
         Ok(self.vma_root.lookup_range(range))
     }
 
+    /// Visit borrowed mapping metadata while the caller holds the MM guard.
+    /// Keep full path/inode inspection on the maps and smaps paths only.
+    pub(super) fn visit_vma_accounting(
+        &self,
+        mut visit: impl FnMut(&VmaSnapshot, Option<&str>, bool),
+    ) -> StarryResult<()> {
+        for entry in self.vma_root.iter_entries() {
+            let (anon_name, shared) = entry.operation().accounting_info()?;
+            visit(entry.snapshot(), anon_name, shared);
+        }
+        Ok(())
+    }
+
     pub(crate) fn vma_inspection_records(&self) -> StarryResult<Vec<VmaInspectionRecord>> {
         let mut records = Vec::new();
         records

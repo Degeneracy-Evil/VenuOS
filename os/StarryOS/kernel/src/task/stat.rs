@@ -77,7 +77,10 @@ impl TaskStat {
 
         let pid = proc.pid();
         let comm = task.name();
-        let comm = comm[..comm.len().min(16)].to_owned();
+        let mut end = comm.len().min(16);
+        while !comm.is_char_boundary(end) {
+            end -= 1;
+        }
         let state = match task.state() {
             ThreadState::Running | ThreadState::Waking => 'R',
             ThreadState::Parking | ThreadState::Blocked => 'S',
@@ -103,7 +106,7 @@ impl TaskStat {
 
         Ok(Self {
             pid: pid.get(),
-            comm: comm.to_owned(),
+            comm: comm[..end].to_owned(),
             state,
             ppid,
             pgrp: pgrp.get(),

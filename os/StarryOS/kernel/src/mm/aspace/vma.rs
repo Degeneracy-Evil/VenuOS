@@ -385,6 +385,7 @@ pub type Vma = VmaSnapshot;
 #[derive(Debug, Clone)]
 pub(crate) struct VmaInspectionRecord {
     pub range: VirtAddrRange,
+    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
     pub rights: MappingRights,
     pub reported_rights: MappingRights,
     pub file: MappingFileInfo,
@@ -407,6 +408,7 @@ impl VmaInspectionRecord {
         self.range.size()
     }
 
+    #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
     pub fn flags(&self) -> MappingRights {
         self.rights
     }
@@ -733,6 +735,7 @@ impl VmaEntry {
     pub(super) fn inspection_record(&self) -> StarryResult<VmaInspectionRecord> {
         Ok(VmaInspectionRecord {
             range: self.range(),
+            #[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
             rights: self.rights(),
             reported_rights: self.reported_rights(),
             file: self.operation.file_info()?,

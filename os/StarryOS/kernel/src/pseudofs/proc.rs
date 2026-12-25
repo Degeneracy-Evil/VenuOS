@@ -1493,18 +1493,8 @@ fn render_thread_stat(
     }
     let task = require_proc_task(task)?;
     let mut stat = TaskStat::from_thread(&task)?;
-    let aspace = proc_data.pin_aspace().map_err(VfsError::from)?;
-    let mm = aspace.lock();
-    let mem = ProcessMemStats::collect(&mm).map_err(VfsError::from)?;
-    stat.vsize = mem.vsize_bytes();
-    stat.rss = mem.rss_pages();
-    stat.start_code = mem.start_code;
-    stat.end_code = mem.end_code;
-    stat.start_stack = mem.start_stack;
-    let (start_data, end_data) = mm.executable_data_bounds();
-    stat.start_data = start_data as u64;
-    stat.end_data = end_data as u64;
-    stat.start_brk = mm.heap_start() as u64;
+    // from_thread already took a coherent memory snapshot. Only translate
+    // the PID fields into this procfs mount's namespace here.
     let thread = task.as_thread();
     stat.pid = view
         .visible_number(&thread.pid_identity())

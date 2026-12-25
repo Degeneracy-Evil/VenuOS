@@ -93,7 +93,7 @@ fn classify_vma(path: &str, flags: MappingFlags, start: VirtAddr, stack_top: usi
 fn accumulate_vma(
     stats: &mut ProcessMemStats,
     pages: u64,
-    path: &str,
+    anon_name: Option<&str>,
     flags: MappingFlags,
     range: VirtAddrRange,
     shared: bool,
@@ -106,12 +106,13 @@ fn accumulate_vma(
         stats.shared_vss_pages += pages;
     }
 
+    let path = anon_name.unwrap_or_default();
     let class = classify_vma(path, flags, start, stack_top);
     match class {
         VmaClass::Stack => stats.stack_pages += pages,
         VmaClass::Text => {
             stats.text_pages += pages;
-            if !path.is_empty() && !is_named_anon(path) {
+            if anon_name.is_none() || (!path.is_empty() && !is_named_anon(path)) {
                 stats.exe_pages += pages;
             }
             let start = start.as_usize() as u64;
@@ -137,27 +138,25 @@ impl ProcessMemStats {
     ///
     /// Current VSS / VMA breakdown comes from a VMA walk; VmPeak from
     /// [`AddrSpace::vm_stat`]; resident RSS from the published MappingSlot set.
-    /// Metadata and allocation errors are returned without fabricating an empty VMA set.
+    /// The walk borrows mapping labels and never performs filesystem I/O.
     pub fn collect(aspace: &AddrSpace) -> crate::StarryResult<Self> {
         let mut stats = Self::default();
         let stack_top = aspace.stack_top().as_usize();
-        for area in aspace.vma_inspection_records()? {
-            let pages = (area.size() / PAGE_SIZE_4K) as u64;
-            let flags = area.flags();
-            let file_info = area.file_info();
+        aspace.visit_vma_accounting(|area, anon_name, shared| {
+            let pages = (area.range.size() / PAGE_SIZE_4K) as u64;
             accumulate_vma(
                 &mut stats,
                 pages,
-                &file_info.path,
-                flags,
-                VirtAddrRange::new(area.start(), area.end()),
-                file_info.shared,
+                anon_name,
+                area.rights,
+                area.range,
+                shared,
                 stack_top,
             );
-            if area.is_locked() {
+            if area.lock_mode.is_locked() {
                 stats.locked_pages = stats.locked_pages.saturating_add(pages);
             }
-        }
+        })?;
         let resident = aspace.resident_page_counts();
         stats.rss_anon_pages = resident.anon;
         stats.rss_file_pages = resident.file;
@@ -255,7 +254,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
         accumulate_vma(
             &mut stats,
             2,
-            "/bin/app",
+            None,
             MappingFlags::READ | MappingFlags::EXECUTE,
             VirtAddrRange::new(VirtAddr::from(0x4000), VirtAddr::from(0x6000)),
             true,
@@ -265,7 +264,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
         accumulate_vma(
             &mut stats,
             1,
-            "/lib/libc.so",
+            None,
             MappingFlags::READ | MappingFlags::EXECUTE,
             VirtAddrRange::new(VirtAddr::from(0x1000), VirtAddr::from(0x2000)),
             false,
@@ -285,7 +284,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
         accumulate_vma(
             &mut stats,
             1,
-            "",
+            Some(""),
             MappingFlags::READ | MappingFlags::EXECUTE,
             VirtAddrRange::new(VirtAddr::from(0x1000), VirtAddr::from(0x2000)),
             false,
@@ -300,7 +299,7 @@ fn stats_classify_and_accumulate_rules_hold_for_test() -> bool {
         accumulate_vma(
             &mut stats,
             4,
-            "",
+            Some(""),
             MappingFlags::READ | MappingFlags::WRITE,
             VirtAddrRange::new(
                 VirtAddr::from(stack_start + PAGE_SIZE_4K),
@@ -375,7 +374,7 @@ mod tests {
         accumulate_vma(
             &mut stats,
             4,
-            STACK_VMA_NAME,
+            Some(STACK_VMA_NAME),
             MappingFlags::READ | MappingFlags::WRITE,
             VirtAddrRange::new(
                 VirtAddr::from(crate::config::USER_STACK_TOP_MAX - crate::config::USER_STACK_SIZE),
@@ -387,7 +386,7 @@ mod tests {
         accumulate_vma(
             &mut stats,
             2,
-            "/bin/app",
+            None,
             MappingFlags::READ | MappingFlags::EXECUTE,
             VirtAddrRange::new(VirtAddr::from(0x1000), VirtAddr::from(0x3000)),
             false,
@@ -396,7 +395,7 @@ mod tests {
         accumulate_vma(
             &mut stats,
             3,
-            HEAP_VMA_NAME,
+            Some(HEAP_VMA_NAME),
             MappingFlags::READ | MappingFlags::WRITE,
             VirtAddrRange::new(
                 VirtAddr::from(crate::config::USER_HEAP_BASE),

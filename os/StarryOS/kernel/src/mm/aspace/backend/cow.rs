@@ -223,6 +223,15 @@ impl Clone for CowBackend {
 }
 
 impl CowBackend {
+    pub(super) fn accounting_info(&self) -> StarryResult<(Option<&str>, bool)> {
+        let name = if self.file.is_some() {
+            None
+        } else {
+            Some(self.name.as_deref().ok_or(StarryError::InvalidInput)?)
+        };
+        Ok((name, self.shared))
+    }
+
     pub(super) fn is_base_anonymous_named(&self, name: &str) -> bool {
         self.file.is_none()
             && !self.shared
