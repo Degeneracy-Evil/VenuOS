@@ -129,7 +129,16 @@ exit 0
 LTP_CLEANUP_EOF
 {busybox} cat > /tmp/ltp_case.sh <<'LTP_CASE_EOF'
 #!/bin/sh
-/bin/busybox timeout -s TERM 8 /bin/busybox timeout -s KILL 12 "$1" </dev/null
+# The image may default to hush, which loses eval-created local
+# variables in the LTP shell timer. Use the image's ash for sh scripts.
+export LTP_COLORIZE_OUTPUT=n
+case "$1" in
+  *.sh)
+    if [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1" && [ "$interp" = '#!/bin/sh' ]; then
+      set -- /bin/busybox ash "$@"
+    fi ;;
+esac
+/bin/busybox timeout -s TERM 8 /bin/busybox timeout -s KILL 12 "$@" </dev/null
 rc=$?
 need=0
 if [ "$rc" -ge 128 ]; then need=1; fi
