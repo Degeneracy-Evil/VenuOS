@@ -138,8 +138,7 @@ fn wait_until(pid: usize, fd: isize, deadline: i64) -> Option<usize> {
     }
 }
 
-fn supervise(pid: usize) -> (usize, bool) {
-    let start = now();
+fn supervise(pid: usize, start: i64) -> (usize, bool) {
     // SAFETY: pidfd_open on our unreaped child, with no flags.
     let fd = unsafe { syscall5(pid, 0, 0, 0, 0, 434) };
     let mut expired = false;
@@ -157,6 +156,28 @@ fn supervise(pid: usize) -> (usize, bool) {
         close(fd);
     }
     (status.or_else(|| wait(pid, 0)).unwrap_or(125), expired)
+}
+
+// A case may fork a worker which writes its result just after the original
+// process exits. Reap adopted descendants before printing the case boundary.
+// Bound the grace period and never extend the original TERM deadline.
+fn descendants_left(until: i64) -> bool {
+    loop {
+        // SAFETY: wait4(-1, NULL, WNOHANG, NULL) only consumes our children.
+        let result = unsafe { syscall5(usize::MAX, 0, WNOHANG, 0, 0, 260) };
+        if result < 0 && result != EINTR {
+            return false;
+        }
+        let left = until - now();
+        if left <= 0 {
+            return true;
+        }
+        if result == 0 {
+            let pause = [0, left.min(2_000_000)];
+            // SAFETY: nanosleep borrows the timespec until it returns.
+            unsafe { syscall5(pause.as_ptr() as usize, 0, 0, 0, 0, 101) };
+        }
+    }
 }
 
 fn has_tmp_mount() -> bool {
@@ -291,6 +312,10 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
     if sid < 0 {
         exit(125)
     }
+    // SAFETY: prctl(PR_SET_CHILD_SUBREAPER, 1) applies to this supervisor
+    // only. The flag is not inherited across fork. Older kernels can still
+    // run cases without orphan tracking.
+    let subreaper = unsafe { syscall5(36, 1, 0, 0, 0, 167) } == 0;
     let mask = block_group_signals();
     let pid = fork();
     if pid == 0 {
@@ -328,9 +353,20 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
     if pid < 0 {
         exit(125)
     }
-    let (rc, expired) = supervise(pid as usize);
-    if expired || rc >= 128 || has_tmp_mount() {
+    let start = now();
+    let (rc, expired) = supervise(pid as usize, start);
+    let grace = || now().saturating_add(100_000_000);
+    if expired
+        || rc >= 128
+        || (subreaper && descendants_left(grace().min(start.saturating_add(8 * SECOND))))
+        || has_tmp_mount()
+    {
         cleanup(sid as usize, env, rc);
+        if subreaper {
+            // Cleanup sends SIGKILL from another session. Reap the resulting
+            // zombies here, before PID 1 has to adopt them a second time.
+            let _ = descendants_left(grace());
+        }
     }
     exit(rc)
 }
