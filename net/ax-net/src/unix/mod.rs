@@ -33,7 +33,7 @@ use enum_dispatch::enum_dispatch;
 use hashbrown::HashMap;
 
 pub use self::{
-    dgram::DgramTransport,
+    dgram::{DatagramSender, DgramTransport},
     namespace::{UnixNamespace, register_unix_namespace},
     stream::StreamTransport,
 };
@@ -259,6 +259,15 @@ impl UnixSocket {
             dgram.netns = id;
         }
         self
+    }
+
+    /// Resolve the destination once so a blocking send waits on the correct
+    /// peer even when the socket has no connected default destination.
+    pub fn datagram_sender(&self, options: &SendOptions) -> NetResult<Option<DatagramSender<'_>>> {
+        match &self.transport {
+            Transport::Dgram(socket) => socket.sender(options).map(Some),
+            Transport::Stream(_) => Ok(None),
+        }
     }
 
     fn scope(&self) -> (u64, u8) {

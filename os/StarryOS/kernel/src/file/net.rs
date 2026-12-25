@@ -116,6 +116,24 @@ impl Socket {
         if budget != 0 && matches!(self.inner, SocketInner::Tcp(_)) {
             size = size.min(budget);
         }
+        if let SocketInner::Unix(socket) = &self.inner
+            && let Some(sender) = socket.datagram_sender(&options)?
+        {
+            sender.check_len(size)?;
+            let mut data = allocate_socket_staging(size)?;
+            src.read_exact(&mut data)?;
+            let policy = self
+                .inner
+                .send_wait_policy(options.flags.contains(SendFlags::DONTWAIT))?;
+            return wait_socket_io(
+                &current_user_task(),
+                &sender,
+                IoEvents::OUT,
+                policy,
+                StarryError::WouldBlock,
+                || sender.try_send_staged(&mut data, &mut options),
+            );
+        }
         let mut staging = allocate_socket_staging(size)?;
         src.read_exact(&mut staging)?;
         let mut staging = Cursor::new(staging.as_slice());
