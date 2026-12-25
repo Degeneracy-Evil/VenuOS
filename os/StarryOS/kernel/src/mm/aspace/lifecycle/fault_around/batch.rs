@@ -12,7 +12,9 @@ use crate::mm::aspace::{
     AddrSpace, FaultPteSnapshot, FaultResult, MappingDelta, MappingSlot, MappingSlotKey, MmPin,
     PageFaultApplyAttempt, PageFaultApplyOutcome, PageOrder, PreparedPageFault,
     PreparedSlotPublication, ResidentDelta, RssKind,
-    backend::{MappingMutationContext, ProviderPublication, PteOwnerTransition},
+    backend::{
+        FaultMaterialization, MappingMutationContext, ProviderPublication, PteOwnerTransition,
+    },
     objects::PageObject,
     vma::MappingId,
 };
@@ -128,7 +130,7 @@ impl MmPin {
             return None;
         }
         let count = neighbours.len();
-        let mut plans = Vec::new();
+        let mut pins = Vec::new();
         let mut batch = PreparedReadBatch {
             leaves: Vec::new(),
             pages: Vec::new(),
@@ -137,7 +139,7 @@ impl MmPin {
             #[cfg(all(test, axtest))]
             failure: None,
         };
-        plans.try_reserve(count).ok()?;
+        pins.try_reserve(count).ok()?;
         batch.leaves.try_reserve(count).ok()?;
         batch.pages.try_reserve(count).ok()?;
         batch.ranges.try_reserve(count).ok()?;
@@ -168,11 +170,10 @@ impl MmPin {
                     continue;
                 }
                 let address = VirtAddr::from_usize(raw);
-                if plans
+                if batch
+                    .leaves
                     .last()
-                    .is_some_and(|(plan, _): &(super::PageFaultPlan, _)| {
-                        plan.range.start >= address
-                    })
+                    .is_some_and(|leaf| leaf.attempt.prepared().plan.range.start >= address)
                 {
                     continue;
                 }
@@ -190,7 +191,18 @@ impl MmPin {
                     && plan.vma_flags.contains(MappingFlags::READ)
                     && !plan.vma_flags.contains(MappingFlags::WRITE)
                 {
-                    plans.push((plan, pin));
+                    // Keep the plan in its final slot. Only the cache pin
+                    // travels through a separate queue across the lock drop.
+                    batch.leaves.push(PreparedReadLeaf {
+                        attempt: PreparedPageFault {
+                            plan,
+                            materialization: FaultMaterialization::empty(),
+                            map_deposit: None,
+                        }
+                        .into_apply_attempt(),
+                        publication: None,
+                    });
+                    pins.push(pin);
                 }
             }
         }
@@ -198,25 +210,40 @@ impl MmPin {
         if let Some(timer) = plan_timer {
             timer.finish(Stage::FaultAroundPlan, self.id().get());
         }
-        for (plan, pin) in plans {
+        // Resolve the pins after releasing the MM guard. retain_mut moves
+        // a leaf only if preparation of an earlier neighbour failed.
+        let mut pins = pins.into_iter();
+        batch.leaves.retain_mut(|leaf| {
+            let pin = pins.next().expect("one cache pin per planned leaf");
             #[cfg(feature = "venuos-fault-metrics")]
             let leaf_timer = Timer::start();
-            let Ok(prepared) = self.prepare_pinned_fault(plan, pin) else {
-                continue;
+            let prepared = leaf.attempt.prepared_mut();
+            let Ok(materialization) = self.prepare_pinned_materialization(&prepared.plan, pin)
+            else {
+                return false;
             };
+            prepared.materialization = materialization;
+            let Ok(deposit) = AddrSpace::prepare_fault_deposit_in_place(
+                &mut prepared.plan,
+                &mut prepared.materialization,
+            ) else {
+                // Deposit failure cancels the provider reservation.
+                return false;
+            };
+            prepared.map_deposit = deposit;
             #[cfg(feature = "venuos-fault-metrics")]
             if let Some(timer) = leaf_timer {
                 timer.finish(Stage::FaultAroundLeaf, self.id().get());
             }
             #[cfg(feature = "venuos-fault-metrics")]
             let slot_timer = Timer::start();
-            let publication = match PreparedReadLeaf::reserve_slot(&prepared) {
+            let publication = match PreparedReadLeaf::reserve_slot(prepared) {
                 Some(publication) => publication,
                 None => {
-                    if prepared.cancel().is_err() {
+                    if leaf.attempt.prepared.take().unwrap().cancel().is_err() {
                         self.0.aspace.lock().mutation_gate.mark_needs_repair();
                     }
-                    continue;
+                    return false;
                 }
             };
             #[cfg(feature = "venuos-fault-metrics")]
@@ -232,11 +259,9 @@ impl MmPin {
                     .page
                     .clone(),
             );
-            batch.leaves.push(PreparedReadLeaf {
-                attempt: prepared.into_apply_attempt(),
-                publication: Some(publication),
-            });
-        }
+            leaf.publication = Some(publication);
+            true
+        });
         (!batch.leaves.is_empty()).then_some(batch)
     }
 

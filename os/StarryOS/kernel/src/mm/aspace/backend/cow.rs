@@ -1906,10 +1906,13 @@ impl MappingExecution for CowBackend {
         flags: MappingFlags,
         old_pt: &mut PageTable,
         new_pt: &mut PageTable,
+        parent: &mut super::super::PreparedForkParentMutation,
     ) -> StarryResult<(MappingOperation, PteMaterialization)> {
         let cow_flags = flags - MappingFlags::WRITE;
-        let leaves =
-            collect_occupied_leaves(range, old_pt, |vaddr, size, paddr, _| (vaddr, size, paddr))?;
+        let leaves = collect_occupied_leaves(range, old_pt, |vaddr, size, paddr, original| {
+            parent.record(range, vaddr, size, paddr, original)?;
+            Ok((vaddr, size, paddr))
+        })?;
         let capacity = leaves.len();
         let mut transaction = CowChildCloneTransaction::new(new_pt, capacity)?;
         let mut materialization = PteMaterialization::with_capacity(capacity)?;
@@ -2130,6 +2133,7 @@ fn cow_clone_map_failure_restores_resources() -> bool {
     {
         return false;
     }
+    let mut protection = parent.prepare_fork_parent_mutation();
     let AddrSpace { pt: parent_pt, .. } = &mut parent;
     let AddrSpace { pt: child_pt, .. } = &mut child;
 
@@ -2138,6 +2142,7 @@ fn cow_clone_map_failure_restores_resources() -> bool {
         flags,
         parent_pt,
         child_pt,
+        &mut protection,
     );
 
     let first_frame_count = backend

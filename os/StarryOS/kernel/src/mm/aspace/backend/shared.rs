@@ -637,6 +637,7 @@ impl MappingExecution for SharedBackend {
         _flags: MappingFlags,
         old_pt: &mut PageTable,
         new_pt: &mut PageTable,
+        _parent: &mut super::super::PreparedForkParentMutation,
     ) -> StarryResult<(MappingOperation, PteMaterialization)> {
         self.validate_range(range)?;
         let leaves = occupied_leaf_ranges(range, old_pt)?;

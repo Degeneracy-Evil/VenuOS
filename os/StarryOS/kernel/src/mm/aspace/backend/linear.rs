@@ -180,6 +180,7 @@ impl MappingExecution for LinearBackend {
         flags: MappingFlags,
         _old_pt: &mut PageTable,
         new_pt: &mut PageTable,
+        _parent: &mut super::super::PreparedForkParentMutation,
     ) -> StarryResult<(MappingOperation, PteMaterialization)> {
         // Linear mappings are eager: unlike anonymous and file backends they
         // cannot reconstruct a missing leaf from a fault.  Cloning only the

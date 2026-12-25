@@ -130,6 +130,52 @@ struct PreparedForkParentMutation {
     ranges: Vec<VirtAddrRange>,
 }
 
+impl PreparedForkParentMutation {
+    /// Record the parent preimage during the COW backend's existing leaf walk.
+    /// The MM guard spans both preparation and apply. No parent PTE is changed
+    /// until every child mapping and every rollback record is ready.
+    fn record(
+        &mut self,
+        range: VirtAddrRange,
+        va: VirtAddr,
+        page_size: usize,
+        paddr: PhysAddr,
+        original_flags: MappingFlags,
+    ) -> StarryResult {
+        if !original_flags.contains(MappingFlags::WRITE) {
+            return Ok(());
+        }
+        // Leaf visits for a VMA are contiguous. Reserve a single shootdown
+        // range on its first writable leaf, including cached leaves that the
+        // child will refault instead of mapping.
+        if self.ranges.last() != Some(&range) {
+            self.ranges
+                .try_reserve(1)
+                .map_err(|_| StarryError::NoMemory)?;
+            self.mutation
+                .try_add_tlb_range(
+                    TlbRange::new(range.start, range.size()).ok_or(StarryError::InvalidInput)?,
+                )
+                .map_err(|error| match error {
+                    MutationError::ResourceExhausted => StarryError::NoMemory,
+                    _ => StarryError::BadState,
+                })?;
+            self.ranges.push(range);
+        }
+        self.ptes
+            .try_reserve(1)
+            .map_err(|_| StarryError::NoMemory)?;
+        self.ptes.push(ForkParentPteProtection {
+            va,
+            paddr,
+            page_size,
+            original_flags,
+            protected_flags: original_flags - MappingFlags::WRITE,
+        });
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct ResidentPageCounts {
     pub anon: u64,
@@ -8078,74 +8124,12 @@ impl AddrSpace {
         result
     }
 
-    /// Captures every resident parent PTE that fork must make read-only.
-    ///
-    /// This is a pure prepare phase: all vectors and TLB ranges are reserved
-    /// before either the parent or child page table is changed. The outer
-    /// address-space lock keeps the captured leaf identity stable until apply.
-    fn prepare_fork_parent_mutation(&self) -> StarryResult<Option<PreparedForkParentMutation>> {
-        let mut mutation = self.prepare_mutation();
-        let mut ptes = Vec::new();
-        let mut ranges = Vec::new();
-
-        for entry in self.vma_root.entry_refs() {
-            if entry.snapshot().advice_policy.dont_fork()
-                || entry.snapshot().advice_policy.wipe_on_fork()
-            {
-                continue;
-            }
-            if !entry.operation().requires_fork_write_protect() {
-                continue;
-            }
-            let mut range_changed = false;
-            // Only writable leaves need rollback state. Stream the parent
-            // walk instead of allocating a full leaf vector for each VMA.
-            self.visit_occupied_pte_leaves(&[entry.range()], |leaf| {
-                let page_size = leaf.range.size();
-                if page_size < PAGE_SIZE_4K || !page_size.is_power_of_two() {
-                    return Err(StarryError::BadState);
-                }
-                let protected_flags = leaf.flags - MappingFlags::WRITE;
-                if protected_flags != leaf.flags {
-                    ptes.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-                    ptes.push(ForkParentPteProtection {
-                        va: leaf.range.start,
-                        paddr: leaf.paddr,
-                        page_size,
-                        original_flags: leaf.flags,
-                        protected_flags,
-                    });
-                    range_changed = true;
-                }
-                Ok(())
-            })?;
-            if range_changed {
-                ranges.try_reserve(1).map_err(|_| StarryError::NoMemory)?;
-                ranges.push(entry.range());
-                mutation
-                    .try_add_tlb_range(
-                        TlbRange::new(entry.start(), entry.size())
-                            .ok_or(StarryError::InvalidInput)?,
-                    )
-                    .map_err(|error| match error {
-                        MutationError::ResourceExhausted => StarryError::NoMemory,
-                        _ => StarryError::BadState,
-                    })?;
-            }
+    fn prepare_fork_parent_mutation(&self) -> PreparedForkParentMutation {
+        PreparedForkParentMutation {
+            mutation: self.prepare_mutation(),
+            ptes: Vec::new(),
+            ranges: Vec::new(),
         }
-
-        if ptes.is_empty() {
-            return Ok(None);
-        }
-        mutation.set_pte_delta(PteDelta {
-            protected: u32::try_from(ptes.len()).unwrap_or(u32::MAX),
-            ..PteDelta::default()
-        });
-        Ok(Some(PreparedForkParentMutation {
-            mutation,
-            ptes,
-            ranges,
-        }))
     }
 
     fn rollback_fork_parent_ptes(
@@ -8284,7 +8268,7 @@ impl AddrSpace {
         // phase, so a child preparation failure is a true abort.
         #[cfg(feature = "venuos-fault-metrics")]
         let parent_prepare_timer = Timer::start();
-        let parent_mutation = self.prepare_fork_parent_mutation()?;
+        let mut parent_mutation = self.prepare_fork_parent_mutation();
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = parent_prepare_timer {
             timer.finish(Stage::CloneParentPrepare, prof_key);
@@ -8337,6 +8321,7 @@ impl AddrSpace {
                             entry.rights(),
                             self_modify,
                             &mut guard.pt,
+                            &mut parent_mutation,
                         )?
                     };
                 #[cfg(feature = "venuos-fault-metrics")]
@@ -8415,15 +8400,20 @@ impl AddrSpace {
         #[cfg(feature = "venuos-fault-metrics")]
         let parent_mutation_timer = Timer::start();
         trace.stage = "mm/try_clone/parent_cow";
-        let parent_apply =
-            parent_mutation.map(|mutation| self.apply_fork_parent_mutation(mutation));
+        let parent_apply = if parent_mutation.ptes.is_empty() {
+            Ok(())
+        } else {
+            parent_mutation.mutation.set_pte_delta(PteDelta {
+                protected: u32::try_from(parent_mutation.ptes.len()).unwrap_or(u32::MAX),
+                ..PteDelta::default()
+            });
+            self.apply_fork_parent_mutation(parent_mutation)
+        };
         #[cfg(feature = "venuos-fault-metrics")]
         if let Some(timer) = parent_mutation_timer {
             timer.finish(Stage::CloneParentMutation, prof_key);
         }
-        if let Some(result) = parent_apply
-            && let Err(error) = result
-        {
+        if let Err(error) = parent_apply {
             if let Err(cleanup_error) = Self::abort_unpublished_clone(&mut guard) {
                 warn!(
                     "fork parent publication failed ({error}); unpublished child cleanup also \

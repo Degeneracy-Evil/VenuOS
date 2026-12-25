@@ -6,7 +6,7 @@ use ax_runtime::hal::paging::MappingFlags;
 use ax_runtime::hal::trap::PageFaultFlags;
 
 use super::{AddrSpace, FaultResult, MmPin, PageFaultPlan};
-#[cfg(feature = "venuos-fault-around-batch")]
+#[cfg(all(test, axtest, feature = "venuos-fault-around-batch"))]
 use crate::mm::aspace::PreparedPageFault;
 use crate::mm::aspace::{FaultPteSnapshot, MappingSlotKey, VmaAccessPattern};
 
@@ -113,7 +113,6 @@ impl AddrSpace {
 }
 
 impl MmPin {
-    #[cfg(not(feature = "venuos-fault-around-batch"))]
     fn prepare_pinned_materialization(
         &self,
         plan: &PageFaultPlan,
@@ -128,20 +127,13 @@ impl MmPin {
             .map_err(|error| AddrSpace::classify_fault_error(true, error))
     }
 
-    #[cfg(feature = "venuos-fault-around-batch")]
+    #[cfg(all(test, axtest, feature = "venuos-fault-around-batch"))]
     fn prepare_pinned_fault(
         &self,
         plan: PageFaultPlan,
         pin: CachedPagePin,
     ) -> Result<PreparedPageFault, FaultResult> {
-        if plan.space_id != self.id() {
-            return Err(FaultResult::Retry);
-        }
-        let materialization = plan
-            .entry
-            .operation()
-            .prepare_fault_cached_pin(self, plan.request, plan.vma_flags, pin)
-            .map_err(|error| AddrSpace::classify_fault_error(true, error))?;
+        let materialization = self.prepare_pinned_materialization(&plan, pin)?;
         AddrSpace::prepare_fault_deposit(plan, materialization)
     }
     #[inline(always)]

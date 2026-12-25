@@ -295,13 +295,13 @@ fn occupied_leaf_ranges(
     range: VirtAddrRange,
     pt: &PageTable,
 ) -> StarryResult<Vec<(VirtAddr, usize)>> {
-    collect_occupied_leaves(range, pt, |vaddr, page_size, _, _| (vaddr, page_size))
+    collect_occupied_leaves(range, pt, |vaddr, page_size, _, _| Ok((vaddr, page_size)))
 }
 
 fn collect_occupied_leaves<T>(
     range: VirtAddrRange,
     pt: &PageTable,
-    mut collect: impl FnMut(VirtAddr, usize, PhysAddr, bool) -> T,
+    mut collect: impl FnMut(VirtAddr, usize, PhysAddr, MappingFlags) -> StarryResult<T>,
 ) -> StarryResult<Vec<T>> {
     if range.is_empty() || !range.start.is_aligned_4k() || !range.end.is_aligned_4k() {
         return Err(StarryError::InvalidInput);
@@ -332,8 +332,8 @@ fn collect_occupied_leaves<T>(
             entry.vaddr,
             leaf_size,
             entry.pte.paddr(entry.level > 1),
-            entry.pte.present(),
-        ));
+            entry.pte.config(entry.level > 1),
+        )?);
     }
     Ok(leaves)
 }
@@ -815,6 +815,7 @@ pub(super) trait MappingExecution {
         flags: MappingFlags,
         old_pt: &mut PageTable,
         new_pt: &mut PageTable,
+        parent: &mut super::PreparedForkParentMutation,
     ) -> StarryResult<(MappingOperation, PteMaterialization)>;
 
     /// Splits the backend into two at the given position, and returns the backend for the upper part.
@@ -1342,8 +1343,9 @@ impl MappingOperation {
         flags: MappingFlags,
         old_pt: &mut PageTable,
         new_pt: &mut PageTable,
+        parent: &mut super::PreparedForkParentMutation,
     ) -> StarryResult<(Self, PteMaterialization)> {
-        MappingExecution::clone_map(self, range, flags, old_pt, new_pt)
+        MappingExecution::clone_map(self, range, flags, old_pt, new_pt, parent)
     }
 
     pub(crate) fn validate_unmap_range(&self, range: VirtAddrRange, pt: &PageTable) -> bool {
@@ -1787,19 +1789,20 @@ impl MappingExecution for MappingOperation {
         flags: MappingFlags,
         old_pt: &mut PageTable,
         new_pt: &mut PageTable,
+        parent: &mut super::PreparedForkParentMutation,
     ) -> StarryResult<(MappingOperation, PteMaterialization)> {
         let (operation, materialization) = match &self.kind {
             MappingOperationKind::Linear(backend) => {
-                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt)
+                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt, parent)
             }
             MappingOperationKind::Cow(backend) => {
-                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt)
+                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt, parent)
             }
             MappingOperationKind::Shared(backend) => {
-                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt)
+                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt, parent)
             }
             MappingOperationKind::File(backend) => {
-                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt)
+                MappingExecution::clone_map(backend, range, flags, old_pt, new_pt, parent)
             }
         }?;
         let write_access = self
