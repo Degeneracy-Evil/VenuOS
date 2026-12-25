@@ -137,13 +137,20 @@ impl GlobalAllocator {
         let layout =
             Layout::from_size_align(size, align).map_err(|_| crate::AllocError::InvalidParam)?;
         let ptr = crate::retry_after_registered_reclaim(num_pages, || {
-            self.inner
-                .lock_irqsave()
+            let mut inner = self.inner.lock_irqsave();
+            let reserve = crate::page_reserve(kind).saturating_mul(PAGE_SIZE);
+            if reserve != 0
+                && inner.total_bytes.saturating_sub(inner.used_bytes) < reserve.saturating_add(size)
+            {
+                return Err(crate::AllocError::NoMemory);
+            }
+            let ptr = inner
                 .tlsf
                 .allocate(layout)
-                .ok_or(crate::AllocError::NoMemory)
+                .ok_or(crate::AllocError::NoMemory)?;
+            inner.used_bytes += size;
+            Ok(ptr)
         })?;
-        self.inner.lock_irqsave().used_bytes += size;
         if !matches!(kind, UsageKind::RustHeap) {
             self.usages.lock_irqsave().alloc(kind, size);
         }

@@ -1023,6 +1023,38 @@ fn global_cross_cpu_free_all_objects_recovers_backend_pages() {
 }
 
 #[test]
+fn bulk_allocations_leave_emergency_pages_for_the_heap() {
+    let _ctx;
+    let mut region = HostRegion::new(TEST_HEAP_SIZE, PAGE_SIZE * 4);
+    let allocator = GlobalAllocator::<PAGE_SIZE>::new();
+    _ctx = init_global_allocator(&allocator, &mut region, 1);
+    let initial = allocator.available_bytes();
+    let reserve = initial / PAGE_SIZE - 3;
+    // Three pages need a four-page buddy block.
+    assert_eq!(
+        allocator.alloc_pages_with_reserve(3, PAGE_SIZE, reserve),
+        Err(AllocError::NoMemory)
+    );
+    assert_eq!(allocator.available_bytes(), initial);
+    let pair = allocator
+        .alloc_pages_with_reserve(2, PAGE_SIZE, reserve)
+        .unwrap();
+    let single = allocator
+        .alloc_pages_with_reserve(1, PAGE_SIZE, reserve)
+        .unwrap();
+    assert_eq!(
+        allocator.alloc_pages_with_reserve(1, PAGE_SIZE, reserve),
+        Err(AllocError::NoMemory)
+    );
+    let layout = Layout::from_size_align(4168, 8).unwrap();
+    let emergency = allocator.alloc(layout).unwrap();
+    unsafe { allocator.dealloc(emergency, layout) };
+    allocator.dealloc_pages(single, 1);
+    allocator.dealloc_pages(pair, 2);
+    assert_eq!(allocator.available_bytes(), initial);
+}
+
+#[test]
 fn global_lowmem_fragmentation_recovery() {
     let _ctx;
     const REGION_SIZE: usize = 8 * 1024 * 1024;

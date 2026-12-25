@@ -41,10 +41,15 @@ fn handle_user_page_fault(
     // are SIGBUS/BUS_ADRERR on Linux; collapsing them into SIGSEGV makes mmap'd
     // databases and runtimes mis-handle truncation.  A transient eviction
     // conflict is left retryable and does not publish a signal.
-    let signal = {
+    let mut retry_mm = None;
+
+    let (signo, si_code) = loop {
         let Ok(aspace) = thread.proc_data.pin_aspace() else {
             return;
         };
+        if retry_mm.is_some_and(|id| id != aspace.id()) {
+            return;
+        }
         thread
             .in_user_fault
             .store(true, core::sync::atomic::Ordering::Relaxed);
@@ -53,7 +58,7 @@ fn handle_user_page_fault(
             .in_user_fault
             .store(false, core::sync::atomic::Ordering::Relaxed);
         match result {
-            FaultResult::Handled => None,
+            FaultResult::Handled => return,
             FaultResult::Retry => {
                 // In particular, a child refaulting a file page may race a
                 // writeback lease. Let its owner run before retrying in user
@@ -110,15 +115,18 @@ fn handle_user_page_fault(
                             );
                         }
                     }
+                } else if super::oom::recover_fault(thread, fault_mm, address, retry_mm.is_some()) {
+                    retry_mm = Some(fault_mm);
+                    continue;
                 }
                 return;
             }
-            FaultResult::PermissionDenied => Some((Signo::SIGSEGV, SEGV_ACCERR)),
-            FaultResult::Unmapped => Some((Signo::SIGSEGV, SEGV_MAPERR)),
-            FaultResult::Sigbus(code) => Some((Signo::SIGBUS, code as i32)),
+            FaultResult::PermissionDenied => break (Signo::SIGSEGV, SEGV_ACCERR),
+            FaultResult::Unmapped => break (Signo::SIGSEGV, SEGV_MAPERR),
+            FaultResult::Sigbus(code) => break (Signo::SIGBUS, code as i32),
         }
     };
-    if let Some((signo, si_code)) = signal {
+    {
         // Programs may deliberately fault in a loop (e.g. lmbench lat_sig).
         // Sample caught faults at powers of two. Disposition here is only a
         // logging hint; signal delivery still checks the authoritative action.

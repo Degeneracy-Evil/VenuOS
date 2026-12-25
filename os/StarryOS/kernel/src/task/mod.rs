@@ -10,6 +10,7 @@ pub mod futex;
 pub mod future;
 mod interruption;
 mod job_control;
+mod oom;
 mod ops;
 mod pid;
 pub mod posix_timer;

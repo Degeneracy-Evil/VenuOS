@@ -16,7 +16,7 @@ use core::{
     alloc::Layout,
     fmt,
     ptr::NonNull,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
 };
 
 use strum::{IntoStaticStr, VariantArray};
@@ -34,6 +34,27 @@ pub type PageReclaimFn = fn(num_pages: usize) -> usize;
 static PAGE_RECLAIM_FN: ax_sync::RawSpinLock<Option<PageReclaimFn>> =
     ax_sync::RawSpinLock::new(None);
 static PAGE_RECLAIM_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+static PAGE_RESERVE: AtomicUsize = AtomicUsize::new(0);
+
+/// Set a low watermark in pages for bulk allocations. Zero disables it.
+/// Kernel heap allocations can still make progress to reclaim memory,
+/// deliver signals and tear down mappings.
+pub fn set_page_reserve(pages: usize) {
+    PAGE_RESERVE.store(pages, Ordering::Release);
+}
+
+/// Minimum headroom for user frames and cache. Page tables can dip into
+/// the first half to complete in-flight mappings, but not drain it all.
+pub fn page_reserve(kind: UsageKind) -> usize {
+    match kind {
+        UsageKind::VirtMem | UsageKind::PageCache | UsageKind::TaskStack => {
+            PAGE_RESERVE.load(Ordering::Acquire)
+        }
+        UsageKind::PageTable => PAGE_RESERVE.load(Ordering::Acquire) / 2,
+        _ => 0,
+    }
+}
 
 struct PageReclaimLease;
 

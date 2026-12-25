@@ -484,6 +484,24 @@ impl PidNamespace {
         })
     }
 
+    /// Take one stable identity at a time. OOM recovery cannot allocate a
+    /// snapshot or inspect a process while holding the publication locks.
+    pub(super) fn next_published(&self, after: PidNumber) -> Option<(PidNumber, Arc<PidIdentity>)> {
+        use core::ops::Bound::{Excluded, Unbounded};
+
+        let _publication = PUBLICATION_GATE.lock_irqsave();
+        self.state
+            .lock_irqsave()
+            .by_number
+            .range((Excluded(after), Unbounded))
+            .find_map(|(&number, slot)| {
+                if slot.state != PidSlotState::Published {
+                    return None;
+                }
+                Some((number, slot.identity.clone()?))
+            })
+    }
+
     pub fn published_members(&self) -> Vec<Arc<PidIdentity>> {
         #[cfg(axtest)]
         PUBLISHED_MEMBERS_SNAPSHOT_CALLS.fetch_add(1, Ordering::Relaxed);

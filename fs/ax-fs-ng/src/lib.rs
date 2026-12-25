@@ -5,7 +5,7 @@
 //! `std::fs`-like APIs.
 
 #![cfg_attr(all(not(test), not(doc)), no_std)]
-#![feature(core_io_borrowed_buf)]
+#![feature(allocator_api, core_io_borrowed_buf)]
 #![allow(clippy::new_ret_no_self)]
 #![feature(maybe_uninit_slice)]
 

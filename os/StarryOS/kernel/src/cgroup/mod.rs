@@ -71,6 +71,19 @@ pub fn init() {
     });
     ax_fs_ng::file::install_cache_charge(
         |bytes, in_memory| {
+            // Persistent shmem from multiple mounts cannot be evicted like
+            // clean disk pages. Leave room above the allocator watermark
+            // for userspace to fault back in and unlink/truncate those files.
+            if in_memory {
+                let headroom = ax_alloc::page_reserve(ax_alloc::UsageKind::PageCache) * 2;
+                let available = || ax_alloc::global_allocator().available_pages();
+                if headroom != 0 && available() <= headroom {
+                    ax_alloc::try_page_reclaim(256);
+                    if available() <= headroom {
+                        return Err(axfs_ng_vfs::VfsError::StorageFull);
+                    }
+                }
+            }
             let kind = if in_memory {
                 ax_cgroup::MemoryKind::Shmem
             } else {

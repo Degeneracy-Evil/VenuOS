@@ -110,16 +110,21 @@ impl PageCache {
 
     fn allocate(charge: Option<Charge>) -> VfsResult<Self> {
         let page = crate::os::alloc_page().map_err(|err| {
-            warn!("Failed to allocate page cache: {:?}", err);
+            static FAILURES: AtomicUsize = AtomicUsize::new(0);
+            let n = FAILURES.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+            if n.is_power_of_two() {
+                warn!("Failed to allocate page cache: {err:?} count={n}");
+            }
             VfsError::NoMemory
         })?;
         Ok(Self {
-            frame: Arc::new(CachedPageFrame {
+            frame: Arc::try_new(CachedPageFrame {
                 page: Some(page),
                 _charge: charge,
                 bytes: Mutex::new(()),
                 pins: AtomicUsize::new(0),
-            }),
+            })
+            .map_err(|_| VfsError::NoMemory)?,
             #[cfg(test)]
             dirty_drop_observer: None,
             dirty: false,

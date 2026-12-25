@@ -345,7 +345,7 @@ impl GlobalAllocator {
             let _context = PreemptIrqSaveGuard::new();
             let addr = self
                 .inner
-                .alloc_pages(num_pages, alignment)
+                .alloc_pages_with_reserve(num_pages, alignment, crate::page_reserve(kind))
                 .map_err(crate::AllocError::from)?;
             self.usages.alloc(kind, num_pages * PAGE_SIZE);
             Ok(addr)

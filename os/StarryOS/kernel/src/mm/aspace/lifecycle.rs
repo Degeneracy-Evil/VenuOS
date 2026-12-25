@@ -827,6 +827,19 @@ impl MmHandle {
         self.inner.user_refs.load(Ordering::Acquire)
     }
 
+    /// Called after releasing the last user under global pressure. A pin
+    /// or a lazy CPU activation can delay retirement, so the exit thread
+    /// cannot rely on receiving the retire permit itself. Never wait
+    /// indefinitely for a pin whose owner could be waiting for this exit.
+    pub(crate) fn wait_for_exit_reclaim(&self) {
+        if self.user_refs() == 0 {
+            self.inner.reclaim_done.wait_timeout_until(
+                core::time::Duration::from_millis(500),
+                || matches!(self.state(), MmState::Freed | MmState::NeedsRepair),
+            );
+        }
+    }
+
     pub fn kernel_pins(&self) -> usize {
         self.inner.kernel_pins.load(Ordering::Acquire)
     }

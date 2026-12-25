@@ -260,7 +260,27 @@ impl<const PAGE_SIZE: usize> GlobalAllocator<PAGE_SIZE> {
 
     /// Allocate contiguous pages. Returns the virtual start address.
     pub fn alloc_pages(&self, count: usize, align: usize) -> AllocResult<usize> {
+        self.alloc_pages_with_reserve(count, align, 0)
+    }
+
+    /// Keep at least `reserve` pages free for callers that can make forward
+    /// progress under pressure. Check the actual buddy order under the same
+    /// lock as allocation so concurrent faults cannot consume the reserve.
+    pub fn alloc_pages_with_reserve(
+        &self,
+        count: usize,
+        align: usize,
+        reserve: usize,
+    ) -> AllocResult<usize> {
         let mut buddy = self.buddy();
+        if reserve != 0 {
+            let pages = count
+                .checked_next_power_of_two()
+                .ok_or(AllocError::InvalidParam)?;
+            if pages > (self.available_bytes() / PAGE_SIZE).saturating_sub(reserve) {
+                return Err(AllocError::NoMemory);
+            }
+        }
         let addr = buddy.alloc_pages(count, align)?;
         self.sync_available_bytes(&buddy);
         Ok(addr)

@@ -195,6 +195,17 @@ impl ProcessData {
         self.memory_share().retire();
     }
 
+    /// Under pressure, allow the sleepable MM reaper to free pages before
+    /// the parent needs to fault in its wait status buffer. The normal path
+    /// still queues retirement without waiting.
+    pub(super) fn retire_mm_on_exit(&self) {
+        let owner = self.memory_share();
+        owner.retire();
+        if super::oom::under_pressure() {
+            owner.0.mm.wait_for_exit_reclaim();
+        }
+    }
+
     pub fn clone_aspace_user_ref(&self) -> Result<MmHandle, crate::mm::CloneUserRefError> {
         self.memory.owner.snapshot().mm.clone_user_ref()
     }

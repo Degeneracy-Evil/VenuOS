@@ -7320,13 +7320,17 @@ impl AddrSpace {
                 && matches!(error, StarryError::Vfs(axfs_ng_vfs::VfsError::ResourceBusy)))
     }
 
-    fn classify_fault_error(file_backed: bool, error: StarryError) -> FaultResult {
-        if matches!(
+    fn fault_out_of_memory(error: &StarryError) -> bool {
+        matches!(
             error,
             StarryError::NoMemory
                 | StarryError::Paging(PagingError::NoMemory)
                 | StarryError::Vfs(axfs_ng_vfs::VfsError::NoMemory)
-        ) {
+        )
+    }
+
+    fn classify_fault_error(file_backed: bool, error: StarryError) -> FaultResult {
+        if Self::fault_out_of_memory(&error) {
             return FaultResult::NoMemory;
         }
         if Self::fault_should_retry(file_backed, &error) {
@@ -7370,16 +7374,9 @@ impl AddrSpace {
                     debug!("retrying page fault for {:?}: {:?}", plan.vaddr, error);
                     return Err(FaultResult::Retry);
                 }
-                // A memcg charge can be retried after leaving the MM. Report
-                // only terminal denials in the user-fault handler. Unrelated
-                // allocator failures still need the full fault descriptor.
-                if matches!(
-                    &error,
-                    StarryError::NoMemory | StarryError::Vfs(axfs_ng_vfs::VfsError::NoMemory)
-                ) && ax_cgroup::memory_active()
-                    && crate::task::try_current_user_irq_view()
-                        .is_some_and(|view| view.pending_fault_denial())
-                {
+                // The outer user-fault path diagnoses terminal OOM after
+                // dropping MM locks. Avoid constructing a descriptor here.
+                if Self::fault_out_of_memory(&error) {
                     return Err(FaultResult::NoMemory);
                 }
                 warn!(
@@ -7492,7 +7489,11 @@ impl AddrSpace {
             match fallback.prepare(owner_paddr, flags) {
                 Ok(deposit) => Ok(Some(deposit)),
                 Err(error) => {
-                    warn!("could not prepare fallback page-table path for {owner_va:?}: {error}");
+                    if !matches!(error, PagingError::NoMemory) {
+                        warn!(
+                            "could not prepare fallback page-table path for {owner_va:?}: {error}"
+                        );
+                    }
                     let mat = core::mem::replace(materialization, FaultMaterialization::empty());
                     Self::cancel_fault_materialization(plan, mat)?;
                     Err(Self::classify_fault_error(false, error.into()))
@@ -7537,10 +7538,12 @@ impl AddrSpace {
                     match fallback.prepare(owner.paddr, flags) {
                         Ok(deposit) => Ok(Some(deposit)),
                         Err(error) => {
-                            warn!(
-                                "could not prepare base-page table path for {:?}: {error}",
-                                owner.va
-                            );
+                            if !matches!(error, PagingError::NoMemory) {
+                                warn!(
+                                    "could not prepare base-page table path for {:?}: {error}",
+                                    owner.va
+                                );
+                            }
                             let mat =
                                 core::mem::replace(materialization, FaultMaterialization::empty());
                             Self::cancel_fault_materialization(plan, mat)?;
@@ -7549,7 +7552,9 @@ impl AddrSpace {
                     }
                 }
                 Err(error) => {
-                    warn!("could not prepare page-table path for {owner_va:?}: {error}");
+                    if !matches!(error, PagingError::NoMemory) {
+                        warn!("could not prepare page-table path for {owner_va:?}: {error}");
+                    }
                     let mat = core::mem::replace(materialization, FaultMaterialization::empty());
                     Self::cancel_fault_materialization(plan, mat)?;
                     Err(Self::classify_fault_error(false, error.into()))

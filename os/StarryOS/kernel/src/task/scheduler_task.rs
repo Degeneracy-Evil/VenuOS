@@ -343,16 +343,6 @@ impl UserTaskIrqView {
             .load(Ordering::Relaxed)
     }
 
-    pub(crate) fn pending_fault_denial(&self) -> bool {
-        self.in_user_fault()
-            && self
-                .extension()
-                .thread
-                .memory_denial
-                .lock_irqsave()
-                .is_some()
-    }
-
     pub(crate) fn note_denial(&self, limit: Arc<ax_cgroup::MemoryAccount>, bytes: usize) {
         *self.extension().thread.memory_denial.lock_irqsave() = Some((limit, bytes));
     }
