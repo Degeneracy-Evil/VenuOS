@@ -867,15 +867,14 @@ impl Mountpoint {
             current = location.parent();
         }
 
+        let destinations = Self::propagation_destinations(new_location)?;
         *self.location.lock() = Some(new_location.clone());
         new_location
             .mountpoint
             .children
             .lock()
             .insert(new_location.entry.key(), self.clone());
-        if new_location.mountpoint.is_shared() {
-            Self::propagate_new_child(new_location.mountpoint(), new_location, self)?;
-        }
+        Self::propagate_new_child(destinations, self);
         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
         Ok(())
     }
@@ -1334,8 +1333,8 @@ impl Location {
         // the global guard.
         let result = Mountpoint::new_with_device_source(fs, Some(self.clone()), device, source);
         let _topology = MOUNT_TOPOLOGY_MUTATION.lock();
-        let should_propagate = self.mountpoint.is_shared();
         self.check_is_dir()?;
+        let destinations = Mountpoint::propagation_destinations(self)?;
         {
             let mut children = self.mountpoint.children.lock();
             if children.contains_key(&self.entry.key()) {
@@ -1343,9 +1342,7 @@ impl Location {
             }
             children.insert(self.entry.key(), result.clone());
         }
-        if should_propagate {
-            Mountpoint::propagate_new_child(self.mountpoint(), self, &result)?;
-        }
+        Mountpoint::propagate_new_child(destinations, &result);
         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
         Ok(result)
     }
@@ -1367,6 +1364,7 @@ impl Location {
         {
             return Err(VfsError::ResourceBusy);
         }
+        let destinations = Mountpoint::propagation_destinations(self)?;
         let result = Mountpoint::bind(source, self.clone(), recursive);
         if source.mountpoint().is_shared() {
             result.join_shared_group_locked(source.mountpoint());
@@ -1387,9 +1385,7 @@ impl Location {
             .children
             .lock()
             .insert(self.entry.key(), result.clone());
-        if self.mountpoint.is_shared() && self.entry.is_dir() {
-            Mountpoint::propagate_new_child(self.mountpoint(), self, &result)?;
-        }
+        Mountpoint::propagate_new_child(destinations, &result);
         MOUNT_TOPOLOGY_VERSION.fetch_add(1, Ordering::AcqRel);
         Ok(result)
     }
@@ -2618,6 +2614,75 @@ mod tests {
     }
 
     #[test]
+    fn bind_onto_shared_peer_only_reaches_preexisting_mounts() {
+        let fs = mock_filesystem();
+        let source = Mountpoint::new_root(&fs);
+        let target = Mountpoint::new_root(&fs);
+        source.set_shared();
+        target.join_shared_group(&source);
+        let bound = target
+            .root_location()
+            .bind_mount(&source.root_location(), false)
+            .unwrap();
+        let replica = source.effective_mountpoint();
+        assert!(!Arc::ptr_eq(&replica, &source));
+        assert!(Arc::ptr_eq(&target.effective_mountpoint(), &bound));
+        assert!(replica.children().is_empty());
+        assert!(bound.children().is_empty());
+        assert_eq!(replica.peer_group_id(), source.peer_group_id());
+        assert_eq!(bound.peer_group_id(), source.peer_group_id());
+        bound.detach().unwrap();
+        assert!(source.children().is_empty());
+        assert!(target.children().is_empty());
+    }
+
+    #[test]
+    fn self_bind_below_shared_root_does_not_propagate_into_itself() {
+        let parent = Mountpoint::new_root(&mock_filesystem());
+        parent.set_shared();
+        let entry = make_child_dir_entry(Some(parent.root.clone()), "child");
+        let location = Location::new(parent.clone(), entry);
+        let bound = location.bind_mount(&location, false).unwrap();
+        assert!(bound.children().is_empty());
+        assert_eq!(parent.children().len(), 1);
+        bound.detach().unwrap();
+    }
+
+    #[test]
+    fn failed_receiver_lookup_does_not_publish_a_partial_mount() {
+        let parent = Mountpoint::new_root(&mock_filesystem());
+        let peer = Mountpoint::new_root(&mock_filesystem());
+        parent.set_shared();
+        peer.join_shared_group(&parent);
+        let entry = make_child_dir_entry(Some(parent.root.clone()), "missing-on-peer");
+        let target = Location::new(parent.clone(), entry);
+        let source = Mountpoint::new_root(&mock_filesystem());
+        assert!(matches!(
+            target.bind_mount(&source.root_location(), false),
+            Err(VfsError::NotFound)
+        ));
+        assert!(parent.children().is_empty());
+        assert!(peer.children().is_empty());
+        let detached = Mountpoint::detached_bind(&source.root_location(), false).unwrap();
+        assert_eq!(detached.attach_detached(&target), Err(VfsError::NotFound));
+        assert!(detached.location().is_none());
+        assert!(parent.children().is_empty());
+        assert!(peer.children().is_empty());
+    }
+
+    #[test]
+    fn propagation_preserves_an_existing_overmount_on_a_peer() {
+        let parent = Mountpoint::new_root(&mock_filesystem());
+        let peer = Mountpoint::new_root(&mock_filesystem());
+        let existing = peer.root_location().mount(&mock_filesystem()).unwrap();
+        parent.set_shared();
+        peer.join_shared_group(&parent);
+        let child = parent.root_location().mount(&mock_filesystem()).unwrap();
+        assert!(Arc::ptr_eq(&existing, &peer.effective_mountpoint()));
+        assert!(Arc::ptr_eq(&child, &parent.effective_mountpoint()));
+    }
+
+    #[test]
     fn propagated_child_has_destination_specific_mount_identity() {
         let fs = mock_filesystem();
         let source_parent = Mountpoint::new_root(&fs);
@@ -2636,8 +2701,8 @@ mod tests {
             .lock()
             .insert(source_location.entry.key(), child.clone());
 
-        Mountpoint::propagate_new_child(&source_parent, &source_location, &child)
-            .expect("propagation succeeds");
+        let destinations = Mountpoint::propagation_destinations(&source_location).unwrap();
+        Mountpoint::propagate_new_child(destinations, &child);
 
         let peer_child = peer_parent
             .children
@@ -2679,8 +2744,8 @@ mod tests {
             .lock()
             .insert(source_location.entry.key(), child.clone());
 
-        Mountpoint::propagate_new_child(&source_parent, &source_location, &child)
-            .expect("propagation succeeds");
+        let destinations = Mountpoint::propagation_destinations(&source_location).unwrap();
+        Mountpoint::propagate_new_child(destinations, &child);
 
         let middle_child = middle_parent
             .children
