@@ -23,6 +23,32 @@ const IOCSR_IPI_SEND: usize = 0x1040;
 const EIOINTC_IRQ: usize = 3;
 const IPI_IRQ: usize = 12;
 
+// QEMU 10.0.2's LoongArch translator emits IOCSR writes without marking
+// them as I/O. With icount a self-IPI can then raise an interrupt in the
+// middle of a translation block and abort the VM. LoongArch TCG ends each
+// block at the 4 KiB page boundary. Put the doorbell in the last word so
+// it always executes with I/O enabled, including for a local scheduler
+// kick that cannot be serviced by the current IRQ guard.
+core::arch::global_asm!(
+    r#"
+    .pushsection .text.somehal_ipi_send, "ax", @progbits
+    .p2align 12
+    .space 4092
+    .global __somehal_ipi_send
+    .hidden __somehal_ipi_send
+    .type __somehal_ipi_send, @function
+__somehal_ipi_send:
+    iocsrwr.w $a0, $a1
+    jr $ra
+    .size __somehal_ipi_send, . - __somehal_ipi_send
+    .popsection
+    "#
+);
+
+unsafe extern "C" {
+    fn __somehal_ipi_send(command: u32, register: usize);
+}
+
 fn cpu_local_irq(raw: usize) -> IrqId {
     IrqId::new(CPU_LOCAL_IRQ_DOMAIN, HwIrq(raw as u32))
 }
@@ -247,7 +273,9 @@ impl PlatOp for Plat {
         // shared-memory stores. Complete those stores before ringing the IOCSR
         // doorbell so the target cannot observe a stale payload.
         ax_cpu::barrier::data_fence();
-        iocsr_write_w(IOCSR_IPI_SEND, command);
+        // SAFETY: the command targets a validated CPU and the stub writes
+        // only the supplied 32-bit command to the IPI send register.
+        unsafe { __somehal_ipi_send(command, IOCSR_IPI_SEND) };
         Ok(())
     }
 }
