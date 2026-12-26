@@ -370,7 +370,7 @@ impl DirNode {
             .map_err(|_| VfsError::InvalidInput)
     }
 
-    fn forget_removed_entry(entry: Option<DirEntry>) {
+    fn forget_removed_entry(entry: Option<&DirEntry>) {
         if let Some(entry) = entry
             && let Ok(dir) = entry.as_dir()
         {
@@ -440,7 +440,7 @@ impl DirNode {
             .unlink(name, is_dir)
             .inspect_err(|_| self.invalidate_missing_entries())?;
         let removed = self.remove_cache_after_mutation(name);
-        Self::forget_removed_entry(removed);
+        Self::forget_removed_entry(removed.as_ref());
         Ok(())
     }
 
@@ -536,6 +536,13 @@ impl DirNode {
             )
         };
 
+        // Both old names are out of the parent caches. Their cached
+        // children hold strong references back to the old directories,
+        // which unmount can no longer reach. Break those cycles even if
+        // the backend cannot supply a fresh entry after the rename.
+        Self::forget_removed_entry(source_entry.as_ref());
+        Self::forget_removed_entry(target_entry.as_ref());
+
         if options.exchange() {
             if let Some(source) = source_entry
                 && dst_dir.ops.is_cacheable_child(dst_name)
@@ -554,7 +561,6 @@ impl DirNode {
             return;
         }
 
-        Self::forget_removed_entry(target_entry);
         if let Some(source) = source_entry
             && dst_dir.ops.is_cacheable_child(dst_name)
             && let Ok(fresh_destination) = dst_dir.ops.lookup(dst_name)

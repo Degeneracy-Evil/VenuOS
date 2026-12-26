@@ -521,13 +521,10 @@ impl Inode {
         drop(inodes);
         if let NodeContent::Dir(dir) = &result.content {
             let mut entries = dir.entries.lock_irqsave_nested(dir_entries_subclass);
-            entries.insert(
-                ".".into(),
-                InodeRef::new(fs.clone(), ino, NodeType::Directory, 1),
-            );
+            entries.insert(".".into(), InodeRef::new(fs, ino, NodeType::Directory, 1));
             entries.insert(
                 "..".into(),
-                InodeRef::new(fs.clone(), parent.unwrap_or(ino), NodeType::Directory, 2),
+                InodeRef::new(fs, parent.unwrap_or(ino), NodeType::Directory, 2),
             );
         }
         result
@@ -604,25 +601,24 @@ impl XattrOps for Inode {
 }
 
 struct InodeRef {
-    fs: Arc<MemoryFs>,
+    // MemoryFs owns the inode table, including this directory entry.
+    // A strong back-reference (even just ".") would keep every linked
+    // file and its tmpfs pages alive after the final unmount.
+    fs: Weak<MemoryFs>,
     ino: u64,
     node_type: NodeType,
     cookie: u64,
 }
 
 impl InodeRef {
-    pub fn new(fs: Arc<MemoryFs>, ino: u64, node_type: NodeType, cookie: u64) -> Self {
+    pub fn new(fs: &Arc<MemoryFs>, ino: u64, node_type: NodeType, cookie: u64) -> Self {
         fs.get(ino).metadata.lock_irqsave().nlink += 1;
         Self {
-            fs,
+            fs: Arc::downgrade(fs),
             ino,
             node_type,
             cookie,
         }
-    }
-
-    fn get(&self) -> Arc<Inode> {
-        self.fs.get(self.ino)
     }
 
     fn metadata_for_readdir(&self) -> (u64, NodeType) {
@@ -632,7 +628,11 @@ impl InodeRef {
 
 impl Drop for InodeRef {
     fn drop(&mut self) {
-        release_inode(&self.fs, &self.get(), 1);
+        // During filesystem destruction the entire slab is being dropped.
+        // Only live filesystems need link accounting and inode removal.
+        if let Some(fs) = self.fs.upgrade() {
+            release_inode(&fs, &fs.get(self.ino), 1);
+        }
     }
 }
 
@@ -713,7 +713,7 @@ impl MemoryNode {
 
     fn reparent(&self, entry: &InodeRef) {
         if entry.node_type == NodeType::Directory {
-            let inode = entry.get();
+            let inode = self.fs.get(entry.ino);
             let NodeContent::Dir(dir) = &inode.content else {
                 unreachable!()
             };
@@ -723,7 +723,7 @@ impl MemoryNode {
             // Moving ".." also moves its link charge between the parents.
             children.insert(
                 "..".into(),
-                InodeRef::new(self.fs.clone(), self.inode.ino, NodeType::Directory, 2),
+                InodeRef::new(&self.fs, self.inode.ino, NodeType::Directory, 2),
             );
         }
     }
@@ -1036,7 +1036,7 @@ impl DirNodeOps for MemoryNode {
         let entries = dir.entries.lock_irqsave();
 
         let entry = entries.get(name).ok_or(VfsError::NotFound)?;
-        let inode = entry.get();
+        let inode = self.fs.get(entry.ino);
         let node_type = inode.metadata.lock_irqsave().node_type;
         self.new_entry(name, node_type, inode)
     }
@@ -1073,7 +1073,7 @@ impl DirNodeOps for MemoryNode {
         let cookie = dir.next_cookie.fetch_add(1, AtomicOrdering::Relaxed);
         entries.insert(
             name.into(),
-            InodeRef::new(self.fs.clone(), inode.ino, node_type, cookie),
+            InodeRef::new(&self.fs, inode.ino, node_type, cookie),
         );
         self.new_entry(name, node_type, inode)
     }
@@ -1142,7 +1142,7 @@ impl DirNodeOps for MemoryNode {
         let cookie = dir.next_cookie.fetch_add(1, AtomicOrdering::Relaxed);
         entries.insert(
             name.into(),
-            InodeRef::new(self.fs.clone(), inode.ino, NodeType::Symlink, cookie),
+            InodeRef::new(&self.fs, inode.ino, NodeType::Symlink, cookie),
         );
         Ok(entry)
     }
@@ -1170,7 +1170,7 @@ impl DirNodeOps for MemoryNode {
         let cookie = dir.next_cookie.fetch_add(1, AtomicOrdering::Relaxed);
         entries.insert(
             name.into(),
-            InodeRef::new(self.fs.clone(), inode.ino, node_type, cookie),
+            InodeRef::new(&self.fs, inode.ino, node_type, cookie),
         );
         self.new_entry(name, node_type, inode)
     }
@@ -1184,7 +1184,7 @@ impl DirNodeOps for MemoryNode {
         match (entry.node_type == NodeType::Directory, is_dir) {
             (true, false) => return Err(VfsError::IsADirectory),
             (false, true) => return Err(VfsError::NotADirectory),
-            (true, true) => Self::detach_empty(&entry.get())?,
+            (true, true) => Self::detach_empty(&self.fs.get(entry.ino))?,
             _ => {}
         }
         entries.remove(name);
@@ -1243,7 +1243,7 @@ impl DirNodeOps for MemoryNode {
                     (true, true) if old.ino == self.inode.ino => {
                         return Err(VfsError::DirectoryNotEmpty);
                     }
-                    (true, true) => Self::detach_empty(&old.get())?,
+                    (true, true) => Self::detach_empty(&self.fs.get(old.ino))?,
                     _ => {}
                 }
             }
@@ -1324,6 +1324,91 @@ fn failed_symlink_capacity_reservation_does_not_publish_name_for_test() -> bool 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn linked_inodes_release_with_last_filesystem_owner() {
+        use super::{Arc, FilesystemOps, MemoryFs, NodePermission, NodeType};
+
+        let (filesystem, fs) = MemoryFs::new_with_block_limit(4096);
+        let weak = Arc::downgrade(&fs);
+        let lease = fs.mount_lease().unwrap();
+        let root = filesystem.root_dir();
+        let mode = NodePermission::from_bits_truncate(0o700);
+        let dir = root
+            .as_dir()
+            .unwrap()
+            .create("sub", NodeType::Directory, mode, 0, 0)
+            .unwrap();
+        let open = dir
+            .as_dir()
+            .unwrap()
+            .create("data", NodeType::RegularFile, mode, 0, 0)
+            .unwrap();
+        drop(dir);
+        drop(root);
+        drop(filesystem);
+        drop(fs);
+        drop(lease);
+        assert!(
+            weak.upgrade().is_some(),
+            "an open file must pin its filesystem"
+        );
+        drop(open);
+        assert!(
+            weak.upgrade().is_none(),
+            "directory links must not pin a detached filesystem"
+        );
+    }
+
+    #[test]
+    fn renaming_populated_directories_releases_old_entries() {
+        use super::{MemoryFs, NodePermission, NodeType, RenameOptions};
+
+        for options in [RenameOptions::REPLACE, RenameOptions::EXCHANGE] {
+            let fs = MemoryFs::new();
+            let root = fs.root_dir();
+            let parent = root.as_dir().unwrap();
+            let mode = NodePermission::from_bits_truncate(0o700);
+            let populated = |name: &str, child: &str| {
+                let dir = parent
+                    .create(name, NodeType::Directory, mode, 0, 0)
+                    .unwrap();
+                dir.as_dir()
+                    .unwrap()
+                    .create(child, NodeType::RegularFile, mode, 0, 0)
+                    .unwrap();
+                dir.downgrade()
+            };
+            let source = populated("a", "first");
+            let target = options.exchange().then(|| populated("b", "second"));
+            parent
+                .rename_with_options("a", parent, "b", options)
+                .unwrap();
+            assert!(source.upgrade().is_none());
+            assert!(
+                parent
+                    .lookup("b")
+                    .unwrap()
+                    .as_dir()
+                    .unwrap()
+                    .lookup("first")
+                    .is_ok()
+            );
+            if let Some(old) = target {
+                assert!(old.upgrade().is_none());
+                assert!(
+                    parent
+                        .lookup("a")
+                        .unwrap()
+                        .as_dir()
+                        .unwrap()
+                        .lookup("second")
+                        .is_ok()
+                );
+            }
+            parent.clear_cached_entries();
+        }
+    }
+
     #[test]
     fn sparse_ranges_merge_split_and_preserve_eof() {
         let mut extents = super::Allocation::default();
