@@ -39,6 +39,11 @@ EXTRA_FILES = [
 ]
 BRANCH_PATHS = [
     "Makefile",
+    "README.md",
+    "README_CN.md",
+    "README_TGOSKits.md",
+    "VIDEO.txt",
+    "docs/VenuOS.pdf",
     "submission",
     "venuos/patches/kbpf-basic",
     ".gitignore",

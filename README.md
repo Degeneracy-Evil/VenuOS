@@ -1,126 +1,76 @@
-<h1 align="center">TGOSKits</h1>
+# VenuOS
 
-<p align="center">An integrated Rust workspace for operating system and virtualization development</p>
+兰州大学 Voyager-0B01 队参加 2026 年全国大学生计算机系统能力大赛操作系统设计赛（西北区域赛）的作品，项目编号 `proj62`。
 
-<div align="center">
+VenuOS 是用 Rust 编写的 Linux 兼容内核。在 QEMU 模拟的 RISC-V64 和 LoongArch64 上，同一套系统调用实现可以运行使用 glibc 或 musl 的程序。项目以 TGOSKits 为基础，使用 ArceOS 提供的运行时和设备服务，在 StarryOS 上完善进程、虚拟内存、文件系统和资源隔离等功能。
 
-[![Build & Test](https://github.com/Degeneracy-Evil/VenuOS/actions/workflows/ci.yml/badge.svg)](https://github.com/Degeneracy-Evil/VenuOS/actions/workflows/ci.yml)
-[![Nightly Benchmarks](https://img.shields.io/badge/nightly-benchmarks-blueviolet.svg)](https://rcore-os.cn/tgoskits/benchmark/)
-[![Rust](https://img.shields.io/badge/edition-2024-orange.svg)](https://www.rust-lang.org/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+**[系统设计报告（PDF）](docs/VenuOS.pdf)** · [讲解录像链接](VIDEO.txt) · [官方评测历史](submission/eval/history.md) · [构建与兼容性说明](submission/README.md)
 
-</div>
+## 查看项目开发历史
 
-English | [中文](README_CN.md)
+完整的 `main` 曾因超过 50 MB 被比赛平台拒收。比赛仓库按构建依赖裁剪并以源码快照同步，早期提交可在 [VenuOS 的 GitHub 仓库](https://github.com/Degeneracy-Evil/VenuOS) 查看。
 
-## 1. Introduction
+| 分支提交记录 | 主要工作 |
+| --- | --- |
+| [main](https://github.com/Degeneracy-Evil/VenuOS/commits/main/) | 在 TGOSKits 基础上开展双架构开发，通过多核编译定位调度、缺页与页缓存开销 |
+| [submission](https://github.com/Degeneracy-Evil/VenuOS/commits/submission/) | 从 main 同步构建所需源码，适配比赛工具链、内核直启和测试盘 |
+| [submission-icount](https://github.com/Degeneracy-Evil/VenuOS/commits/submission-icount/) | 从 [submission 同步快照](https://github.com/Degeneracy-Evil/VenuOS/commit/b9c82749561c57c8c33a8834c3e0e303b26ab202) 继续开发，适配 QEMU 虚拟时钟并开展整盘回归 |
+| [chen](https://github.com/Degeneracy-Evil/VenuOS/commits/chen/) | 并行验证 CAgent，比赛线[移植了进程限制、路径检查和回环 TCP 改动](https://github.com/Degeneracy-Evil/VenuOS/commit/95eba88884a34d4917e209fcb0e2d8e7c0923e5a) |
 
-TGOSKits is an integrated repository for operating system and virtualization development. It brings together ArceOS, StarryOS, Axvisor, shared components, platform crates, and driver infrastructure in one workspace. A unified `cargo xtask` entry point is used for build, run, debug, and test workflows, making the repository suitable for component development, cross-system integration, and system-level validation.
+## 从一次文件读取认识系统
 
-Project site: [https://rcore-os.cn/tgoskits/](https://rcore-os.cn/tgoskits/). To understand the project scope and system relationships, start from the [TGOSKits documentation](https://rcore-os.cn/tgoskits/docs/introduction).
+程序调用 `read(fd, buf, len)` 时，StarryOS 根据文件描述符找到打开的对象。普通文件读取先查页缓存，未命中时由文件系统定位磁盘块并向驱动提交请求。等待设备期间，调度器可以运行其他线程。复制到用户缓冲区时，内核还需要检查目标页的写权限并处理缺页。
 
-## 2. Repository
+| 要了解的行为 | 从这里读起 |
+| --- | --- |
+| 两种架构怎样装载内核和启动用户程序 | [ELF 装载地址修补](submission/patch-elf.py) · [StarryOS 入口](os/StarryOS/starryos/src/main.rs) · [初始化](os/StarryOS/kernel/src/entry.rs) |
+| 系统调用怎样访问用户内存 | [文件读写](os/StarryOS/kernel/src/syscall/fs/io.rs) · [用户缓冲区](os/StarryOS/kernel/src/mm/access.rs) |
+| 进程怎样共享内存、退出和回收 | [写时复制](os/StarryOS/kernel/src/mm/aspace/backend/cow.rs) · [等待子进程](os/StarryOS/kernel/src/syscall/task/wait.rs) |
+| 资源由谁承担，进程能看到什么 | [控制组](components/ax-cgroup/src/) · [命名空间](os/StarryOS/kernel/src/namespace/) |
+| 挂载、缓存和块设备怎样协作 | [挂载传播](fs/axfs-ng-vfs/src/mount/propagation.rs) · [页缓存](fs/ax-fs-ng/src/file/cache/) · [VirtIO 块驱动](drivers/ax-driver/src/virtio/block.rs) |
+| 进程怎样交换消息和处理发送阻塞 | [进程间通信](os/StarryOS/kernel/src/ipc/) · [UNIX 域套接字](net/ax-net/src/unix/) |
 
-TGOSKits brings multiple standalone subprojects into the root repository through Git Subtree and provides unified entry points for building, running, testing, and documentation. The main directories are:
+## 构建比赛内核
 
-```text
-tgoskits/
-├── apps/                      # ArceOS and StarryOS application packages
-├── benchmarks/                # benchmark suites and reports
-├── bootloader/                # UEFI and platform bootloaders
-├── components/                # reusable component crates
-├── container/                 # CI and development container images
-├── drivers/                   # reusable drivers and driver subsystems
-├── fs/                        # filesystem crates
-├── memory/                    # memory-management crates
-├── net/                       # networking crates
-├── os/
-│   ├── arceos/                # ArceOS modular kernel
-│   ├── StarryOS/              # StarryOS Linux-compatible OS
-│   └── axvisor/               # Axvisor Type-I Hypervisor
-├── platforms/                 # platform and board support crates
-├── nixos-tests/               # NixOS integration tests
-├── test-suit/                 # system-level test cases
-├── tools/                     # repository and development tools
-├── virtualization/            # virtualization support crates
-├── xtask/                     # unified root command entry
-├── scripts/                   # repository maintenance, test, and sync scripts
-├── venuos/                     # Venuos competition branch: goals, harness, upstream-seam ledger
-└── docs/                      # Docusaurus documentation site
+准备 GNU Make、Python 3、Rust `nightly-2025-05-20` 和 `rust-src` 组件。工具链版本由 [rust-toolchain.toml](rust-toolchain.toml) 指定。首次构建需要能获取 `Cargo.lock` 中的依赖，离线构建需事先缓存依赖。
+
+在仓库根目录执行以下命令。
+
+```sh
+make all
 ```
 
-This checkout carries the **Venuos** competition fork of TGOSKits; see [venuos/README.md](./venuos/README.md)
-for its goals, competition harness, and development rules.
+| 单独构建 | 根目录产物 | QEMU 目标 |
+| --- | --- | --- |
+| `make kernel-rv` | `kernel-rv` | RISC-V64 |
+| `make kernel-la` | `kernel-la` | LoongArch64 |
 
-For subtree synchronization, component layering, and development conventions, see [repository structure and collaboration](https://rcore-os.cn/tgoskits/docs/contributing/repo) and the [architecture overview](https://rcore-os.cn/tgoskits/docs/architecture/overview).
+[Makefile](Makefile) 为每个架构先编译并嵌入 [LTP 用户态监督器](submission/ltp-runner/src/main.rs)，再构建内核并修补 ELF 的物理装载地址和入口。可用 `readelf -h -l kernel-rv` 和 `readelf -h -l kernel-la` 检查产物。`make clean` 清理根目录的两个镜像。
 
-## 3. Quick Experience
+运行比赛负载还需要对应架构的测试盘，仓库不含磁盘镜像。参见[本地启动与提交说明](submission/MAIN_SYNC_GUIDE.md)。比赛配置放宽了 VirtIO 块设备的宿主持久化屏障，建议使用独立测试盘快照。需要掉电持久性的场景应先恢复严格刷新语义。
 
-### 3.1 Environment Setup
+## 优化与验证
 
-For a first run, the recommended path is to use the project container image. It already includes the Rust toolchain, QEMU, and common cross-compilation dependencies, matching the CI environment:
+| 模块 | 修改 | 本地对照结果 |
+| --- | --- | --- |
+| 共享挂载 | 先固定传播目标，再发布副本并恢复主从关系 | 每种架构和 C 库组合中，96 个脚本正常退出数从 [53 增至 78](submission/eval/ltp-p0-20261225.md)，再[增至 96](submission/eval/ltp-fs-cgroup-20261225.md) |
+| 进程回收 | 等待任意子进程时先检查末项，不合格再完整扫描 | [回收 800 个已退出子进程](submission/eval/ltp-optimization-20261226.md)，RV 从 312.3 降至 26.4 ms，LA 从 337.8 降至 26.5 ms |
+| 文件加载与块设备 | 合并冷读、限制推测映射，空闲时短暂轮询 | [每批响应增加 3 ms 延迟](submission/eval/ltp-cold-io-20261226.md)时，15 次中正常退出数在 RV 从 9 增至 15，LA 从 3 增至 15 |
 
-```bash
-git clone https://github.com/rcore-os/tgoskits.git
-cd tgoskits
+[2026 年 12 月 26 日送测版本 `f34e0238`](submission/eval/progress-f34e0238.md) 的平台总分为 **2433.63**。4,841 条 LTP 计分记录均能匹配串口退出行，RV musl 缺少组结束标记。平台分数受实际覆盖范围影响。历史版本 `6b7a2af1` 的 2528.92 分包含[重复汇总计分](submission/eval/progress-20261226.md)。
 
-docker pull ghcr.io/rcore-os/tgoskits-container:latest
-docker run -it --rm \
-  -v "$(pwd)":/workspace \
-  -w /workspace \
-  ghcr.io/rcore-os/tgoskits-container:latest
+如有平台导出的评测文件，可在仓库根目录提取得分、检查串口边界并查看分组耗时。
+
+```sh
+python3 submission/eval/collect_scores.py ~/upload/评测结果.txt
+python3 submission/eval/audit_ltp.py ~/upload/评测结果.txt
+python3 submission/eval/timing.py ~/upload/评测结果.txt
 ```
 
-If you do not use the container, prepare at least Rust, basic build tools, and common QEMU packages. The recommended QEMU version is 11.1.1, matching the container and CI environment; distribution packages are usually enough for quick trials, but switch to the container if a target is missing or behavior differs:
+审计器遇到缺失的退出行或组结束标记时会返回 1。可用 `python3 -m unittest discover -s submission/eval -p 'test_*.py'` 运行日志工具单元测试。更多测试方法见[评测记录](submission/eval/README.md)。
 
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-sudo apt update
-sudo apt install -y cmake make ninja-build pkg-config e2fsprogs fakeroot
-sudo apt install -y qemu-system-arm qemu-system-riscv64 qemu-system-x86
-cargo install cargo-binutils
-```
+## 团队与开源基础
 
-See [quick start overview](https://rcore-os.cn/tgoskits/docs/quickstart/overview) and [CI and container images](https://rcore-os.cn/tgoskits/docs/build/ci) for the full environment guide.
-
-### 3.2 QEMU Verification
-
-First confirm that common QEMU commands are available, preferably matching QEMU 11.1.1 from the container and CI environment:
-
-```bash
-qemu-system-riscv64 --version
-qemu-system-aarch64 --version
-qemu-system-x86_64 --version
-qemu-system-loongarch64 --version
-```
-
-Then use the unified `cargo xtask` entry point to run the three system paths:
-
-```bash
-# ArceOS: run the default Hello World
-cargo xtask arceos qemu --arch aarch64
-
-# StarryOS: prepare rootfs before the first run
-cargo xtask starry rootfs --arch aarch64
-cargo xtask starry qemu --arch aarch64
-
-# Axvisor: run a Hypervisor QEMU scenario
-cargo xtask axvisor qemu --arch aarch64
-```
-
-If you only want the shortest path to a successful run, start with the default ArceOS Hello World app. Pass `--package arceos-shell` when you specifically need the interactive Shell. For more systems, architecture combinations, and QEMU options, see the [quick start overview](https://rcore-os.cn/tgoskits/docs/quickstart/overview) and the [command reference](https://rcore-os.cn/tgoskits/docs/build/commands).
-
-## 4. Contributing
-
-Contributions through issues and pull requests should follow these rules:
-
-1. Claim an issue in the approved quarterly plan and select its owner in `Assignees`.
-2. Develop from `dev` and link each PR to one implementation issue. PRs without a linked issue will not be processed.
-3. Include "current problem", "proposed changes", and "validation" in the PR body. The current problem may quote relevant issue content.
-4. Run the checks needed for the change and record actual results and any unverified scope in the PR.
-
-See the [contribution guide](./docs/community/contributing.md) for quarterly planning, issue decomposition, validation commands, and stable release requirements.
-
-## 5. License
-
-TGOSKits as a whole is licensed under [Apache-2.0](./LICENSE). Some subtree components may include their own license files; if there is any difference, use the license file in the component directory as the source of truth.
+- 队员为王之翼（队长）、范其涛、陈海攀，指导教师为刘刚。
+- TGOSKits 原始说明保留了[中文版](README_CN.md)和[英文版](README_TGOSKits.md)。本仓库为裁剪后的比赛工作区，构建步骤以本页为准。
+- 仓库根目录采用 [Apache-2.0](LICENSE)，各组件和第三方依赖保留各自的许可声明。

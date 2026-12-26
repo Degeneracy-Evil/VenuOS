@@ -26,6 +26,8 @@
 | 位置 | 作用 |
 | --- | --- |
 | `Makefile`、`submission/`、`venuos/patches/kbpf-basic/`、`.gitignore` | 分支自有文件，同步脚本在重建前后原样保留 |
+| `README.md`、`README_CN.md`、`README_TGOSKits.md`、`docs/VenuOS.pdf` | 保留 VenuOS 首页、TGOSKits 中英文说明和设计报告 |
+| `VIDEO.txt` | 保留讲解录像的网盘链接 |
 | `submission/old_toolchain.patch` | `nightly-2025-05-20` 工具链兼容改动，脚本会自动应用 |
 | `submission/branch.patch` | QEMU 直启、比赛运行器、文件锁参数校验、共享挂载传播和 cgroup v1，脚本会自动应用 |
 | 同步脚本自身改写的内容 | 根 `Cargo.toml` 的 workspace members、`rust-toolchain.toml`、`Cargo.lock` |
