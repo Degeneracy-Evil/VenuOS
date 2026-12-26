@@ -96,8 +96,12 @@ pub(crate) fn register(fd: i32, mask: u32) -> StarryResult<isize> {
     Ok(0)
 }
 
+pub(crate) fn active() -> bool {
+    ACTIVE.load(Ordering::Acquire)
+}
+
 pub(super) fn close(dir: &Directory, owner: PidIdentityId) {
-    if !ACTIVE.load(Ordering::Acquire) {
+    if !active() {
         return;
     }
     let mut watches = WATCHES.lock();
@@ -117,7 +121,7 @@ pub(crate) fn child(loc: &Location, event: u32) {
             _ => return,
         },
     );
-    if ACTIVE.load(Ordering::Acquire)
+    if active()
         && let Some(parent) = loc.parent()
     {
         notify(&parent, event);
@@ -134,7 +138,7 @@ pub(crate) fn attrib(loc: &Location) {
 }
 
 pub(crate) fn renamed(from: &Location, to: &Location, same_name: bool, exchange: bool) {
-    if !ACTIVE.load(Ordering::Acquire) {
+    if !active() {
         return;
     }
     let same = InodeKey::for_location(from) == InodeKey::for_location(to);
@@ -150,7 +154,7 @@ pub(crate) fn renamed(from: &Location, to: &Location, same_name: bool, exchange:
 }
 
 pub(crate) fn notify(parent: &Location, event: u32) {
-    if !ACTIVE.load(Ordering::Acquire) {
+    if !active() {
         return;
     }
     let key = InodeKey::for_location(parent);

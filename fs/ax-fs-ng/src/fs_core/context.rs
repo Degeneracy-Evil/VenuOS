@@ -1053,6 +1053,17 @@ impl FsContext {
         path: impl AsRef<Path>,
         credentials: &MutationCredentials<'_>,
     ) -> VfsResult<()> {
+        self.remove_file_with_snapshot(path, credentials, |_, _| ())
+    }
+
+    /// Capture notification data from the checked parent and target before
+    /// unlink. The caller receives the snapshot only on successful removal.
+    pub fn remove_file_with_snapshot<T>(
+        &self,
+        path: impl AsRef<Path>,
+        credentials: &MutationCredentials<'_>,
+        snapshot: impl FnOnce(&Location, &Location) -> T,
+    ) -> VfsResult<T> {
         let check = |directory: &Location| {
             self.check_search_path(directory, self.permission_root.as_ref(), credentials)
         };
@@ -1083,7 +1094,9 @@ impl FsContext {
         let directory = entry.parent().ok_or(VfsError::IsADirectory)?;
         self.check_mutation_parent_with_search(&directory, &searched, credentials)?;
         Self::check_sticky(&directory, &entry, credentials)?;
-        directory.unlink(&entry.name(), false)
+        let saved = snapshot(&directory, &entry);
+        directory.unlink(&entry.name(), false)?;
+        Ok(saved)
     }
 
     /// Removes a directory from the filesystem.
@@ -1092,6 +1105,17 @@ impl FsContext {
         path: impl AsRef<Path>,
         credentials: &MutationCredentials<'_>,
     ) -> VfsResult<()> {
+        self.remove_dir_with_snapshot(path, credentials, |_, _| ())
+    }
+
+    /// Capture notification data from the checked parent and target before
+    /// unlink. The caller receives the snapshot only on successful removal.
+    pub fn remove_dir_with_snapshot<T>(
+        &self,
+        path: impl AsRef<Path>,
+        credentials: &MutationCredentials<'_>,
+        snapshot: impl FnOnce(&Location, &Location) -> T,
+    ) -> VfsResult<T> {
         let path = path.as_ref();
         // Path components normalize away trailing dots. Linux classifies the
         // final component before normalization, after resolving its parent.
@@ -1133,7 +1157,9 @@ impl FsContext {
         if dir.has_children()? {
             return Err(VfsError::DirectoryNotEmpty);
         }
-        directory.unlink(&entry.name(), true)
+        let saved = snapshot(&directory, &entry);
+        directory.unlink(&entry.name(), true)?;
+        Ok(saved)
     }
 
     /// Renames a file or directory to a new name, replacing the original file

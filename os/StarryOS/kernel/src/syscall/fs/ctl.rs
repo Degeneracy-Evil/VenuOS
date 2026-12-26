@@ -843,30 +843,28 @@ pub fn sys_unlinkat(
     if path.is_empty() {
         return Err(StarryError::NotFound);
     }
+    // Resolve once under the same fs context and dirfd as the mutation.
+    // Snapshot the name and link count before removal, then dispatch only
+    // after a successful unlink, outside the filesystem context lock.
+    let snapshot = |parent: &axfs_ng_vfs::Location, loc: &axfs_ng_vfs::Location| {
+        if !dnotify::active() && !crate::file::inotify::active() {
+            return None;
+        }
+        let last = loc.is_dir() || loc.metadata().ok()?.nlink <= 1;
+        Some((parent.clone(), loc.name().to_string(), last, loc.clone()))
+    };
     let deleted = with_fs(resolve_dirfd, |fs| {
-        let loc = fs.resolve_no_follow(&path)?;
-        let last = loc.is_dir() || loc.metadata()?.nlink <= 1;
-        Ok((loc.parent(), loc.name().to_string(), last, loc))
-    })
-    .ok();
-    let result = with_fs(resolve_dirfd, |fs| {
-        if flags & AT_REMOVEDIR as i32 != 0 {
-            fs.remove_dir(&path, &mutation_cred)?;
+        Ok(if flags & AT_REMOVEDIR as i32 != 0 {
+            fs.remove_dir_with_snapshot(&path, &mutation_cred, snapshot)?
         } else {
-            fs.remove_file(&path, &mutation_cred)?;
-        }
-        Ok(0)
-    });
-    if result.is_ok()
-        && let Some((parent, name, last, loc)) = deleted
-    {
-        // Notify watchers only after the filesystem deletion has succeeded.
-        if let Some(parent) = &parent {
-            dnotify::notify(parent, dnotify::DELETE);
-        }
-        crate::file::inotify::deleted(parent.as_ref(), &loc, &name, last);
+            fs.remove_file_with_snapshot(&path, &mutation_cred, snapshot)?
+        })
+    })?;
+    if let Some((parent, name, last, loc)) = deleted {
+        dnotify::notify(&parent, dnotify::DELETE);
+        crate::file::inotify::deleted(Some(&parent), &loc, &name, last);
     }
-    result
+    Ok(0)
 }
 
 #[cfg(target_arch = "x86_64")]
