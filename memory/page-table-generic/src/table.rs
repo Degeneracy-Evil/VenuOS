@@ -2010,6 +2010,22 @@ impl<T: TableMeta, A: FrameAllocator> PageTableRef<T, A> {
         self.try_apply_huge_split_deposit(deposit, HugeSplitFill::Inherit)
     }
 
+    /// Split a retained mapping after an in-place permission change (e.g.
+    /// fork write protection). The mapping owner supplies its current leaf
+    /// snapshot. Apply still validates the complete snapshot and the original
+    /// root, VA, frame and size. Never reuse a deposit for another mapping.
+    pub fn try_split_huge_page_with_config(
+        &mut self,
+        mut deposit: HugeSplitDeposit<T, A>,
+        expected: PteConfigOf<T>,
+    ) -> Result<InstalledHugeSplit<T>, HugeSplitApplyError<T, A>>
+    where
+        PteConfigOf<T>: PartialEq,
+    {
+        deposit.block_config = expected;
+        self.try_split_huge_page_with(deposit)
+    }
+
     /// Splits a huge block and installs an empty child table for a caller that
     /// will materialize non-contiguous finer leaves under the same mutation
     /// domain. The old block metadata is returned for rollback/accounting.

@@ -883,6 +883,21 @@ pub fn sys_mmap(
             publication = publication
                 .with_grow_down(start.checked_add(length).ok_or(StarryError::InvalidInput)?);
         }
+        if cfg!(feature = "venuos-thp-always")
+            && populate
+            && anonymous
+            && map_type == MmapFlags::PRIVATE
+            && page_size == PAGE_SIZE_4K
+            && length >= PAGE_SIZE_2M
+            && !grow_down
+            && !map_flags
+                .intersects(MmapFlags::FIXED | MmapFlags::FIXED_NOREPLACE | MmapFlags::STACK)
+            && reported_mapping_flags.contains(MappingFlags::WRITE)
+            && curr_aspace.transparent_huge_page_mode()
+                == crate::mm::TransparentHugePageMode::Enabled
+        {
+            publication = publication.with_populate_thp();
+        }
         if optional_prefault {
             publication = publication.with_optional_prefault();
         }

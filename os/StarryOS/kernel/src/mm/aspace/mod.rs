@@ -371,6 +371,7 @@ pub struct MappingPermissions {
 pub(crate) struct MappingPublication {
     replace: bool,
     optional_prefault: bool,
+    populate_thp: bool,
     huge_page_advice: HugePageAdvice,
     lock_mode: VmaLockMode,
     advice_policy: VmaAdvicePolicy,
@@ -435,6 +436,7 @@ impl MappingPublication {
         Self {
             replace,
             optional_prefault: false,
+            populate_thp: false,
             huge_page_advice: HugePageAdvice::Default,
             lock_mode: VmaLockMode::Unlocked,
             advice_policy: VmaAdvicePolicy::DEFAULT,
@@ -450,6 +452,7 @@ impl MappingPublication {
         Self {
             replace,
             optional_prefault: false,
+            populate_thp: false,
             huge_page_advice: HugePageAdvice::Default,
             lock_mode,
             advice_policy: VmaAdvicePolicy::DEFAULT,
@@ -459,6 +462,12 @@ impl MappingPublication {
 
     pub(crate) const fn with_grow_down(mut self, top: VirtAddr) -> Self {
         self.advice_policy.grow_down_top = Some(top);
+        self
+    }
+
+    /// Use the process THP policy for a fresh, eagerly populated anonymous VMA.
+    pub(crate) const fn with_populate_thp(mut self) -> Self {
+        self.populate_thp = true;
         self
     }
 
@@ -479,6 +488,7 @@ impl MappingPublication {
         Self {
             replace,
             optional_prefault: false,
+            populate_thp: false,
             huge_page_advice,
             lock_mode,
             advice_policy,
@@ -1530,7 +1540,7 @@ impl AddrSpace {
             .ok_or(StarryError::BadState)?;
         let block_range = VirtAddrRange::try_from_start_size(old_slot.va, block_size)
             .ok_or(StarryError::BadState)?;
-        let (mapped_paddr, _, mapped_size) = self.pt.query(old_slot.va)?;
+        let (mapped_paddr, mapped_config, mapped_size) = self.pt.query(old_slot.va)?;
         if old_slot.mapped_paddr() != Some(mapped_paddr)
             || mapped_size != block_size
             || old_slot.page.frame().size() < block_size
@@ -1628,7 +1638,10 @@ impl AddrSpace {
         let pte_domain = &self.pte_domain;
         let pt = &mut self.pt;
         let stripe = pte_domain.lock_range(block_range);
-        let installed = match pt.try_split_huge_page_with(deposit) {
+        // A fork or full-leaf mprotect can change permissions in place
+        // without replacing this slot or its reserved child table. Recheck
+        // the observed permissions and inherit them in all child PTEs.
+        let installed = match pt.try_split_huge_page_with_config(deposit, mapped_config) {
             Ok(installed) => installed,
             Err(failure) => {
                 let (error, deposit) = failure.into_parts();
@@ -4699,6 +4712,7 @@ impl AddrSpace {
         let MappingPublication {
             replace,
             optional_prefault: _,
+            populate_thp,
             huge_page_advice,
             lock_mode,
             advice_policy,
@@ -4820,7 +4834,7 @@ impl AddrSpace {
         }
         if populate
             && let Err(populate_error) =
-                self.apply_populate_area(start, size, permissions.current, None)
+                self.populate_new_mapping(range, permissions.current, populate_thp)
         {
             return self
                 .abort_unpublished_parked_mapping_mutation(
@@ -4885,6 +4899,48 @@ impl AddrSpace {
                 )
                 .map(|()| AddressSpaceMutationOutcome::Complete),
         }
+    }
+
+    /// Retain the outer map transaction across prefix, PMDs and tail. Each
+    /// PMD uses the ordinary anonymous fault allocation and publishes its
+    /// split deposit and reverse mapping before we advance to the next one.
+    fn populate_new_mapping(
+        &mut self,
+        range: VirtAddrRange,
+        flags: MappingFlags,
+        populate_thp: bool,
+    ) -> StarryResult {
+        use ax_memory_addr::PAGE_SIZE_2M;
+        let mut cursor = range.start;
+        if populate_thp {
+            let first = cursor.align_up(PAGE_SIZE_2M);
+            let end = range.end.align_down(PAGE_SIZE_2M);
+            if first < end {
+                if cursor < first {
+                    self.apply_populate_area(cursor, first - cursor, flags, None)?;
+                    cursor = first;
+                }
+                while cursor < end {
+                    let next = cursor + PAGE_SIZE_2M;
+                    // An empty lower-level table may still occupy this PMD.
+                    if self.pt.plan_map_page(cursor, PAGE_SIZE_2M).is_ok() {
+                        self.apply_populate_area(cursor, PAGE_SIZE_2M, flags, Some(PAGE_SIZE_2M))?;
+                        // On allocation pressure a transparent fault installs
+                        // only its first 4 KiB page. Populate the entire rest
+                        // of the unit before reporting success to mlock.
+                        cursor += self.pt.query(cursor)?.2;
+                    }
+                    if cursor < next {
+                        self.apply_populate_area(cursor, next - cursor, flags, None)?;
+                        cursor = next;
+                    }
+                }
+            }
+        }
+        if cursor < range.end {
+            self.apply_populate_area(cursor, range.end - cursor, flags, None)?;
+        }
+        Ok(())
     }
 
     /// Applies backend population and its typed MappingSlot/rmap owners without

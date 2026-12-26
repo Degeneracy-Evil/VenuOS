@@ -325,6 +325,45 @@ fn prepared_split_rejects_a_replaced_huge_leaf() {
     );
 }
 
+#[test]
+fn split_after_write_protection_requires_current_config_and_retains_frame_identity() {
+    let mut pt = PageTable::<T4kL4, TrackedFram4k>::new(TrackedFram4k::default()).unwrap();
+    let va = VirtAddr::from_usize(VA);
+    let pa = 0x1000_0000;
+    map_huge(&mut pt, VA, pa);
+    let deposit = pt.prepare_huge_split(va).unwrap();
+    let mut ro = deposit.block_config();
+    assert!(ro.writable);
+    ro.writable = false;
+    pt.protect_page(va, ro).unwrap();
+    let (_, deposit) = pt
+        .try_split_huge_page_with(deposit)
+        .unwrap_err()
+        .into_parts();
+    let current = pt.query(va).unwrap().1;
+    let installed = pt
+        .try_split_huge_page_with_config(deposit, current)
+        .unwrap();
+    for offset in [0, PG, HUGE_2M - PG] {
+        let (addr, flags, size) = pt.query(va + offset).unwrap();
+        assert_eq!(addr.as_usize(), pa + offset);
+        assert_eq!(size, PG);
+        assert!(!flags.writable);
+    }
+    let mut returned = pt.restore_huge_split(installed).unwrap();
+    // SAFETY: this isolated host table has no hardware users.
+    unsafe { returned.confirm_tlb_retirement() };
+    assert_eq!(pt.query(va).unwrap().1, current);
+    pt.unmap(va, HUGE_2M).unwrap();
+    map_huge(&mut pt, VA, pa + HUGE_2M);
+    let replacement = pt.query(va).unwrap().1;
+    assert!(
+        pt.try_split_huge_page_with_config(returned, replacement)
+            .is_err()
+    );
+    assert_eq!(pt.query(va).unwrap().2, HUGE_2M);
+}
+
 /// A deposited table remains owned by the move-only token until structural
 /// apply succeeds.
 #[test]
