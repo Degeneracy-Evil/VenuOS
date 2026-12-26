@@ -303,8 +303,9 @@ impl CgroupFile {
                 .memory()?
                 .limit_text(self.kind.memory_limit().ok_or(VfsError::InvalidInput)?)
                 .into_bytes(),
-            // No swap devices are installed. Limit changes still round-trip.
-            CgroupFileKind::MemorySwapCurrent => b"0\n".to_vec(),
+            CgroupFileKind::MemorySwapCurrent => {
+                alloc::format!("{}\n", self.memory()?.swap_current()).into_bytes()
+            }
             CgroupFileKind::MemoryCurrent => {
                 alloc::format!("{}\n", self.memory()?.current()).into_bytes()
             }

@@ -21,7 +21,9 @@ use core::{fmt, num::NonZeroU64};
 use ax_lazyinit::LazyInit;
 pub use bandwidth::cpu_bandwidth_active;
 pub use membership::{CgroupChildKind, CgroupForkGuard, CgroupTaskExit, ProcessMembership};
-pub use memory::{MemoryAccount, MemoryCharge, MemoryKind, MemoryLimit, OomVictim, memory_active};
+pub use memory::{
+    MemoryAccount, MemoryCharge, MemoryKind, MemoryLimit, OomVictim, SwapCharge, memory_active,
+};
 pub use namespace::CgroupNamespace;
 pub use node::{CgroupNode, CgroupPin};
 

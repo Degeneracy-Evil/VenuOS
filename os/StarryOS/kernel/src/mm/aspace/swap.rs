@@ -39,10 +39,14 @@ pub(crate) fn swap_free_bytes() -> usize {
 /// Immutable contents; fork shares storage until each MM faults or unmaps it.
 pub(super) struct SwapPage {
     compressed: [Vec<u8>; 2],
+    _charge: Option<ax_cgroup::SwapCharge>,
 }
 
 impl SwapPage {
-    fn compress(source: &[u8]) -> StarryResult<Option<Arc<Self>>> {
+    fn compress(
+        source: &[u8],
+        charge: Option<ax_cgroup::SwapCharge>,
+    ) -> StarryResult<Option<Arc<Self>>> {
         let mut scratch = [0; lz4_flex::block::get_maximum_output_size(PAGE_SIZE_4K)];
         let size =
             lz4_flex::block::compress_into(source, &mut scratch).map_err(|_| StarryError::Io)?;
@@ -82,9 +86,12 @@ impl SwapPage {
             STORED_BYTES.fetch_sub(bytes, Ordering::Relaxed);
             return Ok(None);
         }
-        Arc::try_new(Self { compressed })
-            .map(Some)
-            .map_err(|_| StarryError::NoMemory)
+        Arc::try_new(Self {
+            compressed,
+            _charge: charge,
+        })
+        .map(Some)
+        .map_err(|_| StarryError::NoMemory)
     }
 
     pub(super) fn read_into(&self, destination: &mut [u8]) -> StarryResult {
@@ -233,8 +240,24 @@ impl AddrSpace {
         candidates
             .try_reserve(keys.len())
             .map_err(|_| StarryError::NoMemory)?;
+        // The reclaim worker need not be a member of the page's cgroup.
+        // Reserve against the physical owner before write-protecting any
+        // PTE, so a zero swap limit leaves the mapping untouched.
+        let mut charges = Vec::new();
+        charges
+            .try_reserve(keys.len())
+            .map_err(|_| StarryError::NoMemory)?;
         for &key in keys {
             if let Some(page) = self.swap_candidate(key)? {
+                let charge = if let Some(owner) = page.frame().memory_charge() {
+                    let Some(charge) = owner.reserve_swap() else {
+                        continue;
+                    };
+                    Some(charge)
+                } else {
+                    None
+                };
+                charges.push(charge);
                 candidates.push((key, page));
             }
         }
@@ -251,7 +274,7 @@ impl AddrSpace {
         stored
             .try_reserve(candidates.len())
             .map_err(|_| StarryError::NoMemory)?;
-        for (key, page) in candidates {
+        for ((key, page), charge) in candidates.into_iter().zip(charges) {
             // SAFETY: `page` retains an exclusive owned 4 KiB frame. The MM
             // mutex excludes fork and mapping changes; the batch receipt has
             // revoked every writable translation before this immutable read.
@@ -263,7 +286,7 @@ impl AddrSpace {
                     PAGE_SIZE_4K,
                 )
             };
-            if let Some(content) = SwapPage::compress(source)? {
+            if let Some(content) = SwapPage::compress(source, charge)? {
                 pages.push((key, page));
                 stored.push((key.va, content));
             }
@@ -435,7 +458,7 @@ mod tests {
         for index in 1536..source.len() {
             source[index] = source[index % 1536];
         }
-        let stored = SwapPage::compress(&source).unwrap().unwrap();
+        let stored = SwapPage::compress(&source, None).unwrap().unwrap();
         assert!(stored.compressed.iter().map(Vec::len).sum::<usize>() > 1024);
         let largest_allocation = stored.compressed.iter().map(Vec::capacity).max().unwrap();
         let mut restored = [0; PAGE_SIZE_4K];

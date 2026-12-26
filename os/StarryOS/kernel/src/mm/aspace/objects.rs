@@ -103,6 +103,10 @@ impl FrameLease {
         self.allocation._anchor.as_ref()?.downcast_ref()
     }
 
+    pub(super) fn memory_charge(&self) -> Option<&ax_cgroup::MemoryCharge> {
+        self.allocation._charge.as_ref()
+    }
+
     pub(super) fn is_exclusive_base_allocation(&self) -> bool {
         self.bytes == PAGE_SIZE_4K
             && self.allocation.bytes == PAGE_SIZE_4K

@@ -50,6 +50,7 @@ pub struct MemoryAccount {
     peak: AtomicU64,
     maximum: AtomicU64,
     swap_max: AtomicU64,
+    swap_current: AtomicU64,
     minimum: Protection,
     low: Protection,
     low_events: AtomicU64,
@@ -102,6 +103,7 @@ impl MemoryAccount {
             peak: AtomicU64::new(0),
             maximum: AtomicU64::new(u64::MAX),
             swap_max: AtomicU64::new(u64::MAX),
+            swap_current: AtomicU64::new(0),
             minimum: Protection::default(),
             low: Protection::default(),
             low_events: AtomicU64::new(0),
@@ -227,6 +229,11 @@ impl MemoryAccount {
             .is_some_and(|total| total <= self.maximum.load(Ordering::Acquire))
     }
 
+    /// Logical bytes held by nonresident swap entries in this subtree.
+    pub fn swap_current(&self) -> u64 {
+        self.swap_current.load(Ordering::Acquire)
+    }
+
     pub fn peak(&self) -> u64 {
         self.peak.load(Ordering::Acquire)
     }
@@ -321,7 +328,53 @@ impl MemoryAccount {
     }
 }
 
+/// One reservation per stored page, shared with the swap entry across fork.
+/// This is independent of the resident charge released at eviction.
+#[must_use]
+pub struct SwapCharge {
+    owner: Arc<MemoryAccount>,
+    bytes: u64,
+}
+
+impl Drop for SwapCharge {
+    fn drop(&mut self) {
+        for node in self.owner.path() {
+            node.swap_current.fetch_sub(self.bytes, Ordering::AcqRel);
+        }
+    }
+}
+
 impl MemoryCharge {
+    /// Reserve before write protection. Roll back descendants on failure
+    /// and leave existing entries charged if a limit was lowered.
+    pub fn reserve_swap(&self) -> Option<SwapCharge> {
+        if !matches!(self.kind, MemoryKind::Anon) {
+            return None;
+        }
+        for node in self.owner.path() {
+            let reserved =
+                node.swap_current
+                    .fetch_update(Ordering::AcqRel, Ordering::Acquire, |old| {
+                        old.checked_add(self.bytes)
+                            .filter(|new| *new <= node.swap_max.load(Ordering::Acquire))
+                    });
+            if reserved.is_err() {
+                for child in self
+                    .owner
+                    .path()
+                    .take_while(|child| !core::ptr::eq(*child, node))
+                {
+                    child.swap_current.fetch_sub(self.bytes, Ordering::AcqRel);
+                }
+                return None;
+            }
+        }
+        Some(SwapCharge {
+            owner: self.owner.clone(),
+            bytes: self.bytes,
+        })
+    }
+
     /// Reclaim is scoped to the account whose limit was hit. Its own
     /// protection only matters to pressure from *above* that account.
     /// When siblings overcommit a parent, share its effective budget in
@@ -446,6 +499,34 @@ mod tests {
 
     use super::*;
     use crate::CgroupNode;
+
+    #[test]
+    fn swap_reservations_follow_the_original_owner_and_unwind_denials() {
+        let root = MemoryAccount::new(None);
+        let parent = MemoryAccount::new(Some(root));
+        let left = MemoryAccount::new(Some(parent.clone()));
+        let right = MemoryAccount::new(Some(parent.clone()));
+        let a = left.charge(4096, MemoryKind::Anon).ok().unwrap();
+        let b = right.charge(4096, MemoryKind::Anon).ok().unwrap();
+        parent.set_limit(MemoryLimit::SwapMax, "4k").unwrap();
+        let stored = Arc::new(a.reserve_swap().unwrap());
+        drop(a);
+        assert_eq!(left.current(), 0);
+        assert_eq!(left.swap_current(), 4096);
+        assert!(b.reserve_swap().is_none());
+        assert_eq!(right.swap_current(), 0);
+        let child = stored.clone();
+        drop(stored);
+        parent.set_limit(MemoryLimit::SwapMax, "0").unwrap();
+        assert_eq!(parent.swap_current(), 4096);
+        drop(child);
+        assert_eq!(parent.swap_current(), 0);
+        assert!(b.reserve_swap().is_none());
+        parent.set_limit(MemoryLimit::SwapMax, "max").unwrap();
+        drop(b.reserve_swap().unwrap());
+        assert_eq!(parent.swap_current(), 0);
+        assert_eq!(right.swap_current(), 0);
+    }
 
     #[test]
     fn background_scan_stops_at_protection_without_counting_low_events() {
