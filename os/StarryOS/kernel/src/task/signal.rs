@@ -89,7 +89,7 @@ fn dump_user_backtrace(current: &UserTaskRef, uctx: &UserContext) {
 
     for depth in 1..MAX_USER_FRAMES {
         let Some(frame) = read_user_stack_frame(current, fp) else {
-            warn!("  <unwind stopped: unreadable frame at fp={:#018x}>", fp);
+            warn!("  unwind stopped: unreadable frame at fp={:#018x}", fp);
             break;
         };
 
@@ -98,7 +98,7 @@ fn dump_user_backtrace(current: &UserTaskRef, uctx: &UserContext) {
         }
         if frame.fp <= fp {
             warn!(
-                "  <unwind stopped: non-growing fp {:#018x} after {:#018x}>",
+                "  unwind stopped: non-growing fp {:#018x} after {:#018x}",
                 frame.fp, fp
             );
             break;

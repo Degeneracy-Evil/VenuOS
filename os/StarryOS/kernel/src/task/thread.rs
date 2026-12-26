@@ -243,7 +243,7 @@ impl ThreadSecurity {
 /// Probe, crash-dump, and PMU state observed from trap or scheduler context.
 struct ThreadTrace {
     fault_dump_signo: AtomicU8,
-    memory_fault_signals: [AtomicU32; 2],
+    fault_signals: [AtomicU32; 5],
     kretprobe_stack:
         RawSpinLock<BoundedStack<kprobe::retprobe::RetprobeInstance, KRETPROBE_STACK_CAPACITY>>,
     #[cfg(target_arch = "aarch64")]
@@ -254,7 +254,7 @@ impl ThreadTrace {
     fn new() -> Self {
         Self {
             fault_dump_signo: AtomicU8::new(0),
-            memory_fault_signals: [const { AtomicU32::new(0) }; 2],
+            fault_signals: [const { AtomicU32::new(0) }; 5],
             kretprobe_stack: RawSpinLock::new(BoundedStack::new()),
             #[cfg(target_arch = "aarch64")]
             perf: crate::perf::task_context::ThreadPerfContext::new(),
@@ -1070,11 +1070,32 @@ impl Thread {
         }
     }
 
-    /// Keep SIGBUS diagnostics independent of a stream of caught SIGSEGVs.
-    pub(crate) fn count_memory_fault_signal(&self, signo: Signo) -> u32 {
-        self.trace.memory_fault_signals[usize::from(signo == Signo::SIGBUS)]
+    /// Sample caught synchronous faults independently per thread and signal.
+    /// The disposition is a logging hint only. Delivery rechecks the action.
+    pub(crate) fn fault_warning_count(&self, signo: Signo) -> Option<u32> {
+        let slot = match signo {
+            Signo::SIGSEGV => 0,
+            Signo::SIGBUS => 1,
+            Signo::SIGILL => 2,
+            Signo::SIGTRAP => 3,
+            Signo::SIGFPE => 4,
+            _ => return Some(1),
+        };
+        let count = self.trace.fault_signals[slot]
             .fetch_add(1, Ordering::Relaxed)
-            .wrapping_add(1)
+            .wrapping_add(1);
+        // Programs can deliberately trigger thousands of handled faults.
+        // Report the first and powers of 16, but always log uncaught faults.
+        if (count.is_power_of_two() && count.trailing_zeros() % 4 == 0)
+            || !matches!(
+                self.proc_data.signal.actions().lock()[signo].disposition,
+                starry_signal::SignalDisposition::Handler(_)
+            )
+        {
+            Some(count)
+        } else {
+            None
+        }
     }
 
     pub(crate) fn claim_fault_dump(&self, signo: u8) -> bool {

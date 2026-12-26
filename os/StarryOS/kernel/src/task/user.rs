@@ -127,24 +127,19 @@ fn handle_user_page_fault(
         }
     };
     {
-        // Programs may deliberately fault in a loop (e.g. lmbench lat_sig).
-        // Sample caught faults at powers of two. Disposition here is only a
-        // logging hint; signal delivery still checks the authoritative action.
-        let count = thread.count_memory_fault_signal(signo);
-        if count.is_power_of_two()
-            || !matches!(
-                thread.proc_data.signal.actions().lock()[signo].disposition,
-                starry_signal::SignalDisposition::Handler(_)
-            )
-        {
+        if let Some(count) = thread.fault_warning_count(signo) {
             warn!(
-                "{:?}: synchronous {:?} memory fault at {:#x} {:?} count={}",
-                thread.proc_data.proc, signo, address, flags, count
+                "pid={}: synchronous {:?} memory fault at {:#x} {:?} count={}",
+                thread.proc_data.proc.pid(),
+                signo,
+                address,
+                flags,
+                count
             );
         } else {
             debug!(
-                "{:?}: synchronous {:?} memory fault at {:#x} {:?} count={}",
-                thread.proc_data.proc, signo, address, flags, count
+                "caught {:?} memory fault at {:#x} {:?}",
+                signo, address, flags
             );
         }
         raise_signal_fatal(
@@ -512,18 +507,6 @@ fn handle_user_exception(
             }
         }
     }
-    let syndrome = exc_info.syndrome();
-    warn!(
-        "user exception: ip={:#x}, fault_addr={:#x}, kind={:?}, esr={:#x}, ec={:#x}, iss={:#x}, \
-         info={:?}",
-        uctx.ip(),
-        exc_info.fault_addr().unwrap_or(0),
-        kind,
-        syndrome.raw,
-        syndrome.class,
-        syndrome.iss,
-        exc_info
-    );
     let sig_info = match kind {
         ExceptionKind::Misaligned => SignalInfo::new_kernel(Signo::SIGBUS),
         ExceptionKind::Breakpoint => SignalInfo::new_kernel(Signo::SIGTRAP),
@@ -552,6 +535,18 @@ fn handle_user_exception(
         }
         _ => SignalInfo::new_kernel(Signo::SIGTRAP),
     };
+    if let Some(count) = thr.fault_warning_count(sig_info.signo()) {
+        warn!(
+            "pid={}: user exception: ip={:#x}, fault_addr={:#x}, kind={:?}, esr={:#x}, count={}",
+            thr.proc_data.proc.pid(),
+            uctx.ip(),
+            exc_info.fault_addr().unwrap_or(0),
+            kind,
+            exc_info.syndrome().raw,
+            count
+        );
+    }
+    debug!("user exception detail: {:?}", exc_info);
     raise_signal_fatal(sig_info, uctx).expect("Failed to send fatal exception signal");
 }
 
