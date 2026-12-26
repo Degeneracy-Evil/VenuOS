@@ -52,7 +52,12 @@ impl AddrSpace {
         let text = plan.vma_flags.contains(MappingFlags::EXECUTE);
         let mut first = entry.start().as_usize();
         let mut last = entry.end().as_usize();
-        if pattern == VmaAccessPattern::Normal && entry.size() > FAULT_AROUND_PAGES * PAGE_SIZE_4K {
+        // A cache window can span an entire executable or shared library
+        // segment. Only populate a small segment on the first miss. Require
+        // evidence of a run before using a wider window, even if it would
+        // fit within the VMA. Explicit sequential advice keeps the full span.
+        let eager_pages = FAULT_AROUND_PAGES.min(8);
+        if pattern == VmaAccessPattern::Normal && entry.size() > eager_pages * PAGE_SIZE_4K {
             let run = if text { 8 } else { 1 };
             let span = if text { 16 } else { FAULT_AROUND_PAGES };
             if origin - first >= run * PAGE_SIZE_4K
