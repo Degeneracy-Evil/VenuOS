@@ -746,7 +746,7 @@ fn queue_charged_thread_signal(thread: &Thread, sig: SignalInfo, charge: Option<
             .signal()
             .send_signal_charged(sig, defer_fatal, charge)
     };
-    if !wake_exiting_signal_group(process)
+    if !wake_exiting_signal_group(process, None)
         && deliverable
         && let Some(id) = thread.scheduler_id()
         && let Ok(handle) = ax_runtime::task::thread::ThreadHandle::lookup(id)
@@ -757,17 +757,33 @@ fn queue_charged_thread_signal(thread: &Thread, sig: SignalInfo, charge: Option<
     deliverable
 }
 
+/// A process owns its leader's stable identity. Avoid another namespace
+/// lookup for that common target. A non-leader TID can be recycled after
+/// the membership snapshot, so validate the process before any wake.
+fn signal_thread(process: &ProcessData, tid: TidNumber) -> Option<UserTaskRef> {
+    let task = if tid.pid_number() == process.proc.pid_number().pid_number() {
+        process.identity().live_task()?
+    } else {
+        get_task_by_number(tid).ok()?
+    };
+    core::ptr::eq(task.as_thread().proc_data.as_ref(), process).then_some(task)
+}
+
 /// A group decision precedes every stop release and task wake. The per-thread
 /// SIGKILL bits were published by the signal owner before reaching this point.
-pub(super) fn wake_exiting_signal_group(process: &ProcessData) -> bool {
+pub(super) fn wake_exiting_signal_group(
+    process: &ProcessData,
+    exiting: Option<TidNumber>,
+) -> bool {
     if process.signal.group_exit_status().is_none() {
         return false;
     }
     process.clear_ptrace_stop();
     process.clear_job_stop_for_kill();
     process.proc.for_each_thread(|tid| {
-        if let Ok(task) = get_task_by_number(tid)
-            && Arc::ptr_eq(&task.as_thread().proc_data.identity(), &process.identity())
+        // An exit_group caller is already running its own teardown.
+        if Some(tid) != exiting
+            && let Some(task) = signal_thread(process, tid)
         {
             task.interrupt();
         }
@@ -860,13 +876,15 @@ pub(crate) fn send_signal_to_process_data(
             };
             let _wake_tid = publish_process_signal(proc_data, sig, ptrace_stop_tid, charge);
         }
-        // Wake signalfd waiters on every thread: even blocked process-level
-        // signals must be visible from signalfd in an epoll event loop.
-        proc_data.proc.for_each_thread(|tid| {
-            if let Ok(task) = get_task_by_number(tid) {
-                task.as_thread().wake_signalfd();
-            }
-        });
+        // signalfd excludes both unmaskable signals. All other signals,
+        // including blocked ones, must still reach every thread's poll set.
+        if !matches!(signo, Signo::SIGKILL | Signo::SIGSTOP) {
+            proc_data.proc.for_each_thread(|tid| {
+                if let Some(task) = signal_thread(proc_data, tid) {
+                    task.as_thread().wake_signalfd();
+                }
+            });
+        }
     }
 
     Ok(())
@@ -892,25 +910,26 @@ fn publish_process_signal(
 ) -> Option<TidNumber> {
     let wake_tid = {
         let _update = proc_data.thread_group_update();
-        let defer_fatal =
-            proc_data.ptrace_tracer_identity().is_some() || proc_data.is_job_stopped();
+        // complete_fatal_signal always overrides deferral for SIGKILL.
+        let defer_fatal = sig.signo() != Signo::SIGKILL
+            && (proc_data.ptrace_tracer_identity().is_some() || proc_data.is_job_stopped());
         proc_data
             .signal
             .send_signal_charged(sig, defer_fatal, charge)
             .and_then(|tid| TidNumber::try_from(tid).ok())
     };
-    if wake_exiting_signal_group(proc_data) {
+    if wake_exiting_signal_group(proc_data, None) {
         return wake_tid;
     }
     if let Some(tid) = wake_tid
-        && let Ok(task) = get_task_by_number(tid)
+        && let Some(task) = signal_thread(proc_data, tid)
     {
         // The pending signal is visible before the direct scheduler wake.
         task.interrupt();
     }
     if let Some(tid) = ptrace_stop_tid
         && Some(tid) != wake_tid
-        && let Ok(task) = get_task_by_number(tid)
+        && let Some(task) = signal_thread(proc_data, tid)
     {
         // A fatal signal must abort the exact traced thread even when the
         // process signal manager selected an unblocked sibling.

@@ -1,6 +1,6 @@
 use bitflags::bitflags;
 use linux_raw_sys::general::{O_CLOEXEC, O_NONBLOCK};
-use starry_signal::SignalSet;
+use starry_signal::{SignalSet, Signo};
 
 use crate::{
     StarryError, StarryResult,
@@ -50,7 +50,11 @@ pub fn sys_signalfd4(
     let flags = SignalfdFlags::from_bits(flags).ok_or(StarryError::InvalidInput)?;
 
     // Read the signal mask from user space before handling the request mode.
-    let mask = unsafe { mask.vm_read_uninit(current)?.assume_init() };
+    let mut mask = unsafe { mask.vm_read_uninit(current)?.assume_init() };
+    // signalfd cannot intercept either unmaskable signal, including on
+    // a later mask update. Process-directed wakes rely on this invariant.
+    mask.remove(Signo::SIGKILL);
+    mask.remove(Signo::SIGSTOP);
 
     // Linux only updates the mask for an existing signalfd. Valid creation
     // flags do not alter its descriptor or file status flags.

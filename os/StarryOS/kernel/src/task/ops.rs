@@ -552,7 +552,7 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
             let _update = thr.proc_data.thread_group_update();
             thr.signal().begin_group_exit(exit_code)
         };
-        super::signal::wake_exiting_signal_group(&thr.proc_data);
+        super::signal::wake_exiting_signal_group(&thr.proc_data, Some(thr.tid()));
         status
     } else {
         exit_code
