@@ -29,7 +29,7 @@ pub fn init(args: &[String], envs: &[String]) {
 // One streaming reader per LTP group. Keep the original case boundaries,
 // result summaries and diagnostics. Helpers invoked without arguments can
 // print megabytes of identical errors or ever-growing paths in a few seconds.
-// Never buffer a whole case, and flush each record before a possible timeout.
+// Retain at most two short summaries while checking for cleanup retries.
 // @ltp reports case number, guest uptime and elapsed seconds, including
 // wrapper cleanup. Keep the script separate from the shell format string.
 const LTP_LOG: &str = r#"
@@ -39,8 +39,63 @@ function uptime(    line) {
     return line + 0
 }
 function emit() { print; fflush() }
-BEGIN { status = 1 }
+# Some LTP versions reenter cleanup on a cgroup error and report the
+# same test results repeatedly, incrementing broken until the process
+# dies. Keep the last complete summary, the distinct errors and the real
+# exit status. Independent subtests must still have separate summaries.
+function flush_summary() {
+    if (repeats) print "@cgroup_cleanup_retries", repeats
+    if (saved != "") print saved
+    if (diag != "") printf "%s", diag
+    saved = last_diag = diag = ""
+    repeats = retry = 0
+}
+function finish_summary() {
+    if (!retry || signature != previous || broken <= last_broken)
+        flush_summary()
+    else {
+        if (diag != last_diag) printf "%s", diag
+        last_diag = diag
+        diag = ""
+        repeats++
+    }
+    saved = buf
+    previous = signature
+    last_broken = broken
+    buf = ""
+    stage = retry = 0
+}
+BEGIN { status = 1; split("passed failed broken skipped warnings", keys, " ") }
 $1 == trailer && NF == 2 { status = $2; exit }
+stage {
+    if (NF == 2 && $1 == keys[stage] && $2 ~ /^[0-9]+$/) {
+        buf = buf "\n" $0
+        if (stage == 3) broken = $2 + 0
+        else signature = signature ":" $2
+        if (++stage == 6) finish_summary()
+        next
+    }
+    flush_summary()
+    print buf
+    buf = ""
+    stage = 0
+}
+# A short LTP kernel bug hint can appear either side of the error.
+# Preserve order on unrelated output or interruption, and cap lookahead.
+saved != "" && length(diag) + length($0) < 1024 && (/^tst_cgroup[.]c:[0-9]+: TBROK:/ || /^HINT: / || (diag ~ /HINT: / && /https?:\/\//)) {
+    if (/^tst_cgroup[.]c:[0-9]+: TBROK:/) retry = 1
+    diag = diag $0 "\n"
+    next
+}
+saved != "" && NF == 0 { next }
+active && /^Summary:$/ {
+    if (!retry) flush_summary()
+    buf = $0
+    signature = ""
+    stage = 1
+    next
+}
+saved != "" { flush_summary() }
 /^RUN LTP CASE / {
     count++
     start = uptime()
@@ -71,7 +126,7 @@ $1 == trailer && NF == 2 { status = $2; exit }
     if (extra <= 768) emit()
     else omitted++
 }
-END { exit status }
+END { flush_summary(); if (stage) print buf; exit status }
 "#;
 
 /// Builds the fallback init command for the OS competition disk image.
@@ -223,6 +278,26 @@ while [ "$i" -lt 5 ]; do
   i=$((i + 1))
   /bin/busybox sleep 0.02
 done
+# Unmounting cgroup2 does not remove its directories. Limit cleanup
+# to the case PID and workers verified by the supervisor before TERM.
+parent=/tmp/cgroup_unified/ltp
+if [ -d "$parent" ] && /bin/busybox grep -q ' /tmp/cgroup_unified cgroup2 ' /proc/mounts; then
+  removed=0
+  for owner in "$3" $4; do
+    case "$owner" in ''|*[!0-9]*) continue ;; esac
+    cg=$parent/test-$owner
+    [ -d "$cg" ] || continue
+    /bin/busybox find "$cg" -xdev -depth -type d -exec /bin/busybox rmdir '{{}}' +
+    [ -d "$cg" ] || removed=1
+  done
+  # The parent also delegates controllers. Retire the shared scaffold
+  # only if we removed a test and there are no other subgroups.
+  if [ "$removed" = 1 ] &&
+     others=$(/bin/busybox find "$parent" -mindepth 1 -maxdepth 1 -type d ! -name drain) &&
+     [ -z "$others" ]; then
+    /bin/busybox rmdir "$parent/drain" "$parent"
+  fi
+fi
 /bin/busybox sh /tmp/ltp_gc.sh
 exit "${{2:-0}}"
 LTP_CLEANUP_EOF
@@ -274,8 +349,10 @@ if [ "$#" = 1 ]; then
 fi
 case "$1" in
   *.sh)
-    if [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1" && [ "$interp" = '#!/bin/sh' ]; then
-      set -- /bin/busybox ash "$@"
+    if [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1"; then
+      case "$interp" in
+        '#!/bin/sh'|'#! /bin/sh') set -- /bin/busybox ash "$@" ;;
+      esac
     fi ;;
 esac
 if [ -n "$stop" ]; then
@@ -334,9 +411,12 @@ run_ltp_case() {{
   case "$1" in
     */cgroup_regression_[356]_[12].sh|*/cgroup_fj_proc|*/cgroup_regression_fork_processes|*/fork_exec_loop|*/cpuhotplug_do_disk_write_loop|*/cpuhotplug_do_spin_loop|*/fs_racer_file_list.sh|*/fs_racer_dir_test.sh) ;;
     *.sh)
-      if [ -x /tmp/ltp-runner ] && [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1" && [ "$interp" = '#!/bin/sh' ]; then
-        /tmp/ltp-runner /bin/busybox ash "$@" </dev/null
-        return $?
+      if [ -x /tmp/ltp-runner ] && [ -x /bin/ash ] && [ -x "$1" ] && IFS= read -r interp < "$1"; then
+        case "$interp" in
+          '#!/bin/sh'|'#! /bin/sh')
+            /tmp/ltp-runner /bin/busybox ash "$@" </dev/null
+            return $? ;;
+        esac
       fi ;;
     *)
       if [ -x /tmp/ltp-runner ]; then

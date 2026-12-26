@@ -138,7 +138,101 @@ fn wait_until(pid: usize, fd: isize, deadline: i64) -> Option<usize> {
     }
 }
 
-fn supervise(pid: usize, start: i64) -> (usize, bool) {
+// Enumerate numeric names using the shared Linux dirent64 layout.
+fn visit_pids(path: &CStr, prefix: &[u8], mut visit: impl FnMut(usize, &[u8])) {
+    // SAFETY: openat(AT_FDCWD, path, O_DIRECTORY | O_NOFOLLOW).
+    let fd = unsafe {
+        syscall5(
+            -100isize as usize,
+            path.as_ptr() as usize,
+            0x30000,
+            0,
+            0,
+            56,
+        )
+    };
+    if fd < 0 {
+        return;
+    }
+    let mut buf = [0u8; 2048];
+    'read: loop {
+        // SAFETY: getdents64 writes at most buf.len() bytes.
+        let n = unsafe { syscall5(fd as usize, buf.as_mut_ptr() as usize, buf.len(), 0, 0, 61) };
+        if n == EINTR {
+            continue;
+        }
+        if n <= 0 {
+            break;
+        }
+        let mut rest = &buf[..n as usize];
+        while rest.len() >= 20 {
+            // linux_dirent64 has d_reclen at 16, d_type at 18, then d_name.
+            let len = u16::from_ne_bytes([rest[16], rest[17]]) as usize;
+            if !(20..=rest.len()).contains(&len) {
+                break 'read;
+            }
+            let name = rest[19..len].split(|&b| b == 0).next().unwrap_or_default();
+            rest = &rest[len..];
+            let Some(digits) = name.strip_prefix(prefix) else {
+                continue;
+            };
+            if !matches!(digits.first(), Some(b'1'..=b'9')) {
+                continue;
+            }
+            let Some(pid) = core::str::from_utf8(digits)
+                .ok()
+                .and_then(|s| s.parse::<u32>().ok())
+            else {
+                continue;
+            };
+            visit(pid as usize, digits);
+        }
+    }
+    close(fd);
+}
+
+fn in_session(pid: usize, sid: usize) -> bool {
+    // SAFETY: getsid takes a numeric PID and no pointers.
+    unsafe { syscall5(pid, 0, 0, 0, 0, 156) == sid as isize }
+}
+
+// Some LTP workers create test-<worker pid> and are reaped by the case
+// itself on TERM. Capture just those names while getsid can still prove
+// membership. Never infer ownership from PID ordering or a dead process.
+fn cgroup_workers(sid: usize, owners: &mut [u8]) {
+    let mut used = 0;
+    visit_pids(c"/tmp/cgroup_unified/ltp", b"test-", |pid, digits| {
+        // Leave room for the terminating NUL even on a full buffer.
+        if pid != sid && used + digits.len() + 1 < owners.len() && in_session(pid, sid) {
+            owners[used] = b' ';
+            used += 1;
+            owners[used..used + digits.len()].copy_from_slice(digits);
+            used += digits.len();
+        }
+    });
+}
+
+// A timed-out stress case can leave hundreds of workers. Pin each PID
+// before checking its session. The shell still checks for races and
+// handles failures such as descriptor exhaustion.
+fn kill_workers(sid: usize) {
+    visit_pids(c"/proc", b"", |pid, _| {
+        if pid == sid {
+            return;
+        }
+        // SAFETY: pidfd_open on a process observed in procfs.
+        let fd = unsafe { syscall5(pid, 0, 0, 0, 0, 434) };
+        if fd >= 0 {
+            if in_session(pid, sid) {
+                // SAFETY: pidfd_send_signal with no siginfo or flags.
+                unsafe { syscall5(fd as usize, SIGKILL, 0, 0, 0, 424) };
+            }
+            close(fd);
+        }
+    });
+}
+
+fn supervise(pid: usize, start: i64, sid: usize, owners: &mut [u8]) -> (usize, bool) {
     // SAFETY: pidfd_open on our unreaped child, with no flags.
     let fd = unsafe { syscall5(pid, 0, 0, 0, 0, 434) };
     let mut expired = false;
@@ -147,6 +241,19 @@ fn supervise(pid: usize, start: i64) -> (usize, bool) {
         status = wait_until(pid, fd, start.saturating_add(seconds * SECOND));
         if status.is_some() {
             break;
+        }
+        if !expired {
+            cgroup_workers(sid, owners);
+            // Interrupting an active hierarchy mid-test can make LTP
+            // recursively retry cleanup until KILL. Give the case most
+            // of its existing grace period to finish, keeping the same
+            // absolute hard deadline and one second for TERM.
+            if owners[0] != 0 {
+                status = wait_until(pid, fd, start.saturating_add(11 * SECOND));
+                if status.is_some() {
+                    break;
+                }
+            }
         }
         expired = true;
         // SAFETY: wait_until has not reaped this PID, so it cannot be reused.
@@ -238,9 +345,10 @@ fn decimal(digits: &mut [u8; 21], mut n: usize) -> *const u8 {
     }
 }
 
-fn cleanup(sid: usize, env: Args, status: usize) {
+fn cleanup(sid: usize, case_pid: usize, owners: &[u8], env: Args, status: usize) {
     let mut digits = [0u8; 21];
     let mut code = [0u8; 21];
+    let mut child_pid = [0u8; 21];
     let bb = c"/bin/busybox";
     let args = [
         bb.as_ptr().cast(),
@@ -248,6 +356,8 @@ fn cleanup(sid: usize, env: Args, status: usize) {
         c"/tmp/ltp_cleanup.sh".as_ptr().cast(),
         decimal(&mut digits, sid),
         decimal(&mut code, status),
+        decimal(&mut child_pid, case_pid),
+        owners.as_ptr(),
         ptr::null(),
     ];
     let child = fork();
@@ -357,7 +467,8 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
         exit(125)
     }
     let start = now();
-    let (rc, expired) = supervise(pid as usize, start);
+    let mut owners = [0u8; 256];
+    let (rc, expired) = supervise(pid as usize, start, sid as usize, &mut owners);
     let grace = || now().saturating_add(100_000_000);
     // Reap zombies before scanning /proc, even on timeout. Do not sleep
     // for live descendants when the case already needs to be killed.
@@ -368,8 +479,12 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
         grace().min(start.saturating_add(8 * SECOND))
     };
     let left = subreaper && descendants_left(until, !abnormal);
+    if left && expired && owners[0] != 0 {
+        kill_workers(sid as usize);
+        let _ = descendants_left(grace(), true);
+    }
     if abnormal || left || has_tmp_mount() {
-        cleanup(sid as usize, env, rc);
+        cleanup(sid as usize, pid as usize, &owners, env, rc);
         if subreaper {
             // Cleanup sends SIGKILL from another session. Reap the resulting
             // zombies here, before PID 1 has to adopt them a second time.

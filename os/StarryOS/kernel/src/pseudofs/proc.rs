@@ -3010,6 +3010,14 @@ fn builder(fs: Arc<SimpleFs>, view: PidView) -> DirMaker {
         // JVMs as a preflight check; its absence (ENOENT) trips those checks.
         sys.add("vm", {
             let mut vm = DirMapping::new();
+            // Report the allocator's actual low watermark for user pages.
+            vm.add(
+                "min_free_kbytes",
+                SimpleFile::new_regular(fs.clone(), || {
+                    let pages = ax_alloc::page_reserve(ax_alloc::UsageKind::VirtMem);
+                    Ok(format!("{}\n", pages * (ax_memory_addr::PAGE_SIZE_4K / 1024)))
+                }),
+            );
             vm.add(
                 "drop_caches",
                 SimpleFile::new_sysctl(
