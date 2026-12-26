@@ -4,7 +4,9 @@
 
 VenuOS 是用 Rust 编写的 Linux 兼容内核。在 QEMU 模拟的 RISC-V64 和 LoongArch64 上，同一套系统调用实现可以运行使用 glibc 或 musl 的程序。项目以 TGOSKits 为基础，使用 ArceOS 提供的运行时和设备服务，在 StarryOS 上完善进程、虚拟内存、文件系统和资源隔离等功能。
 
-**[系统设计报告（PDF）](docs/VenuOS.pdf)** · [讲解录像链接](VIDEO.txt) · [官方评测历史](submission/eval/history.md) · [构建与兼容性说明](submission/README.md)
+**[系统设计报告（PDF）](docs/VenuOS.pdf)** · [官方评测历史](submission/eval/history.md) · [构建与兼容性说明](submission/README.md)
+
+**讲解录像（百度网盘）**　<https://pan.baidu.com/s/1IqVe4s1icFCUjHE_eb2cxA?pwd=63bf> · [链接文本](VIDEO.txt)
 
 ## 查看项目开发历史
 
