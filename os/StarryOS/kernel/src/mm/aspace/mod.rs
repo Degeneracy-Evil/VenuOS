@@ -3746,19 +3746,29 @@ impl AddrSpace {
     }
 
     fn detach_mapping_slots(&mut self, range: VirtAddrRange) -> StarryResult {
-        let keys: Vec<_> = self
-            .mapping_slots_overlapping(range)
-            .map(|(key, _)| *key)
-            .collect();
-        for key in keys {
-            if let Some(slot) = self.mapping_slots.remove(&key)
-                && !slot.detach()
-            {
-                self.mapping_slots.insert(key, slot);
-                return Err(StarryError::BadState);
+        // Rollback can run after the allocator refused a large request.
+        // Never allocate another extent-sized list just to remove the slots.
+        const BATCH: usize = 32;
+        loop {
+            let keys: heapless::Vec<_, BATCH> = self
+                .mapping_slots_overlapping(range)
+                .take(BATCH)
+                .map(|(key, _)| *key)
+                .collect();
+            if keys.is_empty() {
+                return Ok(());
+            }
+            for key in keys {
+                let slot = self
+                    .mapping_slots
+                    .remove(&key)
+                    .ok_or(StarryError::BadState)?;
+                if !slot.detach() {
+                    self.mapping_slots.insert(key, slot);
+                    return Err(StarryError::BadState);
+                }
             }
         }
-        Ok(())
     }
 
     /// Validate identities and coalesce adjacent base-page retirement ranges.
@@ -4753,7 +4763,14 @@ impl AddrSpace {
             0
         };
         let mapping_preimage = self.capture_mapping_preimage(range)?;
-        let graph_preimage = self.capture_mapping_graph_snapshot(&[range])?;
+        // A successful non-replacing map starts with no overlapping VMA
+        // or resident leaves. Only replacements need identity comparisons.
+        let graph_preimage = replace
+            .then(|| self.capture_mapping_graph_snapshot(&[range]))
+            .transpose()?;
+        let population_rollback = (populate && !replace && backend.is_private_anonymous())
+            .then(|| MappingMutationContext::for_anonymous_population(size))
+            .transpose()?;
         let retire_epoch = mutation
             .receipt()
             .base_epoch
@@ -4832,18 +4849,32 @@ impl AddrSpace {
                 )
                 .map(|()| AddressSpaceMutationOutcome::Complete);
         }
-        if populate
-            && let Err(populate_error) =
-                self.populate_new_mapping(range, permissions.current, populate_thp)
-        {
-            return self
+        let abort = |space: &mut Self, error| {
+            // No pre-existing leaves or parked owners in this case. Drain
+            // even unpublished PTEs before the normal preimage restore drops
+            // the slots, VMA and accounting. Never retry after failed undo.
+            if let Some(context) = population_rollback
+                && backend
+                    .rollback_anonymous_population(range, &mut space.pt, context)
+                    .is_err()
+            {
+                space.mutation_gate.mark_needs_repair();
+                return Err(StarryError::BadState);
+            }
+            space
                 .abort_unpublished_parked_mapping_mutation(
                     range,
                     mapping_preimage,
                     replace.then_some(retire_epoch),
-                    populate_error,
+                    error,
                 )
-                .map(|()| AddressSpaceMutationOutcome::Complete);
+                .map(|()| AddressSpaceMutationOutcome::Complete)
+        };
+        if populate
+            && let Err(populate_error) =
+                self.populate_new_mapping(range, permissions.current, populate_thp)
+        {
+            return abort(self, populate_error);
         }
         mutation.set_vma_delta(VmaDelta {
             inserted: 1,
@@ -4854,17 +4885,13 @@ impl AddrSpace {
         if removed_pages != 0 {
             self.vm_stat.on_unmap(removed_pages);
         }
-        if let Err(error) =
-            self.set_mapping_graph_receipt_delta(&mut mutation, &graph_preimage, &[range])
-        {
-            return self
-                .abort_unpublished_parked_mapping_mutation(
-                    range,
-                    mapping_preimage,
-                    replace.then_some(retire_epoch),
-                    error,
-                )
-                .map(|()| AddressSpaceMutationOutcome::Complete);
+        let delta = if let Some(before) = graph_preimage {
+            self.set_mapping_graph_receipt_delta(&mut mutation, &before, &[range])
+        } else {
+            self.set_fresh_mapping_receipt_delta(&mut mutation, range)
+        };
+        if let Err(error) = delta {
+            return abort(self, error);
         }
         match self.commit_mutation_classified(mutation) {
             Ok(()) => {
@@ -4890,15 +4917,25 @@ impl AddrSpace {
                 }
                 Ok(AddressSpaceMutationOutcome::PublishedPendingTlb(error))
             }
-            Err(CommitMutationError::Unpublished(error)) => self
-                .abort_unpublished_parked_mapping_mutation(
-                    range,
-                    mapping_preimage,
-                    replace.then_some(retire_epoch),
-                    error,
-                )
-                .map(|()| AddressSpaceMutationOutcome::Complete),
+            Err(CommitMutationError::Unpublished(error)) => abort(self, error),
         }
+    }
+
+    /// Every present slot in a fresh extent is an attachment. Count slots
+    /// once and RSS in base pages, even when a failed THP allocation mixes
+    /// 4 KiB leaves with PMDs. No post-populate fingerprint array is needed.
+    fn set_fresh_mapping_receipt_delta(
+        &self,
+        mutation: &mut PreparedMutation,
+        range: VirtAddrRange,
+    ) -> StarryResult {
+        let (attached, _, resident) = self.mapping_slot_summary(range)?;
+        mutation.set_mapping_delta(MappingDelta {
+            attached: u32::try_from(attached).map_err(|_| StarryError::BadState)?,
+            detached: 0,
+        });
+        mutation.set_resident_delta(ResidentPageCounts::default().checked_delta_to(resident)?);
+        Ok(())
     }
 
     /// Retain the outer map transaction across prefix, PMDs and tail. Each

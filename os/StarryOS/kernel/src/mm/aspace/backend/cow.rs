@@ -1454,7 +1454,7 @@ impl CowBackend {
 
     /// Unmap one resident page. MappingSlot owns resident classification; the
     /// backend only retires the registry reference after the PTE is cleared.
-    fn unmap_page(
+    pub(super) fn unmap_page(
         &self,
         addr: VirtAddr,
         context: &mut super::MappingMutationContext,
@@ -1812,7 +1812,15 @@ impl MappingExecution for CowBackend {
             };
         }
         // Batch consecutive not-mapped FILE-backed pages into one readahead read.
-        let addrs: alloc::vec::Vec<VirtAddr> = pages_in(range, preferred_leaf_size)?.collect();
+        // DynPageIter does not expose a size hint. Reserve the validated
+        // extent up front so a large MAP_POPULATE can return ENOMEM instead
+        // of aborting in an infallible Vec growth.
+        let pages = pages_in(range, preferred_leaf_size)?;
+        let mut addrs = alloc::vec::Vec::new();
+        addrs
+            .try_reserve_exact(range.size() / preferred_leaf_size)
+            .map_err(|_| StarryError::NoMemory)?;
+        addrs.extend(pages);
         let mut materialization = PteMaterialization::with_capacity(addrs.len())?;
         let mut i = 0;
         while i < addrs.len() {
@@ -3786,9 +3794,7 @@ fn fault_receipt_records_resident_delta_for_test() -> bool {
         return false;
     }
 
-    // Mapping publication still owns a graph preimage. The fault itself must
-    // derive MappingDelta/RSS from its prepared owner receipt and never scan
-    // the complete slot graph before and after installing one page.
+    // Check the fault independently of the preceding mapping publication.
     aspace.reset_mapping_graph_snapshot_calls_for_test();
 
     let handled = matches!(
@@ -4669,6 +4675,65 @@ fn heap_prefault_rollback_preserves_lazy_growth_and_child_contents() {
     assert_eq!(child.lock().heap_break(), requested);
     child.lock().reset_uninstalled_for_loader().unwrap();
     parent.reset_uninstalled_for_loader().unwrap();
+}
+
+#[cfg(all(test, axtest))]
+#[axtest::axtest]
+fn fresh_population_undoes_unpublished_mixed_leaves() {
+    use super::super::MappingPublication;
+
+    let base = VirtAddr::from_usize(0x6800_0000);
+    let mut aspace = AddrSpace::new_empty(base, 4 * PAGE_SIZE_2M).unwrap();
+    // More than one rollback batch on both sides of an aligned PMD.
+    let start = base + PAGE_SIZE_4K;
+    let size = 2 * PAGE_SIZE_2M + 64 * PAGE_SIZE_4K;
+    let flags = MappingFlags::READ | MappingFlags::WRITE | MappingFlags::USER;
+    let populate = |space: &mut AddrSpace| {
+        space.map_with_permissions_publication(
+            start,
+            size,
+            MappingPermissions {
+                current: flags,
+                reported: flags,
+                maximum: flags,
+            },
+            true,
+            MappingOperation::new_alloc(start, PAGE_SIZE_4K, ""),
+            MappingPublication::new(false).with_populate_thp(),
+        )
+    };
+    let before = aspace.vm_epoch();
+    aspace.reset_mapping_graph_snapshot_calls_for_test();
+    aspace.mutation_gate.fail_next_commit_before_publish();
+    assert!(matches!(populate(&mut aspace), Err(StarryError::NoMemory)));
+    assert_eq!(aspace.vm_epoch(), before);
+    assert!(!aspace.mutation_gate.needs_repair());
+    assert_eq!(aspace.pending_tlb_obligations(), 0);
+    assert_eq!(aspace.resident_page_counts().anon, 0);
+    assert!(aspace.vma_root.lookup(start).is_none());
+    assert!(aspace.mapping_slots.is_empty());
+    assert!(
+        aspace
+            .pt
+            .walk_occupied_range(start, start + size)
+            .next()
+            .is_none()
+    );
+
+    populate(&mut aspace).unwrap();
+    let receipt = aspace.mutation_gate.last_retired_receipt().unwrap();
+    assert_eq!(
+        receipt.mapping_delta.attached as usize,
+        aspace.mapping_slots.len()
+    );
+    assert_eq!(receipt.mapping_delta.detached, 0);
+    assert_eq!(receipt.resident_delta.anon as usize, size / PAGE_SIZE_4K);
+    assert_eq!(
+        aspace.resident_page_counts().anon as usize,
+        size / PAGE_SIZE_4K
+    );
+    assert_eq!(aspace.mapping_graph_snapshot_calls_for_test(), 0);
+    aspace.reset_uninstalled_for_loader().unwrap();
 }
 
 #[cfg(all(test, axtest, feature = "venuos-mmap-prefault"))]

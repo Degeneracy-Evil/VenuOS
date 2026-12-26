@@ -77,7 +77,13 @@ impl RollbackCleanup {
     }
 }
 
+const POPULATE_ROLLBACK_BATCH: usize = 32;
+
 impl MappingMutationContext {
+    pub(super) fn for_anonymous_population(size: usize) -> StarryResult<Self> {
+        Self::for_rollback((size / PAGE_SIZE_4K).min(POPULATE_ROLLBACK_BATCH))
+    }
+
     fn with_capacity(capacity: usize, backend_owners_deferred: bool) -> StarryResult<Self> {
         let mut deferred_page_tables = Vec::new();
         deferred_page_tables
@@ -184,15 +190,25 @@ impl MappingMutationContext {
     /// All CPUs that could use the page table must have completed a matching
     /// invalidation, or the address space must be lifecycle-quiescent.
     pub(super) unsafe fn reclaim(mut self) {
-        for tables in core::mem::take(&mut self.deferred_page_tables) {
+        // SAFETY: the caller supplies the same invalidation proof.
+        let _ = unsafe { self.reclaim_batch() };
+    }
+
+    /// Same safety requirements as reclaim. Retain the reserved capacity for
+    /// the next batch so undoing a partial population needs no new buffers.
+    unsafe fn reclaim_batch(&mut self) -> StarryResult {
+        for tables in self.deferred_page_tables.drain(..) {
             // SAFETY: upheld by this method's caller.
             unsafe { tables.reclaim() };
         }
-        for cleanup in core::mem::take(&mut self.rollback_cleanups) {
+        let mut result = Ok(());
+        for cleanup in self.rollback_cleanups.drain(..) {
             if let Err(error) = cleanup.complete() {
                 warn!("failed to finish mapping rollback ownership: {error}");
+                result = Err(error);
             }
         }
+        result
     }
 }
 
@@ -1349,6 +1365,50 @@ impl MappingOperation {
 
     pub(crate) fn validate_unmap_range(&self, range: VirtAddrRange, pt: &PageTable) -> bool {
         MappingExecution::validate_unmap(self, range, pt)
+    }
+
+    /// Undo a fresh private population, including installed PTEs whose
+    /// MappingSlots were never published. The address-space lock keeps the
+    /// validated extent stable. The caller retains all attached slots until
+    /// the last synchronous invalidation has completed.
+    pub(super) fn rollback_anonymous_population(
+        &self,
+        range: VirtAddrRange,
+        pt: &mut PageTable,
+        mut context: MappingMutationContext,
+    ) -> StarryResult {
+        let MappingOperationKind::Cow(cow) = &self.kind else {
+            return Err(StarryError::BadState);
+        };
+        visit_occupied_leaves(range, pt, |_, _, _, _| Ok(()))?;
+        let mut cursor = range.start;
+        while cursor < range.end {
+            // Stop at a leaf boundary, including for a mix of PMDs and
+            // base pages. Drop the walker before mutating the page table.
+            let mut batch = heapless::Vec::<_, POPULATE_ROLLBACK_BATCH>::new();
+            let end = {
+                let mut leaves = pt.walk_occupied_range(cursor, range.end);
+                batch.extend(
+                    leaves
+                        .by_ref()
+                        .take(POPULATE_ROLLBACK_BATCH)
+                        .map(|e| e.vaddr),
+                );
+                leaves.next().map_or(range.end, |entry| entry.vaddr)
+            };
+            if batch.is_empty() {
+                break;
+            }
+            let result = batch
+                .into_iter()
+                .try_for_each(|addr| cow.unmap_page(addr, &mut context, pt));
+            crate::mm::flush_tlb_range_sync(cursor, end - cursor)?;
+            // SAFETY: this batch only removed leaves in [cursor, end).
+            unsafe { context.reclaim_batch() }?;
+            result?;
+            cursor = end;
+        }
+        Ok(())
     }
 
     pub(super) fn unmap_range(
