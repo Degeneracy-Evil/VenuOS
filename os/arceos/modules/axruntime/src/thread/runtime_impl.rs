@@ -555,7 +555,27 @@ impl_task_runtime! {
             #[cfg(feature = "fault-injection")]
             assert!(!injected_probe || !super::creation_probe::idle_probe_pending(),
                 "idle must recheck pending owner probe before WFI");
-            ax_cpu::interrupt::wait_for_irqs_disabled();
+            // A just-notified virtual disk often interrupts before a full
+            // sleep/wake round trip pays off. Only poll on an otherwise idle
+            // CPU. Keep interrupts live and the idle preemption guard held.
+            // On expiry return through the normal wake path: never enter
+            // WFI with a stale IRQ-off reschedule check.
+            #[cfg(feature = "virtio-blk-idle-poll")]
+            let poll = ax_driver::virtio::block::take_idle_poll_hint();
+            #[cfg(not(feature = "virtio-blk-idle-poll"))]
+            let poll = false;
+            if poll {
+                ax_cpu::interrupt::enable_irqs();
+                const POLL_NS: u64 = 16_000_000;
+                while ax_hal::time::monotonic_time_nanos().wrapping_sub(now.as_nanos()) < POLL_NS
+                    && !ax_task::runtime::cpu::current_cpu_needs_resched()
+                        .expect("idle poll requires an initialized current CPU")
+                {
+                    core::hint::spin_loop();
+                }
+            } else {
+                ax_cpu::interrupt::wait_for_irqs_disabled();
+            }
 
             // A non-scheduling interrupt may leave the CPU in the idle loop,
             // in which case the tick stays stopped just as in Linux do_idle().

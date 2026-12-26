@@ -19,6 +19,11 @@ endif
 RV_FEATURES := starry-kernel/venuos-mprotect-fresh-pte,starry-kernel/venuos-vma-transient,starry-kernel/venuos-mprotect-prefault-batch,starry-kernel/venuos-mprotect-exclusive,starry-kernel/venuos-mprotect-unchanged,starry-kernel/venuos-cache-retention-wide,starry-kernel/venuos-heap-prefault,starry-kernel/venuos-mmap-prefault-wide,starry-kernel/venuos-fault-around,starry-kernel/venuos-fault-around-batch,starry-kernel/venuos-fault-around-wide,starry-kernel/venuos-thp-always,starry-kernel/venuos-thp-aligned-tail,$(LOOPBACK_FEATURE)ax-runtime/display,ax-runtime/rtc,ax-driver/serial,ax-driver/nvme,ax-driver/virtio-blk,ax-driver/virtio-net,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-socket
 LA_FEATURES := starry-kernel/venuos-heap-prefault,axplat-dyn/efi,starry-kernel/venuos-fault-around,starry-kernel/venuos-fault-around-batch,starry-kernel/venuos-fault-around-wide,starry-kernel/venuos-thp-always,$(LOOPBACK_FEATURE)ax-driver/nvme,ax-driver/virtio-blk-pci,ax-driver/virtio-net,ax-driver/virtio-gpu,ax-driver/virtio-input,ax-driver/virtio-socket
 
+ifneq ($(shell grep '^virtio-blk-idle-poll ' os/arceos/modules/axruntime/Cargo.toml),)
+RV_FEATURES := $(RV_FEATURES),ax-runtime/virtio-blk-idle-poll
+LA_FEATURES := $(LA_FEATURES),ax-runtime/virtio-blk-idle-poll
+endif
+
 CARGO_FLAGS := --ignore-rust-version --locked --release -p starryos --bin starryos -Z build-std=core,alloc
 
 all: kernel-rv kernel-la

@@ -51,6 +51,19 @@ const RESPONSE_UNWRITTEN: u8 = 3;
 const QUEUE_SIZE: usize = 16;
 const RESET_RETRY_DELAY: Duration = Duration::from_millis(1);
 
+// A single optional idle poll per batch, shared by all queues. This is
+// only a latency hint. Coalescing or losing it (including on SMP) never
+// changes interrupt delivery, queue ownership or the completion path.
+#[cfg(feature = "virtio-blk-idle-poll")]
+static POLL_HINT: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
+
+/// Claim a short idle poll after the most recent queue notification.
+#[cfg(feature = "virtio-blk-idle-poll")]
+pub fn take_idle_poll_hint() -> bool {
+    use core::sync::atomic::Ordering::Relaxed;
+    POLL_HINT.load(Relaxed) && POLL_HINT.swap(false, Relaxed)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ResetState {
     Running,
@@ -636,6 +649,8 @@ impl<T: Transport + Send + 'static> HardwareQueue for VirtioBlockQueue<T> {
         control.ensure_running()?;
         if raw.queue.should_notify() {
             control.transport.notify(0);
+            #[cfg(feature = "virtio-blk-idle-poll")]
+            POLL_HINT.store(true, core::sync::atomic::Ordering::Relaxed);
         }
         Ok(())
     }
@@ -656,6 +671,8 @@ impl<T: Transport + Send + 'static> HardwareQueue for VirtioBlockQueue<T> {
         let control = control.lock();
         control.ensure_running()?;
         let result = raw.complete(pending);
+        #[cfg(feature = "virtio-blk-idle-poll")]
+        POLL_HINT.store(false, core::sync::atomic::Ordering::Relaxed);
         if !matches!(
             result,
             Ok(()) | Err(VirtIoError::IoError | VirtIoError::Unsupported)
