@@ -4,6 +4,7 @@ import html
 import re
 import subprocess
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 from timing import logs, report
@@ -15,6 +16,8 @@ class RunnerLogTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         source = (root / "os/StarryOS/kernel/src/entry.rs").read_text()
         script = re.search(r'const LTP_LOG: &str = r#"(.*?)"#;', source, re.S)[1]
+        # The init shell passes this script as a single-quoted argument.
+        assert "'" not in script
         return subprocess.run(
             ["awk", "-v", "trailer=@stop", script], input=payload, text=True, capture_output=True
         )
@@ -41,6 +44,50 @@ class RunnerLogTest(unittest.TestCase):
         self.assertIn("@omitted ", result.stdout)
         self.assertNotIn("unrelated output", result.stdout)
         self.assertLess(len(result.stdout), 1500)
+
+    def test_legacy_diagnostics_only_ignore_result_index(self):
+        first = "example  %4d  TBROK  :  unexpected signal (pid = 9040).\n"
+        different = first.replace("9040", "9041")
+        summary = "Summary:\npassed 0\nfailed 0\nbroken 2030\nskipped 0\nwarnings 0\n"
+        payload = "RUN LTP CASE example\nexample 0 TINFO  :  setup\nexample 1 TPASS  :  detail\n"
+        payload += "".join(first % i for i in range(4, 2030))
+        payload += different % 2030 + different % 2031 + summary + "FAIL LTP CASE example : 139\n"
+        result = self.filter_log(payload + "@stop 0\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout,
+            "RUN LTP CASE example\n" + first % 4 + "@repeated_errors 2024\n" + first % 2029
+            + different % 2030 + different % 2031 + summary + "FAIL LTP CASE example : 139\n",
+        )
+
+    def test_repetition_boundaries_and_early_end(self):
+        error = "a.c:1: TFAIL: expected 1 got 0\n"
+        block = error + "@repeated_errors 1\n" + error
+        boundary = "FAIL LTP CASE a : 1\nRUN LTP CASE b\n"
+        for trailer, code in [("@stop 137\n", 137), ("", 1)]:
+            result = self.filter_log("RUN LTP CASE a\n" + error * 3 + boundary + error * 3 + trailer)
+            self.assertEqual(result.returncode, code)
+            self.assertEqual(result.stdout, "RUN LTP CASE a\n" + block + boundary + block)
+
+    def test_html_export_preserves_following_cases(self):
+        diagnostic = "crash01.c:1: TBROK: rmdir(<abcdef\x18gef) &gt; failed\n"
+        following = "FAIL LTP CASE crash01 : 2\nRUN LTP CASE creat09\nFAIL LTP CASE creat09 : 0\n"
+        result = self.filter_log("RUN LTP CASE crash01\n" + diagnostic + following + "@stop 0\n")
+        self.assertIn("rmdir([lt]abcdef gef) [amp]gt; failed", result.stdout)
+        parser = HTMLParser()
+        data = []
+        parser.handle_data = data.append
+        parser.feed("<div>" + result.stdout + "</div>")
+        parser.close()
+        self.assertIn(following, "".join(data))
+
+    def test_late_phases_survive_budget_and_incomplete_group(self):
+        line = "@ltp-late 1 8001 8003 12001 12012 14000\n"
+        result = self.filter_log("RUN LTP CASE slow\n" + "verbose\n" * 400 + line + "@stop 137\n")
+        group = "@begin glibc ltp_testcode.sh 0.00\n" + result.stdout
+        self.assertIn(line, result.stdout)
+        self.assertIn("late slow ms start=1 timeout=8001 term=8003 kill=12001 reap=12012 done=14000",
+                      list(report(group))[-1])
 
     def test_recursive_cleanup_keeps_last_summary_and_exit(self):
         summary = "Summary:\npassed   3\nfailed   1\nbroken   {}\nskipped  0\nwarnings 0\n"

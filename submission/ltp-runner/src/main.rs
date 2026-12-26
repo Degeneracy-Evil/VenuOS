@@ -232,7 +232,49 @@ fn kill_workers(sid: usize) {
     });
 }
 
-fn supervise(pid: usize, start: i64, sid: usize, owners: &mut [u8]) -> (usize, bool) {
+#[derive(Default)]
+struct Timings {
+    deadline: i64,
+    term: i64,
+    kill: i64,
+}
+
+impl Timings {
+    // Emit one line only for unusually late cases. Milliseconds from before
+    // fork: supervision start, first wait timeout, TERM, KILL, reap, cleanup
+    // complete. Zero for a timeout or signal means it never happened.
+    fn report(&self, begin: i64, start: i64, reaped: i64) {
+        let end = now();
+        if end.saturating_sub(begin) < 13 * SECOND && end.saturating_sub(reaped) < SECOND {
+            return;
+        }
+        let mut line = [0u8; 160];
+        let prefix = b"\n@ltp-late";
+        line[..prefix.len()].copy_from_slice(prefix);
+        let mut len = prefix.len();
+        for t in [start, self.deadline, self.term, self.kill, reaped, end] {
+            let ms = t.saturating_sub(begin).max(0) / 1_000_000;
+            let mut digits = [0u8; 21];
+            let number = decimal(&mut digits, ms as usize);
+            let number = &number[..number.len() - 1];
+            line[len] = b' ';
+            len += 1;
+            line[len..len + number.len()].copy_from_slice(number);
+            len += number.len();
+        }
+        line[len] = b'\n';
+        // SAFETY: write borrows the initialized line on the stack.
+        unsafe { syscall5(2, line.as_ptr() as usize, len + 1, 0, 0, 64) };
+    }
+}
+
+fn supervise(
+    pid: usize,
+    start: i64,
+    sid: usize,
+    owners: &mut [u8],
+    timings: &mut Timings,
+) -> (usize, bool) {
     // SAFETY: pidfd_open on our unreaped child, with no flags.
     let fd = unsafe { syscall5(pid, 0, 0, 0, 0, 434) };
     let mut expired = false;
@@ -243,6 +285,7 @@ fn supervise(pid: usize, start: i64, sid: usize, owners: &mut [u8]) -> (usize, b
             break;
         }
         if !expired {
+            timings.deadline = now();
             cgroup_workers(sid, owners);
             // Interrupting an active hierarchy mid-test can make LTP
             // recursively retry cleanup until KILL. Give the case most
@@ -254,6 +297,11 @@ fn supervise(pid: usize, start: i64, sid: usize, owners: &mut [u8]) -> (usize, b
                     break;
                 }
             }
+        }
+        if sig == SIGTERM {
+            timings.term = now();
+        } else {
+            timings.kill = now();
         }
         expired = true;
         // SAFETY: wait_until has not reaped this PID, so it cannot be reused.
@@ -333,14 +381,15 @@ fn has_tmp_mount() -> bool {
     found
 }
 
-fn decimal(digits: &mut [u8; 21], mut n: usize) -> *const u8 {
+// Leave the final zero byte in place for callers passing a C string.
+fn decimal(digits: &mut [u8; 21], mut n: usize) -> &[u8] {
     let mut pos = digits.len() - 1;
     loop {
         pos -= 1;
         digits[pos] = b'0' + (n % 10) as u8;
         n /= 10;
         if n == 0 {
-            return digits[pos..].as_ptr();
+            return &digits[pos..];
         }
     }
 }
@@ -354,9 +403,9 @@ fn cleanup(sid: usize, case_pid: usize, owners: &[u8], env: Args, status: usize)
         bb.as_ptr().cast(),
         c"sh".as_ptr().cast(),
         c"/tmp/ltp_cleanup.sh".as_ptr().cast(),
-        decimal(&mut digits, sid),
-        decimal(&mut code, status),
-        decimal(&mut child_pid, case_pid),
+        decimal(&mut digits, sid).as_ptr(),
+        decimal(&mut code, status).as_ptr(),
+        decimal(&mut child_pid, case_pid).as_ptr(),
         owners.as_ptr(),
         ptr::null(),
     ];
@@ -430,6 +479,7 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
     // run cases without orphan tracking.
     let subreaper = unsafe { syscall5(36, 1, 0, 0, 0, 167) } == 0;
     let mask = block_group_signals();
+    let begin = now();
     let pid = fork();
     if pid == 0 {
         // SAFETY: SIG_SETMASK restores the eight-byte mask saved above.
@@ -468,16 +518,17 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
     }
     let start = now();
     let mut owners = [0u8; 256];
-    let (rc, expired) = supervise(pid as usize, start, sid as usize, &mut owners);
+    let mut timings = Timings::default();
+    let (rc, expired) = supervise(pid as usize, start, sid as usize, &mut owners, &mut timings);
+    let reaped = now();
     let grace = || now().saturating_add(100_000_000);
     // Reap zombies before scanning /proc, even on timeout. Do not sleep
     // for live descendants when the case already needs to be killed.
     let abnormal = expired || rc >= 128;
-    let until = if abnormal {
-        grace()
-    } else {
-        grace().min(start.saturating_add(8 * SECOND))
-    };
+    let mut until = reaped.saturating_add(100_000_000);
+    if !abnormal {
+        until = until.min(start.saturating_add(8 * SECOND));
+    }
     let left = subreaper && descendants_left(until, !abnormal);
     if left && expired && owners[0] != 0 {
         kill_workers(sid as usize);
@@ -491,5 +542,6 @@ unsafe extern "C" fn start(sp: *const usize) -> ! {
             let _ = descendants_left(grace(), true);
         }
     }
+    timings.report(begin, start, reaped);
     exit(rc)
 }

@@ -39,6 +39,30 @@ function uptime(    line) {
     return line + 0
 }
 function emit() { print; fflush() }
+# Legacy LTP numbers every result, even in a recursive signal handler.
+# Ignore only that counter. Keep the first and last original line, and
+# never merge different messages, PIDs, or independent test cases.
+function flush_errors() {
+    if (copies > 1) print "@repeated_errors", copies - 1
+    if (copies) print last_error
+    error_key = last_error = ""
+    copies = 0
+}
+function report_error(    key) {
+    key = $0
+    if ($2 ~ /^[0-9]+$/ && $3 ~ /^(TFAIL|TBROK|TWARN|TCONF)$/) {
+        sub(/^[^[:space:]]+[[:space:]]+[0-9]+[[:space:]]+/, "", key)
+        key = $1 " " key
+    }
+    if (key == error_key) {
+        copies++
+        last_error = $0
+    } else {
+        flush_errors()
+        error_key = key
+        emit()
+    }
+}
 # Some LTP versions reenter cleanup on a cgroup error and report the
 # same test results repeatedly, incrementing broken until the process
 # dies. Keep the last complete summary, the distinct errors and the real
@@ -67,6 +91,14 @@ function finish_summary() {
 }
 BEGIN { status = 1; split("passed failed broken skipped warnings", keys, " ") }
 $1 == trailer && NF == 2 { status = $2; exit }
+# The results page embeds serial output in HTML. Even an unterminated
+# tag in a filename can swallow subsequent case boundaries on export.
+/[<>&[:cntrl:]]/ {
+    gsub(/</, "[lt]")
+    gsub(/>/, "[gt]")
+    gsub(/&/, "[amp]")
+    gsub(/[[:cntrl:]]/, " ")
+}
 stage {
     if (NF == 2 && $1 == keys[stage] && $2 ~ /^[0-9]+$/) {
         buf = buf "\n" $0
@@ -89,6 +121,7 @@ saved != "" && length(diag) + length($0) < 1024 && (/^tst_cgroup[.]c:[0-9]+: TBR
 }
 saved != "" && NF == 0 { next }
 active && /^Summary:$/ {
+    flush_errors()
     if (!retry) flush_summary()
     buf = $0
     signature = ""
@@ -96,6 +129,11 @@ active && /^Summary:$/ {
     next
 }
 saved != "" { flush_summary() }
+active && /TFAIL|TBROK|TWARN|TCONF/ && !/^(RUN LTP CASE |FAIL LTP CASE |#### OS COMP TEST GROUP )/ {
+    report_error()
+    next
+}
+error_key != "" { flush_errors() }
 /^RUN LTP CASE / {
     count++
     start = uptime()
@@ -116,17 +154,17 @@ saved != "" { flush_summary() }
     next
 }
 !active || /^#### OS COMP TEST GROUP / { emit(); next }
-/^Summary:|^(passed|failed|broken|skipped|warnings)[[:space:]]|TFAIL|TBROK|TWARN|TCONF/ {
+/^Summary:|^(passed|failed|broken|skipped|warnings)[[:space:]]|^@ltp-late / {
     emit()
     next
 }
-/TPASS:|TINFO:|^[[:space:]]*$/ { next }
+/TPASS[[:space:]]*:|TINFO[[:space:]]*:|^[[:space:]]*$/ { next }
 {
     extra += length($0) + 1
     if (extra <= 768) emit()
     else omitted++
 }
-END { flush_summary(); if (stage) print buf; exit status }
+END { flush_errors(); flush_summary(); if (stage) print buf; exit status }
 "#;
 
 /// Builds the fallback init command for the OS competition disk image.
