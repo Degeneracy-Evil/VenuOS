@@ -368,6 +368,26 @@ impl MemoryCharge {
         self.owner.reclaim_id
     }
 
+    /// A voluntary background scan should leave the owner's protected
+    /// working set for the hierarchical reclaim path. This is a preference
+    /// only. Local limit enforcement still apportions overcommitted budgets,
+    /// and allocation failure can still trigger direct reclaim.
+    pub fn background_reclaimable(&self, pending: usize) -> bool {
+        let floor = self
+            .owner
+            .minimum
+            .protected
+            .load(Ordering::Acquire)
+            .max(self.owner.low.protected.load(Ordering::Acquire));
+        floor == 0 || self.remaining_after_batch(pending) >= floor
+    }
+
+    fn remaining_after_batch(&self, pending: usize) -> u64 {
+        self.owner
+            .current()
+            .saturating_sub(self.bytes.saturating_mul(pending as u64 + 1))
+    }
+
     /// Checking dirty candidates must not report a low event: writeback
     /// does not by itself take away the page.
     pub fn writeback_candidate(&self, root: &MemoryAccount, allow_low: bool) -> bool {
@@ -387,10 +407,7 @@ impl MemoryCharge {
         let Some(minimum) = self.protection(root, false) else {
             return false;
         };
-        let after = self
-            .owner
-            .current()
-            .saturating_sub(self.bytes.saturating_mul(pending as u64 + 1));
+        let after = self.remaining_after_batch(pending);
         if after < minimum {
             return false;
         }
@@ -429,6 +446,25 @@ mod tests {
 
     use super::*;
     use crate::CgroupNode;
+
+    #[test]
+    fn background_scan_stops_at_protection_without_counting_low_events() {
+        let root = MemoryAccount::new(None);
+        let owner = MemoryAccount::new(Some(root.clone()));
+        let pages = [(); 4].map(|_| owner.charge(4096, MemoryKind::File).ok().unwrap());
+        let page = &pages[0];
+        assert!(page.background_reclaimable(3));
+        owner.set_limit(MemoryLimit::Min, "4k").unwrap();
+        assert!(page.background_reclaimable(2));
+        assert!(!page.background_reclaimable(3));
+        owner.set_limit(MemoryLimit::Low, "12k").unwrap();
+        assert!(page.background_reclaimable(0));
+        assert!(!page.background_reclaimable(1));
+        assert!(owner.events_text().contains("low 0\n"));
+        assert!(page.reclaimable(&root, 1, true));
+        assert!(owner.events_text().contains("low 1\n"));
+        assert!(!page.reclaimable(&root, 3, true));
+    }
 
     #[test]
     fn protected_cache_is_scoped_and_overcommit_is_proportional() {

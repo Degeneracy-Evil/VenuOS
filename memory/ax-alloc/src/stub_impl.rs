@@ -99,6 +99,11 @@ impl GlobalAllocator {
         unimplemented!("no allocator backend enabled")
     }
 
+    /// Bytes in regions managed by this allocator, including allocations.
+    pub fn managed_bytes(&self) -> usize {
+        0
+    }
+
     /// Returns used bytes (stub).
     pub fn used_bytes(&self) -> usize {
         0

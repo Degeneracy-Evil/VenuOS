@@ -182,25 +182,17 @@ fn format_boot_id(mut random_bytes: [u8; 16]) -> String {
 }
 
 fn render_meminfo() -> String {
-    let total = ax_runtime::hal::mem::total_ram_size();
+    let total = crate::mm::managed_ram_bytes();
     let usages = ax_alloc::global_allocator().usages();
-    // Sum all allocator categories to estimate kernel-consumed memory.
-    let used = usages.get(ax_alloc::UsageKind::RustHeap)
-        + usages.get(ax_alloc::UsageKind::VirtMem)
-        + usages.get(ax_alloc::UsageKind::PageCache)
-        + usages.get(ax_alloc::UsageKind::PageTable)
-        + usages.get(ax_alloc::UsageKind::TaskStack)
-        + usages.get(ax_alloc::UsageKind::Dma)
-        + usages.get(ax_alloc::UsageKind::Global);
     let cached = usages.get(ax_alloc::UsageKind::PageCache);
     let page_tables = usages.get(ax_alloc::UsageKind::PageTable);
     let anon_pages = usages.get(ax_alloc::UsageKind::VirtMem);
-    let free = total.saturating_sub(used);
+    let free = ax_alloc::global_allocator().available_bytes();
 
     let total_kb = total / 1024;
     let free_kb = free / 1024;
     let cached_kb = cached / 1024;
-    let available_kb = free_kb + cached_kb;
+    let available_kb = (free_kb + cached_kb).min(total_kb);
     let (_, compressed, ..) = crate::mm::swap_usage();
     let swap_total_kb = total / 2 / 1024;
     let swap_free_kb = crate::mm::swap_free_bytes() / 1024;
@@ -247,21 +239,12 @@ fn render_vmstat() -> String {
     // /proc/vmstat — system-wide virtual-memory statistics (Linux mm/vmstat.c layout: one
     // `name value` pair per line). Only the counters StarryOS genuinely maintains are emitted, with
     // real values (no fabricated fields):
-    //   nr_free_pages — current free page count (RAM minus allocator usage), a live gauge.
+    //   nr_free_pages — current free page count in the allocator, a live gauge.
     //   pgfault       — cumulative page faults serviced by the demand-paging handler (mm/access.rs).
     // node_exporter's vmstat collector reads this file; its default field filter matches `pgfault`,
     // so the counter surfaces as node_vmstat_pgfault. Both values move with real workload, unlike a
     // static stub.
-    let total = ax_runtime::hal::mem::total_ram_size();
-    let usages = ax_alloc::global_allocator().usages();
-    let used = usages.get(ax_alloc::UsageKind::RustHeap)
-        + usages.get(ax_alloc::UsageKind::VirtMem)
-        + usages.get(ax_alloc::UsageKind::PageCache)
-        + usages.get(ax_alloc::UsageKind::PageTable)
-        + usages.get(ax_alloc::UsageKind::TaskStack)
-        + usages.get(ax_alloc::UsageKind::Dma)
-        + usages.get(ax_alloc::UsageKind::Global);
-    let free_pages = total.saturating_sub(used) / 4096;
+    let free_pages = ax_alloc::global_allocator().available_pages();
     let pgfault = crate::mm::PAGE_FAULT_COUNT.load(Ordering::Relaxed);
     let (_, _, pswpin, pswpout) = crate::mm::swap_usage();
     format!("nr_free_pages {free_pages}\npgfault {pgfault}\npswpin {pswpin}\npswpout {pswpout}\n")

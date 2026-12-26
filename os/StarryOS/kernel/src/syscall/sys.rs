@@ -846,16 +846,8 @@ pub fn sys_sysinfo(
 ) -> crate::StarryResult<isize> {
     let mut kinfo: sysinfo = unsafe { core::mem::zeroed() };
 
-    let total = ax_runtime::hal::mem::total_ram_size();
-    let usages = ax_alloc::global_allocator().usages();
-    let used = usages.get(ax_alloc::UsageKind::RustHeap)
-        + usages.get(ax_alloc::UsageKind::VirtMem)
-        + usages.get(ax_alloc::UsageKind::PageCache)
-        + usages.get(ax_alloc::UsageKind::PageTable)
-        + usages.get(ax_alloc::UsageKind::TaskStack)
-        + usages.get(ax_alloc::UsageKind::Dma)
-        + usages.get(ax_alloc::UsageKind::Global);
-    let free = total.saturating_sub(used);
+    let total = crate::mm::managed_ram_bytes();
+    let free = ax_alloc::global_allocator().available_bytes();
     let uptime = current.as_thread().proc_data.time_offsets().visible(
         linux_raw_sys::general::CLOCK_BOOTTIME,
         ax_runtime::hal::time::monotonic_time(),

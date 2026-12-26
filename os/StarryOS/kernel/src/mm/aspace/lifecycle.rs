@@ -1058,7 +1058,7 @@ impl MmPin {
         #[cfg(feature = "venuos-fault-around")]
         let mut window = None;
         let plan_fn = |aspace: &mut AddrSpace| {
-            if available < ax_runtime::hal::mem::total_ram_size() / 8 {
+            if available < crate::mm::managed_ram_bytes() / 8 {
                 // Couple reclaim to allocation when the background worker
                 // cannot keep up. Scan only this MM and only one bounded
                 // anonymous batch: user-copy faults may already hold file
@@ -1080,7 +1080,7 @@ impl MmPin {
             }
             #[cfg(feature = "venuos-fault-around")]
             if let Ok(ref plan) = plan
-                && available >= ax_runtime::hal::mem::total_ram_size() / 8
+                && available >= crate::mm::managed_ram_bytes() / 8
             {
                 window = aspace.fault_around_window(plan);
             }
@@ -1801,7 +1801,7 @@ pub fn spawn_reclaimer_task() {
 // The bounded pass and sleep belong to one implementation. Runtime tests use
 // the same worker with a stop condition and fixed affinity for isolation.
 fn run_reclaimer(mut stop: impl FnMut() -> bool) {
-    let total = ax_runtime::hal::mem::total_ram_size();
+    let total = crate::mm::managed_ram_bytes();
     let mut pressure = false;
     while !stop() {
         let _ = ax_mm::retry_kernel_virtual_quarantines(16);
@@ -1822,7 +1822,15 @@ fn run_reclaimer(mut stop: impl FnMut() -> bool) {
         }
         if pressure {
             // Clean cache is cheaper than compressing anonymous working sets.
-            let clean = ax_alloc::try_page_reclaim(256);
+            let clean = if ax_cgroup::memory_active() {
+                ax_fs_ng::file::reclaim_background_cache(256, |token, pending| {
+                    token
+                        .downcast_ref::<ax_cgroup::MemoryCharge>()
+                        .is_none_or(|charge| charge.background_reclaimable(pending))
+                })
+            } else {
+                ax_alloc::try_page_reclaim(256)
+            };
             let swapped = reclaim_registered_items(
                 128,
                 8,

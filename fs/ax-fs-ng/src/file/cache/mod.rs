@@ -35,8 +35,8 @@ use readahead::ReadAheadState;
 pub use reclaim::prune_cached_files;
 #[cfg(feature = "vfs")]
 pub use reclaim::{
-    page_cache_reclaim, reclaim_charged_cache, sync_all_cached_files, sync_filesystem_cached_files,
-    writeback_charged_cache,
+    page_cache_reclaim, reclaim_background_cache, reclaim_charged_cache, sync_all_cached_files,
+    sync_filesystem_cached_files, writeback_charged_cache,
 };
 #[cfg(feature = "vfs")]
 pub(crate) use writeback_worker::start_background_writeback;

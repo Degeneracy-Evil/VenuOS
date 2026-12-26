@@ -212,6 +212,29 @@ pub fn reclaim_charged_cache(
 /// Reclaims clean disk-backed cache pages without holding listener callbacks
 /// under the page-cache lock.
 pub fn page_cache_reclaim(num_pages: usize) -> usize {
+    reclaim_clean(num_pages, CachedFileShared::try_evict_clean_pages)
+}
+
+/// Background scans can defer charged pages while still visiting uncharged
+/// files and clean block-cache folios. The selector runs under the cache lock
+/// and must not allocate, block or perform I/O.
+pub fn reclaim_background_cache(
+    num_pages: usize,
+    select: impl Fn(&(dyn core::any::Any + Send + Sync), usize) -> bool,
+) -> usize {
+    reclaim_clean(num_pages, |file, max| {
+        file.try_evict_matching(
+            max,
+            || {},
+            |page, pending| {
+                page.charge_token()
+                    .is_none_or(|token| select(token, pending))
+            },
+        )
+    })
+}
+
+fn reclaim_clean(num_pages: usize, evict: impl Fn(&CachedFileShared, usize) -> usize) -> usize {
     if RECLAIM_IN_PROGRESS.swap(true, Ordering::AcqRel) {
         return 0;
     }
@@ -232,9 +255,9 @@ pub fn page_cache_reclaim(num_pages: usize) -> usize {
     // Concurrent pruning may move an entry between indices; reclaim is a
     // best-effort scan, so a later allocator retry can revisit a skipped entry.
     for index in 0..scan_len {
-        let Some(freed) = visit_registered_cached_file(index, |file| {
-            file.try_evict_clean_pages(target - reclaimed)
-        }) else {
+        let Some(freed) =
+            visit_registered_cached_file(index, |file| evict(file, target - reclaimed))
+        else {
             continue;
         };
 

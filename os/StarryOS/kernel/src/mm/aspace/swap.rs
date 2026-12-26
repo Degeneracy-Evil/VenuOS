@@ -30,7 +30,7 @@ fn available_swap_bytes(total_ram: usize, stored_pages: usize, stored_bytes: usi
 /// Conservative capacity for additional pages, in logical bytes.
 pub(crate) fn swap_free_bytes() -> usize {
     available_swap_bytes(
-        ax_runtime::hal::mem::total_ram_size(),
+        crate::mm::managed_ram_bytes(),
         STORED_PAGES.load(Ordering::Relaxed),
         STORED_BYTES.load(Ordering::Relaxed),
     )
@@ -63,7 +63,7 @@ impl SwapPage {
             buffer.extend_from_slice(chunk);
         }
         let bytes = compressed.iter().map(Vec::capacity).sum();
-        let limit = ax_runtime::hal::mem::total_ram_size() / 8;
+        let limit = crate::mm::managed_ram_bytes() / 8;
         if STORED_BYTES
             .try_update(Ordering::Relaxed, Ordering::Relaxed, |used| {
                 used.checked_add(bytes).filter(|next| *next <= limit)
@@ -72,7 +72,7 @@ impl SwapPage {
         {
             return Ok(None);
         }
-        let page_limit = ax_runtime::hal::mem::total_ram_size() / 2 / PAGE_SIZE_4K;
+        let page_limit = crate::mm::managed_ram_bytes() / 2 / PAGE_SIZE_4K;
         if STORED_PAGES
             .try_update(Ordering::Relaxed, Ordering::Relaxed, |pages| {
                 (pages < page_limit).then_some(pages + 1)

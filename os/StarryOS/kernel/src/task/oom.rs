@@ -37,7 +37,7 @@ struct Victim {
 }
 
 fn select_victim(thread: &Thread, fault_mm: AddressSpaceId, global: bool) -> Option<Victim> {
-    let total = (ax_runtime::hal::mem::total_ram_size() / PAGE_SIZE_4K) as u64;
+    let total = (crate::mm::managed_ram_bytes() / PAGE_SIZE_4K) as u64;
     let mut best = score(
         thread.proc_data.proc.pid().get(),
         thread.oom_score_adj(),

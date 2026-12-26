@@ -493,7 +493,7 @@ pub fn init_candidates(paths: &[String], init_args: &[String], envs: &[String]) 
 
     ax_alloc::register_page_reclaim_fn(ax_fs_ng::vfs::page_cache_reclaim);
     // Keep 1/64 of RAM (up to 16 MiB) for fault recovery and teardown.
-    let pages = ax_runtime::hal::mem::total_ram_size() / ax_memory_addr::PAGE_SIZE_4K;
+    let pages = crate::mm::managed_ram_bytes() / ax_memory_addr::PAGE_SIZE_4K;
     ax_alloc::set_page_reserve((pages / 64).min(4096));
 
     let mut selected = None;

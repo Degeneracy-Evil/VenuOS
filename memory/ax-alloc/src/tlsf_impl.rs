@@ -189,6 +189,11 @@ impl GlobalAllocator {
         self.usages.lock_irqsave().dealloc(kind, size);
     }
 
+    /// Bytes in regions managed by this allocator, including allocations.
+    pub fn managed_bytes(&self) -> usize {
+        self.inner.lock_irqsave().total_bytes
+    }
+
     /// Returns the number of allocated bytes.
     pub fn used_bytes(&self) -> usize {
         self.inner.lock_irqsave().used_bytes

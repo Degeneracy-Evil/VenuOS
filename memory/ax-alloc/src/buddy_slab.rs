@@ -388,6 +388,12 @@ impl GlobalAllocator {
         self.usages.dealloc(kind, num_pages * PAGE_SIZE);
     }
 
+    /// Bytes in regions managed by this allocator, including allocations.
+    pub fn managed_bytes(&self) -> usize {
+        let _context = PreemptIrqSaveGuard::new();
+        self.inner.managed_bytes()
+    }
+
     /// Returns the number of allocated bytes in the allocator backend.
     pub fn used_bytes(&self) -> usize {
         let _context = PreemptIrqSaveGuard::new();

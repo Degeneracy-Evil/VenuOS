@@ -22,8 +22,8 @@ pub use cache::{
 };
 #[cfg(feature = "vfs")]
 pub use cache::{
-    page_cache_reclaim, reclaim_charged_cache, sync_all_cached_files, sync_filesystem_cached_files,
-    writeback_charged_cache,
+    page_cache_reclaim, reclaim_background_cache, reclaim_charged_cache, sync_all_cached_files,
+    sync_filesystem_cached_files, writeback_charged_cache,
 };
 #[cfg(feature = "ext4")]
 pub(crate) use cache::{
