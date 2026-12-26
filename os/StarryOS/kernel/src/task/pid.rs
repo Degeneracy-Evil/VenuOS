@@ -749,7 +749,9 @@ enum PidIdentityPublication {
 enum RuntimeTaskLink {
     Reserved,
     Live(WeakUserTaskRef),
-    Exited,
+    /// The scheduler generation is only for read-only procfs snapshots
+    /// between runtime detach and zombie publication. Never signal it.
+    Exited(Option<WeakUserTaskRef>),
 }
 
 /// Per-task data addressed through the stable PID identity.
@@ -1000,6 +1002,21 @@ impl PidIdentity {
         task.upgrade().ok().flatten()
     }
 
+    /// The live task link is already closed, but an exiting leader still
+    /// has a public TGID until its parent consumes the zombie. Only procfs
+    /// may use this non-owning reference for non-MM fields during teardown.
+    pub(crate) fn procfs_exiting_leader(&self) -> Option<WeakUserTaskRef> {
+        let state = self.state.lock_irqsave();
+        if state.publication == PidIdentityPublication::Published
+            && state.exit_path_pending
+            && matches!(state.process_lifecycle, ProcessLifecycle::Live(_))
+            && let RuntimeTaskLink::Exited(task) = state.runtime
+        {
+            return task;
+        }
+        None
+    }
+
     /// Reports whether a published PID still owns a runtime task transition
     /// or an exit path that has not finished its namespace-visible phases.
     ///
@@ -1012,13 +1029,16 @@ impl PidIdentity {
     /// notification, and relation close ahead of them.
     pub(crate) fn has_unexited_task(&self) -> bool {
         let state = self.state.lock_irqsave();
-        !matches!(state.runtime, RuntimeTaskLink::Exited) || state.exit_path_pending
+        !matches!(state.runtime, RuntimeTaskLink::Exited(_)) || state.exit_path_pending
     }
 
     pub fn mark_task_exited(self: &Arc<Self>) -> ExitPathLease {
         {
             let mut state = self.state.lock_irqsave();
-            state.runtime = RuntimeTaskLink::Exited;
+            state.runtime = RuntimeTaskLink::Exited(match state.runtime {
+                RuntimeTaskLink::Live(task) => Some(task),
+                _ => None,
+            });
             // The runtime link detaches here, but the PID slot stays published
             // until the exit path completes: Linux frees a task's PID only in
             // free_pid(), after its exit path finished, so namespace membership
@@ -1047,7 +1067,7 @@ impl PidIdentity {
             let pending = core::mem::replace(&mut state.exit_path_pending, false);
             (
                 pending,
-                pending && state.roles == 0 && matches!(state.runtime, RuntimeTaskLink::Exited),
+                pending && state.roles == 0 && matches!(state.runtime, RuntimeTaskLink::Exited(_)),
             )
         };
         if should_detach {
@@ -1096,7 +1116,7 @@ impl PidIdentity {
     }
 
     fn task_transfer_ready(state: &PidIdentityState) -> bool {
-        matches!(state.runtime, RuntimeTaskLink::Exited) && !state.exit_path_pending
+        matches!(state.runtime, RuntimeTaskLink::Exited(_)) && !state.exit_path_pending
     }
 
     fn is_task_transfer_ready(&self) -> bool {
@@ -1356,7 +1376,7 @@ impl PidIdentity {
             // path); `ExitPathLease::complete` performs the deferred detach.
             state.roles == 0
                 && !state.exit_path_pending
-                && matches!(state.runtime, RuntimeTaskLink::Exited)
+                && matches!(state.runtime, RuntimeTaskLink::Exited(_))
         };
         if should_detach {
             self.detach();
@@ -1371,7 +1391,7 @@ impl PidIdentity {
                 return;
             }
             assert_eq!(state.roles, 0, "PID detached with a live role");
-            assert!(matches!(state.runtime, RuntimeTaskLink::Exited));
+            assert!(matches!(state.runtime, RuntimeTaskLink::Exited(_)));
             state.publication = PidIdentityPublication::Detached;
         }
         for binding in self.bindings.iter().rev() {
@@ -1394,7 +1414,7 @@ impl PidIdentity {
                     return;
                 }
                 let scheduler_owns_task = match &state.runtime {
-                    RuntimeTaskLink::Reserved | RuntimeTaskLink::Exited => false,
+                    RuntimeTaskLink::Reserved | RuntimeTaskLink::Exited(_) => false,
                     RuntimeTaskLink::Live(task) => task.upgrade().is_ok_and(|task| task.is_some()),
                 };
                 if scheduler_owns_task {
@@ -1407,7 +1427,7 @@ impl PidIdentity {
                     return;
                 }
                 let published = state.publication == PidIdentityPublication::Published;
-                state.runtime = RuntimeTaskLink::Exited;
+                state.runtime = RuntimeTaskLink::Exited(None);
                 state.publication = PidIdentityPublication::Detached;
                 let lifecycle =
                     core::mem::replace(&mut state.process_lifecycle, ProcessLifecycle::Reaped);
@@ -2150,7 +2170,7 @@ mod tests {
         let number = identity.root_number();
         {
             let mut state = identity.state.lock_irqsave();
-            state.runtime = RuntimeTaskLink::Exited;
+            state.runtime = RuntimeTaskLink::Exited(None);
             state.process_lifecycle = ProcessLifecycle::Live(Weak::new());
         }
         assert!(

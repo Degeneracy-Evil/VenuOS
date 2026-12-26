@@ -1488,11 +1488,25 @@ fn render_thread_stat(
     _procfs_pid: Option<u32>,
     view: &PidView,
 ) -> VfsResult<Vec<u8>> {
-    if proc_data.identity().is_zombie() {
-        return render_zombie(&proc_data.proc, view, "stat");
+    if proc_data.identity().is_exited() {
+        return render_exit(&proc_data.proc, view, "stat");
     }
-    let task = require_proc_task(task)?;
-    let mut stat = TaskStat::from_thread(&task)?;
+    // A file may have been opened while the leader was live. The MM
+    // can retire before this read, so retry via the same PID generation.
+    let (task, mut stat) = match require_proc_task(task).and_then(|task| {
+        TaskStat::from_thread(&task)
+            .map(|stat| (task, stat))
+            .map_err(VfsError::from)
+    }) {
+        Ok(pair) => pair,
+        Err(error) => {
+            let identity = proc_data.identity();
+            if identity.procfs_exiting_leader().is_some() || identity.is_zombie() {
+                return render_exit(&proc_data.proc, view, "stat");
+            }
+            return Err(error);
+        }
+    };
     // from_thread already took a coherent memory snapshot. Only translate
     // the PID fields into this procfs mount's namespace here.
     let thread = task.as_thread();
@@ -1671,7 +1685,7 @@ impl DirectRwFsFileOps for ProcMemFile {
 /// Resolve the proc inode held by the descriptor, even after a PID is
 /// recycled. Never look up the numeric path again at signal delivery.
 pub(crate) fn signal_pidfd(location: &axfs_ng_vfs::Location) -> Option<PidFd> {
-    if let Ok(dir) = location.entry().downcast::<SimpleDir<ZombieDir>>() {
+    if let Ok(dir) = location.entry().downcast::<SimpleDir<ExitDir>>() {
         return Some(PidFd::new_process(dir.ops().process.identity()));
     }
     let dir = location.entry().downcast::<SimpleDir<ThreadDir>>().ok()?;
@@ -1728,19 +1742,24 @@ impl SimpleDirOps for ThreadDir {
 
     fn lookup_child(&self, name: &str) -> VfsResult<NodeOpsMux> {
         let fs = self.fs.clone();
+        // The leader may detach between component lookups. Its stat
+        // reader can follow that transition without a live scheduler link.
+        if name == "stat" {
+            if self.thread_identity.is_some() {
+                require_proc_task(&self.task)?;
+            }
+            let task = self.task;
+            let proc_data = self.proc_data.clone();
+            let path_pid = self.path_pid;
+            let procfs_pid = self.procfs_pid;
+            let view = self.view.clone();
+            return Ok(SimpleFile::new_regular(fs, move || {
+                render_thread_stat(&task, &proc_data, path_pid, procfs_pid, &view)
+            })
+            .into());
+        }
         let task = require_proc_task(&self.task)?;
         Ok(match name {
-            "stat" => {
-                let task = self.task;
-                let proc_data = self.proc_data.clone();
-                let path_pid = self.path_pid;
-                let procfs_pid = self.procfs_pid;
-                let view = self.view.clone();
-                SimpleFile::new_regular(fs, move || {
-                    render_thread_stat(&task, &proc_data, path_pid, procfs_pid, &view)
-                })
-                .into()
-            }
             "statm" => {
                 let task = self.task;
                 let proc_data = self.proc_data.clone();
@@ -2114,9 +2133,9 @@ impl SimpleDirOps for ThreadDir {
     }
 }
 
-/// A zombie has no live scheduler task or MM. Resolve historical fields
-/// from its stable generation until a consuming wait removes that snapshot.
-struct ZombieDir {
+/// The live link closes before zombie publication. Keep the same process
+/// generation visible through both phases, without reviving its MM.
+struct ExitDir {
     fs: Arc<SimpleFs>,
     process: Arc<Process>,
     view: PidView,
@@ -2124,7 +2143,7 @@ struct ZombieDir {
 
 const ZOMBIE_FILES: [&str; 5] = ["stat", "status", "cmdline", "statm", "comm"];
 
-impl SimpleDirOps for ZombieDir {
+impl SimpleDirOps for ExitDir {
     fn child_names<'a>(&'a self) -> Box<dyn Iterator<Item = Cow<'a, str>> + 'a> {
         Box::new(ZOMBIE_FILES.into_iter().map(Cow::Borrowed))
     }
@@ -2136,10 +2155,10 @@ impl SimpleDirOps for ZombieDir {
             .ok_or(VfsError::NotFound)?;
         let process = self.process.clone();
         let view = self.view.clone();
-        Ok(SimpleFile::new_regular(self.fs.clone(), move || {
-            render_zombie(&process, &view, name)
-        })
-        .into())
+        Ok(
+            SimpleFile::new_regular(self.fs.clone(), move || render_exit(&process, &view, name))
+                .into(),
+        )
     }
 
     fn is_cacheable(&self) -> bool {
@@ -2147,20 +2166,40 @@ impl SimpleDirOps for ZombieDir {
     }
 }
 
-fn render_zombie(process: &Process, view: &PidView, name: &str) -> VfsResult<Vec<u8>> {
+fn render_exit(process: &Process, view: &PidView, name: &str) -> VfsResult<Vec<u8>> {
     let identity = process.identity();
-    let (comm, cred, nice, usage, exit_signal, tracer) = identity
-        .zombie_snapshot(|z| {
-            (
-                z.comm.clone(),
-                z.cred.clone(),
-                z.nice,
-                z.usage,
-                z.exit_signal,
-                z.ptrace_tracer.clone(),
-            )
-        })
-        .ok_or(VfsError::NotFound)?;
+    let (comm, cred, nice, usage, exit_signal, tracer, state) = if let Some(task) = identity
+        .procfs_exiting_leader()
+        .and_then(|task| task.upgrade().ok().flatten())
+    {
+        let thread = task.as_thread();
+        let data = &thread.proc_data;
+        let (user, system) = crate::task::task_cpu_time(&task);
+        (
+            task.name(),
+            thread.cred(),
+            thread.nice(),
+            data.wait_usage(crate::task::ProcessCpuTime::new(user, system), 0),
+            data.exit_signal().map_or(0, |s| s as u8),
+            data.ptrace_tracer_identity()
+                .map(|tracer| tracer.snapshot()),
+            task_status_state(&task),
+        )
+    } else {
+        identity
+            .zombie_snapshot(|z| {
+                (
+                    z.comm.clone(),
+                    z.cred.clone(),
+                    z.nice,
+                    z.usage,
+                    z.exit_signal,
+                    z.ptrace_tracer.clone(),
+                    "Z (zombie)",
+                )
+            })
+            .ok_or(VfsError::NotFound)?
+    };
     let pid = view.visible_number(&identity).ok_or(VfsError::NotFound)?;
     let parent = process
         .parent()
@@ -2171,7 +2210,7 @@ fn render_zombie(process: &Process, view: &PidView, name: &str) -> VfsResult<Vec
             let stat = TaskStat {
                 pid: pid.get(),
                 comm: comm.as_ref().clone(),
-                state: 'Z',
+                state: state.as_bytes()[0] as char,
                 ppid: parent.map_or(0, PidNumber::get),
                 pgrp: view
                     .visible_number(&group.identity())
@@ -2194,7 +2233,7 @@ fn render_zombie(process: &Process, view: &PidView, name: &str) -> VfsResult<Vec
         "status" => render_task_status_fields(&TaskStatusFields {
             base: TaskStatusBase {
                 name: &comm,
-                state: "Z (zombie)",
+                state,
                 tgid: pid.into(),
                 pid: pid.into(),
                 ppid: parent.map(Into::into),
@@ -2260,19 +2299,24 @@ impl SimpleDirOps for ProcFsHandler {
                 .view
                 .resolve_process(TgidNumber::try_from(pid).map_err(|_| VfsError::NotFound)?)
                 .map_err(|_| VfsError::NotFound)?;
-            if identity.is_zombie() {
+            // Read live fields first. If either link detached, resolve
+            // the exit state afterwards so a concurrent publication can
+            // never fall between a zombie check and a live lookup.
+            let live = identity.live_data().zip(identity.live_task());
+            let Some((proc_data, task)) = live else {
+                if identity.procfs_exiting_leader().is_none() && !identity.is_zombie() {
+                    return Err(VfsError::NotFound);
+                }
                 let process = identity.public_process().map_err(|_| VfsError::NotFound)?;
                 return Ok(NodeOpsMux::Dir(SimpleDir::new_maker(
                     self.fs.clone(),
-                    Arc::new(ZombieDir {
+                    Arc::new(ExitDir {
                         fs: self.fs.clone(),
                         process,
                         view: self.view.clone(),
                     }),
                 )));
-            }
-            let proc_data = identity.live_data().ok_or(VfsError::NotFound)?;
-            let task = identity.live_task().ok_or(VfsError::NotFound)?;
+            };
             let procfs_pid = Some(pid);
             (task, pid, procfs_pid, proc_data)
         };
