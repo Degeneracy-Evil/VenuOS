@@ -130,13 +130,26 @@ impl GlobalAllocator {
         alignment: usize,
         kind: UsageKind,
     ) -> AllocResult<usize> {
+        crate::retry_after_registered_reclaim(num_pages, || {
+            self.alloc_pages_no_reclaim(num_pages, alignment, kind)
+        })
+    }
+
+    /// Try once, preserving the same reserves and accounting as normal
+    /// allocations. Callers must have a fallback for fragmented memory.
+    pub fn alloc_pages_no_reclaim(
+        &self,
+        num_pages: usize,
+        alignment: usize,
+        kind: UsageKind,
+    ) -> AllocResult<usize> {
         let size = num_pages
             .checked_mul(PAGE_SIZE)
             .ok_or(crate::AllocError::InvalidParam)?;
         let align = alignment.max(PAGE_SIZE);
         let layout =
             Layout::from_size_align(size, align).map_err(|_| crate::AllocError::InvalidParam)?;
-        let ptr = crate::retry_after_registered_reclaim(num_pages, || {
+        let ptr = {
             let mut inner = self.inner.lock_irqsave();
             let reserve = crate::page_reserve(kind).saturating_mul(PAGE_SIZE);
             if reserve != 0
@@ -149,8 +162,8 @@ impl GlobalAllocator {
                 .allocate(layout)
                 .ok_or(crate::AllocError::NoMemory)?;
             inner.used_bytes += size;
-            Ok(ptr)
-        })?;
+            ptr
+        };
         if !matches!(kind, UsageKind::RustHeap) {
             self.usages.lock_irqsave().alloc(kind, size);
         }

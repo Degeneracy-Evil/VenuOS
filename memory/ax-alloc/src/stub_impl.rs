@@ -73,6 +73,16 @@ impl GlobalAllocator {
         unimplemented!("no allocator backend enabled")
     }
 
+    /// Attempt a page allocation without reclaim (stub).
+    pub fn alloc_pages_no_reclaim(
+        &self,
+        _num_pages: usize,
+        _align: usize,
+        _kind: UsageKind,
+    ) -> AllocResult<usize> {
+        unimplemented!("no allocator backend enabled")
+    }
+
     /// Allocate DMA32 pages (stub).
     pub fn alloc_dma32_pages(
         &self,

@@ -1001,6 +1001,12 @@ impl CowBackend {
             {
                 return self.prepare_zero_page();
             }
+            if self.page_size == PAGE_SIZE_4K && leaf_size == PAGE_SIZE_2M {
+                // Only the transparent fault plan requests a larger leaf
+                // than the VMA. NoMemory retries at the actual fault address.
+                let frame = FrameLease::allocate_transparent(leaf_size, kind)?;
+                return self.index_new_frame(frame, kind);
+            }
             return self.alloc_new_frame_sized(true, kind, leaf_size);
         };
         if leaf_size < PAGE_SIZE_4K || !leaf_size.is_power_of_two() {

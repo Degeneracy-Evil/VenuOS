@@ -151,13 +151,30 @@ impl FrameLease {
     /// Charge before allocation. Only the final shared allocation drops
     /// the charge, including for COW siblings and split huge-page subleases.
     pub(super) fn allocate(zeroed: bool, align: usize, kind: RssKind) -> crate::StarryResult<Self> {
+        Self::allocate_with(zeroed, align, kind, super::backend::alloc_frame)
+    }
+
+    /// Transparent huge pages are optional. A fragmented buddy pool must
+    /// not trigger global eviction just to satisfy this preference.
+    pub(super) fn allocate_transparent(align: usize, kind: RssKind) -> crate::StarryResult<Self> {
+        Self::allocate_with(true, align, kind, |zeroed, size| {
+            super::backend::alloc_frame_with(zeroed, size, false)
+        })
+    }
+
+    fn allocate_with(
+        zeroed: bool,
+        align: usize,
+        kind: RssKind,
+        allocate: impl FnOnce(bool, usize) -> crate::StarryResult<PhysAddr>,
+    ) -> crate::StarryResult<Self> {
         let kind = match kind {
             RssKind::Anon => ax_cgroup::MemoryKind::Anon,
             RssKind::File => ax_cgroup::MemoryKind::File,
             RssKind::Shmem => ax_cgroup::MemoryKind::Shmem,
         };
         let charge = crate::cgroup::charge_current(align, kind)?;
-        let paddr = super::backend::alloc_frame(zeroed, align)?;
+        let paddr = allocate(zeroed, align)?;
         Ok(Self {
             paddr,
             bytes: align,

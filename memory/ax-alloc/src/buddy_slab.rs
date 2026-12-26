@@ -340,16 +340,27 @@ impl GlobalAllocator {
         kind: UsageKind,
     ) -> AllocResult<usize> {
         crate::retry_after_registered_reclaim(num_pages, || {
-            // The backend buddy lock owns page metadata. Local context
-            // exclusion prevents IRQ re-entry without serializing slab work.
-            let _context = PreemptIrqSaveGuard::new();
-            let addr = self
-                .inner
-                .alloc_pages_with_reserve(num_pages, alignment, crate::page_reserve(kind))
-                .map_err(crate::AllocError::from)?;
-            self.usages.alloc(kind, num_pages * PAGE_SIZE);
-            Ok(addr)
+            self.alloc_pages_no_reclaim(num_pages, alignment, kind)
         })
+    }
+
+    /// Try once, preserving the same reserves and accounting as normal
+    /// allocations. Callers must have a fallback for fragmented memory.
+    pub fn alloc_pages_no_reclaim(
+        &self,
+        num_pages: usize,
+        alignment: usize,
+        kind: UsageKind,
+    ) -> AllocResult<usize> {
+        // The backend buddy lock owns page metadata. Local context
+        // exclusion prevents IRQ re-entry without serializing slab work.
+        let _context = PreemptIrqSaveGuard::new();
+        let addr = self
+            .inner
+            .alloc_pages_with_reserve(num_pages, alignment, crate::page_reserve(kind))
+            .map_err(crate::AllocError::from)?;
+        self.usages.alloc(kind, num_pages * PAGE_SIZE);
+        Ok(addr)
     }
 
     /// Allocates contiguous low-memory pages (physical address < 4 GiB).

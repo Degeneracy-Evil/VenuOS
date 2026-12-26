@@ -275,12 +275,18 @@ fn divide_page(size: usize, page_size: usize) -> usize {
 }
 
 pub(crate) fn alloc_frame(zeroed: bool, size: usize) -> StarryResult<PhysAddr> {
+    alloc_frame_with(zeroed, size, true)
+}
+
+pub(super) fn alloc_frame_with(zeroed: bool, size: usize, reclaim: bool) -> StarryResult<PhysAddr> {
     let num_pages = size / PAGE_SIZE_4K;
-    let vaddr = VirtAddr::from(
-        global_allocator()
-            .alloc_pages(num_pages, size, UsageKind::VirtMem)
-            .map_err(|_| StarryError::NoMemory)?,
-    );
+    let allocator = global_allocator();
+    let addr = if reclaim {
+        allocator.alloc_pages(num_pages, size, UsageKind::VirtMem)
+    } else {
+        allocator.alloc_pages_no_reclaim(num_pages, size, UsageKind::VirtMem)
+    };
+    let vaddr = VirtAddr::from(addr.map_err(|_| StarryError::NoMemory)?);
     if zeroed {
         // SAFETY: the allocator returned exclusive, aligned Normal RAM and
         // no PTE or other owner has been published for this allocation.
