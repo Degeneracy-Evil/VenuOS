@@ -431,6 +431,23 @@ impl Process {
         self.tg.lock().threads.iter().copied().collect()
     }
 
+    /// Snapshot membership before any callbacks can wake tasks or take
+    /// another process lock. A single-threaded process needs no heap buffer.
+    pub(crate) fn for_each_thread(&self, mut visit: impl FnMut(TidNumber)) {
+        let tg = self.tg.lock();
+        if tg.threads.len() <= 1 {
+            let tid = tg.threads.iter().next().copied();
+            drop(tg);
+            if let Some(tid) = tid {
+                visit(tid);
+            }
+        } else {
+            let tids: Vec<_> = tg.threads.iter().copied().collect();
+            drop(tg);
+            tids.into_iter().for_each(visit);
+        }
+    }
+
     /// Renames a thread in the thread group.
     ///
     /// Used by `execve`'s de_thread step when a non-leader thread successfully

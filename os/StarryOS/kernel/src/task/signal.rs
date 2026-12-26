@@ -765,13 +765,13 @@ pub(super) fn wake_exiting_signal_group(process: &ProcessData) -> bool {
     }
     process.clear_ptrace_stop();
     process.clear_job_stop_for_kill();
-    for tid in process.proc.threads() {
+    process.proc.for_each_thread(|tid| {
         if let Ok(task) = get_task_by_number(tid)
             && Arc::ptr_eq(&task.as_thread().proc_data.identity(), &process.identity())
         {
             task.interrupt();
         }
-    }
+    });
     true
 }
 
@@ -862,11 +862,11 @@ pub(crate) fn send_signal_to_process_data(
         }
         // Wake signalfd waiters on every thread: even blocked process-level
         // signals must be visible from signalfd in an epoll event loop.
-        for tid in proc_data.proc.threads() {
+        proc_data.proc.for_each_thread(|tid| {
             if let Ok(task) = get_task_by_number(tid) {
                 task.as_thread().wake_signalfd();
             }
-        }
+        });
     }
 
     Ok(())

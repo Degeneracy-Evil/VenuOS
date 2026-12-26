@@ -43,6 +43,24 @@ impl IndexMut<Signo> for SignalActions {
     }
 }
 
+type SignalTarget = (u32, Arc<ThreadSignalManager>);
+
+/// Keep a sole target alive without allocating a pair of snapshot vectors.
+/// The owner is retained through publication and dropped outside the locks.
+pub(super) enum SignalTargets {
+    Single(SignalTarget),
+    Many(Vec<SignalTarget>),
+}
+
+impl SignalTargets {
+    fn as_slice(&self) -> &[SignalTarget] {
+        match self {
+            Self::Single(target) => core::slice::from_ref(target),
+            Self::Many(targets) => targets,
+        }
+    }
+}
+
 /// Process-level signal manager.
 pub struct ProcessSignalManager {
     /// Global init rejects kernel-only signals throughout its lifetime.
@@ -165,7 +183,16 @@ impl ProcessSignalManager {
         }
     }
 
-    fn children_snapshot(&self) -> Vec<(u32, Arc<ThreadSignalManager>)> {
+    fn children_snapshot(&self) -> SignalTargets {
+        {
+            let children = self.children.lock();
+            if let [(tid, weak)] = children.as_slice()
+                && let Some(owner) = weak.upgrade()
+            {
+                return SignalTargets::Single((*tid, owner));
+            }
+        }
+        // A dead weak reference needs the normal unregister/retry path.
         let mut snapshot = Vec::new();
         loop {
             let child_count = self.children.lock().len();
@@ -189,7 +216,7 @@ impl ProcessSignalManager {
                 self.unregister_child(weak.as_ptr());
             }
         }
-        live
+        SignalTargets::Many(live)
     }
 
     pub(super) fn unregister_child(&self, identity: *const ThreadSignalManager) {
@@ -237,9 +264,10 @@ impl ProcessSignalManager {
     pub(super) fn publish_with_targets<R>(
         &self,
         publish: impl FnOnce(&SignalActions, &[(u32, Arc<ThreadSignalManager>)]) -> R,
-    ) -> (R, Vec<(u32, Arc<ThreadSignalManager>)>) {
+    ) -> (R, SignalTargets) {
         loop {
-            let targets = self.children_snapshot();
+            let retained = self.children_snapshot();
+            let targets = retained.as_slice();
             let actions_owner = self.actions();
             let actions = actions_owner.lock_irqsave();
             let matches = {
@@ -247,7 +275,7 @@ impl ProcessSignalManager {
                 children.len() == targets.len()
                     && children
                         .iter()
-                        .zip(&targets)
+                        .zip(targets)
                         .all(|((tid, weak), (id, owner))| {
                             tid == id && core::ptr::eq(weak.as_ptr(), Arc::as_ptr(owner))
                         })
@@ -256,9 +284,9 @@ impl ProcessSignalManager {
                 drop(actions);
                 continue;
             }
-            let result = publish(&actions, &targets);
+            let result = publish(&actions, targets);
             drop(actions);
-            return (result, targets);
+            return (result, retained);
         }
     }
 
@@ -339,7 +367,7 @@ impl ProcessSignalManager {
             target.map(|(tid, _)| *tid)
         });
         if result.is_none() {
-            for (_, thread) in &children {
+            for (_, thread) in children.as_slice() {
                 thread.wake_sigwait(signo);
             }
         }
@@ -595,6 +623,32 @@ mod tests {
             None
         );
         assert_eq!(counter.0.load(Ordering::Relaxed), 1);
+    }
+
+    #[test]
+    fn single_signal_target_tracks_membership_and_rename() {
+        let process = Arc::new(ProcessSignalManager::new(
+            Arc::new(RawSpinLock::new(SignalActions::default())),
+            0,
+            Arc::default(),
+        ));
+        let first = ThreadSignalManager::new(1, process.clone()).unwrap();
+        let check = |tid| {
+            let ((), retained) = process.publish_with_targets(|_, targets| {
+                assert_eq!(targets.len(), 1);
+                assert_eq!(targets[0].0, tid);
+                assert!(Arc::ptr_eq(&first, &targets[0].1));
+            });
+            assert!(matches!(retained, SignalTargets::Single(_)));
+        };
+        check(1);
+        let second = ThreadSignalManager::new(2, process.clone()).unwrap();
+        assert_eq!(process.children_snapshot().as_slice().len(), 2);
+        drop(second);
+        process.rename_child(1, 3);
+        check(3);
+        drop(first);
+        assert!(process.children_snapshot().as_slice().is_empty());
     }
 
     #[test]
