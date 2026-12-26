@@ -299,7 +299,10 @@ impl RmapEntries {
         if self.inline.as_ref() == Some(key) {
             return true;
         }
-        !self.extra.is_empty() && self.extra.binary_search(key).is_ok()
+        // Newly forked address spaces normally append in ID order.
+        // Avoid a full lookup of a key beyond the sorted overflow.
+        self.extra.back().is_some_and(|last| key <= last)
+            && self.extra.binary_search(key).is_ok()
     }
 
     #[inline]
@@ -326,6 +329,10 @@ impl RmapEntries {
         }
         if self.extra.front() == Some(key) {
             self.extra.pop_front();
+            return true;
+        }
+        if self.extra.back() == Some(key) {
+            self.extra.pop_back();
             return true;
         }
         if let Ok(pos) = self.extra.binary_search(key) {
@@ -456,14 +463,28 @@ impl RmapSet {
         if new.len().saturating_sub(old.len()) > reservation.additional {
             return Err(MappingGraphError::SlotStateConflict);
         }
+        // A PMD split replaces one key with 512 increasing base-page
+        // keys. A strictly ordered batch is already unique. Keep full
+        // duplicate checks for arbitrary order, before any mutations.
+        let old_sorted = old.windows(2).all(|w| w[0] < w[1]);
+        let new_sorted = new.windows(2).all(|w| w[0] < w[1]);
         let mut entries = self.entries.lock_irqsave();
         for (index, key) in old.iter().enumerate() {
-            if old[..index].contains(key) || !entries.contains(key) {
+            if (!old_sorted && old[..index].contains(key)) || !entries.contains(key) {
                 return Err(MappingGraphError::MissingOldSlot);
             }
         }
+        let replaces = |key: &MappingSlotKey| {
+            if old_sorted {
+                old.binary_search(key).is_ok()
+            } else {
+                old.contains(key)
+            }
+        };
         for (index, key) in new.iter().enumerate() {
-            if new[..index].contains(key) || (entries.contains(key) && !old.contains(key)) {
+            if (!new_sorted && new[..index].contains(key))
+                || (entries.contains(key) && !replaces(key))
+            {
                 return Err(MappingGraphError::DuplicateNewSlot);
             }
         }
@@ -1507,6 +1528,39 @@ mod tests {
         insert(key(6));
         set.remove_single(&key(10)).unwrap();
         assert_eq!(set.snapshot(), [14, 6, 7, 8, 9, 11, 12, 13].map(key));
+    }
+
+    #[test]
+    fn ordered_rmap_split_and_unordered_replacement_validate_before_mutation() {
+        let set = RmapSet::default();
+        let space_id = AddressSpaceId::allocate();
+        let key = |page: usize| MappingSlotKey {
+            space_id,
+            va: VirtAddr::from_usize(page * PAGE_SIZE_4K),
+        };
+        assert!(set.try_insert_without_alloc(key(0)).unwrap());
+        let pages: Vec<_> = (0..512).map(key).collect();
+        let mut claim = set.prepare_replace(511).unwrap();
+        let mut repeated = pages.clone();
+        repeated[511] = key(3);
+        assert!(matches!(
+            set.replace_reserved(&[key(0)], &repeated, &mut claim),
+            Err(MappingGraphError::DuplicateNewSlot)
+        ));
+        assert_eq!(set.snapshot(), [key(0)]);
+        set.replace_reserved(&[key(0)], &pages, &mut claim).unwrap();
+        assert_eq!(set.snapshot(), pages);
+        assert!(matches!(
+            set.replace_reserved(&[key(511), key(511)], &[], &mut claim),
+            Err(MappingGraphError::MissingOldSlot)
+        ));
+        assert_eq!(set.snapshot(), pages);
+        set.replace_reserved(&pages, &[key(4), key(2)], &mut claim)
+            .unwrap();
+        assert_eq!(set.snapshot(), [key(4), key(2)]);
+        set.replace_reserved(&[key(4), key(2)], &[key(2)], &mut claim)
+            .unwrap();
+        assert_eq!(set.snapshot(), [key(2)]);
     }
 
     #[test]
