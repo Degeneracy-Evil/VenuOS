@@ -3828,9 +3828,18 @@ index 7343dd9..147ef11 100644
      mount::*,
      pidfd::*,
 diff --git a/os/StarryOS/kernel/src/task/ops.rs b/os/StarryOS/kernel/src/task/ops.rs
-index 28f5d40..264af6f 100644
+index 28f5d40..8ebf197 100644
 --- a/os/StarryOS/kernel/src/task/ops.rs
 +++ b/os/StarryOS/kernel/src/task/ops.rs
+@@ -527,7 +527,7 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
+             let _update = thr.proc_data.thread_group_update();
+             thr.signal().begin_group_exit(exit_code)
+         };
+-        super::signal::wake_exiting_signal_group(&thr.proc_data);
++        super::signal::wake_exiting_signal_group(&thr.proc_data, Some(thr.tid()));
+         status
+     } else {
+         exit_code
 @@ -564,6 +564,8 @@ pub fn do_exit(exit_code: i32, group_exit: bool) {
      // A thread may own a private fd table after unshare(CLONE_FILES) or
      // close_range(CLOSE_RANGE_UNSHARE). Release it when that thread exits;
@@ -3945,3 +3954,488 @@ index 41a7914..7508410 100644
  #[cfg(kernel_tls)]
  struct RuntimeTls {
      area: ax_hal::tls::TlsArea,
+diff --git a/os/StarryOS/kernel/src/syscall/fs/signalfd.rs b/os/StarryOS/kernel/src/syscall/fs/signalfd.rs
+index 48177e6..d9bad3f 100644
+--- a/os/StarryOS/kernel/src/syscall/fs/signalfd.rs
++++ b/os/StarryOS/kernel/src/syscall/fs/signalfd.rs
+@@ -1,6 +1,6 @@
+ use bitflags::bitflags;
+ use linux_raw_sys::general::{O_CLOEXEC, O_NONBLOCK};
+-use starry_signal::SignalSet;
++use starry_signal::{SignalSet, Signo};
+
+ use crate::{
+     StarryError, StarryResult,
+@@ -50,7 +50,11 @@ pub fn sys_signalfd4(
+     let flags = SignalfdFlags::from_bits(flags).ok_or(StarryError::InvalidInput)?;
+
+     // Read the signal mask from user space before handling the request mode.
+-    let mask = unsafe { mask.vm_read_uninit(current)?.assume_init() };
++    let mut mask = unsafe { mask.vm_read_uninit(current)?.assume_init() };
++    // signalfd cannot intercept either unmaskable signal, including on
++    // a later mask update. Process-directed wakes rely on this invariant.
++    mask.remove(Signo::SIGKILL);
++    mask.remove(Signo::SIGSTOP);
+
+     // Linux only updates the mask for an existing signalfd. Valid creation
+     // flags do not alter its descriptor or file status flags.
+diff --git a/os/StarryOS/kernel/src/task/process/topology.rs b/os/StarryOS/kernel/src/task/process/topology.rs
+index 856c610..ec59869 100644
+--- a/os/StarryOS/kernel/src/task/process/topology.rs
++++ b/os/StarryOS/kernel/src/task/process/topology.rs
+@@ -380,6 +380,23 @@ impl Process {
+         self.tg.lock().threads.iter().copied().collect()
+     }
+
++    /// Snapshot membership before any callbacks can wake tasks or take
++    /// another process lock. A single-threaded process needs no heap buffer.
++    pub(crate) fn for_each_thread(&self, mut visit: impl FnMut(TidNumber)) {
++        let tg = self.tg.lock();
++        if tg.threads.len() <= 1 {
++            let tid = tg.threads.iter().next().copied();
++            drop(tg);
++            if let Some(tid) = tid {
++                visit(tid);
++            }
++        } else {
++            let tids: Vec<_> = tg.threads.iter().copied().collect();
++            drop(tg);
++            tids.into_iter().for_each(visit);
++        }
++    }
++
+     /// Renames a thread in the thread group.
+     ///
+     /// Used by `execve`'s de_thread step when a non-leader thread successfully
+diff --git a/os/StarryOS/kernel/src/task/signal.rs b/os/StarryOS/kernel/src/task/signal.rs
+index dd00703..9104dae 100644
+--- a/os/StarryOS/kernel/src/task/signal.rs
++++ b/os/StarryOS/kernel/src/task/signal.rs
+@@ -669,7 +669,7 @@ pub(crate) fn queue_thread_signal(thread: &Thread, sig: SignalInfo) -> bool {
+         let defer_fatal = process.ptrace_tracer_identity().is_some() || process.is_job_stopped();
+         thread.signal().send_signal(sig, defer_fatal)
+     };
+-    if !wake_exiting_signal_group(process)
++    if !wake_exiting_signal_group(process, None)
+         && deliverable
+         && let Some(id) = thread.scheduler_id()
+         && let Ok(handle) = ax_runtime::task::thread::ThreadHandle::lookup(id)
+@@ -680,21 +680,37 @@ pub(crate) fn queue_thread_signal(thread: &Thread, sig: SignalInfo) -> bool {
+     deliverable
+ }
+
++/// A process owns its leader's stable identity. Avoid another namespace
++/// lookup for that common target. A non-leader TID can be recycled after
++/// the membership snapshot, so validate the process before any wake.
++fn signal_thread(process: &ProcessData, tid: TidNumber) -> Option<UserTaskRef> {
++    let task = if tid.pid_number() == process.proc.pid_number().pid_number() {
++        process.identity().live_task()?
++    } else {
++        get_task_by_number(tid).ok()?
++    };
++    core::ptr::eq(task.as_thread().proc_data.as_ref(), process).then_some(task)
++}
++
+ /// A group decision precedes every stop release and task wake. The per-thread
+ /// SIGKILL bits were published by the signal owner before reaching this point.
+-pub(super) fn wake_exiting_signal_group(process: &ProcessData) -> bool {
++pub(super) fn wake_exiting_signal_group(
++    process: &ProcessData,
++    exiting: Option<TidNumber>,
++) -> bool {
+     if process.signal.group_exit_status().is_none() {
+         return false;
+     }
+     process.clear_ptrace_stop();
+     process.clear_job_stop_for_kill();
+-    for tid in process.proc.threads() {
+-        if let Ok(task) = get_task_by_number(tid)
+-            && Arc::ptr_eq(&task.as_thread().proc_data.identity(), &process.identity())
++    process.proc.for_each_thread(|tid| {
++        // An exit_group caller is already running its own teardown.
++        if Some(tid) != exiting
++            && let Some(task) = signal_thread(process, tid)
+         {
+             task.interrupt();
+         }
+-    }
++    });
+     true
+ }
+
+@@ -773,12 +789,14 @@ pub(crate) fn send_signal_to_process_data(
+         } else {
+             let _wake_tid = publish_process_signal(proc_data, sig, ptrace_stop_tid);
+         }
+-        // Wake signalfd waiters on every thread: even blocked process-level
+-        // signals must be visible from signalfd in an epoll event loop.
+-        for tid in proc_data.proc.threads() {
+-            if let Ok(task) = get_task_by_number(tid) {
+-                task.as_thread().wake_signalfd();
+-            }
++        // signalfd excludes both unmaskable signals. All other signals,
++        // including blocked ones, must still reach every thread's poll set.
++        if !matches!(signo, Signo::SIGKILL | Signo::SIGSTOP) {
++            proc_data.proc.for_each_thread(|tid| {
++                if let Some(task) = signal_thread(proc_data, tid) {
++                    task.as_thread().wake_signalfd();
++                }
++            });
+         }
+     }
+
+@@ -804,25 +822,26 @@ fn publish_process_signal(
+ ) -> Option<TidNumber> {
+     let wake_tid = {
+         let _update = proc_data.thread_group_update();
+-        let defer_fatal =
+-            proc_data.ptrace_tracer_identity().is_some() || proc_data.is_job_stopped();
++        // complete_fatal_signal always overrides deferral for SIGKILL.
++        let defer_fatal = sig.signo() != Signo::SIGKILL
++            && (proc_data.ptrace_tracer_identity().is_some() || proc_data.is_job_stopped());
+         proc_data
+             .signal
+             .send_signal(sig, defer_fatal)
+             .and_then(|tid| TidNumber::try_from(tid).ok())
+     };
+-    if wake_exiting_signal_group(proc_data) {
++    if wake_exiting_signal_group(proc_data, None) {
+         return wake_tid;
+     }
+     if let Some(tid) = wake_tid
+-        && let Ok(task) = get_task_by_number(tid)
++        && let Some(task) = signal_thread(proc_data, tid)
+     {
+         // The pending signal is visible before the direct scheduler wake.
+         task.interrupt();
+     }
+     if let Some(tid) = ptrace_stop_tid
+         && Some(tid) != wake_tid
+-        && let Ok(task) = get_task_by_number(tid)
++        && let Some(task) = signal_thread(proc_data, tid)
+     {
+         // A fatal signal must abort the exact traced thread even when the
+         // process signal manager selected an unblocked sibling.
+diff --git a/os/StarryOS/signal/src/api/process.rs b/os/StarryOS/signal/src/api/process.rs
+index d28fff4..fbff4a8 100644
+--- a/os/StarryOS/signal/src/api/process.rs
++++ b/os/StarryOS/signal/src/api/process.rs
+@@ -43,6 +43,24 @@ impl IndexMut<Signo> for SignalActions {
+     }
+ }
+
++type SignalTarget = (u32, Arc<ThreadSignalManager>);
++
++/// Keep a sole target alive without allocating a pair of snapshot vectors.
++/// The owner is retained through publication and dropped outside the locks.
++pub(super) enum SignalTargets {
++    Single(SignalTarget),
++    Many(Vec<SignalTarget>),
++}
++
++impl SignalTargets {
++    fn as_slice(&self) -> &[SignalTarget] {
++        match self {
++            Self::Single(target) => core::slice::from_ref(target),
++            Self::Many(targets) => targets,
++        }
++    }
++}
++
+ /// Process-level signal manager.
+ pub struct ProcessSignalManager {
+     /// Global init rejects kernel-only signals throughout its lifetime.
+@@ -165,7 +183,16 @@ impl ProcessSignalManager {
+         }
+     }
+
+-    fn children_snapshot(&self) -> Vec<(u32, Arc<ThreadSignalManager>)> {
++    fn children_snapshot(&self) -> SignalTargets {
++        {
++            let children = self.children.lock();
++            if let [(tid, weak)] = children.as_slice()
++                && let Some(owner) = weak.upgrade()
++            {
++                return SignalTargets::Single((*tid, owner));
++            }
++        }
++        // A dead weak reference needs the normal unregister/retry path.
+         let mut snapshot = Vec::new();
+         loop {
+             let child_count = self.children.lock().len();
+@@ -189,7 +216,7 @@ impl ProcessSignalManager {
+                 self.unregister_child(weak.as_ptr());
+             }
+         }
+-        live
++        SignalTargets::Many(live)
+     }
+
+     pub(super) fn unregister_child(&self, identity: *const ThreadSignalManager) {
+@@ -237,9 +264,10 @@ impl ProcessSignalManager {
+     pub(super) fn publish_with_targets<R>(
+         &self,
+         publish: impl FnOnce(&SignalActions, &[(u32, Arc<ThreadSignalManager>)]) -> R,
+-    ) -> (R, Vec<(u32, Arc<ThreadSignalManager>)>) {
++    ) -> (R, SignalTargets) {
+         loop {
+-            let targets = self.children_snapshot();
++            let retained = self.children_snapshot();
++            let targets = retained.as_slice();
+             let actions_owner = self.actions();
+             let actions = actions_owner.lock_irqsave();
+             let matches = {
+@@ -247,7 +275,7 @@ impl ProcessSignalManager {
+                 children.len() == targets.len()
+                     && children
+                         .iter()
+-                        .zip(&targets)
++                        .zip(targets)
+                         .all(|((tid, weak), (id, owner))| {
+                             tid == id && core::ptr::eq(weak.as_ptr(), Arc::as_ptr(owner))
+                         })
+@@ -256,9 +284,9 @@ impl ProcessSignalManager {
+                 drop(actions);
+                 continue;
+             }
+-            let result = publish(&actions, &targets);
++            let result = publish(&actions, targets);
+             drop(actions);
+-            return (result, targets);
++            return (result, retained);
+         }
+     }
+
+@@ -328,7 +356,7 @@ impl ProcessSignalManager {
+             target.map(|(tid, _)| *tid)
+         });
+         if result.is_none() {
+-            for (_, thread) in &children {
++            for (_, thread) in children.as_slice() {
+                 thread.wake_sigwait(signo);
+             }
+         }
+@@ -586,6 +614,32 @@ mod tests {
+         assert_eq!(counter.0.load(Ordering::Relaxed), 1);
+     }
+
++    #[test]
++    fn single_signal_target_tracks_membership_and_rename() {
++        let process = Arc::new(ProcessSignalManager::new(
++            Arc::new(RawSpinLock::new(SignalActions::default())),
++            0,
++            Arc::default(),
++        ));
++        let first = ThreadSignalManager::new(1, process.clone()).unwrap();
++        let check = |tid| {
++            let ((), retained) = process.publish_with_targets(|_, targets| {
++                assert_eq!(targets.len(), 1);
++                assert_eq!(targets[0].0, tid);
++                assert!(Arc::ptr_eq(&first, &targets[0].1));
++            });
++            assert!(matches!(retained, SignalTargets::Single(_)));
++        };
++        check(1);
++        let second = ThreadSignalManager::new(2, process.clone()).unwrap();
++        assert_eq!(process.children_snapshot().as_slice().len(), 2);
++        drop(second);
++        process.rename_child(1, 3);
++        check(3);
++        drop(first);
++        assert!(process.children_snapshot().as_slice().is_empty());
++    }
++
+     #[test]
+     fn process_signal_prepares_and_releases_targets_outside_action_lock() {
+         let actions = Arc::new(RawSpinLock::new(SignalActions::default()));
+diff --git a/fs/ax-block/src/block/runtime/hctx/mod.rs b/fs/ax-block/src/block/runtime/hctx/mod.rs
+index ccf0c99c..8a125207 100644
+--- a/fs/ax-block/src/block/runtime/hctx/mod.rs
++++ b/fs/ax-block/src/block/runtime/hctx/mod.rs
+@@ -27,10 +27,17 @@ use super::{
+ };
+ use crate::os::{BlockNotification, BlockThread, runtime_ops, sync::RawSpinLock, wall_time};
+
++// QEMU's `-icount` with `sleep=off` can advance guest virtual time to the next
++// virtual timer while the vCPU is idle and a host-side block request is still
++// outstanding. A finite guest request deadline can therefore expire as soon as
++// the vCPU resumes, even though the host request is still healthy. Production
++// waits for the completion instead; a genuinely stuck device remains bounded
++// by the surrounding platform timeout. Tests retain a short deadline so the
++// terminal timeout path stays covered.
+ #[cfg(not(test))]
+-const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
++const REQUEST_TIMEOUT: Option<Duration> = None;
+ #[cfg(test)]
+-const REQUEST_TIMEOUT: Duration = Duration::from_millis(100);
++const REQUEST_TIMEOUT: Option<Duration> = Some(Duration::from_millis(100));
+ const QUEUE_REGISTER_TRANSITION_TIMEOUT: Duration = Duration::from_secs(5);
+
+ pub(super) trait HctxObserver: Send + Sync {
+@@ -139,7 +146,7 @@ impl HctxState {
+ struct PendingRequest {
+     completion: CompletionSender,
+     op: RequestOp,
+-    deadline: Duration,
++    deadline: Option<Duration>,
+ }
+
+ impl Hctx {
+@@ -990,7 +997,10 @@ fn set_hctx_fatal(state: &HctxState, fatal_error: &mut Option<BlkError>, error:
+ }
+
+ fn next_pending_deadline(pending: &BTreeMap<RequestId, PendingRequest>) -> Option<Duration> {
+-    pending.values().map(|request| request.deadline).min()
++    pending
++        .values()
++        .filter_map(|request| request.deadline)
++        .min()
+ }
+
+ fn pending_deadline_expired(pending: &BTreeMap<RequestId, PendingRequest>, now: Duration) -> bool {
+diff --git a/fs/ax-block/src/block/runtime/hctx/submission.rs b/fs/ax-block/src/block/runtime/hctx/submission.rs
+index 762fff7d..73dcdf96 100644
+--- a/fs/ax-block/src/block/runtime/hctx/submission.rs
++++ b/fs/ax-block/src/block/runtime/hctx/submission.rs
+@@ -53,7 +53,7 @@ pub(super) struct SubmissionProgress {
+ }
+
+ struct SubmissionReconciliation<'a> {
+-    deadline: Duration,
++    deadline: Option<Duration>,
+     pending: &'a mut BTreeMap<RequestId, PendingRequest>,
+     retry_submissions: &'a mut VecDeque<Submission>,
+     protocol_failed: &'a mut Vec<PendingRequest>,
+@@ -107,7 +107,7 @@ pub(super) fn submit_available(
+             }
+         }
+
+-        let deadline = wall_time().saturating_add(REQUEST_TIMEOUT);
++        let deadline = REQUEST_TIMEOUT.map(|timeout| wall_time().saturating_add(timeout));
+         let ownership_valid = reconcile_submission_batch(
+             &mut context.scratch.requests,
+             &mut context.scratch.metadata,
+@@ -286,7 +286,10 @@ fn reconcile_submission_batch(
+     ownership_valid
+ }
+
+-fn pending_from_metadata(metadata: SubmissionMetadata, deadline: Duration) -> PendingRequest {
++fn pending_from_metadata(
++    metadata: SubmissionMetadata,
++    deadline: Option<Duration>,
++) -> PendingRequest {
+     PendingRequest {
+         completion: metadata.completion,
+         op: metadata.op,
+diff --git a/os/arceos/modules/axruntime/src/thread/address_space.rs b/os/arceos/modules/axruntime/src/thread/address_space.rs
+index 73e8f907..335bcf78 100644
+--- a/os/arceos/modules/axruntime/src/thread/address_space.rs
++++ b/os/arceos/modules/axruntime/src/thread/address_space.rs
+@@ -267,10 +267,19 @@ impl AddressSpaceCpuState {
+             {
+                 #[cfg(any(feature = "ipi", feature = "wake-ipi"))]
+                 {
+-                    // notify_cpu may select a self-directed physical IPI. Keep
+-                    // that CPU identity stable until all sends have completed.
++                    // Keep this CPU stable across the local release and the
++                    // remote-target snapshot. A lazy lease is consumed here;
++                    // an active user lease is released by its next lazy
++                    // transition. Never turn either case into a self-IPI:
++                    // QEMU's icount rejects LoongArch self-directed IOCSR
++                    // delivery raised outside an I/O helper.
+                     let _preempt = crate::task::sync::PreemptGuard::new();
+-                    self.notify_lazy_reclaim_cpus(|cpu| {
++                    let current_cpu = ax_hal::percpu::this_cpu_id();
++                    {
++                        let _irq = crate::task::sync::IrqSaveGuard::new();
++                        reclaim_current_lazy_address_space();
++                    }
++                    self.notify_lazy_reclaim_cpus_except(current_cpu, |cpu| {
+                         #[cfg(feature = "fault-injection")]
+                         if self.lazy_reclaim_test_cpu.load(Ordering::Acquire) == cpu.0
+                             && self
+@@ -336,11 +345,27 @@ impl AddressSpaceCpuState {
+             any(feature = "ipi", feature = "wake-ipi")
+         )
+     ))]
+-    fn notify_lazy_reclaim_cpus(
++    fn notify_lazy_reclaim_cpus_except(
+         &self,
++        current_cpu: usize,
++        notify: impl FnMut(ax_hal::irq::CpuId) -> Result<(), ax_hal::irq::IrqError>,
++    ) {
++        self.notify_lazy_reclaim_mask(self.active_mask() & !Self::cpu_bit(current_cpu), notify);
++    }
++
++    #[cfg(any(
++        test,
++        all(
++            feature = "uspace",
++            not(feature = "host-test"),
++            any(feature = "ipi", feature = "wake-ipi")
++        )
++    ))]
++    fn notify_lazy_reclaim_mask(
++        &self,
++        mut cpus: usize,
+         mut notify: impl FnMut(ax_hal::irq::CpuId) -> Result<(), ax_hal::irq::IrqError>,
+     ) {
+-        let mut cpus = self.active_mask();
+         while cpus != 0 {
+             let cpu = cpus.trailing_zeros() as usize;
+             cpus &= cpus - 1;
+@@ -1556,7 +1581,7 @@ mod tests {
+         tracker.activate(3);
+         tracker.request_lazy_reclaim();
+         let mut notified = alloc::vec::Vec::new();
+-        tracker.notify_lazy_reclaim_cpus(|cpu| {
++        tracker.notify_lazy_reclaim_mask(tracker.active_mask(), |cpu| {
+             assert!(tracker.lazy_reclaim_requested.load(Ordering::Acquire));
+             notified.push(cpu.0);
+             match cpu.0 {
+@@ -1582,6 +1607,36 @@ mod tests {
+         assert_eq!(tracker.active_mask(), 0);
+     }
+
++    #[test]
++    fn lazy_reclaim_notifications_skip_the_current_cpu() {
++        let tracker = AddressSpaceCpuState::new(PhysAddr::from(0x4000));
++        tracker.activate(0);
++        tracker.activate(1);
++        tracker.activate(2);
++
++        let mut notified = alloc::vec::Vec::new();
++        tracker.notify_lazy_reclaim_cpus_except(0, |cpu| {
++            notified.push(cpu.0);
++            Ok(())
++        });
++
++        assert_eq!(notified, [1, 2]);
++        assert_eq!(
++            tracker.active_mask(),
++            (1usize << 0) | (1usize << 1) | (1usize << 2)
++        );
++
++        let only_current = AddressSpaceCpuState::new(PhysAddr::from(0x4000));
++        only_current.activate(0);
++        let mut notified = alloc::vec::Vec::new();
++        only_current.notify_lazy_reclaim_cpus_except(0, |cpu| {
++            notified.push(cpu.0);
++            Ok(())
++        });
++        assert!(notified.is_empty());
++        assert_eq!(only_current.active_mask(), 1);
++    }
++
+     #[test]
+     fn lazy_reclaim_retries_failed_and_unacknowledged_kicks_until_lease_release() {
+         let drops = Arc::new(AtomicUsize::new(0));
+@@ -1609,7 +1664,7 @@ mod tests {
+         // switch: the callback below models only physical transport outcomes.
+         for outcome in [Err(ax_hal::irq::IrqError::Timeout), Ok(()), Ok(())] {
+             tracker.request_lazy_reclaim_with(|| {
+-                tracker.notify_lazy_reclaim_cpus(|cpu| {
++                tracker.notify_lazy_reclaim_mask(tracker.active_mask(), |cpu| {
+                     assert_eq!(cpu.0, 1);
+                     attempts += 1;
+                     outcome

@@ -136,9 +136,13 @@ crate 固定为 `printf-compat 0.2.1`、`lwprintf-rs 0.3.2`，并自带
 
 ## 3. branch.patch 覆盖的文件
 
-以 `61cd04f0` 为上游基线，在旧工具链补丁之后重放。当前补丁含 41 个文件，
+以 `61cd04f0` 为上游基线，在旧工具链补丁之后重放。当前补丁含 48 个文件，
 涵盖比赛运行器、锁、共享挂载、cgroup v1、proc、短用户缓冲区检查、页表退役、
-栈复用、wait4、唤醒、定时器、向量 I/O、块缓存和 someboot。用以下命令查看精确清单。
+栈复用、wait4、信号目标查找、signalfd、唤醒、定时器、向量 I/O、块缓存和
+someboot。补丁还重放了 `6fc96666` 的 icount 适配，当前 CPU 就地回收就绪的
+延迟 MM 租约，远程 CPU 仍接收 IPI。生产块请求等待设备完成，避免虚拟时间跳进
+导致误超时。缺少这些适配时，旧 main 的 LA 内核在启动期间可能因本地 IOCSR
+中断使 QEMU 报 `Raised interrupt while not in I/O function`。用以下命令查看精确清单。
 
 ```sh
 git apply --stat submission/branch.patch
@@ -146,7 +150,10 @@ git apply --stat submission/branch.patch
 
 **同步范围。** `submission-icount` 含有旧 main 缺少的内存管理基础改动。
 本轮涉及的 fork 父页保护记录、子页表回滚、批量读缺页、反向映射队列和内核
-memcpy 依赖这些基础代码，保存在 icount 提交历史中。旧 main 的 loop 设备
+memcpy 依赖这些基础代码，保存在 icount 提交历史中。匿名预填充的 PMD 路径、
+拆分权限复核、按读序列预映射和反向映射批校验也保留在 icount。旧 main
+缺少 procfs 的僵尸目录和快照读取逻辑，移植退出期间的 stat 可见性修复时需
+一并核对依赖。见[本轮热点与回归](eval/ltp-next-20261226.md)。旧 main 的 loop 设备
 解绑和缓存接口也不同，延迟解绑时的缓存回收改动仅在 icount 上生效。
 直接从旧 main 重建快照会
 失去这些优化及其他 icount 专属改动。请先在临时副本核对差异，并在更新上游
