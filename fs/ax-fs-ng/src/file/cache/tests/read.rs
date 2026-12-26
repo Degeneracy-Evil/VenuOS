@@ -4,6 +4,63 @@ use super::*;
 use crate::file::FileBackend;
 
 #[test]
+fn executable_readahead_reads_one_run_and_reuses_resident_pages() {
+    with_test_page_provider(true, |_| {
+        let backing = Arc::new(CacheTestFile::new(vec![0x6c; PAGE_SIZE * 24]));
+        let cached = reopen_cached_file(backing.clone());
+        let (pin, neighbours) = cached.pin_mapping_window(3, 3, 0xffff, true).unwrap();
+        assert_eq!(pin.unwrap().page_number(), 3);
+        assert_eq!(neighbours.len(), 15);
+        assert!(cached.is_page_cached(2));
+        assert!(cached.is_page_cached(3));
+        assert!(cached.is_page_cached(15));
+        assert!(!cached.is_page_cached(16));
+        cached.readahead_executable(15);
+        assert_eq!(backing.state.lock().unwrap().read_calls, 1);
+        assert!(!cached.is_page_cached(16));
+    });
+}
+
+#[test]
+fn executable_readahead_starts_after_a_cached_prefix_and_clips_at_eof() {
+    with_test_page_provider(true, |_| {
+        let backing = Arc::new(CacheTestFile::new(vec![0x41; 23 * PAGE_SIZE + 3]));
+        let cached = reopen_cached_file(backing.clone());
+        cached.pin_read_page(18).unwrap().unwrap();
+        cached.readahead_executable(22);
+        assert!(!cached.is_page_cached(17));
+        for page in 18..24 {
+            assert!(cached.is_page_cached(page));
+        }
+        assert!(!cached.is_page_cached(24));
+        assert!(cached.pin_read_page(23).unwrap().is_none());
+        assert_eq!(backing.state.lock().unwrap().read_calls, 2);
+    });
+}
+
+#[test]
+fn speculative_code_read_cannot_publish_a_short_or_failed_run() {
+    with_test_page_provider(true, |_| {
+        let backing = Arc::new(CacheTestFile::new(vec![0x67; PAGE_SIZE * 3 + 7]));
+        let cached = reopen_cached_file(backing.clone());
+        backing.fail_next_read.store(true, Ordering::Release);
+        cached.readahead_executable(0);
+        assert!(!cached.is_page_cached(0));
+        backing.state.lock().unwrap().max_read = PAGE_SIZE;
+        cached.readahead_executable(0);
+        assert!(!cached.is_page_cached(2));
+        backing.state.lock().unwrap().max_read = usize::MAX;
+        let mut bytes = [0; 16];
+        let mut dst = BorrowedBuf::from(&mut bytes[..]);
+        assert_eq!(
+            cached.read_buf_at(dst.unfilled(), 3 * PAGE_SIZE as u64),
+            Ok(7)
+        );
+        assert_eq!(dst.filled(), &[0x67; 7]);
+    });
+}
+
+#[test]
 fn resident_cache_hit_needs_no_scratch_page_or_backing_read() {
     with_test_page_provider(true, |provider| {
         let backing = Arc::new(CacheTestFile::new(vec![0x5a; PAGE_SIZE]));

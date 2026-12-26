@@ -59,7 +59,11 @@ impl AddrSpace {
         let eager_pages = FAULT_AROUND_PAGES.min(8);
         if pattern == VmaAccessPattern::Normal && entry.size() > eager_pages * PAGE_SIZE_4K {
             let run = if text { 8 } else { 1 };
-            let span = if text { 16 } else { FAULT_AROUND_PAGES };
+            // A cold code read can now populate an entire aligned cache
+            // window. Text may branch away after only a few instructions.
+            // Limit speculative PTEs (and their exit teardown) separately
+            // from the larger I/O window.
+            let span = if text { 4 } else { FAULT_AROUND_PAGES };
             if origin - first >= run * PAGE_SIZE_4K
                 && (1..=run).all(|n| resident(VirtAddr::from_usize(origin - n * PAGE_SIZE_4K)))
             {

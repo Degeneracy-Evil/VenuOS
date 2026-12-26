@@ -487,7 +487,7 @@ fn apply_relocations(
     }
 
     let mut dyn_data = vec![0u8; dyn_size];
-    cache.read_at(&mut dyn_data, dyn_offset as u64)?;
+    read_elf_bytes(cache, &mut dyn_data, dyn_offset as u64)?;
     let entry_size = 16; // sizeof(Dynamic<u64>) = 16 bytes
     let num_entries = dyn_size / entry_size;
 
@@ -535,7 +535,7 @@ fn apply_relocations(
             }
 
             let mut entry_data = vec![0u8; rela_entry_size];
-            cache.read_at(&mut entry_data, entry_offset as u64)?;
+            read_elf_bytes(cache, &mut entry_data, entry_offset as u64)?;
 
             // Rela entry: offset (8 bytes) + info (8 bytes) + addend (8 bytes)
             let offset = u64::from_le_bytes(entry_data[0..8].try_into().unwrap()) as usize;
@@ -568,7 +568,7 @@ fn apply_relocations(
                         continue;
                     }
                     let mut sym_data = vec![0u8; 24];
-                    cache.read_at(&mut sym_data, sym_entry_offset as u64)?;
+                    read_elf_bytes(cache, &mut sym_data, sym_entry_offset as u64)?;
                     let st_value = u64::from_le_bytes(sym_data[8..16].try_into().unwrap());
                     if st_value == 0 {
                         continue;
@@ -609,7 +609,7 @@ fn apply_relocations(
             }
 
             let mut entry_data = vec![0u8; rela_entry_size];
-            cache.read_at(&mut entry_data, entry_offset as u64)?;
+            read_elf_bytes(cache, &mut entry_data, entry_offset as u64)?;
 
             // Rela entry: offset (8 bytes) + info (8 bytes) + addend (8 bytes)
             let offset = u64::from_le_bytes(entry_data[0..8].try_into().unwrap()) as usize;
@@ -637,7 +637,7 @@ fn apply_relocations(
                         continue;
                     }
                     let mut sym_data = vec![0u8; 24];
-                    cache.read_at(&mut sym_data, sym_entry_offset as u64)?;
+                    read_elf_bytes(cache, &mut sym_data, sym_entry_offset as u64)?;
                     let st_value = u64::from_le_bytes(sym_data[8..16].try_into().unwrap());
 
                     if st_value == 0 {
@@ -691,10 +691,17 @@ struct ElfCacheEntry {
     elf: ELFHeaders<'this>,
 }
 
+// All loader destinations are resident kernel buffers. Copy from the
+// cache directly, including small dynamic relocation and symbol reads.
+fn read_elf_bytes(cache: &CachedFile, buf: &mut [u8], offset: u64) -> StarryResult<usize> {
+    let mut destination = core::io::BorrowedBuf::from(buf);
+    Ok(cache.read_buf_at(destination.unfilled(), offset)?)
+}
+
 impl ElfCacheEntry {
     fn load(cache: &CachedFile, key: ElfCacheKey) -> StarryResult<Result<Self, Vec<u8>>> {
         let mut data = vec![0; 4096];
-        let read = cache.read_at(&mut data[..], 0)?;
+        let read = read_elf_bytes(cache, &mut data, 0)?;
         data.truncate(read);
         match ElfCacheEntry::try_new_or_recover::<StarryError>(key, data, |data| {
             let builder = ELFHeadersBuilder::new(data).map_err(map_elf_error)?;
@@ -703,7 +710,7 @@ impl ElfCacheEntry {
                 builder.build(&data[range.start as usize..range.end as usize])
             } else {
                 let mut buf = vec![0; (range.end - range.start) as usize];
-                cache.read_at(&mut buf[..], range.start)?;
+                read_elf_bytes(cache, &mut buf, range.start)?;
                 builder.build(&buf)
             }
             .map_err(map_elf_error)
@@ -723,7 +730,7 @@ impl ElfLoader {
         Self(LRUCache::new())
     }
 
-    fn get(loc: Location) -> StarryResult<Result<ElfImage, Vec<u8>>> {
+    fn get(loc: Location, interpreter: bool) -> StarryResult<Result<ElfImage, Vec<u8>>> {
         let cache = CachedFile::get_or_create(loc)?;
         let key = (cache.identity(), cache.mapping_epoch(), cache.write_epoch());
         let hit = ELF_LOADER
@@ -735,6 +742,9 @@ impl ElfLoader {
             None => {
                 // Duplicate fills are harmless. Do not hold the global LRU
                 // across filesystem reads, including interpreter fetches.
+                if interpreter {
+                    cache.readahead_executable(0);
+                }
                 let entry = match ElfCacheEntry::load(&cache, key)? {
                     Ok(entry) => Arc::new(entry),
                     Err(data) => return Ok(Err(data)),
@@ -749,7 +759,7 @@ impl ElfLoader {
     fn load(uspace: &mut AddrSpace, loc: Location, cred: &Cred) -> StarryResult<LoadResult> {
         // Pin immutable headers across LRU eviction. The cache lock protects
         // lookup/fill only; this unpublished address space has one owner.
-        let entry = match Self::get(loc)? {
+        let entry = match Self::get(loc, false)? {
             Ok(entry) => entry,
             Err(data) => return Ok(Err(data)),
         };
@@ -775,7 +785,7 @@ impl ElfLoader {
             }
 
             let mut data = vec![0; interp_len as usize];
-            let read = cache.read_at(&mut data[..], header.offset)?;
+            let read = read_elf_bytes(cache, &mut data, header.offset)?;
             if read != data.len() {
                 return Err(StarryError::MalformedExecutable);
             }
@@ -796,7 +806,7 @@ impl ElfLoader {
             let loc = ax_fs_ng::vfs::current_fs_context().lock().resolve(ldso)?;
             check_executable_access(&loc, cred)?;
             _interpreter_access = ax_fs_ng::file::ExecutableFile::acquire(loc.clone())?;
-            Some(Self::get(loc)?.map_err(|_| StarryError::InvalidInput)?)
+            Some(Self::get(loc, true)?.map_err(|_| StarryError::InvalidInput)?)
         } else {
             None
         };

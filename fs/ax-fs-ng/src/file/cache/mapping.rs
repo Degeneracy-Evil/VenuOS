@@ -30,6 +30,18 @@ impl CachedFile {
         slot: u8,
         wanted: u64,
     ) -> VfsResult<(Option<CachedPagePin>, CachedReadNeighbours)> {
+        self.pin_mapping_window(number, slot, wanted, false)
+    }
+
+    /// As for `pin_read_page_window`, with a bounded read on a cold executable
+    /// mapping. The hint affects I/O only. The PTE permissions are owned by MM.
+    pub fn pin_mapping_window(
+        &self,
+        number: u32,
+        slot: u8,
+        wanted: u64,
+        executable: bool,
+    ) -> VfsResult<(Option<CachedPagePin>, CachedReadNeighbours)> {
         if u32::from(slot) >= u64::BITS {
             return Err(VfsError::InvalidInput);
         }
@@ -91,6 +103,9 @@ impl CachedFile {
                     self.prefetch_after_read(number);
                 }
                 return Ok((Some(pin), neighbours));
+            }
+            if executable && planned_window.is_none() {
+                self.readahead_executable(number);
             }
             let window = *planned_window
                 .get_or_insert_with(|| self.readahead.lock().plan(start, end).window_pages);

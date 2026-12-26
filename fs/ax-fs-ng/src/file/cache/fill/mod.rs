@@ -11,6 +11,37 @@ use pending::{FillAdmission, FillOwner};
 use super::{CacheMappingEvent, CacheMappingResult, CachedFile, PAGE_SIZE, PageCache};
 
 impl CachedFile {
+    /// Try one contiguous run for a cold instruction fetch. Branches make
+    /// sequential read detection ineffective during dynamic linking. Do not
+    /// wait for a competing fill, charge speculative pages to a constrained
+    /// reader, or populate holes in memory-backed files.
+    pub fn readahead_executable(&self, number: u32) {
+        if self.in_memory || crate::file::page::cache_accounted() {
+            return;
+        }
+        // Cover branches in both directions within one aligned transfer.
+        // Never reread a cached prefix. Fill admission also clips at the
+        // first cached or pending page ahead, and rechecks the file length.
+        const PAGES: u32 = 16;
+        let slot = number % PAGES;
+        let mut first = number;
+        {
+            let cache = self.shared.page_cache.read();
+            if cache.contains(&number) {
+                return;
+            }
+            while first > number - slot && !cache.contains(&(first - 1)) {
+                first -= 1;
+            }
+        }
+        let count = number - first + (PAGES - slot);
+        if let Ok(file) = self.inner.entry().as_file() {
+            // 64 KiB fits one VirtIO transfer. Errors leave demand I/O to
+            // validate the requested page with its usual retry semantics.
+            let _ = self.fill_page_window(file, first, count as usize, FillPurpose::Prefetch);
+        }
+    }
+
     pub(super) fn populate_page_window(
         &self,
         file: &FileNode,
@@ -93,7 +124,7 @@ impl CachedFile {
             FillAdmission::Capacity => self.shared.pending_fills.wait_for_capacity().map(|_| false),
             FillAdmission::Load(owner) => {
                 let range = owner.range();
-                let prepared = owner.prepare(file);
+                let prepared = owner.prepare(file, purpose);
                 let io = self.shared.io_lock.lock();
                 // Content updates invalidate the owner before modifying
                 // bytes/EOF. Even an obsolete I/O error is retried against
@@ -218,7 +249,7 @@ enum FillPurpose {
 }
 
 impl FillOwner<'_> {
-    fn prepare(&self, file: &FileNode) -> VfsResult<Vec<(u32, PageCache)>> {
+    fn prepare(&self, file: &FileNode, purpose: FillPurpose) -> VfsResult<Vec<(u32, PageCache)>> {
         let range = self.range();
         let page_count =
             usize::try_from(range.end - range.start).map_err(|_| VfsError::InvalidInput)?;
@@ -237,6 +268,11 @@ impl FillOwner<'_> {
             return Err(VfsError::Io);
         }
         crate::file::page::account_io(read, 0);
+        // A short speculative read must not manufacture zero-filled code
+        // pages for bytes that the backing store has not returned.
+        if purpose == FillPurpose::Prefetch && read < readable {
+            return Err(VfsError::Io);
+        }
         // The initialized staging buffer preserves EOF/short-read zero tails.
         // Each allocated page is fully overwritten, not cleared a second time.
         let mut pages = Vec::new();

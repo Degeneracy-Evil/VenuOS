@@ -258,10 +258,19 @@ impl CowBackend {
         leaf_size: usize,
         access: MappingFlags,
     ) -> StarryResult<Option<Arc<PageObject>>> {
-        self.prepare_read_cache_page_window(space_id, mm, vaddr, leaf_size, access, None)
-            .map(|(page, _)| page)
+        self.prepare_read_cache_page_window(
+            space_id,
+            mm,
+            vaddr,
+            leaf_size,
+            access,
+            access.contains(MappingFlags::EXECUTE),
+            None,
+        )
+        .map(|(page, _)| page)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn prepare_read_cache_page_window(
         &self,
         space_id: AddressSpaceId,
@@ -269,6 +278,7 @@ impl CowBackend {
         vaddr: VirtAddr,
         leaf_size: usize,
         access: MappingFlags,
+        executable: bool,
         window: Option<(u8, u64)>,
     ) -> StarryResult<(
         Option<Arc<PageObject>>,
@@ -316,10 +326,8 @@ impl CowBackend {
             self.cache_domain.call_once(|| candidate.clone())
         };
         let epoch = cache.mapping_epoch();
-        let (pin, neighbours) = match window {
-            Some((slot, wanted)) => cache.pin_read_page_window(number, slot, wanted)?,
-            None => (cache.pin_read_page(number)?, Vec::new()),
-        };
+        let (slot, wanted) = window.unwrap_or_default();
+        let (pin, neighbours) = cache.pin_mapping_window(number, slot, wanted, executable)?;
         let Some(pin) = pin else {
             return Ok((None, Vec::new()));
         };
@@ -346,6 +354,9 @@ impl CowBackend {
                 request.range().start,
                 request.preferred_leaf_size(),
                 access,
+                // Dynamic linking reads symbols from executable mappings
+                // before fetching instructions. Keep the actual access intact.
+                flags.contains(MappingFlags::EXECUTE),
                 Some(window),
             )?;
             if let Some(page) = page {
